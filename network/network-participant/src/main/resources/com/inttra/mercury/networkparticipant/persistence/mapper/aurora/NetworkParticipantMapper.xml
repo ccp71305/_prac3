@@ -19,6 +19,7 @@
 
         <association property="contact" resultMap="contactResultMap"/>
 
+        <collection property="moduleStatus" resultMap="participantModuleMigrationMap"/>
         <collection property="address" resultMap="addressResultMap"/>
         <collection property="networkFunction" resultMap="networkFunctionResultMap"/>
         <collection property="identifier" resultMap="identifierResultMap"/>
@@ -66,6 +67,15 @@
         <result property="active" column="f_active"/>
         <result property="lastModifiedDateUtc" column="f_last_modified_date"/>
         <result property="lastModifiedBy" column="f_last_modified_by"/>
+    </resultMap>
+
+    <resultMap id="participantModuleMigrationMap" type="com.inttra.mercury.networkparticipant.model.ParticipantModule">
+        <id property="id" column="mm_id"/>
+        <result property="networkParticipantId" column="mm_networkParticipantId"/>
+        <result property="module" column="mm_module"/>
+        <result property="migrated" column="mm_migrated"/>
+        <result property="lastModifiedDateUtc" column="mm_last_modified_date"/>
+        <result property="lastModifiedBy" column="mm_last_modified_by"/>
     </resultMap>
 
     <resultMap id="identifierResultMap" type="com.inttra.mercury.model.Identifier">
@@ -137,8 +147,15 @@
         c.position as c_position,
         c.department as c_department,
         c.preferredLanguage as c_preferredLanguage,
-        c.lastModifiedDate as c_lastModifiedDateUtc,
-        c.lastModifiedBy as c_lastModifiedBy
+        c.lastModifiedDate as c_lastModifiedDate,
+        c.lastModifiedBy as c_lastModifiedBy,
+
+        mm.id as mm_id,
+        mm.networkParticipantId as mm_networkParticipantId,
+        mm.module as mm_module,
+        mm.migrated as mm_migrated,
+        mm.lastModifiedDate as mm_lastModifiedDate,
+        mm.lastModifiedBy as mm_lastModifiedBy
 
         FROM NetworkParticipant np
 
@@ -146,6 +163,7 @@
         LEFT OUTER JOIN Identifier i ON i.NetworkParticipantId = np.Id
         LEFT OUTER JOIN NetworkFunction f ON f.networkParticipantId = np.Id
         LEFT OUTER JOIN ParticipantContact c ON c.networkParticipantId = np.Id
+        LEFT OUTER JOIN ParticipantModuleMigration mm ON mm.networkParticipantId = np.Id
 
         WHERE np.Id IN
         <foreach item="item" index="index" collection="list"

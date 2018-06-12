@@ -2,6 +2,7 @@ package com.inttra.mercury.users.providers.ptui.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
@@ -9,10 +10,17 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.InputMismatchException;
+import java.util.List;
 
 @Slf4j
 public class PTUIUserService {
 
+    public static final String LEGACY_USER_STATUS_ACTIVE = "ACT";
+    public static final String LEGACY_USER_STATUS_SUSPENDED = "SUS";
+    public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
     private final PTUIUserDao ptuiUserDao;
 
     @Inject
@@ -31,6 +39,10 @@ public class PTUIUserService {
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
         if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
+            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) && ptuiUserDetails.getLoginFailure() >= 10) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
             boolean passwordMatch = false;
 
             try {
@@ -41,8 +53,10 @@ public class PTUIUserService {
             }
 
             if (passwordMatch) {
+                resetLoginFailCounter(loginName);
                 return ptuiUserDetails;
             } else {
+                incrementLoginFailCounterAndLockUser(loginName);
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         } else {
@@ -52,5 +66,64 @@ public class PTUIUserService {
 
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
         ptuiUserDao.updateUserLegalAgreement(ptuiUserDetails);
+    }
+
+    public List<Integer> listUsersOfCompany(String inttraCompanyId) {
+        return ptuiUserDao.listUsersOfCompany(inttraCompanyId);
+    }
+
+    public User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
+        User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
+                .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
+                .emailAddress(ptuiUserDetails.getEmailAddress())
+                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
+                .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
+                .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
+                .lastLogin(ptuiUserDetails.getLastAccess())
+                .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
+                .build();
+        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
+        inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
+        inttraUser.setLegacyUser(true);
+        return inttraUser;
+    }
+
+    private String getUserStatus(String userAccountStatus) {
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_ACTIVE)) {
+            return "ACTIVE";
+        }
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
+            return "LOCKED_OUT";
+        }
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_SUSPENDED)) {
+            return "SUSPENDED";
+        }
+        throw new InputMismatchException();
+    }
+
+    public void setLastLogin(String loginName) {
+        ptuiUserDao.updateLastLoginDate(loginName);
+    }
+
+    private void incrementLoginFailCounterAndLockUser (String loginName) {
+        ptuiUserDao.incrementLoginFailCounterAndLockUser(loginName);
+    }
+
+    private void resetLoginFailCounter(String loginName) {
+        ptuiUserDao.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        ptuiUserDao.suspendUser(loginName);
+    }
+
+    public void unsuspend(String loginName) {
+        ptuiUserDao.unsuspendUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        ptuiUserDao.unlockUser(loginName);
     }
 }

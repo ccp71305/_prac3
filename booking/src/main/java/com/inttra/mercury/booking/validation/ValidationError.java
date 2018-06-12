@@ -121,6 +121,12 @@ public class ValidationError<T> {
 	private String equipmentSizeCodeType;
 
 	@JsonIgnore
+	private String invalidFieldName;
+
+	@JsonIgnore
+	private String invalidFieldValue;
+
+	@JsonIgnore
 	@Getter
 	private ConstraintViolation<?> constraintViolation;
 
@@ -264,7 +270,11 @@ public class ValidationError<T> {
 						        "locationname",
 						        locationname,
 								"equipmentSizeCodeType",
-								equipmentSizeCodeType),
+								equipmentSizeCodeType,
+								"invalidFieldName",
+								invalidFieldName,
+								"invalidFieldValue",
+								invalidFieldValue),
 						context.getLocale());
 	}
 
@@ -321,7 +331,10 @@ public class ValidationError<T> {
                 "transportsequenceNo",
                 transportsequenceNo,
                 "transportstage",
-                transportstage));
+                transportstage,
+				"invalidFieldName",
+				invalidFieldName,
+				"invalidFieldValue",
+				invalidFieldValue));
     }
-
 }

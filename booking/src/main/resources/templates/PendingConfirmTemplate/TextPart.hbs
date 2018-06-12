@@ -1,13 +1,13 @@
-BOOKING CONFIRMATION
+BOOKING {{#equals 'CONFIRM' Contract.bookingStateValue }}CONFIRMATION{{else equals 'PENDING' Contract.bookingStateValue }}PENDING{{/equals}}
 --------------------------------------------------
-The following Booking Confirmation was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmation{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
 --------------------------------------------------
 
-Booking Status:  Confirmed
-Carrier Response Type:  Confirmed - Accepted
+Booking Status:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
+Carrier Response Type:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed - Accepted{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
 
 {{!-- Clean line break --}}
 {{~#if Contract.shipmentId }}
@@ -177,6 +177,9 @@ CARRIER
 {{~ else }}
    Not Provided
 {{~/each ~}}
+{{else }}
+   Not Provided
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 MESSAGE CONTACT(S)
@@ -191,9 +194,6 @@ MESSAGE CONTACT(S)
 {{/isNotEmpty ~}}
 {{~ else }}
 Not Provided
-{{~/if ~}}
-{{else }}
-   Not Provided
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -457,7 +457,7 @@ LOCAL BOOKING NUMBER(S)
    Voyage Number:  {{ conveyanceNumber }}
 {{~/if ~}}
 
-{{!-- clean line break --}}
+{{~#if startLocation }}
 
    START LOCATION
 {{~#if startLocation.locationResolvedAlias}}
@@ -491,8 +491,9 @@ LOCAL BOOKING NUMBER(S)
       {{~/equals}}
          {{ this.formattedDate }}
 {{~/each ~}}
+{{~/if ~}}
 
-{{!-- Clean line break --}}
+{{~#if endLocation }}
 
    END LOCATION
 {{~#if endLocation.locationResolvedAlias}}
@@ -526,6 +527,7 @@ LOCAL BOOKING NUMBER(S)
       {{~/equals}}
          {{ this.formattedDate }}
 {{~/each ~}}
+{{~/if ~}}
 {{~ else }}
 Not Provided
 {{/each ~}}
@@ -548,8 +550,10 @@ OUTER PACK {{ @index_1 }} DETAILS:
    Package Type:  {{ outerPackage.packageDetails.typeDescription }}
 {{~/if ~}}
 
-{{~#if outerPackage.packageDetails.goodsClassificationType }}
-   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:  {{ outerPackage.packageDetails.goodsClassificationValue }}{{/equals }}
+{{~#if outerPackage.packageDetails.goodsClassificationValue }}
+   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:
+   {{~ else equals 'WCO' outerPackage.packageDetails.goodsClassificationType }}Harmonized Code:
+   {{~/equals }}  {{ outerPackage.packageDetails.goodsClassificationValue }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -712,29 +716,58 @@ Container Number:  {{#if identifierValue ~}}
       Not Provided
 {{~/if~}}
 
-{{!-- TODO: REEFER SETTINGS: --}}
+{{!-- Clean line break --}}
 
    --------------------------------------------------
-{{#if specialServices }}   ADDITIONAL CONTAINER PREFERENCES{{!-- TODO: possible values? --}}
-{{#equals 'AboveDeck' specialServices.stowage }}   Above Deck
-{{/equals ~}}
-{{#equals 'BelowDeck' specialServices.stowage }}   Below Deck
-{{/equals ~}}
-{{#if specialServices.foodGradeEquipmentRequested}}   Food Grade Container Requested
-{{/if ~}}
-{{#if specialServices.fumigationRequested}}   Fumigation Requested
-{{/if ~}}
-{{#if specialServices.garmentOnHangersRequested}}   Garment On Hangers Requested
-{{/if ~}}
-{{#if specialServices.heavyWeightTestedRequested}}   Heavy Weight Tested Requested
-{{/if ~}}
-{{#if specialServices.sweptEquipmentRequested}}   Swept Container Requested
-{{/if ~}}
-{{#if specialServices.cleanEquipmentRequested}}   Clean Container Requested
-{{/if ~}}
-{{#if specialServices.equipmentSubstituted}}   Equipment Substituted
-{{/if ~}}
-{{/if }}
+   ADDITIONAL CONTAINER PREFERENCES
+{{~#if specialServices }}
+{{~#equals 'AboveDeck' specialServices.stowage }}
+      Above Deck
+{{~ else equals 'BelowDeck' specialServices.stowage }}
+      Below Deck
+{{~/equals ~}}
+{{~#if specialServices.foodGradeEquipmentRequested}}
+      Food Grade Container Requested
+{{~/if ~}}
+{{~#if specialServices.fumigationRequested}}
+      Fumigation Requested
+{{~/if ~}}
+{{~#if specialServices.garmentOnHangersRequested}}
+      Garment On Hangers Requested
+{{~/if ~}}
+{{~#if specialServices.heavyWeightTestedRequested}}
+      Heavy Weight Tested Requested
+{{~/if ~}}
+{{~#if specialServices.sweptEquipmentRequested}}
+      Swept Container Requested
+{{~/if ~}}
+{{~#if specialServices.cleanEquipmentRequested}}
+      Clean Container Requested
+{{~/if ~}}
+{{~#if specialServices.equipmentSubstituted}}
+      Equipment Substituted
+{{~/if ~}}
+{{~/if ~}}
+{{~#each splittedEquipmentReference }}
+{{~#equals 'CustomerLoadReference' @key }}
+      Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+      Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+      Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+      Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'ContainerReleaseNumber' @key }}
+      Container Release Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'LogicalContainerNumber' @key }}
+   Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
    CONTAINER COMMENTS
 {{#each comments }}   {{ this }}
 {{else }}   Not Provided

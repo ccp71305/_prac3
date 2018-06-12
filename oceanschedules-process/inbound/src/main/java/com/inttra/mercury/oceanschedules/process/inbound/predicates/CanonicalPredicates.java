@@ -4,7 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.PortType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,12 +72,12 @@ public class CanonicalPredicates {
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         for (Port port : ports) {
-            if (PortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    (PortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+            if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                    (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 arrivalPortFlag = true;
             }
-            if (PortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    (PortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                    (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
                 departurePortFlag = true;
             }
             if (arrivalPortFlag && departurePortFlag) {

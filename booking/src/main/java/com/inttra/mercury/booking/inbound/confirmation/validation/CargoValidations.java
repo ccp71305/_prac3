@@ -18,9 +18,11 @@ public class CargoValidations {
     private ReferenceDataService referenceDataService;
     private static final String ERROR_215094 = "215094";
     private static final String ERROR_215079 = "215079";
+    private static final String ERROR_999990 = "999990";
 
-    private static final MessageSupport messages = new MessageSupport("CargoValidations");
-    List<ValidationError> errors = new ArrayList<>();
+    private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
+    private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
+
 
     @Inject
     public CargoValidations(ReferenceDataService referenceDataService) {
@@ -29,21 +31,22 @@ public class CargoValidations {
 
     public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<CargoLine> cargoLineList = confirmPendingMessage.getCargoLines();
+        List<ValidationError> errors = new ArrayList<>();
 
         if (cargoLineList != null) {
             for (int i = 0; i < cargoLineList.size(); i++) {
                 if (cargoLineList.get(i).getOuterPackage() != null
                         && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
-                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
-                    checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i);
+                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
+                    checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
+                    checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails(), errors);
                 }
             }
         }
         return errors;
     }
 
-    public void checkGrossWeight(PackageDetails packageDetails, int loopIndex) {
-
+    public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
         double weight;
         if (packageDetails.getGoodsGrossWeight() != null
                 && StringUtils.isNotBlank(packageDetails.getGoodsGrossWeight().getWeightValue())) {
@@ -53,26 +56,58 @@ public class CargoValidations {
                         || packageDetails.getGoodsGrossWeight().getWeightValue().contains(",")
                         || (packageDetails.getGoodsGrossWeight().getWeightValue().contains(".")
                         && (packageDetails.getGoodsGrossWeight().getWeightValue().length() - packageDetails.getGoodsGrossWeight().getWeightValue().indexOf(".") - 1) > 3)) {
-                    errors.add(ValidationError.builder(messages, ERROR_215094).identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue()).actualLength(loopIndex + 1).build());
+                    errors.add(ValidationError.builder(cargoMessages, ERROR_215094).identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue()).actualLength(loopIndex + 1).build());
                 }
             } catch (Exception ex) {
-                errors.add(ValidationError.builder(messages, ERROR_215094)
+                errors.add(ValidationError.builder(cargoMessages, ERROR_215094)
                         .identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue())
+                        .actualLength(loopIndex + 1).build());
+            }
+        }
+        return errors;
+    }
+
+    public void checkPackageType(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
+        if (packageDetails.calcPackageTypeCodeType() != null
+                && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
+                && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
+            if (!referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue()).isPresent()) {
+                errors.add(ValidationError.builder(cargoMessages, ERROR_215079)
+                        .identifierValue(packageDetails.getTypeValue())
                         .actualLength(loopIndex + 1).build());
             }
         }
     }
 
-    public void checkPackageType(PackageDetails packageDetails, int loopIndex) {
-        if (packageDetails.calcPackageTypeCodeType() != null
-                && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
-                && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
-            if (!referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue()).isPresent()) {
-                errors.add(ValidationError.builder(messages, ERROR_215079)
-                        .identifierValue(packageDetails.getTypeValue())
-                        .actualLength(loopIndex + 1).build());
-            }
+    public List<ValidationError> checkReferenceLength(PackageDetails packageDetails, List<ValidationError> errors) {
+        if (packageDetails.getGoodsReferences() != null) {
+            packageDetails.getGoodsReferences().stream().forEach(reference -> {
+                        switch (reference.getType().toString()) {
+                            case "UniqueConsignmentNumber":
+                            case "CanadianCargoControlNumber":
+                                if (StringUtils.isNotBlank(reference.getValue()) && reference.getValue().length() > 45) {
+                                    errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                            .name(reference.getType().getDescription())
+                                            .actualLength(45)
+                                            .identifierValue(reference.getValue().substring(0, 25))
+                                            .build());
+                                }
+                                break;
+                            default:
+                                if (StringUtils.isNotBlank(reference.getValue()) && reference.getValue().length() > 35) {
+                                    errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                            .name(reference.getType().getDescription())
+                                            .actualLength(35)
+                                            .identifierValue(reference.getValue().substring(0, 25))
+                                            .build());
+                                }
+                                break;
+
+                        }
+                    }
+            );
         }
+        return errors;
     }
 
 }

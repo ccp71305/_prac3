@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 
 public enum BookingState {
     REQUEST(true, false, "requestBooking", "Requested"),
@@ -137,6 +138,8 @@ public enum BookingState {
     private boolean active;
     private boolean carrierStatus;
     private String contextCode;
+
+    @Getter
     private String displayCode;
 
     private BookingState(boolean active, boolean isCarrierStatus, String contextCode, String displayCode) {

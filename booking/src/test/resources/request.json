@@ -36,7 +36,7 @@
   "serviceType": "FCLLCL",
   "complianceDetails": {
     "filer": "Carrier",
-    "filerID": "FILERID_MxfP14UAx"
+    "filerID": "FILE"
   },
 
   "generalComments": ["_2VpgLla", "_0ep3PAte0"],
@@ -90,6 +90,23 @@
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
         "countryName": "ADSCO_CNTRY_NAME"
+    },
+    "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
+  }, {
+    "locationType": "BookingOffice",
+    "locationDate": {
+      "type": "BLReleaseDate",
+      "dateValue": "20180104",
+      "dateFormat": "CCYYMMDD"
+    },
+    "identifierType": "UNLOC",
+    "identifierValue": "ADSCO",
+    "city": "ADSCO_CITY_gepRaqP",
+    "subdivision": "ADSCO_SUBDIVISION_SjKtkVfK",
+    "country": {
+      "countryCodeType": "ISO",
+      "countryCodeValue": "AD",
+      "countryName": "ADSCO_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }

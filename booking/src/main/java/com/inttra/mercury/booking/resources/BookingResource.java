@@ -18,6 +18,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import org.apache.commons.lang3.StringUtils;
@@ -64,6 +65,8 @@ public class BookingResource {
     private ValidationService validationService;
 
     private NetworkParticipantService participantService;
+    
+    private EventLogger eventLogger;
 
     @Inject
     public BookingResource(BookingService bookingService,
@@ -95,19 +98,19 @@ public class BookingResource {
     @Timed
     @POST
     @Path("/request")
+    @RolesAllowed({"BOOKING_RAC"})
     @ApiOperation(value = "Submit a new booking request", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response request(@Context SecurityContext sc, BookingRequestContract contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
 
-        //Will need to revisit for Amend Cancel etc...
         TransactionParty party = contract.getParty(PartyRole.Booker);
         if ( party == null ) {
             party = new TransactionParty();
             contract.addTransactionParty(party);
         }
         setBooker(actor, party);
-        return calcResponse(bookingService.request((InttraPrincipal) actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.request((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -125,6 +128,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/confirm")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Confirm a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response confirm(@Context SecurityContext sc,
@@ -132,7 +136,7 @@ public class BookingResource {
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -152,6 +156,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/amend")
+    @RolesAllowed({"BOOKING_RAC"})
     @ApiOperation(value = "Amend a submitted booking", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response amend(@Context SecurityContext sc,
@@ -159,7 +164,7 @@ public class BookingResource {
                                BookingRequestContract contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.amend((InttraPrincipal) actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.amend((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -179,6 +184,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/cancel")
+    @RolesAllowed({"BOOKING_RAC"})
     @ApiOperation(value = "Cancel a submitted booking", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response cancel(@Context SecurityContext sc,
@@ -186,7 +192,7 @@ public class BookingResource {
                                 CancelMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -206,6 +212,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/decline")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Decline a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response decline(@Context SecurityContext sc,
@@ -213,7 +220,7 @@ public class BookingResource {
                                  DeclineMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.decline(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.decline(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -233,6 +240,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/replace")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Replace a submitted booking", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response replace(@Context SecurityContext sc,
@@ -240,7 +248,7 @@ public class BookingResource {
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.replace(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.replace(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -260,6 +268,7 @@ public class BookingResource {
     @Timed
     @POST
     @Path("{inttraReferenceId}/acknowledge")
+    @RolesAllowed({"BOOKING_CPD"})
     @ApiOperation(value = "Acknowledge a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response acknowledge(@Context SecurityContext sc,
@@ -267,7 +276,7 @@ public class BookingResource {
                                      ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return calcResponse(bookingService.pending(actor, contract, calcDefaultChannel(actor)));
+        return calcResponse(bookingService.pending(actor, contract, calcDefaultChannel(actor), null));
     }
 
     @Timed

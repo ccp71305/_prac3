@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
 public class SupplyMatchingBBTest {
-    private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/payload/";
+    private static final String PAYLOAD_DIR = "src/test/java/bb/bookingnotice/supplymatching/";
     private static final String ACCESS_TOKEN = "Bearer {{user_access_token}}";
     private static final double TEU_SIZE_P5G0 = 2.65;
 
@@ -73,13 +73,13 @@ public class SupplyMatchingBBTest {
         assertThat(supplies).hasSize(1);
 
         //when
-        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request-1.json"));
 
-        File bookingNoticeAmendsFile = new File(PAYLOAD_DIR + "booking-notice-amend.json");
+        File bookingNoticeAmendsFile = new File(PAYLOAD_DIR + "booking-notice-amend-1.json");
         BookingNotice[] bookingNoticeAmend = TestUtil.fromJson(bookingNoticeAmendsFile, BookingNotice[].class);
         submitBookingNotice(bookingNoticeAmendsFile);
 
-        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm-1.json"));
         submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request-2.json"));
 
         File bookingNoticeAmendsFile2 = new File(PAYLOAD_DIR + "booking-notice-amend-2.json");
@@ -115,8 +115,8 @@ public class SupplyMatchingBBTest {
         Supply[] supplies = saveSupplies(contract);
         assertThat(supplies).hasSize(1);
 
-        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request.json"));
-        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-request-1.json"));
+        submitBookingNotice(new File(PAYLOAD_DIR + "booking-notice-confirm-1.json"));
 
         Contract[] contractsBefore = getContracts();
         assertThat(contractsBefore[0].getSupplyBookings()).hasSize(1);
@@ -134,9 +134,9 @@ public class SupplyMatchingBBTest {
         //given
         Contract contract = saveContract();
         Supply[] supplies = saveSupplies(contract);
-        BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-request.json"), BookingNotice[].class);
+        BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-request-1.json"), BookingNotice[].class);
         BookingNotice[] bookingNoticeRequests2 = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-request-2.json"), BookingNotice[].class);
-        BookingNotice[] bookingNoticeConfirm = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-confirm.json"), BookingNotice[].class);
+        BookingNotice[] bookingNoticeConfirm = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-confirm-1.json"), BookingNotice[].class);
         BookingNotice[] bookingNoticeConfirm2 = TestUtil.fromJson(new File(PAYLOAD_DIR + "booking-notice-confirm-2.json"), BookingNotice[].class);
         List<BookingNotice> bookingNotices = Stream.of(bookingNoticeRequests, bookingNoticeRequests2, bookingNoticeConfirm, bookingNoticeConfirm2)
                 .flatMap(Arrays::stream).collect(toList());
@@ -177,12 +177,12 @@ public class SupplyMatchingBBTest {
     }
 
     private void submitBookingNoticeConfirm() {
-        File bookingNoticeConfirmFile = new File(PAYLOAD_DIR + "booking-notice-confirm.json");
+        File bookingNoticeConfirmFile = new File(PAYLOAD_DIR + "booking-notice-confirm-1.json");
         submitBookingNotice(bookingNoticeConfirmFile);
     }
 
     private int submitBookingNoticeAmend() {
-        File bookingNoticeAmendFile = new File(PAYLOAD_DIR + "booking-notice-amend.json");
+        File bookingNoticeAmendFile = new File(PAYLOAD_DIR + "booking-notice-amend-1.json");
         BookingNotice[] bookingNoticeAmends = TestUtil.fromJson(bookingNoticeAmendFile, BookingNotice[].class);
         BookingNotice bookingNoticeAmend = bookingNoticeAmends[0];
         int amendCount = bookingNoticeAmend.getContainers().get(0).getCount();
@@ -191,7 +191,7 @@ public class SupplyMatchingBBTest {
     }
 
     private BookingNotice submitBookingNoticeRequest() {
-        File bookingNoticeRequestFile = new File(PAYLOAD_DIR + "booking-notice-request.json");
+        File bookingNoticeRequestFile = new File(PAYLOAD_DIR + "booking-notice-request-1.json");
         BookingNotice[] bookingNoticeRequests = TestUtil.fromJson(bookingNoticeRequestFile, BookingNotice[].class);
         BookingNotice bookingNoticeRequest = bookingNoticeRequests[0];
         submitBookingNotice(bookingNoticeRequestFile);

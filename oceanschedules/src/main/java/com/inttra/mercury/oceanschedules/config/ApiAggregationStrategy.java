@@ -6,17 +6,20 @@ import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.SpilScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.WeccLinesScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.WeccLinesScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.spil.SpilScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.ElasticSearchScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.WecLinesScheduleTranslatorFunction;
+import com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import lombok.Data;
@@ -71,6 +74,8 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleRequestConfigurator)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WeccLinesScheduleRequestConfigurator())
+                .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
+                        new SpilScheduleRequestConfigurator())
                 .build();
     }
 
@@ -86,6 +91,8 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleTranslatorFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WecLinesScheduleTranslatorFunction())
+                .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
+                        new SpilScheduleTranslatorFunction())
                 .build();
     }
 
@@ -102,7 +109,9 @@ public final class ApiAggregationStrategy {
                 .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
                         hamburgSudScheduleEnrichmentFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
-                        new WeccLinesScheduleEnrichmentFunction(geographyClient, cutoffOffsetService)).
-                build();
+                        new WeccLinesScheduleEnrichmentFunction(geographyClient, cutoffOffsetService))
+                .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
+                        new SpilScheduleEnrichmentFunction(geographyClient, cutoffOffsetService))
+                .build();
     }
 }

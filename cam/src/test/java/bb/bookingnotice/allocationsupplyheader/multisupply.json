@@ -1,0 +1,30 @@
+{
+  "details": {
+    "supplyBy": "PORT",
+    "contractId": "TO BE DEFINED",
+    "serviceId": 1827,
+    "tradeLane": "AS-AS",
+    "carrierParticipantId": 171,
+    "comments": ""
+  },
+  "supplies": [
+    {
+      "yearAndWeek": 201819,
+      "rateType": "FAK",
+      "teuQuantity": 104,
+      "portLocationId": 222100
+    },
+    {
+      "yearAndWeek": 201819,
+      "rateType": "NAC",
+      "teuQuantity": 104,
+      "portLocationId": 222100
+    },
+    {
+      "yearAndWeek": 201820,
+      "rateType": "FAK",
+      "teuQuantity": 104,
+      "portLocationId": 222100
+    }
+  ]
+}

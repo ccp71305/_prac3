@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -30,6 +31,7 @@ import java.util.Map;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,7 +56,7 @@ public class BookingProcessorTaskTest {
         partyLocator = mock(PartyLocator.class);
         outboundService = mock(OutboundService.class);
 
-        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator,outboundService);
+        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator,outboundService, Mockito.mock(EventLogger.class));
     }
 
     @BeforeMethod
@@ -84,12 +86,12 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        when(bookingService.request(any(), eq(contract), eq(Channel.EDI))).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
+        when(bookingService.request(any(), eq(contract), eq(Channel.EDI), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
         processor.process(Collections.singletonList(message));
 
         //Then
         try {
-            verify(bookingService).request(any(), eq(contract), eq(Channel.EDI));
+            verify(bookingService).request(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -119,7 +121,7 @@ public class BookingProcessorTaskTest {
 
         //Then
         try {
-            verify(bookingService).confirm(any(), eq(contract), eq(Channel.EDI));
+            verify(bookingService).confirm(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -149,7 +151,7 @@ public class BookingProcessorTaskTest {
 
         //Then
         try {
-            verify(bookingService).pending(any(), eq(contract), eq(Channel.EDI));
+            verify(bookingService).pending(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -179,11 +181,11 @@ public class BookingProcessorTaskTest {
         BookingValidationException ex = new BookingValidationException("Error", Collections.emptyList(), contract, new EnrichedAttributes());
 
         //External Error call Outbound Service process validation errors test.
-        when(bookingService.request(any(), any(), any())).thenThrow(ex);
+        when(bookingService.request(any(), any(), any(), any())).thenThrow(ex);
         processor.process(Collections.singletonList(message));
 
         verify(outboundService).processBusinessErrors(eq(contract), any(),
-                any(), eq(metaData));
+                any(), any(MetaData.class));
 
     }
 
@@ -209,7 +211,7 @@ public class BookingProcessorTaskTest {
         //Internal error no outbound service calls.
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
     }
 
     @Test
@@ -234,7 +236,7 @@ public class BookingProcessorTaskTest {
         //Internal error no outbound service calls.
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
     }
 
     @Test
@@ -259,7 +261,7 @@ public class BookingProcessorTaskTest {
         //Internal error no outbound service calls.
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
     }
 
     @Test
@@ -282,10 +284,10 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        when(bookingService.request(any(), any(), any())).thenThrow(NumberFormatException.class);
+        when(bookingService.request(any(), any(), any(), any())).thenThrow(NumberFormatException.class);
         processor.process(Collections.singletonList(message));
 
-        verify(outboundService).processInternalError(any(), any(), any(), any(MetaData.class));
+        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
 
     }
 

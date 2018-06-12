@@ -86,7 +86,7 @@ awsConfig:
   componentName: os-inbound
 
 s3WorkspaceBucket: inttra-int-workspace
-s3PortPairDestinationPrefix: os/staging
+s3StagingPath: os/staging
 
 portPairSchedulesPerFileLimit: 500000
 

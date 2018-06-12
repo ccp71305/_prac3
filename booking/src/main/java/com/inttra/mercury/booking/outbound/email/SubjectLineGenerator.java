@@ -2,7 +2,10 @@ package com.inttra.mercury.booking.outbound.email;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -10,6 +13,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -17,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 class SubjectLineGenerator {
 
     private static int MAX_SUBJECT_LENGTH = 256;
@@ -27,9 +32,23 @@ class SubjectLineGenerator {
 
         Contract contract = (Contract) vars.get("Contract");
         if (contract instanceof BookingRequestContract) {
-            subjectDetails.add("Booking Request");
+            if (contract.getBookingStateValue() == BookingState.REQUEST) {
+                subjectDetails.add("Booking Request");
+            } else if (contract.getBookingStateValue() == BookingState.AMEND) {
+                subjectDetails.add("Booking Amended");
+            }
         } else if (contract instanceof ConfirmPendingMessage) {
-            subjectDetails.add("Your Booking Confirmed");
+            if (contract.getBookingStateValue() == BookingState.CONFIRM) {
+                subjectDetails.add("Your Booking Confirmed");
+            } else if (contract.getBookingStateValue() == BookingState.PENDING) {
+                subjectDetails.add("Your Booking in Pending Status");
+            }
+        } else if (contract instanceof DeclineMessage) {
+            subjectDetails.add("Your Booking Declined");
+        } else if (contract instanceof CancelMessage) {
+            subjectDetails.add("Booking Cancelled");
+        } else {
+            log.error("No contract type matched when generate subject lines");
         }
 
         subjectDetails.addAll(generateLabels(vars));
@@ -42,7 +61,7 @@ class SubjectLineGenerator {
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
         subjectDetails.add("IR=" + contract.getInttraReference());
-        subjectDetails.add("REV=1");
+        subjectDetails.add("REV=" + vars.get("Version"));
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
         if (carrierParty != null) {
             // Display alias or scac or company id
@@ -73,27 +92,31 @@ class SubjectLineGenerator {
             if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
                 subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
             }
-        } else if (contract instanceof ConfirmPendingMessage) {
-            List<BCReference> carrierBookingNumber = (List<BCReference>) vars.get("BookingNumber");
-            if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
-                subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
-            }
-            List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
-            if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
-                subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+        } else if (contract instanceof ConfirmPendingMessage || contract instanceof DeclineMessage) {
+
+            // TODO : Need confirm that booking number for decline/cancel need to come from last customer version
+            if (contract instanceof ConfirmPendingMessage) {
+                List<BCReference> carrierBookingNumber = (List<BCReference>) vars.get("BookingNumber");
+                if (carrierBookingNumber != null && carrierBookingNumber.size() == 1) {
+                    subjectDetails.add("BN=" + carrierBookingNumber.get(0).getReferenceValue());
+                }
+                List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
+                if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
+                    subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
+                }
             }
 
             // References values for SID, SR and FFR must be promoted from latest customer version if available.
-            EmailReferences referenceNumberFromRequest = (EmailReferences) vars.get("ReferenceNumberFromRequest");
-            if (referenceNumberFromRequest != null) {
-                if (referenceNumberFromRequest.getShipmentID() != null) {
-                    subjectDetails.add("SID=" + referenceNumberFromRequest.getShipmentID());
+            EmailReferences referenceNumberFromRequestAmend = (EmailReferences) vars.get("ReferenceNumberFromRequestAmend");
+            if (referenceNumberFromRequestAmend != null) {
+                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipmentID())) {
+                    subjectDetails.add("SID=" + referenceNumberFromRequestAmend.getShipmentID());
                 }
-                if (referenceNumberFromRequest.getShipperReferenceNumber() != null) {
-                    subjectDetails.add("SR=" + referenceNumberFromRequest.getShipperReferenceNumber());
+                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipperReferenceNumber())) {
+                    subjectDetails.add("SR=" + referenceNumberFromRequestAmend.getShipperReferenceNumber());
                 }
-                if (referenceNumberFromRequest.getFreightForwarderRefNumber() != null) {
-                    subjectDetails.add("FFR=" + referenceNumberFromRequest.getFreightForwarderRefNumber());
+                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())) {
+                    subjectDetails.add("FFR=" + referenceNumberFromRequestAmend.getFreightForwarderRefNumber());
                 }
             }
         }
@@ -101,7 +124,7 @@ class SubjectLineGenerator {
         TransactionParty bookerParty = (TransactionParty) vars.get("Booker");
         if (bookerParty != null) {
             String displayValue = getAliasScacOrCompanyId(bookerParty);
-            if (displayValue != null) {
+            if (StringUtils.isNotEmpty(displayValue)) {
                 subjectDetails.add("BPC=" + displayValue);
             }
         }
@@ -145,10 +168,10 @@ class SubjectLineGenerator {
         if (firstMainCarriage != null) {
             String vesselName = firstMainCarriage.getVesselName();
             String conveyanceNumber = firstMainCarriage.getConveyanceNumber();
-            if (vesselName != null) {
+            if (StringUtils.isNotEmpty(vesselName)) {
                 subjectDetails.add("VES=" + vesselName);
             }
-            if (conveyanceNumber != null) {
+            if (StringUtils.isNotEmpty(conveyanceNumber)) {
                 subjectDetails.add("VOY=" + conveyanceNumber);
             }
         }

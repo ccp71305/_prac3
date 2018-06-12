@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -24,6 +26,8 @@ public class OptionalValidations {
 	static final String ERROR_201202 = "201202";
 	
 	static final String ERROR_201229 = "201229";
+	
+	static final String ERROR_201228 = "201228";
 	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
@@ -67,7 +71,7 @@ public class OptionalValidations {
 			List<CargoLine> cargoLines = request.getCargoLines();
 			if (cargoLines != null) {
 				for (CargoLine cargoLine : cargoLines) {
-					if (!check(cargoLine)) {
+					if (!checkWeight(cargoLine)) {
 						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(cargoLine.getLineNumber()).build());
 					}
 				}
@@ -79,24 +83,24 @@ public class OptionalValidations {
 
 	}
 	
-	boolean check(CargoLine cargoLine) {
-		return check(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
+	boolean checkWeight(CargoLine cargoLine) {
+		return checkWeight(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
 	}
 	
-	static boolean check(OuterPackage outerPackage) {
+	static boolean checkWeight(OuterPackage outerPackage) {
 		
 		Optional<PackageDetails> packageDetails = Optional.ofNullable(outerPackage)
 				.map(OuterPackage::getPackageDetails);
 		
-		return check(packageDetails.map(PackageDetails::getGoodsGrossWeight)) && 
-				check(packageDetails.map(PackageDetails::getSplitGoodsDetailsList).orElse(Collections.emptyList()));
+		return checkWeight(packageDetails.map(PackageDetails::getGoodsGrossWeight)) && 
+				checkWeight(packageDetails.map(PackageDetails::getSplitGoodsDetailsList).orElse(Collections.emptyList()));
 	}
 	
-	static boolean check(List<SplitGoodsDetails> splitGoodsDetailsList) {
+	static boolean checkWeight(List<SplitGoodsDetails> splitGoodsDetailsList) {
 		if (splitGoodsDetailsList != null && !splitGoodsDetailsList.isEmpty()) {
 			return Optional.of(splitGoodsDetailsList)
 					.flatMap(x -> x.stream()
-							.map(y -> check(y))
+							.map(y -> checkWeight(y))
 							.filter(z -> z)
 							.findFirst())
 					.orElse(false);
@@ -106,16 +110,50 @@ public class OptionalValidations {
 		}
 	}
 	
-	static boolean check(SplitGoodsDetails splitGoodsDetails) {
-		return check(Optional.ofNullable(splitGoodsDetails).map(SplitGoodsDetails::getGrossWeight));
+	static boolean checkWeight(SplitGoodsDetails splitGoodsDetails) {
+		return checkWeight(Optional.ofNullable(splitGoodsDetails).map(SplitGoodsDetails::getGrossWeight));
 	}
 	
-	static boolean check(Equipment equipment) {
-		return check(Optional.ofNullable(equipment).map(Equipment::getNetWeight));
+	static boolean checkWeight(Equipment equipment) {
+		return checkWeight(Optional.ofNullable(equipment).map(Equipment::getNetWeight));
 	}
 	
-	static boolean check(Optional<Weight> weight) {
+	static boolean checkWeight(Optional<Weight> weight) {
 		return weight != null && weight.map(x -> x.getWeightValue() != null).orElse(false);
+	}
+	
+	@SuppressWarnings("unchecked")
+	@ValidationRuleInfo(ruleName = "hsCodeRequired")
+	public List<ValidationError<BookingRequestContract>> hsCodeRequired(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+
+		if (contract instanceof BookingRequestContract) {
+			
+			BookingRequestContract request = (BookingRequestContract)contract;
+			
+			List<CargoLine> cargoLines = request.getCargoLines();
+			if (cargoLines != null) {
+				for (CargoLine cargoLine : cargoLines) {
+					if (!checkHsCode(cargoLine)) {
+						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(cargoLine.getLineNumber()).build());
+					}
+				}
+			}
+			
+		}
+		
+		return errors;
+	}
+	
+	static boolean checkHsCode(CargoLine cargoLine) {
+		return checkHsCode(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
+	}
+	
+	static boolean checkHsCode(OuterPackage outerPackage) {
+		return Optional.ofNullable(outerPackage)
+				.map(OuterPackage::getPackageDetails)
+				.map(x -> x.getGoodsClassificationType() != null && !StringUtils.isBlank(x.getGoodsClassificationValue()))
+				.orElse(false);
 	}
 
 }

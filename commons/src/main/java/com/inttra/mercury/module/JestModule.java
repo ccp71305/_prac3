@@ -45,16 +45,21 @@ public class JestModule extends AbstractModule {
     	if (StringUtils.isNullOrEmpty(config.getUsername())) {
     		return newAwsSigningClient(config.getEndpointUrl(),
     				config.getRegion(),
-    				config.getService());
+    				config.getService(),
+    				config.getConnTimeoutMillis(),
+    				config.getReadTimeoutMillis());
     	}
     	else {
     		return newUsernamePasswordClient(config.getEndpointUrl(),
     				config.getUsername(),
-    				config.getPassword());
+    				config.getPassword(),
+    				config.getConnTimeoutMillis(),
+    				config.getReadTimeoutMillis());
     	}
     }
     
-    public static final JestClient newAwsSigningClient(String endpointUrl, String region, String service) {
+    public static final JestClient newAwsSigningClient(String endpointUrl, String region, String service, 
+    		int connTimeoutMillis, int readTimeoutMillis) {
         final Supplier<LocalDateTime> clock = () -> LocalDateTime.now(ZoneOffset.UTC);
         AWSCredentialsProvider awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
 		AwsRegionProvider regionProvider = new DefaultAwsRegionProviderChain();
@@ -74,12 +79,15 @@ public class JestModule extends AbstractModule {
         
     }
     
-    public static final JestClient newUsernamePasswordClient(String endpointUrl, String username, String password) {
+    public static final JestClient newUsernamePasswordClient(String endpointUrl, String username, String password,
+    		int connTimeoutMillis, int readTimeoutMillis) {
 
     	JestClientFactory factory = new JestClientFactory();
 
     	factory.setHttpClientConfig(new HttpClientConfig.Builder(endpointUrl)
     			.defaultCredentials(username, password)
+    			.connTimeout(connTimeoutMillis)
+    			.readTimeout(readTimeoutMillis)
     			.build());
 
     	JestClient client = factory.getObject();

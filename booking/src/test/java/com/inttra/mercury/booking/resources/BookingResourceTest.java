@@ -34,13 +34,13 @@ public class BookingResourceTest {
 		user.setNetworkParticipantId(TestSupport.genRandomInt(100, 200));
 
 		BookingService bookingService = Mockito.mock(BookingService.class);
-		Mockito.when(bookingService.request(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
-		Mockito.when(bookingService.pending(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
-		Mockito.when(bookingService.confirm(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
-		Mockito.when(bookingService.cancel(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
-		Mockito.when(bookingService.decline(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
-		Mockito.when(bookingService.amend(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
-		Mockito.when(bookingService.replace(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.request(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.pending(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.confirm(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.cancel(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.decline(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.amend(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
+		Mockito.when(bookingService.replace(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.isNull())).thenReturn(new BookingResult(Collections.emptyList(), BookingDisposition.REJECTED));
 
 		ValidationService validationService = Mockito.mock(ValidationService.class);
 

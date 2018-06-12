@@ -33,7 +33,7 @@
   "pendingDescription": "PENDINGDESCRIPTION_oulBS6s",
   "complianceDetails": {
     "filer": "NotCarrier",
-    "filerID": "FILERID_XUKHS"
+    "filerID": "FILE"
   },
   "generalComments": ["_Hac1T", "_Og6ngzAbv"],
   "carrierCommoditySummary": ["_1qi8MEX", "_azeTSn2"],
@@ -88,13 +88,13 @@
   "references": [{
     "referenceType": "BookingNumber",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_k46UN",
-    "expiryDate": "EXPIRYDATE_MOjBoFxDw"
+    "issueDate": "20180408",
+    "expiryDate": "20190529"
   }, {
     "referenceType": "VehicleIdentificationNumber",
     "dateFormat": "CCYYMMDDHHMM",
-    "issueDate": "ISSUEDATE_fgD4DR4HY",
-    "expiryDate": "EXPIRYDATE_W1WYq"
+    "issueDate": "20180408",
+    "expiryDate": "20190529"
   }
   ],
   "parties": [{
@@ -298,14 +298,14 @@
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_phwxt1jrw",
-          "issueDate": "ISSUEDATE_gUWa8d",
-          "expiryDate": "EXPIRYDATE_JXp6UjdiE"
+          "issueDate": "20180408",
+          "expiryDate": "20190529"
         }, {
           "type": "VehicleIdentificationNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_MzCte4p",
-          "issueDate": "ISSUEDATE_utjLTU7Rg",
-          "expiryDate": "EXPIRYDATE_liydUt"
+          "issueDate": "20180408",
+          "expiryDate": "20190529"
         }
         ],
         "marks": ["_EHMhlXiy", "_xIDJEMa"],
@@ -370,16 +370,16 @@
         },
         "goodsReferences": [{
           "type": "UniqueConsignmentNumber",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "value": "VALUE_EhEWDrH",
-          "issueDate": "ISSUEDATE_MDrjN3D8",
-          "expiryDate": "EXPIRYDATE_DwYerzo"
+          "issueDate": "20180408",
+          "expiryDate": "20190529"
         }, {
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_Gzndnui",
-          "issueDate": "ISSUEDATE_oi0YDf7Za",
-          "expiryDate": "EXPIRYDATE_8fvMnvH"
+          "issueDate": "20180408",
+          "expiryDate": "20190529"
         }
         ],
         "marks": ["_0ACfFgLr", "_G63D6No8"],

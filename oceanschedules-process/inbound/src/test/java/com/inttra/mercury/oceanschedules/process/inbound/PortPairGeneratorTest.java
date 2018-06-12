@@ -12,8 +12,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RunWith(JMockit.class)
 public class PortPairGeneratorTest {
@@ -85,7 +87,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 1", 1, portPairSchedulesByScacCode.values().size());
@@ -134,7 +136,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.clear();
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
@@ -193,7 +195,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
@@ -297,7 +299,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, portPairSchedulesByScacCode.values().iterator().next().size());
@@ -401,9 +403,74 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalObject(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
         Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
+    }
+
+    @Test
+    public void testScheduleIdSuccess() throws Exception {
+        System.out.println("testScheduleIdSuccess");
+        responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULSTA\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
+        Set<String> hashSet = new HashSet<>();
+        portPairSchedulesByScacCode.entrySet().forEach(entry -> {
+            List<PortPairSchedule> portPairSchedules = entry.getValue();
+            for(PortPairSchedule portPairSchedule: portPairSchedules){
+                hashSet.add(portPairSchedule.getHashString());
+            }
+        });
+        Assert.assertEquals("Expect Hashset size to be 2", 2, hashSet.size());
     }
 }

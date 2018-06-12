@@ -41,6 +41,8 @@ public class NetworkParticipant {
 
     private Contact contact;
 
+    private List<ParticipantModule> moduleStatus;
+
     @Size(max = 35)
     private String status;
 

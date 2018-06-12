@@ -133,7 +133,7 @@ public class ValidationSupportTest {
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
                 Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
-                Assert.assertEquals(errorsInvalid.get(i).getCode(), "200035"); // country overrides default size code
+                Assert.assertEquals(errorsInvalid.get(i).getCode(), "999990"); // country overrides default size code
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("Country Name cannot exceed 70"));
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {

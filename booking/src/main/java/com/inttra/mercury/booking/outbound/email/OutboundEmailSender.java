@@ -36,55 +36,60 @@ import lombok.extern.slf4j.Slf4j;
 public class OutboundEmailSender {
 
     private TemplateEmailSender templateEmailSender;
-    private RequestEmailVariablesConverter requestEmailVariablesConverter;
+    private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
+    private DeclineEmailVariablesConverter declineEmailVariablesConverter;
     private SubjectLineGenerator subjectLineGenerator;
     private MetadataVariableConverter metadataVariableConverter;
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
     public OutboundEmailSender(TemplateEmailSender templateEmailSender,
-                               RequestEmailVariablesConverter requestEmailVariablesConverter,
+                               RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
+                               DeclineEmailVariablesConverter declineEmailVariablesConverter,
                                SubjectLineGenerator subjectLineGenerator,
                                MetadataVariableConverter metadataVariableConverter,
                                EmailSenderConfig emailSenderConfig) {
         this.templateEmailSender = templateEmailSender;
-        this.requestEmailVariablesConverter = requestEmailVariablesConverter;
+        this.requestAmendEmailVariablesConverter = requestAmendEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
+        this.declineEmailVariablesConverter = declineEmailVariablesConverter;
         this.subjectLineGenerator = subjectLineGenerator;
         this.metadataVariableConverter = metadataVariableConverter;
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public void sendSuccessEmail(Contract contract, List<String> recipients, Channel channel, EmailReferences emailReferences) {
+    public void sendSuccessEmail(Contract contract,
+                                 List<String> recipients,
+                                 Channel channel,
+                                 EmailReferences emailReferences,
+                                 int version) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
 
         Map<String, Object> vars;
         switch (contract.getBookingStateValue()) {
-            case REQUEST:
+            case REQUEST: case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestEmailVariablesConverter.convert(request, channel);
+                vars = requestAmendEmailVariablesConverter.convert(request, channel, version);
                 subjectLineGenerator.populateSubject(vars);
-                templateEmailSender.sendTemplateEmail("RequestTemplate", recipients, vars);
+                templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
-            case PENDING:
-                break;
-
-            case CONFIRM:
+            case PENDING: case CONFIRM:
                 ConfirmPendingMessage confirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences);
+                vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, emailReferences, version);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
-            case AMEND:
-                break;
-
             case DECLINE:
+                DeclineMessage decline = (DeclineMessage) contract;
+                vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
+                subjectLineGenerator.populateSubject(vars);
+                templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
             case CANCEL:
@@ -111,22 +116,22 @@ public class OutboundEmailSender {
             case REQUEST:
             case AMEND:
                 BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestEmailVariablesConverter.convert(request, null);
+                vars = requestAmendEmailVariablesConverter.convert(request, null, null);
                 break;
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null);
+                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
             case DECLINE:
                 DeclineMessage declineMessage = (DeclineMessage) contract;
-                //vars = requestEmailVariablesConverter.convert(declineMessage);
+                //vars = requestAmendEmailVariablesConverter.convert(declineMessage);
                 break;
             case CANCEL:
                 CancelMessage cancelMessage = (CancelMessage) contract;
-                //vars = requestEmailVariablesConverter.convert(cancelMessage);
+                //vars = requestAmendEmailVariablesConverter.convert(cancelMessage);
                 break;
             default:
                 log.error("No Booking state matched when sending email");
@@ -168,21 +173,21 @@ public class OutboundEmailSender {
                 case REQUEST:
                 case AMEND:
                     BookingRequestContract request = (BookingRequestContract) contract;
-                    vars = requestEmailVariablesConverter.convert(request, Channel.EDI);
+                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null);
                     break;
                 case PENDING:
                 case CONFIRM:
                     ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null);
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null);
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
                 case DECLINE:
                     DeclineMessage declineMessage = (DeclineMessage) contract;
-                    //vars = requestEmailVariablesConverter.convert(declineMessage);
+                    //vars = requestAmendEmailVariablesConverter.convert(declineMessage);
                     break;
                 case CANCEL:
                     CancelMessage cancelMessage = (CancelMessage) contract;
-                    //vars = requestEmailVariablesConverter.convert(cancelMessage);
+                    //vars = requestAmendEmailVariablesConverter.convert(cancelMessage);
                     break;
                 default:
                     log.error("No Booking state matched when sending email");

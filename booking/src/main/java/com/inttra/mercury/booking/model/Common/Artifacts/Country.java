@@ -16,12 +16,12 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Country {
 	
-	public static final String ERROR_200035 = "200035";
+	public static final String ERROR_999990 = "999990";
 	
     private String countryCodeType;
 
     private String countryCodeValue;
 
-    @Size(max = 70, message = ERROR_200035)
+    @Size(max = 70, message = ERROR_999990)
     private String countryName;
 }

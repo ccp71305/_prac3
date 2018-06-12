@@ -1,0 +1,96 @@
+package com.inttra.mercury.oceanschedules.process.common.eventhandler.logging;
+
+import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableList;
+import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import lombok.extern.slf4j.Slf4j;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Maintains a list of "messages" which can be persisted to S3
+ * A "message" can be any serializable object
+ */
+@Slf4j
+public class InformationLogger {
+    private final S3WorkspaceService s3WorkspaceService;
+    private final List<Object> messages = new ArrayList<>();
+
+    @Inject
+    public InformationLogger(S3WorkspaceService s3WorkspaceService) {
+        this.s3WorkspaceService = s3WorkspaceService;
+    }
+
+    private String createFilename(String folder) {
+        String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+        String filename = UUID.randomUUID().toString();
+        return folder +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                processDate +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                filename +
+                ".json";
+    }
+
+    /**
+     * Save list of messages as a JSON formatted file to S3
+     *
+     * @param bucket - S3 bucket name
+     * @param folder - S3 prefix
+     * @param clearList - Indicator to clear list after persisting
+     *                  True means to clear list
+     *                  False means to maintain list as is
+     * @return String - Filename of persisted S3 object (format: folder/yyyy-MM-dd/UUUID.json )
+     */
+    public String saveToS3(String bucket, String folder, boolean clearList) {
+        if (Strings.isNullOrEmpty(folder)) {
+            throw new IllegalArgumentException("Folder name is required");
+        }
+        if (Strings.isNullOrEmpty(bucket)) {
+            throw new IllegalArgumentException("S3 Bucket name is required");
+        }
+
+        String key = createFilename(folder);
+        String content = ObjectMapperUtil.toJsonString(messages);
+        s3WorkspaceService.putObject(bucket, key, content);
+        if (clearList) {
+            messages.clear();
+        }
+        return key;
+    }
+
+    /**
+     * Adds a string message to list of messages
+     * @param message - String content to be recorded
+     */
+    public void addMessage(String message) {
+        messages.add(message);
+    }
+
+    /**
+     * Adds a serializable object to list of messages
+     * @param message - Object containing information to be recorded
+     */
+    public void addObject(Object message) {
+        messages.add(message);
+    }
+
+    /**
+     * Returns an immutable copy of message list
+     */
+    public List<Object> getMessageList() {
+        return ImmutableList.copyOf(messages);
+    }
+
+    /**
+     * Clears list
+     */
+    public void clearList() {
+        messages.clear();
+    }
+}

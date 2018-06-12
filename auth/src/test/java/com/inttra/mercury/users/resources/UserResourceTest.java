@@ -88,6 +88,9 @@ public class UserResourceTest {
     public static void setUp() throws Exception {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
+        when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
+        when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
+
         emailValidator = new EmailValidator();
         legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
@@ -96,7 +99,7 @@ public class UserResourceTest {
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG", "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true", "/api/v1/authn/recovery/unlock", "/api/v1/users/loginName/credentials/change_password", "/api/v1/users/loginName", "/api/v1/users/loginName/lifecycle/suspend", "/api/v1/users/loginName/lifecycle/unsuspend", "/api/v1/users/loginName/lifecycle/activate?sendEmail=false");
 
         applicationConfiguration = mock(ApplicationConfiguration.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
         when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
@@ -113,7 +116,7 @@ public class UserResourceTest {
                 templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
-                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
 
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
@@ -129,7 +132,7 @@ public class UserResourceTest {
 
     @Test
     public void validateBeforeCreate() throws Exception {
-        User user = User.builder().secondaryEmailAddress("test")
+        User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
             instance.addUser(user);

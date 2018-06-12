@@ -45,7 +45,6 @@ public class SubscriptionsResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
     public Subscription createOrUpdate(@Valid Subscription subscription) {
-
         return subscriptionsService.createOrUpdate(subscription);
     }
 
@@ -80,11 +79,7 @@ public class SubscriptionsResource {
     @Timed
     @Path("/{moduleType}")
     public List<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @QueryParam("inttraCompanyIds") @NotNull @NotEmpty List<Integer> inttraCompanyIds,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
-
-        return subscriptionsService.findAllSubscriptions(inttraCompanyIds, moduleType, contextCode);
+        @PathParam("moduleType") @NotNull ModuleType moduleType) {
+        return subscriptionsService.findAllSubscriptions(moduleType);
     }
-
 }

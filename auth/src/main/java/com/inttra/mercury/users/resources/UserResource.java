@@ -25,6 +25,7 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
@@ -52,6 +53,7 @@ public class UserResource {
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
     private final UserDao persistenceLayer;
     private final EmailValidator emailValidator;
@@ -66,6 +68,7 @@ public class UserResource {
     private final LegalAgreementDao legalAgreementDao;
     private final PTUIUserService ptuiUserService;
     private final PasswordValidationService passwordValidator;
+    private final String cfastLandingPage;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
@@ -81,6 +84,7 @@ public class UserResource {
         this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
+        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.legalAgreementDao = legalAgreementDao;
         this.ptuiUserService = ptuiUserService;
@@ -196,7 +200,8 @@ public class UserResource {
             tokenService.invalidateActiveOTTForUser(newUser.getUserId());
             Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
 
-            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&activate=true";
+            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                    + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
             emailSender.sendUserActivationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                     user.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
                     userMgmtCommEmailAddress);
@@ -230,7 +235,7 @@ public class UserResource {
             tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
             Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
 
-            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken();
+            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
             emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
                     oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
                     userMgmtCommEmailAddress);
@@ -254,30 +259,39 @@ public class UserResource {
     @Timed
     @Path("/unlock")
     public void unlockUser(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.unlockUser(user.getLoginName());
+        } else {
+            oktaUserService.unlockUser(user.getLoginName());
         }
-        oktaUserService.unlockUser(user.getLoginName());
     }
 
     @POST
     @Timed
     @Path("/suspend")
     public void suspendUser(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.suspendUser(user.getLoginName());
+        } else {
+            oktaUserService.suspendUser(user.getLoginName());
         }
-        oktaUserService.suspendUser(user.getLoginName());
     }
 
     @POST
     @Timed
     @Path("/unsuspend")
     public void unsuspendUser(User user){
-        if (Strings.isNullOrEmpty(user.getLoginName()) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.unsuspend(user.getLoginName());
+        } else {
+            oktaUserService.unsuspendUser(user.getLoginName());
         }
-        oktaUserService.unsuspendUser(user.getLoginName());
     }
 
     @POST
@@ -320,18 +334,17 @@ public class UserResource {
     @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
-                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
                 !(validatePassword(changePasswordRequest.getNewPassword())) ||
                 Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User user = getUser(changePasswordRequest.getLoginName());
         Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+        User user = persistenceLayer.getUserById(tokenObj.getUserId());
 
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            oktaUserService.activateUser(changePasswordRequest.getLoginName(), changePasswordRequest.getNewPassword());
+            oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
             tokenService.invalidateToken(changePasswordRequest.getToken());
             emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
         } else {
@@ -405,18 +418,36 @@ public class UserResource {
         //TODO: Need to get requirements for Legacy Users & Mashup of User profile from IAM
 
         List<Integer> users = persistenceLayer.getUsersOfCompany(inttraCompanyId);
+        List<Integer> legacyUsers = ptuiUserService.listUsersOfCompany(inttraCompanyId);
 
         if (users == null || users.size() == 0) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
         List<User> userList = users.stream().map(persistenceLayer::getUserById).collect(Collectors.toList());
+        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
+
+        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
+            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
+        }
+
+        for (User user : userList) {
+            User oktaUser = oktaUserService.getUser(user.getLoginName());
+            System.out.println(user.getLoginName());
+            user.setLastLogin(oktaUser.getLastLogin());
+            user.setUserStatus(oktaUser.getUserStatus());
+        }
+
         return userList;
     }
 
     private void validateUserBeforeAdd(User user) {
         if (Strings.isNullOrEmpty(user.getLoginName())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwError(user, MISSING_USER_NAME);
         }
 
         if (user.getCompanyId() == null || user.getCompanyId() == 0) {
@@ -484,4 +515,23 @@ public class UserResource {
         return validationSuccess.get();
     }
 
+    private User getUserByLogin(String loginName) {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User user = persistenceLayer.getUserbyLogin(loginName);
+
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
+
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+
+            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+        }
+
+        return user;
+    }
 }

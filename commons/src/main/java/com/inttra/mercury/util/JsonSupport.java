@@ -1,6 +1,7 @@
 package com.inttra.mercury.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +24,7 @@ public final class JsonSupport {
 		om.registerModule(new JavaTimeModule());
 		om.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 		om.configure(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE, false);
+		om.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
 		om.setSerializationInclusion(Include.NON_NULL);
 	}
 	

@@ -13,8 +13,7 @@ import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import lombok.extern.slf4j.Slf4j;
-
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -22,8 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class handles enrichment of hamburg sud schedule data

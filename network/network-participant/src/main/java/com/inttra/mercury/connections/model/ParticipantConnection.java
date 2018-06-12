@@ -25,7 +25,6 @@ public class ParticipantConnection {
     @Valid
     private ConnectionType type;
 
-    @NotBlank
     @Size(min=1, max = 35)
     private String alias;
 

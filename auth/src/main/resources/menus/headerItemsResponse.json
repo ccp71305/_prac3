@@ -1,0 +1,66 @@
+[
+  {
+    "itemName": "administration",
+    "itemLabel": "Administration",
+    "childItems": [
+      {
+        "itemName": "accounts",
+        "itemLabel": "Accounts",
+        "childItems": [
+          {
+            "itemName": "myAccount",
+            "itemLabel": "My Account",
+            "itemLinkUrl": "https://myadmin-alpha.inttra.com"
+          },
+          {
+            "itemName": "myCompanyAccount",
+            "itemLabel": "My Company's Account",
+            "itemLinkUrl": "https://www.alpha.inttra.com/admin/adminView#/adminAccount/companyAccount/profile"
+          },
+          {
+            "itemName": "childCompanies",
+            "itemLabel": "Child Companies",
+            "itemLinkUrl": "https://www.alpha.inttra.com/admin/adminView#/adminAccount/companyAccount/childCompanies/{ts}"
+          }
+        ]
+      },
+      {
+        "itemName": "connections",
+        "itemLabel": "Connections",
+        "childItems": [
+          {
+            "itemName": "carrierConnections",
+            "itemLabel": "Carrier Connections",
+            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/create"
+          },
+          {
+            "itemName": "newCarrierConnections",
+            "itemLabel": "New Carrier Connections",
+            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/workspace/myReports"
+          },
+          {
+            "itemName": "partnerConnections",
+            "itemLabel": "Partner Connections",
+            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/workspace/myTemplates"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "itemName": "profile",
+    "itemLabel": "Profile",
+    "childItems": [
+      {
+        "itemName": "myAccount",
+        "itemLabel": "My Account",
+        "itemLinkUrl": "https://myadmin-alpha.inttra.com"
+      }
+    ]
+  },
+  {
+    "itemName": "shop",
+    "itemLabel": "Shop Inttra",
+    "itemLinkUrl": "https://www.ship.inttra.com/portal/ssoShop?ts={ts}"
+  }
+]

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,8 +22,6 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.client.JestClient;
-import io.searchbox.client.JestResult;
-import io.searchbox.core.Get;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 
@@ -184,38 +183,17 @@ public class Searcher {
 	}
 	
 	public Optional<CompositeQuery> buildCompanyIdQuery(InttraPrincipal actor) {
-		if (actor.getRoles().contains("BOOKING_ADMIN")) {
-			return Optional.empty();
-		}
-		else {
-
-			List<String> companyIds = networkParticipantService
-					.getOrganizations(actor.getCompanyId().toString())
-					.stream()
-					.map(x -> x.getInttraCompanyId())
-					.collect(Collectors.toList());
-
-			return Optional.of(new CompositeQuery(new Bool(
-					null, 
-					companyIds
+		List<String> companyIds = Collections.singletonList(actor.getCompanyId().toString());
+		return Optional.of(new CompositeQuery(new Bool(
+				null,
+				companyIds
 						.stream()
 						.map(y -> new Term<String>("companyIds", y))
 						.collect(Collectors.toList()),
-					null)));
-		}
+				null)));
 	}
 	
-	public JestResult get(String bookingId) throws Exception {
-		
-		Get get = new Get.Builder(ElasticsearchSupport.INDEX_NAME, bookingId)
-				.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-				.build();
-
-		JestResult result = jestClient.execute(get);
-		
-		return result;
-	}
-	
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must) throws Exception {
 		
 		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
@@ -225,10 +203,17 @@ public class Searcher {
 			must.add(companyIds.get());
 		}
 
-		q = ElasticsearchSupport.booleanQuery(
+		if (must.isEmpty()) {
+			Bool b = new Bool();
+			b.setMust(new MatchAll());
+			q = new Query(from, size, b);
+		}
+		else {
+			q = ElasticsearchSupport.booleanQuery(
 					from, 
 					size, 
 					must.toArray(new QueryComponent<?>[must.size()]));
+		}
 
 		q.setAggs(calcDefaultAggregations());
 		
@@ -247,9 +232,11 @@ public class Searcher {
 		
 	}
 	
-	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, String query, List<QueryComponent<?>> filters) throws Exception {
+	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters) throws Exception {
 		List<QueryComponent<?>> must = filters != null ? filters : new ArrayList<QueryComponent<?>>();
-		must.add(new SimpleQueryString(query != null ? query : "", ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+		if (queryString.isPresent()) {
+			must.add(new SimpleQueryString(queryString.get(), ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
+		}
 		return doSearch(actor, from, size, sort, must);
 	}
 

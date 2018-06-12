@@ -44,7 +44,7 @@ public class CountryTest {
         
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), Country.ERROR_200035);
+        Assert.assertEquals(errors.get(0).getCode(), Country.ERROR_999990);
         Assert.assertTrue(errors.get(0).getMessage().contains("Country Name cannot exceed 70"));
         
     }

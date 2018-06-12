@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "RequestAmendTemplate",
+    "SubjectPart": "{{{ Subject }}}",
+    "HtmlPart": null,
+    "TextPart": "{{> templates/RequestAmendTemplate/TextPart}}"
+  }
+}

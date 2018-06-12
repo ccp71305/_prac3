@@ -5,17 +5,15 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
 import com.inttra.mercury.oceanschedules.persistence.ScheduleCutoffOffsetDao;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
-import lombok.extern.slf4j.Slf4j;
-
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j
 public class CutoffOffsetService {
+
     private final ScheduleCutoffOffsetDao cutoffOffsetDao;
 
     @Inject
@@ -40,7 +38,7 @@ public class CutoffOffsetService {
             return Optional.empty();
         }
         List<CutoffOffset> list = new ArrayList<CutoffOffset>();
-        for (ScheduleCutoffOffset cutoff: scheduleCutoffOffsetList) {
+        for (ScheduleCutoffOffset cutoff : scheduleCutoffOffsetList) {
             list.add(mapToCutoffOffset(cutoff));
         }
         return Optional.of(list);
@@ -53,7 +51,7 @@ public class CutoffOffsetService {
         CutoffOffset cutoffOffset = new CutoffOffset();
         cutoffOffset.setScac(scheduleCutoffOffset.getScac());
         cutoffOffset.setUnloc(scheduleCutoffOffset.getUnloc());
-        cutoffOffset.setTerminalCutoff(scheduleCutoffOffset.getTerminalCutoff());
+        cutoffOffset.setTerminalCutoffOffset(scheduleCutoffOffset.getTerminalCutoff());
         return cutoffOffset;
     }
 }

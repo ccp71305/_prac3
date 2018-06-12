@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
-public class SQSClient implements MessageSender {
+public class SQSClient {
     private static final String FAILED_ATTEMPTS = "failedAttempts";
     private static final String STRING_DATA_TYPE = "String";
     private final AmazonSQS amazonSQS;
@@ -25,7 +25,6 @@ public class SQSClient implements MessageSender {
         this.amazonSQS = amazonSQS;
     }
 
-    @Override
     @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
     public void sendMessage(String target, String content) {
         SendMessageRequest messageRequest = new SendMessageRequest();

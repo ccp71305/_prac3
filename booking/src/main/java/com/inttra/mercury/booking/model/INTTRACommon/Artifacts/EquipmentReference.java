@@ -24,8 +24,6 @@ public class EquipmentReference {
 
     private String equipmentReferenceType;
 
-    @Valid
-    @Size(max = 35, message = ERROR_999990)
     private String equipmentReferenceValue;
 
     @JsonIgnore

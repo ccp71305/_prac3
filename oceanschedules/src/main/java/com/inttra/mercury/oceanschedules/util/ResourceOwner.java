@@ -11,6 +11,7 @@ public enum ResourceOwner {
     ALIANCA("anrm"),
     CCNI("ccnr"),
     WECC_LINES("wecc"),
+    SPIL("spnu"),
     UNKNOWN("unknown");
 
     private final String owner;

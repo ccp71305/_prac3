@@ -52,7 +52,7 @@ public class PackageEnrichment {
 
                     // Package Literal Supplimentation. Only if description is missing.
                     if(Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
-                        packageDetails.setTypeDescription(pckageType.getDescription());
+                        packageDetails.setTypeDescription(pckageType.getShortName());
                     }
                 });
         }

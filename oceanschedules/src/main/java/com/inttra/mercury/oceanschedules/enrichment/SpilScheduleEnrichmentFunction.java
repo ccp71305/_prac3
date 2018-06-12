@@ -22,7 +22,7 @@ public class SpilScheduleEnrichmentFunction implements EnrichmentFunction {
     private final CutoffOffsetService cutoffOffsetService;
 
     public SpilScheduleEnrichmentFunction(GeographyClient geographyClient,
-                                               CutoffOffsetService cutoffOffsetService) {
+            CutoffOffsetService cutoffOffsetService) {
         this.geographyClient = geographyClient;
         this.cutoffOffsetService = cutoffOffsetService;
     }
@@ -32,8 +32,15 @@ public class SpilScheduleEnrichmentFunction implements EnrichmentFunction {
         Set<String> unLocationCodes = EnrichmentHelper.extractScheduleUnLocCodes(scheduleData);
         Map<String, Geography> unLocationCodeMap = EnrichmentHelper.setAlternateUnloc(
                 geographyClient.buildGeographyMap(unLocationCodes), serviceDiscoveryConfig.
-                        getHandledRequestParameters());
+                getHandledRequestParameters());
         GeographyEnricher.applyGeographyEnrichment(scheduleData, unLocationCodeMap);
+        if (scheduleData != null) {
+            for (Schedule schedule : scheduleData) {
+                if (schedule.getBkCutoff() != null) {
+                    schedule.setTerminalCutoff(schedule.getBkCutoff());
+                }
+            }
+        }
         CutoffOffsetTerminalEnricher.applyCutOffOffsetTerminal(cutoffOffsetService, scheduleData);
     }
 }

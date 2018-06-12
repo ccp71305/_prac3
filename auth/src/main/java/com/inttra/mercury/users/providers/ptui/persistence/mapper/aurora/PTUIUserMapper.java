@@ -3,6 +3,10 @@ package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+import java.util.Date;
+import java.util.List;
 
 public interface PTUIUserMapper {
 
@@ -32,4 +36,27 @@ public interface PTUIUserMapper {
 
     @Insert("UPDATE Network.LEGACY_USERS SET LAST_LEGAL_AGREEMENT_ID = #{lastLegalAgreementId}, LAST_LEGAL_AGREEMENT_DATE = #{lastLegalAgreementDate} where USER_ID = #{userId} ")
     void updatePTUIUserLegalAgreement(PTUIUserDetails ptuiUserDetails);
+
+    @Select("SELECT LU.USER_ID as userId from Network.LEGACY_USERS LU where LU.COMPANY_ID = #{inttraCompanyId}")
+    List<Integer> listUsersOfCompany(String inttraCompanyId);
+
+    @Update("Update Network.LEGACY_USERS set LAST_ACCESS = #{lastAccess} where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void updateLastLoginDate(PTUIUserDetails ptuiUserDetails);
+
+    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = LOGIN_FAILURE + 1 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void incrementLoginFailCounter(String loginName);
+
+    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void resetLoginFailCounter(String loginName);
+
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void activateUser(String loginName);
+
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'SUS' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void suspendUser(String loginName);
+
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'LKD' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LOGIN_FAILURE >= 10")
+    void lockUser(String loginName);
+
 }
+

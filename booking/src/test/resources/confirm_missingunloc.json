@@ -9,7 +9,7 @@
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "02912912702080007",
-  "bookingResponseType": "Accepted",
+  "bookingResponseType": "AcceptedU",
   "carrierReferenceNumber": "CABKNUM001",
   "siDueDate": {
     "dateValue": "201804121900",
@@ -42,21 +42,21 @@
       "identifierValue": "USBOS",
       "city": "BOSTON",
       "locationType": "FirstUSPort",
-      "locationDate": {
+      "locationDates": [{
         "dateValue": "201804120800",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
-      }
+      }]
     },
     {"identifierType": "UNLOC",
       "identifierValue": "HKHKG",
       "city": "HONG KONG",
       "locationType": "FinalPortForAMSDocumentation",
-      "locationDate": {
+      "locationDates": [{
         "dateValue": "20180414",
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
-      }
+      }]
     }],
   "references": [
     {"referenceType": "BookingNumber",
@@ -174,8 +174,7 @@
       "conveyanceNumber": "016E38",
       "startLocation": {
         "locationType": "PlaceOfLoad",
-        "locationDates": [
-          {"dateValue": "201209200700",
+        "locationDates": [{"dateValue": "201209200700",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedDepartureDate"
           }],

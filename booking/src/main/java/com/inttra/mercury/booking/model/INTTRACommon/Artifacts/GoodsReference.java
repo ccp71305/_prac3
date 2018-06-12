@@ -24,7 +24,6 @@ public class GoodsReference {
     @DynamoDBTypeConvertedEnum 
     private DateFormat dateFormat;
 
-    @Size(max = 35, message = ERROR_999990)
     private String value;
 
     @Size(max = 35, message = ERROR_999990)

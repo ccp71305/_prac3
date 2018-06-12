@@ -33,7 +33,9 @@ public interface NetworkParticipantMapper {
             @Result(property = "networkFunction", column = "id", javaType = List.class,
                     many = @Many(select = "getFunction")),
             @Result(property = "contact", column = "id", javaType = Contact.class,
-                    one = @One(select = "getContact"))
+                    one = @One(select = "getContact")),
+            @Result(property = "moduleStatus", column = "id", javaType = List.class,
+                    many = @Many(select = "getParticipantModule"))
     })
     NetworkParticipant selectById(int id);
 
@@ -69,6 +71,11 @@ public interface NetworkParticipantMapper {
             "where a.NetworkParticipantId = #{id}")
     Contact getContact(int id);
 
+    @Select("select a.Id as id, a.networkParticipantId as networkParticipantId, a.module as module, " +
+            "a.migrated as migrated, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy " +
+            "from ParticipantModuleMigration a where a.NetworkParticipantId = #{id}")
+    ParticipantModule getParticipantModule(int id);
+
     @Select("select i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantIdentifierResult", value = {
@@ -103,6 +110,11 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
+    @Insert("INSERT INTO ParticipantModuleMigration (Id, networkParticipantId, module, migrated, lastModifiedBy) " +
+            "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertParticipantModule(Contact contact);
+
     @Insert("INSERT INTO ParticipantContact (Id, networkParticipantId, firstName, surname, emailAddress, primaryPhone, mobilePhone, " +
             "fax, position, department, preferredLanguage, lastModifiedBy) " +
             "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{firstName}, #{surname}, #{emailAddress}, #{primaryPhone}, #{mobilePhone}, " +
@@ -125,6 +137,11 @@ public interface NetworkParticipantMapper {
             "effectiveFrom =  #{effectiveFromUtc}, effectiveUntil = #{effectiveUntilUtc},",
             "lastModifiedBy = #{lastModifiedBy}"})
     int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
+
+    @Insert({"INSERT INTO ParticipantModuleMigration (networkParticipantId, module, migrated, lastModifiedBy) ",
+            "VALUES (#{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{lastModifiedBy})",
+            "ON DUPLICATE KEY UPDATE module = #{module}, lastModifiedBy = #{lastModifiedBy}"})
+    int upsertParticipantModule(ParticipantModule participantModule);
 
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
           "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{lastModifiedBy})"})
@@ -175,4 +192,8 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM NetworkFunction " +
           "WHERE networkParticipantId = #{id}")
     int deleteNetworkFunction(int id);
+
+    @Delete("DELETE FROM ParticipantModuleMigration " +
+            "WHERE networkParticipantId = #{id}")
+    int deleteParticipantModule(int id);
 }

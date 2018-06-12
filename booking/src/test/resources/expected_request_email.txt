@@ -11,7 +11,8 @@ Provided Via:  INTTRA Web
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 
 BOOKING OFFICE
-    Not Provided
+    City:  ADSCO/ADSCO_CITY_gepRaqP
+    Country:  AD/ADSCO_CNTRY_NAME
 
 PLACE OF RECEIPT
     City:  ADSCO/ADSCO_CITY_gepRaqP
@@ -45,7 +46,7 @@ BOOKER
 --------------------------------------------------
 Move Type:  Door To Port
 Customer Transaction Assembled Date:  2018-01-04
-NVOCC Filing US Customs AMS:  FILERID_MxfP14UAx
+NVOCC Filing US Customs AMS:  FILE
 
 CUSTOMER PREFERENCES
    Customer to Perform AMS Filing
@@ -54,6 +55,12 @@ CUSTOMER COMMENTS
    _2VpgLla
    _0ep3PAte0
 
+--------------------------------------------------
+BOOKING OFFICE
+   UNLOC:  ADSCO
+   Name:  ADSCO_CITY_gepRaqP
+   Country Code:  AD
+   Subdivision Name:  ADSCO_SUBDIVISION_SjKtkVfK
 --------------------------------------------------
 PLACE OF RECEIPT
    UNLOC:  ADSCO
@@ -214,14 +221,16 @@ Container Number:  20A0 (Actual)
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
-   Below Deck
-   Food Grade Container Requested
-   Fumigation Requested
-   Garment On Hangers Requested
-   Heavy Weight Tested Requested
-   Swept Container Requested
-   Clean Container Requested
-   Equipment Substituted
+      Below Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+      Equipment Substituted
+      Customer Load Reference(s):  EQUIPMENTREFERENCEVALUE_t4IvHNf6
+      Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_9mzatk
 
    CONTAINER COMMENTS
    _ZAzZu2wi
@@ -319,14 +328,16 @@ Container Number:  20B0 (Actual)
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
-   Above Deck
-   Food Grade Container Requested
-   Fumigation Requested
-   Garment On Hangers Requested
-   Heavy Weight Tested Requested
-   Swept Container Requested
-   Clean Container Requested
-   Equipment Substituted
+      Above Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+      Equipment Substituted
+      Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_9i453u
+      Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_Td6Bj
 
    CONTAINER COMMENTS
    _l3gfvC

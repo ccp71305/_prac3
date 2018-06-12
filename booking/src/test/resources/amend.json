@@ -38,7 +38,7 @@
   "serviceType": "FCLLCL",
   "complianceDetails": {
     "filer": "Carrier",
-    "filerID": "FILERID_MxfP14UAx"
+    "filerID": "FILE"
   },
 
   "generalComments": ["_2VpgLla", "_0ep3PAte0"],
@@ -65,7 +65,7 @@
     "locationDate": {
       "type": "BLReleaseDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "dateFormat": "CCYYMMDD"
     },
     "identifierType": "UNLOC",
     "identifierValue": "ADCAN",
@@ -82,7 +82,7 @@
     "locationDate": {
       "type": "BLReleaseDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "dateFormat": "CCYYMMDD"
     },
     "identifierType": "UNLOC",
     "identifierValue": "AEDAS",
@@ -99,13 +99,15 @@
   "references": [{
     "referenceType": "ShipperReferenceNumber",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_TT21Y",
-    "expiryDate": "EXPIRYDATE_Ufxux7"
+    "referenceValue": "NUMBER_234",
+    "issueDate": "20180420",
+    "expiryDate": "20191028"
   }, {
     "referenceType": "ContractNumber",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "referenceValue": "NUMBER_123",
+    "issueDate": "20180420",
+    "expiryDate": "20191028"
   }
   ],
   "parties": [{
@@ -314,14 +316,14 @@
           "type": "ExportLicenseNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_aY2lPWm",
-          "issueDate": "ISSUEDATE_HGPYwM5Z",
-          "expiryDate": "EXPIRYDATE_1t4ELmUR"
+          "issueDate": "20180420",
+          "expiryDate": "20191028"
         }, {
           "type": "StockKeepingUnit",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_KBwOD9uFR",
-          "issueDate": "ISSUEDATE_9VMujQKJ",
-          "expiryDate": "EXPIRYDATE_DSCh2"
+          "issueDate": "20180420",
+          "expiryDate": "20191028"
         }
         ],
         "marks": ["_Yd2CP43", "_bmVYi"],
@@ -388,14 +390,14 @@
           "type": "ExportLicenseNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_C0wDiekax",
-          "issueDate": "ISSUEDATE_vMqH73B",
-          "expiryDate": "EXPIRYDATE_aqMIqOkP3"
+          "issueDate": "20180420",
+          "expiryDate": "20191028"
         }, {
           "type": "VehicleIdentificationNumber",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "value": "VALUE_PHcOt",
-          "issueDate": "ISSUEDATE_jjGF9",
-          "expiryDate": "EXPIRYDATE_mBa5Mr"
+          "issueDate": "20180420",
+          "expiryDate": "20191028"
         }
         ],
         "marks": ["_2djcT", "_ttH2mOX"],
@@ -537,11 +539,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedEmptyPickUpDate"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -586,11 +588,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedPositionDateAtStopOff"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -693,7 +695,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "FullPickUpDateTime"
         }, {
           "dateValue": "20180104",
@@ -742,7 +744,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180104",

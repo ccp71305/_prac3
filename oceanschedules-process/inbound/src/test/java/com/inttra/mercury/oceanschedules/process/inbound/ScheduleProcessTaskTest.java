@@ -8,7 +8,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.JsonMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import java.io.IOException;
 import java.util.List;
@@ -33,7 +33,7 @@ public class ScheduleProcessTaskTest {
     private Message message;
 
     @Mocked
-    private JsonMapper jsonMapper;
+    private InboundScheduleGenerator inboundScheduleGenerator;
 
     @Mocked
     private ExceptionEventHandler exceptionEventHandler;
@@ -57,6 +57,32 @@ public class ScheduleProcessTaskTest {
     private OceanSchedulesInboundProcessorConfiguration config;
 
     private Format format = new Format();
+
+    private String simpleAnsiContent = "{\n" +
+            " \"schedules\": [{\n" +
+            "  \"interchangeTimestamp\": \"1803122345\",\n" +
+            "  \"actionType\": \"9\",\n" +
+            "  \"scacCode\": \"CU20\",\n" +
+            "  \"conveyanceReferenceNumber\": \"MyCRN\",\n" +
+            "  \"vesselOwner\": \"US\",\n" +
+            "  \"lloydsNumber\": \"999999\",\n" +
+            "  \"vesselName\": \"VSL 101\",\n" +
+            "  \"vesselCountryOfOrigin\": \"VSL US\",\n" +
+            "  \"voyageNumber\": \"EAST\",\n" +
+            "  \"alternateVoyageNumber\": \"WEST\",\n" +
+            "  \"serviceName\": \"ServiceName\",\n" +
+            "  \"ports\": [{\n" +
+            "   \"portTypeId\": \"L\",\n" +
+            "   \"unLocCode\": \"USNYC\",\n" +
+            "   \"name\": \"NAME\",\n" +
+            "   \"countryCode\": \"US\",\n" +
+            "   \"dates\": [{\n" +
+            "    \"dateType\":\"370\",\n" +
+            "    \"dateValue\":\"201803011010\"\n" +
+            "   }]\n" +
+            "  }]\n" +
+            " }]\n" +
+            "}\n";
 
     @Before
     public void setUp() throws IOException {
@@ -125,7 +151,7 @@ public class ScheduleProcessTaskTest {
         scheduleProcessorTask = new ScheduleProcessorTask(
                 exceptionEventHandler,
                 s3WorkspaceService,
-                jsonMapper,
+                inboundScheduleGenerator,
                 portPairGenerator,
                 formatServiceImpl,
                 portPairPersister,
@@ -167,6 +193,24 @@ public class ScheduleProcessTaskTest {
     public void testProcessFailure() {
         System.out.println("testProcessFailure");
         message.setBody("");
+        scheduleProcessorTask.process(Lists.newArrayList(message));
+    }
+
+    /**
+     * Test ANSI input
+     * @throws Exception
+     */
+    @Test
+    public void testProcessSuccessAnsi() throws Exception {
+
+        s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
+            @Mock
+            String getContent(String bucket, String fileName) {
+                return simpleAnsiContent;
+            }
+        }).getMockInstance();
+
+        format.setEnvelopeCode("ANSI");
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
 }
