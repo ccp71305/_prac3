@@ -225,6 +225,7 @@ public interface BookingEvent extends TenantSpecific {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+        private String confirmBookingNoticeId;
         private int bookedTeuQuantity;
         private List<Integer> containerTeus;
         private List<Container> containers;

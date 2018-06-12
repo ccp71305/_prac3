@@ -25,19 +25,20 @@ public class ExternalConfirmAmendBookingProcessingRule implements BookingProcess
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
-        Optional<BookingNotice> bookingNoticeConfirm = bookingNotices.stream()
+        Optional<BookingNotice> bookingNoticeConfirmOpt = bookingNotices.stream()
                 .filter(BookingNotice::isValid)
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
 
-        if (bookingNoticeConfirm.isPresent()) {
+        if (bookingNoticeConfirmOpt.isPresent()) {
+            BookingNotice bookingNoticeConfirm = bookingNoticeConfirmOpt.get();
             Optional<BookingNotice> amend = bookingNotices.stream()
                     .filter(BookingNotice::isValid)
                     .filter(BookingState::isExternalSource)
                     .filter(BookingState::isAmend)
-                    .filter(bookingNoticeAmend -> (bookingNoticeAmend.getCreatedDateTimeUTC().isBefore(bookingNoticeConfirm.get().getCreatedDateTimeUTC()) ||
-                            bookingNoticeAmend.getCreatedDateTimeUTC().isEqual(bookingNoticeConfirm.get().getCreatedDateTimeUTC())))
+                    .filter(bookingNoticeAmend -> (bookingNoticeAmend.getCreatedDateTimeUTC().isBefore(bookingNoticeConfirm.getCreatedDateTimeUTC()) ||
+                            bookingNoticeAmend.getCreatedDateTimeUTC().isEqual(bookingNoticeConfirm.getCreatedDateTimeUTC())))
                     .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
 
             if (amend.isPresent()) {
@@ -48,6 +49,7 @@ public class ExternalConfirmAmendBookingProcessingRule implements BookingProcess
                         .tenantContext(tenantContext)
                         .parentBookingRequestId(request.getUniqueId())
                         .sourceBookingNoticeId(bookingNoticeAmend.getUniqueId())
+                        .confirmBookingNoticeId(bookingNoticeConfirm.getUniqueId())
                         .bookedTeuQuantity(totalTeu)
                         .containers(bookingNoticeAmend.getContainers())
                         .containerTeus(teuQuantities)

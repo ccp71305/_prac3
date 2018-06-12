@@ -24,17 +24,14 @@ import static java.util.stream.Collectors.toList;
 public class AllocationMatchingService {
     private final AllocationService allocationService;
     private final AllocationSearchCriteriaBuilder allocationSearchCriteriaBuilder;
-    private final ForecastService forecastService;
     private final AllocationEquipmentMatcher allocationEquipmentMatcher;
 
     @Inject
     public AllocationMatchingService(AllocationService allocationService,
                                      AllocationSearchCriteriaBuilder allocationSearchCriteriaBuilder,
-                                     ForecastService forecastService,
                                      AllocationEquipmentMatcher allocationEquipmentMatcher) {
         this.allocationService = allocationService;
         this.allocationSearchCriteriaBuilder = allocationSearchCriteriaBuilder;
-        this.forecastService = forecastService;
         this.allocationEquipmentMatcher = allocationEquipmentMatcher;
     }
 
@@ -65,18 +62,9 @@ public class AllocationMatchingService {
             Allocation allocation = allocationContainerMatch.getAllocation();
             log.info("AllocationBooking Notice Request Matched Allocation -> FFRef : {} , ForecastId :{} , AllocationId :{}",
                     requestNotice.getFreightForwarderReference(), allocation.getForecastId(), allocation.getAllocationId());
-//            allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
+            allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
             allocation.setInttraReferenceNumber(requestNotice.getInttraReference());
         }
         return allocationContainerMatches;
-    }
-
-    public Optional<Allocation> getAllocation(InttraPrincipal inttraPrincipal, String forecastId, String allocationId) {
-        Optional<Forecast> optionalForecast = forecastService.findOne(inttraPrincipal.getCompanyId(), forecastId);
-        if (optionalForecast.isPresent() && optionalForecast.get().getAllocations() != null) {
-            return optionalForecast.get().getAllocations().stream()
-                    .filter(allocation -> allocationId.equals(allocation.getAllocationId())).findFirst();
-        }
-        return Optional.empty();
     }
 }

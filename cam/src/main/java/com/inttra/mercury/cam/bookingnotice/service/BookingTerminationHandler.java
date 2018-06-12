@@ -1,55 +1,43 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
+import com.inttra.mercury.cam.bookingnotice.AllocationMatchedToReleasedMapper;
+import com.inttra.mercury.cam.bookingnotice.SupplyMatchedToReleasedMapper;
+import com.inttra.mercury.cam.bookingnotice.ViewRecovery;
+import com.inttra.mercury.cam.bookingnotice.model.BookingCommand;
 import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.time.Clock;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Singleton
-public class BookingTerminationHandler {
-    private final Clock clock;
+public class BookingTerminationHandler extends AbstractBookingCommandHandler<BookingCommand.ReleaseAllMatches> {
+    private AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper;
+    private SupplyMatchedToReleasedMapper supplyMatchedToReleasedMapper;
 
     @Inject
-    public BookingTerminationHandler(Clock clock) {
-        this.clock = clock;
+    public BookingTerminationHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper, SupplyMatchedToReleasedMapper supplyMatchedToReleasedMapper) {
+        super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
+        this.allocationMatchedToReleasedMapper = allocationMatchedToReleasedMapper;
+        this.supplyMatchedToReleasedMapper = supplyMatchedToReleasedMapper;
     }
 
-    public List<BookingEvent> handle(BookingNotice.RecoveredState recoveredState, BookingEvent.Terminated terminated) {
-        //release all matched
-        List<BookingEvent.AllocationMatched> allocationMatches = recoveredState.getAllocationMatches();
+    @Override
+    protected List<BookingEvent> handle(BookingNoticeView bookingNoticeView, BookingCommand.ReleaseAllMatches command) {
+        List<BookingEvent.AllocationMatched> allocationMatches = bookingNoticeView.getAllocationMatches();
+        List<BookingEvent.SupplyMatched> supplyMatches = bookingNoticeView.getSupplyMatches();
 
-        if (!allocationMatches.isEmpty()) {
-            return allocationMatches.stream()
-                    .map(allocationMatched -> BookingEvent.AllocationMatchReleased.builder()
-                            .tenantContext(allocationMatched.getTenantContext())
-                            .uniqueMatchId(allocationMatched.getUniqueMatchId())
-                            .freightForwarderReference(allocationMatched.getFreightForwarderReference())
-                            .allocationId(allocationMatched.getAllocationId())
-                            .supplyId(allocationMatched.getSupplyId())
-                            .forecastId(allocationMatched.getForecastId())
-                            .contractId(allocationMatched.getContractId())
-                            .parentBookingRequestId(allocationMatched.getParentBookingRequestId())
-                            .sourceBookingNoticeId(terminated.getSourceBookingNoticeId())
-                            .created(LocalDateTime.now(clock))
-                            .build())
-                    .collect(Collectors.toList());
-        } else {
-            List<BookingEvent.SupplyMatched> supplyMatches = recoveredState.getSupplyMatches();
-            return supplyMatches.stream()
-                    .map(supplyMatched -> BookingEvent.SupplyMatchReleased.builder()
-                            .tenantContext(supplyMatched.getTenantContext())
-                            .parentBookingRequestId(supplyMatched.getParentBookingRequestId())
-                            .sourceBookingNoticeId(terminated.getSourceBookingNoticeId())
-                            .supplyId(supplyMatched.getSupplyId())
-                            .contractId(supplyMatched.getContractId())
-                            .created(LocalDateTime.now(clock))
-                            .build())
-                    .collect(Collectors.toList());
-        }
+        return Stream.concat(
+                allocationMatches.stream()
+                        .map(allocationMatched -> allocationMatchedToReleasedMapper.release(allocationMatched,
+                                command.getBookingTerminationId())),
+                supplyMatches.stream()
+                        .map(supplyMatched -> supplyMatchedToReleasedMapper.release(supplyMatched,
+                                command.getBookingTerminationId()))
+        ).collect(Collectors.toList());
     }
 }

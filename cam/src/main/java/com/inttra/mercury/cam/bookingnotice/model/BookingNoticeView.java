@@ -1,0 +1,40 @@
+package com.inttra.mercury.cam.bookingnotice.model;
+
+import lombok.Getter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
+public class BookingNoticeView implements BookingEventHandler {
+    private boolean terminated;
+    private List<BookingEvent.AllocationMatched> allocationMatches = new ArrayList<>();
+    private List<BookingEvent.SupplyMatched> supplyMatches = new ArrayList<>();
+
+    @Override
+    public void onTerminated(BookingEvent.Terminated terminated) {
+        this.terminated = true;
+    }
+
+    @Override
+    public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
+        allocationMatches.add(allocationMatched);
+    }
+
+    @Override
+    public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+        allocationMatches.removeIf(match ->
+                match.getUniqueMatchId().equals(allocationMatchReleased.getUniqueMatchId()));
+    }
+
+    @Override
+    public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
+        supplyMatches.add(supplyMatched);
+    }
+
+    @Override
+    public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+        supplyMatches.removeIf(match ->
+                match.getParentBookingRequestId().equals(supplyMatchReleased.getParentBookingRequestId()));
+    }
+}

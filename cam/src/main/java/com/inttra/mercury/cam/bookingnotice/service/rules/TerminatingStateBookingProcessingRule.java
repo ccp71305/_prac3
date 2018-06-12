@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
+import com.inttra.mercury.cam.bookingnotice.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -15,15 +16,17 @@ import java.util.Optional;
 @Singleton
 public class TerminatingStateBookingProcessingRule implements BookingProcessingRule {
     private final Clock clock;
+    private final ViewRecovery viewRecovery;
 
     @Inject
-    public TerminatingStateBookingProcessingRule(Clock clock) {
+    public TerminatingStateBookingProcessingRule(Clock clock, ViewRecovery viewRecovery) {
         this.clock = clock;
+        this.viewRecovery = viewRecovery;
     }
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
-        if (!request.recover().isTerminated()) {
+        if (!viewRecovery.recover(request).isTerminated()) {
             Optional<BookingNotice> terminatingStateOptional = bookingNotices.stream()
                     .filter(BookingNotice::isValid)
                     .filter(BookingState::isTerminatingState)

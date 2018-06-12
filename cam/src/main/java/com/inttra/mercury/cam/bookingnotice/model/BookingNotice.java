@@ -21,11 +21,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -75,49 +73,5 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     @DynamoDBIndexHashKey(attributeName = "carrierBookingNumber", globalSecondaryIndexName = "globalCarrierBookingNumber-index")
     public String getCarrierBookingNumber() {
         return BookingNoticeUtil.getReference(this, ReferenceType.CarrierBookingNumber).orElse(null);
-    }
-
-    public RecoveredState recover() {
-        RecoveredState recoveredState = new RecoveredState();
-        if (bookingEvents != null) {
-            for (BookingEvent event : bookingEvents) {
-                event.visit(recoveredState);
-            }
-        }
-        return recoveredState;
-    }
-
-    @Getter
-    public static class RecoveredState implements BookingEventHandler {
-        private boolean terminated;
-        private List<BookingEvent.AllocationMatched> allocationMatches = new ArrayList<>();
-        private List<BookingEvent.SupplyMatched> supplyMatches = new ArrayList<>();
-
-        @Override
-        public void onTerminated(BookingEvent.Terminated terminated) {
-            this.terminated = true;
-        }
-
-        @Override
-        public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
-            allocationMatches.add(allocationMatched);
-        }
-
-        @Override
-        public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
-            allocationMatches.removeIf(match ->
-                    match.getUniqueMatchId().equals(allocationMatchReleased.getUniqueMatchId()));
-        }
-
-        @Override
-        public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
-            supplyMatches.add(supplyMatched);
-        }
-
-        @Override
-        public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
-            supplyMatches.removeIf(match ->
-                    match.getParentBookingRequestId().equals(supplyMatchReleased.getParentBookingRequestId()));
-        }
     }
 }

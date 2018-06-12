@@ -1,13 +1,9 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
-import com.inttra.mercury.cam.core.model.Audit;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,7 +15,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,7 +34,7 @@ public class BookingNoticeSubmitterServiceTest {
     private BookingNoticeMatcher bookingNoticeMatcher;
 
     @Mock
-    private BookingNoticeDao bookingNoticeDao;
+    private BookingNoticeService bookingNoticeDao;
 
     @Mock
     private BookingNoticeStore bookingNoticeStore;
@@ -61,7 +56,7 @@ public class BookingNoticeSubmitterServiceTest {
 
         //then
         assertThat(response).hasSize(36);
-        verify(bookingNoticeDao).saveAll(any());
+        verify(bookingNoticeDao).saveAll(any(), any());
     }
 
     @Test

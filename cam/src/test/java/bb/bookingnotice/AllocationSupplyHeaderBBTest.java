@@ -14,6 +14,7 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -123,14 +124,17 @@ public class AllocationSupplyHeaderBBTest {
     }
 
     private void assertHasBookedSupply(List<Supply> supplies) {
-        assertThat(supplies).anySatisfy(supply ->
-            assertThat(supply.getBookings()).containsExactly(
-                    SupplyBooking.builder()
-                            .supplyId(supply.getUniqueId())
-                            .fFReferenceNumber(FF_REF)
-                            .bookedTeu(AMOUNT_OF_CONTAINERS * (int) TEU_SIZE_22G0)
-                            .build())
-        );
+        Optional<Supply> bookedSupply = supplies.stream()
+                .filter(supply -> supply.getBookings() != null)
+                .findFirst();
+        assertThat(bookedSupply).isPresent();
+        List<SupplyBooking> bookings = bookedSupply.get().getBookings();
+        assertThat(bookings).hasSize(1);
+        assertThat(bookings.get(0)).isEqualToIgnoringGivenFields(SupplyBooking.builder()
+                .supplyId(bookedSupply.get().getUniqueId())
+                .fFReferenceNumber(FF_REF)
+                .bookedTeu(AMOUNT_OF_CONTAINERS * (int) TEU_SIZE_22G0)
+                .build(), "bookingRequestId");
     }
 
     private void assertNoBookedSupplies(List<Supply> supplies) {
@@ -140,19 +144,19 @@ public class AllocationSupplyHeaderBBTest {
 
     private void assertHasContractWithAllocationBooking(List<Contract> contracts) {
         assertThat(contracts).anySatisfy(contract ->
-            assertThat(contract.getBookings()).hasOnlyOneElementSatisfying(booking -> {
-                assertThat(booking.getFFReferenceNumber()).isEqualTo(FF_REF);
-                assertThat(booking.getBookedTeu()).isEqualTo(AMOUNT_OF_CONTAINERS * (int) TEU_SIZE_22G0);
-            })
+                assertThat(contract.getBookings()).hasOnlyOneElementSatisfying(booking -> {
+                    assertThat(booking.getFFReferenceNumber()).isEqualTo(FF_REF);
+                    assertThat(booking.getBookedTeu()).isEqualTo(AMOUNT_OF_CONTAINERS * (int) TEU_SIZE_22G0);
+                })
         );
     }
 
     private void assertHasContractWithSupplyBooking(List<Contract> contracts) {
         assertThat(contracts).anySatisfy(contract ->
-            assertThat(contract.getSupplyBookings()).hasOnlyOneElementSatisfying(supplyBooking -> {
-                assertThat(supplyBooking.getFFReferenceNumber()).isEqualTo(FF_REF);
-                assertThat(supplyBooking.getBookedTeu()).isEqualTo(AMOUNT_OF_CONTAINERS * (int) TEU_SIZE_22G0);
-            })
+                assertThat(contract.getSupplyBookings()).hasOnlyOneElementSatisfying(supplyBooking -> {
+                    assertThat(supplyBooking.getFFReferenceNumber()).isEqualTo(FF_REF);
+                    assertThat(supplyBooking.getBookedTeu()).isEqualTo(AMOUNT_OF_CONTAINERS * (int) TEU_SIZE_22G0);
+                })
         );
     }
 

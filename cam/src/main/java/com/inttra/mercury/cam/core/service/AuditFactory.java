@@ -24,6 +24,11 @@ public class AuditFactory {
     }
 
 
+    public void populate(TenantContext context, Auditable auditable) {
+        Audit audit = create(context, auditable);
+        auditable.setAudit(audit);
+    }
+
     public Audit create(TenantContext context, Auditable auditable) {
         final LocalDateTime now = ZonedDateTime.now(clock).toLocalDateTime();
         final Audit previousAudit = auditable.getAudit();

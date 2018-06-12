@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -23,30 +23,30 @@ import static java.util.Collections.singletonList;
 @Slf4j
 public class BookingNoticeMatcher {
     private final AllocationMatchingService allocationMatchingService;
-    private final BookingNoticeDao bookingNoticeDao;
+    private final BookingNoticeService bookingNoticeService;
     private final BookingProcessingService bookingProcessingService;
     private final SupplyMatcher supplyMatcher;
     private final BookingEventsAttacher bookingEventsAttacher;
     private final ContainerCalculator containerCalculator;
     private final Clock clock;
-    private final BookingRequestPostProcessor bookingRequestPostProcessor;
+    private final BookingEventsProcessor bookingEventsProcessor;
 
     @Inject
     public BookingNoticeMatcher(AllocationMatchingService allocationMatchingService,
-                                BookingNoticeDao bookingNoticeDao,
+                                BookingNoticeService bookingNoticeService,
                                 BookingProcessingService bookingProcessingService,
                                 SupplyMatcher supplyMatcher,
                                 BookingEventsAttacher bookingEventsAttacher,
                                 ContainerCalculator containerCalculator,
-                                Clock clock, BookingRequestPostProcessor bookingRequestPostProcessor) {
+                                Clock clock, BookingEventsProcessor bookingEventsProcessor) {
         this.allocationMatchingService = allocationMatchingService;
-        this.bookingNoticeDao = bookingNoticeDao;
+        this.bookingNoticeService = bookingNoticeService;
         this.bookingProcessingService = bookingProcessingService;
         this.supplyMatcher = supplyMatcher;
         this.bookingEventsAttacher = bookingEventsAttacher;
         this.containerCalculator = containerCalculator;
         this.clock = clock;
-        this.bookingRequestPostProcessor = bookingRequestPostProcessor;
+        this.bookingEventsProcessor = bookingEventsProcessor;
     }
 
     public void matchAll(TenantContext tenantContext, List<BookingNotice> bookingNotices) {
@@ -60,14 +60,14 @@ public class BookingNoticeMatcher {
             onExternalRequest(tenantContext, bookingNotice);
             processRequest(tenantContext, bookingNotice);
         } else if (BookingState.isTerminatingState(bookingNotice)) {
-            List<BookingNotice> allRelatedRequests = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(bookingNotice.getFreightForwarderReference())
+            List<BookingNotice> allRelatedRequests = bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference())
                     .stream().filter(this::isValidExternalRequest)
                     .collect(Collectors.toList());
             for (BookingNotice request : allRelatedRequests) {
                 processRequest(tenantContext, request);
             }
         } else if (BookingState.CONFIRM == BookingState.getByCode(bookingNotice.getState())) {
-            List<BookingNotice> allRelatedRequests = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(bookingNotice.getFreightForwarderReference())
+            List<BookingNotice> allRelatedRequests = bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference())
                     .stream()
                     .filter(this::isValidExternalRequest)
                     .collect(Collectors.toList());
@@ -78,10 +78,11 @@ public class BookingNoticeMatcher {
     }
 
     private void processRequest(TenantContext tenantContext, BookingNotice bookingNotice) {
-        List<BookingNotice> relatedNotices = bookingNoticeDao.getBookingNoticesByFreightForwarderRef(bookingNotice.getFreightForwarderReference());
+        List<BookingNotice> relatedNotices = bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference());
         relatedNotices.sort(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
         bookingProcessingService.getBookingProjection(tenantContext, bookingNotice, relatedNotices).ifPresent(event -> {
-            bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNotice.getUniqueId(), singletonList(event));
+            bookingEventsAttacher.attach(bookingNotice, singletonList(event));
+            event.visit(bookingEventsProcessor);
         });
     }
 
@@ -107,7 +108,8 @@ public class BookingNoticeMatcher {
                             .created(LocalDateTime.now(clock))
                             .build())
                     .collect(Collectors.toList());
-            bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNoticeRequest.getUniqueId(), allocationsMatches);
+            bookingEventsAttacher.attach(bookingNoticeRequest, allocationsMatches);
+            allocationsMatches.forEach(event -> event.visit(bookingEventsProcessor));
         } else {
             Optional<Supply> bestMatchSupply = supplyMatcher.getBestMatchSupply(tenantContext.getCompanyId(), bookingNoticeRequest);
             bestMatchSupply.ifPresent(supply -> {
@@ -121,7 +123,8 @@ public class BookingNoticeMatcher {
                         .contractId(supply.getDetails().getContractId())
                         .created(LocalDateTime.now(clock))
                         .build();
-                bookingEventsAttacher.attach(bookingRequestPostProcessor, bookingNoticeRequest.getUniqueId(), singletonList(supplyMatched));
+                bookingEventsAttacher.attach(bookingNoticeRequest, singletonList(supplyMatched));
+                supplyMatched.visit(bookingEventsProcessor);
             });
         }
     }

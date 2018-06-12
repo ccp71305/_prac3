@@ -1,11 +1,11 @@
 package com.inttra.mercury.cam.core.tenant;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.Value;
+import lombok.ToString;
 
 import java.util.function.Predicate;
 
@@ -17,6 +17,8 @@ import java.util.function.Predicate;
 @Getter
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode
+@ToString
 public class TenantContext implements Predicate<TenantSpecific> {
     private final int globalParticipantId;
     private final Integer networkParticipantId;
@@ -36,3 +38,4 @@ public class TenantContext implements Predicate<TenantSpecific> {
                 || tenantSpecific.getGlobalParticipantId() == TenantContextFactory.SYSTEM_TENANT_ID;
     }
 }
+
