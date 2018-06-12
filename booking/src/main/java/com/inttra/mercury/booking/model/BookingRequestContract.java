@@ -36,7 +36,6 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
-
 public class BookingRequestContract implements Contract {
 
     @JsonProperty
@@ -157,6 +156,9 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     private boolean perContainerReleaseFlag;
+    
+    @JsonProperty
+    private boolean notifyMe;
 
     @DynamoDBIgnore
     @JsonIgnore
