@@ -32,6 +32,7 @@ import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
@@ -106,6 +107,13 @@ public class BookingApplication {
                 new BookingExceptionMapper<ResolutionException>() {
                     @Override
                     public Response toResponse(ResolutionException e) {
+                    	return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
+                    }
+                });
+        exceptionMappers.add(
+                new BookingExceptionMapper<StateTransitionException>() {
+                    @Override
+                    public Response toResponse(StateTransitionException e) {
                     	return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
                     }
                 });
