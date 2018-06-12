@@ -1,9 +1,5 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
-
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -44,49 +40,11 @@ public class RawFieldValidations {
         List<ValidationError> errors = new ArrayList<>();
 
         if (clazz == ConfirmPendingMessage.class) {
-            HashMap<String, List<HashMap<String, Class<? extends Enum<?>>>>> enumFieldsMap;
-            enumFieldsMap = ConfirmPendingFieldsMap.getEnumMap();
-            HashMap<String, Class> numberFieldsMap;
-            numberFieldsMap = ConfirmPendingFieldsMap.getNumberMap();
-            JsonFactory factory = new JsonFactory();
-            JsonParser parser = factory.createParser(responseString);
-            while (!parser.isClosed()) {
-                JsonToken jsonToken = parser.nextToken();
-                if (JsonToken.VALUE_STRING.equals(jsonToken) || JsonToken.VALUE_NUMBER_INT.equals(jsonToken)) {
-                    String fieldName = parser.getCurrentName();
-                    String fieldValue = parser.getValueAsString();
 
-                    Object parentName = null;
-                    if (enumFieldsMap.containsKey(fieldName)) {
-                        if (enumFieldsMap.get(fieldName).size() > 1) {
-                            if (parser.getParsingContext().getParent().inArray())
-                            {
-                                parentName = parser.getParsingContext().getParent().getParent().getCurrentName();
-                            }
-                            else {
-                                parentName = parser.getParsingContext().getParent().getCurrentName();
-                            }
-                            String finalParentName = String.valueOf(parentName);
-                            enumFieldsMap.get(fieldName).stream()
-                                    .filter(item ->
-                                            item.containsKey(finalParentName))
-                                    .map(item -> item
-                                            .get(finalParentName))
-                                    .findFirst().ifPresent(relevantClass -> validateEnumFields(fieldName, fieldValue, relevantClass, errors));
 
-                        }
-                        else {
-                            // list size is one, get first item from list, then get first key value of map.
-                            Class<? extends Enum<?>> currentClass =
-                                    enumFieldsMap.get(fieldName).get(0).get("");
-                            validateEnumFields(fieldName, fieldValue, currentClass, errors);
-                        }
-                    }
-                    if (numberFieldsMap.containsKey(fieldName)) {
-                        validateNumberFields(fieldName, fieldValue, numberFieldsMap.get(fieldName), errors);
-                    }
-                }
-            }
+
+            //validateEnumFields(fieldName, fieldValue, currentClass, errors);
+            //validateNumberFields(fieldName, fieldValue, numberFieldsMap.get(fieldName), errors);
         }
         return new BookingValidationException(responseString, errors, null, null);
     }
