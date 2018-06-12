@@ -39,7 +39,6 @@ public class OutboundResource {
     @Timed
     @GET
     @Path("/{inttraReferenceId}")
-    @RolesAllowed({"BOOKING_ADMIN"})
     @ApiOperation(value = "Enrich Booking Detail", notes = "BOOKING_ADMIN role is required")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingDetail getBookingDetail(@Context SecurityContext sc,
