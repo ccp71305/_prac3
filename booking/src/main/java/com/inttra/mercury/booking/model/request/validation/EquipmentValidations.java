@@ -64,7 +64,7 @@ public class EquipmentValidations {
                         .build());
             }
 
-            if (!StringUtils.isNotEmpty(currentEquipment.getIdentifierValue())) {
+            if (StringUtils.isNotEmpty(currentEquipment.getIdentifierValue())) {
 
                 if (currentEquipment.getCount() != null && currentEquipment.getCount() != 1) {
                     errors.add(ValidationError.builder(messages, ERROR_200800)
