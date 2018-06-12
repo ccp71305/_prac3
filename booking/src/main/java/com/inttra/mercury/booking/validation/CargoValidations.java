@@ -1,14 +1,12 @@
-package com.inttra.mercury.booking.inbound.confirmation.validation;
+package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationError;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -18,11 +16,12 @@ public class CargoValidations {
 
     private ReferenceDataService referenceDataService;
     private static final String ERROR_215094 = "215094";
-    private static final String ERROR_215079 = "215079";
-    private static final String ERROR_999990 = "999990";
+    private static final String ERROR_215093 = "215093";
+    //private static final String ERROR_215079 = "215079";
+    //private static final String ERROR_999990 = "999990";
 
     private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
-    private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
+    //private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
 
 
     @Inject
@@ -30,17 +29,17 @@ public class CargoValidations {
         this.referenceDataService = referenceDataService;
     }
 
-    public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
-        List<CargoLine> cargoLineList = confirmPendingMessage.getCargoLines();
+    public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract, ValidationContext context) {
+        List<CargoLine> cargoLineList = bookingRequestContract.getCargoLines();
         List<ValidationError> errors = new ArrayList<>();
 
         if (cargoLineList != null) {
             for (int i = 0; i < cargoLineList.size(); i++) {
                 if (cargoLineList.get(i).getOuterPackage() != null
                         && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
-                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
+                    //checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
                     checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
-                    checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails(), errors);
+                    //checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails(), errors);
                 }
             }
         }
@@ -70,7 +69,7 @@ public class CargoValidations {
         return errors;
     }
 
-    public void checkPackageType(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
+/*    public void checkPackageType(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
         if (packageDetails.calcPackageTypeCodeType() != null
                 && StringUtils.isNotBlank(packageDetails.calcPackageTypeCodeType().name())
                 && StringUtils.isNotBlank(packageDetails.getTypeValue())) {
@@ -80,8 +79,9 @@ public class CargoValidations {
                         .actualLength(loopIndex + 1).build());
             }
         }
-    }
+    }*/
 
+/*
     public List<ValidationError> checkReferenceLength(PackageDetails packageDetails, List<ValidationError> errors) {
         if (packageDetails.getGoodsReferences() != null) {
             packageDetails.getGoodsReferences().stream().forEach(reference -> {
@@ -112,5 +112,6 @@ public class CargoValidations {
         }
         return errors;
     }
+*/
 
 }
