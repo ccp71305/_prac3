@@ -87,7 +87,7 @@
                 },
                 "Path": "/",
                 "ManagedPolicyArns": [
-                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+					"arn:aws:iam::081020446316:role/DEV_LAMBDA_BASIC_EXECUTION"
                 ],
                 "Policies": [
                     {

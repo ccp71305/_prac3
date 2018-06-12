@@ -80,7 +80,7 @@
                 },
                 "Path": "/",
                 "ManagedPolicyArns": [
-                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+					"arn:aws:iam::081020446316:role/DEV_LAMBDA_BASIC_EXECUTION"
                 ],
                 "Policies": [
                     {
@@ -113,24 +113,61 @@
                 ]
             }
         },
-	"S3ArchiveBucket": {
-	    "Type": "AWS::S3::Bucket",
-	    "Properties" : {
-		"BucketName" : {
-		    "Fn::Sub": "${Environment}-s3-${Application}-s3archive"
-		},
-		"LifecycleConfiguration": {
-		    "Rules" : [
-			{
-			    "ExpirationInDays": {
-				"Ref" : "S3ArchiveBucketExpirationInDays"
-			    },
-			    "Status" : "Enabled"
-			}
-		    ]
-		}
-	    }
-	},
+      "S3ArchiveBucket":{
+         "Type":"AWS::S3::Bucket",
+         "Properties":{
+            "BucketName":{
+               "Fn::Sub":"${Environment}-s3-${Application}-s3archive"
+            },
+            "BucketEncryption":{
+               "ServerSideEncryptionConfiguration":[
+                  {
+                     "ServerSideEncryptionByDefault":{
+                        "SSEAlgorithm":"AES256"
+                     }
+                  }
+               ]
+            },
+            "LifecycleConfiguration":{
+               "Rules":[
+                  {
+                     "ExpirationInDays":{
+                        "Ref":"S3ArchiveBucketExpirationInDays"
+                     },
+                     "Status":"Enabled"
+                  }
+               ]
+            },
+            "LoggingConfiguration":{
+               "DestinationBucketName":"inttra.logs",
+               "LogFilePrefix":"s3/"
+            }
+         }
+      },
+    "S3BucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "S3ArchiveBucket"
+        },
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Sid": "AllowRoleAccessInINTTRAAccountINT",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::081020446316:role/INTTRA_INT_BOOKING_S3ArchiveLambdaRole2"
+              },
+              "Action": "s3:PutObject",
+              "Resource": [
+                "arn:aws:s3:::${Environment}-s3-${Application}-s3archive",
+                "arn:aws:s3:::${Environment}-s3-${Application}-s3archive/*"
+              ]
+            }
+          ]
+        }
+      }
+    },
         "S3ArchiveLambda": {
             "Type": "AWS::Lambda::Function",
             "Properties": {
