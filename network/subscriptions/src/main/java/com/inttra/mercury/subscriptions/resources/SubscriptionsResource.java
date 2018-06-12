@@ -79,7 +79,12 @@ public class SubscriptionsResource {
     @Timed
     @Path("/{moduleType}")
     public List<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType) {
+        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @QueryParam("inttraCompanyIds") List<Integer> inttraCompanyIds,
+        @QueryParam("contextCode") ContextCode contextCode) {
+        if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty() && contextCode != null) {
+            return subscriptionsService.findAllSubscriptions(inttraCompanyIds, moduleType, contextCode);
+        }
         return subscriptionsService.findAllSubscriptions(moduleType);
     }
 }
