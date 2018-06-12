@@ -4,7 +4,6 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -291,42 +290,42 @@ public class Booking {
 
 	public Location calcPlaceOfReceipt(BookingState state) {
 		switch (state) {
-		case REQUEST:
-		case AMEND:
-			List<Location> raLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
-			.stream()
-			.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
-			.collect(Collectors.toList());
-			if (raLocations != null && !raLocations.isEmpty()) {
-				return raLocations.get(raLocations.size() - 1);
-			}
-			else {
+			case REQUEST:
+			case AMEND:
+				List<Location> raLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
+						.stream()
+						.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
+						.collect(Collectors.toList());
+				if (raLocations != null && !raLocations.isEmpty()) {
+					return raLocations.get(raLocations.size() - 1);
+				}
+				else {
+					return null;
+				}
+			case PENDING:
+			case CONFIRM:
+				List<TransportLeg> legs = calcTransportLegs();
+				if (legs != null && !legs.isEmpty()) {
+					return legs.get(0).getStartLocation();
+				}
+				else {
+					return calcPlaceOfReceipt(BookingState.REQUEST);
+				}
+			case CANCEL:
+			case DECLINE:
+			case REPLACE:
+				List<Location> cdrLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
+						.stream()
+						.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
+						.collect(Collectors.toList());
+				if (cdrLocations != null && !cdrLocations.isEmpty()) {
+					return cdrLocations.get(cdrLocations.size() - 1);
+				}
+				else {
+					return null;
+				}
+			default:
 				return null;
-			}
-		case PENDING:
-		case CONFIRM:
-			List<TransportLeg> legs = calcTransportLegs();
-			if (legs != null && !legs.isEmpty()) {
-				return legs.get(0).getStartLocation();
-			}
-			else {
-				return calcPlaceOfReceipt(BookingState.REQUEST);
-			}
-		case CANCEL:
-		case DECLINE:
-		case REPLACE:
-			List<Location> cdrLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
-			.stream()
-			.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
-			.collect(Collectors.toList());
-			if (cdrLocations != null && !cdrLocations.isEmpty()) {
-				return cdrLocations.get(cdrLocations.size() - 1);
-			}
-			else {
-				return null;
-			}
-		default:
-			return null;
 		}
 	}
 
@@ -344,42 +343,42 @@ public class Booking {
 	}
 	public Location calcPlaceOfDelivery(BookingState state) {
 		switch (state) {
-		case REQUEST:
-		case AMEND:
-			List<Location> raLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
-			.stream()
-			.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
-			.collect(Collectors.toList());
-			if (raLocations != null && !raLocations.isEmpty()) {
-				return raLocations.get(raLocations.size() - 1);
-			}
-			else {
+			case REQUEST:
+			case AMEND:
+				List<Location> raLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
+						.stream()
+						.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
+						.collect(Collectors.toList());
+				if (raLocations != null && !raLocations.isEmpty()) {
+					return raLocations.get(raLocations.size() - 1);
+				}
+				else {
+					return null;
+				}
+			case PENDING:
+			case CONFIRM:
+				List<TransportLeg> legs = calcTransportLegs();
+				if (legs != null && !legs.isEmpty()) {
+					return legs.get(0).getEndLocation();
+				}
+				else {
+					return calcPlaceOfDelivery(BookingState.REQUEST);
+				}
+			case CANCEL:
+			case DECLINE:
+			case REPLACE:
+				List<Location> cdrLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
+						.stream()
+						.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
+						.collect(Collectors.toList());
+				if (cdrLocations != null && !cdrLocations.isEmpty()) {
+					return cdrLocations.get(cdrLocations.size() - 1);
+				}
+				else {
+					return null;
+				}
+			default:
 				return null;
-			}
-		case PENDING:
-		case CONFIRM:
-			List<TransportLeg> legs = calcTransportLegs();
-			if (legs != null && !legs.isEmpty()) {
-				return legs.get(0).getEndLocation();
-			}
-			else {
-				return calcPlaceOfDelivery(BookingState.REQUEST);
-			}
-		case CANCEL:
-		case DECLINE:
-		case REPLACE:
-			List<Location> cdrLocations = calcTransactionLocations(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
-			.stream()
-			.filter(x -> x.getLocationType() == LocationType.PlaceOfDelivery)
-			.collect(Collectors.toList());
-			if (cdrLocations != null && !cdrLocations.isEmpty()) {
-				return cdrLocations.get(cdrLocations.size() - 1);
-			}
-			else {
-				return null;
-			}
-		default:
-			return null;
 		}
 	}
 
@@ -445,19 +444,11 @@ public class Booking {
 	}
 
 	public LocationDate calcFirstLegCutoffDate() {
-		return calcFirstTransportLeg()
-				.map(TransportLeg::getStartLocation)
-				.map(Location::getLocationDate)
-				.filter(x -> x.getType() == LocationDateType.EarliestDepartureDate)
-				.orElse(null); // XXX
+		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(Location::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
 	}
 
 	public LocationDate calcMainCarriageCutoffDate() {
-		return calcFirstTransportLeg()
-				.map(TransportLeg::getStartLocation)
-				.map(Location::getLocationDate)
-				.filter(x -> x.getType() == LocationDateType.EarliestDepartureDate)
-				.orElse(null); // XXX
+		return calcFirstTransportLeg().map(TransportLeg::getStartLocation).map(Location::getLocationDate).filter(x -> x.getType() == LocationDateType.EarliestDepartureDate).orElse(null); // XXX
 	}
 
 	public String calcParentInttraReferenceNumber() {
@@ -565,15 +556,15 @@ public class Booking {
 
 	public LocationAdditionalInfo calcEnrichedLocation(Location location) {
 		if (location != null) {
-		List<LocationAdditionalInfo> enrichedLocations = calcEnrichedLocations();
-		return Optional.ofNullable(enrichedLocations)
-				.orElse(Collections.emptyList())
-				.stream()
-				.filter(x -> x.getIdentifierValue() != null &&
-				x.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) &&
-				x.getLocationType() == location.getLocationType())
-				.findFirst()
-				.orElse(null);
+			List<LocationAdditionalInfo> enrichedLocations = calcEnrichedLocations();
+			return Optional.ofNullable(enrichedLocations)
+					.orElse(Collections.emptyList())
+					.stream()
+					.filter(x -> x.getIdentifierValue() != null &&
+							x.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) &&
+							x.getLocationType() == location.getLocationType())
+					.findFirst()
+					.orElse(null);
 		}
 		else {
 			return null;
@@ -602,13 +593,13 @@ public class Booking {
 	public Set<String> calcAllCompanyIdsWithAccess() {
 		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND);
 		return details.stream()
-		.map(BookingDetail::getPayload)
-		.filter(x -> states.contains(x.getBookingStateValue()))
-		.map(Contract::getParties)
-		.flatMap(List::stream)
-		.map(Party::getPartyId)
-		.filter(x -> x != null)
-		.collect(Collectors.toSet());
+				.map(BookingDetail::getPayload)
+				.filter(x -> states.contains(x.getBookingStateValue()))
+				.map(Contract::getParties)
+				.flatMap(List::stream)
+				.map(Party::getPartyId)
+				.filter(x -> x != null)
+				.collect(Collectors.toSet());
 	}
 
 }
