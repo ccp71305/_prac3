@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking;
 
+import com.inttra.mercury.booking.outbound.resources.OutboundResource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +33,7 @@ import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
@@ -110,6 +112,13 @@ public class BookingApplication {
                     }
                 });
         exceptionMappers.add(
+                new BookingExceptionMapper<StateTransitionException>() {
+                    @Override
+                    public Response toResponse(StateTransitionException e) {
+                    	return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
+                    }
+                });
+        exceptionMappers.add(
                 new BookingExceptionMapper<BookingValidationException>() {
                     @Override
                     public Response toResponse(BookingValidationException e) {
@@ -155,7 +164,8 @@ public class BookingApplication {
             .resources(CollectionSupport.list(
             		BookingResource.class, 
             		ConfigurationResource.class,
-            		SearchResource.class)) // Jersey Resources
+            		SearchResource.class,
+                    OutboundResource.class)) // Jersey Resources
             .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
             .build();

@@ -93,6 +93,9 @@ AMS FILING INFORMATION:
    Country Name:  TEST_CNTRY_NAME
    Subdivision Name:  SUBDIVISION_DBcvtcCJ4
 
+   AMS FILING DUE DATE
+      2018-01-26
+
    --------------------------------------------------
    FINAL FOREIGN PORT OF ACCEPTANCE
    UNLOC:  ADPAS
@@ -100,6 +103,9 @@ AMS FILING INFORMATION:
    Country Code:  AD
    Country Name:  TEST_CNTRY_NAME
    Subdivision Name:  SUBDIVISION_rEL2l0Hi
+
+   AMS FILING DUE DATE
+      2018-01-26
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:

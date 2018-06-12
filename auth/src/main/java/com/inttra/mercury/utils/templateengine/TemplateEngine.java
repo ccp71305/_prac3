@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.util.Map;
 
 @Slf4j
 public class TemplateEngine {
@@ -17,6 +18,9 @@ public class TemplateEngine {
     private static Configuration cfg;
     private static Template clientResetPwdTemplate;
     private static Template customerCommEmailTemplate;
+
+    private static Template headerItemsResponseTemplate;
+    private static Template menuItemsResponseTemplate;
 
 
     public TemplateEngine() {
@@ -29,6 +33,9 @@ public class TemplateEngine {
 
             customerCommEmailTemplate = cfg.getTemplate("ClientIdSecretMailBody.ftl");
             clientResetPwdTemplate = cfg.getTemplate("ClientResetPwdMailBody.ftl");
+
+            headerItemsResponseTemplate = cfg.getTemplate("menus/headerItemsResponse.json");
+            menuItemsResponseTemplate = cfg.getTemplate("menus/menuItemsResponse.json");
         } catch (IOException e) {
             log.error("Failed Freemarker Initialization", e);
             e.printStackTrace();
@@ -47,5 +54,16 @@ public class TemplateEngine {
         return writer.toString();
     }
 
+    public String prepareheaderItemsResponseTemplate(Map<String, String> urls) throws IOException, TemplateException {
+        Writer writer = new StringWriter();
+        headerItemsResponseTemplate.process(urls, writer);
+        return writer.toString();
+    }
+
+    public String prepareMenuItemsResponseTemplate(Map<String, String> urls) throws IOException, TemplateException {
+        Writer writer = new StringWriter();
+        menuItemsResponseTemplate.process(urls, writer);
+        return writer.toString();
+    }
 
 }

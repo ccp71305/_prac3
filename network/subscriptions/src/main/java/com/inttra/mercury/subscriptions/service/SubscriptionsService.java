@@ -49,4 +49,18 @@ public class SubscriptionsService {
         return subscriptionsDao.findAll(moduleType);
     }
 
+    public List<Subscription> findAllSubscriptions(List<Integer> inttraCompanyIds, ModuleType moduleType, ContextCode contextCode) {
+        List<DynamoHashKey<String>> subscriptionIds = inttraCompanyIds
+            .stream()
+            .map(id -> Subscription.builder()
+                .inttraCompanyId(id)
+                .moduleType(moduleType)
+                .contextCode(contextCode)
+                .build()
+            )
+            .distinct()
+            .collect(Collectors.toList());
+        return subscriptionsDao.findAll(subscriptionIds);
+    }
+
 }

@@ -43,11 +43,11 @@
   "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
   "transactionLocations": [{
     "locationType": "BLReleaseOffice",
-    "locationDate": {
+    "locationDates": [{
       "type": "EarliestDepartureDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDD"
-    },
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "AEAJP",
     "city": "CITY_of6thvl",
@@ -60,11 +60,11 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
     "locationType": "PlaceOfDelivery",
-    "locationDate": {
+    "locationDates": [{
       "type": "BLReleaseDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDDHHMM"
-    },
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "AEDBI",
     "city": "CITY_gepRaqP",
@@ -77,11 +77,11 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
     "locationType": "PlaceOfReceipt",
-    "locationDate": {
+    "locationDates": [{
       "type": "BLReleaseDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDDHHMM"
-    },
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "AERUW",
     "city": "CITY_gepRaqP",

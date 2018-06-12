@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
@@ -72,6 +73,8 @@ public class OutBoundEmailSenderTest {
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
 
     private DeclineEmailVariablesConverter declineEmailVariablesConverter;
+    
+    private CancelEmailVariablesConverter cancelEmailVariablesConverter;
 
     private MetadataVariableConverter metadataVariablesConverter;
 
@@ -92,11 +95,13 @@ public class OutBoundEmailSenderTest {
         requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         declineEmailVariablesConverter = spy(new DeclineEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
+        cancelEmailVariablesConverter = spy(new CancelEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         metadataVariablesConverter = spy(new MetadataVariableConverter());
         outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender,
             requestAmendEmailVariablesConverter,
             confirmPendingEmailVariablesConverter,
             declineEmailVariablesConverter,
+            cancelEmailVariablesConverter,
             subjectLineGenerator,
             metadataVariablesConverter,
             emailSenderConfig));
@@ -105,6 +110,7 @@ public class OutBoundEmailSenderTest {
         when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(declineEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(cancelEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
         when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
@@ -173,7 +179,7 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
-                    "REV=2, CARR=888999, BN=ExportLicenseNumber_12345_conf, BM=LadingNumber_12345_conf, " +
+                    "REV=2, CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, " +
                     "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
@@ -199,7 +205,8 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking in Pending Status, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, BN=null, SID=1, SR=2, FFR=3, " +
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
+                    "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3, " +
                     "BPC=999999, POL=ADORD, POD=ADORD, VES=LNAME, VOY=Byd9hX, MT=DP, BP=PARTYNAME_6ne1E18nD"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
@@ -224,11 +231,36 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Your Booking Declined, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, SID=1, SR=2, FFR=3"))
+                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
+                    "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         DeclineMessage decline = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+        outboundEmailSender.sendSuccessEmail(decline, Collections.singletonList("xin.wang@inttra.com"),
+            channel, emailReferences, 2);
+
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
+    public void testCancelEmail() throws Exception {
+        // expected
+        EmailReferences emailReferences = new EmailReferences("1","2", "3");
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_cancel_email.txt");
+        SendEmailRequest request = new SendEmailRequest()
+            .withSource("no-reply@booking-alpha.inttra.com")
+            .withDestination(new Destination()
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+            .withMessage(new Message()
+                .withSubject(new Content().withData("Booking Cancelled, IR=null, REV=2, " +
+                    "CARR=888999, BPC=999999, BP=QATest-Booking-Shipper"))
+                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+
+        // Send email
+        CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         outboundEmailSender.sendSuccessEmail(decline, Collections.singletonList("xin.wang@inttra.com"),
             channel, emailReferences, 2);
 

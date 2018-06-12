@@ -11,6 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Channel;
@@ -36,6 +39,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ValidationContext {
 
+	private static final Logger logger = LoggerFactory.getLogger(ValidationContext.class);
+	
 	@Getter
 	private InttraPrincipal actor;
 
@@ -182,7 +187,6 @@ public class ValidationContext {
 				return false;
 			}
 		case CHANNEL:
-			Channel channel = booking != null ? booking.getChannel() : this.channel;
 			if (channel != null) {
 				return test(
 						condition.getOperator(),
@@ -200,13 +204,16 @@ public class ValidationContext {
 		Set<?> actualFiltered = actual.stream().filter(x -> x != null).collect(Collectors.toSet());
 		Set<?> configuredFiltered =
 				configured.stream().filter(x -> x != null).collect(Collectors.toSet());
+		boolean result;
 		if (actualFiltered.isEmpty() || configuredFiltered.isEmpty()) {
-			return false;
+			result = false;
 		} else if (op == ConditionOperator.IN) {
-			return !Collections.disjoint(actualFiltered, configuredFiltered);
+			result = !Collections.disjoint(actualFiltered, configuredFiltered);
 		} else {
-			return Collections.disjoint(actualFiltered, configuredFiltered);
+			result = Collections.disjoint(actualFiltered, configuredFiltered);
 		}
+		logger.debug(String.format("%s %s %s: %s", actualFiltered, op, configuredFiltered, result));
+		return result;
 	}
 
 	public Locale getLocale() {

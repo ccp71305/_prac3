@@ -1,0 +1,851 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="XMLSchema1"
+    targetNamespace="http://api.inttra.com/Rate.xsd"
+    elementFormDefault="qualified"
+    xmlns="http://api.inttra.com/Rate.xsd"
+    xmlns:mstns="http://api.inttra.com/Rate.xsd"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+>
+  <xs:element name="Rate">
+    <xs:annotation>
+      <xs:documentation>Schema for the Container Shipping Rate</xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Id" type="xs:string" minOccurs="0" /> <!-- INTTRA System Generated Unique ID of the Rate -->
+        <xs:element name="CarrierRateId" type="xs:string" minOccurs="0" /> <!-- Id of the Rate in the publisher (carrier) system-->
+        <xs:element name="ContractNumber" type="xs:string" minOccurs="1"/><!-- Contract number that defines this rate -->
+        <xs:element name="AmendmentVersion" type="xs:string" minOccurs="0"/><!-- Amendment version for the Contract number that defines this rate -->
+        <xs:element name="EffectiveFrom" type="xs:date" minOccurs="1"/> <!-- effective start date yyyy-mm-dd of the rate either defined on the contract lavel or rate level-->
+        <xs:element name="EffectiveUntil" type="xs:date" minOccurs="1"/><!-- effective end date yyyy-mm-dd of the rate either defined on the contract lavel or rate level-->
+        <xs:element name="Carrier" type="NetworkParticipant" minOccurs="1"/>
+        <xs:element name="RateOwner" type="NetworkParticipant" minOccurs="1"/>
+        <xs:element name="NetworkParticipantsWithViewRights" type="PartiesWithViewRights" minOccurs="0"/>
+        <xs:element name="NACCustomer" type ="NetworkParticipant" minOccurs="0"/> <!-- for NAC rates specify data about the company-->
+        <xs:element name="ServiceName" type="xs:string" minOccurs="0"/>
+        <xs:element name="TradeLaneName" type="xs:string" minOccurs="0"/>
+        <xs:element name="ServiceMode" type="ServiceModeType" minOccurs="1"/>
+        <xs:element name="LocationFrom" type="Location" minOccurs="1"/>
+        <xs:element name="LocationTo" type="Location" minOccurs="1"/>
+        <xs:element name="TransitTimeInDays" type="xs:integer" minOccurs="0"/>
+        <xs:element name="BaseRate" type="xs:double" minOccurs="1"/>
+        <xs:element name="BaseRateCurrency" type="CurrencyTypeCode" minOccurs="1"/>
+        <xs:element name="Charges" type="Charges" minOccurs="0"/>
+        <xs:element name="ContainerType" type="ContainerTypeCode" minOccurs="1"/> <!-- ISO 6346 container type as listed in https://en.wikipedia.org/wiki/ISO_6346#Size_and_Type_Codes -->
+        <xs:element name="IsTransshipmentAllowed" type="xs:boolean" minOccurs="0"/>
+        <xs:element name="RateBasis" type="RateBasis" minOccurs="1"/>
+        <xs:element name="CalculationType" type="CalculationType" minOccurs="1"/>
+        <xs:element name="Comments" type="xs:string" minOccurs="0"/>
+        <xs:element name="FreeTimeExceptions" type="FreeTimes" minOccurs="0"/> 
+        <xs:element name="Version" type="xs:integer"/>
+       </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Location">
+    <xs:sequence>
+      <xs:element name ="UNLOCODE" minOccurs="1"/>
+      <xs:element name ="CarrierLocationAlias" minOccurs="0"/>
+      <xs:element name ="LocationName" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="NetworkParticipant">
+    <xs:sequence>
+      <xs:element name="Name" minOccurs="0"/>
+      <xs:element name="InttraCompanyId" minOccurs="0"/>
+      <xs:element name="Alias" minOccurs="1"/>
+      <xs:element name="Scac" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PartiesWithViewRights">
+    <xs:sequence minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Party" type="NetworkParticipant"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Charge">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string" /> <!-- name of the charge Bunker - etc -->
+      <xs:element name="Code" type="xs:string" />
+      <xs:element name="Cost" type="xs:double"/>
+      <xs:element name="IsIncluded" type="xs:boolean"/>
+      <xs:element name="IsApplicable" type="xs:boolean"/>
+      <xs:element name="CurrencyCode" type="CurrencyTypeCode"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Charges">
+    <xs:sequence minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Item" type="Charge"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="RateBasis">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PerContainer"/>
+      <xs:enumeration value="PerDocument"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="FreeTimes">
+    <xs:sequence minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Item" type="FreeTime"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="FreeTime">
+    <xs:sequence>
+      <xs:element name="ValueInDays" type="xs:integer"/>
+      <xs:element name="Type" type="FreeTimeType"/>
+      <xs:element name="DayKind" type="DayType"/>
+      <xs:element name="Location" type="Location"/>
+      <xs:element name="ContainerType" type="ContainerTypeCode"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="DayType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Calendar"/>
+      <xs:enumeration value="Working"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FreeTimeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Demurrage"/>
+      <xs:enumeration value="Detention"/>
+      <xs:enumeration value="Combined"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CalculationType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Unitary"/>
+      <xs:enumeration value="Percentage"/>
+      <xs:enumeration value="Fixed"/>
+      <xs:enumeration value="Teu"/>
+      <xs:enumeration value="MetricTon"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PaymentType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Prepaid"/>
+      <xs:enumeration value="Collect"/>
+      <xs:enumeration value="PayableElsewhere"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ServiceModeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PortToPort"/>
+      <xs:enumeration value="DoorToDoor"/>
+      <xs:enumeration value="PortToDoor"/>
+      <xs:enumeration value="DoorToPort"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <xs:simpleType name="CurrencyTypeCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="AED"/>	<!-- ("United Arab Emirates dirham"), -->
+      <xs:enumeration value="AFN"/>	<!-- ("Afghan afghani"), -->
+      <xs:enumeration value="ALL"/>	<!-- ("Albanian lek"), -->
+      <xs:enumeration value="AMD"/>	<!-- ("Armenian dram"), -->
+      <xs:enumeration value="ANG"/>	<!-- ("Netherlands Antillean guilder"), -->
+      <xs:enumeration value="AOA"/>	<!-- ("Angolan kwanza"), -->
+      <xs:enumeration value="ARS"/>	<!-- ("Argentine peso"), -->
+      <xs:enumeration value="AUD"/>	<!-- ("Australian dollar"), -->
+      <xs:enumeration value="AWG"/>	<!-- ("Aruban florin"), -->
+      <xs:enumeration value="AZN"/>	<!-- ("Azerbaijani manat"), -->
+      <xs:enumeration value="BAM"/>	<!-- ("Bosnia and Herzegovina convertible mark"), -->
+      <xs:enumeration value="BBD"/>	<!-- ("Barbados dollar"), -->
+      <xs:enumeration value="BDT"/>	<!-- ("Bangladeshi taka"), -->
+      <xs:enumeration value="BGN"/>	<!-- ("Bulgarian lev"), -->
+      <xs:enumeration value="BHD"/>	<!-- ("Bahraini dinar"), -->
+      <xs:enumeration value="BIF"/>	<!-- ("Burundian franc"), -->
+      <xs:enumeration value="BMD"/>	<!-- ("Bermudian dollar"), -->
+      <xs:enumeration value="BND"/>	<!-- ("Brunei dollar"), -->
+      <xs:enumeration value="BOB"/>	<!-- ("Boliviano"), -->
+      <xs:enumeration value="BOV"/>	<!-- ("Bolivian Mvdol (funds code)"), -->
+      <xs:enumeration value="BRL"/>	<!-- ("Brazilian real"), -->
+      <xs:enumeration value="BSD"/>	<!-- ("Bahamian dollar"), -->
+      <xs:enumeration value="BTN"/>	<!-- ("Bhutanese ngultrum"), -->
+      <xs:enumeration value="BWP"/>	<!-- ("Botswana pula"), -->
+      <xs:enumeration value="BYN"/>	<!-- ("Belarusian ruble"), -->
+      <xs:enumeration value="BZD"/>	<!-- ("Belize dollar"), -->
+      <xs:enumeration value="CAD"/>	<!-- ("Canadian dollar"), -->
+      <xs:enumeration value="CDF"/>	<!-- ("Congolese franc"), -->
+      <xs:enumeration value="CHE"/>	<!-- ("WIR Euro (complementary currency)"), -->
+      <xs:enumeration value="CHF"/>	<!-- ("Swiss franc"), -->
+      <xs:enumeration value="CHW"/>	<!-- ("WIR Franc (complementary currency)"), -->
+      <xs:enumeration value="CLF"/>	<!-- ("Unidad de Fomento (funds code)"), -->
+      <xs:enumeration value="CLP"/>	<!-- ("Chilean peso"), -->
+      <xs:enumeration value="CNY"/>	<!-- ("Chinese yuan"), -->
+      <xs:enumeration value="COP"/>	<!-- ("Colombian peso"), -->
+      <xs:enumeration value="COU"/>	<!-- ("Unidad de Valor Real (UVR) (funds code)[7]"), -->
+      <xs:enumeration value="CRC"/>	<!-- ("Costa Rican colon"), -->
+      <xs:enumeration value="CUC"/>	<!-- ("Cuban convertible peso"), -->
+      <xs:enumeration value="CUP"/>	<!-- ("Cuban peso"), -->
+      <xs:enumeration value="CVE"/>	<!-- ("Cape Verde escudo"), -->
+      <xs:enumeration value="CZK"/>	<!-- ("Czech koruna"), -->
+      <xs:enumeration value="DJF"/>	<!-- ("Djiboutian franc"), -->
+      <xs:enumeration value="DKK"/>	<!-- ("Danish krone"), -->
+      <xs:enumeration value="DOP"/>	<!-- ("Dominican peso"), -->
+      <xs:enumeration value="DZD"/>	<!-- ("Algerian dinar"), -->
+      <xs:enumeration value="EGP"/>	<!-- ("Egyptian pound"), -->
+      <xs:enumeration value="ERN"/>	<!-- ("Eritrean nakfa"), -->
+      <xs:enumeration value="ETB"/>	<!-- ("Ethiopian birr"), -->
+      <xs:enumeration value="EUR"/>	<!-- ("Euro"), -->
+      <xs:enumeration value="FJD"/>	<!-- ("Fiji dollar"), -->
+      <xs:enumeration value="FKP"/>	<!-- ("Falkland Islands pound"), -->
+      <xs:enumeration value="GBP"/>	<!-- ("Pound sterling"), -->
+      <xs:enumeration value="GEL"/>	<!-- ("Georgian lari"), -->
+      <xs:enumeration value="GHS"/>	<!-- ("Ghanaian cedi"), -->
+      <xs:enumeration value="GIP"/>	<!-- ("Gibraltar pound"), -->
+      <xs:enumeration value="GMD"/>	<!-- ("Gambian dalasi"), -->
+      <xs:enumeration value="GNF"/>	<!-- ("Guinean franc"), -->
+      <xs:enumeration value="GTQ"/>	<!-- ("Guatemalan quetzal"), -->
+      <xs:enumeration value="GYD"/>	<!-- ("Guyanese dollar"), -->
+      <xs:enumeration value="HKD"/>	<!-- ("Hong Kong dollar"), -->
+      <xs:enumeration value="HNL"/>	<!-- ("Honduran lempira"), -->
+      <xs:enumeration value="HRK"/>	<!-- ("Croatian kuna"), -->
+      <xs:enumeration value="HTG"/>	<!-- ("Haitian gourde"), -->
+      <xs:enumeration value="HUF"/>	<!-- ("Hungarian forint"), -->
+      <xs:enumeration value="IDR"/>	<!-- ("Indonesian rupiah"), -->
+      <xs:enumeration value="ILS"/>	<!-- ("Israeli new shekel"), -->
+      <xs:enumeration value="INR"/>	<!-- ("Indian rupee"), -->
+      <xs:enumeration value="IQD"/>	<!-- ("Iraqi dinar"), -->
+      <xs:enumeration value="IRR"/>	<!-- ("Iranian rial"), -->
+      <xs:enumeration value="ISK"/>	<!-- ("Icelandic króna"), -->
+      <xs:enumeration value="JMD"/>	<!-- ("Jamaican dollar"), -->
+      <xs:enumeration value="JOD"/>	<!-- ("Jordanian dinar"), -->
+      <xs:enumeration value="JPY"/>	<!-- ("Japanese yen"), -->
+      <xs:enumeration value="KES"/>	<!-- ("Kenyan shilling"), -->
+      <xs:enumeration value="KGS"/>	<!-- ("Kyrgyzstani som"), -->
+      <xs:enumeration value="KHR"/>	<!-- ("Cambodian riel"), -->
+      <xs:enumeration value="KMF"/>	<!-- ("Comoro franc"), -->
+      <xs:enumeration value="KPW"/>	<!-- ("North Korean won"), -->
+      <xs:enumeration value="KRW"/>	<!-- ("South Korean won"), -->
+      <xs:enumeration value="KWD"/>	<!-- ("Kuwaiti dinar"), -->
+      <xs:enumeration value="KYD"/>	<!-- ("Cayman Islands dollar"), -->
+      <xs:enumeration value="KZT"/>	<!-- ("Kazakhstani tenge"), -->
+      <xs:enumeration value="LAK"/>	<!-- ("Lao kip"), -->
+      <xs:enumeration value="LBP"/>	<!-- ("Lebanese pound"), -->
+      <xs:enumeration value="LKR"/>	<!-- ("Sri Lankan rupee"), -->
+      <xs:enumeration value="LRD"/>	<!-- ("Liberian dollar"), -->
+      <xs:enumeration value="LSL"/>	<!-- ("Lesotho loti"), -->
+      <xs:enumeration value="LYD"/>	<!-- ("Libyan dinar"), -->
+      <xs:enumeration value="MAD"/>	<!-- ("Moroccan dirham"), -->
+      <xs:enumeration value="MDL"/>	<!-- ("Moldovan leu"), -->
+      <xs:enumeration value="MGA"/>	<!-- ("Malagasy ariary"), -->
+      <xs:enumeration value="MKD"/>	<!-- ("Macedonian denar"), -->
+      <xs:enumeration value="MMK"/>	<!-- ("Myanmar kyat"), -->
+      <xs:enumeration value="MNT"/>	<!-- ("Mongolian tögrög"), -->
+      <xs:enumeration value="MOP"/>	<!-- ("Macanese pataca"), -->
+      <xs:enumeration value="MRO"/>	<!-- ("Mauritanian ouguiya"), -->
+      <xs:enumeration value="MUR"/>	<!-- ("Mauritian rupee"), -->
+      <xs:enumeration value="MVR"/>	<!-- ("Maldivian rufiyaa"), -->
+      <xs:enumeration value="MWK"/>	<!-- ("Malawian kwacha"), -->
+      <xs:enumeration value="MXN"/>	<!-- ("Mexican peso"), -->
+      <xs:enumeration value="MXV"/>	<!-- ("Mexican Unidad de Inversion (UDI) (funds code)"), -->
+      <xs:enumeration value="MYR"/>	<!-- ("Malaysian ringgit"), -->
+      <xs:enumeration value="MZN"/>	<!-- ("Mozambican metical"), -->
+      <xs:enumeration value="NAD"/>	<!-- ("Namibian dollar"), -->
+      <xs:enumeration value="NGN"/>	<!-- ("Nigerian naira"), -->
+      <xs:enumeration value="NIO"/>	<!-- ("Nicaraguan córdoba"), -->
+      <xs:enumeration value="NOK"/>	<!-- ("Norwegian krone"), -->
+      <xs:enumeration value="NPR"/>	<!-- ("Nepalese rupee"), -->
+      <xs:enumeration value="NZD"/>	<!-- ("New Zealand dollar"), -->
+      <xs:enumeration value="OMR"/>	<!-- ("Omani rial"), -->
+      <xs:enumeration value="PAB"/>	<!-- ("Panamanian balboa"), -->
+      <xs:enumeration value="PEN"/>	<!-- ("Peruvian Sol"), -->
+      <xs:enumeration value="PGK"/>	<!-- ("Papua New Guinean kina"), -->
+      <xs:enumeration value="PHP"/>	<!-- ("Philippine peso"), -->
+      <xs:enumeration value="PKR"/>	<!-- ("Pakistani rupee"), -->
+      <xs:enumeration value="PLN"/>	<!-- ("Polish złoty"), -->
+      <xs:enumeration value="PYG"/>	<!-- ("Paraguayan guaraní"), -->
+      <xs:enumeration value="QAR"/>	<!-- ("Qatari riyal"), -->
+      <xs:enumeration value="RON"/>	<!-- ("Romanian leu"), -->
+      <xs:enumeration value="RSD"/>	<!-- ("Serbian dinar"), -->
+      <xs:enumeration value="RUB"/>	<!-- ("Russian ruble"), -->
+      <xs:enumeration value="RWF"/>	<!-- ("Rwandan franc"), -->
+      <xs:enumeration value="SAR"/>	<!-- ("Saudi riyal"), -->
+      <xs:enumeration value="SBD"/>	<!-- ("Solomon Islands dollar"), -->
+      <xs:enumeration value="SCR"/>	<!-- ("Seychelles rupee"), -->
+      <xs:enumeration value="SDG"/>	<!-- ("Sudanese pound"), -->
+      <xs:enumeration value="SEK"/>	<!-- ("Swedish krona/kronor"), -->
+      <xs:enumeration value="SGD"/>	<!-- ("Singapore dollar"), -->
+      <xs:enumeration value="SHP"/>	<!-- ("Saint Helena pound"), -->
+      <xs:enumeration value="SLL"/>	<!-- ("Sierra Leonean leone"), -->
+      <xs:enumeration value="SOS"/>	<!-- ("Somali shilling"), -->
+      <xs:enumeration value="SRD"/>	<!-- ("Surinamese dollar"), -->
+      <xs:enumeration value="SSP"/>	<!-- ("South Sudanese pound"), -->
+      <xs:enumeration value="STD"/>	<!-- ("São Tomé and Príncipe dobra"), -->
+      <xs:enumeration value="SVC"/>	<!-- ("Salvadoran colón"), -->
+      <xs:enumeration value="SYP"/>	<!-- ("Syrian pound"), -->
+      <xs:enumeration value="SZL"/>	<!-- ("Swazi lilangeni"), -->
+      <xs:enumeration value="THB"/>	<!-- ("Thai baht"), -->
+      <xs:enumeration value="TJS"/>	<!-- ("Tajikistani somoni"), -->
+      <xs:enumeration value="TMT"/>	<!-- ("Turkmenistani manat"), -->
+      <xs:enumeration value="TND"/>	<!-- ("Tunisian dinar"), -->
+      <xs:enumeration value="TOP"/>	<!-- ("Tongan paʻanga"), -->
+      <xs:enumeration value="TRY"/>	<!-- ("Turkish lira"), -->
+      <xs:enumeration value="TTD"/>	<!-- ("Trinidad and Tobago dollar"), -->
+      <xs:enumeration value="TWD"/>	<!-- ("New Taiwan dollar"), -->
+      <xs:enumeration value="TZS"/>	<!-- ("Tanzanian shilling"), -->
+      <xs:enumeration value="UAH"/>	<!-- ("Ukrainian hryvnia"), -->
+      <xs:enumeration value="UGX"/>	<!-- ("Ugandan shilling"), -->
+      <xs:enumeration value="USD"/>	<!-- ("United States dollar"), -->
+      <xs:enumeration value="USN"/>	<!-- ("United States dollar (next day) (funds code)"), -->
+      <xs:enumeration value="UYI"/>	<!-- ("Uruguay Peso en Unidades Indexadas (URUIURUI) (funds code)"), -->
+      <xs:enumeration value="UYU"/>	<!-- ("Uruguayan peso"), -->
+      <xs:enumeration value="UZS"/>	<!-- ("Uzbekistan som"), -->
+      <xs:enumeration value="VEF"/>	<!-- ("Venezuelan bolívar"), -->
+      <xs:enumeration value="VND"/>	<!-- ("Vietnamese đồng"), -->
+      <xs:enumeration value="VUV"/>	<!-- ("Vanuatu vatu"), -->
+      <xs:enumeration value="WST"/>	<!-- ("Samoan tala"), -->
+      <xs:enumeration value="XAF"/>	<!-- ("CFA franc BEAC"), -->
+      <xs:enumeration value="XAG"/>	<!-- ("Silver (one troy ounce)"), -->
+      <xs:enumeration value="XAU"/>	<!-- ("Gold (one troy ounce)"), -->
+      <xs:enumeration value="XBA"/>	<!-- ("European Composite Unit (EURCO) (bond market unit)"), -->
+      <xs:enumeration value="XBB"/>	<!-- ("European Monetary Unit (E.M.U.-6) (bond market unit)"), -->
+      <xs:enumeration value="XBC"/>	<!-- ("European Unit of Account 9 (E.U.A.-9) (bond market unit)"), -->
+      <xs:enumeration value="XBD"/>	<!-- ("European Unit of Account 17 (E.U.A.-17) (bond market unit)"), -->
+      <xs:enumeration value="XCD"/>	<!-- ("East Caribbean dollar"), -->
+      <xs:enumeration value="XDR"/>	<!-- ("Special drawing rights"), -->
+      <xs:enumeration value="XOF"/>	<!-- ("CFA franc BCEAO"), -->
+      <xs:enumeration value="XPD"/>	<!-- ("Palladium (one troy ounce)"), -->
+      <xs:enumeration value="XPF"/>	<!-- ("CFP franc (franc Pacifique)"), -->
+      <xs:enumeration value="XPT"/>	<!-- ("Platinum (one troy ounce)"), -->
+      <xs:enumeration value="XSU"/>	<!-- ("SUCRE"), -->
+      <xs:enumeration value="XTS"/>	<!-- ("Code reserved for testing purposes"), -->
+      <xs:enumeration value="XUA"/>	<!-- ("ADB Unit of Account"), -->
+      <xs:enumeration value="XXX"/>	<!-- ("No currency"), -->
+      <xs:enumeration value="YER"/>	<!-- ("Yemeni rial"), -->
+      <xs:enumeration value="ZAR"/>	<!-- ("South African rand"), -->
+      <xs:enumeration value="ZMW"/>	<!-- ("Zambian kwacha"), -->
+      <xs:enumeration value="ZWL"/>	<!-- ("Zimbabwean dollar A/10"), -->
+      <xs:enumeration value="ZWD"/>	<!-- ("Zimbabwean Dollar"), -->
+      <xs:enumeration value="SPL"/>	<!-- ("Seborgan Luigino"), -->
+      <xs:enumeration value="JEP"/>	<!-- ("Jersey Pound"), -->
+      <xs:enumeration value="TVD"/>	<!-- ("Tuvaluan Dollar"), -->
+      <xs:enumeration value="IMP"/>	<!-- ("Isle of Man Pound"), -->
+      <xs:enumeration value="BYR"/>	
+      <xs:enumeration value="EEK"/>	
+      <xs:enumeration value="GGP"/>	
+      <xs:enumeration value="LTL"/>	
+      <xs:enumeration value="LVL"/>	
+      <xs:enumeration value="ZMK"/>	
+      <xs:enumeration value="MZM"/>	
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContainerTypeCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="20A0"/>			<!-- 20 Air/Surface (20A0) -->
+      <xs:enumeration value="20B0"/>			<!-- 20 Dry Bulk (20B0) -->
+      <xs:enumeration value="20B1"/>			<!-- 20 Dry Bulk (20B1) -->
+      <xs:enumeration value="20B2"/>			<!-- 20 Dry Bulk (20B2) -->
+      <xs:enumeration value="20B3"/>			<!-- 20 Dry Bulk (20B3) -->
+      <xs:enumeration value="20B4"/>			<!-- 20 Dry Bulk (20B4) -->
+      <xs:enumeration value="20B5"/>			<!-- 20 Dry Bulk (20B5) -->
+      <xs:enumeration value="20B6"/>			<!-- 20 Dry Bulk (20B6) -->
+      <xs:enumeration value="20B7"/>			<!-- 20 Dry Bulk (20B7) -->
+      <xs:enumeration value="20B8"/>			<!-- 20 Dry Bulk (20B8) -->
+      <xs:enumeration value="20B9"/>			<!-- 20 Dry Bulk (20B9) -->
+      <xs:enumeration value="20G0"/>			<!-- 20 General Purpose (20G0) -->
+      <xs:enumeration value="20G1"/>			<!-- 20 General Purpose (20G1) -->
+      <xs:enumeration value="20G2"/>			<!-- 20 General Purpose (20G2) -->
+      <xs:enumeration value="20G3"/>			<!-- 20 General Purpose (20G3) -->
+      <xs:enumeration value="20G4"/>			<!-- 20 General Purpose (20G4) -->
+      <xs:enumeration value="20G5"/>			<!-- 20 General Purpose (20G5) -->
+      <xs:enumeration value="20G6"/>			<!-- 20 General Purpose (20G6) -->
+      <xs:enumeration value="20G7"/>			<!-- 20 General Purpose (20G7) -->
+      <xs:enumeration value="20G8"/>			<!-- 20 General Purpose (20G8) -->
+      <xs:enumeration value="20G9"/>			<!-- 20 General Purpose (20G9) -->
+      <xs:enumeration value="20H0"/>			<!-- 20 Thermal (20H0) -->
+      <xs:enumeration value="20H1"/>			<!-- 20 Thermal (20H1) -->
+      <xs:enumeration value="20H2"/>			<!-- 20 Thermal (20H2) -->
+      <xs:enumeration value="20H3"/>			<!-- 20 Thermal (20H3) -->
+      <xs:enumeration value="20H4"/>			<!-- 20 Thermal (20H4) -->
+      <xs:enumeration value="20H5"/>			<!-- 20 Thermal (20H5) -->
+      <xs:enumeration value="20H6"/>			<!-- 20 Thermal (20H6) -->
+      <xs:enumeration value="20H7"/>			<!-- 20 Thermal (20H7) -->
+      <xs:enumeration value="20H8"/>			<!-- 20 Thermal (20H8) -->
+      <xs:enumeration value="20H9"/>			<!-- 20 Thermal (20H9) -->
+      <xs:enumeration value="20P0"/>			<!-- 20 Platform (20P0) -->
+      <xs:enumeration value="20P1"/>			<!-- 20 Platform (20P1) -->
+      <xs:enumeration value="20P2"/>			<!-- 20 Platform (20P2) -->
+      <xs:enumeration value="20P3"/>			<!-- 20 Platform (20P3) -->
+      <xs:enumeration value="20P4"/>			<!-- 20 Platform (20P4) -->
+      <xs:enumeration value="20P5"/>			<!-- 20 Platform (20P5) -->
+      <xs:enumeration value="20P6"/>			<!-- 20 Platform (20P6) -->
+      <xs:enumeration value="20P7"/>			<!-- 20 Platform (20P7) -->
+      <xs:enumeration value="20P8"/>			<!-- 20 Platform (20P8) -->
+      <xs:enumeration value="20P9"/>			<!-- 20 Platform (20P9) -->
+      <xs:enumeration value="20R0"/>			<!-- 20 Refrigerated (20R0) -->
+      <xs:enumeration value="20R1"/>			<!-- 20 Refrigerated (20R1) -->
+      <xs:enumeration value="20R2"/>			<!-- 20 Refrigerated (20R2) -->
+      <xs:enumeration value="20R3"/>			<!-- 20 Refrigerated (20R3) -->
+      <xs:enumeration value="20R4"/>			<!-- 20 Refrigerated (20R4) -->
+      <xs:enumeration value="20R5"/>			<!-- 20 Refrigerated (20R5) -->
+      <xs:enumeration value="20R6"/>			<!-- 20 Refrigerated (20R6) -->
+      <xs:enumeration value="20R7"/>			<!-- 20 Refrigerated (20R7) -->
+      <xs:enumeration value="20R8"/>			<!-- 20 Refrigerated (20R8) -->
+      <xs:enumeration value="20R9"/>			<!-- 20 Refrigerated (20R9) -->
+      <xs:enumeration value="20S0"/>			<!-- 20 Named Cargo (20S0) -->
+      <xs:enumeration value="20S1"/>			<!-- 20 Named Cargo (20S1) -->
+      <xs:enumeration value="20S2"/>			<!-- 20 Named Cargo (20S2) -->
+      <xs:enumeration value="20S3"/>			<!-- 20 Named Cargo (20S3) -->
+      <xs:enumeration value="20S4"/>			<!-- 20 Named Cargo (20S4) -->
+      <xs:enumeration value="20S5"/>			<!-- 20 Named Cargo (20S5) -->
+      <xs:enumeration value="20S6"/>			<!-- 20 Named Cargo (20S6) -->
+      <xs:enumeration value="20S7"/>			<!-- 20 Named Cargo (20S7) -->
+      <xs:enumeration value="20S8"/>			<!-- 20 Named Cargo (20S8) -->
+      <xs:enumeration value="20S9"/>			<!-- 20 Named Cargo (20S9) -->
+      <xs:enumeration value="20T0"/>			<!-- 20 Tank (20T0) -->
+      <xs:enumeration value="20T1"/>			<!-- 20 Tank (20T1) -->
+      <xs:enumeration value="20T2"/>			<!-- 20 Tank (20T2) -->
+      <xs:enumeration value="20T3"/>			<!-- 20 Tank (20T3) -->
+      <xs:enumeration value="20T4"/>			<!-- 20 Tank (20T4) -->
+      <xs:enumeration value="20T5"/>			<!-- 20 Tank (DGS - 4 bar) (20T5) -->
+      <xs:enumeration value="20T6"/>			<!-- 20 Tank (20T6) -->
+      <xs:enumeration value="20T7"/>			<!-- 20 Tank (20T7) -->
+      <xs:enumeration value="20T8"/>			<!-- 20 Tank (20T8) -->
+      <xs:enumeration value="20T9"/>			<!-- 20 Tank (20T9) -->
+      <xs:enumeration value="20U0"/>			<!-- 20 Open Top (20U0) -->
+      <xs:enumeration value="20U1"/>			<!-- 20 Open Top (20U1) -->
+      <xs:enumeration value="20U2"/>			<!-- 20 Open Top (20U2) -->
+      <xs:enumeration value="20U3"/>			<!-- 20 Open Top (20U3) -->
+      <xs:enumeration value="20U4"/>			<!-- 20 Open Top (20U4) -->
+      <xs:enumeration value="20U5"/>			<!-- 20 Open Top (20U5) -->
+      <xs:enumeration value="20U6"/>			<!-- 20 Open Top (20U6) -->
+      <xs:enumeration value="20U7"/>			<!-- 20 Open Top (20U7) -->
+      <xs:enumeration value="20U8"/>			<!-- 20 Open Top (20U8) -->
+      <xs:enumeration value="20U9"/>			<!-- 20 Open Top (20U9) -->
+      <xs:enumeration value="20V0"/>			<!-- 20 Ventilated (20V0) -->
+      <xs:enumeration value="20V1"/>			<!-- 20 Ventilated (20V1) -->
+      <xs:enumeration value="20V2"/>			<!-- 20 Ventilated (20V2) -->
+      <xs:enumeration value="20V3"/>			<!-- 20 Ventilated (20V3) -->
+      <xs:enumeration value="20V4"/>			<!-- 20 Ventilated (20V4) -->
+      <xs:enumeration value="20V5"/>			<!-- 20 Ventilated (20V5) -->
+      <xs:enumeration value="20V6"/>			<!-- 20 Ventilated (20V6) -->
+      <xs:enumeration value="20V7"/>			<!-- 20 Ventilated (20V7) -->
+      <xs:enumeration value="20V8"/>			<!-- 20 Ventilated (20V8) -->
+      <xs:enumeration value="20V9"/>			<!-- 20 Ventilated (20V9) -->
+      <xs:enumeration value="22A0"/>			<!-- 20 Air/Surface (22A0) -->
+      <xs:enumeration value="22B0"/>			<!-- 20 Dry Bulk (22B0) -->
+      <xs:enumeration value="22B1"/>			<!-- 20 Dry Bulk (22B1) -->
+      <xs:enumeration value="22B2"/>			<!-- 20 Dry Bulk (22B2) -->
+      <xs:enumeration value="22B3"/>			<!-- 20 Dry Bulk (22B3) -->
+      <xs:enumeration value="22B4"/>			<!-- 20 Dry Bulk (22B4) -->
+      <xs:enumeration value="22B5"/>			<!-- 20 Dry Bulk (22B5) -->
+      <xs:enumeration value="22B6"/>			<!-- 20 Dry Bulk (22B6) -->
+      <xs:enumeration value="22B7"/>			<!-- 20 Dry Bulk (22B7) -->
+      <xs:enumeration value="22B8"/>			<!-- 20 Dry Bulk (22B8) -->
+      <xs:enumeration value="22B9"/>			<!-- 20 Dry Bulk (22B9) -->
+      <xs:enumeration value="22G0"/>			<!-- 20 Standard Dry (22G0) -->
+      <xs:enumeration value="22G1"/>			<!-- 20 General Purpose (22G1) -->
+      <xs:enumeration value="22G2"/>			<!-- 20 General Purpose (22G2) -->
+      <xs:enumeration value="22G3"/>			<!-- 20 General Purpose (22G3) -->
+      <xs:enumeration value="22G4"/>			<!-- 20 General Purpose (22G4) -->
+      <xs:enumeration value="22G5"/>			<!-- 20 General Purpose (22G5) -->
+      <xs:enumeration value="22G6"/>			<!-- 20 General Purpose (22G6) -->
+      <xs:enumeration value="22G7"/>			<!-- 20 General Purpose (22G7) -->
+      <xs:enumeration value="22G8"/>			<!-- 20 General Purpose (22G8) -->
+      <xs:enumeration value="22G9"/>			<!-- 20 General Purpose (22G9) -->
+      <xs:enumeration value="22H0"/>			<!-- 20 Insulated (22H0) -->
+      <xs:enumeration value="22H1"/>			<!-- 20 Thermal (22H1) -->
+      <xs:enumeration value="22H2"/>			<!-- 20 Thermal (22H2) -->
+      <xs:enumeration value="22H3"/>			<!-- 20 Thermal (22H3) -->
+      <xs:enumeration value="22H4"/>			<!-- 20 Thermal (22H4) -->
+      <xs:enumeration value="22H5"/>			<!-- 20 Thermal (22H5) -->
+      <xs:enumeration value="22H6"/>			<!-- 20 Thermal (22H6) -->
+      <xs:enumeration value="22H7"/>			<!-- 20 Thermal (22H7) -->
+      <xs:enumeration value="22H8"/>			<!-- 20 Thermal (22H8) -->
+      <xs:enumeration value="22H9"/>			<!-- 20 Thermal (22H9) -->
+      <xs:enumeration value="22P0"/>			<!-- 20 Platform (22P0) -->
+      <xs:enumeration value="22P1"/>			<!-- 20 Flat Rack (22P1) -->
+      <xs:enumeration value="22P2"/>			<!-- 20 Platform (22P2) -->
+      <xs:enumeration value="22P3"/>			<!-- 20 Platform (collapsible) (22PC) -->
+      <xs:enumeration value="22P4"/>			<!-- 20 Platform (22P4) -->
+      <xs:enumeration value="22P5"/>			<!-- 20 Platform (22P5) -->
+      <xs:enumeration value="22P6"/>			<!-- 20 Platform (22P6) -->
+      <xs:enumeration value="22P7"/>			<!-- 20 Platform (22P7) -->
+      <xs:enumeration value="22P8"/>			<!-- 20 Platform (22P8) -->
+      <xs:enumeration value="22P9"/>			<!-- 20 Platform (22P9) -->
+      <xs:enumeration value="22R0"/>			<!-- 20 Refrigerated (22R0) -->
+      <xs:enumeration value="22R1"/>			<!-- 20 Reefer (22R1) -->
+      <xs:enumeration value="22R2"/>			<!-- 20 Refrigerated (22R2) -->
+      <xs:enumeration value="22R3"/>			<!-- 20 Refrigerated (22R3) -->
+      <xs:enumeration value="22R4"/>			<!-- 20 Refrigerated (22R4) -->
+      <xs:enumeration value="22R5"/>			<!-- 20 Refrigerated (22R5) -->
+      <xs:enumeration value="22R6"/>			<!-- 20 Refrigerated (22R6) -->
+      <xs:enumeration value="22R7"/>			<!-- 20 Refrigerated (22R7) -->
+      <xs:enumeration value="22R8"/>			<!-- 20 Refrigerated (22R8) -->
+      <xs:enumeration value="22R9"/>			<!-- 20 Reefer (non food) (22R9) -->
+      <xs:enumeration value="22S0"/>			<!-- 20 Named Cargo (22S0) -->
+      <xs:enumeration value="22S1"/>			<!-- 20 Named Cargo (22S1) -->
+      <xs:enumeration value="22S2"/>			<!-- 20 Named Cargo (22S2) -->
+      <xs:enumeration value="22S3"/>			<!-- 20 Named Cargo (22S3) -->
+      <xs:enumeration value="22S4"/>			<!-- 20 Named Cargo (22S4) -->
+      <xs:enumeration value="22S5"/>			<!-- 20 Named Cargo (22S5) -->
+      <xs:enumeration value="22S6"/>			<!-- 20 Named Cargo (22S6) -->
+      <xs:enumeration value="22S7"/>			<!-- 20 Named Cargo (22S7) -->
+      <xs:enumeration value="22S8"/>			<!-- 20 Named Cargo (22S8) -->
+      <xs:enumeration value="22S9"/>			<!-- 20 Named Cargo (22S9) -->
+      <xs:enumeration value="22T0"/>			<!-- 20 Tank (non-dangerous) (22T0) -->
+      <xs:enumeration value="22T1"/>			<!-- 20 Tank (22T1) -->
+      <xs:enumeration value="22T2"/>			<!-- 20 Tank (22T2) -->
+      <xs:enumeration value="22T3"/>			<!-- 20 Tank (22T3) -->
+      <xs:enumeration value="22T4"/>			<!-- 20 Tank (22T4) -->
+      <xs:enumeration value="22T5"/>			<!-- 20 Tank (DGS - 4 bar) (22T5) -->
+      <xs:enumeration value="22T6"/>			<!-- 20 Tank (dangerous - 6 bar) (22T6) -->
+      <xs:enumeration value="22T7"/>			<!-- 20 Tank (22T7) -->
+      <xs:enumeration value="22T8"/>			<!-- 20 Tank (22T8) -->
+      <xs:enumeration value="22T9"/>			<!-- 20 Tank (22T9) -->
+      <xs:enumeration value="22U0"/>			<!-- 20 Open Top (22U0) -->
+      <xs:enumeration value="22U1"/>			<!-- 20 Open Top (22U1) -->
+      <xs:enumeration value="22U2"/>			<!-- 20 Open Top (22U2) -->
+      <xs:enumeration value="22U3"/>			<!-- 20 Open Top (22U3) -->
+      <xs:enumeration value="22U4"/>			<!-- 20 Open Top (22U4) -->
+      <xs:enumeration value="22U5"/>			<!-- 20 Open Top (22U5) -->
+      <xs:enumeration value="22U6"/>			<!-- 20 Hard Top (22U6) -->
+      <xs:enumeration value="22U7"/>			<!-- 20 Open Top (22U7) -->
+      <xs:enumeration value="22U8"/>			<!-- 20 Open Top (22U8) -->
+      <xs:enumeration value="22U9"/>			<!-- 20 Open Top (22U9) -->
+      <xs:enumeration value="22V0"/>			<!-- 20 Ventilated (22V0) -->
+      <xs:enumeration value="22V1"/>			<!-- 20 Ventilated (22V1) -->
+      <xs:enumeration value="22V2"/>			<!-- 20 Ventilated (22V2) -->
+      <xs:enumeration value="22V3"/>			<!-- 20 Ventilated (22V3) -->
+      <xs:enumeration value="22V4"/>			<!-- 20 Ventilated (22V4) -->
+      <xs:enumeration value="22V5"/>			<!-- 20 Ventilated (22V5) -->
+      <xs:enumeration value="22V6"/>			<!-- 20 Ventilated (22V6) -->
+      <xs:enumeration value="22V7"/>			<!-- 20 Ventilated (22V7) -->
+      <xs:enumeration value="22V8"/>			<!-- 20 Ventilated (22V8) -->
+      <xs:enumeration value="22V9"/>			<!-- 20 Ventilated (22V9) -->
+      <xs:enumeration value="24A0"/>			<!-- 20 High Cube Air/Surface (24A0) -->
+      <xs:enumeration value="24B0"/>			<!-- 20 High Cube Dry Bulk (24B0) -->
+      <xs:enumeration value="24B1"/>			<!-- 20 High Cube Dry Bulk (24B1) -->
+      <xs:enumeration value="24B2"/>			<!-- 20 High Cube Dry Bulk (24B2) -->
+      <xs:enumeration value="24B3"/>			<!-- 20 High Cube Dry Bulk (24B3) -->
+      <xs:enumeration value="24B4"/>			<!-- 20 High Cube Dry Bulk (24B4) -->
+      <xs:enumeration value="24B5"/>			<!-- 20 High Cube Dry Bulk (24B5) -->
+      <xs:enumeration value="24B6"/>			<!-- 20 High Cube Dry Bulk (24B6) -->
+      <xs:enumeration value="24B7"/>			<!-- 20 High Cube Dry Bulk (24B7) -->
+      <xs:enumeration value="24B8"/>			<!-- 20 High Cube Dry Bulk (24B8) -->
+      <xs:enumeration value="24B9"/>			<!-- 20 High Cube Dry Bulk (24B9) -->
+      <xs:enumeration value="24G0"/>			<!-- 20 High Cube General Purpose (24G0) -->
+      <xs:enumeration value="24G1"/>			<!-- 20 High Cube General Purpose (24G1) -->
+      <xs:enumeration value="24G2"/>			<!-- 20 High Cube General Purpose (24G2) -->
+      <xs:enumeration value="24G3"/>			<!-- 20 High Cube General Purpose (24G3) -->
+      <xs:enumeration value="24G4"/>			<!-- 20 High Cube General Purpose (24G4) -->
+      <xs:enumeration value="24G5"/>			<!-- 20 High Cube General Purpose (24G5) -->
+      <xs:enumeration value="24G6"/>			<!-- 20 High Cube General Purpose (24G6) -->
+      <xs:enumeration value="24G7"/>			<!-- 20 High Cube General Purpose (24G7) -->
+      <xs:enumeration value="24G8"/>			<!-- 20 High Cube General Purpose (24G8) -->
+      <xs:enumeration value="24G9"/>			<!-- 20 High Cube General Purpose (24G9) -->
+      <xs:enumeration value="24H0"/>			<!-- 20 High Cube Thermal (24H0) -->
+      <xs:enumeration value="24H1"/>			<!-- 20 High Cube Thermal (24H1) -->
+      <xs:enumeration value="24H2"/>			<!-- 20 High Cube Thermal (24H2) -->
+      <xs:enumeration value="24H3"/>			<!-- 20 High Cube Thermal (24H3) -->
+      <xs:enumeration value="24H4"/>			<!-- 20 High Cube Thermal (24H4) -->
+      <xs:enumeration value="24H5"/>			<!-- 20 High Cube Thermal (24H5) -->
+      <xs:enumeration value="24H6"/>			<!-- 20 High Cube Thermal (24H6) -->
+      <xs:enumeration value="24H7"/>			<!-- 20 High Cube Thermal (24H7) -->
+      <xs:enumeration value="24H8"/>			<!-- 20 High Cube Thermal (24H8) -->
+      <xs:enumeration value="24H9"/>			<!-- 20 High Cube Thermal (24H9) -->
+      <xs:enumeration value="24P0"/>			<!-- 20 High Cube Platform (24P0) -->
+      <xs:enumeration value="24P1"/>			<!-- 20 High Cube Platform (24P1) -->
+      <xs:enumeration value="24P2"/>			<!-- 20 High Cube Platform (24P2) -->
+      <xs:enumeration value="24P3"/>			<!-- 20 High Cube Platform (24P3) -->
+      <xs:enumeration value="24P4"/>			<!-- 20 High Cube Platform (24P4) -->
+      <xs:enumeration value="24P5"/>			<!-- 20 High Cube Platform (24P5) -->
+      <xs:enumeration value="24P6"/>			<!-- 20 High Cube Platform (24P6) -->
+      <xs:enumeration value="24P7"/>			<!-- 20 High Cube Platform (24P7) -->
+      <xs:enumeration value="24P8"/>			<!-- 20 High Cube Platform (24P8) -->
+      <xs:enumeration value="24P9"/>			<!-- 20 High Cube Platform (24P9) -->
+      <xs:enumeration value="24R0"/>			<!-- 20 High Cube Refrigerated (24R0) -->
+      <xs:enumeration value="24R1"/>			<!-- 20 High Cube Refrigerated (24R1) -->
+      <xs:enumeration value="24R2"/>			<!-- 20 High Cube Refrigerated (24R2) -->
+      <xs:enumeration value="24R3"/>			<!-- 20 High Cube Refrigerated (24R3) -->
+      <xs:enumeration value="24R4"/>			<!-- 20 High Cube Refrigerated (24R4) -->
+      <xs:enumeration value="24R5"/>			<!-- 20 High Cube Refrigerated (24R5) -->
+      <xs:enumeration value="24R6"/>			<!-- 20 High Cube Refrigerated (24R6) -->
+      <xs:enumeration value="24R7"/>			<!-- 20 High Cube Refrigerated (24R7) -->
+      <xs:enumeration value="24R8"/>			<!-- 20 High Cube Refrigerated (24R8) -->
+      <xs:enumeration value="24R9"/>			<!-- 20 High Cube Refrigerated (24R9) -->
+      <xs:enumeration value="24S0"/>			<!-- 20 High Cube Named Cargo (24S0) -->
+      <xs:enumeration value="24S1"/>			<!-- 20 High Cube Named Cargo (24S1) -->
+      <xs:enumeration value="24S2"/>			<!-- 20 High Cube Named Cargo (24S2) -->
+      <xs:enumeration value="24S3"/>			<!-- 20 High Cube Named Cargo (24S3) -->
+      <xs:enumeration value="24S4"/>			<!-- 20 High Cube Named Cargo (24S4) -->
+      <xs:enumeration value="24S5"/>			<!-- 20 High Cube Named Cargo (24S5) -->
+      <xs:enumeration value="24S6"/>			<!-- 20 High Cube Named Cargo (24S6) -->
+      <xs:enumeration value="24S7"/>			<!-- 20 High Cube Named Cargo (24S7) -->
+      <xs:enumeration value="24S8"/>			<!-- 20 High Cube Named Cargo (24S8) -->
+      <xs:enumeration value="24S9"/>			<!-- 20 High Cube Named Cargo (24S9) -->
+      <xs:enumeration value="24T0"/>			<!-- 20 High Cube Tank (24T0) -->
+      <xs:enumeration value="24T1"/>			<!-- 20 High Cube Tank (24T1) -->
+      <xs:enumeration value="24T2"/>			<!-- 20 High Cube Tank (24T2) -->
+      <xs:enumeration value="24T3"/>			<!-- 20 High Cube Tank (24T3) -->
+      <xs:enumeration value="24T4"/>			<!-- 20 High Cube Tank (24T4) -->
+      <xs:enumeration value="24T5"/>			<!-- 20 High Cube Tank (24T5) -->
+      <xs:enumeration value="24T6"/>			<!-- 20 High Cube Tank (24T6) -->
+      <xs:enumeration value="24T7"/>			<!-- 20 High Cube Tank (24T7) -->
+      <xs:enumeration value="24T8"/>			<!-- 20 High Cube Tank (24T8) -->
+      <xs:enumeration value="24T9"/>			<!-- 20 High Cube Tank (24T9) -->
+      <xs:enumeration value="24U0"/>			<!-- 20 High Cube Open Top (24U0) -->
+      <xs:enumeration value="24U1"/>			<!-- 20 High Cube Open Top (24U1) -->
+      <xs:enumeration value="24U2"/>			<!-- 20 High Cube Open Top (24U2) -->
+      <xs:enumeration value="24U3"/>			<!-- 20 High Cube Open Top (24U3) -->
+      <xs:enumeration value="24U4"/>			<!-- 20 High Cube Open Top (24U4) -->
+      <xs:enumeration value="24U5"/>			<!-- 20 High Cube Open Top (24U5) -->
+      <xs:enumeration value="24U6"/>			<!-- 20 High Cube Open Top (24U6) -->
+      <xs:enumeration value="24U7"/>			<!-- 20 High Cube Open Top (24U7) -->
+      <xs:enumeration value="24U8"/>			<!-- 20 High Cube Open Top (24U8) -->
+      <xs:enumeration value="24U9"/>			<!-- 20 High Cube Open Top (24U9) -->
+      <xs:enumeration value="24V0"/>			<!-- 20 High Cube Ventilated (24V0) -->
+      <xs:enumeration value="24V1"/>			<!-- 20 High Cube Ventilated (24V1) -->
+      <xs:enumeration value="24V2"/>			<!-- 20 High Cube Ventilated (24V2) -->
+      <xs:enumeration value="24V3"/>			<!-- 20 High Cube Ventilated (24V3) -->
+      <xs:enumeration value="24V4"/>			<!-- 20 High Cube Ventilated (24V4) -->
+      <xs:enumeration value="24V5"/>			<!-- 20 High Cube Ventilated (24V5) -->
+      <xs:enumeration value="24V6"/>			<!-- 20 High Cube Ventilated (24V6) -->
+      <xs:enumeration value="24V7"/>			<!-- 20 High Cube Ventilated (24V7) -->
+      <xs:enumeration value="24V8"/>			<!-- 20 High Cube Ventilated (24V8) -->
+      <xs:enumeration value="24V9"/>			<!-- 20 High Cube Ventilated (24V9) -->
+      <xs:enumeration value="25A0"/>			<!-- 20 High Cube Air/Surface (25A0) -->
+      <xs:enumeration value="25B0"/>			<!-- 20 High Cube Dry Bulk (25B0) -->
+      <xs:enumeration value="25B1"/>			<!-- 20 High Cube Dry Bulk (25B1) -->
+      <xs:enumeration value="25B2"/>			<!-- 20 High Cube Dry Bulk (25B2) -->
+      <xs:enumeration value="25B3"/>			<!-- 20 High Cube Dry Bulk (25B3) -->
+      <xs:enumeration value="25B4"/>			<!-- 20 High Cube Dry Bulk (25B4) -->
+      <xs:enumeration value="25B5"/>			<!-- 20 High Cube Dry Bulk (25B5) -->
+      <xs:enumeration value="25B6"/>			<!-- 20 High Cube Dry Bulk (25B6) -->
+      <xs:enumeration value="25B7"/>			<!-- 20 High Cube Dry Bulk (25B7) -->
+      <xs:enumeration value="25B8"/>			<!-- 20 High Cube Dry Bulk (25B8) -->
+      <xs:enumeration value="25B9"/>			<!-- 20 High Cube Dry Bulk (25B9) -->
+      <xs:enumeration value="25G0"/>			<!-- 20 High Cube (25G0) -->
+      <xs:enumeration value="25G1"/>			<!-- 20 High Cube General Purpose (25G1) -->
+      <xs:enumeration value="25G2"/>			<!-- 20 High Cube General Purpose (25G2) -->
+      <xs:enumeration value="25G3"/>			<!-- 20 High Cube General Purpose (25G3) -->
+      <xs:enumeration value="25G4"/>			<!-- 20 High Cube General Purpose (25G4) -->
+      <xs:enumeration value="25G5"/>			<!-- 20 High Cube General Purpose (25G5) -->
+      <xs:enumeration value="25G6"/>			<!-- 20 High Cube General Purpose (25G6) -->
+      <xs:enumeration value="25G7"/>			<!-- 20 High Cube General Purpose (25G7) -->
+      <xs:enumeration value="25G8"/>			<!-- 20 High Cube General Purpose (25G8) -->
+      <xs:enumeration value="25G9"/>			<!-- 20 High Cube General Purpose (25G9) -->
+      <xs:enumeration value="25H0"/>			<!-- 20 High Cube Thermal (25H0) -->
+      <xs:enumeration value="25H1"/>			<!-- 20 High Cube Thermal (25H1) -->
+      <xs:enumeration value="25H2"/>			<!-- 20 High Cube Thermal (25H2) -->
+      <xs:enumeration value="25H3"/>			<!-- 20 High Cube Thermal (25H3) -->
+      <xs:enumeration value="25H4"/>			<!-- 20 High Cube Thermal (25H4) -->
+      <xs:enumeration value="25H5"/>			<!-- 20 High Cube Thermal (25H5) -->
+      <xs:enumeration value="25H6"/>			<!-- 20 High Cube Thermal (25H6) -->
+      <xs:enumeration value="25H7"/>			<!-- 20 High Cube Thermal (25H7) -->
+      <xs:enumeration value="25H8"/>			<!-- 20 High Cube Thermal (25H8) -->
+      <xs:enumeration value="25H9"/>			<!-- 20 High Cube Thermal (25H9) -->
+      <xs:enumeration value="25P0"/>			<!-- 20 High Cube Platform (25P0) -->
+      <xs:enumeration value="25P1"/>			<!-- 20 High Cube Platform (25P1) -->
+      <xs:enumeration value="25P2"/>			<!-- 20 High Cube Platform (25P2) -->
+      <xs:enumeration value="25P3"/>			<!-- 20 High Cube Platform (25P3) -->
+      <xs:enumeration value="25P4"/>			<!-- 20 High Cube Platform (25P4) -->
+      <xs:enumeration value="25P5"/>			<!-- 20 High Cube Platform (25P5) -->
+      <xs:enumeration value="25P6"/>			<!-- 20 High Cube Platform (25P6) -->
+      <xs:enumeration value="25P7"/>			<!-- 20 High Cube Platform (25P7) -->
+      <xs:enumeration value="25P8"/>			<!-- 20 High Cube Platform (25P8) -->
+      <xs:enumeration value="25P9"/>			<!-- 20 High Cube Platform (25P9) -->
+      <xs:enumeration value="25R0"/>			<!-- 20 High Cube Refrigerated (25R0) -->
+      <xs:enumeration value="25R1"/>			<!-- 20 Reefer High Cube (25R1) -->
+      <xs:enumeration value="25R2"/>			<!-- 20 High Cube Refrigerated (25R2) -->
+      <xs:enumeration value="25R3"/>			<!-- 20 High Cube Refrigerated (25R3) -->
+      <xs:enumeration value="25R4"/>			<!-- 20 High Cube Refrigerated (25R4) -->
+      <xs:enumeration value="25R5"/>			<!-- 20 High Cube Refrigerated (25R5) -->
+      <xs:enumeration value="25R6"/>			<!-- 20 High Cube Refrigerated (25R6) -->
+      <xs:enumeration value="25R7"/>			<!-- 20 High Cube Refrigerated (25R7) -->
+      <xs:enumeration value="25R8"/>			<!-- 20 High Cube Refrigerated (25R8) -->
+      <xs:enumeration value="25R9"/>			<!-- 20 High Cube Refrigerated (25R9) -->
+      <xs:enumeration value="25S0"/>			<!-- 20 High Cube Named Cargo (25S0) -->
+      <xs:enumeration value="25S1"/>			<!-- 20 High Cube Named Cargo (25S1) -->
+      <xs:enumeration value="25S2"/>			<!-- 20 High Cube Named Cargo (25S2) -->
+      <xs:enumeration value="25S3"/>			<!-- 20 High Cube Named Cargo (25S3) -->
+      <xs:enumeration value="25S4"/>			<!-- 20 High Cube Named Cargo (25S4) -->
+      <xs:enumeration value="25S5"/>			<!-- 20 High Cube Named Cargo (25S5) -->
+      <xs:enumeration value="25S6"/>			<!-- 20 High Cube Named Cargo (25S6) -->
+      <xs:enumeration value="25S7"/>			<!-- 20 High Cube Named Cargo (25S7) -->
+      <xs:enumeration value="25S8"/>			<!-- 20 High Cube Named Cargo (25S8) -->
+      <xs:enumeration value="25S9"/>			<!-- 20 High Cube Named Cargo (25S9) -->
+      <xs:enumeration value="25T0"/>			<!-- 20 High Cube Tank (25T0) -->
+      <xs:enumeration value="25T1"/>			<!-- 20 High Cube Tank (25T1) -->
+      <xs:enumeration value="25T2"/>			<!-- 20 High Cube Tank (25T2) -->
+      <xs:enumeration value="25T3"/>			<!-- 20 High Cube Tank (25T3) -->
+      <xs:enumeration value="25T4"/>			<!-- 20 High Cube Tank (25T4) -->
+      <xs:enumeration value="25T5"/>			<!-- 20 High Cube Tank (25T5) -->
+      <xs:enumeration value="25T6"/>			<!-- 20 High Cube Tank (25T6) -->
+      <xs:enumeration value="25T7"/>			<!-- 20 High Cube Tank (25T7) -->
+      <xs:enumeration value="25T8"/>			<!-- 20 High Cube Tank (25T8) -->
+      <xs:enumeration value="25T9"/>			<!-- 20 High Cube Tank (25T9) -->
+      <xs:enumeration value="25U0"/>			<!-- 20 High Cube Open Top (25U0) -->
+      <xs:enumeration value="25U1"/>			<!-- 20 High Cube Open Top (25U1) -->
+      <xs:enumeration value="25U2"/>			<!-- 20 High Cube Open Top (25U2) -->
+      <xs:enumeration value="25U3"/>			<!-- 20 High Cube Open Top (25U3) -->
+      <xs:enumeration value="25U4"/>			<!-- 20 High Cube Open Top (25U4) -->
+      <xs:enumeration value="25U5"/>			<!-- 20 High Cube Open Top (25U5) -->
+      <xs:enumeration value="25U6"/>			<!-- 20 High Cube Open Top (25U6) -->
+      <xs:enumeration value="25U7"/>			<!-- 20 High Cube Open Top (25U7) -->
+      <xs:enumeration value="25U8"/>			<!-- 20 High Cube Open Top (25U8) -->
+      <xs:enumeration value="25U9"/>			<!-- 20 High Cube Open Top (25U9) -->
+      <xs:enumeration value="25V0"/>			<!-- 20 High Cube Ventilated (25V0) -->
+      <xs:enumeration value="25V1"/>			<!-- 20 High Cube Ventilated (25V1) -->
+      <xs:enumeration value="25V2"/>			<!-- 20 High Cube Ventilated (25V2) -->
+      <xs:enumeration value="25V3"/>			<!-- 20 High Cube Ventilated (25V3) -->
+      <xs:enumeration value="25V4"/>			<!-- 20 High Cube Ventilated (25V4) -->
+      <xs:enumeration value="25V5"/>			<!-- 20 High Cube Ventilated (25V5) -->
+      <xs:enumeration value="25V6"/>			<!-- 20 High Cube Ventilated (25V6) -->
+      <xs:enumeration value="25V7"/>			<!-- 20 High Cube Ventilated (25V7) -->
+      <xs:enumeration value="25V8"/>			<!-- 20 High Cube Ventilated (25V8) -->
+      <xs:enumeration value="25V9"/>			<!-- 20 High Cube Ventilated (25V9) -->
+      <xs:enumeration value="28A0"/>			<!-- 20 Air/Surface (28A0) -->
+      <xs:enumeration value="28B0"/>			<!-- 20 Dry Bulk (28B0) -->
+      <xs:enumeration value="28B1"/>			<!-- 20 Dry Bulk (28B1) -->
+      <xs:enumeration value="28B2"/>			<!-- 20 Dry Bulk (28B2) -->
+      <xs:enumeration value="28B3"/>			<!-- 20 Dry Bulk (28B3) -->
+      <xs:enumeration value="28B4"/>			<!-- 20 Dry Bulk (28B4) -->
+      <xs:enumeration value="28B5"/>			<!-- 20 Dry Bulk (28B5) -->
+      <xs:enumeration value="28B6"/>			<!-- 20 Dry Bulk (28B6) -->
+      <xs:enumeration value="28B7"/>			<!-- 20 Dry Bulk (28B7) -->
+      <xs:enumeration value="28B8"/>			<!-- 20 Dry Bulk (28B8) -->
+      <xs:enumeration value="28B9"/>			<!-- 20 Dry Bulk (28B9) -->
+      <xs:enumeration value="28G0"/>			<!-- 20 General Purpose (28G0) -->
+      <xs:enumeration value="28G1"/>			<!-- 20 General Purpose (28G1) -->
+      <xs:enumeration value="28G2"/>			<!-- 20 General Purpose (28G2) -->
+      <xs:enumeration value="28G3"/>			<!-- 20 General Purpose (28G3) -->
+      <xs:enumeration value="28G4"/>			<!-- 20 General Purpose (28G4) -->
+      <xs:enumeration value="28G5"/>			<!-- 20 General Purpose (28G5) -->
+      <xs:enumeration value="28G6"/>			<!-- 20 General Purpose (28G6) -->
+      <xs:enumeration value="28G7"/>			<!-- 20 General Purpose (28G7) -->
+      <xs:enumeration value="28G8"/>			<!-- 20 General Purpose (28G8) -->
+      <xs:enumeration value="28G9"/>			<!-- 20 General Purpose (28G9) -->
+      <xs:enumeration value="28H0"/>			<!-- 20 Thermal (28H0) -->
+      <xs:enumeration value="28H1"/>			<!-- 20 Thermal (28H1) -->
+      <xs:enumeration value="28H2"/>			<!-- 20 Thermal (28H2) -->
+      <xs:enumeration value="28H3"/>			<!-- 20 Thermal (28H3) -->
+      <xs:enumeration value="28H4"/>			<!-- 20 Thermal (28H4) -->
+      <xs:enumeration value="28H5"/>			<!-- 20 Thermal (28H5) -->
+      <xs:enumeration value="28H6"/>			<!-- 20 Thermal (28H6) -->
+      <xs:enumeration value="28H7"/>			<!-- 20 Thermal (28H7) -->
+      <xs:enumeration value="28H8"/>			<!-- 20 Thermal (28H8) -->
+      <xs:enumeration value="28H9"/>			<!-- 20 Thermal (28H9) -->
+      <xs:enumeration value="28P0"/>			<!-- 20 Platform (28P0) -->
+      <xs:enumeration value="28P1"/>			<!-- 20 Platform (28P1) -->
+      <xs:enumeration value="28P2"/>			<!-- 20 Platform (28P2) -->
+      <xs:enumeration value="28P3"/>			<!-- 20 Platform (28P3) -->
+      <xs:enumeration value="28P4"/>			<!-- 20 Platform (28P4) -->
+      <xs:enumeration value="28P5"/>			<!-- 20 Platform (28P5) -->
+      <xs:enumeration value="28P6"/>			<!-- 20 Platform (28P6) -->
+      <xs:enumeration value="28P7"/>			<!-- 20 Platform (28P7) -->
+      <xs:enumeration value="28P8"/>			<!-- 20 Platform (28P8) -->
+      <xs:enumeration value="28P9"/>			<!-- 20 Platform (28P9) -->
+      <xs:enumeration value="28R0"/>			<!-- 20 Refrigerated (28R0) -->
+      <xs:enumeration value="28R1"/>			<!-- 20 Refrigerated (28R1) -->
+      <xs:enumeration value="28R2"/>			<!-- 20 Refrigerated (28R2) -->
+      <xs:enumeration value="28R3"/>			<!-- 20 Refrigerated (28R3) -->
+      <xs:enumeration value="28R4"/>			<!-- 20 Refrigerated (28R4) -->
+      <xs:enumeration value="28R5"/>			<!-- 20 Refrigerated (28R5) -->
+      <xs:enumeration value="28R6"/>			<!-- 20 Refrigerated (28R6) -->
+      <xs:enumeration value="28R7"/>			<!-- 20 Refrigerated (28R7) -->
+      <xs:enumeration value="28R8"/>			<!-- 20 Refrigerated (28R8) -->
+      <xs:enumeration value="28R9"/>			<!-- 20 Refrigerated (28R9) -->
+      <xs:enumeration value="28S0"/>			<!-- 20 Named Cargo (28S0) -->
+      <xs:enumeration value="28S1"/>			<!-- 20 Named Cargo (28S1) -->
+      <xs:enumeration value="28S2"/>			<!-- 20 Named Cargo (28S2) -->
+      <xs:enumeration value="28S3"/>			<!-- 20 Named Cargo (28S3) -->
+      <xs:enumeration value="28S4"/>			<!-- 20 Named Cargo (28S4) -->
+      <xs:enumeration value="28S5"/>			<!-- 20 Named Cargo (28S5) -->
+      <xs:enumeration value="28S6"/>			<!-- 20 Named Cargo (28S6) -->
+      <xs:enumeration value="28S7"/>			<!-- 20 Named Cargo (28S7) -->
+      <xs:enumeration value="28S8"/>			<!-- 20 Named Cargo (28S8) -->
+      <xs:enumeration value="28S9"/>			<!-- 20 Named Cargo (28S9) -->
+      <xs:enumeration value="28T0"/>			<!-- 20 Tank (28T0) -->
+      <xs:enumeration value="28T1"/>			<!-- 20 Tank (28T1) -->
+      <xs:enumeration value="28T2"/>			<!-- 20 Tank (28T2) -->
+      <xs:enumeration value="28T3"/>			<!-- 20 Tank (28T3) -->
+      <xs:enumeration value="28T4"/>			<!-- 20 Tank (28T4) -->
+      <xs:enumeration value="28T5"/>			<!-- 20 Tank (28T5) -->
+      <xs:enumeration value="28T6"/>			<!-- 20 Tank (28T6) -->
+      <xs:enumeration value="28T7"/>			<!-- 20 Tank (28T7) -->
+      <xs:enumeration value="28T8"/>			<!-- 20 Tank (28T8) -->
+      <xs:enumeration value="28T9"/>			<!-- 20 Tank (28T9) -->
+      <xs:enumeration value="28U0"/>			<!-- 20 Open Top (28U0) -->
+      <xs:enumeration value="28U1"/>			<!-- 20 Open Top (28U1) -->
+      <xs:enumeration value="28U2"/>			<!-- 20 Open Top (28U2) -->
+      <xs:enumeration value="28U3"/>			<!-- 20 Open Top (28U3) -->
+      <xs:enumeration value="28U4"/>			<!-- 20 Open Top (28U4) -->
+      <xs:enumeration value="28U5"/>			<!-- 20 Open Top (28U5) -->
+      <xs:enumeration value="28U6"/>			<!-- 20 Open Top (28U6) -->
+      <xs:enumeration value="28U7"/>			<!-- 20 Open Top (28U7) -->
+      <xs:enumeration value="28U8"/>			<!-- 20 Open Top (28U8) -->
+      <xs:enumeration value="28U9"/>			<!-- 20 Open Top (28U9) -->
+      <xs:enumeration value="28V0"/>			<!-- 20 Ventilated (28V0) -->
+      <xs:enumeration value="28V1"/>			<!-- 20 Ventilated (28V1) -->
+      <xs:enumeration value="28V2"/>			<!-- 20 Ventilated (28V2) -->
+      <xs:enumeration value="28V3"/>			<!-- 20 Ventilated (28V3) -->
+      <xs:enumeration value="28V4"/>			<!-- 20 Ventilated (28V4) -->
+      <xs:enumeration value="28V5"/>			<!-- 20 Ventilated (28V5) -->
+      <xs:enumeration value="28V6"/>			<!-- 20 Ventilated (28V6) -->
+      <xs:enumeration value="28V7"/>			<!-- 20 Ventilated (28V7) -->
+      <xs:enumeration value="28V8"/>			<!-- 20 Ventilated (28V8) -->
+      <xs:enumeration value="28V9"/>			<!-- 20 Ventilated (28V9) -->
+      <xs:enumeration value="29A0"/>			<!-- 20 Air/Surface (29A0) -->
+      <xs:enumeration value="29B0"/>			<!-- 20 Dry Bulk (29B0) -->
+      <xs:enumeration value="29B1"/>			<!-- 20 Dry Bulk (29B1) -->
+      <xs:enumeration value="29B2"/>			<!-- 20 Dry Bulk (29B2) -->
+      <xs:enumeration value="29B3"/>			<!-- 20 Dry Bulk (29B3) -->
+      <xs:enumeration value="29B4"/>			<!-- 20 Dry Bulk (29B4) -->
+      <xs:enumeration value="29B5"/>			<!-- 20 Dry Bulk (29B5) -->
+      <xs:enumeration value="29B6"/>			<!-- 20 Dry Bulk (29B6) -->
+      <xs:enumeration value="29B7"/>			<!-- 20 Dry Bulk (29B7) -->
+      <xs:enumeration value="29B8"/>			<!-- 20 Dry Bulk (29B8) -->
+      <xs:enumeration value="29B9"/>			<!-- 20 Dry Bulk (29B9) -->
+      <xs:enumeration value="29G0"/>			<!-- 20 General Purpose (29G0) -->
+      <xs:enumeration value="29G1"/>			<!-- 20 General Purpose (29G1) -->
+      <xs:enumeration value="29G2"/>			<!-- 20 General Purpose (29G2) -->
+      <xs:enumeration value="29G3"/>			<!-- 20 General Purpose (29G3) -->
+      <xs:enumeration value="29G4"/>			<!-- 20 General Purpose (29G4) -->
+      <xs:enumeration value="29G5"/>			<!-- 20 General Purpose (29G5) -->
+      <xs:enumeration value="29G6"/>			<!-- 20 General Purpose (29G6) -->
+      <xs:enumeration value="29G7"/>			<!-- 20 General Purpose (29G7) -->
+      <xs:enumeration value="29G8"/>			<!-- 20 General Purpose (29G8) -->
+      <xs:enumeration value="29G9"/>			<!-- 20 General Purpose (29G9) -->
+      <xs:enumeration value="29H0"/>			<!-- 20 Thermal (29H0) -->
+      <xs:enumeration value="29H1"/>			<!-- 20 Thermal (29H1) -->
+      <xs:enumeration value="29H2"/>			<!-- 20 Thermal (29H2) -->
+      <xs:enumeration value="29H3"/>			<!-- 20 Thermal (29H3) -->
+      <xs:enumeration value="29H4"/>			<!-- 20 Thermal (29H4) -->
+      <xs:enumeration value="29H5"/>			<!-- 20 Thermal (29H5) -->
+      <xs:enumeration value="29H6"/>			<!-- 20 Thermal (29H6) -->
+      <xs:enumeration value="29H7"/>			<!-- 20 Thermal (29H7) -->
+      <xs:enumeration value="29H8"/>			<!-- 20 Thermal (29H8) -->
+      <xs:enumeration value="29H9"/>			<!-- 20 Thermal (29H9) -->
+      <xs:enumeration value="29P0"/>			<!-- 20 Platform (29P0) -->
+      <xs:enumeration value="29P1"/>			<!-- 20 Platform (29P1) -->
+      <xs:enumeration value="29P2"/>			<!-- 20 Platform (29P2) -->
+      <xs:enumeration value="29P3"/>			<!-- 20 Platform (29P3) -->
+      <xs:enumeration value="29P4"/>			<!-- 20 Platform (29P4) -->
+      <xs:enumeration value="29P5"/>			<!-- 20 Platform (29P5) -->
+      <xs:enumeration value="29P6"/>			<!-- 20 Platform (29P6) -->
+      <xs:enumeration value="29P7"/>			<!-- 20 Platform (29P7) -->
+      <xs:enumeration value="29P8"/>			<!-- 20 Platform (29P8) -->
+      <xs:enumeration value="29P9"/>			<!-- 20 Platform (29P9) -->
+      <xs:enumeration value="29R0"/>			<!-- 20 Refrigerated (29R0) -->
+      <xs:enumeration value="29R1"/>			<!-- 20 Refrigerated (29R1) -->
+      <xs:enumeration value="29R2"/>			<!-- 20 Refrigerated (29R2) -->
+      <xs:enumeration value="29R3"/>			<!-- 20 Refrigerated (29R3) -->
+
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>
