@@ -46,9 +46,6 @@ public class OutboundResource {
                                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                           @QueryParam("versionNumber") Integer versionNumber) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-
-        versionNumber = versionNumber == null ? Integer.MAX_VALUE : versionNumber;
         return outboundService.getBookingDetail(actor, inttraReference, versionNumber);
-
     }
 }

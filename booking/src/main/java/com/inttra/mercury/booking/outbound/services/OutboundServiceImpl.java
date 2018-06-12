@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -29,8 +31,10 @@ import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import java.util.Arrays;
+import javax.xml.ws.WebServiceException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -59,8 +63,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
-    private BookingLocator bookingLocator;
+    private BookingDetailDao bookingDetailDao;
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
+    private static final MessageSupport messages = new MessageSupport("BookingLocator");
+    static final String CODE_999999 = "999999";
 
 
     @Inject
@@ -75,7 +81,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             BlacklistEmailService blacklistEmailService,
             EventLogger eventLogger,
             SubscriptionConditionEvaluator subscriptionConditionEvaluator,
-            BookingLocator bookingLocator) {
+            BookingDetailDao bookingDetailDao) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -87,7 +93,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         this.blacklistEmailService = blacklistEmailService;
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
-        this.bookingLocator = bookingLocator;
+        this.bookingDetailDao = bookingDetailDao;
     }
 
     @Override
@@ -238,21 +244,28 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
     @Override
     public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber) {
-        Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReferenceNumber);
-        int bookingDetailMaxSize = booking.getDetails().size();
+        List<BookingDetail> bookingDetailList = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
+        String versionNumberStr = versionNumber == null ? "" : versionNumber.toString();
 
-        // if version number is higher than the size of Booking detail list, send the latest BookingDetail
-        versionNumber = versionNumber > bookingDetailMaxSize ? bookingDetailMaxSize - 1 : versionNumber - 1;
+        // throw error if Booking Detail is not found or version number is out of range.
+        if(bookingDetailList == null || bookingDetailList.isEmpty()
+            || (versionNumber != null && !(versionNumber > 0 && versionNumber <= bookingDetailList.size())) ) {
+            throw new BookingNotFoundException(CODE_999999, messages.resolveMessage(CODE_999999,
+                MessageSupport.newELContext("inttraReference", inttraReferenceNumber, "versionNumber", versionNumberStr)),
+                null, null);
+        }
 
-        // if verion number is less than 1 , send the first booking detail.
-        versionNumber = versionNumber < 1 ? 0 : versionNumber;
-        BookingDetail bookingDetail = booking.getDetails().get(versionNumber);
+        // 0 based list.
+        versionNumber = versionNumber == null ? bookingDetailList.size() - 1 : versionNumber - 1;
+        BookingDetail bookingDetail = bookingDetailList.get(versionNumber);
 
         // enrich the contract.
         Contract contract = enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false);
         bookingDetail.setPayload(contract);
         return bookingDetail;
     }
+
+
 
     private void processInternalError(Booking booking, InternalException exception, MetaData metaData) {
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
