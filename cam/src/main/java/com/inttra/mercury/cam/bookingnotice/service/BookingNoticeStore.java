@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
-import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import javax.inject.Inject;
@@ -12,12 +11,10 @@ import java.util.UUID;
 
 @Singleton
 public class BookingNoticeStore {
-    private final AuditFactory auditFactory;
     private final BookingNoticeService bookingNoticeService;
 
     @Inject
-    public BookingNoticeStore(AuditFactory auditFactory, BookingNoticeService bookingNoticeService) {
-        this.auditFactory = auditFactory;
+    public BookingNoticeStore(BookingNoticeService bookingNoticeService) {
         this.bookingNoticeService = bookingNoticeService;
     }
 

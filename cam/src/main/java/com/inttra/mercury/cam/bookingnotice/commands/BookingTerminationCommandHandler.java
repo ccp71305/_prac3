@@ -1,8 +1,10 @@
-package com.inttra.mercury.cam.bookingnotice.events;
+package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.inttra.mercury.cam.bookingnotice.commands.AbstractBookingCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToReleasedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.SupplyMatchedToReleasedMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
@@ -15,12 +17,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Singleton
-public class BookingTerminationHandler extends AbstractBookingCommandHandler<BookingCommand.ReleaseAllMatches> {
+public class BookingTerminationCommandHandler extends AbstractBookingCommandHandler<BookingCommand.ReleaseAllMatches> {
     private AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper;
     private SupplyMatchedToReleasedMapper supplyMatchedToReleasedMapper;
 
     @Inject
-    public BookingTerminationHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper, SupplyMatchedToReleasedMapper supplyMatchedToReleasedMapper) {
+    public BookingTerminationCommandHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper, SupplyMatchedToReleasedMapper supplyMatchedToReleasedMapper) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.allocationMatchedToReleasedMapper = allocationMatchedToReleasedMapper;
         this.supplyMatchedToReleasedMapper = supplyMatchedToReleasedMapper;

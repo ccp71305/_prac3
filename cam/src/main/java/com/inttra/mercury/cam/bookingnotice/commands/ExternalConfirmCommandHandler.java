@@ -1,8 +1,10 @@
-package com.inttra.mercury.cam.bookingnotice.events;
+package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.inttra.mercury.cam.bookingnotice.commands.AbstractBookingCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToConfirmedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.SupplyMatchedToConfirmedMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
@@ -15,12 +17,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Singleton
-public class ExternalConfirmationHandler extends AbstractBookingCommandHandler<BookingCommand.ConfirmAllMatches> {
+public class ExternalConfirmCommandHandler extends AbstractBookingCommandHandler<BookingCommand.ConfirmAllMatches> {
     private final AllocationMatchedToConfirmedMapper matchedToConfirmedMapper;
     private final SupplyMatchedToConfirmedMapper supplyMatchedToConfirmedMapper;
 
     @Inject
-    public ExternalConfirmationHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToConfirmedMapper matchedToConfirmedMapper, SupplyMatchedToConfirmedMapper supplyMatchedToConfirmedMapper) {
+    public ExternalConfirmCommandHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToConfirmedMapper matchedToConfirmedMapper, SupplyMatchedToConfirmedMapper supplyMatchedToConfirmedMapper) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.matchedToConfirmedMapper = matchedToConfirmedMapper;
         this.supplyMatchedToConfirmedMapper = supplyMatchedToConfirmedMapper;

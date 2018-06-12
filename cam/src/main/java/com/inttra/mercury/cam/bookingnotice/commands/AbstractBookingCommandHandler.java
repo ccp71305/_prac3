@@ -15,7 +15,7 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> {
     private final ViewRecovery viewRecovery;
     private final BookingEventsAttacher bookingEventsAttacher;
 
-    protected AbstractBookingCommandHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher) {
+    AbstractBookingCommandHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher) {
         this.bookingNoticeService = bookingNoticeService;
         this.viewRecovery = viewRecovery;
         this.bookingEventsAttacher = bookingEventsAttacher;

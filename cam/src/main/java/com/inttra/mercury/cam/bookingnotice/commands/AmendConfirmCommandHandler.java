@@ -1,9 +1,11 @@
-package com.inttra.mercury.cam.bookingnotice.events;
+package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.bookingnotice.commands.AbstractBookingCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToConfirmedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToReleasedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.SupplyMatchedToConfirmedMapper;
@@ -19,13 +21,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Singleton
-public class AmendConfirmHandler extends AbstractBookingCommandHandler<BookingCommand.ConfirmOneReleaseRestMatches> {
+public class AmendConfirmCommandHandler extends AbstractBookingCommandHandler<BookingCommand.ConfirmOneReleaseRestMatches> {
     private final AllocationMatchedToConfirmedMapper allocationMatchedToConfirmedMapper;
     private final AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper;
     private final SupplyMatchedToConfirmedMapper supplyMatchedToConfirmedMapper;
 
     @Inject
-    public AmendConfirmHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToConfirmedMapper allocationMatchedToConfirmedMapper, AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper, SupplyMatchedToConfirmedMapper supplyMatchedToConfirmedMapper) {
+    public AmendConfirmCommandHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher, AllocationMatchedToConfirmedMapper allocationMatchedToConfirmedMapper, AllocationMatchedToReleasedMapper allocationMatchedToReleasedMapper, SupplyMatchedToConfirmedMapper supplyMatchedToConfirmedMapper) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.allocationMatchedToConfirmedMapper = allocationMatchedToConfirmedMapper;
         this.allocationMatchedToReleasedMapper = allocationMatchedToReleasedMapper;

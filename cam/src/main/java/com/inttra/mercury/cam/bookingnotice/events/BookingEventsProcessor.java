@@ -1,6 +1,9 @@
 package com.inttra.mercury.cam.bookingnotice.events;
 
+import com.inttra.mercury.cam.bookingnotice.commands.AmendConfirmCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
+import com.inttra.mercury.cam.bookingnotice.commands.BookingTerminationCommandHandler;
+import com.inttra.mercury.cam.bookingnotice.commands.ExternalConfirmCommandHandler;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -8,21 +11,21 @@ import java.util.List;
 
 @Singleton
 public class BookingEventsProcessor implements BookingEventHandler {
-    private final BookingTerminationHandler bookingTerminationHandler;
-    private final ExternalConfirmationHandler externalConfirmationHandler;
+    private final BookingTerminationCommandHandler bookingTerminationCommandHandler;
+    private final ExternalConfirmCommandHandler externalConfirmCommandHandler;
     private final BookingEventHandler[] bookingEventHandlers;
-    private final AmendConfirmHandler amendConfirmHandler;
+    private final AmendConfirmCommandHandler amendConfirmCommandHandler;
 
     @Inject
     BookingEventsProcessor(
-            BookingTerminationHandler bookingTerminationHandler,
-            ExternalConfirmationHandler externalConfirmationHandler,
+            BookingTerminationCommandHandler bookingTerminationCommandHandler,
+            ExternalConfirmCommandHandler externalConfirmCommandHandler,
             SupplyMatchEventHandler supplyMatchEventHandler,
             AllocationMatchEventHandler allocationMatchEventHandler,
-            AmendConfirmHandler amendConfirmHandler) {
-        this.bookingTerminationHandler = bookingTerminationHandler;
-        this.externalConfirmationHandler = externalConfirmationHandler;
-        this.amendConfirmHandler = amendConfirmHandler;
+            AmendConfirmCommandHandler amendConfirmCommandHandler) {
+        this.bookingTerminationCommandHandler = bookingTerminationCommandHandler;
+        this.externalConfirmCommandHandler = externalConfirmCommandHandler;
+        this.amendConfirmCommandHandler = amendConfirmCommandHandler;
 
         bookingEventHandlers = new BookingEventHandler[]{supplyMatchEventHandler, allocationMatchEventHandler};
     }
@@ -76,7 +79,7 @@ public class BookingEventsProcessor implements BookingEventHandler {
                 .bookingNoticeId(terminated.getParentBookingRequestId())
                 .bookingTerminationId(terminated.getSourceBookingNoticeId())
                 .build();
-        List<BookingEvent> bookingEvents = bookingTerminationHandler.handle(releaseAllMatches);
+        List<BookingEvent> bookingEvents = bookingTerminationCommandHandler.handle(releaseAllMatches);
         bookingEvents.forEach(event -> event.visit(this));
     }
 
@@ -89,7 +92,7 @@ public class BookingEventsProcessor implements BookingEventHandler {
                 .bookingConfirmationId(inttraConfirmed.getSourceBookingNoticeId())
                 .bookedTeuQuantity(inttraConfirmed.getBookedTeuQuantity())
                 .build();
-        List<BookingEvent> bookingEvents = amendConfirmHandler.handle(command);
+        List<BookingEvent> bookingEvents = amendConfirmCommandHandler.handle(command);
         bookingEvents.forEach(event -> event.visit(this));
     }
 
@@ -100,7 +103,7 @@ public class BookingEventsProcessor implements BookingEventHandler {
                 .bookingNoticeId(confirmed.getParentBookingRequestId())
                 .bookingConfirmationId(confirmed.getSourceBookingNoticeId())
                 .build();
-        List<BookingEvent> bookingEvents = externalConfirmationHandler.handle(command);
+        List<BookingEvent> bookingEvents = externalConfirmCommandHandler.handle(command);
         bookingEvents.forEach(event -> event.visit(this));
     }
 
@@ -113,7 +116,7 @@ public class BookingEventsProcessor implements BookingEventHandler {
                 .bookingConfirmationId(amendConfirmed.getSourceBookingNoticeId())
                 .bookedTeuQuantity(amendConfirmed.getBookedTeuQuantity())
                 .build();
-        List<BookingEvent> bookingEvents = amendConfirmHandler.handle(command);
+        List<BookingEvent> bookingEvents = amendConfirmCommandHandler.handle(command);
         bookingEvents.forEach(event -> event.visit(this));
     }
 }
