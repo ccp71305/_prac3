@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -14,6 +15,7 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
@@ -25,6 +27,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -39,17 +42,25 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 	@Test
 	public void testContractOrTariffNumberRequired() {
 
-		BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
-		
-		ValidationContext context = Mockito.mock(ValidationContext.class);
-		
-		OptionalValidations optional = new OptionalValidations();
-		
-		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
-		
-		Assert.assertNotNull(errors);
-		Assert.assertEquals(errors.size(), 1);
-		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201202);
+		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
+
+		for (BookingRequestStateType state : states) {
+
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+
+			OptionalValidations optional = new OptionalValidations();
+
+			List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
+
+			Assert.assertNotNull(errors);
+			Assert.assertEquals(errors.size(), 1);
+			Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201202);
+
+		}
 		
 	}
 	
@@ -215,28 +226,38 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 	
 	@Test
 	public void testCargoWeightRequired() {
-		BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
-		CargoLine cargoLine = new CargoLine();
-		cargoLine.setLineNumber(12345);
-		OuterPackage outerPackage = new OuterPackage();
-		cargoLine.setOuterPackage(outerPackage);
-		PackageDetails packageDetails = new PackageDetails();
-		outerPackage.setPackageDetails(packageDetails);
-		Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
 		
-		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
-		
-		OptionalValidations optional = new OptionalValidations();
-		
-		List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(contract, context);
-		
-		Assert.assertNotNull(errors);
-		Assert.assertEquals(errors.size(), 1);
-		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201229);
+		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
 
-		errors.get(0).calcMessage(contract, context);
-		Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
+		for (BookingRequestStateType state : states) {
+
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
+			
+			CargoLine cargoLine = new CargoLine();
+			cargoLine.setLineNumber(12345);
+			OuterPackage outerPackage = new OuterPackage();
+			cargoLine.setOuterPackage(outerPackage);
+			PackageDetails packageDetails = new PackageDetails();
+			outerPackage.setPackageDetails(packageDetails);
+			Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+			OptionalValidations optional = new OptionalValidations();
+
+			List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(contract, context);
+
+			Assert.assertNotNull(errors);
+			Assert.assertEquals(errors.size(), 1);
+			Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201229);
+
+			errors.get(0).calcMessage(contract, context);
+			Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
+		
+		}
 	}
 	
 	private void createRuleIfNecessary(String ruleName) throws Exception {
@@ -265,6 +286,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 							.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
 							.operator(ConditionOperator.IN)
 							.value("1844")
+							.value("1845")
 							.build()));
 		}
 		
@@ -287,13 +309,42 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		
 	}
 	
-	@SuppressWarnings("rawtypes")
 	@Test(groups = {"integration"})
-	public void testRequestWithCargoWeightRequired() throws Exception {
+	public void testAmendWithContractOrTariffNumberRequiredValid() throws Exception {
+		testAmendValid("contractOrTariffNumberRequired");
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithContractOrTariffNumberRequiredInvalid() throws Exception {
+		testAmendInvalid("contractOrTariffNumberRequired", (amend) -> { if (amend.getReferences() != null) { amend.getReferences().forEach(y -> y.setReferenceValue(null)); } } );
+	}
+
+	@Test(groups = {"integration"})
+	public void testAmendWithHsCodeRequiredValid() throws Exception {
+		testAmendValid("hsCodeRequired");
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithHsCodeRequiredInvalid() throws Exception {
+		testAmendInvalid("hsCodeRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+	}
+
+	@Test(groups = {"integration"})
+	public void testAmendWithCargoWeightRequiredValid() throws Exception {
+		testAmendValid("cargoWeightRequired");
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithCargoWeightRequiredInvalid() throws Exception {
+		testAmendInvalid("cargoWeightRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private void testAmendInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		
 		try {
 			
-			createRuleIfNecessary("cargoWeightRequired");
+			createRuleIfNecessary(ruleName);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -302,32 +353,86 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 
 			// valid request; rule is triggered and passes as each cargo line has a weight
 			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
 
 			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
 			Assert.assertNotNull(res0);
 			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 
-			// invalid request; rule is triggered and fails
-			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-			req1.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null));
+			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+			bookingService.confirm(booker, confirm, Channel.EDI, null);
+			
+			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+			fn.accept(amend2);
 
 			try {
-				bookingService.request(booker, req1, Channel.WEB, null);
-				Assert.fail();
+				bookingService.amend(booker, amend2, Channel.WEB, null);
+				Assert.fail(String.format("Expected validation error for %s", ruleName));
 			}
 			catch (BookingValidationException e) {
 				List<ValidationError> errors = e.getErrors();
 				Assert.assertNotNull(errors);
-				Assert.assertEquals(errors.size(), 2);
+				Assert.assertTrue(errors.size() > 0);
 			}
 
 		}
 		finally {
 			
-			deleteRuleIfNecessary("cargoWeightRequired");
+			deleteRuleIfNecessary(ruleName);
 		}
- 
+
+
 	}
+
+	private void testAmendValid(String ruleName) throws Exception {
+		
+		try {
+			
+			createRuleIfNecessary(ruleName);
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+			BookingService bookingService = getInstance(BookingService.class);
+
+			// valid request; rule is triggered and passes as each cargo line has a weight
+			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
+
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			Assert.assertNotNull(res0);
+			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+
+			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+			bookingService.confirm(booker, confirm, Channel.EDI, null);
+			
+			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+
+			BookingResult res2 = bookingService.amend(booker, amend2, Channel.WEB, null);
+			Assert.assertNotNull(res2);
+			Assert.assertEquals(res2.getDisposition(), BookingDisposition.APPLIED);
+			
+		}
+		finally {
+			
+			deleteRuleIfNecessary(ruleName);
+		}
+
+
+	}
+	
+	@Test(groups = {"integration"})
+	public void testRequestWithCargoWeightRequired() throws Exception {
+		testRequestValidAndInvalid("cargoWeightRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
+	}		
 	
 	@Test
 	public void testCheckHsCode() {
@@ -390,37 +495,51 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 	
 	@Test
 	public void testHsCodeRequired() {
-		BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
-		CargoLine cargoLine = new CargoLine();
-		cargoLine.setLineNumber(12345);
-		OuterPackage outerPackage = new OuterPackage();
-		cargoLine.setOuterPackage(outerPackage);
-		PackageDetails packageDetails = new PackageDetails();
-		outerPackage.setPackageDetails(packageDetails);
-		Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
-		
-		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
-		
-		OptionalValidations optional = new OptionalValidations();
-		
-		List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(contract, context);
-		
-		Assert.assertNotNull(errors);
-		Assert.assertEquals(errors.size(), 1);
-		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201228);
 
-		errors.get(0).calcMessage(contract, context);
-		Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
+		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
+
+		for (BookingRequestStateType state : states) {
+
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
+
+			CargoLine cargoLine = new CargoLine();
+			cargoLine.setLineNumber(12345);
+			OuterPackage outerPackage = new OuterPackage();
+			cargoLine.setOuterPackage(outerPackage);
+			PackageDetails packageDetails = new PackageDetails();
+			outerPackage.setPackageDetails(packageDetails);
+			Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+			OptionalValidations optional = new OptionalValidations();
+
+			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(contract, context);
+
+			Assert.assertNotNull(errors);
+			Assert.assertEquals(errors.size(), 1);
+			Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201228);
+
+			errors.get(0).calcMessage(contract, context);
+			Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
+
+		}
 	}
 
-	@SuppressWarnings("rawtypes")
 	@Test(groups = {"integration"})
 	public void testRequestWithHsCodeRequired() throws Exception {
+		testRequestValidAndInvalid("hsCodeRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		
 		try {
 			
-			createRuleIfNecessary("hsCodeRequired");
+			createRuleIfNecessary(ruleName);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -436,7 +555,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 
 			// invalid request; rule is triggered and fails
 			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-			req1.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null));
+			fn.accept(req1);
 
 			try {
 				bookingService.request(booker, req1, Channel.WEB, null);
@@ -451,7 +570,7 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		}
 		finally {
 			
-			deleteRuleIfNecessary("hsCodeRequired");
+			deleteRuleIfNecessary(ruleName);
 		}
  
 	}

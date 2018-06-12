@@ -46,7 +46,7 @@ public class ValidationContextTest {
 
 	private ValidationContext newValidationContextWithMocks(Booking booking, Set<TransactionParty> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-		return new ValidationContext(actor, booking, resolvedParties, resolvedLocations, Channel.WEB);
+		return new ValidationContext(actor, booking, resolvedParties, resolvedLocations, booking.getChannel());
 	}
 	
 	@Test
