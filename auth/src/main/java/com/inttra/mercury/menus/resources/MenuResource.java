@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 @Singleton
-@Path("/")
+@Path("/menus")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
