@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/auth",
+    "headers": {
+      "grant_type": {
+        "equalTo": "client_credentials"
+      },
+      "client_id": {
+        "equalTo": "CAM_APP"
+      },
+      "client_secret": {
+        "equalTo": "CAM_APP_PWD"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "tokenGeneratedUtc": "2018-04-01 17:47:22",
+      "tokenLastAccessUtc": "2018-04-01 17:47:22",
+      "client_id": "CAM_APP",
+      "access_token": "{{app_access_token}}",
+      "token_type": "Bearer",
+      "grant_type": "client_credentials",
+      "token_expiry_type": "InactivityTimeout",
+      "token_ttl": 1200,
+      "scope": "CAM_USER NETWORK_USER ContainerAllocationManagement Network Booking OceanSchedule"
+    }
+  }
+}
+
+

@@ -2,11 +2,16 @@ package com.inttra.mercury.cam.core.tenant;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.NetworkParticipantFunction;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.security.Principal;
+import java.util.Optional;
 
 @Singleton
 public class TenantContextFactory {
@@ -20,12 +25,17 @@ public class TenantContextFactory {
 
     public TenantContext from(Principal principal) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) principal;
-        final int globalParticipantId = companyToParticipantResolver.getGlobalParticipantId(inttraPrincipal.getCompanyId());
+        Integer inttraCompanyId = inttraPrincipal.getCompanyId();
+        NetworkParticipant participant = companyToParticipantResolver.getNetworkParticipantByInttraCompanyId(inttraCompanyId)
+                .orElseThrow(() ->  new NetworkParticipantNotFoundException(inttraCompanyId));
+
+        int globalParticipantId = NetworkParticipantServiceClient.getGlobalParticipantId(participant);
         TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
                 .globalParticipantId(globalParticipantId)
                 .networkParticipantId(inttraPrincipal.getNetworkParticipantId())
-                .companyId(inttraPrincipal.getCompanyId())
-                .companyName(inttraPrincipal.getCompanyName());
+                .companyId(inttraCompanyId)
+                .companyName(inttraPrincipal.getCompanyName())
+                .shipper(isShipper(participant));
 
         if (inttraPrincipal instanceof User) {
             User user = (User) inttraPrincipal;
@@ -39,11 +49,19 @@ public class TenantContextFactory {
                 .build();
     }
 
+
+    private boolean isShipper(NetworkParticipant networkParticipant) {
+        if (networkParticipant.getNetworkFunction() != null) {
+            return networkParticipant.getNetworkFunction().stream()
+                    .anyMatch(function -> NetworkParticipantFunction.SHIPPER.equals(function.getFunctionCode()));
+        }
+        return false;
+    }
+
     public TenantContext getSystemContext() {
         return TenantContext.builder()
                 .loginName("SYSTEM")
                 .firstName("SYSTEM")
-                .surName("")
                 .globalParticipantId(SYSTEM_TENANT_ID)
                 .build();
     }

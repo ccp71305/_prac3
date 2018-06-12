@@ -22,7 +22,6 @@ public class ExternalConfirmRequestBookingProcessingRule implements BookingProce
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> relatedBookingNotices) {
         Optional<BookingNotice> confirm = relatedBookingNotices.stream()
-                .filter(BookingNotice::isValid)
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)
                 .findFirst();

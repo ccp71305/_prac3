@@ -1,12 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice.commands;
 
-import com.inttra.mercury.cam.bookingnotice.commands.AbstractBookingCommandHandler;
-import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
-import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToConfirmedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.SupplyMatchedToConfirmedMapper;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 
@@ -29,7 +27,7 @@ public class ExternalConfirmCommandHandler extends AbstractBookingCommandHandler
     }
 
     @Override
-    protected List<BookingEvent> handle(BookingNoticeView bookingNoticeView, BookingCommand.ConfirmAllMatches command) {
+    protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.ConfirmAllMatches command) {
         List<BookingEvent.AllocationMatched> allocationMatches = bookingNoticeView.getAllocationMatches();
         List<BookingEvent.SupplyMatched> supplyMatches = bookingNoticeView.getSupplyMatches();
         return Stream.concat(

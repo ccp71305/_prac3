@@ -26,7 +26,6 @@ public class ExternalConfirmAmendBookingProcessingRule implements BookingProcess
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
         Optional<BookingNotice> bookingNoticeConfirmOpt = bookingNotices.stream()
-                .filter(BookingNotice::isValid)
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
@@ -34,7 +33,6 @@ public class ExternalConfirmAmendBookingProcessingRule implements BookingProcess
         if (bookingNoticeConfirmOpt.isPresent()) {
             BookingNotice bookingNoticeConfirm = bookingNoticeConfirmOpt.get();
             Optional<BookingNotice> amend = bookingNotices.stream()
-                    .filter(BookingNotice::isValid)
                     .filter(BookingState::isExternalSource)
                     .filter(BookingState::isAmend)
                     .filter(bookingNoticeAmend -> (bookingNoticeAmend.getCreatedDateTimeUTC().isBefore(bookingNoticeConfirm.getCreatedDateTimeUTC()) ||

@@ -58,20 +58,23 @@ public class BookingNoticeMatcher {
     }
 
     public void match(TenantContext tenantContext, BookingNotice bookingNotice) {
-        if (isValidExternalRequest(bookingNotice)) {
+        if (BookingState.isRequest(bookingNotice) && BookingState.isExternalSource(bookingNotice)) {
             onExternalRequest(tenantContext, bookingNotice);
             processRequest(tenantContext, bookingNotice);
         } else if (BookingState.isTerminatingState(bookingNotice)) {
             List<BookingNotice> allRelatedRequests = bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference())
-                    .stream().filter(this::isValidExternalRequest)
+                    .stream()
+                    .filter(BookingState::isRequest)
+                    .filter(BookingState::isExternalSource)
                     .collect(Collectors.toList());
             for (BookingNotice request : allRelatedRequests) {
                 processRequest(tenantContext, request);
             }
-        } else if (BookingState.CONFIRM == BookingState.getByCode(bookingNotice.getState())) {
+        } else if (BookingState.isConfirm(bookingNotice)) {
             List<BookingNotice> allRelatedRequests = bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference())
                     .stream()
-                    .filter(this::isValidExternalRequest)
+                    .filter(BookingState::isRequest)
+                    .filter(BookingState::isExternalSource)
                     .collect(Collectors.toList());
             for (BookingNotice request : allRelatedRequests) {
                 processRequest(tenantContext, request);
@@ -129,11 +132,5 @@ public class BookingNoticeMatcher {
                 supplyMatched.visit(bookingEventsProcessor);
             });
         }
-    }
-
-    private boolean isValidExternalRequest(BookingNotice bookingNotice) {
-        return BookingState.REQUEST.getCode().equals(bookingNotice.getState())
-                && BookingNoticeSourceType.External.toString().equals(bookingNotice.getSource())
-                && bookingNotice.isValid();
     }
 }

@@ -24,6 +24,9 @@ import com.inttra.mercury.cam.GuiceServletModule;
 import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
+import com.inttra.mercury.cam.core.CompactIntegerIdFactory;
+import com.inttra.mercury.cam.core.IdFactory;
+import com.inttra.mercury.cam.core.RandomIdFactory;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
@@ -48,6 +51,7 @@ import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.LOCK_TABL
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.MAX_RECORDS;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.WORKER_ID;
 import static org.apache.commons.lang.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class ContainerAllocationApplicationModule extends AbstractModule {
 
@@ -100,6 +104,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(Executor.class).toInstance(executorService);
         bind(ExecutorService.class).toInstance(executorService);
         bind(Clock.class).toInstance(initClock());
+        bind(IdFactory.class).to(getIdFactory());
 
         BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
         if (bookingNoticePollerConfig != null) {
@@ -120,6 +125,13 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
                 .addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "*");
 
         bindDynamoStreamWorker(dynamoDbConfig);
+    }
+
+    private Class<? extends IdFactory> getIdFactory() {
+        if (config.getTestingConfig() != null && config.getTestingConfig().isUseCompactIntegerIdGenerator()) {
+            return CompactIntegerIdFactory.class;
+        }
+        return RandomIdFactory.class;
     }
 
     private Clock initClock() {

@@ -26,12 +26,12 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> {
         if (optionalBookingNotice.isPresent()) {
             BookingNotice bookingNotice = optionalBookingNotice.get();
             BookingNoticeView bookingNoticeView = viewRecovery.recover(bookingNotice);
-            List<BookingEvent> bookingEvents = handle(bookingNoticeView, command);
+            List<BookingEvent> bookingEvents = handleCommand(bookingNotice, bookingNoticeView, command);
             bookingEventsAttacher.attach(bookingNotice, bookingEvents);
             return bookingEvents;
         }
         return Collections.emptyList();
     }
 
-    protected abstract List<BookingEvent> handle(BookingNoticeView bookingNoticeView, T command);
+    protected abstract List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, T command);
 }

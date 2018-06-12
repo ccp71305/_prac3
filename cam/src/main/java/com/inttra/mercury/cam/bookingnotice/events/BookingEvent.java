@@ -238,4 +238,19 @@ public interface BookingEvent extends TenantSpecific {
             handler.onAmendConfirmed(this);
         }
     }
+
+    @Data
+    @Builder
+    class Rejected implements BookingEvent {
+        private TenantContext tenantContext;
+        private String parentBookingRequestId;
+        private String sourceBookingNoticeId;
+        private String freightForwarderReference;
+        private List<String> reasons;
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onRejected(this);
+        }
+    }
 }

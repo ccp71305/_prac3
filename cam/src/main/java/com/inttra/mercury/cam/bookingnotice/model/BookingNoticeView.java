@@ -9,6 +9,7 @@ import java.util.List;
 
 @Getter
 public class BookingNoticeView implements BookingEventHandler {
+    private boolean valid = true;
     private boolean terminated;
     private List<BookingEvent.AllocationMatched> allocationMatches = new ArrayList<>();
     private List<BookingEvent.SupplyMatched> supplyMatches = new ArrayList<>();
@@ -38,5 +39,10 @@ public class BookingNoticeView implements BookingEventHandler {
     public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
         supplyMatches.removeIf(match ->
                 match.getParentBookingRequestId().equals(supplyMatchReleased.getParentBookingRequestId()));
+    }
+
+    @Override
+    public void onRejected(BookingEvent.Rejected rejected) {
+        valid = false;
     }
 }

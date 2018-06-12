@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class ValidationException extends RuntimeException {
-
+    private final String trackingId;
     private final List<BookingNoticeError> errors;
 
     @Override

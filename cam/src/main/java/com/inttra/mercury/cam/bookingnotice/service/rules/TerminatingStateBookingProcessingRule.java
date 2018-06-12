@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.service.rules;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 
@@ -26,9 +27,9 @@ public class TerminatingStateBookingProcessingRule implements BookingProcessingR
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
-        if (!viewRecovery.recover(request).isTerminated()) {
+        BookingNoticeView view = viewRecovery.recover(request);
+        if (!view.isTerminated() && view.isValid()) {
             Optional<BookingNotice> terminatingStateOptional = bookingNotices.stream()
-                    .filter(BookingNotice::isValid)
                     .filter(BookingState::isTerminatingState)
                     .findFirst();
 

@@ -1,8 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.bookingnotice.commands.BookingNoticeValidator;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import org.junit.Before;
@@ -16,11 +15,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyZeroInteractions;
 
 @RunWith(MockitoJUnitRunner.class)
 public class BookingNoticeSubmitterServiceTest {
@@ -70,23 +66,4 @@ public class BookingNoticeSubmitterServiceTest {
         //then
         verify(bookingNoticeMatcher).match(any(), any());
     }
-
-
-    @Test
-    public void shouldThrowValidationException() {
-        //given
-        BookingNoticeError error = new BookingNoticeError();
-        given(bookingNoticeValidator.validate(any())).willReturn(ImmutableList.of(error));
-        List<BookingNotice> bookingNotices = ImmutableList.of(BookingNotice.builder().build());
-
-        //when
-        assertThatThrownBy(() -> bookingNoticeService.submitBookingNoticesAsync(
-                any(),
-                bookingNotices))
-                .isExactlyInstanceOf(ValidationException.class);
-
-        //then
-        verifyZeroInteractions(bookingNoticeDao);
-    }
-
 }

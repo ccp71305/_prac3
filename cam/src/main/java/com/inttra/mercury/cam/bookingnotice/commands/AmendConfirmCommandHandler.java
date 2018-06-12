@@ -1,14 +1,12 @@
 package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.cam.bookingnotice.commands.AbstractBookingCommandHandler;
-import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
-import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToConfirmedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToReleasedMapper;
 import com.inttra.mercury.cam.bookingnotice.mappers.SupplyMatchedToConfirmedMapper;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 
@@ -35,7 +33,7 @@ public class AmendConfirmCommandHandler extends AbstractBookingCommandHandler<Bo
     }
 
     @Override
-    protected List<BookingEvent> handle(BookingNoticeView bookingNoticeView, BookingCommand.ConfirmOneReleaseRestMatches command) {
+    protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.ConfirmOneReleaseRestMatches command) {
         List<BookingEvent.AllocationMatched> allocationMatches = bookingNoticeView.getAllocationMatches();
         Optional<BookingEvent.AllocationMatched> matchToConfirm = allocationMatches.stream()
                 .max(Comparator.comparingInt(BookingEvent.AllocationMatched::getAllocationTeuQuantity));

@@ -35,4 +35,11 @@ public interface BookingCommand {
         private String bookingConfirmationId;
         private int bookedTeuQuantity;
     }
+
+    @Value
+    @Builder
+    class Validate implements BookingCommand {
+        private TenantContext tenantContext;
+        private String bookingNoticeId;
+    }
 }

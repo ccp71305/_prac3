@@ -60,7 +60,6 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     private String freightForwarderReference;
     private String carrierBookingNumber;
     private boolean matched;
-    private boolean valid;
     private String source;
 
     @DynamoDBTyped(DynamoDBMapperFieldModel.DynamoDBAttributeType.L)

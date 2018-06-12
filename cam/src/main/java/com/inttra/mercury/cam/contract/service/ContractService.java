@@ -26,6 +26,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.forecast.validator.ConnectionType;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import lombok.extern.slf4j.Slf4j;
 
@@ -187,7 +188,7 @@ public class ContractService implements BookingEventHandler {
     }
 
     private void setUpCarrier(Contract contract, Integer globalParticipantId, Integer carrierParticipantId) {
-        Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "carrier", Collections.singletonList(carrierParticipantId));
+        Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, ConnectionType.CARRIER.getType(), Collections.singletonList(carrierParticipantId));
         Boolean isCarrierConnected = connectedCarriers.getOrDefault(carrierParticipantId, false);
 
         if (!isCarrierConnected) {

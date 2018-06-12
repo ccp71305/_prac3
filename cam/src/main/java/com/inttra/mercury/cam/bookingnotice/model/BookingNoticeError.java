@@ -8,8 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BookingNoticeError {
-    private int index;
-    private String code;
+    private String freightForwarderReference;
     private String message;
 }
 

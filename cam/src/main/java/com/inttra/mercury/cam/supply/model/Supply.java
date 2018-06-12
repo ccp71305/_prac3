@@ -61,10 +61,15 @@ public class Supply implements TenantSpecific, Versioned, Auditable {
     @DynamoDBAttribute
     private int teuQuantity;
 
-    @DynamoDBAttribute
-    private int teuAllocated; //TODO: calculate with allocations
-    @DynamoDBAttribute
-    private int teuRemaining; //TODO: calculate with allocations
+    @DynamoDBIgnore
+    public int getTeuAllocated() {
+        if (allocations != null) {
+            return allocations.stream()
+                    .mapToInt(Allocation::getQuantity)
+                    .sum();
+        }
+        return 0;
+    }
 
     /**
      * Used if details.SupplyBy.PORT
@@ -96,7 +101,7 @@ public class Supply implements TenantSpecific, Versioned, Auditable {
         List<SupplyBooking> supplyBookingsList = defaultIfNull(bookings, emptyList());
 
         int allocationBookedTeuTotal = allocationBookingsList.stream()
-                .mapToInt(booking -> (int) booking.getBookedTeu()).sum();
+                .mapToInt(Allocation::getBookedTeu).sum();
 
         int supplyBookedTeuTotal = supplyBookingsList.stream()
                 .mapToInt(SupplyBooking::getBookedTeu).sum();

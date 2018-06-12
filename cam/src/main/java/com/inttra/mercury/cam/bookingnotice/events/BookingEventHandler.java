@@ -30,4 +30,7 @@ public interface BookingEventHandler {
 
     default void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
     }
+
+    default void onRejected(BookingEvent.Rejected rejected) {
+    }
 }

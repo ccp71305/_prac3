@@ -32,6 +32,8 @@ public class TenantContext implements Predicate<TenantSpecific> {
     private String firstName;
     private String surName;
 
+    private boolean shipper;
+
     @Override
     public boolean test(TenantSpecific tenantSpecific) {
         return globalParticipantId == tenantSpecific.getGlobalParticipantId()

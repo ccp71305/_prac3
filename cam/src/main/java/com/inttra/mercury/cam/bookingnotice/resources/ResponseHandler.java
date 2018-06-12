@@ -28,7 +28,7 @@ public class ResponseHandler {
     }
 
     public BookingNoticeResponse createValidationErrorResponse(ValidationException validationException) {
-        return createResponse(UUID.randomUUID().toString(), VALIDATION_ERROR_DETAILED_MSG, validationException.getErrors());
+        return createResponse(validationException.getTrackingId(), VALIDATION_ERROR_DETAILED_MSG, validationException.getErrors());
     }
 
     public BookingNoticeResponse createRequestEntityLargeErrorResponse() {

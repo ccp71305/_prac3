@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -31,11 +32,11 @@ public class INTTRAConfirmBookingProcessingRule implements BookingProcessingRule
 
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
         Optional<BookingNotice> latestConfirm = bookingNotices.stream()
-                .filter(BookingNotice::isValid)
                 .filter(BookingState::isINTTRASource)
                 .filter(BookingState::isConfirm)
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
-        if (latestConfirm.isPresent() && !viewRecovery.recover(request).isTerminated()) {
+        BookingNoticeView view = viewRecovery.recover(request);
+        if (latestConfirm.isPresent() && !view.isTerminated() && view.isValid()) {
             BookingNotice inttraConfirm = latestConfirm.get();
             List<Container> containers = inttraConfirm.getContainers();
             List<Integer> containerTeus = containerCalculator.getTeuQuantities(containers);

@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -44,9 +46,9 @@ public class BookingNoticeResource {
     public Response submitBookingNotices(@Context SecurityContext securityContext,
                                          List<BookingNotice> bookingNotices,
                                          @QueryParam("sync") boolean synchronously) {
-        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         Response response;
         try {
+            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
             checkIfRequestLarge(bookingNotices);
             final String trackingId;
             if (synchronously) {
@@ -57,6 +59,8 @@ public class BookingNoticeResource {
             response = Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
                     .build();
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             response = Response.status(Response.Status.BAD_REQUEST)
                     .entity(responseHandler.createValidationErrorResponse(e))

@@ -38,6 +38,11 @@ public class TestUtil {
     }
 
     @SneakyThrows(IOException.class)
+    public static String readFile(File file) {
+        return prettify(Resources.toString(file.toURI().toURL(), Charsets.UTF_8));
+    }
+
+    @SneakyThrows(IOException.class)
     public static String prettify(String jsonString) {
         if (jsonString == null || jsonString.isEmpty()) {
             return "<EMPTY RESPONSE>";
