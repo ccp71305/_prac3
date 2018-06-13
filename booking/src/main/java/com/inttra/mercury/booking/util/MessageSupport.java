@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.util;
 
 import java.beans.FeatureDescriptor;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Locale;
@@ -145,7 +146,9 @@ public class MessageSupport {
     	
     	public static final String trunc(Object obj) {
     		String value = String.valueOf(obj);
-    		value = value.split(",")[0];
+    		if(obj.getClass() == ArrayList.class) {
+                value = value.split(",")[0];
+            }
     		if (value != null && value.length() > 25) {
     			return value.substring(0, 25) + "...";
     		}

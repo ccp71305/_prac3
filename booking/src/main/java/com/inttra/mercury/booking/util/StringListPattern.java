@@ -9,6 +9,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.util.ArrayList;
 import java.util.List;
 
 @Target(ElementType.FIELD)
@@ -35,7 +36,8 @@ public @interface StringListPattern {
         public boolean isValid(List<String> items, ConstraintValidatorContext ctx) {
             if (items != null) {
 
-                for (String item : items) {
+                List<String> itemsCopy=new ArrayList<>(items);
+                for (String item : itemsCopy) {
                     if (item.length() > max) {
                         return false;
                     }
