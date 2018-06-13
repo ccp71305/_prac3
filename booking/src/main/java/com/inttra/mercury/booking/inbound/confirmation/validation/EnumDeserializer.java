@@ -48,7 +48,6 @@ public class CustomDeserialization {
 public class EnumDeserializer extends StdDeserializer {
 
     static final String ERROR_333333 = "333333";
-    static final String ERROR_444444 = "444444";
     private static final MessageSupport messages = new MessageSupport("ValidationSupport");
 
     @Getter

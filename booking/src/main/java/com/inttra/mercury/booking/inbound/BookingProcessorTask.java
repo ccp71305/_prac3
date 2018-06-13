@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.inbound;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
+import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
 import org.apache.commons.lang3.StringUtils;
 
 import com.amazonaws.services.sqs.model.Message;
@@ -120,26 +122,8 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
-                            //RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, ConfirmPendingMessage.class);
-                            //BookingValidationException bookingValidationException = rawFieldValidations.validateBeforeDeserialization();
-                            //ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
                             List<ValidationError> errors = new ArrayList<>();
-                            responseString = "{\"bookingState\":\"CONFIRMMM\",\"bookingResponseType\":\"Acceptedu\"}";
-                            JsonFactory factory = new JsonFactory();
-                            ObjectMapper mapper = new ObjectMapper();
-                            SimpleModule simpleModule = new SimpleModule();
-                            simpleModule.setDeserializerModifier(new BeanDeserializerModifier() {
-                                        @Override
-                                        public JsonDeserializer<?> modifyEnumDeserializer(DeserializationConfig config,
-                                                                                          JavaType type,
-                                                                                          BeanDescription beanDescription,
-                                                                                          JsonDeserializer<?> deserializer) {
-                                            return new EnumDeserializer(beanDescription.getBeanClass(), errors);
-                                        }
-                                    });
-                            mapper.registerModule(simpleModule);
-                            JsonParser parser = factory.createParser(responseString);
-                            ConfirmPendingMessage carrierRequest = mapper.readValue(parser, ConfirmPendingMessage.class);
+                            ConfirmPendingMessage carrierRequest = customDeserialize(responseString, errors);
 
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
@@ -233,6 +217,37 @@ public class BookingProcessorTask {
             errors.add(error.getCode(), error.getMessage());
         }
         return errors;
+    }
+
+    private ConfirmPendingMessage customDeserialize(String responseString, List<ValidationError> errors) throws IOException {
+        // TODO : Optimize object mapper instantiation since it is a heavy object
+        JsonFactory factory = new JsonFactory();
+        ObjectMapper mapper = new ObjectMapper();
+        SimpleModule simpleModule = new SimpleModule();
+        simpleModule.setDeserializerModifier(new BeanDeserializerModifier() {
+            @Override
+            public JsonDeserializer<?> modifyEnumDeserializer(DeserializationConfig config,
+                                                              JavaType type,
+                                                              BeanDescription beanDescription,
+                                                              JsonDeserializer<?> deserializer) {
+                return new EnumDeserializer(beanDescription.getBeanClass(), errors);
+            }
+            @Override
+            public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
+                                                          BeanDescription beanDescription,
+                                                          JsonDeserializer<?> deserializer) {
+                System.out.println(beanDescription.getBeanClass().toString());
+                if (beanDescription.getBeanClass() == Integer.class
+                        || beanDescription.getBeanClass() == Double.class
+                        || beanDescription.getBeanClass() == Long.class) {
+                    return new NumberDeserializer(beanDescription.getBeanClass(), errors);
+                }
+                return deserializer;
+            }
+        });
+        mapper.registerModule(simpleModule);
+        JsonParser parser = factory.createParser(responseString);
+        return mapper.readValue(parser, ConfirmPendingMessage.class);
     }
 
 }
