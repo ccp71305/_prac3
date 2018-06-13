@@ -27,7 +27,7 @@
   },
   "totalGrossVolume": {
     "volumeType": "FTQ",
-    "volumeValue": 124.34704912801031
+    "volumeValue": 124.3454
   },
   "cargoHazardousIndicator": true,
   "cargoControlledEnvironmentIndicator": true,
@@ -273,7 +273,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 504.3678477581147
+          "volumeValue": 504.3454
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
@@ -313,7 +313,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 45.34543322430651
+            "volumeValue": 45.3454
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_TXTY7",
@@ -324,7 +324,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 489.6932730102699
+            "volumeValue": 489.3454
           }
         }
         ]
@@ -347,7 +347,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 208.0530115233691
+          "volumeValue": 208.3454
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
@@ -387,7 +387,7 @@
           },
           "grossVolume": {
             "volumeType": "MTQ",
-            "volumeValue": 216.7213551470115
+            "volumeValue": 216.3454
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_RrPs2hBn",
@@ -398,7 +398,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 506.9144997476226
+            "volumeValue": 506.3454
           }
         }
         ]
@@ -424,7 +424,7 @@
     },
     "netVolume": {
       "volumeType": "MTQ",
-      "volumeValue": 294.0516239134917
+      "volumeValue": 294.3454
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
@@ -580,7 +580,7 @@
     },
     "netVolume": {
       "volumeType": "MTQ",
-      "volumeValue": 7.338955590763696
+      "volumeValue": 7.3454
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",

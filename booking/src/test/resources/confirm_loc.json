@@ -293,7 +293,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 655.6088500839614
+          "volumeValue": 655.3454
         },
         "goodsReferences": [{
           "type": "UniqueConsignmentNumber",
@@ -333,7 +333,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 905.8314766491642
+            "volumeValue": 905.3454
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_rFvz6Ilf",
@@ -344,7 +344,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 140.13899229921245
+            "volumeValue": 140.3454
           }
         }
         ]
@@ -367,7 +367,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 368.2041023057261
+          "volumeValue": 368.3454
         },
         "goodsReferences": [{
           "type": "UniqueConsignmentNumber",
@@ -407,7 +407,7 @@
           },
           "grossVolume": {
             "volumeType": "MTQ",
-            "volumeValue": 940.2931357331463
+            "volumeValue": 940.3454
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_0KjIvW",
@@ -418,7 +418,7 @@
           },
           "grossVolume": {
             "volumeType": "MTQ",
-            "volumeValue": 470.7307505499008
+            "volumeValue": 470.3454
           }
         }
         ]
