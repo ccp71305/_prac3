@@ -232,7 +232,12 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            return update(contract, attributes, context, to.get(), channel);
+            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processOutbound(bookingResult.getBooking());
+            }
+            return bookingResult;
         } else {
             return ignore(BookingState.PENDING, booking);
         }
@@ -263,7 +268,12 @@ public class BookingService {
                         		contract.getBookingStateValue(),
                         		contract,
                         		attributes);
-                return update(contract, attributes, context, to.get(), channel);
+                BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+                if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                    outboundService.processOutbound(bookingResult.getBooking());
+                }
+                return bookingResult;
             }
         } else {
             return ignore(BookingState.DECLINE, booking);
