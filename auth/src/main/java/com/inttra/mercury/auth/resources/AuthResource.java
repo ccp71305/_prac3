@@ -303,6 +303,10 @@ public class AuthResource {
         Token currentToken = tokenService.validateToken(authorization);
         final User loggedInUser = getUserById(currentToken.getUserId());
 
+        if (loggedInUser.isLegacyUser()) {
+            throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
+        }
+
         // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
         Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
         if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
