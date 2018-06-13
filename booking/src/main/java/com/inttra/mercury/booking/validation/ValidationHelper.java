@@ -20,6 +20,8 @@ public class ValidationHelper {
     // Regex -> One or more digits + "." (dot) +  1-3 digits EG: XX.XXX
     static final String REGEX_3_DEC_POINT = "^(\\d+)(\\.)(\\d{1,3})$";
 
+    static final String REGEX_4_DEC_POINT = "^(\\d+)(\\.)(\\d{1,4})$";
+
     // REGEX -> One or more numerical values only. EG:XXXXXXX
     static final String REGEX_POS_NUMBER = "^\\d+$";
 
@@ -46,4 +48,7 @@ public class ValidationHelper {
         return numberValue.matches(REGEX_3_DEC_POINT);
     }
 
+    public boolean checkForFourDecimalPoint(String numberValue) {
+        return numberValue.matches(REGEX_4_DEC_POINT);
+    }
 }

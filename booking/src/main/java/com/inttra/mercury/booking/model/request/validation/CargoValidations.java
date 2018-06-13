@@ -13,6 +13,7 @@ import java.util.List;
 
 public class CargoValidations {
     private static final String ERROR_215094 = "215094";
+    private static final String ERROR_215097 = "215097";
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
     private ValidationHelper validationHelper;
 
@@ -21,27 +22,43 @@ public class CargoValidations {
         this.validationHelper = validationHelper;
     }
 
-    public List<ValidationError> checkForGrossWeight(BookingRequestContract bookingRequestContract,
-                                                    ValidationContext validationContext) {
-        List<ValidationError> validationErrorList = new ArrayList<>();
+    public List<ValidationError> checkForGrossWeightVolume(BookingRequestContract bookingRequestContract,
+                                                           ValidationContext validationContext) {
+        List<ValidationError> errors = new ArrayList<>();
         if (bookingRequestContract.getCargoLines() != null) {
             for (int index = 0; index < bookingRequestContract.getCargoLines().size(); index++) {
                 CargoLine cargoLine = bookingRequestContract.getCargoLines().get(index);
                 if (cargoLine != null&& cargoLine.getOuterPackage() != null &&
-                    cargoLine.getOuterPackage().getPackageDetails() != null &&
-                    cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null) {
-                    String grossWeightValue = cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue();
-                    if(!Strings.isNullOrEmpty(grossWeightValue)) {
-                        if (!(validationHelper.checkForPositiveWholeNumber(grossWeightValue) ||
-                            validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
-                            validationErrorList.add(ValidationError.builder(messages, ERROR_215094)
-                                .identifierValue(grossWeightValue).actualLength(index + 1)
-                                .build());
+                    cargoLine.getOuterPackage().getPackageDetails() != null) {
+
+                    // weight validation
+                    if (cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null) {
+                        String grossWeightValue = cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue();
+                        if (!Strings.isNullOrEmpty(grossWeightValue)) {
+                            if (!(validationHelper.checkForPositiveWholeNumber(grossWeightValue) ||
+                                    validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
+                                errors.add(ValidationError.builder(messages, ERROR_215094)
+                                        .identifierValue(grossWeightValue).actualLength(index + 1)
+                                        .build());
+                            }
+                        }
+                    }
+
+                    // volume validation
+                    if (cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossVolume() != null) {
+                        String grossVolumeValue = String.valueOf(cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossVolume().getVolumeValue());
+                        if (!Strings.isNullOrEmpty(grossVolumeValue)) {
+                            if (!(validationHelper.checkForPositiveWholeNumber(grossVolumeValue) ||
+                                    validationHelper.checkForFourDecimalPoint(grossVolumeValue))) {
+                                errors.add(ValidationError.builder(messages, ERROR_215097)
+                                        .identifierValue(grossVolumeValue).actualLength(index + 1)
+                                        .build());
+                            }
                         }
                     }
                 }
             }
         }
-        return validationErrorList;
+        return errors;
     }
 }
