@@ -38,7 +38,8 @@ public class LocationValidations {
         }
 
         if(bookingRequestContract.getTransportLegs().stream().anyMatch(leg ->
-            TransportStageType.MainCarriage.equals(leg.getStage()) && !Strings.isNullOrEmpty(leg.getVesselName())
+            TransportStageType.MainCarriage.equals(leg.getStage()) &&
+                (!Strings.isNullOrEmpty(leg.getVesselName()) || !Strings.isNullOrEmpty(leg.getLloydsCode()))
                 && !Strings.isNullOrEmpty(leg.getConveyanceNumber()))) {
             return Collections.emptyList();
         }
