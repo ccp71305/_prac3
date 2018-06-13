@@ -147,7 +147,7 @@ public class OutBoundEmailSenderTest {
         // expected
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_amend_email.txt");
-        SendEmailRequest request = new SendEmailRequest()
+        SendEmailRequest amend = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
@@ -158,12 +158,12 @@ public class OutBoundEmailSenderTest {
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
-        BookingRequestContract requestContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
+        BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(amendContract, Collections.singletonList("xin.wang@inttra.com"),
             channel, null, 2);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(amazonSimpleEmailService).sendEmail(amend);
     }
 
     @Test
