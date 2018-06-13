@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+import org.apache.commons.lang.StringUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -60,16 +61,22 @@ public class ConfirmPendingEmailVariablesConverter {
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream()
             .collect(Collectors.toMap(
-                r -> r.getReferenceType(), // key mapper
-                r -> new ArrayList<BCReference>() {{ // value mapper
-                    add(r);
+                reference -> reference.getReferenceType(), // key mapper
+                reference -> new ArrayList<BCReference>() {{ // value mapper
+                    if (StringUtils.isNotEmpty(reference.getReferenceValue())) {
+                        add(reference);
+                    }
                 }},
                 (r1, r2) -> {  // merge if key is same
                     r1.addAll(r2);
                     return r1;
                 })
             )
-            .forEach(vars::put);
+            .forEach((referenceName, referenceValues) -> {
+                if (!referenceValues.isEmpty()) {
+                    vars.put(referenceName, referenceValues);
+                }
+            });
 
         vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }

@@ -251,6 +251,8 @@ Container Number:  20A0 (Actual)
          STREET01_C6gPwU
          STREET02_2GlDr
 
+      City:  CITY_ZLy5F
+      State:  STATE_p7WO55
       Postal Code:  POSTALCODE_BM
       Country Code:  DE
 
@@ -286,6 +288,8 @@ Container Number:  20A0 (Actual)
          STREET01_9quBFY
          STREET02_f7Hfs
 
+      City:  CITY_QQ1nelW
+      State:  STATE_5Dd7s
       Postal Code:  POSTALCODE_7n
       Country Code:  DE
 
@@ -358,6 +362,8 @@ Container Number:  20B0 (Actual)
          STREET01_ZusooFJ
          STREET02_EoVgW04
 
+      City:  CITY_YDM8E
+      State:  STATE_WX7XJild
       Postal Code:  POSTALCODE_5W
       Country Code:  DE
 
@@ -393,6 +399,8 @@ Container Number:  20B0 (Actual)
          STREET01_o5xL80
          STREET02_VTRfNrIz
 
+      City:  CITY_HQL0b
+      State:  STATE_OMsslt
       Postal Code:  POSTALCODE_IC
       Country Code:  DE
 
@@ -433,6 +441,8 @@ CARRIER
       STREET01_lMX0HjIV
       STREET02_Hy94vP
 
+      City:  CITY_KUlSt3Ru
+      State:  STATE_7p1mJklQb
       Postal Code:  POSTALCODE_dQ
       Country Code:  DE
 
@@ -454,6 +464,8 @@ BOOKER
       STREET01_pNiJpbn
       STREET02_BKDIZk
 
+      City:  CITY_dESFc
+      State:  STATE_7ZaGO
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 
@@ -478,6 +490,8 @@ SHIPPER
       STREET01_pNiJpbn
       STREET02_BKDIZk
 
+      City:  CITY_dESFc
+      State:  STATE_7ZaGO
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 
