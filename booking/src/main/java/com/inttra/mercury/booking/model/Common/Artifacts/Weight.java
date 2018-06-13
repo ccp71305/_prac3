@@ -21,5 +21,4 @@ public class Weight {
 
     @Size(max = 18, message = ERROR_999990)
     private String weightValue;
-
 }
