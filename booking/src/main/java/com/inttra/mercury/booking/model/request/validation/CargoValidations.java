@@ -14,6 +14,7 @@ import java.util.List;
 public class CargoValidations {
     private static final String ERROR_215094 = "215094";
     private static final String ERROR_215097 = "215097";
+    private static final String ERROR_215077 = "215077";
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
     private ValidationHelper validationHelper;
 
