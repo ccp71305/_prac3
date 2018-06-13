@@ -592,7 +592,7 @@
     },
     "netVolume": {
       "volumeType": "FTQ",
-      "volumeValue": 560.4177854154548
+      "volumeValue": 560.4177
     },
     "references": [{
       "equipmentReferenceType": "VehicleIdentificationNumber",
