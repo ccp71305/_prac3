@@ -23,6 +23,8 @@ public class UserCompany {
 
     Integer networkParticipantId;
 
+    String companyName;
+
     Boolean preferred;
 
     String lastModifiedBy;
@@ -30,11 +32,13 @@ public class UserCompany {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     Date lastModifiedDateUtc;
 
-    public UserCompany(Integer id, Integer userId, Integer inttraCompanyId, Integer networkParticipantId, Boolean preferred, String lastModifiedBy, Date lastModifiedDateUtc) {
+    public UserCompany(Integer id, Integer userId, Integer inttraCompanyId, Integer networkParticipantId,
+                       String companyName, Boolean preferred, String lastModifiedBy, Date lastModifiedDateUtc) {
         this.id = id;
         this.userId = userId;
         this.inttraCompanyId = inttraCompanyId;
         this.networkParticipantId = networkParticipantId;
+        this.companyName = companyName;
         this.preferred = preferred;
         this.lastModifiedBy = lastModifiedBy;
         this.lastModifiedDateUtc = lastModifiedDateUtc;

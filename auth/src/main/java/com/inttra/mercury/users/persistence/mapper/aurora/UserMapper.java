@@ -88,8 +88,10 @@ public interface UserMapper {
             "VALUES(#{userId}, {inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserCompany(UserCompany userCompany);
 
-    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
-            "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' where uc.userId = #{userId}")
+    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' " +
+            "LEFT OUTER JOIN NetworkParticipant np on npi.networkParticipantId = np.id " +
+            "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
 }

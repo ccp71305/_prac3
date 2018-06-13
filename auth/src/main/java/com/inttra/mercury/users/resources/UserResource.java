@@ -393,7 +393,6 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}/companies")
-    @RolesAllowed({"NETWORK_ADMIN"})
     public List<UserCompany> getUserCompanies(@PathParam("userId") int userId) {
         return persistenceLayer.getUserCompanies(userId);
     }
