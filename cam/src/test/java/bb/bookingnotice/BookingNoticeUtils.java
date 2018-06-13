@@ -21,7 +21,7 @@ public final class BookingNoticeUtils {
     private final String payloadDir;
     private final String accessToken;
 
-    public BookingNoticeUtils(String payloadDir, String accessToken) {
+    BookingNoticeUtils(String payloadDir, String accessToken) {
         this.payloadDir = payloadDir;
         this.accessToken = accessToken;
     }
