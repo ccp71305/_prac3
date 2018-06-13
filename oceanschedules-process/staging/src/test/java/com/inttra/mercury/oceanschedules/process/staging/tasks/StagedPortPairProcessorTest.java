@@ -291,7 +291,7 @@ public class StagedPortPairProcessorTest {
         new Expectations() {{
             s3WorkspaceService.listSubFolders(anyString, anyString);
             result = subFolder;
-            sparkSession.read().schema((StructType)any).json(anyString);
+            sparkSession.read().json(anyString);
             result = dataset;
             dataset.persist((StorageLevel)any);
             dataset.createOrReplaceTempView(anyString);
@@ -318,7 +318,7 @@ public class StagedPortPairProcessorTest {
         new Expectations() {{
             s3WorkspaceService.listSubFolders(anyString, anyString);
             result = subFolder;
-            sparkSession.read().schema((StructType)any).json(anyString);
+            sparkSession.read().json(anyString);
             result = dataset;
             dataset.persist((StorageLevel)any);
             dataset.createOrReplaceTempView(anyString);
