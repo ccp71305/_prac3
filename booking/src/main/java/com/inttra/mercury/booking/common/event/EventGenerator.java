@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 
 @Singleton
 public class EventGenerator {
@@ -40,12 +41,10 @@ public class EventGenerator {
     public static final String TOKEN_EMAILS = "tokenEmails";
 
     private final Clock clock;
-    private final RandomGenerator randomGenerator;
 
     @Inject
-    public EventGenerator(final RandomGenerator randomGenerator) {
+    public EventGenerator() {
         this.clock = Clock.systemUTC();
-        this.randomGenerator = randomGenerator;
     }
 
     public Event getStartWorkflowEvent(final WorkflowAware workflowAware,
@@ -113,7 +112,7 @@ public class EventGenerator {
                 workflowAware.getWorkflowId(),
                 workflowAware.getParentWorkflowId(),
                 workflowAware.getRootWorkflowId(),
-                randomGenerator.randomEventId(),
+                UUID.randomUUID().toString(),
                 LocalDateTime.now(clock));
     }
 }
