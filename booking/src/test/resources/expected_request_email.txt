@@ -206,7 +206,7 @@ Container Number:  20A0 (Actual)
    Size/Type Code:  20A0
    Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
 
-   Number of Containers:  7702
+   Number of Containers:  1
    Net Weight:  17.913112586156576 Pounds
    Net Volume:  294.0516239134917 CubicMeters
    Equipment Supplier:  Shipper Supplied
@@ -313,7 +313,7 @@ Container Number:  20B0 (Actual)
    Size/Type Code:  20A0
    Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
 
-   Number of Containers:  6891
+   Number of Containers:  1
    Net Weight:  477.28358673794344 Kilograms
    Net Volume:  7.338955590763696 CubicMeters
    Equipment Supplier:  Carrier Supplied

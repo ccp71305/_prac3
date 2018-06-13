@@ -440,7 +440,7 @@
   }
   ],
   "equipments": [{
-    "count": 7702,
+    "count": 1,
     "identifierIsActual": true,
     "identifierValue": "IDENTIFIERVALUE_7XFJ0",
     "equipmentSizeCode": {
@@ -596,7 +596,7 @@
       ]
     }
   }, {
-    "count": 6891,
+    "count": 1,
     "identifierIsActual": true,
     "identifierValue": "IDENTIFIERVALUE_TWFK0znnK",
     "equipmentSizeCode": {

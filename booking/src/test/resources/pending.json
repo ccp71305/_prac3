@@ -426,7 +426,7 @@
   }
   ],
   "equipments": [{
-    "count": null,
+    "count": 1,
     "identifierIsActual": true,
     "identifierValue": "HLCU1234567",
     "equipmentSizeCode": {
@@ -574,7 +574,7 @@
       ]
     }
   }, {
-    "count": null,
+    "count": 1,
     "identifierIsActual": true,
     "identifierValue": "HLCU1234568",
     "equipmentSizeCode": {
