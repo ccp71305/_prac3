@@ -497,7 +497,7 @@ public class UserResource {
                 if (roles != null && roles.size() > 0) {
                     newUser.setRoles(new HashSet<>());
                     roles.forEach(role -> {
-                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).inttraCompanyId(newUser.getCompanyId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
                         persistenceLayer.addUserRole(userRole);
                         newUser.getRoles().add(role);
                     });

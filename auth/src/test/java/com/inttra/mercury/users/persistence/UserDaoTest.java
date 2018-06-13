@@ -42,11 +42,11 @@ public class UserDaoTest {
         expectedUserResult = persistenceLayer.addUser(user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
-        UserRole role1 = UserRole.builder().userId(expectedUserResult.getUserId()).role("NETWORK_USER").build();
+        UserRole role1 = UserRole.builder().userId(expectedUserResult.getUserId()).inttraCompanyId(1000).role("NETWORK_USER").build();
         persistenceLayer.addUserRole(role1);
         userRoles.add(role1.getRole());
 
-        UserRole role2 = UserRole.builder().userId(expectedUserResult.getUserId()).role("OCEANSCHEDULE_USER").build();
+        UserRole role2 = UserRole.builder().userId(expectedUserResult.getUserId()).inttraCompanyId(1000).role("OCEANSCHEDULE_USER").build();
         persistenceLayer.addUserRole(role2);
         userRoles.add(role2.getRole());
     }
@@ -65,7 +65,7 @@ public class UserDaoTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId());
+        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId(), 1000);
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));

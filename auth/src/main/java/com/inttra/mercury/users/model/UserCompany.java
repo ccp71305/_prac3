@@ -15,7 +15,6 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 public class UserCompany {
-
     Integer id;
 
     Integer userId;
@@ -30,4 +29,14 @@ public class UserCompany {
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     Date lastModifiedDateUtc;
+
+    public UserCompany(Integer id, Integer userId, Integer inttraCompanyId, Integer networkParticipantId, Boolean preferred, String lastModifiedBy, Date lastModifiedDateUtc) {
+        this.id = id;
+        this.userId = userId;
+        this.inttraCompanyId = inttraCompanyId;
+        this.networkParticipantId = networkParticipantId;
+        this.preferred = preferred;
+        this.lastModifiedBy = lastModifiedBy;
+        this.lastModifiedDateUtc = lastModifiedDateUtc;
+    }
 }

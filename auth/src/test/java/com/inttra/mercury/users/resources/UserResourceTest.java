@@ -208,7 +208,7 @@ public class UserResourceTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = instance.getUserRoles(expectedUserResult.getUserId());
+        List<UserRole> userRolesResult = instance.getUserRoles(expectedUserResult.getUserId(), 1000);
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));

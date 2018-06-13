@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
@@ -12,6 +13,7 @@ import com.inttra.mercury.users.providers.okta.OktaUserService;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class UserService {
@@ -39,8 +41,17 @@ public class UserService {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
+        setPreferredCompany(user);
         user.setLastLogin(oktaUser.getLastLogin());
         return getUserEntitlementsAndRoles(user);
+    }
+
+    private void setPreferredCompany(User user) {
+        List<UserCompany> userCompanies = userDao.getUserCompanies(user.getUserId());
+        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findFirst().get();
+
+        user.setCompanyId(preferredCompany.getInttraCompanyId());
+        user.setNetworkParticipantId(preferredCompany.getNetworkParticipantId());
     }
 
     public User getUser(int userId) throws WebApplicationException {
@@ -51,23 +62,36 @@ public class UserService {
         }
 
         User oktaUser = oktaUserService.getUser(user.getLoginName());
+        setPreferredCompany(user);
         user.setLastLogin(oktaUser.getLastLogin());
         return getUserEntitlementsAndRoles(user);
     }
 
     private User getUserEntitlementsAndRoles(User user) {
         List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-
         if (entitlements != null) {
             user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         }
 
         List<UserRole> userRoles = userDao.getUserRoles(user.getUserId(), user.getCompanyId());
-
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
 
         return user;
+    }
+
+    public boolean validateCompanyForUser(Integer userId, Integer switchCompanyId) {
+        List<UserCompany> userCompanies = userDao.getUserCompanies(userId);
+        return userCompanies.stream().filter((userCompany -> userCompany.getInttraCompanyId().equals(switchCompanyId))).findAny().isPresent();
+    }
+
+    public Set<String> getUserCompanyRoles(Integer userId, Integer inttraCompanyId) throws IllegalArgumentException {
+        List<UserRole> userRoles = userDao.getUserRoles(userId, inttraCompanyId);
+        if (userRoles != null && userRoles.size() > 0) {
+            return userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet());
+        } else {
+            throw new IllegalArgumentException();
+        }
     }
 }

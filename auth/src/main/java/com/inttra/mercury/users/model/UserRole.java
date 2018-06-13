@@ -33,7 +33,7 @@ public class UserRole {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     Date lastModifiedDateUtc;
 
-    public UserRole(int userId, String role, Date effectiveStartDateUtc, Date effectiveEndDateUtc, String lastModifiedBy, Date lastModifiedDateUtc) {
+    public UserRole(int userId, Integer inttraCompanyId, String role, Date effectiveStartDateUtc, Date effectiveEndDateUtc, String lastModifiedBy, Date lastModifiedDateUtc) {
         this.userId = userId;
         this.role = role;
         this.effectiveStartDateUtc = effectiveStartDateUtc;

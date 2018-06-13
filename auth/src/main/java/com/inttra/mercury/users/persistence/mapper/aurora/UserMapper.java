@@ -44,7 +44,7 @@ public interface UserMapper {
     @Select("SELECT userId, inttraCompanyId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
             "FROM UserRole where userId = #{userId} and inttraCompanyId = #{inttraCompanyId}")
     @ResultMap("UserRoleResult")
-    List<UserRole> getUserRoles(int userId, Integer inttraCompanyId);
+    List<UserRole> getUserRoles(UserCompany userCompany);
 
     @Insert("INSERT INTO `User` " +
             "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastLegalAgreementId, lastLegalAgreementDate) " +
@@ -88,8 +88,8 @@ public interface UserMapper {
             "VALUES(#{userId}, {inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserCompany(UserCompany userCompany);
 
-    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDt as lastModifiedDateUtc " +
-            "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' where u.userId = #{userId})")
+    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
 }
