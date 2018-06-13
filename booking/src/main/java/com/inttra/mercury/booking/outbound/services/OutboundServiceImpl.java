@@ -242,7 +242,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (contact != null && !CollectionUtils.isNullOrEmpty(contact.getEmails())) {
             Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
 
-            Contract enrichedContract = enrich(contractJson, inputContract.getClass(), enrichedAttributes,
+            Contract enrichedContract = enrich(inputContract, enrichedAttributes,
                     ownerNetworkParticipantId, false);
             
             outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, contact.getEmails(), metaData, format, profile);
