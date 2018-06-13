@@ -50,7 +50,9 @@ public class BookingNoticePollerFunctionalTest extends TestDataContext {
     private JdbcDataSource h2DataSource;
 
     private BookingLoaderService bookingLoaderService = mock(BookingLoaderService.class);
-    private TenantContextFactory tenantContextFactory;
+
+    private TenantContextFactory tenantContextFactory = new TenantContextFactory(null);
+
     private BookingNoticeSubmitterService bookingSubmitService = mock(BookingNoticeSubmitterService.class);
 
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeListCaptor = ArgumentCaptor.forClass(List.class);

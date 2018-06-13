@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.persistence;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 
@@ -13,11 +14,13 @@ import java.util.stream.Collectors;
 @Singleton
 public class BookingNoticeService {
     private final BookingNoticeDao bookingNoticeDao;
+    private final IdFactory idFactory;
     private final AuditFactory auditFactory;
 
     @Inject
-    public BookingNoticeService(BookingNoticeDao bookingNoticeDao, AuditFactory auditFactory) {
+    public BookingNoticeService(BookingNoticeDao bookingNoticeDao, IdFactory idFactory, AuditFactory auditFactory) {
         this.bookingNoticeDao = bookingNoticeDao;
+        this.idFactory = idFactory;
         this.auditFactory = auditFactory;
     }
 
@@ -45,16 +48,20 @@ public class BookingNoticeService {
     }
 
     public BookingNotice save(TenantContext tenantContext, BookingNotice bookingNotice) {
-        bookingNotice.setGlobalParticipantId(tenantContext.getGlobalParticipantId());
-        auditFactory.populate(tenantContext, bookingNotice);
+        prepare(tenantContext, bookingNotice);
         return bookingNoticeDao.save(bookingNotice);
     }
 
     public List<BookingNotice> saveAll(TenantContext tenantContext, List<BookingNotice> bookingNotices) {
-        bookingNotices.forEach(bookingNotice -> {
-            bookingNotice.setGlobalParticipantId(tenantContext.getGlobalParticipantId());
-            auditFactory.populate(tenantContext, bookingNotice);
-        });
+        bookingNotices.forEach(bookingNotice -> prepare(tenantContext, bookingNotice));
         return bookingNoticeDao.saveAll(bookingNotices);
+    }
+
+    private void prepare(TenantContext tenantContext, BookingNotice bookingNotice) {
+        if (bookingNotice.getUniqueId() == null) {
+            bookingNotice.setUniqueId(idFactory.get());
+        }
+        bookingNotice.setGlobalParticipantId(tenantContext.getGlobalParticipantId());
+        auditFactory.populate(tenantContext, bookingNotice);
     }
 }

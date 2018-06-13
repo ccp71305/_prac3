@@ -29,8 +29,10 @@ import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_TRADE_LA
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
+import static com.inttra.mercury.cam.TestUtil.prettify;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
+import static com.inttra.mercury.cam.TestUtil.toTree;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -75,7 +77,7 @@ public class SupplyBestMatchFunctionalTest extends TestDataContext {
 
         MatchedSupply actual = fromJson(response.getBody(), MatchedSupply.class);
         actual = ignoreUniqueIds(actual);
-        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+        assertThat(toTree(toJson(actual))).isEqualTo(toTree(expectedResponse));
     }
 
     private Supply createSupply(RateType rateType, Integer serviceId, Integer carrierId, String contractId) {

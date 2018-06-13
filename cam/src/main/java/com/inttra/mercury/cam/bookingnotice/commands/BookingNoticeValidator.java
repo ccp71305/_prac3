@@ -32,6 +32,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 @Singleton
 public class BookingNoticeValidator extends AbstractBookingCommandHandler<BookingCommand.Validate> {
     private final BookingNoticeService bookingNoticeService;
+    private final ViewRecovery viewRecovery;
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final GeographyClient geographyClient;
     private final ErrorMessagesService errorMessagesService;
@@ -53,6 +54,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
                                   GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
+        this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.errorMessagesService = errorMessagesService;
@@ -114,7 +116,10 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .findFirst();
             if (requestByFreightForwarderRef.isPresent()) {
                 BookingNotice bookingNoticeDuplicate = requestByFreightForwarderRef.get();
-                errors.add(ErrorString.wrap(BookingErrorMessages.FFREF_REQUEST_DUPLICATE, bookingNoticeDuplicate.getUniqueId()));
+                BookingNoticeView duplicateView = viewRecovery.recover(bookingNoticeDuplicate);
+                if (duplicateView.isValid()) {
+                    errors.add(ErrorString.wrap(BookingErrorMessages.FFREF_REQUEST_DUPLICATE, bookingNoticeDuplicate.getUniqueId()));
+                }
             }
         } else {
             errors.add(ErrorString.wrap(BookingErrorMessages.FFREF_REQUEST_BLANK));

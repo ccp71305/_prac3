@@ -1,0 +1,28 @@
+[
+  {
+    "state": "Request",
+    "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+    "parties": [
+      {
+        "partyType": "Consignor",
+        "partnerAlias": "CONSIGN1"
+      }
+    ],
+    "containers": [
+      {
+        "containerISOCode": "22G0",
+        "count": 190
+      }
+    ],
+    "references": [
+      {
+        "type": "FFReferenceNumber",
+        "value": "FFREF1"
+      },
+      {
+        "type": "CarrierContractNumber",
+        "value": "CONTRACT100"
+      }
+    ]
+  }
+]

@@ -30,6 +30,7 @@ import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
         @JsonSubTypes.Type(value = BookingEvent.AmendConfirmed.class, name = "AmendConfirmed"),
         @JsonSubTypes.Type(value = BookingEvent.ExternallyConfirmed.class, name = "ExternallyConfirmed"),
         @JsonSubTypes.Type(value = BookingEvent.InttraConfirmed.class, name = "InttraConfirmed"),
+        @JsonSubTypes.Type(value = BookingEvent.Rejected.class, name = "Rejected"),
 })
 @JacksonConvertedJson(targetType = BookingEvent.class)
 public interface BookingEvent extends TenantSpecific {
