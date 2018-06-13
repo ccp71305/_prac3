@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
-import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
@@ -11,38 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.List;
-        /*
-public class CustomDeserialization {
-
-        JsonFactory factory = new JsonFactory();
-
-@Test
-        public void test() throws IOException {
-            ObjectMapper mapper = new ObjectMapper();
-            SimpleModule simpleModule = new SimpleModule();
-            List<String> errors = new ArrayList();
-
-            simpleModule.setDeserializerModifier(
-                    new BeanDeserializerModifier() {
-                        @Override
-                        public JsonDeserializer<?> modifyEnumDeserializer(
-                                DeserializationConfig config, JavaType type, BeanDescription beanDesc, JsonDeserializer<?> deserializer) {
-
-                            return new EnumDeserializer(beanDesc.getBeanClass());
-                        }
-
-                    });
-            mapper.registerModule(simpleModule);
-
-            JsonParser parser = factory.createParser("{\"bookingState\":\"CONFIRMM\", " +
-                    "\"cargoControlledEnvironmentIndicator\": \"true\"," +
-                    "\"aa\": \"1\"}");
-
-            ConfirmPendingMessage c = mapper.readValue(parser, ConfirmPendingMessage.class);
-
-            log.info(c.toString());
-        }
-    } */
 
 @Slf4j
 public class EnumDeserializer extends StdDeserializer {
