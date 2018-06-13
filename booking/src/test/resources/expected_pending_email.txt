@@ -285,6 +285,8 @@ Container Number:  HLCU1234567 (Actual)
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
       Above Deck
+
+   ADDITIONAL CONTAINER PREFERENCES
       Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_518Loq, EQUIPMENTREFERENCEVALUE_IyeoLyF
 
    CONTAINER COMMENTS
@@ -377,6 +379,8 @@ Container Number:  HLCU1234568 (Actual)
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
       Above Deck
+
+   ADDITIONAL CONTAINER PREFERENCES
       Vehicle Identification Number(s):  EQUIPMENTREFERENCEVALUE_mQpvGylH, EQUIPMENTREFERENCEVALUE_upUvGW
 
    CONTAINER COMMENTS

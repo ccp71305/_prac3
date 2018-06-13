@@ -229,6 +229,8 @@ Container Number:  20A0 (Actual)
       Swept Container Requested
       Clean Container Requested
       Equipment Substituted
+
+   ADDITIONAL CONTAINER PREFERENCES
       Customer Load Reference(s):  EQUIPMENTREFERENCEVALUE_t4IvHNf6
       Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_9mzatk
 
@@ -336,6 +338,8 @@ Container Number:  20B0 (Actual)
       Swept Container Requested
       Clean Container Requested
       Equipment Substituted
+
+   ADDITIONAL CONTAINER PREFERENCES
       Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_9i453u
       Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_Td6Bj
 
