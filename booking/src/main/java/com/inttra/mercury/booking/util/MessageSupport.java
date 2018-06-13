@@ -146,9 +146,6 @@ public class MessageSupport {
     	
     	public static final String trunc(Object obj) {
     		String value = String.valueOf(obj);
-    		if(obj.getClass() == ArrayList.class) {
-                value = value.split(",")[0];
-            }
     		if (value != null && value.length() > 25) {
     			return value.substring(0, 25) + "...";
     		}

@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
+import org.hibernate.validator.internal.engine.ConstraintViolationImpl;
 import org.hibernate.validator.internal.engine.path.PathImpl;
 
 import javax.validation.ConstraintViolation;
@@ -127,6 +128,9 @@ public class ValidationError<T> {
 	private String invalidFieldValue;
 
 	@JsonIgnore
+	private String invalidListValue;
+
+	@JsonIgnore
 	@Getter
 	private ConstraintViolation<?> constraintViolation;
 
@@ -203,6 +207,19 @@ public class ValidationError<T> {
 			return null;
 		}
 	}
+
+	String calcListInvalidValue() {
+		if (constraintViolation != null) {
+			Object value = ((ConstraintViolationImpl) constraintViolation).getExpressionVariables().get("invalidValue");
+			if (value != null) {
+				return MessageSupport.FunctionMapperImpl.trunc(value.toString());
+			} else {
+				return null;
+			}
+		} else {
+			return null;
+		}
+	}
 	
 	void calcMessageDefault(T contract, ValidationContext context) {
 		message =
@@ -274,7 +291,9 @@ public class ValidationError<T> {
 								"invalidFieldName",
 								invalidFieldName,
 								"invalidFieldValue",
-								invalidFieldValue),
+								invalidFieldValue,
+								"invalidListValue",
+								 calcListInvalidValue()),
 						context.getLocale());
 	}
 
