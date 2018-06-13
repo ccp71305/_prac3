@@ -608,6 +608,10 @@ Container Number:  {{#if identifierValue ~}}
 {{~/if ~}}
 {{~/if ~}}
 {{~#each splittedEquipmentReference }}
+{{~#if @first }}
+
+   ADDITIONAL CONTAINER PREFERENCES
+{{~/if~}}
 {{~#equals 'CustomerLoadReference' @key }}
       Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
 {{~else equals 'VehicleIdentificationNumber' @key }}
