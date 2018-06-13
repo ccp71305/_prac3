@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -47,20 +48,22 @@ public class CargoValidations {
     }
 
     public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {
-        double weight;
-        if (packageDetails.getGoodsGrossWeight() != null
-                && StringUtils.isNotBlank(packageDetails.getGoodsGrossWeight().getWeightValue())) {
+        double doubleWeightValue;
+        Weight weight = packageDetails.getGoodsGrossWeight();
+        if (weight != null  && StringUtils.isNotBlank(weight.getWeightValue())) {
+            String stringWeightValue = weight.getWeightValue();
+            Boolean isError = false;
             try {
-                weight = Double.parseDouble(packageDetails.getGoodsGrossWeight().getWeightValue());
-                if (weight < 0
-                        || packageDetails.getGoodsGrossWeight().getWeightValue().contains(",")
-                        || (packageDetails.getGoodsGrossWeight().getWeightValue().contains(".")
-                        && (packageDetails.getGoodsGrossWeight().getWeightValue().length() - packageDetails.getGoodsGrossWeight().getWeightValue().indexOf(".") - 1) > 3)) {
-                    errors.add(ValidationError.builder(cargoMessages, ERROR_215094).identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue()).actualLength(loopIndex + 1).build());
+                doubleWeightValue = Double.parseDouble(stringWeightValue);
+                if (doubleWeightValue < 0 || weight.isInvalidWeight(stringWeightValue)) {
+                    isError = true;
                 }
             } catch (Exception ex) {
+                isError = true;
+            }
+            if (isError) {
                 errors.add(ValidationError.builder(cargoMessages, ERROR_215094)
-                        .identifierValue(packageDetails.getGoodsGrossWeight().getWeightValue())
+                        .identifierValue(stringWeightValue)
                         .actualLength(loopIndex + 1).build());
             }
         }

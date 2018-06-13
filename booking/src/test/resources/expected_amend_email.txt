@@ -107,7 +107,7 @@ OUTER PACK 1 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  617.094 Pounds
-   Gross Volume:  504.3678477581147 CubicFeet
+   Gross Volume:  504.3678 CubicFeet
    Export License Number:  VALUE_aY2lPWm
       Issue Date:  2018-04-20
       Expiry Date:  2019-10-28
@@ -123,13 +123,13 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.5268073524294 Pounds
-      Gross Volume:  45.34543322430651 CubicFeet
+      Gross Volume:  45.3454 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.2345275438463 Pounds
-      Gross Volume:  489.6932730102699 CubicFeet
+      Gross Volume:  489.3454 CubicFeet
 
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
@@ -146,7 +146,7 @@ OUTER PACK 2 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  152.319 Pounds
-   Gross Volume:  208.0530115233691 CubicFeet
+   Gross Volume:  208.3454 CubicFeet
    Vehicle Identification Number(s):  VALUE_PHcOt
    Export License Number:  VALUE_C0wDiekax
       Issue Date:  2018-04-20
@@ -162,13 +162,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.43631493751195 Kilograms
-      Gross Volume:  216.7213551470115 CubicMeters
+      Gross Volume:  216.3454 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.7853445591506 Pounds
-      Gross Volume:  506.9144997476226 CubicFeet
+      Gross Volume:  506.3454 CubicFeet
 
 
 --------------------------------------------------
@@ -183,7 +183,7 @@ Container Number:  20A0 (Actual)
 
    Number of Containers:  1
    Net Weight:  17.913112586156576 Pounds
-   Net Volume:  294.0516239134917 CubicMeters
+   Net Volume:  294.3454 CubicMeters
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
@@ -290,7 +290,7 @@ Container Number:  20B0 (Actual)
 
    Number of Containers:  1
    Net Weight:  477.28358673794344 Kilograms
-   Net Volume:  7.338955590763696 CubicMeters
+   Net Volume:  7.3454 CubicMeters
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL

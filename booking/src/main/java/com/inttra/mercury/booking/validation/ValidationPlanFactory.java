@@ -7,7 +7,6 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidatio
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -164,7 +163,7 @@ public class ValidationPlanFactory {
 
         rules.add(requestAmendEquipmentValidations::checkForEquipmentSizeCode);
         rules.add(requestAmendEquipmentValidations::equipmentCountChecks);
-        rules.add(requestAmendCargoValidations::checkForGrossWeight);
+        rules.add(requestAmendCargoValidations::checkForGrossWeightVolume);
 
         return new ValidationPlan(rules);
     }

@@ -204,7 +204,7 @@ OUTER PACK 1 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  598.796 Pounds
-   Gross Volume:  655.6088500839614 CubicFeet
+   Gross Volume:  655.3454 CubicFeet
    Vehicle Identification Number(s):  VALUE_MzCte4p
    Unique Consignment Number:  VALUE_phwxt1jrw
 
@@ -218,13 +218,13 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
       Number of Packages:  
       Cargo Weight (Excluding Tare):  76.33416745464783 Pounds
-      Gross Volume:  905.8314766491642 CubicFeet
+      Gross Volume:  905.3454 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RFVZ6ILF (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  
       Cargo Weight (Excluding Tare):  101.2124362026432 Pounds
-      Gross Volume:  140.13899229921245 CubicFeet
+      Gross Volume:  140.3454 CubicFeet
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
 --------------------------------------------------
@@ -239,7 +239,7 @@ OUTER PACK 2 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  317.001 Pounds
-   Gross Volume:  368.2041023057261 CubicFeet
+   Gross Volume:  368.3454 CubicFeet
    Unique Consignment Number:  VALUE_EhEWDrH, VALUE_Gzndnui
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -252,13 +252,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  
       Cargo Weight (Excluding Tare):  30.030399986825216 Kilograms
-      Gross Volume:  940.2931357331463 CubicMeters
+      Gross Volume:  940.3454 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_0KJIVW (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  
       Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
-      Gross Volume:  470.7307505499008 CubicMeters
+      Gross Volume:  470.3454 CubicMeters
 
 --------------------------------------------------
 6. CONTAINER DETAILS:
@@ -272,7 +272,7 @@ Container Number:  HLCU1234567 (Actual)
 
    Number of Containers:  1
    Net Weight:  256.958 Pounds
-   Net Volume:  744.8370907279307 CubicFeet
+   Net Volume:  744.3454 CubicFeet
    Equipment Supplier:  Carrier Supplied
    Service Arrangement:  FCL/LCL
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
@@ -364,7 +364,7 @@ Container Number:  HLCU1234568 (Actual)
 
    Number of Containers:  1
    Net Weight:  907.462 Kilograms
-   Net Volume:  560.4177854154548 CubicFeet
+   Net Volume:  560.3454 CubicFeet
    Equipment Supplier:  Shipper Supplied
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)

@@ -39,7 +39,7 @@ public class CargoValidationsTest {
       String weightValue = "123.123";
       CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
       bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
-      rules.add(cargoValidations::checkForGrossWeight);
+      rules.add(cargoValidations::checkForGrossWeightVolume);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       Assert.assertNotNull(validationContext);
       Assert.assertFalse(validationContext.hasValidationError());
@@ -50,7 +50,7 @@ public class CargoValidationsTest {
         String weightValue = "12323";
         CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
         bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
-        rules.add(cargoValidations::checkForGrossWeight);
+        rules.add(cargoValidations::checkForGrossWeightVolume);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
         Assert.assertNotNull(validationContext);
         Assert.assertFalse(validationContext.hasValidationError());
@@ -89,7 +89,7 @@ public class CargoValidationsTest {
   private void checkForInvalidWeightFormat(String weightValue) {
       CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
       bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
-      rules.add(cargoValidations::checkForGrossWeight);
+      rules.add(cargoValidations::checkForGrossWeightVolume);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       String errorText = String.format("Gross Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack", weightValue);
       Assert.assertNotNull(validationContext);
