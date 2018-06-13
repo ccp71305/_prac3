@@ -50,14 +50,12 @@ public class EventLogger {
         return startRunEvent;
     }
 
-    public void logCloseRunEvent(final MetaData metaData,
-                                 final Event startRunEvent,
+    public void logCloseRunEvent(final Event startRunEvent,
                                  final boolean success,
                                  final Map<String, String> tokens) {
         final Event closeRunEvent = eventGenerator.getCloseRunEvent(
-                metaData,
                 startRunEvent,
-                Json.toJsonString(metaData),
+                "",
                 success,
                 tokens
         );

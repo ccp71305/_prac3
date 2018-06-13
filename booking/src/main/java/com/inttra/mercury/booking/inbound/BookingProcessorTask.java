@@ -74,7 +74,6 @@ public class BookingProcessorTask {
                 MetaData metaData = null;
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
-                    MetaData newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
@@ -152,12 +151,12 @@ public class BookingProcessorTask {
                     log.error("Validation Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
                             validationErrorsToResponse(e.getErrors()), metaData);
-                } catch (InternalException e) {
-                    log.error(e.getMessage());
-                    outboundService.processInternalError(e.getContract(), e, metaData);
                 } catch (StateTransitionException e) {
                     log.error(e.getMessage());
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+                } catch (InternalException e) {
+                    log.error(e.getMessage());
+                    outboundService.processInternalError(e.getContract(), e, metaData);
                 } catch (Exception e) {
                     log.error("Unexpected exception occurred", e);
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);

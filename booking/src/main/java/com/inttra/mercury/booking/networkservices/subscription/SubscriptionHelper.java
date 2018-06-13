@@ -16,17 +16,6 @@ public class SubscriptionHelper {
 
     private static final Map<String, String> conditionRuleNameMap = getConditionRuleNameMap();
 
-    public static String getFormatFromActionType(ActionType actionType) {
-        switch (actionType) {
-            case EDI:
-                return "IntegrationProfileFormat";
-            case EMAIL:
-                return ""; // Todo: to be changed.
-            default:
-                throw new IllegalArgumentException("Invalid ActionType");
-        }
-    }
-
     private static Map<String, String> getConditionRuleNameMap() {
         Map<String, String> conditionRuleNames = new HashMap<>();
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.UNLOC), ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC);
