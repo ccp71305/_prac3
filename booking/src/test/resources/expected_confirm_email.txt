@@ -56,6 +56,8 @@ CARRIER
       STREET01_RGyQ3S
       STREET02_QoQvkPN
 
+   City:  CITY_oDE6tBVC
+   State:  STATE_Pg3Ho
    Postal Code:  POSTALCODE_NU
    Country Code:  DE
 
@@ -334,6 +336,8 @@ Container Number:  HLCU1234567 (Actual)
          STREET01_9YV0hL
          STREET02_osUn7YJH
 
+      City:  CITY_U9EuGt
+      State:  STATE_ObgDO
       Postal Code:  POSTALCODE_
       Country Code:  DE
 
@@ -366,6 +370,8 @@ Container Number:  HLCU1234567 (Actual)
          STREET01_GQ3BADN
          STREET02_9BJHfe
 
+      City:  CITY_eJeR4MBe
+      State:  STATE_7npL9
       Postal Code:  POSTALCODE_l
       Country Code:  DE
 
@@ -428,6 +434,8 @@ Container Number:  HLCU1234568 (Actual)
          STREET01_31YD3
          STREET02_nJ0BpZhOS
 
+      City:  CITY_87DaZkW
+      State:  STATE_EcWBN
       Postal Code:  POSTALCODE_3V
       Country Code:  DE
 
@@ -460,6 +468,8 @@ Container Number:  HLCU1234568 (Actual)
          STREET01_gfQ2czu1
          STREET02_X8IoUIKF1
 
+      City:  CITY_Jd6nd
+      State:  STATE_GclrWPe
       Postal Code:  POSTALCODE_y
       Country Code:  DE
 
@@ -497,6 +507,8 @@ BOOKER
       STREET01_9u6I3I
       STREET02_wbPdxiA4m
 
+      City:  CITY_jADDuSuAH
+      State:  STATE_yZh5UMgd
       Postal Code:  POSTALCODE_x
       Country Code:  DE
 
@@ -521,6 +533,8 @@ CARRIER
       STREET01_RGyQ3S
       STREET02_QoQvkPN
 
+      City:  CITY_oDE6tBVC
+      State:  STATE_Pg3Ho
       Postal Code:  POSTALCODE_NU
       Country Code:  DE
 

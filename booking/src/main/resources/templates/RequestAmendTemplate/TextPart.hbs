@@ -680,12 +680,22 @@ Container Number:  {{#if identifierValue ~}}
          {{ haulageParty.address.street02 }}
 {{~/if ~}}
 
-{{~#if haulageParty.address.postalCode }}
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
+{{~#if haulageParty.address.city }}
+      City:  {{ haulageParty.address.city }}
+{{~/if ~}}
+{{~#if haulageParty.address.state }}
+      State:  {{ haulageParty.address.state }}
+{{~/if ~}}
+{{~#if haulageParty.address.postalCode }}
       Postal Code:  {{ haulageParty.address.postalCode }}
 {{~/if ~}}
-{{~#if  haulageParty.address.country.countryCodeValue }}
+{{~#if haulageParty.address.country.countryCodeValue }}
       Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{~else if haulageParty.address.country.countryName }}
+      Country Name:  {{ haulageParty.address.country.countryName }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -810,12 +820,21 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Start line break --}}
 {{!-- End line break --}}
 
+{{~#if address.city }}
+      City:  {{ address.city }}
+{{~/if ~}}
+{{~#if address.state }}
+      State:  {{ address.state }}
+{{~/if ~}}
 {{~#if address.postalCode }}
       Postal Code:  {{ address.postalCode }}
 {{~/if ~}}
-{{~#if  address.country.countryCodeValue }}
+{{~#if address.country.countryCodeValue }}
       Country Code:  {{ address.country.countryCodeValue }}
+{{~else if address.country.countryName }}
+      Country Name:  {{ address.country.countryName }}
 {{~/if ~}}
+
 {{~else }}
       Not Provided
 {{~/if ~}}
