@@ -169,7 +169,7 @@ public class LocationValidationsTest {
     @Test
     public void testcheckForHeaderLocationDateRangeAndFormat_ForError_221025() {
         Location location = TestSupport.genRandomLocation(LocationType.PlaceOfDelivery);
-        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.EstimatedDepartureDate, DateFormat.CCYYMMDDHHMM);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.EarliestDepartureDate, DateFormat.CCYYMMDDHHMM);
         locationDate.setDateValue(TestSupport.getFutureDate());
         location.setLocationDates(Arrays.asList(locationDate));
         String errorText = String.format("Earliest Departure Date '%s' can only be provided with Place of Receipt.", locationDate.getDateValue());
