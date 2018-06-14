@@ -1,5 +1,8 @@
 package com.inttra.mercury.subscriptions.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Getter;
 
 public enum ModuleType {
@@ -20,7 +23,8 @@ public enum ModuleType {
         this.code = code;
     }
 
-    public static ModuleType fromCode(String code) {
+    @JsonCreator
+    public static ModuleType fromCode(@JsonProperty("moduleType") String code) {
         if (code == null) {
             throw new IllegalArgumentException("No code provided for ModuleType");
         }
@@ -45,7 +49,11 @@ public enum ModuleType {
             case "pipeline":
                 return Pipeline;
             default:
-                throw new IllegalArgumentException("No Module found for code:" + code);
+                try {
+                    return valueOf(code);
+                } catch (IllegalArgumentException iae) {
+                    throw new IllegalArgumentException("No Module found for code:" + code);
+                }        
         }
     }
 }

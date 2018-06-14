@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Getter;
 
 public enum ModuleType {
@@ -46,7 +47,11 @@ public enum ModuleType {
             case "pipeline":
                 return Pipeline;
             default:
-                throw new IllegalArgumentException("No Module found for code:" + code);
+                try {
+                    return valueOf(code);
+                } catch (IllegalArgumentException iae) {
+                    throw new IllegalArgumentException("No Module found for code:" + code);
+                }
         }
     }
 
