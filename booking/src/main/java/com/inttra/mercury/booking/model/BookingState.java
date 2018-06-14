@@ -14,16 +14,17 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 
 public enum BookingState {
 	
-    REQUEST(true, false, "requestBooking", "Requested"),
-    PENDING(true, true, "confirmBooking", "Pending"),
-    CONFIRM(true, true, "confirmBooking", "Confirmed"),
-    AMEND(true, false, "requestBooking", "Amended"),
-    DECLINE(false, true, "confirmBooking", "Declined"),
-    CANCEL(false, false, "requestBooking", "Cancelled"),
-    REPLACE(false, true, "confirmBooking", "Replaced");
+    REQUEST(true, false, "requestBooking", "Requested", "Booking Request"),
+    PENDING(true, true, "confirmBooking", "Pending", "Your Booking in Pending Status"),
+    CONFIRM(true, true, "confirmBooking", "Confirmed", "Your Booking Confirmed"),
+    AMEND(true, false, "requestBooking", "Amended", "Booking Amended"),
+    DECLINE(false, true, "confirmBooking", "Declined", "Your Booking Declined"),
+    CANCEL(false, false, "requestBooking", "Cancelled", "Booking Cancelled"),
+    REPLACE(false, true, "confirmBooking", "Replaced", "Booking replaced");
 
 	public static final String ERROR_213001 = "213001";
 	
@@ -176,12 +177,15 @@ public enum BookingState {
     private String contextCode;
 
     private String displayCode;
+    @Getter
+    private String emailSubject;
 
-    private BookingState(boolean active, boolean isCarrierStatus, String contextCode, String displayCode) {
+    BookingState(boolean active, boolean isCarrierStatus, String contextCode, String displayCode, String emailSubject) {
         this.active = active;
         this.carrierStatus = isCarrierStatus;
         this.contextCode = contextCode;
         this.displayCode = displayCode;
+        this.emailSubject = emailSubject;
     }
 
     /**

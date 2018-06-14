@@ -42,6 +42,7 @@ public class RequestAmendEmailVariablesConverter {
             || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))
         );
         vars.put("Version", version);
+        vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
