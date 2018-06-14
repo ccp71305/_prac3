@@ -21,7 +21,7 @@ public class LegalAgreementResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(LegalAgreementMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass
