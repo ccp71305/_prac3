@@ -14,19 +14,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 import static java.util.stream.Collectors.toList;
 
 public class BookingNoticeFinder {
     private final BookingNoticeService bookingNoticeService;
-    private final Predicate<BookingNotice> isValidBookingNoticePredicate;
+    private final ViewRecovery viewRecovery;
 
     @Inject
     public BookingNoticeFinder(BookingNoticeService bookingNoticeService,
                                ViewRecovery viewRecovery) {
         this.bookingNoticeService = bookingNoticeService;
-        this.isValidBookingNoticePredicate = bookingNotice -> viewRecovery.recover(bookingNotice).isValid();
+        this.viewRecovery = viewRecovery;
     }
 
     public List<BookingNotice> findRelatedBookingNotices(TenantContext tenantContext, BookingNotice bookingNotice) {
@@ -38,10 +37,10 @@ public class BookingNoticeFinder {
         return new ArrayList<>(relatedBookingNotices);
     }
 
-    public Optional<BookingNotice> findRelatedBookingNoticeRequest(TenantContext tenantContext, BookingNotice bookingNotice) {
+    public BookingNotice findRelatedBookingNoticeRequest(TenantContext tenantContext, BookingNotice bookingNotice) {
         return findRelatedBookingNotices(tenantContext, bookingNotice).stream()
-                .filter(BookingState::isRequest)
-                .findFirst();
+                .filter(BookingState::isRequest).findFirst()
+                .orElseThrow(() -> new RuntimeException("No valid booking notice request found for " + bookingNotice.toString()));
     }
 
     private Set<BookingNotice> findRelatedBookingNotices(TenantContext tenantContext,
@@ -53,8 +52,7 @@ public class BookingNoticeFinder {
             if (freightForwarderReference.isPresent()) {
                 final List<BookingNotice> bookingNoticesByFreightForwarderReference =
                         bookingNoticeService.findByFreightForwarderRef(tenantContext, freightForwarderReference.get());
-                relatedBookingNotices.addAll(bookingNoticesByFreightForwarderReference.stream()
-                        .filter(isValidBookingNoticePredicate).collect(toList()));
+                relatedBookingNotices.addAll(filterOutInvalidBookingNotices(bookingNoticesByFreightForwarderReference));
                 identifiersToSearchBy.remove(IdentifierType.FREIGHT_FORWARDER_REF);
                 return findRelatedBookingNotices(tenantContext, relatedBookingNotices, identifiersToSearchBy);
             }
@@ -66,8 +64,7 @@ public class BookingNoticeFinder {
             if (inttraReference.isPresent()) {
                 final List<BookingNotice> bookingNoticesByInttraReference =
                         bookingNoticeService.findByINTTRARef(tenantContext, inttraReference.get());
-                relatedBookingNotices.addAll(bookingNoticesByInttraReference.stream()
-                        .filter(isValidBookingNoticePredicate).collect(toList()));
+                relatedBookingNotices.addAll(filterOutInvalidBookingNotices(bookingNoticesByInttraReference));
                 identifiersToSearchBy.remove(IdentifierType.INTTRA_REF);
                 return findRelatedBookingNotices(tenantContext, relatedBookingNotices, identifiersToSearchBy);
             }
@@ -79,14 +76,19 @@ public class BookingNoticeFinder {
             if (carrierBookingNumber.isPresent()) {
                 final List<BookingNotice> bookingNoticesByCarrierBookingNumber =
                         bookingNoticeService.findByCarrierBookingNumber(tenantContext, carrierBookingNumber.get());
-                relatedBookingNotices.addAll(bookingNoticesByCarrierBookingNumber.stream()
-                        .filter(isValidBookingNoticePredicate).collect(toList()));
+                relatedBookingNotices.addAll(filterOutInvalidBookingNotices(bookingNoticesByCarrierBookingNumber));
                 identifiersToSearchBy.remove(IdentifierType.CARRIER_BOOKING_NUMBER);
                 return findRelatedBookingNotices(tenantContext, relatedBookingNotices, identifiersToSearchBy);
             }
         }
 
         return relatedBookingNotices;
+    }
+
+    private List<BookingNotice> filterOutInvalidBookingNotices(List<BookingNotice> bookingNotices) {
+        return bookingNotices.stream()
+                .filter(bookingNotice -> viewRecovery.recover(bookingNotice).isValid())
+                .collect(toList());
     }
 
     private Optional<String> getIdentifierFrom(Set<BookingNotice> bookingNotices,
@@ -102,49 +104,3 @@ public class BookingNoticeFinder {
         CARRIER_BOOKING_NUMBER
     }
 }
-
-
-//        EnumSet<IdentifierType> identifiersToSearchBy = EnumSet.allOf(IdentifierType.class);
-//    private List<BookingNotice> findRelatedBookingNotices2(TenantContext tenantContext, BookingNotice bookingNotice) {
-//        Set<BookingNotice> relatedBookingNotices = new HashSet<>(Collections.singletonList(bookingNotice));
-//
-//        while (!identifiersToSearchBy.isEmpty()) {
-//            if (identifiersToSearchBy.contains(IdentifierType.FREIGHT_FORWARDER_REF)) {
-//                final Optional<String> freightForwarderReference =
-//                        getIdentifierFrom(relatedBookingNotices, BookingNotice::getFreightForwarderReference);
-//                if (freightForwarderReference.isPresent()) {
-//                    final List<BookingNotice> bookingNoticesByFreightForwarderReference =
-//                            bookingNoticeService.findByFreightForwarderRef(tenantContext, freightForwarderReference.get());
-//                    relatedBookingNotices.addAll(bookingNoticesByFreightForwarderReference);
-//                    identifiersToSearchBy.remove(IdentifierType.FREIGHT_FORWARDER_REF);
-//                    continue;
-//                }
-//            }
-//
-//            if (identifiersToSearchBy.contains(IdentifierType.INTTRA_REF)) {
-//                final Optional<String> inttraReference =
-//                        getIdentifierFrom(relatedBookingNotices, BookingNotice::getInttraReference);
-//                if (inttraReference.isPresent()) {
-//                    final List<BookingNotice> bookingNoticesByInttraReference =
-//                            bookingNoticeService.findByINTTRARef(tenantContext, inttraReference.get());
-//                    relatedBookingNotices.addAll(bookingNoticesByInttraReference);
-//                    identifiersToSearchBy.remove(IdentifierType.INTTRA_REF);
-//                    continue;
-//                }
-//            }
-//
-//            if (identifiersToSearchBy.contains(IdentifierType.CARRIER_BOOKING_NUMBER)) {
-//                final Optional<String> carrierBookingNumber =
-//                        getIdentifierFrom(relatedBookingNotices, BookingNotice::getCarrierBookingNumber);
-//                if (carrierBookingNumber.isPresent()) {
-//                    final List<BookingNotice> bookingNoticesByCarrierBookingNumber =
-//                            bookingNoticeService.findByCarrierBookingNumber(tenantContext, carrierBookingNumber.get());
-//                    relatedBookingNotices.addAll(bookingNoticesByCarrierBookingNumber);
-//                    identifiersToSearchBy.remove(IdentifierType.CARRIER_BOOKING_NUMBER);
-//                    continue;
-//                }
-//            }
-//        }
-//
-//        return new ArrayList<>(relatedBookingNotices);
-//    }

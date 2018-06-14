@@ -136,6 +136,66 @@ public class BookingNoticeFinderTest {
         );
     }
 
+    @Test
+    public void shouldFindRelatedBookingNotices4() {
+        //given
+        final BookingNotice bookingNotice1 = new BookingNoticeBuilder()
+                .freightForwarderReference(FREIGHT_FORWARDER_REFERENCE)
+                .build();
+        final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
+                .carrierBookingNumber(CARRIER_BOOKING_NUMBER)
+                .build();
+        given(bookingNoticeService.findByCarrierBookingNumber(any(), eq(CARRIER_BOOKING_NUMBER)))
+                .willReturn(Collections.singletonList(bookingNotice2));
+        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
+                .willReturn(Collections.singletonList(bookingNotice1));
+
+        //when
+        final BookingNotice bookingNotice = new BookingNoticeBuilder()
+                .freightForwarderReference(FREIGHT_FORWARDER_REFERENCE)
+                .carrierBookingNumber(CARRIER_BOOKING_NUMBER)
+                .build();
+        final List<BookingNotice> relatedBookingNotices =
+                bookingNoticeFinder.findRelatedBookingNotices(null, bookingNotice);
+
+        //then
+        assertThat(relatedBookingNotices).containsExactlyInAnyOrder(
+                bookingNotice1, bookingNotice2, bookingNotice
+        );
+    }
+
+    @Test
+    public void shouldIgnoreInvalidBookingNotices() {
+        //given
+        final BookingNotice bookingNotice1 = new BookingNoticeBuilder()
+                .freightForwarderReference(FREIGHT_FORWARDER_REFERENCE)
+                .inttraReference(INTTRA_REFERENCE)
+                .build();
+        final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
+                .freightForwarderReference(FREIGHT_FORWARDER_REFERENCE)
+                .build();
+        given(bookingNoticeService.findByINTTRARef(any(), eq(INTTRA_REFERENCE)))
+                .willReturn(Collections.singletonList(bookingNotice1));
+        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
+                .willReturn(Arrays.asList(bookingNotice1, bookingNotice2));
+
+        BookingNoticeView view = new BookingNoticeView();
+        view.onRejected(null);
+        given(viewRecovery.recover(eq(bookingNotice2))).willReturn(view);
+
+        //when
+        final BookingNotice bookingNotice = new BookingNoticeBuilder()
+                .inttraReference(INTTRA_REFERENCE)
+                .build();
+        final List<BookingNotice> relatedBookingNotices =
+                bookingNoticeFinder.findRelatedBookingNotices(null, bookingNotice);
+
+        //then
+        assertThat(relatedBookingNotices).containsExactlyInAnyOrder(
+                bookingNotice1, bookingNotice
+        );
+    }
+
     private class BookingNoticeBuilder {
         private String freightForwarderReference;
         private String inttraReference;

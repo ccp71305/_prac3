@@ -5,7 +5,6 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsProcessor;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeFinder;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -63,9 +62,9 @@ public class BookingNoticeMatcher {
             onExternalRequest(tenantContext, bookingNotice);
             processRequest(tenantContext, bookingNotice);
         } else if (BookingState.isTerminatingState(bookingNotice) || BookingState.isConfirm(bookingNotice)) {
-            final Optional<BookingNotice> relatedBookingNoticeRequest =
+            final BookingNotice relatedBookingNoticeRequest =
                     bookingNoticeFinder.findRelatedBookingNoticeRequest(tenantContext, bookingNotice);
-            relatedBookingNoticeRequest.ifPresent(bookingNoticeRequest -> processRequest(tenantContext, bookingNoticeRequest));
+            processRequest(tenantContext, relatedBookingNoticeRequest);
         }
     }
 
