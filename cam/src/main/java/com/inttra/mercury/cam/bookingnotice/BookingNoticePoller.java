@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -76,7 +77,10 @@ public class BookingNoticePoller {
 
         List<BookingNotice> notices = bookingLoaderService.loadBookings(processIdList);
 
-        bookingSubmitService.submitBookingNoticesSync(tenantContextFactory.getSystemContext(), notices);
+        for (BookingNotice notice : notices) {
+            bookingSubmitService.submitBookingNoticesSync(tenantContextFactory.getSystemContext(notice.getGlobalParticipantId()), Collections.singletonList(notice));
+        }
+
 
         return getLastProcessId(processIdList);
     }

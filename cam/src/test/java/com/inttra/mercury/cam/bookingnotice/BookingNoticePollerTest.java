@@ -20,9 +20,11 @@ import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Java6Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyZeroInteractions;
 
@@ -60,7 +62,7 @@ public class BookingNoticePollerTest {
     @Test
     public void shouldReleaseLockOnException() {
         //given
-        given(bookingSubmitServiceMock.submitBookingNoticesSync(any(), any())).willThrow(new RuntimeException());
+        given(bookingLoaderServiceMock.loadBookings(anyList())).willThrow(new RuntimeException());
 
         //when
         catchThrowable(() -> poller.loadNewBookingNotices());

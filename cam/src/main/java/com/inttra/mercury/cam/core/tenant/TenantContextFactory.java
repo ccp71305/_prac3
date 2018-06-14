@@ -11,7 +11,6 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.security.Principal;
-import java.util.Optional;
 
 @Singleton
 public class TenantContextFactory {
@@ -58,11 +57,14 @@ public class TenantContextFactory {
         return false;
     }
 
-    public TenantContext getSystemContext() {
+    public TenantContext getSystemContext(int globalParticipantId) {
+        if (globalParticipantId == 0) {
+            globalParticipantId = SYSTEM_TENANT_ID;
+        }
         return TenantContext.builder()
                 .loginName("SYSTEM")
                 .firstName("SYSTEM")
-                .globalParticipantId(SYSTEM_TENANT_ID)
+                .globalParticipantId(globalParticipantId)
                 .build();
     }
 }
