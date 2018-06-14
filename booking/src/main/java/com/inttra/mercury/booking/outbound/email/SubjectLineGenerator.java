@@ -28,19 +28,18 @@ class SubjectLineGenerator {
 
     @SuppressWarnings("unchecked")
     public void populateSubject(Map<String, Object> vars) {
-        Contract contract = (Contract) vars.get("Contract");
 
-        List<String> subjectDetails = new ArrayList<>();
-        subjectDetails.add(contract.getBookingStateValue().getEmailSubject());
-        subjectDetails.addAll(generateLabels(vars));
-
+        List<String> subjectDetails = generateLabels(vars);
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
 
-    private List<String> generateLabels(Map<String, Object> vars) {
+    public List<String> generateLabels(Map<String, Object> vars) {
+
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
+
+        subjectDetails.add((String)vars.get("SubjectTitle"));
         subjectDetails.add("IR=" + contract.getInttraReference());
         subjectDetails.add("REV=" + vars.get("Version"));
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");
