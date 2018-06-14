@@ -26,14 +26,14 @@ public class LocationValidations {
         Location placeOfReceiptDate = getSpecifiedLocation(bookingRequestContract.getTransactionLocations(), LocationType.PlaceOfReceipt);
         LocationDate earliestDepartureDate = getSpecifiedLocationDate(placeOfReceiptDate, LocationDateType.EarliestDepartureDate);
 
-        if(earliestDepartureDate != null && earliestDepartureDate.getLocalDateTime() != null) {
+        if(earliestDepartureDate != null && earliestDepartureDate.getDateFormat() != null && !Strings.isNullOrEmpty(earliestDepartureDate.getDateValue())) {
             return Collections.emptyList();
         }
 
         Location placeOfDelivery  = getSpecifiedLocation(bookingRequestContract.getTransactionLocations(), LocationType.PlaceOfDelivery);
         LocationDate latestDeliverydate = getSpecifiedLocationDate(placeOfDelivery, LocationDateType.LatestDeliveryDate);
 
-        if(latestDeliverydate != null && latestDeliverydate.getLocalDateTime() != null) {
+        if(latestDeliverydate != null && latestDeliverydate.getDateFormat() != null && !Strings.isNullOrEmpty(latestDeliverydate.getDateValue())) {
             return Collections.emptyList();
         }
 

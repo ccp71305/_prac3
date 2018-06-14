@@ -61,11 +61,11 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
     "locationType": "PlaceOfDelivery",
-    "locationDate": {
+    "locationDates": [{
       "type": "LatestDeliveryDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
-    },
+      "dateFormat": "CCYYMMDD"
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "ADENC",
     "city": "CITY_gepRaqP",
@@ -78,11 +78,11 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
     "locationType": "PlaceOfReceipt",
-    "locationDate": {
+    "locationDates": [{
       "type": "EarliestDepartureDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
-    },
+      "dateFormat": "CCYYMMDD"
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "ADALV",
     "city": "CITY_gepRaqP",
