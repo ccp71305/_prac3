@@ -52,7 +52,6 @@ public class SparkUtil {
 
     // SPARK Maps
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
-    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
     private static final String integerToString(Integer i) {
         if (i == null) {
@@ -82,38 +81,6 @@ public class SparkUtil {
                 null);
     };
 
-    /*
-    private static final MapFunction fileToServicesTransshipmentPort = (MapFunction<String, ServicesTransshipmentPort>) line -> {
-        ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
-        if (!Strings.isNullOrEmpty(line)) {
-            String[] servicesTSFields = line.split(SERIVCE_TRANSSHIPMENT_DELIMITER, -1);
-            // ensure all fields exist and have non empty values
-            if (servicesTSFields.length == 4) {
-                boolean hasAllFields = true;
-                for (String field : servicesTSFields) {
-                    if (Strings.isNullOrEmpty(field)) {
-                        hasAllFields = false;
-                        break;
-                    }
-                }
-                if (hasAllFields) {
-                    servicesTransshipmentPort.setCarrierId(servicesTSFields[0].trim());
-                    servicesTransshipmentPort.setLeg1ServiceName(servicesTSFields[1].trim());
-                    servicesTransshipmentPort.setTransshipmentPortUncode(servicesTSFields[2].trim());
-                    servicesTransshipmentPort.setLeg2ServiceName(servicesTSFields[3].trim());
-                } else {
-                    log.warn("Line has empty fields. Line -> '{}'", line);
-                }
-            } else {
-                log.warn("Line does not have 4 fields: " + servicesTSFields.length);
-                log.warn("Line -> '{}'", line);
-            }
-        } else {
-            log.warn("Line format error. Line -> '{}'", line);
-        }
-        return servicesTransshipmentPort;
-    };
-    */
     private static final Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
         ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
         if (!Strings.isNullOrEmpty(line)) {
@@ -167,7 +134,7 @@ public class SparkUtil {
                 row.getAs("direct_SERVICE_NAME"),
                 null);
 
-        if (!Strings.isNullOrEmpty(row.<String>getAs("leg1_SCHEDULE_ID"))) {
+        if (!Strings.isNullOrEmpty(row.<String>getAs("leg1_LOAD_PORT_ID"))) {
             ElasticSearchOSRecord leg1 = new ElasticSearchOSRecord(
                     integerToString(row.getAs("leg1_SCHEDULE_ID")),
                     integerToString(row.getAs("leg1_CARRIER_ID")),
@@ -302,7 +269,7 @@ public class SparkUtil {
      * @return Dataset containing port pairs
      */
     public static Dataset<Row> createPortPairDataset(SparkSession sparkSession, String sourceFolder)  {
-        Dataset<Row> dataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(sourceFolder);
+        Dataset<Row> dataset =  sparkSession.read().json(sourceFolder);
         persistDataset(dataset, PORT_PAIR_VIEW);
         return dataset;
     }
