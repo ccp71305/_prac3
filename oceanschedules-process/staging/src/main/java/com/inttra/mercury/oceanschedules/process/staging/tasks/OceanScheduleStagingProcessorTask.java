@@ -13,7 +13,6 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.Projectio
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import lombok.extern.slf4j.Slf4j;
-import scala.tools.cmd.Meta;
 
 import java.io.IOException;
 import java.util.List;
