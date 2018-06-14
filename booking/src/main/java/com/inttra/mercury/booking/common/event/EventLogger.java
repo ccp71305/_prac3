@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.common.event;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +12,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Singleton
 @Slf4j
@@ -28,8 +24,6 @@ public class EventLogger {
     
     private Map<String, MetaData> workflows = new HashMap();
     
-    private Cache metaDataCache = CacheBuilder.newBuilder().maximumSize(30000).expireAfterWrite(30, TimeUnit.SECONDS).build();
-
     @Inject
     public EventLogger(final EventPublisher eventPublisher, final EventGenerator eventGenerator) {
         this.eventPublisher = eventPublisher;
@@ -50,14 +44,12 @@ public class EventLogger {
         return startRunEvent;
     }
 
-    public void logCloseRunEvent(final MetaData metaData,
-                                 final Event startRunEvent,
+    public void logCloseRunEvent(final Event startRunEvent,
                                  final boolean success,
                                  final Map<String, String> tokens) {
         final Event closeRunEvent = eventGenerator.getCloseRunEvent(
-                metaData,
                 startRunEvent,
-                Json.toJsonString(metaData),
+                "",
                 success,
                 tokens
         );
@@ -74,7 +66,6 @@ public class EventLogger {
                 componentName,
                 success);
         
-        metaDataCache.put(metaData.getWorkflowId(), metaData);
         eventPublisher.publishEvent(Arrays.asList(startWorkflowEvent));
 
         log.debug("Published START_WORKFLOW_EVENT message: {}", startWorkflowEvent);
@@ -106,7 +97,7 @@ public class EventLogger {
         log.debug("Published CLOSE_WORKFLOW_EVENT message: {}", closeWorkflowEvent);
     }
 
-    private MetaData createMetaData(MetaData metaData) {
+    public MetaData createMetaData(MetaData metaData) {
         String workflowId = UUID.randomUUID().toString();
         String parentWorkflowId = metaData.getWorkflowId();
         String rootWorkflowId = metaData.getRootWorkflowId();
@@ -118,14 +109,18 @@ public class EventLogger {
                 .build();
     }
 
-    private MetaData buildInitialMetaData() {
+    public MetaData buildInitialMetaData() {
         final String rootWorkflowId = UUID.randomUUID().toString();
-        return MetaData.builder()
+        MetaData metaData = MetaData.builder()
                 .rootWorkflowId(rootWorkflowId)
                 .parentWorkflowId(rootWorkflowId)
                 .workflowId(rootWorkflowId)
                 .component(componentName)
                 .timestamp(LocalDateTime.now(clock))
                 .build();
+        
+        // This is so lombok doesn't set projections to an immutable emptylist!!! 
+        metaData.setProjections(new HashMap<>());
+        return metaData;
     }
 }

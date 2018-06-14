@@ -29,13 +29,13 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import java.util.Arrays;
-import javax.xml.ws.WebServiceException;
+
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -101,9 +101,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         CompletableFuture.runAsync(() -> {
             MetaData newMetaData = metaData;
             try {
-                newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
                 process(booking, metaData);
-                eventLogger.logCloseWorkflowEvent(newMetaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
@@ -164,13 +162,19 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
         log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
         
+        tokenAccumalator.put(EventGenerator.TOKEN_EVALUATED_SUBSCRIPTIONS_CNT, String.valueOf(subscriptionList.size()));
+        eventLogger.logCloseRunEvent(event, true, tokenAccumalator);
+
         for (Subscription subscription : subscriptionList) {
+            Event subscriptionEvent = eventLogger.logStartRunEvent(metaData);
+            Map<String, String> subscriptionTokens = new HashMap<>();
+            
             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
             
             Contract copyOfContract = enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
             // send to transformer
-            transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(), copyOfContract.getBookingStateValue().getContextCode());
-            log.info("Send to transformer (if any).");
+            subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(), 
+                    metaData, subscriptionEvent, subscriptionTokens);
 
             EmailReferences emailReferences = getEmailReferences(booking);
             // send to email.
@@ -181,10 +185,13 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
 
             // filterout blacklisted email
             List<String> filteredRecipients = blacklistEmailService.validate(recipients);
+            
+            subscriptionTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+            
             outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences, booking.getDetails().size());
+            eventLogger.logCloseRunEvent(subscriptionEvent, true, subscriptionTokens);
         }
         
-        eventLogger.logCloseRunEvent(metaData, event, true, tokenAccumalator);
     }
 
     @Override

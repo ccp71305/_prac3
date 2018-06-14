@@ -16,7 +16,7 @@ public class MetadataVariableConverter {
     public Map<String, Object> convert(MetaData metaData, Format format, IntegrationProfile profile, Map<String, Object> vars) {
 
         if (metaData != null) {
-            vars.put("rootWorkflowId", metaData.getRootWorkflowId());
+            vars.put("workflowId", metaData.getWorkflowId());
             vars.put("ediId", metaData.getProjections().get(MetaData.Projection.EDIID));
             vars.put("ftpId", metaData.getProjections().get(MetaData.Projection.MFT_ID));
             vars.put("interchangeControlNumber", metaData.getProjections().get(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER));

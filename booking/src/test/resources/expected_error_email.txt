@@ -5,7 +5,7 @@ Thank you for using INTTRA's Booking 2.0 product.
 The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT.
 
 --------------------------------------------------
-ERROR MESSAGES:  (LOG ID: rootWorkflowGuid)
+ERROR MESSAGES:  (LOG ID: workflowId)
 --------------------------------------------------
 
     Error testQuotedCharacter: The input with carrierId 888999 has a 'obscure' validation failure!

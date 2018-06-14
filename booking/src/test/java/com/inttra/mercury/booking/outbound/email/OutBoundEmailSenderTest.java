@@ -283,6 +283,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
@@ -315,6 +316,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
@@ -385,6 +387,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
