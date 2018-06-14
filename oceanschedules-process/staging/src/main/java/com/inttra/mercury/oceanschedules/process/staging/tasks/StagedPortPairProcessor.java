@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
@@ -20,7 +21,9 @@ import org.apache.spark.api.java.function.MapPartitionsFunction;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
+import org.apache.spark.sql.RowFactory;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.types.StructField;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
@@ -28,7 +31,9 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -116,46 +121,18 @@ public class StagedPortPairProcessor {
             "  and depnum = 1 " +
             "  and dupnum2 = 1 )";
     private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
-    private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+    private final static StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairSchedule.class).schema().fields();
 
     private final static MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
-        ArrayList<String> text = new ArrayList<>();
+        List<String> text = new ArrayList<>();
         ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
         while (rows.hasNext()) {
             Row row = rows.next();
-            SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule(
-                    row.getAs("scheduleId"),
-                    row.getAs("shortenedScheduleId"),
-                    row.getAs("interchangeTimestamp"),
-                    row.getAs("actionType"),
-                    row.getAs("documentTimestamp"),
-                    row.getAs("scacCode"),
-                    row.getAs("networkParticipantId"),
-                    row.getAs("carrierId"),
-                    row.getAs("conveyanceReferenceNumber"),
-                    row.getAs("vesselOwner"),
-                    row.getAs("lloydsNumber"),
-                    row.getAs("vesselName"),
-                    row.getAs("voyageNumber"),
-                    row.getAs("alternateVoyageNumber"),
-                    row.getAs("serviceName"),
-                    row.getAs("loadPortType"),
-                    row.getAs("loadPortUnLocCode"),
-                    row.getAs("loadPortLocationId"),
-                    row.getAs("loadPortName"),
-                    row.getAs("loadPortDepartureDate"),
-                    row.getAs("loadPortActualDepartureIndicator"),
-                    row.getAs("loadPortArrivalDate"),
-                    row.getAs("loadPortActualArrivalIndicator"),
-                    row.getAs("destinationPortType"),
-                    row.getAs("destinationPortUnLocCode"),
-                    row.getAs("destinationPortLocationId"),
-                    row.getAs("destinationPortName"),
-                    row.getAs("destinationPortDepartureDate"),
-                    row.getAs("destinationPortActualDepartureIndicator"),
-                    row.getAs("destinationPortArrivalDate"),
-                    row.getAs("destinationPortActualArrivalIndicator"));
-            text.add(mapper.writeValueAsString(sparkPortPairSchedule));
+            Map<String, Object> portPairMap = new HashMap<>();
+            for (StructField field : PORT_PAIR_STRUCT_FIELDS) {
+                portPairMap.put(field.name(), row.getAs(field.name()));
+            }
+            text.add(mapper.writeValueAsString(portPairMap));
         }
         return text.iterator();
     };
@@ -325,7 +302,7 @@ public class StagedPortPairProcessor {
                                                        String carrierDestinationFolder) {
 
         String newInboundPortPairFolder = createSparkPath(sourceBucket , carrierSourceFolder);
-        Dataset<Row> dataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(newInboundPortPairFolder);
+        Dataset<Row> dataset =  sparkSession.read().json(newInboundPortPairFolder);
         log.info("Port pair count {} from staging folder {}", dataset.count(), newInboundPortPairFolder);
 
         dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
@@ -362,7 +339,7 @@ public class StagedPortPairProcessor {
         if (previouslyProcessedPortPairFolder != null) {
             previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
             log.info("Loading data from  {}", previouslyProcessedPortPairFolder);
-            Dataset<Row> previousDataset =  sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(previouslyProcessedPortPairFolder);
+            Dataset<Row> previousDataset =  sparkSession.read().json(previouslyProcessedPortPairFolder);
             log.info("Port pair count from previous files: {}", previousDataset.count());
 
             return stagingDataset.union(previousDataset);
