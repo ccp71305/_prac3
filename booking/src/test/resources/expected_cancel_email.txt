@@ -6,6 +6,7 @@ The following Booking Cancellation was processed by INTTRA on Friday, Apr 20, 20
 BOOKING CANCELLATION SUMMARY:
 --------------------------------------------------
 Booking Status:  Cancelled
+Customer Shipment ID:  1
 
 Customer Transaction Assembled Date:  2018-02-01 00:00
 
