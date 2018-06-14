@@ -61,7 +61,7 @@
   }, {
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
-      "type": "BLReleaseDate",
+      "type": "LatestDeliveryDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDD"
     }],
@@ -78,7 +78,7 @@
   }, {
     "locationType": "PlaceOfReceipt",
     "locationDates": [{
-      "type": "BLReleaseDate",
+      "type": "EarliestDepartureDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDD"
     }],
