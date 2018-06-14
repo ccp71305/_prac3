@@ -205,8 +205,8 @@ serviceDiscovery:
       id: 316
       owner: wecc
       method: GET
-      protocol: https
-      domain: dev02.locuslive.com
+      protocol: http
+      domain: odyssey.weclines.com
       port:
       baseUri: /Odyssey/seam/resource/rest
       path: /schedules
