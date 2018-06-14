@@ -309,7 +309,7 @@ public class AuthResource {
 
         // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
         Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
-        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
+        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(SUDO_ADMIN_ROLE)) {
             switch (contextSwitchRequest.getContextSwitchType()) {
                 case AdminSudo: { //get all roles possible for entitlements of the company
                     Set<String> rolesForModules = rolesDao.getRolesForModuleList(entitlements);
@@ -323,7 +323,7 @@ public class AuthResource {
                     User switchUser = userService.getUser(contextSwitchRequest.getSwitchLoginName());
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
                 }
-                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles)
+                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles) + Any Company if INTTRA SUDO ADMIN
                     return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
                 }
             }

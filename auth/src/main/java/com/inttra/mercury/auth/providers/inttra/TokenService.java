@@ -66,17 +66,7 @@ public class TokenService {
         if (Strings.isNullOrEmpty(authorization)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        String access_token = authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization;
-        Token token = getToken(access_token);
-
-        if (null == token) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if (checkTTLExpiry(token)) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-
-        return token;
+        return getAndValidateToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
     }
 
     public Token setContextSwitch(String authorization, ContextSwitchRequest contextSwitchRequest) {
@@ -119,19 +109,20 @@ public class TokenService {
         return tokenDao.getActiveOneTimeTokensForUser(userId);
     }
 
-    private Token getToken(String access_token) {
+    private Token getAndValidateToken(String access_token) {
         Token token = tokenDao.getToken(access_token);
-
         if (null != token) {
+            if (isTokenExpired(token)) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
             token.setTokenLastAccessUtc(new Date());
             token.setTokenType(TOKEN_TYPE_BEARER);
             tokenDao.updateToken(token);
         }
-
         return token;
     }
 
-    private boolean checkTTLExpiry(Token token) {
+    private boolean isTokenExpired(Token token) {
         if (token.getTokenExpiryType().equals(INACTIVITY_TIMEOUT)) {
             return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
         } else if (token.getTokenExpiryType().equals(FIXED_TIMEOUT) || token.getTokenExpiryType().equals(ONE_TIME_USE)) {
