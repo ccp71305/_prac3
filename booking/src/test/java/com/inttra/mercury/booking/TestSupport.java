@@ -437,6 +437,10 @@ public final class TestSupport {
         return LocalDate.now().plusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
     }
 
+    public static String formatDate(LocalDate localDate) {
+        return localDate.format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
     public static String getPastDate(){
         return LocalDate.now().minusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
     }

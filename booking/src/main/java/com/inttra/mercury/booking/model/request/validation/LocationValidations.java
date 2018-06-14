@@ -67,7 +67,7 @@ public class LocationValidations {
 
     }
 
-    public List<ValidationError> checkForLocationDateRangeAndFormat(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+    public List<ValidationError> checkForHeaderLocationDateRangeAndFormat(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
 
         List<ValidationError> validationErrorList = new ArrayList<>();
         Location placeOfReceipt = getSpecifiedLocation(bookingRequestContract.getTransactionLocations(), LocationType.PlaceOfReceipt);
@@ -113,7 +113,7 @@ public class LocationValidations {
         //221025: Date Type Earliest Departure Date, may only be provided with Location Type Place of Receipt.
         bookingRequestContract.getTransactionLocations().forEach(location -> {
             LocationDate earliestDepartureLocationDate = getSpecifiedLocationDate(location, LocationDateType.EarliestDepartureDate);
-            if(earliestDepartureDate != null && !LocationType.PlaceOfReceipt.equals(location.getLocationType())){
+            if(earliestDepartureLocationDate != null && !LocationType.PlaceOfReceipt.equals(location.getLocationType())){
                 validationErrorList.add(ValidationError.builder(messages, ERROR_221025).datevalue(earliestDepartureLocationDate.getDateValue()).build());
             }
         });
