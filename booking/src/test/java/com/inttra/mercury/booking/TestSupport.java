@@ -2,8 +2,11 @@ package com.inttra.mercury.booking;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.io.IOException;
 import java.io.InputStream;
@@ -401,6 +404,13 @@ public final class TestSupport {
         country.setStandardName(TestSupport.genRandomString("NAME_"));
         country.setStatus("ACTIVE");
         return country;
+    }
+
+    public static final Location genRandomLocation(LocationType locationType) {
+        return Location.builder().identifierValue(genRandomString("ID_")).identifierType(LocationIdentifierType.UNLOC)
+            .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue("US").build())
+            .locationType(locationType).city(genRandomString("CITY_")).build();
     }
 
     public static final LocationAdditionalInfo genRandomEnrichedLocation(LocationType locationType, String identifierValue) {

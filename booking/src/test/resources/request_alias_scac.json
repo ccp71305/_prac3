@@ -61,7 +61,7 @@
   }, {
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
-      "type": "BLReleaseDate",
+      "type": "LatestDeliveryDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDDHHMM"
     }],
@@ -78,9 +78,9 @@
   }, {
     "locationType": "PlaceOfReceipt",
     "locationDates": [{
-      "type": "BLReleaseDate",
+      "type": "EarliestDepartureDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
+      "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
     "identifierValue": "AEJAZ",
@@ -533,11 +533,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedEmptyPickUpDate"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -582,11 +582,11 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedPositionDateAtStopOff"
         }, {
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
         ]
@@ -689,7 +689,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "FullPickUpDateTime"
         }, {
           "dateValue": "20180104",
@@ -738,7 +738,7 @@
         },
         "dates": [{
           "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }, {
           "dateValue": "20180104",

@@ -61,7 +61,7 @@
   }, {
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
-      "type": "EstimatedArrivalDate",
+      "type": "LatestDeliveryDate",
       "dateValue": "20180108000000",
       "dateFormat": "CCYYMMDDHHMMSS"
     }],
