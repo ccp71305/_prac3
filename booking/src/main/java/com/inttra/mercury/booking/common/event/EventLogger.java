@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.common.event;
 
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
@@ -19,15 +20,19 @@ public class EventLogger {
 
     private final EventPublisher eventPublisher;
     private final EventGenerator eventGenerator;
+    private final AppianWayConfig appianWayConfig;
     private final static String componentName = "booking";
     private final Clock clock;
     
     private Map<String, MetaData> workflows = new HashMap();
     
     @Inject
-    public EventLogger(final EventPublisher eventPublisher, final EventGenerator eventGenerator) {
+    public EventLogger(final EventPublisher eventPublisher, 
+                       final EventGenerator eventGenerator,
+                       final AppianWayConfig appianWayConfig) {
         this.eventPublisher = eventPublisher;
         this.eventGenerator = eventGenerator;
+        this.appianWayConfig = appianWayConfig;
         this.clock = Clock.systemUTC();
     }
 
@@ -115,6 +120,7 @@ public class EventLogger {
                 .rootWorkflowId(rootWorkflowId)
                 .parentWorkflowId(rootWorkflowId)
                 .workflowId(rootWorkflowId)
+                .bucket(appianWayConfig.getS3WorkSpaceLocation())
                 .component(componentName)
                 .timestamp(LocalDateTime.now(clock))
                 .build();
