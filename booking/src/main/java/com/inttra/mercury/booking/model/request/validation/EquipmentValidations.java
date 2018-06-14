@@ -42,7 +42,6 @@ public class EquipmentValidations {
     @Inject
     public EquipmentValidations(ReferenceDataService referenceDataService, ValidationHelper validationHelper) {
         this.referenceDataService = referenceDataService;
-        this.validationHelper = validationHelper;
     }
 
     public List<ValidationError> executeEquipmentValidations(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
