@@ -21,19 +21,18 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
-@RunWith(MockitoJUnitRunner.class)
 public class SupplyMatchPrioritizerTest {
-    @Mock
-    private CachingContainerTypeService cachingContainerTypeService;
-
-    @InjectMocks
+    private CachingContainerTypeService cachingContainerTypeService = mock(CachingContainerTypeService.class);
     private SupplyMatchPrioritizer supplyMatchPrioritizer;
 
     @Before
     public void beforeEach() {
         given(cachingContainerTypeService.getContainerType(any())).willReturn(Optional.of(ContainerType.builder().typeCode("22G0").length(20d)
                 .height(8.5d).shortDescription("SAI").teu(1).build()));
+        ContainerCalculator containerCalculator = new ContainerCalculator(cachingContainerTypeService);
+        supplyMatchPrioritizer = new SupplyMatchPrioritizer(containerCalculator);
     }
 
     @Test

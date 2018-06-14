@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -41,9 +42,7 @@ public class AllocationMatchingService {
             return emptyList();
         }
 
-        List<RichAllocation> allocations = allocationService.findRichAllocations(bookingNotice.getFreightForwarderReference(), searchCriteria).stream()
-                .filter(allocation -> Objects.isNull(allocation.getAllocation().getFFReferenceNumber()))
-                .collect(toList());
+        List<RichAllocation> allocations = new ArrayList<>(allocationService.findRichAllocations(bookingNotice.getFreightForwarderReference(), searchCriteria));
         log.info("Allocations which are currently not allocated  -> FFRef : {} -> {}", allocations.size(), bookingNotice.getFreightForwarderReference());
 
         return allocationEquipmentMatcher.getBestMatches(allocations, bookingNotice);

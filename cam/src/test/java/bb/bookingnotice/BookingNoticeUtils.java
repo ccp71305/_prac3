@@ -3,7 +3,7 @@ package bb.bookingnotice;
 import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeResponse;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -88,16 +88,31 @@ public final class BookingNoticeUtils {
                 .orElseThrow(() -> new RuntimeException("Allocation not created/found."));
     }
 
-    public BookingNotice saveBookingNotice(String bnRequestFile) {
+    public BookingNoticeResponse saveBookingNotice(String bnRequestFile) {
         final File file = new File(payloadDir + bnRequestFile);
-        BookingNotice[] bookingNotices = TestUtil.fromJson(file, BookingNotice[].class);
-        RestAssured.given()
+        return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)
                 .body(file)
                 .when().post("/cam/booking-notices?sync=true")
-                .then().statusCode(200);
-        return bookingNotices[0];
+                .then().statusCode(200)
+                .extract().body().as(BookingNoticeResponse.class);
+    }
+
+    public String getBookingNoticeByTrackingId(String trackingId) {
+        return RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .when().get("/cam/booking-notices/track/" + trackingId)
+                .then().statusCode(200).extract().response().prettyPrint();
+    }
+
+    public String getBookingNoticeByDate(String dateFrom, String dateTo) {
+        return RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .when().get("/cam/booking-notices/date?from=" + dateFrom + "&to=" + dateTo)
+                .then().extract().response().prettyPrint();
     }
 
     public List<Contract> getContracts() {

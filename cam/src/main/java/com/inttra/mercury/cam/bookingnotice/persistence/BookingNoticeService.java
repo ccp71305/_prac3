@@ -2,11 +2,13 @@ package com.inttra.mercury.cam.bookingnotice.persistence;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.IdFactory;
+import com.inttra.mercury.cam.core.converter.LocalDateTimeConverters;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -45,6 +47,18 @@ public class BookingNoticeService {
         return bookingNoticeDao.getBookingNoticesByCarrierBookingNumber(carrierBookingNumber).stream()
                 .filter(tenantContext)
                 .collect(Collectors.toList());
+    }
+
+    public List<BookingNotice> findByTrackingId(TenantContext tenantContext, String trackingId) {
+        return bookingNoticeDao.getBookingNoticesByTrackingId(trackingId).stream()
+                .filter(tenantContext)
+                .collect(Collectors.toList());
+    }
+
+    public List<BookingNotice> findByDate(TenantContext tenantContext, LocalDateTime dateTimeFrom, LocalDateTime dateTimeTo) {
+        String dateFrom = dateTimeFrom.format(LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
+        String dateTo = dateTimeTo.format(LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
+        return bookingNoticeDao.findByDate(tenantContext.getGlobalParticipantId(), dateFrom, dateTo);
     }
 
     public BookingNotice save(TenantContext tenantContext, BookingNotice bookingNotice) {

@@ -17,7 +17,7 @@ class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, String>
         super(dynamoDBMapper.newTableMapper(BookingNotice.class));
     }
 
-    public List<BookingNotice> getBookingNoticesByFreightForwarderRef(String freightForwarderReference) {
+    List<BookingNotice> getBookingNoticesByFreightForwarderRef(String freightForwarderReference) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":freightForwarderReference", new AttributeValue().withS(freightForwarderReference));
 
@@ -30,7 +30,7 @@ class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, String>
         return query(queryExpression);
     }
 
-    public List<BookingNotice> getBookingNoticesByINTTRARef(String inttraReference) {
+    List<BookingNotice> getBookingNoticesByINTTRARef(String inttraReference) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":inttraReference", new AttributeValue().withS(inttraReference));
 
@@ -43,7 +43,7 @@ class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, String>
         return query(queryExpression);
     }
 
-    public List<BookingNotice> getBookingNoticesByCarrierBookingNumber(String carrierBookingNumber) {
+    List<BookingNotice> getBookingNoticesByCarrierBookingNumber(String carrierBookingNumber) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":carrierBookingNumber", new AttributeValue().withS(carrierBookingNumber));
 
@@ -51,6 +51,34 @@ class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, String>
                 .withIndexName("globalCarrierBookingNumber-index")
                 .withConsistentRead(false)
                 .withKeyConditionExpression("carrierBookingNumber = :carrierBookingNumber")
+                .withExpressionAttributeValues(eav);
+
+        return query(queryExpression);
+    }
+
+    List<BookingNotice> getBookingNoticesByTrackingId(String trackingId) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":trackingId", new AttributeValue().withS(trackingId));
+
+        final DynamoDBQueryExpression<BookingNotice> queryExpression = new DynamoDBQueryExpression<BookingNotice>()
+                .withIndexName("trackingId-index")
+                .withConsistentRead(false)
+                .withKeyConditionExpression("trackingId = :trackingId")
+                .withExpressionAttributeValues(eav);
+
+        return query(queryExpression);
+    }
+
+    List<BookingNotice> findByDate(int globalParticipantId, String dateFrom, String dateTo) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":globalParticipantId", new AttributeValue().withN(String.valueOf(globalParticipantId)));
+        eav.put(":dateFrom", new AttributeValue().withS(dateFrom));
+        eav.put(":dateTo", new AttributeValue().withS(dateTo));
+
+        final DynamoDBQueryExpression<BookingNotice> queryExpression = new DynamoDBQueryExpression<BookingNotice>()
+                .withIndexName("globalParticipantId-index")
+                .withConsistentRead(false)
+                .withKeyConditionExpression("globalParticipantId = :globalParticipantId and submittedDateUtc between :dateFrom and :dateTo")
                 .withExpressionAttributeValues(eav);
 
         return query(queryExpression);

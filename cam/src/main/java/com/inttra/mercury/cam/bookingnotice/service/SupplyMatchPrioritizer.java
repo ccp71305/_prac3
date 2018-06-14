@@ -2,14 +2,10 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.Container;
-import com.inttra.mercury.cam.core.TeuUtil;
-import com.inttra.mercury.cam.core.model.ContainerType;
-import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
+import lombok.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -19,14 +15,14 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 public class SupplyMatchPrioritizer {
-    private final CachingContainerTypeService cachingContainerTypeService;
+    private final ContainerCalculator containerCalculator;
 
     @Inject
-    public SupplyMatchPrioritizer(CachingContainerTypeService cachingContainerTypeService) {
-        this.cachingContainerTypeService = cachingContainerTypeService;
+    public SupplyMatchPrioritizer(ContainerCalculator containerCalculator) {
+        this.containerCalculator = containerCalculator;
     }
 
-    public Optional<Supply> getBestMatch(@Nonnull List<Supply> supplies, @Nonnull BookingNotice bookingNotice) {
+    public Optional<Supply> getBestMatch(@NonNull List<Supply> supplies, @NonNull BookingNotice bookingNotice) {
         final List<Supply> reducedSupplies = reduceBySupplyBy(supplies);
         return selectByTeu(reducedSupplies, bookingNotice);
     }
@@ -49,7 +45,7 @@ public class SupplyMatchPrioritizer {
     }
 
     private Optional<Supply> selectByTeu(List<Supply> supplies, BookingNotice bookingNotice) {
-        final int bookingNoticeTeu = getTeuFrom(bookingNotice);
+        final int bookingNoticeTeu = containerCalculator.getTotalTeuQuantity(bookingNotice.getContainers());
 
         List<Supply> exactSupplies = supplies.stream()
                 .filter(supply -> supply.getTeuQuantity() == bookingNoticeTeu)
@@ -73,20 +69,5 @@ public class SupplyMatchPrioritizer {
         }
 
         return Optional.empty();
-    }
-
-    private int getTeuFrom(BookingNotice bookingNotice) {
-        Container container = getContainerFrom(bookingNotice);
-        ContainerType containerType = cachingContainerTypeService.getContainerType(container.getContainerISOCode())
-                .orElseThrow(() -> new InvalidBookingNoticeException("Unable to find container: " + container.getContainerISOCode()));
-        return TeuUtil.calculateRoundedUpTeu(containerType, container.getCount());
-    }
-
-    private Container getContainerFrom(BookingNotice bookingNotice) {
-        List<Container> containers = bookingNotice.getContainers();
-        if (containers.isEmpty() || containers.size() > 1) {
-            throw new InvalidBookingNoticeException("Only one container per bookingNotice is supported.");
-        }
-        return containers.get(0);
     }
 }
