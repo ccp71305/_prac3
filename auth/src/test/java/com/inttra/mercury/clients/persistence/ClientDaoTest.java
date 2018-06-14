@@ -40,7 +40,7 @@ public class ClientDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass

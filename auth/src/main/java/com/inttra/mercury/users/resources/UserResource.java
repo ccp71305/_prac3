@@ -10,6 +10,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -52,13 +53,12 @@ public class UserResource {
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
-    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
-    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
     private final UserDao persistenceLayer;
     private final EmailValidator emailValidator;
     private final OktaUserService oktaUserService;
+    private final UserService userService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
     private final EmailSender emailSender;
@@ -74,11 +74,12 @@ public class UserResource {
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
                         UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
-                        EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
+                        UserService userService, EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
                         LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
+        this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -196,7 +197,7 @@ public class UserResource {
         validateUserBeforeAdd(user);
         User newUser = null;
         try {
-            newUser = createInttraUser(user);
+            newUser = userService.createInttraUser(user);
             oktaUserService.createUser(newUser);
             tokenService.invalidateActiveOTTForUser(newUser.getUserId());
             Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
@@ -485,29 +486,6 @@ public class UserResource {
         WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         log.error("User Creation Failed : " + user, wae);
         throw wae;
-    }
-
-    private User createInttraUser(User user) {
-        try {
-            User newUser = persistenceLayer.addUser(user);
-            Set<String> roles = user.getRoles();
-
-            try {
-                if (roles != null && roles.size() > 0) {
-                    newUser.setRoles(new HashSet<>());
-                    roles.forEach(role -> {
-                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).inttraCompanyId(newUser.getCompanyId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
-                        persistenceLayer.addUserRole(userRole);
-                        newUser.getRoles().add(role);
-                    });
-                }
-            } catch (PersistenceException pe) {
-                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-            }
-            return newUser;
-        } catch (PersistenceException pe) {
-            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
-        }
     }
 
     private boolean validatePassword(String password) {

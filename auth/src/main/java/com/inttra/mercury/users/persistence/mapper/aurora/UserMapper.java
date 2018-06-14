@@ -55,7 +55,7 @@ public interface UserMapper {
 
     @Insert("INSERT INTO UserRole " +
             "(userId, inttraCompanyId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +
-            "VALUES(#{userId}, {inttraCompanyId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
+            "VALUES(#{userId}, #{inttraCompanyId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserRole(UserRole userRole);
 
     @Update("UPDATE `User` " +
@@ -84,8 +84,8 @@ public interface UserMapper {
     List<Integer> getUserIdsForCompany(String inttraCompanyId);
 
     @Insert("INSERT INTO UserCompany " +
-            "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDt) " +
-            "VALUES(#{userId}, {inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
+            "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDate) " +
+            "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserCompany(UserCompany userCompany);
 
     @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +

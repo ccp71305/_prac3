@@ -30,13 +30,13 @@ public class UserDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class, EntitlementsMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass
     public static void setUp() throws Exception {
         persistenceLayer = databaseRule.getInstance(UserDao.class);
-        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("joecoder@dev.org")
+        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("joecoder@dev.org").companyId(1000)
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
 
         expectedUserResult = persistenceLayer.addUser(user);

@@ -21,11 +21,7 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import javax.sql.DataSource;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 public class GuiceDatabaseRule extends ExternalResource {
     private Injector injector;
@@ -77,7 +73,7 @@ public class GuiceDatabaseRule extends ExternalResource {
         String password = dataSourceFactory.getPassword();
         ConnectionSettings connectionSettings = new ConnectionSettings(url, user, password, false);
 
-        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", null, new HashSet<>(services)));
+        migrationRunner.migrate(connectionSettings, new MigrationOptions("test", null, new LinkedHashSet<>(services)));
 
         final DataSource dataSource = dataSourceFactory.build(new MetricRegistry(), "test");
         Collection<Module> allModules = new ArrayList<Module>();

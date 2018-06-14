@@ -36,6 +36,7 @@ public class UserRole {
     public UserRole(int userId, Integer inttraCompanyId, String role, Date effectiveStartDateUtc, Date effectiveEndDateUtc, String lastModifiedBy, Date lastModifiedDateUtc) {
         this.userId = userId;
         this.role = role;
+        this.inttraCompanyId = inttraCompanyId;
         this.effectiveStartDateUtc = effectiveStartDateUtc;
         this.effectiveEndDateUtc = effectiveEndDateUtc;
         this.lastModifiedBy = lastModifiedBy;
