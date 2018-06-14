@@ -101,9 +101,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         CompletableFuture.runAsync(() -> {
             MetaData newMetaData = metaData;
             try {
-                newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
                 process(booking, metaData);
-                eventLogger.logCloseWorkflowEvent(newMetaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
