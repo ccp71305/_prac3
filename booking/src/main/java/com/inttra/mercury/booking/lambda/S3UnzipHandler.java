@@ -95,7 +95,7 @@ public class S3UnzipHandler {
 			S3Entity s3Entity = s3Notification.getS3();
 			String bucket = s3Entity.getBucket().getName();
 			String key = s3Entity.getObject().getUrlDecodedKey();
-			if (isS3SourceMatch(bucket, key)) {
+			if ("ObjectCreated:Put".equals(s3Notification.getEventName()) && isS3SourceMatch(bucket, key)) {
 				logger.info(String.format("Processing %s", key));
 				S3Object object = s3.getObject(new GetObjectRequest(bucket, key));
 				extractFromZip(object);
