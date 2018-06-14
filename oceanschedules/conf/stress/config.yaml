@@ -202,17 +202,17 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
-      id: 238
-      owner: wecc
-      method: GET
+      id: 258
+      owner: spnu
+      method: POST
       protocol: http
-      domain: odyssey.weclines.com
-      port:
-      baseUri: /Odyssey/seam/resource/rest
-      path: /schedules
+      domain: api.spil.co.id
+      port: 6492
+      baseUri: /spilapi/api
+      path: /services.json
       queryParams:
-        pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
       headers:
+        Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
       payload:
       authorizationRequired: false
 
