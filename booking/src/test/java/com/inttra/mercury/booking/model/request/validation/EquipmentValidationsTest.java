@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.validation.DateValidations;
@@ -117,6 +118,7 @@ public class EquipmentValidationsTest {
                         .builder()
                         .haulageParty(TransactionParty
                                 .builder()
+                                .partyRole(PartyRole.IntermediateStopOff.toString())
                                 .contacts(Collections.singletonList(Contact
                                         .builder()
                                         .contactType(ContactType.InformationContact)

@@ -32,12 +32,12 @@ public class EquipmentValidations {
     private static final String ERROR_200801 = "200801";
     private static final String ERROR_200663 = "200663";
 
-    private static final Set<PartyRole> validHaulagePartyRoleSet =
-            new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp,
-                            PartyRole.ReeferSubcontractor,
-                            PartyRole.ShipToDoor,
-                            PartyRole.ShipFromDoor,
-                            PartyRole.IntermediateStopOff));
+    private static final Set<String> validHaulagePartyRoleSet =
+            new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp.toString(),
+                            PartyRole.ReeferSubcontractor.toString(),
+                            PartyRole.ShipToDoor.toString(),
+                            PartyRole.ShipFromDoor.toString(),
+                            PartyRole.IntermediateStopOff.toString()));
 
     @Inject
     public EquipmentValidations(ReferenceDataService referenceDataService, ValidationHelper validationHelper) {
