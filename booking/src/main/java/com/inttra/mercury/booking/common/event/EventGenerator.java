@@ -88,6 +88,24 @@ public class EventGenerator {
                 .build();
     }
 
+
+    public Event getCloseRunEvent(final Event startRunEvent,
+                                  final boolean success,
+                                  final Map<String, String> tokens) {
+        return eventFromWorkflowAware(startRunEvent)
+                .setCategory(SYSTEM)
+                .setComponent(startRunEvent.getComponent())
+                .setRunTag(startRunEvent.getComponent() + RUN_POSTFIX)
+                .setRunId(startRunEvent.getRunId())
+                .setType(CLOSE_RUN)
+                .setStatus(success ? STATUS_SUCCESS : STATUS_FAILURE)
+                .setStartTimestamp(startRunEvent.getStartTimestamp())
+                .setEndTimestamp(LocalDateTime.now(clock))
+                .setTokens(tokens)
+                .build();
+    }
+
+
     public Event getCloseRunEvent(final Event startRunEvent,
                                   final String content,
                                   final boolean success,

@@ -49,7 +49,6 @@ public class EventLogger {
                                  final Map<String, String> tokens) {
         final Event closeRunEvent = eventGenerator.getCloseRunEvent(
                 startRunEvent,
-                "",
                 success,
                 tokens
         );
