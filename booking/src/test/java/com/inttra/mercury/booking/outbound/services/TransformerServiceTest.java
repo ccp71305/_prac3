@@ -60,7 +60,7 @@ public class TransformerServiceTest {
       Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
 
       EventGenerator eventGenerator = new EventGenerator();
-      EventLogger eventLogger = new EventLogger(new DummyEventPublisher(), eventGenerator );
+      EventLogger eventLogger = new EventLogger(new DummyEventPublisher(), eventGenerator, appianWayConfig );
       MetaData metaData = eventLogger.buildInitialMetaData();
       
       Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking" );
