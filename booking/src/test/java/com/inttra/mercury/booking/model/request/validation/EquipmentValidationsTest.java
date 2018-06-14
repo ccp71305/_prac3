@@ -2,7 +2,12 @@ package com.inttra.mercury.booking.model.request.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.validation.DateValidations;
@@ -13,8 +18,11 @@ import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
@@ -50,22 +58,16 @@ public class EquipmentValidationsTest {
 
         bookingRequestContract.setEquipments(Arrays.asList(equipment1, equipment2));
 
-
         ContainerType containerType = ContainerType.builder().groupCode(TestSupport.genRandomString("GRP_CODE_"))
             .id(TestSupport.getRandomNumber()).build();
 
         Mockito.when(referenceDataService.getContainerGroupType("22B0")).thenReturn(Optional.of(containerType));
         Mockito.when(referenceDataService.getContainerGroupType("22B1")).thenReturn(Optional.empty());
 
-        rules.add(equipmentValidations::checkForEquipmentSizeCode);
-        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
-
-        String errorMessage = "The equipment Size / Type Code '22B1' is invalid. It must be a valid ISO Size / Type code supported by INTTRA. Equipment Loop: 2";
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(1,validationContext.getValidationErrors().size());
-        Assert.assertEquals(errorMessage,validationContext.getValidationErrors().get(0).getMessage());
-
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(1, errors.size());
     }
 
     @Test
@@ -74,9 +76,10 @@ public class EquipmentValidationsTest {
         equipment.setCount(null);
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
 
-        List<ValidationError> errors = equipmentValidations.equipmentCountChecks(bookingRequestContract, validationContext);
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("200801")).collect(Collectors.toList());
         Assert.assertNotNull(errors);
-        Assert.assertNotNull(errors.stream().filter(f -> f.getCode().equals("200801")).findFirst());
+        Assert.assertEquals(1, errors.size());
     }
 
     @Test
@@ -86,9 +89,10 @@ public class EquipmentValidationsTest {
         equipment.setIdentifierValue("GILL1234567");
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
 
-        List<ValidationError> errors = equipmentValidations.equipmentCountChecks(bookingRequestContract, validationContext);
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("200800")).collect(Collectors.toList());
         Assert.assertNotNull(errors);
-        Assert.assertNotNull(errors.stream().filter(f -> f.getCode().equals("200800")).findFirst());
+        Assert.assertEquals(1, errors.size());
     }
 
     @Test
@@ -97,9 +101,37 @@ public class EquipmentValidationsTest {
         equipment.setCount(1);
         equipment.setIdentifierValue("GILL1234567");
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("200800")).collect(Collectors.toList());
 
-        List<ValidationError> errors = equipmentValidations.equipmentCountChecks(bookingRequestContract, validationContext);
-        Assert.assertEquals(errors.size(), 0);
+        Assert.assertEquals(0, errors.size());
+    }
+
+    @Test
+    public void testEquipmentHaulagePartyContactWithoutName() {
+        Equipment equipment = TestSupport.getTestEquipment();
+    EquipmentHaulage haulage =
+        EquipmentHaulage
+                .builder()
+                .points(Collections.singletonList(HaulagePoint
+                        .builder()
+                        .haulageParty(TransactionParty
+                                .builder()
+                                .contacts(Collections.singletonList(Contact
+                                        .builder()
+                                        .contactType(ContactType.InformationContact)
+                                        .phones(Collections.singletonList("123-456-7890"))
+                                        .build()))
+                                .build())
+                        .build()))
+                .build();
+
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Arrays.asList(equipment));
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("200663")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
     }
 
 }
