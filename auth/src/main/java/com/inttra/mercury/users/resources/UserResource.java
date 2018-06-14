@@ -98,20 +98,18 @@ public class UserResource {
     @Path("/{login}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public User getUser(@PathParam("login") String loginName) {
-        User user = persistenceLayer.getUserbyLogin(loginName);
+        User user = getUserByLogin(loginName);
 
-        if (user == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+        if (!user.isLegacyUser()) {
+            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
+            if (entitlements != null) {
+                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+            }
 
-        List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-        if (entitlements != null) {
-            user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-        }
-
-        List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId(), user.getCompanyId());
-        if (userRoles != null) {
-            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId(), user.getCompanyId());
+            if (userRoles != null) {
+                user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            }
         }
 
         return user;
@@ -434,17 +432,15 @@ public class UserResource {
         }
 
         List<User> userList = users.stream().map(persistenceLayer::getUserById).collect(Collectors.toList());
-        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
-
-        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
-            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
-        }
-
         for (User user : userList) {
             User oktaUser = oktaUserService.getUser(user.getLoginName());
-            System.out.println(user.getLoginName());
             user.setLastLogin(oktaUser.getLastLogin());
             user.setUserStatus(oktaUser.getUserStatus());
+        }
+
+        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
+        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
+            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
         }
 
         return userList;
