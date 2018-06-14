@@ -202,6 +202,20 @@ serviceDiscovery:
       payload:
       authorizationRequired: false
     - type: schedule
+      id: 316
+      owner: wecc
+      method: GET
+      protocol: https
+      domain: dev02.locuslive.com
+      port:
+      baseUri: /Odyssey/seam/resource/rest
+      path: /schedules
+      queryParams:
+        pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
+      headers:
+      payload:
+      authorizationRequired: false
+    - type: schedule
       id: 258
       owner: spnu
       method: POST
