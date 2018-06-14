@@ -15,9 +15,6 @@ import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
-import com.inttra.mercury.booking.validation.ValidationPlan;
-import com.inttra.mercury.booking.validation.ValidationRule;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -35,7 +32,6 @@ public class EquipmentValidationsTest {
     private ValidationContext validationContext;
     private EquipmentValidations equipmentValidations;
     private ReferenceDataService referenceDataService;
-    private List<ValidationRule<BookingRequestContract>> rules;
     private ValidationHelper validationHelper;
 
     @BeforeMethod
@@ -46,7 +42,6 @@ public class EquipmentValidationsTest {
         validationHelper = new ValidationHelper(dateValidations);
         equipmentValidations = new EquipmentValidations(referenceDataService, validationHelper);
         validationContext = new ValidationContext();
-        rules = new ArrayList<>();
     }
 
     @Test
