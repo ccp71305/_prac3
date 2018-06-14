@@ -151,7 +151,7 @@ public class LocationEnrichment {
                 if (countryCodeValue == null && loc.getCountry() != null) {
                 	countryCodeValue = loc.getCountry().getCountryCodeValue();
                 }
-                additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null), loc.getIdentifierValue(),countryCodeValue));
+                additional.add(new LocationAdditionalInfo(loc.getLocationType(), geo.orElse(null), country.orElse(null), loc.getIdentifierValue(),countryCodeValue, loc.getIdentifierType()));
             }
         }
         return additional;
