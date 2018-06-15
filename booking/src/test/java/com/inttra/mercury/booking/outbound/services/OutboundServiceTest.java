@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -309,11 +310,7 @@ public class OutboundServiceTest {
                 .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
         when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.any(), Mockito.any())).thenReturn(subscriptionList);
-
-        MessageSupport messages = new MessageSupport("MessageSupportTest");
         
-        ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
-
         IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
         Format format = Format.builder().description("IFTMBC").build();
 
@@ -327,7 +324,10 @@ public class OutboundServiceTest {
         MetaData metadata = MetaData.builder().projections(projections).build();
 
         MultivaluedHashMap<String, String> errorsMap = new MultivaluedHashMap<>();
-        errorsMap.putSingle(error.getCode(), error.getMessage());
+        errorsMap.add("Code1", "Error1");
+        errorsMap.add("Code1", "Error2");
+        errorsMap.add("Code2", "Error3");
+        errorsMap.add("Code1", "Error4");
         
         outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 
@@ -347,6 +347,7 @@ public class OutboundServiceTest {
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(errorsMap));
+        System.out.println(Json.toJsonString(errorsMap));
 
         subscriptionList.forEach(
                 s -> {
@@ -355,5 +356,50 @@ public class OutboundServiceTest {
                             eq(errorsMap), eq(emails), eq(metadata), eq(format), eq(profile));
                 }
         );
+    }
+
+    @Test
+    public void testProcessInternalError() throws Exception {
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(BookingDetailDao.class));
+        
+        IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
+        Format format = Format.builder().description("IFTMBC").build();
+
+        when(integrationProfileService.getIntegrationProfileById("1")).thenReturn(profile);
+        when(formatService.findFormat("1")).thenReturn(format);
+
+        Map<String, String> projections = new HashMap();
+        projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "1");
+        projections.put(MetaData.Projection.FORMAT_ID, "1");
+
+        MetaData metadata = MetaData.builder().projections(projections).build();
+
+        InternalException internalException = new InternalException("Test Internal", new RuntimeException("WHAT JUST HAPPENED"), bookingRequestContract );
+        outboundService.processInternalError(bookingRequestContract, internalException, metadata);
+
+        int numberOfRuns = 1;
+
+        ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
+
+        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), eq(false), tokens.capture());
+
+        List<Map<String, String>> tokensList = tokens.getAllValues();
+
+        assertNotNull(tokensList);
+        assertEquals(tokensList.size(), numberOfRuns);
+
+        System.out.println(Json.toJsonString(internalException));
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingRequestContract.getInttraReference());
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(internalException));
+
+        Mockito.verify(outboundEmailSender).sendInternalErrorEmail(any(BookingRequestContract.class),
+                eq(internalException), eq(metadata), eq(format), eq(profile));
+
     }
 }

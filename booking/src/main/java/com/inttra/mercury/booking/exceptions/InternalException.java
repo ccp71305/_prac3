@@ -38,6 +38,10 @@ public class InternalException extends RuntimeException {
     
     public static class InternalExceptionSerializer extends StdSerializer<InternalException> {
 
+        public InternalExceptionSerializer() {
+            super(InternalException.class);
+        }
+        
         protected InternalExceptionSerializer(Class<InternalException> t) {
             super(t);
         }
