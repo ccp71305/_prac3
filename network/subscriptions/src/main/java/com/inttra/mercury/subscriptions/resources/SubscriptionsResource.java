@@ -1,8 +1,6 @@
 package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -10,7 +8,6 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
-import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
@@ -27,7 +24,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
-import java.util.Optional;
 
 @Singleton
 @Path("/subscription")
@@ -53,12 +49,11 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public Optional<Subscription> getSubscription(
+    public List<Subscription> getSubscription(
         @PathParam("moduleType") @NotNull String module,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode);
+        return subscriptionsService.findSubscription(inttraCompanyId, moduleType);
     }
 
     @DELETE
@@ -77,18 +72,4 @@ public class SubscriptionsResource {
         }
     }
 
-    @GET
-    @Timed
-    @Path("/{moduleType}")
-    public List<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull String module,
-        @QueryParam("inttraCompanyIds") List<Integer> inttraCompanyIds,
-        @QueryParam("contextCode") ContextCode contextCode) {
-        ModuleType moduleType = ModuleType.fromCode(module);
-
-        if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty() && contextCode != null) {
-            return subscriptionsService.findAllSubscriptions(inttraCompanyIds, moduleType, contextCode);
-        }
-        return subscriptionsService.findAllSubscriptions(moduleType);
-    }
 }

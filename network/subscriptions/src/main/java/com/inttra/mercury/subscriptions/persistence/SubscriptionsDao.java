@@ -24,12 +24,24 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .build()
         );
     }
-    
+
     public List<Subscription> findAll(ModuleType moduleType) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX, moduleType.name(), null, "moduleType = :hashKeyValue" );
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX,
+            moduleType.name(), null, "moduleType = :hashKeyValue");
         return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null)).collect(Collectors.toList());
-                
+            .stream()
+            .map(s -> findOne(s).orElse(null))
+            .collect(Collectors.toList());
+    }
+
+    public List<Subscription> fineByCompanyIdModuleIndex(Subscription subscription) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
+            subscription.getSubscriptionCompanyIdModuleContextIndex(),
+            null, "companyId_module = :hashKeyValue");
+        return subscriptions
+            .stream()
+            .map(s -> findOne(s).orElse(null))
+            .collect(Collectors.toList());
+
     }
 }

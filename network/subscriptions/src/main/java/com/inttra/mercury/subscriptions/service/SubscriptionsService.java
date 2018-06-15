@@ -25,13 +25,12 @@ public class SubscriptionsService {
         return subscriptionsDao.save(subscription);
     }
 
-    public Optional<Subscription> findSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
-        final DynamoHashKey<String> id = Subscription.builder()
+    public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType) {
+        Subscription subscription = Subscription.builder()
             .inttraCompanyId(inttraCompanyId)
             .moduleType(moduleType)
-            .contextCode(contextCode)
             .build();
-        return subscriptionsDao.findOne(id);
+        return subscriptionsDao.fineByCompanyIdModuleIndex(subscription);
     }
 
     public void deleteSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode)
