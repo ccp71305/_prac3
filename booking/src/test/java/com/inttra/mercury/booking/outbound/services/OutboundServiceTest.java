@@ -104,7 +104,6 @@ public class OutboundServiceTest {
     BlacklistEmailService blacklistEmailService;
     BookingDetail bookingDetail;
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
-    EventLogger eventLogger;
 
 
     @BeforeTest
@@ -120,7 +119,6 @@ public class OutboundServiceTest {
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
-        eventLogger = mock(EventLogger.class);
     }
 
     private void setUpBookingDetail() {
@@ -237,13 +235,13 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessBookingOutbound() throws Exception {
-
+        
         List<String> subErrorEmailList = subscriptionList.stream().map(Subscription::getEmailActions)
             .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
         when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.any(), Mockito.any())).thenReturn(subscriptionList);
-
         
+        EventLogger eventLogger = mock(EventLogger.class);
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -301,6 +299,7 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessValidationErrorOutbound() throws Exception {
+        EventLogger eventLogger = mock(EventLogger.class);
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -360,11 +359,12 @@ public class OutboundServiceTest {
 
     @Test
     public void testProcessInternalError() throws Exception {
+        EventLogger eventLogger = mock(EventLogger.class);
+
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(BookingDetailDao.class));
-        
         IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
         Format format = Format.builder().description("IFTMBC").build();
 
