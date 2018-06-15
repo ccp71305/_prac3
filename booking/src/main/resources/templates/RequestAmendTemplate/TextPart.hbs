@@ -578,8 +578,8 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Clean line break --}}
 
    --------------------------------------------------
-   ADDITIONAL CONTAINER PREFERENCES
 {{~#if specialServices }}
+   ADDITIONAL CONTAINER PREFERENCES
 {{~#equals 'AboveDeck' specialServices.stowage }}
       Above Deck
 {{~ else equals 'BelowDeck' specialServices.stowage }}
@@ -607,10 +607,12 @@ Container Number:  {{#if identifierValue ~}}
       Equipment Substituted
 {{~/if ~}}
 {{~/if ~}}
+
+
 {{~#each splittedEquipmentReference }}
 {{~#if @first }}
 
-   ADDITIONAL CONTAINER PREFERENCES
+   ADDITIONAL CONTAINER REFERENCES
 {{~/if~}}
 {{~#equals 'CustomerLoadReference' @key }}
       Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
