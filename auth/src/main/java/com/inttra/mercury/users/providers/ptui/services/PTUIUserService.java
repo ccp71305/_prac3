@@ -39,7 +39,7 @@ public class PTUIUserService {
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
         if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
-            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) && ptuiUserDetails.getLoginFailure() >= 10) {
+            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) || (ptuiUserDetails.getLoginFailure() >= 10)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 

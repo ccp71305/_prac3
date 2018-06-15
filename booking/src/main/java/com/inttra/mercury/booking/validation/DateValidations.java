@@ -18,7 +18,7 @@ public class DateValidations {
     private static int MAX_DATE_RANGE = 400;
     private static final String DATE_FORMAT = "dd-MMM-yyyy";
 
-    protected boolean isValidDateValue(LocationDate locationDate) {
+    public boolean isValidDateValue(LocationDate locationDate) {
         LocalDateTime localDateTime = null;
         try{
             localDateTime = locationDate.getLocalDateTime();

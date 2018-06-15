@@ -43,6 +43,7 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
+        vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);

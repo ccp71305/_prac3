@@ -134,7 +134,9 @@ public class OutboundEmailSender {
                 break;
             case DECLINE:
                 DeclineMessage declineMessage = (DeclineMessage) contract;
-                //vars = requestAmendEmailVariablesConverter.convert(declineMessage);
+                vars = declineEmailVariablesConverter.convert(declineMessage, null, null, null);
+                vars.put("subject", generateValidateEmailSubject(declineMessage));
+                vars.put("submitter", declineMessage.getCarrier());
                 break;
             case CANCEL:
                 CancelMessage cancelMessage = (CancelMessage) contract;
@@ -190,7 +192,8 @@ public class OutboundEmailSender {
                     break;
                 case DECLINE:
                     DeclineMessage declineMessage = (DeclineMessage) contract;
-                    //vars = requestAmendEmailVariablesConverter.convert(declineMessage);
+                    vars = declineEmailVariablesConverter.convert(declineMessage, null, null, null);
+                    vars.put("submitter", declineMessage.getCarrier());
                     break;
                 case CANCEL:
                     CancelMessage cancelMessage = (CancelMessage) contract;

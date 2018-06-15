@@ -13,8 +13,8 @@ Customer Shipment ID:  {{ReferenceNumberFromRequestAmend.shipmentID}}
 {{!-- Start line break --}}
 {{!-- End line break --}}
 
-{{~#if Contract.messageDate }}
-Customer Transaction Assembled Date:  {{ Contract.messageDate.formattedDateWithTime }}
+{{~#if Contract.creationDate.dateValue }}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
 {{~/if ~}}
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}

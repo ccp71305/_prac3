@@ -10,12 +10,17 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
+import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
+
+import java.time.Clock;
 
 /**
  * Manage binding for injection
@@ -41,7 +46,14 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
+        bind(Clock.class).toInstance(Clock.systemUTC());
 
+    }
+
+    @Provides
+    @Singleton
+    EventPublisher snsEventPublisher(final AmazonSNS amazonSNS) {
+        return new SNSEventPublisher(configuration.getAwsConfig().getSnsTopicArn(), new SNSClient(amazonSNS));
     }
 
     @Provides
