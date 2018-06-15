@@ -9,10 +9,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -31,7 +35,9 @@ public class LocationValidationsTest {
   public void setUp() throws IOException {
       validationContext = new ValidationContext();
       rules = new ArrayList<>();
-      requestAmendLocationValidations = new LocationValidations();
+      DateValidations dateValidations = new DateValidations();
+      ValidationHelper validationHelper = new ValidationHelper(dateValidations);
+      requestAmendLocationValidations = new LocationValidations(validationHelper);
   }
 
   @Test
@@ -88,5 +94,97 @@ public class LocationValidationsTest {
         Assert.assertTrue(validationContext.hasValidationError());
         Assert.assertEquals(1, validationContext.getValidationErrors().size());
         Assert.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_200039() {
+        Location location = TestSupport.genRandomLocation(LocationType.PlaceOfReceipt);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.EarliestDepartureDate, DateFormat.CCYYMMDD);
+        locationDate.setDateValue(TestSupport.getFutureDate());
+        location.setLocationDates(Arrays.asList(locationDate));
+        String errorText = String.format("Earliest Departure Date '%s' at Place of Receipt is not within 400 days of '%s'.", TestSupport.getFutureDate(), TestSupport.getFormattedSystemDate());
+        validateHeaderLocationDate(Arrays.asList(location), "200039", errorText);
+
+
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_200048() {
+        Location location = TestSupport.genRandomLocation(LocationType.PlaceOfDelivery);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.LatestDeliveryDate, DateFormat.CCYYMMDD);
+        locationDate.setDateValue(TestSupport.getFutureDate());
+        location.setLocationDates(Arrays.asList(locationDate));
+        String errorText = String.format("Latest Delivery Date '%s' at Place of Delivery is not within 400 days of '%s'.", TestSupport.getFutureDate(), TestSupport.getFormattedSystemDate());
+        validateHeaderLocationDate(Arrays.asList(location), "200048", errorText);
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_215024() {
+        Location location = TestSupport.genRandomLocation(LocationType.PlaceOfDelivery);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.LatestDeliveryDate, DateFormat.CCYYMMDD);
+        locationDate.setDateValue(TestSupport.getFutureDate() + "120000");
+        location.setLocationDates(Arrays.asList(locationDate));
+        String errorText = String.format("%s '%s' for %s is invalid. When format is 'CCYYMMDD' the date must not include time.", LocationDateType.LatestDeliveryDate.getDescription(),
+            TestSupport.getFutureDate() + "120000", LocationType.PlaceOfDelivery.getDescription());
+        validateHeaderLocationDate(Arrays.asList(location), "215024", errorText);
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_215025() {
+        Location location = TestSupport.genRandomLocation(LocationType.PlaceOfDelivery);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.LatestDeliveryDate, DateFormat.CCYYMMDDHHMM);
+        locationDate.setDateValue(TestSupport.getFutureDate());
+        location.setLocationDates(Arrays.asList(locationDate));
+        String errorText = String.format("%s '%s' for %s is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359.", LocationDateType.LatestDeliveryDate.getDescription(),
+            TestSupport.getFutureDate(), LocationType.PlaceOfDelivery.getDescription());
+        validateHeaderLocationDate(Arrays.asList(location), "215025", errorText);
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_200040() {
+        Location location1 = TestSupport.genRandomLocation(LocationType.PlaceOfReceipt);
+        LocationDate locationDate1 = TestSupport.genRandomLocationDate(LocationDateType.EarliestDepartureDate, DateFormat.CCYYMMDD);
+        locationDate1.setDateValue(TestSupport.formatDate(LocalDate.now().plusDays(10)));
+        location1.setLocationDates(Arrays.asList(locationDate1));
+
+        Location location2 = TestSupport.genRandomLocation(LocationType.PlaceOfDelivery);
+        LocationDate locationDate2 = TestSupport.genRandomLocationDate(LocationDateType.LatestDeliveryDate, DateFormat.CCYYMMDD);
+        locationDate2.setDateValue(TestSupport.formatDate(LocalDate.now()));
+        location2.setLocationDates(Arrays.asList(locationDate2));
+
+        String errorText = String.format("Latest Delivery Date '%s' at Place of Delivery must be later than the Earliest Departure Date '%s' at Place of Receipt.", locationDate2.getDateValue(), locationDate1.getDateValue());
+        validateHeaderLocationDate(Arrays.asList(location1, location2), "200040", errorText);
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_221024() {
+        Location location = TestSupport.genRandomLocation(LocationType.PlaceOfReceipt);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.LatestDeliveryDate, DateFormat.CCYYMMDDHHMM);
+        locationDate.setDateValue(TestSupport.getFutureDate());
+        location.setLocationDates(Arrays.asList(locationDate));
+        String errorText = String.format("Latest Delivery Date '%s' can only be provided with Place of Delivery.", locationDate.getDateValue());
+        validateHeaderLocationDate(Arrays.asList(location), "221024", errorText);
+    }
+
+    @Test
+    public void testcheckForHeaderLocationDateRangeAndFormat_ForError_221025() {
+        Location location = TestSupport.genRandomLocation(LocationType.PlaceOfDelivery);
+        LocationDate locationDate = TestSupport.genRandomLocationDate(LocationDateType.EarliestDepartureDate, DateFormat.CCYYMMDDHHMM);
+        locationDate.setDateValue(TestSupport.getFutureDate());
+        location.setLocationDates(Arrays.asList(locationDate));
+        String errorText = String.format("Earliest Departure Date '%s' can only be provided with Place of Receipt.", locationDate.getDateValue());
+        validateHeaderLocationDate(Arrays.asList(location), "221025", errorText);
+    }
+
+    private void validateHeaderLocationDate(List<Location> locationList, String errorCode, String errorText ) {
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setTransactionLocations(locationList);
+        rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertTrue(validationContext.hasValidationError());
+        ValidationError error = validationContext.getValidationErrors().stream().filter(x -> x.getCode().equals(errorCode)).findFirst().orElse(null);
+        Assert.assertNotNull(error);
+        Assert.assertEquals(errorText, error.getMessage());
     }
 }

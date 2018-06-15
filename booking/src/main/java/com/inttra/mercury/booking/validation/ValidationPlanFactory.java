@@ -155,6 +155,7 @@ public class ValidationPlanFactory {
         rules.add(requestLegValidations::executeRequestLegRules);
         rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
         rules.add(requestAmendLocationValidations::checkForLocationDates);
+        rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {

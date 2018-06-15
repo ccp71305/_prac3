@@ -26,7 +26,7 @@ PLACE OF DELIVERY
     Country:  AD/ADSJL_CNTRY_NAME
 
     LATEST DELIVERY DATE
-       2018-01-04
+       2018-01-08
 
 BOOKER
     Company:  999999/PARTYNAME_eXVJEU
@@ -79,7 +79,7 @@ PLACE OF DELIVERY
    Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      2018-01-04
+      2018-01-08
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:

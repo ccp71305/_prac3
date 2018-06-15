@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -31,6 +32,14 @@ public class ValidationHelper {
     }
 
     public List<ValidationError> checkForDateRange(Date date , MessageSupport messageSupport, String errorCode) {
+        if(date != null && dateValidations.isValidDateValue(date) && !dateValidations.isDateWithinRange(date)) {
+            return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
+                .systemdate(dateValidations.getSystemDate()).build());
+        }
+        return Collections.emptyList();
+    }
+
+    public List<ValidationError> checkForDateRange(LocationDate date , MessageSupport messageSupport, String errorCode) {
         if(date != null && dateValidations.isValidDateValue(date) && !dateValidations.isDateWithinRange(date)) {
             return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
                 .systemdate(dateValidations.getSystemDate()).build());

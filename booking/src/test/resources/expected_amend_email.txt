@@ -31,7 +31,7 @@ PLACE OF DELIVERY
     Country:  DE/TEST_CNTRY_NAME
 
     LATEST DELIVERY DATE
-       2018-01-04
+       2018-01-08
 
 BOOKER
     Company:  999999/QATest-Booking-Booker1
@@ -75,7 +75,7 @@ PLACE OF DELIVERY
    Subdivision Name:  SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      2018-01-04
+      2018-01-08
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
