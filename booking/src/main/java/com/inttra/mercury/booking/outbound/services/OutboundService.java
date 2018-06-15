@@ -13,17 +13,17 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public interface OutboundService<T extends Contract> {
+public interface OutboundService {
 
     public void processOutbound(Booking booking);
 
 	public void processOutbound(Booking booking, MetaData metaData);
 
 
-	public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
+	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
 									  MultivaluedHashMap<String, String> errors, MetaData metaData);
 
-	public void processInternalError(T inputContract, InternalException exception, MetaData metaData);
+	public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData);
 
     public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber);
 
