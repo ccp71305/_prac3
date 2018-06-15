@@ -92,6 +92,9 @@ public class BookingNoticeSearchResource {
             try {
                 LocalDateTime dateFrom = LocalDateTime.parse(from, LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
                 LocalDateTime dateTo = LocalDateTime.parse(to, LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
+                if (dateFrom.isAfter(dateTo)) {
+                    throw new WebApplicationException("Start date should be before or equal to end date", Response.Status.BAD_REQUEST);
+                }
                 return bookingNoticeService.findByDate(tenantContext, dateFrom, dateTo);
             } catch (DateTimeParseException e) {
                 throw new WebApplicationException("Invalid date format. Example format: 2018-04-09T10:15:29 or 2018-04-09", Response.Status.BAD_REQUEST);
