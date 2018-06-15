@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -52,7 +53,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
-public class OutboundServiceImpl<T extends Contract> implements OutboundService<T> {
+public class OutboundServiceImpl implements OutboundService {
 
     private EnrichmentService enrichmentService;
     private SubscriptionServiceImpl subscriptionService;
@@ -100,16 +101,16 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     @Override
     public void processOutbound(Booking booking, MetaData metaData) {
         CompletableFuture.runAsync(() -> {
-            MetaData newMetaData = metaData;
             try {
                 process(booking, metaData);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
-                eventLogger.logCloseWorkflowEvent(newMetaData, false);
-                processInternalError(booking,
+                processInternalError(inputContract,
                         new InternalException("Error in Outbound Service", ex), null);
+                eventLogger.logCloseWorkflowEvent(metaData, false);
+
             }
         });
     }
@@ -126,9 +127,9 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
                 log.error(ex.getMessage());
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
+                processInternalError(inputContract,
+                        new InternalException("Error in Outbound Service", ex), metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, false);
-                processInternalError(booking,
-                        new InternalException("Error in Outbound Service", ex), null);
             }
         });
     }
@@ -144,11 +145,14 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
-        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
-        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
+        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
-        
+        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
+
+
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
@@ -197,14 +201,16 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
+    public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
+
+        publishErrorsToTracking(inputContract, metaData, errors);
         if (inputContract == null || enrichedAttributes == null) {
             //TODO
             processAlert();
             return;
         }
-
+        
         TransactionParty party = null;
         if (inputContract.getBookingStateValue().isCarrierStatus()) {
             party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier)
@@ -245,9 +251,10 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
     }
 
     @Override
-    public void processInternalError(T inputContract, InternalException exception, MetaData metaData) {
+    public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
+        publishErrorsToTracking(inputContract, metaData, exception);
         outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
     }
 
@@ -273,13 +280,20 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
         bookingDetail.setPayload(contract);
         return bookingDetail;
     }
-
-
-
-    private void processInternalError(Booking booking, InternalException exception, MetaData metaData) {
-        BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
-        Contract inputContract = detail.getPayload();
-        processInternalError((T) inputContract, exception, metaData);
+    
+    private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors) {
+        Event event = eventLogger.logStartRunEvent(metaData);
+        Map<String, String> tokenAccumalator = new HashMap<>();
+        if (inputContract != null) {
+            tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, inputContract.getInttraReference());
+            tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, inputContract.getShipmentId());
+            tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, inputContract.getCarrierReferenceNumber());
+            tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, inputContract.getBookerId());
+            tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, inputContract.getCarrierId());
+            tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, inputContract.getShipperId());
+        }
+        tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(errors));
+        eventLogger.logCloseRunEvent(event, false, tokenAccumalator);
     }
 
     public void processAlert() {
