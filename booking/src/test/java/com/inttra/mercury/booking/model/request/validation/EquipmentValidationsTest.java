@@ -111,7 +111,7 @@ public class EquipmentValidationsTest {
     @Test
     public void testEquipmentHaulagePartyContactWithoutName() {
         Equipment equipment = TestSupport.getTestEquipment();
-    EquipmentHaulage haulage =
+        EquipmentHaulage haulage =
         EquipmentHaulage
                 .builder()
                 .points(Collections.singletonList(HaulagePoint
@@ -160,6 +160,54 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215295")).collect(Collectors.toList());
+        Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void haulageDate400Days() {
+        HaulageDate haulageDate = new HaulageDate();
+        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setDateFormat(DateFormat.CCYYMMDD);
+        haulageDate.setDateValue("20160101");
+
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                        .builder()
+                                        .dates(Collections.singletonList(haulageDate))
+                                        .build()))
+                .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("200669")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void haulageEmptyPickUpDateNeedsEmptyPickUpParty() {
+        HaulageDate haulageDate = new HaulageDate();
+        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(haulageDate))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("221092")).collect(Collectors.toList());
+
         Assert.assertEquals(1, errors.size());
     }
 

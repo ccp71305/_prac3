@@ -298,13 +298,13 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(Arrays.asList(equipment));
         rules.add(equipmentValidations::checkForHaulageDate);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-
+        List<ValidationError> errors = validationContext.getValidationErrors();
+        errors = errors.stream().filter(e -> e.getCode().equals("215343")).collect(Collectors.toList());
         String errorText = "A Date may not be provided for Subcontractor Party Type. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(2, validationContext.getValidationErrors().size());
-        Assert.assertEquals("215343", validationContext.getValidationErrors().get(0).getKey());
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(1, errors.size());
+        Assert.assertEquals("215343", errors.get(0).getKey());
+        Assert.assertEquals(errorText, errors.get(0).getMessage());
     }
 
     @Test
