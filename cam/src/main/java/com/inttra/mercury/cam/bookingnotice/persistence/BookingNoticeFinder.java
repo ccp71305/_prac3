@@ -40,6 +40,7 @@ public class BookingNoticeFinder {
     public Optional<BookingNotice> findRelatedBookingNoticeRequest(TenantContext tenantContext, BookingNotice bookingNotice) {
         return findRelatedBookingNotices(tenantContext, bookingNotice).stream()
                 .filter(BookingState::isRequest)
+                .filter(BookingState::isExternalSource)
                 .findFirst();
     }
 

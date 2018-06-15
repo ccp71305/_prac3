@@ -1,10 +1,12 @@
 package com.inttra.mercury.cam.core;
 
+import javax.inject.Singleton;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Testing purpose only
  */
+@Singleton
 public class CompactIntegerIdFactory implements IdFactory {
     private final AtomicInteger nextId = new AtomicInteger(0);
     @Override
