@@ -48,13 +48,15 @@ public class Subscription {
     }
     
     public boolean isConvertContainerCodes() {
+        boolean result = false;
         try {
-            String convertContainerCodes = preferences.get(CONVERTCONTAINERCODES);
+            String convertContainerCodes = preferences.get(CONVERTCONTAINERCODES.getCode());
             if (convertContainerCodes != null) {
-                return Boolean.valueOf(convertContainerCodes);
+                result = Boolean.valueOf(convertContainerCodes);
             }
-        } finally {
-            return false;
+        } catch (Exception ex){
+            result = false;
         }
+        return result;
     }
 }
