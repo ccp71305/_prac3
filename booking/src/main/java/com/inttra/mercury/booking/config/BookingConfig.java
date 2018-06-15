@@ -30,5 +30,8 @@ public class BookingConfig extends ApplicationConfiguration {
 
 	@NotNull
 	private EmailSenderConfig emailSenderConfig;
+	
+	@NotNull
+	private ContainerEventsConfig containerEventsConfig;
 
 }

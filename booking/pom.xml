@@ -64,6 +64,16 @@
                 </exclusion>
             </exclusions>
         </dependency>
+	<dependency>
+	    <groupId>com.syncron.amazonaws</groupId>
+	    <artifactId>simba-athena-jdbc-driver</artifactId>
+	    <version>2.0.2</version>
+	</dependency>
+	<dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-athena</artifactId>
+            <version>${aws.java.sdk.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-sns</artifactId>
