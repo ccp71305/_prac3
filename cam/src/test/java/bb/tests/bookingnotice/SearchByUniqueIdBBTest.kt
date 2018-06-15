@@ -39,7 +39,7 @@ class SearchByUniqueIdBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        val response = BookingNoticeFunctions.submit(bookingNotices)
+        val response = BookingNoticeFunctions.save(bookingNotices)
         val list = BookingNoticeFunctions.findByTrackingId(response.trackingId)
         val uniqueId = list.first().uniqueId
 
@@ -91,7 +91,7 @@ class SearchByUniqueIdBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        val response = BookingNoticeFunctions.submit(bookingNotices)
+        val response = BookingNoticeFunctions.save(bookingNotices)
         val list = BookingNoticeFunctions.findByTrackingId(response.trackingId)
         val uniqueId = "non existings"
 

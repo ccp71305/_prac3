@@ -8,7 +8,7 @@ import javax.ws.rs.core.HttpHeaders
 object SupplyFunctions {
     private val accessToken = "Bearer {{user_access_token}}"
 
-    fun post(supplies: MultiSupply) : Array<Supply> {
+    fun save(supplies: MultiSupply) : Array<Supply> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)
@@ -19,7 +19,7 @@ object SupplyFunctions {
                 .extract().body().`as`(Array<Supply>::class.java)
     }
 
-    fun getByDate(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<Supply> {
+    fun findByDateRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<Supply> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)

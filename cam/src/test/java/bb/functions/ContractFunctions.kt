@@ -7,7 +7,7 @@ import javax.ws.rs.core.HttpHeaders
 object ContractFunctions {
     private val accessToken = "Bearer {{user_access_token}}"
 
-    fun post(contract: Contract) : Contract {
+    fun save(contract: Contract) : Contract {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)
@@ -18,7 +18,7 @@ object ContractFunctions {
                 .extract().body().`as`(Contract::class.java)
     }
 
-    fun get() : Array<Contract> {
+    fun findAll() : Array<Contract> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)

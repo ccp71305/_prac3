@@ -8,7 +8,7 @@ import javax.ws.rs.core.HttpHeaders
 object ForecastFunctions {
     private val accessToken = "Bearer {{user_access_token}}"
 
-    fun post(forecasts: MultiForecast) : Array<Forecast> {
+    fun save(forecasts: MultiForecast) : Array<Forecast> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)

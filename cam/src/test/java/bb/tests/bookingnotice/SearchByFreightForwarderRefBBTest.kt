@@ -5,7 +5,6 @@ import bb.functions.*
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +37,7 @@ class SearchByFreightForwarderRefBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        BookingNoticeFunctions.submit(bookingNotices)
+        BookingNoticeFunctions.save(bookingNotices)
 
         //when
         val list = BookingNoticeFunctions.findByFFRefId("FFREF1")
@@ -88,7 +87,7 @@ class SearchByFreightForwarderRefBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        BookingNoticeFunctions.submit(bookingNotices)
+        BookingNoticeFunctions.save(bookingNotices)
 
         //when
         val list = BookingNoticeFunctions.findByFFRefId("non existings")

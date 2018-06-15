@@ -41,10 +41,10 @@ class SearchByTrackingIdBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        val response = BookingNoticeFunctions.post(bookingNotices)
+        val response = BookingNoticeFunctions.save(bookingNotices)
 
         //when
-        val actual = BookingNoticeFunctions.getByTrackingId(response.trackingId)
+        val actual = BookingNoticeFunctions.findByTrackingId(response.trackingId)
 
         //then
         actual.toJson() shouldBe """
@@ -93,7 +93,7 @@ class SearchByTrackingIdBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        val response = BookingNoticeFunctions.submit(bookingNotices)
+        val response = BookingNoticeFunctions.save(bookingNotices)
         val nonExistingId = "some non existing"
 
         //when

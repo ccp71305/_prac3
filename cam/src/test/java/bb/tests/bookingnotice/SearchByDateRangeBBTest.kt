@@ -5,7 +5,6 @@ import bb.functions.*
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
-import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.Before
 import org.junit.Rule
@@ -39,7 +38,7 @@ class SearchByDateRangeBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        BookingNoticeFunctions.submit(bookingNotices)
+        BookingNoticeFunctions.save(bookingNotices)
 
         //when
         val list = BookingNoticeFunctions.findByDateRange("2018-04-09", "2018-04-09T10:15:30")
@@ -89,7 +88,7 @@ class SearchByDateRangeBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        BookingNoticeFunctions.submit(bookingNotices)
+        BookingNoticeFunctions.save(bookingNotices)
 
         //when
         val list = BookingNoticeFunctions.findByDateRange("2020-04-09", "2020-04-09")
