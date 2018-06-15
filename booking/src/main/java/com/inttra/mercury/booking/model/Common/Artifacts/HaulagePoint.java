@@ -40,7 +40,11 @@ public class HaulagePoint {
     private static final String ERROR_215294 = "215294";
 
     // check Equipment Positioning Time Component
-    public  List<ValidationError> checkHaulageDateFormat(List<HaulageDateType> validHaulageDateSet, HaulagePoint haulagePoint, String equipmentSizeCode, int equipmentIndex, ValidationHelper validationHelper) {
+    public  List<ValidationError> checkHaulageDateFormat(List<HaulageDateType> validHaulageDateSet,
+                                                         HaulagePoint haulagePoint,
+                                                         String equipmentSizeCode,
+                                                         int equipmentIndex,
+                                                         ValidationHelper validationHelper) {
         List<ValidationError> errors = new ArrayList<>();
 
         if (haulagePoint != null && haulagePoint.getDates() != null) {
