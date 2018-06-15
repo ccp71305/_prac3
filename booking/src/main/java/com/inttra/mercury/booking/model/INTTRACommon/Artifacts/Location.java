@@ -103,7 +103,7 @@ public class Location {
      */
     @JsonIgnore
     @DynamoDBIgnore
-    public String formattedLocation() {
+    public String getFormattedLocation() {
         String location = Stream.of(city, subdivision, (country.getCountryCodeValue() != null)
             ? country.getCountryCodeValue() : country.getCountryName())
             .filter(Objects::nonNull)

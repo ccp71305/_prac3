@@ -203,7 +203,9 @@
             <span class="w">
      </span><br/><br/>
             <span class="t">
-The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
+            The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request
+            {{~else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}}
+            was processed by INTTRA on {{ProcessedTimeInGMT }}
      </span>
         </td>
     </tr>
@@ -259,9 +261,13 @@ The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{
             <strong>
                 INTTRA REFERENCE NUMBER
             </strong><br/>
-            <span class="data_nopad">
-                {{Contract.inttraReference}}<br/>
-            </span>
+            {{#if Contract.inttraReference }}
+                <span class="data_nopad">
+                    {{ Contract.inttraReference}}
+                </span>
+            {{~ else }}
+                Not Provided<br/>
+            {{/if}}
         </td>
     </tr>
     
@@ -271,18 +277,26 @@ The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{
             <strong>
                 CARRIER BOOKING NUMBER
             </strong><br/>
-            <span class="data_nopad">
-                {{Contract.carrierReferenceNumber}}<br/>
-            </span>
+            {{#if Contract.carrierReferenceNumber }}
+                <span class="data_nopad">
+                    {{ Contract.carrierReferenceNumber}}
+                </span>
+            {{~ else }}
+                Not Provided<br/>
+            {{/if}}
         </td>
         
         <td>
             <strong>
                 CUSTOMER SHIPMENT ID
             </strong><br/>
-            <span class="data_nopad">
-                {{~Contract.shipmentId~}}
-            </span>
+            {{#if Contract.shipmentId }}
+                <span class="data_nopad">
+                    {{ Contract.shipmentId}}
+                </span>
+            {{~ else }}
+                Not Provided<br/>
+            {{/if}}
         </td>
     </tr>
     
@@ -293,59 +307,63 @@ The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{
                 REFERENCE NUMBERS
             </strong><br/><br/>
 
+             <strong>
+                TARIFF NUMBER <br/>
+            </strong>
             {{~#if FreightTariffNumber }}
                 {{#each FreightTariffNumber }}
-                 <strong>
-                    TARIFF NUMBER <br/>
-                </strong>
                 <span class="data_nopad">
                     {{ referenceValue }}<br/>
                 </span>
                 {{/each ~}}
-                <br/>
-            {{~/if ~}}
-            
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}<br/>
+
+            <strong>
+                TARIFF NUMBER<br/>
+            </strong>
             {{~#if FreightTariffNumber }}
                 {{#each FreightTariffNumber }}
-                 <strong>
-                    TARIFF NUMBER <br/>
-                </strong>
                 <span class="data_nopad">
                     {{ referenceValue }}<br/>
                 </span>
                 {{/each ~}}
-                <br/>
-            {{~/if ~}}
-            
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}<br/>
+
+            <strong>
+                AGENT'S REFERENCE NUMBER <br/>
+            </strong>
             {{~#if OutboundBookingAgentRefNumber }}
                 {{#each OutboundBookingAgentRefNumber }}
-                 <strong>
-                    AGENT'S REFERENCE NUMBER <br/>
-                </strong>
                 <span class="data_nopad">
                     {{ referenceValue }}<br/>
                 </span>
                 {{/each ~}}
-                <br/>
-            {{~/if ~}}
-            
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}<br/>
+
+            <strong>
+                AGENT'S REFERENCE NUMBER <br/>
+            </strong>
             {{~#if OutboundBookingAgentRefNumber }}
                 {{#each OutboundBookingAgentRefNumber }}
-                 <strong>
-                    AGENT'S REFERENCE NUMBER <br/>
-                </strong>
                 <span class="data_nopad">
                     {{ referenceValue }}<br/>
                 </span>
                 {{/each ~}}
-                <br/>
-            {{~/if ~}}
-            
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}<br/>
+
+            <strong>
+                EXPORT LICENSE NUMBER <br/>
+            </strong>
             {{~#if ExportLicenseNumber }}
                 {{#each ExportLicenseNumber }}
-                 <strong>
-                    EXPORT LICENSE NUMBER <br/>
-                </strong>
                 <span class="data_nopad">
                     {{ referenceValue }}<br/>
                 </span>
@@ -356,69 +374,102 @@ The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{
                    <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
                 {{~/if ~}}
                 {{/each ~}}
-                <br/>
-            {{~/if ~}}
-            
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}<br/>
+
+            <strong>
+                CONTRACT PARTY REFERENCE NUMBER(S)
+            </strong><br/>
             {{~#if ContractPartyReferenceNumber }}
-                <strong>CONTRACT PARTY REFERENCE NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
-            
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
+
+            <strong>
+                B/L REFERENCE NUMBER(S)
+            </strong><br/>
             {{~#if BillOfLadingNumber }}
-                <strong>B/L REFERENCE NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
 
+            <strong>
+                CONSIGNEE'S REFERENCE NUMBER(S)
+            </strong><br/>
             {{~#if ConsigneeReferenceNumber }}
-                <strong>CONSIGNEE'S REFERENCE NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
 
+            <strong>
+                FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+            </strong><br/>
             {{~#if FreightForwarderRefNumber }}
-                <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
 
+            <strong>
+                SHIPPER'S REFERENCE NUMBER(S)
+            </strong><br/>
             {{~#if ShipperReferenceNumber }}
-                <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
 
+            <strong>
+                PURCHASE ORDER NUMBER(S)
+            </strong><br/>
             {{~#if PurchaseOrderNumber }}
-                <strong>PURCHASE ORDER NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
 
+            <strong>
+                VEHICLE IDENTIFICATION NUMBER(S)
+            </strong><br/>
             {{~#if VehicleIdentificationNumber }}
-                <strong>VEHICLE IDENTIFICATION NUMBER(S)</strong><br/>
                 <span class="data_nopad">
                     {{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}
                     {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
                 </span><br/>
-            {{/if ~}}
+            {{~ else }}
+                Not Provided<br/>
+            {{/if ~}}<br/>
         </td>
         
         <td>
             <strong>BOOKING OFFICE</strong><br/>
-            <span class="data_nopad">{{ BookingOffice.formattedLocation }} </span>
+            {{#if BookingOffice }}
+                <span class="data_nopad">{{ BookingOffice.formattedLocation }} </span><br/>
+            {{~ else }}
+                Not Provided<br/>
+            {{/if}}
         </td>
     </tr>
     
@@ -443,28 +494,67 @@ The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{
             
             
             <strong>NATURE OF CARGO</strong><br/>
-            <span class="data_nopad">
-               Out Of Guage Cargo
-              <br/>
-              <br/>
-            </span>
-            
+            {{~#if Contract.cargoHazardousIndicator }}
+                <span class="data_nopad">
+                   Booking Contains Hazardous Cargo
+                </span><br/>
+            {{~/if ~}}
+            {{~#if Contract.cargoControlledEnvironmentIndicator }}
+                <span class="data_nopad">
+                   Controlled Enviroment (Reefer)
+                </span><br/>
+            {{~/if ~}}
+            {{~#if Contract.cargoEnvironmentalPollutantIndicator }}
+                <span class="data_nopad">
+                   Booking contains Enviromental Pollutant
+                </span><br/>
+            {{~/if ~}}
+            {{~#if Contract.cargoOutofGaugeIndicator }}
+                <span class="data_nopad">
+                   Out of Gauge Cargo
+                </span><br/>
+            {{~/if ~}}<br/>
+
             <strong>CUSTOMER PREFERENCES</strong><br/>
-            <span class="data_nopad">
-                Distinct Release Number Per Container<br/><br/>
-            </span>
-            <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong><br/>
-            <span class="data_nopad">
-                Carrier does NOT File<br/>
-                Filer ID/SCAC: ABC<br/><br/>
-            </span>
+            {{~#if Contract.perContainerReleaseFlag }}
+                <span class="data_nopad">
+                    Distinct Release Number Per Container<br/>
+                </span>
+            {{~/if ~}}
+            {{~#if Contract.complianceDetails.filerID }}
+                <span class="data_nopad">
+                    Customer to Perform AMS Filing<br/>
+                </span>
+            {{~/if ~}}<br/>
+
+            {{~#if Contract.complianceDetails.filerID }}
+                <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong><br/>
+                <span class="data_nopad">
+                    Carrier does NOT File<br/>
+                    Filer ID/SCAC: {{ Contract.complianceDetails.filerID }}<br/>
+                </span><br/>
+            {{~/if ~}}
+
             <strong>UNIQUE CONSIGNMENT NUMBER</strong><br/>
-            <span class="data_nopad">1000837485</span><br/><br/>
+            {{~#if UniqueConsignmentNumber }}
+                {{#each UniqueConsignmentNumber }}<span class="data_nopad">{{ referenceValue }}</span><br/>{{/each }}
+            {{~ else }}
+                Not Provided<br>
+            {{~/if ~}}<br/>
+
             <strong>CARGO CONTROL NUMBER</strong><br/>
-            <span class="data_nopad">7750837485</span><br/><br/>
+            {{~#if CanadianCargoControlNumber }}
+                {{#each CanadianCargoControlNumber }}<span class="data_nopad">{{ referenceValue }}</span><br/>{{/each }}
+            {{~ else }}
+                Not Provided<br>
+            {{~/if ~}}<br/>
+
             <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
-            <span class="data_nopad">20-Mar-2018, 10:45 GMT</span><br/>
-            <br/>
+            {{~#if Contract.creationDate.dateValue }}
+                <span class="data_nopad">{{ Contract.creationDate.formattedDate }}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if ~}}<br/>
         </td>
     </tr>
     <tr valign="top">
@@ -506,79 +596,95 @@ The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{
     </tr>
     <tr valign="top">
         <td>
-            
             <strong>MOVE TYPE</strong><br/>
-            
-            <span class="data_nopad">Door To Door</span>
-        
+            {{~#if Contract.moveType }}
+                <span class="data_nopad">{{ Contract.moveType.description }}</span>
+            {{~/if ~}}
         </td>
+
         <td>
             <strong>PLACE OF CARRIER RECEIPT</strong><br/>
-            
-            
-            <span class="data_nopad">ROTTERDAM, NETHERLANDS (NLRTM) </span><br/>
+            {{~#if PlaceOfReceipt }}
+                <span class="data_nopad">{{ PlaceOfReceipt.formattedLocation }}</span><br/>
             <br/>
-            
-            
+            {{~ else }}
+                Not Provided<br>
+            {{~/if }}
+
             <strong>ETD</strong><br/>
-            <span class="data_nopad">11-Mar-2018</span>
-        
-        
+            {{#if PlaceOfReceipt.locationDate.dateValue}}
+               <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDate }}</span><br/>
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}
         </td>
+
         <td colspan="2">
             <strong>PLACE OF CARRIER DELIVERY</strong><br/>
-            
-            
-            <span class="data_nopad">NEW YORK, UNITED STATES OF AMERICA (USNYC) </span><br/>
+            {{~#if PlaceOfDelivery }}
+                <span class="data_nopad">{{ PlaceOfDelivery.formattedLocation }}</span><br/>
             <br/>
-            
-            
-            <strong>ETA</strong><br/>
-            <span class="data_nopad">11-Apr-2018, 00:45</span>
-        
-        
+            {{~ else }}
+                Not Provided<br>
+            {{~/if }}
+
+            <strong>ETD</strong><br/>
+            {{#if PlaceOfDelivery.locationDate.dateValue}}
+               <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDate }}</span><br/>
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if ~}}
         </td>
     </tr>
+
     <tr valign="top">
         <td>
-            
-            
             <strong>
                 CARRIER, VESSEL, COUNTRY, LLOYD'S CODE, VOYAGE
             </strong>
             <br/>
-            
-            
+            {{#if FirstMainCarriage }}
             <span class="data_nopad">
-       CA20, VESSEL NAME AN35, US, LLOYDSCOD, VOYAGENUMBER AN17
-       <br/>
-      </span>
-        
-        
+                {{ FirstMainCarriage.carrierScac }}, {{ FirstMainCarriage.vesselName }},
+                {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }},
+                {{ FirstMainCarriage.lloydsCode }}, {{ FirstMainCarriage.conveyanceNumber }}
+            </span>
+            {{~ else }}
+                Not Provided<br>
+            {{/if}}<br/>
         </td>
+
         <td>
-            
             <strong>MAIN PORT OF LOAD</strong><br/>
-            
-            <span class="data_nopad">NEWYORK AN 256, NEWYORK CITY AN70, UNITED STATES OF AMERICA AN70 (USNYC) </span><br/>
-            <br/>
-            
-            
+            {{#if PlaceOfLoad }}
+            <span class="data_nopad">{{ PlaceOfLoad.formattedLocation }}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if}}<br/>
+
             <strong>SAIL DATE</strong><br/>
-            <span class="data_nopad">11-Apr-2018</span>
-        
+            {{#if PlaceOfLoad.locationDate }}
+            <span class="data_nopad">{{ PlaceOfLoad.locationDate.formattedDate}}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if}}<br/>
         </td>
+
         <td colspan="2">
             
             <strong>MAIN PORT OF DISCHARGE</strong><br/>
-            
-            <span class="data_nopad">ROTTERDAM AN 256, ROTTERDAM CITY AN70, NETHERLANDS COUNTRY AN70 (NLRTM) </span><br/>
-            <br/>
-            
-            
+            {{#if PlaceOfDischarge }}
+            <span class="data_nopad">{{ PlaceOfDischarge.formattedLocation }}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if}}<br/>
+
             <strong>ESTIMATED ARRIVAL DATE</strong><br/>
-            <span class="data_nopad">12-Apr-2018 23:45</span><br/>
-        
+            {{#if PlaceOfDischarge.locationDate }}
+            <span class="data_nopad">{{ PlaceOfDischarge.locationDate.formattedDate}}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if}}<br/>
         </td>
     </tr>
     </tbody>
