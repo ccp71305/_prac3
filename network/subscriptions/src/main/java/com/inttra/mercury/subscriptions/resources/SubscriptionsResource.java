@@ -41,7 +41,6 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
     public Subscription createOrUpdate(@Valid Subscription subscription) {
         return subscriptionsService.createOrUpdate(subscription);
     }

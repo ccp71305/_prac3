@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -36,7 +37,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
-            moduleType.name(), String.valueOf(companyId),
+            new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
             "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
         return subscriptions
             .stream()
