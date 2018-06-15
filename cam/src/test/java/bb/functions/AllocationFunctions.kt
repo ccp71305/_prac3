@@ -26,7 +26,7 @@ object AllocationFunctions {
                 .first()
     }
 
-    fun findByDateRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<AllocationDetails> {
+    fun findByWeekRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<AllocationDetails> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)

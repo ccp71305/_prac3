@@ -18,7 +18,7 @@ object SupplyFunctions {
                 .extract().body().`as`(Array<Supply>::class.java)
     }
 
-    fun findByDateRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<Supply> {
+    fun findByWeekRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<Supply> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
