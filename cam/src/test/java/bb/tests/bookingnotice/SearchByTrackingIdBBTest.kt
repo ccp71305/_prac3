@@ -40,10 +40,10 @@ class SearchByTrackingIdBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
-        val response = BookingNoticeFunctions.submit(bookingNotices)
+        val response = BookingNoticeFunctions.post(bookingNotices)
 
         //when
-        val actual = BookingNoticeFunctions.findByTrackingId(response.trackingId)
+        val actual = BookingNoticeFunctions.getByTrackingId(response.trackingId)
 
         //then
         actual.toJson() shouldBe """

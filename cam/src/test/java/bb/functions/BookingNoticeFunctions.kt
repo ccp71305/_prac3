@@ -8,7 +8,7 @@ import javax.ws.rs.core.HttpHeaders
 object BookingNoticeFunctions {
     private val accessToken = "Bearer {{user_access_token}}"
 
-    fun submit(bookingNotices: Array<BookingNotice>, sync: Boolean = true): BookingNoticeResponse {
+    fun post(bookingNotices: Array<BookingNotice>, sync: Boolean = true): BookingNoticeResponse {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)
@@ -19,7 +19,7 @@ object BookingNoticeFunctions {
                 .extract().body().`as`(BookingNoticeResponse::class.java)
     }
 
-    fun findByTrackingId(trackingId: String): Array<BookingNotice> {
+    fun getByTrackingId(trackingId: String): Array<BookingNotice> {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, accessToken)

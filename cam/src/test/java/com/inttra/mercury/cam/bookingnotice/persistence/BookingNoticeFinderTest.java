@@ -5,6 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
+import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -14,10 +15,10 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -53,12 +54,7 @@ public class BookingNoticeFinderTest {
         final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
                 .inttraReference(INTTRA_REFERENCE)
                 .build();
-        given(bookingNoticeService.findByINTTRARef(any(), eq(INTTRA_REFERENCE)))
-                .willReturn(Arrays.asList(bookingNotice1, bookingNotice2));
-        given(bookingNoticeService.findByCarrierBookingNumber(any(), eq(CARRIER_BOOKING_NUMBER)))
-                .willReturn(Collections.singletonList(bookingNotice1));
-        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
-                .willReturn(Collections.emptyList());
+        saveBookingNotices(bookingNotice1, bookingNotice2);
 
         //when
         final BookingNotice bookingNotice = new BookingNoticeBuilder()
@@ -84,12 +80,7 @@ public class BookingNoticeFinderTest {
         final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
                 .inttraReference(INTTRA_REFERENCE)
                 .build();
-        given(bookingNoticeService.findByINTTRARef(any(), eq(INTTRA_REFERENCE)))
-                .willReturn(Collections.singletonList(bookingNotice2));
-        given(bookingNoticeService.findByCarrierBookingNumber(any(), eq(CARRIER_BOOKING_NUMBER)))
-                .willReturn(Collections.singletonList(bookingNotice1));
-        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
-                .willReturn(Collections.singletonList(bookingNotice1));
+        saveBookingNotices(bookingNotice1, bookingNotice2);
 
         //when
         final BookingNotice bookingNotice = new BookingNoticeBuilder()
@@ -115,12 +106,7 @@ public class BookingNoticeFinderTest {
         final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
                 .carrierBookingNumber(CARRIER_BOOKING_NUMBER)
                 .build();
-        given(bookingNoticeService.findByINTTRARef(any(), eq(INTTRA_REFERENCE)))
-                .willReturn(Collections.singletonList(bookingNotice1));
-        given(bookingNoticeService.findByCarrierBookingNumber(any(), eq(CARRIER_BOOKING_NUMBER)))
-                .willReturn(Collections.singletonList(bookingNotice2));
-        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
-                .willReturn(Collections.singletonList(bookingNotice1));
+        saveBookingNotices(bookingNotice1, bookingNotice2);
 
         //when
         final BookingNotice bookingNotice = new BookingNoticeBuilder()
@@ -145,10 +131,7 @@ public class BookingNoticeFinderTest {
         final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
                 .carrierBookingNumber(CARRIER_BOOKING_NUMBER)
                 .build();
-        given(bookingNoticeService.findByCarrierBookingNumber(any(), eq(CARRIER_BOOKING_NUMBER)))
-                .willReturn(Collections.singletonList(bookingNotice2));
-        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
-                .willReturn(Collections.singletonList(bookingNotice1));
+        saveBookingNotices(bookingNotice1, bookingNotice2);
 
         //when
         final BookingNotice bookingNotice = new BookingNoticeBuilder()
@@ -165,6 +148,24 @@ public class BookingNoticeFinderTest {
     }
 
     @Test
+    public void shouldFindRelatedBookingNotices5() {
+        //given
+
+        //when
+        final BookingNotice bookingNotice = new BookingNoticeBuilder()
+                .freightForwarderReference(FREIGHT_FORWARDER_REFERENCE)
+                .carrierBookingNumber(CARRIER_BOOKING_NUMBER)
+                .build();
+        final List<BookingNotice> relatedBookingNotices =
+                bookingNoticeFinder.findRelatedBookingNotices(null, bookingNotice);
+
+        //then
+        assertThat(relatedBookingNotices).containsExactlyInAnyOrder(
+                bookingNotice
+        );
+    }
+
+    @Test
     public void shouldIgnoreInvalidBookingNotices() {
         //given
         final BookingNotice bookingNotice1 = new BookingNoticeBuilder()
@@ -174,14 +175,8 @@ public class BookingNoticeFinderTest {
         final BookingNotice bookingNotice2 = new BookingNoticeBuilder()
                 .freightForwarderReference(FREIGHT_FORWARDER_REFERENCE)
                 .build();
-        given(bookingNoticeService.findByINTTRARef(any(), eq(INTTRA_REFERENCE)))
-                .willReturn(Collections.singletonList(bookingNotice1));
-        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
-                .willReturn(Arrays.asList(bookingNotice1, bookingNotice2));
-
-        BookingNoticeView view = new BookingNoticeView();
-        view.onRejected(null);
-        given(viewRecovery.recover(eq(bookingNotice2))).willReturn(view);
+        saveBookingNotices(bookingNotice1, bookingNotice2);
+        markBookingNoticesAsInvalid(bookingNotice2);
 
         //when
         final BookingNotice bookingNotice = new BookingNoticeBuilder()
@@ -194,6 +189,32 @@ public class BookingNoticeFinderTest {
         assertThat(relatedBookingNotices).containsExactlyInAnyOrder(
                 bookingNotice1, bookingNotice
         );
+    }
+
+    private void saveBookingNotices(BookingNotice... bookingNotices) {
+        final List<BookingNotice> inttraBookingNotices = Arrays.stream(bookingNotices)
+                .filter(bN -> StringUtils.isNotBlank(bN.getInttraReference())).collect(toList());
+        given(bookingNoticeService.findByINTTRARef(any(), eq(INTTRA_REFERENCE)))
+                .willReturn(inttraBookingNotices);
+
+        final List<BookingNotice> carrierBookingNotices = Arrays.stream(bookingNotices)
+                .filter(bN -> StringUtils.isNotBlank(bN.getCarrierBookingNumber())).collect(toList());
+        given(bookingNoticeService.findByCarrierBookingNumber(any(), eq(CARRIER_BOOKING_NUMBER)))
+                .willReturn(carrierBookingNotices);
+
+        final List<BookingNotice> freightForwarderBookingNotices = Arrays.stream(bookingNotices)
+                .filter(bN -> StringUtils.isNotBlank(bN.getFreightForwarderReference())).collect(toList());
+        given(bookingNoticeService.findByFreightForwarderRef(any(), eq(FREIGHT_FORWARDER_REFERENCE)))
+                .willReturn(freightForwarderBookingNotices);
+    }
+
+    private void markBookingNoticesAsInvalid(BookingNotice... bookingNotices) {
+        BookingNoticeView view = new BookingNoticeView();
+        view.onRejected(null);
+
+        for (BookingNotice bookingNotice : bookingNotices) {
+            given(viewRecovery.recover(eq(bookingNotice))).willReturn(view);
+        }
     }
 
     private class BookingNoticeBuilder {
