@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.DateValidations;
-import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;

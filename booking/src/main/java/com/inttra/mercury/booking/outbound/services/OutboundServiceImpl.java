@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -172,6 +173,7 @@ public class OutboundServiceImpl<T extends Contract> implements OutboundService<
             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
             
             Contract copyOfContract = enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+
             // send to transformer
             subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(), 
                     metaData, subscriptionEvent, subscriptionTokens);
