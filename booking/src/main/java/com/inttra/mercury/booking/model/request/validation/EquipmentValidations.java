@@ -98,7 +98,7 @@ public class EquipmentValidations {
 
                         for (Contact contact : haulageParty.getContacts()) {
                             if (contact.getContactType().equals(ContactType.InformationContact)) {
-                                boolean contactDetailsExist = false;
+                                boolean contactDetailsExist;
                                 // either of Phone, fax, Email exist
                                 contactDetailsExist = (!(contact.getEmails() == null || contact.getEmails().isEmpty())
                                         || !(contact.getFaxes() == null || contact.getFaxes().isEmpty())

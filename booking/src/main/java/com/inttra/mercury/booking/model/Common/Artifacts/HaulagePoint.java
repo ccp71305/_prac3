@@ -42,8 +42,14 @@ public class HaulagePoint {
     // check Equipment Positioning Time Component
     public  List<ValidationError> checkHaulageDateFormat(List<HaulageDateType> validHaulageDateSet, HaulagePoint haulagePoint, String equipmentSizeCode, int equipmentIndex, ValidationHelper validationHelper) {
         List<ValidationError> errors = new ArrayList<>();
-        if (haulagePoint != null && haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
-            PartyRole partyRole = haulagePoint.getHaulageParty().calcPartyRole();
+
+        if (haulagePoint != null && haulagePoint.getDates() != null) {
+
+            PartyRole partyRole = null;
+            if (haulagePoint.getHaulageParty() != null) {
+                partyRole = haulagePoint.getHaulageParty().calcPartyRole();
+            }
+            PartyRole finalPartyRole = partyRole;
             haulagePoint.getDates().stream().filter(Objects::nonNull).forEach(haulageDate -> {
 
                 if (validHaulageDateSet.contains(haulageDate.getDateType()) &&
@@ -52,7 +58,7 @@ public class HaulagePoint {
                         errors.add(ValidationError.builder(messages, ERROR_215294)
                                 .locationDateType(haulageDate.getDateType().getDescription())
                                 .datevalue(haulageDate.getDateValue())
-                                .locationType(getHaulageLocationTypeDescription(partyRole.toString()))
+                                .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
                                 .actualLength(equipmentIndex)
                                 .equipmentSizeCodeType(equipmentSizeCode)
                                 .build());
@@ -60,7 +66,7 @@ public class HaulagePoint {
                         errors.add(ValidationError.builder(messages, ERROR_215295)
                                 .locationDateType(haulageDate.getDateType().getDescription())
                                 .datevalue(haulageDate.getDateValue())
-                                .locationType(getHaulageLocationTypeDescription(partyRole.toString()))
+                                .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
                                 .actualLength(equipmentIndex)
                                 .equipmentSizeCodeType(equipmentSizeCode)
                                 .build());
