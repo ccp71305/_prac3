@@ -20,3 +20,9 @@ fun <T> String.fromJson(classOfT: Class<T>): T {
 infix fun String.shouldBe(json: String) {
     ObjectAssert(this.toJsonTree()).isEqualTo(json.toJsonTree())
 }
+
+class NotFound404Exception : RuntimeException()
+
+class BadRequest400Exception(message: String) : RuntimeException(message)
+
+class UnexpectedWebException : RuntimeException()

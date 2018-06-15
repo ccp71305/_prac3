@@ -32,7 +32,6 @@ public class ResponseHandler {
     }
 
     public BookingNoticeResponse createRequestEntityLargeErrorResponse() {
-        return createResponse(UUID.randomUUID().toString(), "Request Entity Large");
+        return createResponse(null, "Request Entity Large");
     }
-
 }

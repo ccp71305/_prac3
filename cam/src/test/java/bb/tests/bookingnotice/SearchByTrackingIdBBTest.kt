@@ -8,6 +8,7 @@ import bb.functions.toJson
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +25,7 @@ class SearchByTrackingIdBBTest {
     }
 
     @Test
-    fun `should return by tracking id`() {
+    fun `should find booking notices by tracking id`() {
         //given
         val bookingNotices = """
         [
@@ -73,5 +74,33 @@ class SearchByTrackingIdBBTest {
               }
            ]
        """
+    }
+
+    @Test
+    fun `should find nothing by non existing tracking id`() {
+        //given
+        val bookingNotices = """
+        [
+            {
+                "state": "Confirm",
+                "createdDateTimeUTC":"2018-04-18T03:00:00.000",
+                "references": [
+                    {
+                        "type": "FFReferenceNumber",
+                        "value": "FFREF1"
+                    }
+                ]
+            }
+        ]
+        """.fromJson(Array<BookingNotice>::class.java)
+        val response = BookingNoticeFunctions.submit(bookingNotices)
+        val nonExistingId = "some non existing"
+
+        //when
+        val actual = BookingNoticeFunctions.findByTrackingId(nonExistingId)
+
+        //then
+        assertThat(response.trackingId).isNotEqualTo(nonExistingId)
+        actual.toJson() shouldBe "[]"
     }
 }
