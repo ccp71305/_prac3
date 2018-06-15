@@ -81,7 +81,7 @@ public class AllocationMatchingBBTest {
         int week = 201819;
         Forecast[] forecastWithAllocations = getForecasts(week, week);
         assertThat(forecastWithAllocations[0].getAllocations()).hasSize(1);
-        assertThat(forecastWithAllocations[0].getAllocations().get(0).getFFReferenceNumber()).isEqualTo(bookingNoticeRequest.getFreightForwarderReference());
+        assertThat(forecastWithAllocations[0].getAllocations().get(0).getFFReferenceNumbers().get(0)).isEqualTo(bookingNoticeRequest.getFreightForwarderReference());
 
         Contract[] theContract = getContracts();
         assertThat(theContract).hasSize(1);

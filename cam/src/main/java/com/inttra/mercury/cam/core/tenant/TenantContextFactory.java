@@ -33,7 +33,6 @@ public class TenantContextFactory {
                 .globalParticipantId(globalParticipantId)
                 .networkParticipantId(inttraPrincipal.getNetworkParticipantId())
                 .companyId(inttraCompanyId)
-                .companyName(inttraPrincipal.getCompanyName())
                 .shipper(isShipper(participant));
 
         if (inttraPrincipal instanceof User) {

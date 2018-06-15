@@ -24,6 +24,8 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+import static java.util.stream.Collectors.toList;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -65,17 +67,18 @@ public class Allocation implements Auditable, TypedEntity {
         // ignore
     }
 
-    public String getFFReferenceNumber() {
+    public List<String> getFFReferenceNumbers() {
         if (bookings == null) {
             return null;
         }
         return bookings.stream()
                 .map(AllocationBooking::getFFReferenceNumber)
-                .findFirst().orElse(null);
+                .distinct()
+                .collect(toList());
     }
 
-    public void setFFReferenceNumber(String ffReferenceNumber) {
-        // ignore
+    public void setFFReferenceNumbers(List<String> any) {
+        //ignore
     }
 
     /**

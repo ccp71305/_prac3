@@ -193,24 +193,401 @@ class SaveMultipleBookingsOnAllocationBBTest {
                         "value": "CONTRACT100"
                     }
                 ]
+            },
+            {
+                "state": "Confirm",
+                "createdDateTimeUTC":"2018-04-18T03:00:00.000",
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF1"
+                  }
+                ]
+            },
+            {
+                "state": "Confirm",
+                "createdDateTimeUTC":"2018-04-18T03:00:00.000",
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF2"
+                  }
+                ]
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
         val response = BookingNoticeFunctions.save(bookingNoticesToSave)
 
         //then
-        assertThat(response.errors).isNullOrEmpty();
+        assertThat(response.errors).isNullOrEmpty()
 
         val actualBookingNotices = BookingNoticeFunctions.findByTrackingId(response.trackingId)
         actualBookingNotices.toJson() shouldBe """
+            [
+              {
+                "uniqueId": "4",
+                "globalParticipantId": 119,
+                "bookerParticipantId": 119,
+                "state": "Confirm",
+                "source": "External",
+                "trackingId": "0",
+                "createdDateTimeUTC": "2018-04-18T03:00:00.000",
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF2"
+                  }
+                ],
+                "version": 1,
+                "audit": {
+                  "createdBy": "dev test",
+                  "createdDateUtc": "2018-04-09T10:15:30",
+                  "lastModifiedBy": "dev test",
+                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "freightForwarderReference": "FFREF2"
+              },
+              {
+                "uniqueId": "1",
+                "globalParticipantId": 119,
+                "bookerParticipantId": 119,
+                "state": "Request",
+                "source": "External",
+                "trackingId": "0",
+                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "carrier": {
+                  "scac": "COSU"
+                },
+                "parties": [
+                  {
+                    "partyType": "Consignor",
+                    "partnerAlias": "CONSIGN1"
+                  }
+                ],
+                "firstMainCarriage": {
+                  "portOfLoadUNLoc": "CNSHG",
+                  "estimatedDepartureDateTimeUTC": "2018-05-07T02:00:00",
+                  "vesselName": "ABC",
+                  "lloydsCode": "0",
+                  "voyageNumber": "XYZ"
+                },
+                "lastMainCarriage": {
+                  "portOfDischargeUNLoc": "CNTAO"
+                },
+                "containers": [
+                  {
+                    "containerISOCode": "22G0",
+                    "count": 5
+                  }
+                ],
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF1"
+                  },
+                  {
+                    "type": "CarrierContractNumber",
+                    "value": "CONTRACT100"
+                  }
+                ],
+                "version": 4,
+                "audit": {
+                  "createdBy": "dev test",
+                  "createdDateUtc": "2018-04-09T10:15:30",
+                  "lastModifiedBy": "dev test",
+                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "freightForwarderReference": "FFREF1",
+                "bookingEvents": [
+                  {
+                    "@type": "AllocationMatched",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "emailAddress": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "1",
+                    "sourceBookingNoticeId": "1",
+                    "uniqueMatchId": "5",
+                    "allocationId": "${savedAllocation.allocationId}",
+                    "supplyId": "${savedSupplies.first().uniqueId}",
+                    "forecastId": "${savedForecasts.first().uniqueId}",
+                    "freightForwarderReference": "FFREF1",
+                    "contractId": "119|CONTRACT100|17600|17975",
+                    "containerType": {
+                      "id": 103,
+                      "typeCode": "22G0",
+                      "groupCode": "22GP",
+                      "shortDescription": "20 Standard Dry (22G0)",
+                      "displayCategory": "General Purpose",
+                      "teu": 1.0
+                    },
+                    "container": {
+                      "containerISOCode": "22G0",
+                      "count": 5
+                    },
+                    "allocationTeuQuantity": 10,
+                    "bookedTeuQuantity": 5,
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
+                    "@type": "ExternallyConfirmed",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "emailAddress": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "1",
+                    "sourceBookingNoticeId": "3",
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
+                    "@type": "AllocationMatchConfirmed",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "emailAddress": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "1",
+                    "sourceBookingNoticeId": "3",
+                    "uniqueMatchId": "5",
+                    "allocationId": "${savedAllocation.allocationId}",
+                    "supplyId": "${savedSupplies.first().uniqueId}",
+                    "forecastId": "${savedForecasts.first().uniqueId}",
+                    "freightForwarderReference": "FFREF1",
+                    "contractId": "119|CONTRACT100|17600|17975",
+                    "bookedTeuQuantity": 5,
+                    "created": "2018-04-09T10:15:30.000"
+                  }
+                ]
+              },
+              {
+                "uniqueId": "2",
+                "globalParticipantId": 119,
+                "bookerParticipantId": 119,
+                "state": "Request",
+                "source": "External",
+                "trackingId": "0",
+                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "carrier": {
+                  "scac": "COSU"
+                },
+                "parties": [
+                  {
+                    "partyType": "Consignor",
+                    "partnerAlias": "CONSIGN1"
+                  }
+                ],
+                "firstMainCarriage": {
+                  "portOfLoadUNLoc": "CNSHG",
+                  "estimatedDepartureDateTimeUTC": "2018-05-07T02:00:00",
+                  "vesselName": "ABC",
+                  "lloydsCode": "0",
+                  "voyageNumber": "XYZ"
+                },
+                "lastMainCarriage": {
+                  "portOfDischargeUNLoc": "CNTAO"
+                },
+                "containers": [
+                  {
+                    "containerISOCode": "22G0",
+                    "count": 5
+                  }
+                ],
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF2"
+                  },
+                  {
+                    "type": "CarrierContractNumber",
+                    "value": "CONTRACT100"
+                  }
+                ],
+                "version": 4,
+                "audit": {
+                  "createdBy": "dev test",
+                  "createdDateUtc": "2018-04-09T10:15:30",
+                  "lastModifiedBy": "dev test",
+                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "freightForwarderReference": "FFREF2",
+                "bookingEvents": [
+                  {
+                    "@type": "AllocationMatched",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "emailAddress": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "2",
+                    "uniqueMatchId": "6",
+                    "allocationId": "${savedAllocation.allocationId}",
+                    "supplyId": "${savedSupplies.first().uniqueId}",
+                    "forecastId": "${savedForecasts.first().uniqueId}",
+                    "freightForwarderReference": "FFREF2",
+                    "contractId": "119|CONTRACT100|17600|17975",
+                    "containerType": {
+                      "id": 103,
+                      "typeCode": "22G0",
+                      "groupCode": "22GP",
+                      "shortDescription": "20 Standard Dry (22G0)",
+                      "displayCategory": "General Purpose",
+                      "teu": 1.0
+                    },
+                    "container": {
+                      "containerISOCode": "22G0",
+                      "count": 5
+                    },
+                    "allocationTeuQuantity": 10,
+                    "bookedTeuQuantity": 5,
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
+                    "@type": "ExternallyConfirmed",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "emailAddress": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "4",
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
+                    "@type": "AllocationMatchConfirmed",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "emailAddress": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "4",
+                    "uniqueMatchId": "6",
+                    "allocationId": "${savedAllocation.allocationId}",
+                    "supplyId": "${savedSupplies.first().uniqueId}",
+                    "forecastId": "${savedForecasts.first().uniqueId}",
+                    "freightForwarderReference": "FFREF2",
+                    "contractId": "119|CONTRACT100|17600|17975",
+                    "bookedTeuQuantity": 5,
+                    "created": "2018-04-09T10:15:30.000"
+                  }
+                ]
+              },
+              {
+                "uniqueId": "3",
+                "globalParticipantId": 119,
+                "bookerParticipantId": 119,
+                "state": "Confirm",
+                "source": "External",
+                "trackingId": "0",
+                "createdDateTimeUTC": "2018-04-18T03:00:00.000",
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF1"
+                  }
+                ],
+                "version": 1,
+                "audit": {
+                  "createdBy": "dev test",
+                  "createdDateUtc": "2018-04-09T10:15:30",
+                  "lastModifiedBy": "dev test",
+                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "freightForwarderReference": "FFREF1"
+              }
+            ]
             """
 
-        val actualAllocations = AllocationFunctions.findByWeekRange(200001, 203001);
+        val actualAllocations = AllocationFunctions.findByWeekRange(200001, 203001)
         actualAllocations.toJson() shouldBe """
-            """
-
-        val actualSupplies = SupplyFunctions.findByWeekRange(200001, 203001)
-        actualSupplies.toJson() shouldBe """
+            [
+              {
+                "allocationId": "${savedAllocation.allocationId}",
+                "supplyId": "${savedSupplies.first().uniqueId}",
+                "forecastId": "${savedForecasts.first().uniqueId}",
+                "yearAndWeek": 201819,
+                "containerQuantity": 10,
+                "allocatedTeu": 10,
+                "bookedTeu": 10.0,
+                "rateType": "FAK",
+                "containerType": "22G0",
+                "containerTypeDescription": "20 Standard Dry (22G0)",
+                "customerKey": "${savedCustomer.customerKey}",
+                "customerName": "John The Consignor",
+                "customerAlias": "CONSIGN1",
+                "portOfLoad": {
+                  "locationId": 222100,
+                  "unlocCode": "CNSGH",
+                  "countryId": 1890,
+                  "locationName": "Shanghai",
+                  "subdivisionName": "Shanghai",
+                  "countryName": "CHINA"
+                },
+                "portOfDischarge": {
+                  "locationId": 221999,
+                  "unlocCode": "CNTAO",
+                  "countryId": 1890,
+                  "continent": "AS",
+                  "locationName": "Qingdao Liuting International Apt",
+                  "subdivisionName": "Shandong",
+                  "countryName": "CHINA"
+                },
+                "carrierId": 171,
+                "carrierName": "COSCO",
+                "contractNumber": "CONTRACT100",
+                "tradeLane": "AS-AS",
+                "carrierServiceName": "AWE1",
+                "audit": {
+                  "createdBy": "dev test",
+                  "createdDateUtc": "2018-04-09T10:15:30",
+                  "lastModifiedBy": "dev test",
+                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "ffreferenceNumbers": [
+                  "FFREF1",
+                  "FFREF2"
+                ]
+              }
+            ]
             """
     }
 }

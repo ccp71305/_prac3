@@ -60,7 +60,7 @@ public final class BookingNoticeAssertUtils {
         final List<AllocationDetails> actualAllocations = bookingNoticeUtils.getAllocations(YEAR_AND_WEEK_FROM, YEAR_AND_WEEK_TO);
 
         final List<AllocationBooking> cleanedActualBookings = actualAllocations.stream()
-                .filter(allocation -> allocation.getFFReferenceNumber() != null && allocation.getBookedTeu() > 0)
+                .filter(allocation -> allocation.getFFReferenceNumbers() != null && allocation.getBookedTeu() > 0)
                 .map(this::createAllocationBooking).collect(toList());
 
         assertThat(cleanedActualBookings)
@@ -88,7 +88,7 @@ public final class BookingNoticeAssertUtils {
     private AllocationBooking createAllocationBooking(AllocationDetails allocationDetails) {
         return AllocationBooking.builder()
                 .allocationId(allocationDetails.getAllocationId())
-                .fFReferenceNumber(allocationDetails.getFFReferenceNumber())
+                .fFReferenceNumber(allocationDetails.getFFReferenceNumbers().get(0))
                 .bookedTeu((int) allocationDetails.getBookedTeu())
                 .build();
     }

@@ -112,14 +112,14 @@ public class AllocationSupplyHeaderBBTest {
     private void assertHasBookedAllocation(List<AllocationDetails> allocations) {
         assertThat(allocations).anySatisfy(allocation -> {
             assertThat(allocation.getBookedTeu()).isEqualTo(AMOUNT_OF_CONTAINERS * TEU_SIZE_22G0);
-            assertThat(allocation.getFFReferenceNumber()).isEqualTo(FF_REF);
+            assertThat(allocation.getFFReferenceNumbers().get(0)).isEqualTo(FF_REF);
         });
     }
 
     private void assertNoBookedAllocations(List<AllocationDetails> allocations) {
         allocations.forEach(allocation -> {
             assertThat(allocation.getBookedTeu()).isEqualTo(0);
-            assertThat(allocation.getFFReferenceNumber()).isNullOrEmpty();
+            assertThat(allocation.getFFReferenceNumbers()).isNullOrEmpty();
         });
     }
 

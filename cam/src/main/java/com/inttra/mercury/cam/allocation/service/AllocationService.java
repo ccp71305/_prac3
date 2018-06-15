@@ -213,13 +213,16 @@ public class AllocationService implements BookingEventHandler {
     }
 
     private void removeBookingFromContract(Allocation latestAllocation, String contractId) {
-        if (latestAllocation.getFFReferenceNumber() != null || latestAllocation.getInttraReferenceNumber() != null) {
-            contractService.updateContracts(contractId, AllocationBooking.builder()
-                    .fFReferenceNumber(latestAllocation.getFFReferenceNumber())
-                    .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
-                    .allocationId(latestAllocation.getAllocationId())
-                    .bookedTeu(TERMINATING_INDICATOR)
-                    .build());
+        if (latestAllocation.getBookings() != null) {
+            for (AllocationBooking booking : latestAllocation.getBookings()) {
+                contractService.updateContracts(contractId, AllocationBooking.builder()
+                        .matchId(booking.getMatchId())
+                        .allocationId(latestAllocation.getAllocationId())
+                        .fFReferenceNumber(booking.getFFReferenceNumber())
+                        .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
+                        .bookedTeu(TERMINATING_INDICATOR)
+                        .build());
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
@@ -43,6 +44,7 @@ public interface BookingEvent extends TenantSpecific {
     void visit(BookingEventHandler handler);
 
     @Override
+    @JsonIgnore
     default int getGlobalParticipantId() {
         if (getTenantContext() != null) {
             return getTenantContext().getGlobalParticipantId();

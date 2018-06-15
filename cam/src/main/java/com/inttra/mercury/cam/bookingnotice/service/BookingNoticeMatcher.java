@@ -5,6 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsProcessor;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeFinder;
+import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.TeuUtil;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.redshift.model.BookingState;
@@ -17,7 +18,6 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static java.util.Collections.singletonList;
@@ -32,6 +32,7 @@ public class BookingNoticeMatcher {
     private final Clock clock;
     private final BookingEventsProcessor bookingEventsProcessor;
     private final BookingNoticeFinder bookingNoticeFinder;
+    private final IdFactory idFactory;
 
     @Inject
     public BookingNoticeMatcher(AllocationMatchingService allocationMatchingService,
@@ -40,7 +41,7 @@ public class BookingNoticeMatcher {
                                 BookingEventsAttacher bookingEventsAttacher,
                                 ContainerCalculator containerCalculator,
                                 Clock clock, BookingEventsProcessor bookingEventsProcessor,
-                                BookingNoticeFinder bookingNoticeFinder) {
+                                BookingNoticeFinder bookingNoticeFinder, IdFactory idFactory) {
         this.allocationMatchingService = allocationMatchingService;
         this.bookingProcessingService = bookingProcessingService;
         this.supplyMatcher = supplyMatcher;
@@ -49,6 +50,7 @@ public class BookingNoticeMatcher {
         this.clock = clock;
         this.bookingEventsProcessor = bookingEventsProcessor;
         this.bookingNoticeFinder = bookingNoticeFinder;
+        this.idFactory = idFactory;
     }
 
     public void matchAll(TenantContext tenantContext, List<BookingNotice> bookingNotices) {
@@ -87,7 +89,7 @@ public class BookingNoticeMatcher {
                             .tenantContext(tenantContext)
                             .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                             .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
-                            .uniqueMatchId(UUID.randomUUID().toString())
+                            .uniqueMatchId(idFactory.get())
                             .freightForwarderReference(bookingNoticeRequest.getFreightForwarderReference())
                             .allocationId(match.getAllocation().getAllocationId())
                             .allocationTeuQuantity(match.getAllocation().getQuantity())

@@ -23,7 +23,6 @@ public class TenantContext implements Predicate<TenantSpecific> {
     private final int globalParticipantId;
     private final Integer networkParticipantId;
     private final Integer companyId;
-    private final String companyName;
 
     //User specific
     private Integer userId;
