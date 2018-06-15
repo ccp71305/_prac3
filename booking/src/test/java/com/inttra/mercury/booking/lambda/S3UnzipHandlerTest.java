@@ -18,7 +18,9 @@ public class S3UnzipHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 		
-		S3UnzipHandler handler = new S3UnzipHandler("targetBucket", 
+		S3UnzipHandler handler = new S3UnzipHandler(
+				"environment",
+				"targetBucket", 
 				s3, 
 				"sourceBucket", 
 				Pattern.compile("TT_.*\\.zip"), 
@@ -35,7 +37,9 @@ public class S3UnzipHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 		
-		S3UnzipHandler handler = new S3UnzipHandler("targetBucket", 
+		S3UnzipHandler handler = new S3UnzipHandler(
+				"environment",
+				"targetBucket", 
 				s3, 
 				"sourceBucket", 
 				Pattern.compile("TT_.*\\.zip"), 
@@ -89,7 +93,9 @@ public class S3UnzipHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 		
-		S3UnzipHandler handler = new S3UnzipHandler("targetBucket", 
+		S3UnzipHandler handler = new S3UnzipHandler(
+				"environment",
+				"targetBucket", 
 				s3, 
 				"sourceBucket", 
 				Pattern.compile("TT_.*\\.zip"), 
@@ -107,7 +113,7 @@ public class S3UnzipHandlerTest {
 		
 		for (int i = 0, len = entryNames.size(); i < len; i+=2) {
 			String entryName = entryNames.get(i);
-			String expectedKey = String.format("%s/zip=%s/%s", entryNames.get(i + 1), zipKey, entryName);
+			String expectedKey = String.format("environment/%s/zip=%s/%s", entryNames.get(i + 1), zipKey, entryName);
 			Assert.assertTrue(handler.isZipEntryMatch(entryName));
 			String key = handler.calcKey(zipKey, entryName);
 			Assert.assertNotNull(key);

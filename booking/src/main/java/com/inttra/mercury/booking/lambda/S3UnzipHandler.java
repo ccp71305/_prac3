@@ -36,6 +36,8 @@ public class S3UnzipHandler {
 		HandlerSupport.configureLogging();
 	}
 	
+	public static final String ENVIRONMENT_PROPERTY = "environment";
+	
 	public static final String S3_SOURCE_BUCKET_PROPERTY = "s3SourceBucket";
 	
 	public static final String S3_SOURCE_OBJECT_KEY_PATTERN_PROPERTY = "s3SourceObjectKeyPattern";
@@ -54,6 +56,8 @@ public class S3UnzipHandler {
 			Pattern.compile("(IFTSTA_IN_STATUS_TRANS)(_.*)"),
 			Pattern.compile("(IFTSTA_IN_STATUS_EQUIP)(_.*)"));
 	
+	private String environment;
+	
 	private String s3TargetBucket;
 	
 	private String s3SourceBucket;
@@ -67,7 +71,8 @@ public class S3UnzipHandler {
 	private TransferManager transferManager;
 	
 	public S3UnzipHandler() {
-		this(HandlerSupport.getenv(S3_TARGET_BUCKET_PROPERTY, x -> x),
+		this(HandlerSupport.getenv(ENVIRONMENT_PROPERTY, x -> x),
+				HandlerSupport.getenv(S3_TARGET_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
@@ -81,7 +86,8 @@ public class S3UnzipHandler {
 						DEFAULT_ZIP_ENTRY_NAME_PATTERNS));
 	}
 	
-	public S3UnzipHandler(String s3TargetBucket, AmazonS3 s3, String s3SourceBucket, Pattern s3SourceObjectKeyPattern, List<Pattern> zipEntryNamePatterns) {
+	public S3UnzipHandler(String environment, String s3TargetBucket, AmazonS3 s3, String s3SourceBucket, Pattern s3SourceObjectKeyPattern, List<Pattern> zipEntryNamePatterns) {
+		this.environment = environment;
 		this.s3TargetBucket = s3TargetBucket;
 		this.s3 = s3;
 		this.transferManager = TransferManagerBuilder.standard().withS3Client(s3).build();
@@ -167,7 +173,7 @@ public class S3UnzipHandler {
 				.map(x -> x.matcher(entryName))
 				.filter(m -> m.matches())
 				.findFirst()
-				.map(m -> String.format("%s/zip=%s/%s", m.group(1), zipKey, entryName)) // table name/partition key/file name
+				.map(m -> String.format("%s/%s/zip=%s/%s", environment, m.group(1), zipKey, entryName)) // database/table name/partition key/file name
 				.orElse(null);
 	}		
 

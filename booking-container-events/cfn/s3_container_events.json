@@ -170,14 +170,14 @@
                 },
                 "Environment": {
                     "Variables": {
+			"environment" : {
+			    "Ref" : "Environment"
+			},
                         "s3TargetBucket": {
                             "Ref": "S3TargetBucket"
                         },
 			"s3SourceBucket" : {
 			    "Ref" : "S3SourceBucket"
-			},
-			"s3SourceObjectKeyPattern" : {
-			    "Ref" : "S3SourceObjectKeyPattern"
 			}
                     }
                 },
