@@ -37,10 +37,10 @@ public class BookingNoticeFinder {
         return new ArrayList<>(relatedBookingNotices);
     }
 
-    public BookingNotice findRelatedBookingNoticeRequest(TenantContext tenantContext, BookingNotice bookingNotice) {
+    public Optional<BookingNotice> findRelatedBookingNoticeRequest(TenantContext tenantContext, BookingNotice bookingNotice) {
         return findRelatedBookingNotices(tenantContext, bookingNotice).stream()
-                .filter(BookingState::isRequest).findFirst()
-                .orElseThrow(() -> new RuntimeException("No valid booking notice request found for " + bookingNotice.toString()));
+                .filter(BookingState::isRequest)
+                .findFirst();
     }
 
     private Set<BookingNotice> findRelatedBookingNotices(TenantContext tenantContext,

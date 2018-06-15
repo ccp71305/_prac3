@@ -62,9 +62,9 @@ public class BookingNoticeMatcher {
             onExternalRequest(tenantContext, bookingNotice);
             processRequest(tenantContext, bookingNotice);
         } else if (BookingState.isTerminatingState(bookingNotice) || BookingState.isConfirm(bookingNotice)) {
-            final BookingNotice relatedBookingNoticeRequest =
+            final Optional<BookingNotice> relatedBookingNoticeRequest =
                     bookingNoticeFinder.findRelatedBookingNoticeRequest(tenantContext, bookingNotice);
-            processRequest(tenantContext, relatedBookingNoticeRequest);
+            relatedBookingNoticeRequest.ifPresent(request -> processRequest(tenantContext, request));
         }
     }
 
