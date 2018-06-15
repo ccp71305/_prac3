@@ -104,7 +104,7 @@ public class OceanScheduleStagingProcessorTask {
 
     private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
-        if (projections == null) {
+        if (projections == null ) {
             throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
         }
         String scac = projections.getScac();
