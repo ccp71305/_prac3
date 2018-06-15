@@ -11,6 +11,8 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.artifacts.BRHaulageParty;
+import com.inttra.mercury.booking.model.request.types.BRHaulagePartyType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -61,6 +63,8 @@ public class PartyValidations {
   public static final String ERROR_215053 = "215053";
   public static final String ERROR_224099 = "224099";
   public static final String ERROR_224101 = "224101";
+  public static final String ERROR_215285 = "215285";
+
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
@@ -347,8 +351,8 @@ public class PartyValidations {
   }
 
   // check party identifiers exists and party name exists
-  public List<ValidationError> checkPartyIdentifierExists(
-      TransactionParty transactionParty, List<ValidationError> errors) {
+  public List<ValidationError> checkPartyIdentifierExists(TransactionParty transactionParty, List<ValidationError> errors) {
+
     if ((transactionParty.getPartyAlias() == null || transactionParty.getPartyAlias().isEmpty())
         && (transactionParty.getPartyINTTRACompanyId() == null
             || transactionParty.getPartyINTTRACompanyId().isEmpty())
@@ -356,8 +360,22 @@ public class PartyValidations {
         && (transactionParty.getPassThroughCode() == null
             || transactionParty.getPassThroughCode().isEmpty())
         && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
-      errors.add(
-          ValidationError.builder(messages, ERROR_215066)
+
+      errors.add(ValidationError.builder(messages, ERROR_215066)
+              .partyRole(transactionParty.calcPartyRole().getDescription())
+              .build());
+
+      if (haulagePartyTypeContains(transactionParty.getPartyRole())) {
+
+        errors.add(ValidationError.builder(messages, ERROR_215285)
+                .partyRole(transactionParty.calcPartyRole().getDescription())
+                .build());
+      }
+    }
+
+    if (haulagePartyTypeContains(transactionParty.getPartyRole())) {
+
+      errors.add(ValidationError.builder(messages, ERROR_221092)
               .partyRole(transactionParty.calcPartyRole().getDescription())
               .build());
     }
@@ -639,5 +657,15 @@ public class PartyValidations {
               }
           }
       }
+  }
+
+  private static boolean haulagePartyTypeContains(String partyRole) {
+
+    for (BRHaulagePartyType c : BRHaulagePartyType.values()) {
+      if (c.name().equals(partyRole)) {
+        return true;
+      }
+    }
+    return false;
   }
 }

@@ -52,6 +52,7 @@ public class EquipmentValidations {
     private static final String ERROR_224145 = "224145";
     private static final String ERROR_224147 = "224147";
     private static final String ERROR_999990 = "999990";
+    private static final String ERROR_221092 = "221092";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -125,12 +126,16 @@ public class EquipmentValidations {
         for (int index = 0; index < confirmPendingMessage.calcEquipment().size(); index++) {
             Equipment equipment = confirmPendingMessage.calcEquipment().get(index);
             String equipmentSizeCode = Optional.ofNullable(equipment).map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue).orElse("");
-            int equipmentNumber = index + 1;
-            if(equipment != null && equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+            int equipmentIndex = index + 1;
+
+            if (equipment != null && equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
                 equipment.getHaulage().getPoints().stream().filter(Objects::nonNull).forEach(haulagePoint -> {
-                    validationErrorList.addAll(checkHaulageDateForSubcontractorParty(haulagePoint, equipmentSizeCode, equipmentNumber));
-                    validationErrorList.addAll(haulagePoint.checkHaulageDateFormat(dateTypeListForValidation, haulagePoint, equipmentSizeCode, equipmentNumber, validationHelper));
-                    validationErrorList.addAll(checkHaulageDateForPartyType(haulagePoint, equipmentSizeCode, equipmentNumber));
+                    validationErrorList.addAll(checkHaulageDateForSubcontractorParty(haulagePoint, equipmentSizeCode, equipmentIndex));
+
+                    validationErrorList.addAll(haulagePoint.checkHaulageDateFormat(dateTypeListForValidation,
+                            haulagePoint, equipmentSizeCode, equipment.getIdentifierValue(), equipmentIndex, validationHelper));
+
+                    validationErrorList.addAll(checkHaulageDateForPartyType(haulagePoint, equipmentSizeCode, equipmentIndex));
                 });
             }
         }
@@ -154,8 +159,6 @@ public class EquipmentValidations {
         }
         return validationErrorList;
     }
-
-
 
     private List<ValidationError> checkHaulageDateForSubcontractorParty(HaulagePoint haulagePoint,
                                                                         String equipmentSizeCode,

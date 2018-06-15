@@ -89,10 +89,8 @@ public class EquipmentValidations {
             if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
 
                 for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
-
                     // Haulage Party Validations
                     TransactionParty haulageParty = haulagePoint.getHaulageParty();
-
                     if (haulageParty != null && haulageParty.getContacts() != null
                             && haulageParty.getPartyRole() != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
 
@@ -116,7 +114,12 @@ public class EquipmentValidations {
                     }
 
                     // Haulage Date Validations
-                    errors.addAll(haulagePoint.checkHaulageDateFormat(validHaulageDateSet, haulagePoint, equipment.getEquipmentSizeCode().getSizeCodeValue(), i, validationHelper));
+                    errors.addAll(haulagePoint.checkHaulageDateFormat(validHaulageDateSet,
+                            haulagePoint,
+                            equipment.getEquipmentSizeCode().getSizeCodeValue(),
+                            equipment.getIdentifierValue(),
+                            i,
+                            validationHelper));
                 }
             }
         }
