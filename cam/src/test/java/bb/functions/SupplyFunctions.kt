@@ -6,12 +6,11 @@ import io.restassured.RestAssured
 import javax.ws.rs.core.HttpHeaders
 
 object SupplyFunctions {
-    private val accessToken = "Bearer {{user_access_token}}"
 
     fun save(supplies: MultiSupply) : Array<Supply> {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(supplies)
                 .`when`()
                 .post("/cam/supplies")
@@ -22,7 +21,7 @@ object SupplyFunctions {
     fun findByDateRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<Supply> {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .param("from", yearAndWeekFrom)
                 .param("to", yearAndWeekTo)
                 .`when`()

@@ -5,12 +5,11 @@ import io.restassured.RestAssured
 import javax.ws.rs.core.HttpHeaders
 
 object ContractFunctions {
-    private val accessToken = "Bearer {{user_access_token}}"
 
     fun save(contract: Contract) : Contract {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(contract)
                 .`when`()
                 .post("/cam/contracts")
@@ -21,9 +20,9 @@ object ContractFunctions {
     fun findAll() : Array<Contract> {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
                 .get("/cam/contracts")
-                .`as`(Array<Contract>::class.java);
+                .`as`(Array<Contract>::class.java)
     }
 }

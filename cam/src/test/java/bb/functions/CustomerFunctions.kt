@@ -5,12 +5,11 @@ import io.restassured.RestAssured
 import javax.ws.rs.core.HttpHeaders
 
 object CustomerFunctions {
-    private val accessToken = "Bearer {{user_access_token}}"
 
     fun save(customer: Customer) : Customer {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(customer)
                 .`when`()
                 .post("/cam/customers")

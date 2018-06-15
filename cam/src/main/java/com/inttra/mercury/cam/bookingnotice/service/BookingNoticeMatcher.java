@@ -79,7 +79,7 @@ public class BookingNoticeMatcher {
     }
 
     private void onExternalRequest(TenantContext tenantContext, BookingNotice bookingNoticeRequest) {
-        List<AllocationContainerMatch> allocationContainerMatches = allocationMatchingService.matchAllocationsWithBookingNoticeRequest(bookingNoticeRequest);
+        List<AllocationContainerMatch> allocationContainerMatches = allocationMatchingService.matchAllocation(bookingNoticeRequest);
 
         if (!allocationContainerMatches.isEmpty()) {
             List<BookingEvent.AllocationMatched> allocationsMatches = allocationContainerMatches.stream()

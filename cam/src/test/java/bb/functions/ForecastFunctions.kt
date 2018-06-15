@@ -6,12 +6,11 @@ import io.restassured.RestAssured
 import javax.ws.rs.core.HttpHeaders
 
 object ForecastFunctions {
-    private val accessToken = "Bearer {{user_access_token}}"
 
     fun save(forecasts: MultiForecast) : Array<Forecast> {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(forecasts)
                 .`when`()
                 .post("/cam/forecasts")

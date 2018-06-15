@@ -47,17 +47,4 @@ public class AllocationMatchingService {
 
         return allocationEquipmentMatcher.getBestMatches(allocations, bookingNotice);
     }
-
-
-    List<AllocationContainerMatch> matchAllocationsWithBookingNoticeRequest(BookingNotice requestNotice) {
-        List<AllocationContainerMatch> allocationContainerMatches = matchAllocation(requestNotice);
-        for (AllocationContainerMatch allocationContainerMatch : allocationContainerMatches) {
-            Allocation allocation = allocationContainerMatch.getAllocation();
-            log.info("AllocationBooking Notice Request Matched Allocation -> FFRef : {} , ForecastId :{} , AllocationId :{}",
-                    requestNotice.getFreightForwarderReference(), allocation.getForecastId(), allocation.getAllocationId());
-            allocation.setFFReferenceNumber(requestNotice.getFreightForwarderReference());
-            allocation.setInttraReferenceNumber(requestNotice.getInttraReference());
-        }
-        return allocationContainerMatches;
-    }
 }

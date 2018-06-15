@@ -6,12 +6,11 @@ import io.restassured.RestAssured
 import javax.ws.rs.core.HttpHeaders
 
 object BookingNoticeFunctions {
-    private val accessToken = "Bearer {{user_access_token}}"
 
     fun save(bookingNotices: Array<BookingNotice>, sync: Boolean = true): BookingNoticeResponse {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(bookingNotices)
                 .`when`()
                 .post("/cam/booking-notices?sync=$sync")
@@ -22,7 +21,7 @@ object BookingNoticeFunctions {
     fun findById(uniqueId: String): BookingNotice {
         val extract = RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
                 .get("/cam/booking-notices/id/$uniqueId")
                 .then().extract()
@@ -37,7 +36,7 @@ object BookingNoticeFunctions {
     fun findByTrackingId(trackingId: String): Array<BookingNotice> {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
                 .get("/cam/booking-notices/track/$trackingId")
                 .then()
@@ -47,7 +46,7 @@ object BookingNoticeFunctions {
     fun findByDateRange(dateFrom: String, dateTo: String): Array<BookingNotice> {
         val extract = RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
                 .get("/cam/booking-notices/date?from=$dateFrom&to=$dateTo")
                 .then()
@@ -63,7 +62,7 @@ object BookingNoticeFunctions {
     fun findByFFRefId(ffRef: String): Array<BookingNotice> {
         return RestAssured.given()
                 .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
                 .get("/cam/booking-notices/ffref/$ffRef")
                 .then()
