@@ -46,7 +46,7 @@ public class HaulagePoint {
     public static final String ERROR_221092 = "221092";
 
     // check Equipment Positioning Time Component
-    public List<ValidationError> checkHaulageDateFormat(List<HaulageDateType> validHaulageDateSet,
+    public List<ValidationError> checkHaulageDate(List<HaulageDateType> validHaulageDateSet,
                                                         HaulagePoint haulagePoint,
                                                         String equipmentSizeCode,
                                                         String equipmentNumber,
@@ -63,66 +63,64 @@ public class HaulagePoint {
             PartyRole finalPartyRole = partyRole;
             haulagePoint.getDates().stream().filter(Objects::nonNull).forEach(haulageDate -> {
 
-                if (validHaulageDateSet.contains(haulageDate.getDateType()) &&
-                        haulageDate.getDateFormat() != null && !StringUtils.isEmpty(haulageDate.getDateValue())) {
+                if (validHaulageDateSet.contains(haulageDate.getDateType())) {
 
                     String haulageDateValue = haulageDate.getDateValue();
                     HaulageDateType haulageDateType = haulageDate.getDateType();
 
-                    if (DateFormat.CCYYMMDD.equals(haulageDate.getDateFormat()) && !validationHelper.getDateValidations().isValidDateValue(haulageDate)) {
-                        errors.add(ValidationError.builder(messages, ERROR_215294)
-                                .locationDateType(haulageDateType.getDescription())
-                                .datevalue(haulageDateValue)
-                                .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
-                                .actualLength(equipmentIndex)
-                                .equipmentSizeCodeType(equipmentSizeCode)
-                                .build());
-                    } else if (DateFormat.CCYYMMDDHHMM.equals(haulageDate.getDateFormat()) && !validationHelper.getDateValidations().isValidDateValue(haulageDate)) {
-                        errors.add(ValidationError.builder(messages, ERROR_215295)
-                                .locationDateType(haulageDateType.getDescription())
-                                .datevalue(haulageDateValue)
-                                .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
-                                .actualLength(equipmentIndex)
-                                .equipmentSizeCodeType(equipmentSizeCode)
-                                .build());
+                    if (haulageDate.getDateFormat() != null && !StringUtils.isEmpty(haulageDate.getDateValue())) {
+
+                        if (DateFormat.CCYYMMDD.equals(haulageDate.getDateFormat()) && !validationHelper.getDateValidations().isValidDateValue(haulageDate)) {
+                            errors.add(ValidationError.builder(messages, ERROR_215294)
+                                    .locationDateType(haulageDateType.getDescription())
+                                    .datevalue(haulageDateValue)
+                                    .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
+                                    .actualLength(equipmentIndex)
+                                    .equipmentSizeCodeType(equipmentSizeCode)
+                                    .build());
+                        } else if (DateFormat.CCYYMMDDHHMM.equals(haulageDate.getDateFormat()) && !validationHelper.getDateValidations().isValidDateValue(haulageDate)) {
+                            errors.add(ValidationError.builder(messages, ERROR_215295)
+                                    .locationDateType(haulageDateType.getDescription())
+                                    .datevalue(haulageDateValue)
+                                    .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
+                                    .actualLength(equipmentIndex)
+                                    .equipmentSizeCodeType(equipmentSizeCode)
+                                    .build());
+                        }
+
+                        // Haulage Date is within 400 days
+                        LocalDate today = LocalDate.now();
+                        DateFormat dateFormat = DateFormat.CCYYMMDD;
+                        LocalDate localDate = dateFormat.toLocalDateTime(haulageDateValue.length() > 8 ? haulageDateValue.substring(0, 8) : haulageDateValue).toLocalDate();
+
+                        if (localDate != null && Math.abs(ChronoUnit.DAYS.between(localDate, today)) > 400) {
+                            errors.add(ValidationError.builder(messages, ERROR_200669)
+                                    .locationDateType(haulageDateType.getDescription())
+                                    .datevalue(haulageDateValue)
+                                    .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
+                                    .actualLength(equipmentIndex)
+                                    .equipmentSizeCodeType(equipmentSizeCode)
+                                    .identifierValue(equipmentNumber)
+                                    .systemdate(today.toString())
+                                    .build());
+                        }
                     }
 
-                    // Haulage Date is within 400 days
-                    LocalDate today = LocalDate.now();
-                    DateFormat dateFormat = DateFormat.CCYYMMDD;
-                    LocalDate localDate = dateFormat.toLocalDateTime(haulageDateValue.length() > 8 ? haulageDateValue.substring(0, 8) : haulageDateValue).toLocalDate();
-
-                    if (localDate != null && Math.abs(ChronoUnit.DAYS.between(localDate, today)) > 400) {
-                        errors.add(ValidationError.builder(messages, ERROR_200669)
-                                .locationDateType(haulageDateType.getDescription())
-                                .datevalue(haulageDateValue)
-                                .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" : finalPartyRole.toString()))
-                                .actualLength(equipmentIndex)
-                                .equipmentSizeCodeType(equipmentSizeCode)
-                                .identifierValue(equipmentNumber)
-                                .systemdate(today.toString())
-                                .build());
-                    }
-
-                    if (!finalPartyRole.equals(BRHaulagePartyType.EmptyPickUp)
+                    if (finalPartyRole != null && !finalPartyRole.equals(PartyRole.EmptyPickUp)
                             && haulageDateType.equals(HaulageDateType.EmptyPickupDate)) {
-
                         errors.add(ValidationError.builder(messages, ERROR_221092)
                                 .locationDateType(haulageDateType.getDescription())
-                                .datevalue(haulageDateValue)
-                                .locationType(getHaulageLocationTypeDescription(finalPartyRole == null ? "" :
-                                        finalPartyRole.toString()))
+                                .datevalue(haulageDateValue == null ? "" : haulageDateValue)
                                 .actualLength(equipmentIndex)
-                                .equipmentSizeCodeType(equipmentSizeCode)
-                                .identifierValue(equipmentNumber)
+                                .equipmentSizeCodeType(equipmentSizeCode == null ? "" : equipmentSizeCode)
+                                .identifierValue(equipmentNumber == null ? "" : equipmentNumber)
                                 .build());
                     }
                 }
             });
-        }
-        return errors;
     }
-
+        return errors;
+}
     private String getHaulageLocationTypeDescription(String locationType) {
         return haulageLocationTypes.getString(locationType, Locale.getDefault(), "");
     }

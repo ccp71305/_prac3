@@ -361,23 +361,17 @@ public class PartyValidations {
             || transactionParty.getPassThroughCode().isEmpty())
         && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
 
-      errors.add(ValidationError.builder(messages, ERROR_215066)
-              .partyRole(transactionParty.calcPartyRole().getDescription())
-              .build());
+      if (!haulagePartyTypeContains(transactionParty.getPartyRole())) {
+        errors.add(ValidationError.builder(messages, ERROR_215066)
+                .partyRole(transactionParty.calcPartyRole().getDescription())
+                .build());
+      }
 
       if (haulagePartyTypeContains(transactionParty.getPartyRole())) {
-
         errors.add(ValidationError.builder(messages, ERROR_215285)
                 .partyRole(transactionParty.calcPartyRole().getDescription())
                 .build());
       }
-    }
-
-    if (haulagePartyTypeContains(transactionParty.getPartyRole())) {
-
-      errors.add(ValidationError.builder(messages, ERROR_221092)
-              .partyRole(transactionParty.calcPartyRole().getDescription())
-              .build());
     }
 
     return errors;

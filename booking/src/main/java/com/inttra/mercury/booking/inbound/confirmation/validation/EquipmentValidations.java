@@ -52,7 +52,6 @@ public class EquipmentValidations {
     private static final String ERROR_224145 = "224145";
     private static final String ERROR_224147 = "224147";
     private static final String ERROR_999990 = "999990";
-    private static final String ERROR_221092 = "221092";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -132,7 +131,7 @@ public class EquipmentValidations {
                 equipment.getHaulage().getPoints().stream().filter(Objects::nonNull).forEach(haulagePoint -> {
                     validationErrorList.addAll(checkHaulageDateForSubcontractorParty(haulagePoint, equipmentSizeCode, equipmentIndex));
 
-                    validationErrorList.addAll(haulagePoint.checkHaulageDateFormat(dateTypeListForValidation,
+                    validationErrorList.addAll(haulagePoint.checkHaulageDate(dateTypeListForValidation,
                             haulagePoint, equipmentSizeCode, equipment.getIdentifierValue(), equipmentIndex, validationHelper));
 
                     validationErrorList.addAll(checkHaulageDateForPartyType(haulagePoint, equipmentSizeCode, equipmentIndex));

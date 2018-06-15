@@ -188,4 +188,27 @@ public class EquipmentValidationsTest {
         Assert.assertEquals(1, errors.size());
     }
 
+    @Test
+    public void haulageEmptyPickUpDateNeedsEmptyPickUpParty() {
+        HaulageDate haulageDate = new HaulageDate();
+        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .dates(Collections.singletonList(haulageDate))
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.IntermediateStopOff.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("221092")).collect(Collectors.toList());
+
+        Assert.assertEquals(1, errors.size());
+    }
+
 }

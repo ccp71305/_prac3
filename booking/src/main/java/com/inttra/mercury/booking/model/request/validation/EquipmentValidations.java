@@ -114,7 +114,7 @@ public class EquipmentValidations {
                     }
 
                     // Haulage Date Validations
-                    errors.addAll(haulagePoint.checkHaulageDateFormat(validHaulageDateSet,
+                    errors.addAll(haulagePoint.checkHaulageDate(validHaulageDateSet,
                             haulagePoint,
                             equipment.getEquipmentSizeCode().getSizeCodeValue(),
                             equipment.getIdentifierValue(),

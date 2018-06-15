@@ -243,6 +243,18 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215066);
   }
 
+    @Test
+    public void checkHaulagePartyIdentifierExists() {
+        TransactionParty haulage = new TransactionParty();
+        haulage.setPartyRole(PartyRole.EmptyPickUp.toString());
+
+        List<ValidationError> errors = new ArrayList<>();
+        errors = validations.checkPartyIdentifierExists(haulage, errors);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215285);
+    }
+
   @Test
   public void checkMessageRecipientPartyNotificationContact() {
     TransactionParty messageRecipient = new TransactionParty();
