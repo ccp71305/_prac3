@@ -58,15 +58,13 @@ public class SubscriptionsResource {
 
     @DELETE
     @Timed
-    @Path("/{moduleType}/{inttraCompanyId}")
+    @Path("/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+        @PathParam("hashKey") @NotNull String hashKey) {
 
         try {
-            subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
+            subscriptionsService.deleteSubscriptionById(hashKey);
         } catch (DBRecordNotFoundException e) {
             throw new NotFoundException(e);
         }

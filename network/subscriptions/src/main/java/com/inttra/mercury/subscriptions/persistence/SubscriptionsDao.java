@@ -26,7 +26,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
     public List<Subscription> findAll(ModuleType moduleType) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX,
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
             moduleType.name(), null, "moduleType = :hashKeyValue");
         return subscriptions
             .stream()
@@ -34,10 +34,10 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             .collect(Collectors.toList());
     }
 
-    public List<Subscription> fineByCompanyIdModuleIndex(Subscription subscription) {
+    public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
-            subscription.getSubscriptionCompanyIdModuleContextIndex(),
-            null, "companyId_module = :hashKeyValue");
+            moduleType.name(), String.valueOf(companyId),
+            "moduleType = :hashKeyValue and companyId = :sortKeyValue");
         return subscriptions
             .stream()
             .map(s -> findOne(s).orElse(null))
