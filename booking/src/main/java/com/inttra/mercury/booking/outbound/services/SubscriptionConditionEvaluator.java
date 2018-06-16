@@ -58,8 +58,8 @@ public class SubscriptionConditionEvaluator {
 
         Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
         for (Subscription subscription : subscriptionList ) {
-            if (actionPredicate.apply(subscription.getActions())) {
-                if (subscription != null && subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+            if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
+                if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
                     boolean subscriptionStatus = subscription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
                             .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
                     if (subscriptionStatus) {

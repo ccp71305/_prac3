@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import org.mockito.Mockito;
@@ -201,16 +202,28 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
     @Test(groups = {"integration"})
     public void testEvaluateSubscriptionConditions_NoConditions() throws IOException {
 
-        Booking booking = Mockito.mock(Booking.class);
+        setUp();
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        BookingService bookingService = newBookingService();
+
+        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
+
+        confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
+        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+        Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
+        
+        Booking booking = confResult.getBooking();
         subscriptionList = new ArrayList<>();
-        subscriptionList.add(Subscription.builder().build());
-        subscriptionList.add(Subscription.builder().build());
-        subscriptionList.add(Subscription.builder().build());
-        subscriptionList.add(null);
+        subscriptionList.add(Subscription.builder().actions(Collections.emptyList()).build());
+        subscriptionList.add(Subscription.builder().actions(Collections.emptyList()).build());
 
         List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
-        Assert.assertEquals(4, resultSubscriptionList.size());
+        Assert.assertEquals(2, resultSubscriptionList.size());
 
     }
 
