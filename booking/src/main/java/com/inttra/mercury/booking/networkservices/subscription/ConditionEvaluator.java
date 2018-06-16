@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ConditionEvaluator {
 
+    public static final String CONDITION_CONTEXT_CODE = "CONDITION_CONTEXT_CODE";
     public static final String CONDITION_PLACE_OF_RECEIPT_UNLOC = "CONDITION_POR_UNLOC";
     public static final String CONDITION_PLACE_OF_RECEIPT_COUNTRY_CODE = "CONDITION_POR_CC";
     public static final String CONDITION_PORT_OF_LOAD_UNLOC = "CONDITION_POL_UNLOC";
@@ -17,6 +18,9 @@ public class ConditionEvaluator {
     public static final String CONDITION_BOOKERS_LOCATION_COUNTRY_CODE = "CONDITION_BL_CC";
     public static final String CONDITION_BOOKERS_LOCATION_UNLOC = "CONDITION_BL_UNLOC";
 
+    public static boolean contextCodeEvaluation(String contextCode, Operator operator, List<String> contextCodes) {
+        return evaluateValue(contextCode, operator, contextCodes);
+    }
     public static boolean placeofCarrierReceiptUnlocEvaluation(String unloc , Operator operator, List<String> configuredValues) {
         return evaluateValue(unloc, operator, configuredValues);
     }

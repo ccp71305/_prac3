@@ -22,7 +22,7 @@ public class SubscriptionServiceImpl {
     private final ServiceDefinition serviceDefinition;
     private final String NETWORK_SERVICE_KEY = "subscription";
 
-    private final String MODULE_TYPE = "Booking";
+    private final String MODULE_TYPE = "booking";
 
     @Inject
     public SubscriptionServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
@@ -32,25 +32,11 @@ public class SubscriptionServiceImpl {
     }
 
     @ExternalCall
-    public Optional<Subscription> getSubscription(Integer inttraCompanyId, String  contextCode) {
-
-        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        params.add("contextCode",contextCode);
-
+    public List<Subscription> getSubscriptions(Integer inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/" + inttraCompanyId.toString();
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
 
-        Subscription subscription = client.get(serviceUri,params,Subscription.class);
-        return  Optional.ofNullable(subscription);
-
-    }
-
-    @ExternalCall
-    public List<Subscription> getSubscriptions(List<Integer> inttraCompanyIds, String contextCode) {
-
-        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        inttraCompanyIds.forEach(inttraCompanyId -> params.add("inttraCompanyIds",inttraCompanyId.toString()));
-        params.add("contextCode",contextCode);
-        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE;
-        return client.get(serviceUri,params,new GenericType<List<Subscription>>() {});
+        List<Subscription> subscriptions = client.get(serviceUri,params,List.class);
+        return subscriptions;
     }
 }

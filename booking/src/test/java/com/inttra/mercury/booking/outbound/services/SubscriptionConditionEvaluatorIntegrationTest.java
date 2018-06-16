@@ -97,7 +97,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
 
       subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
-      List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+      List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
       Assert.assertNotNull(resultSubscriptionList);
       Assert.assertEquals(resultSubscriptionList.size(),4);
 
@@ -143,7 +143,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
 
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),2);
 
@@ -192,7 +192,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(0, resultSubscriptionList.size());
 
@@ -208,7 +208,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         subscriptionList.add(Subscription.builder().build());
         subscriptionList.add(null);
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(4, resultSubscriptionList.size());
 
