@@ -21,8 +21,8 @@ import com.inttra.mercury.rates.utilities.LocalDateTypeConverter;
 @DynamoDBTable(tableName = "rate")
 public class Rate {
 
-    @DynamoDBHashKey(attributeName = "inttraId")
-    private String Id;
+    @DynamoDBHashKey(attributeName = "uniqueId")
+    private String uniqueId;
 
     @DynamoDBAttribute(attributeName = "carrierRateId")
     private String carrierRateId;

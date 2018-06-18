@@ -40,7 +40,7 @@ public class RatesService {
         cList.add(aCharge2);
         cList.add(aCharge3);
 
-        aRate1.setId(UUID.randomUUID().toString());
+        aRate1.setUniqueId(UUID.randomUUID().toString());
         aRate1.setTransshipmentAllowed(false);
         aRate1.setBaseRate(3320.0);
         aRate1.setBaseRateCurrency(CurrencyCodeType.USD);
