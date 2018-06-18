@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -24,12 +25,24 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .build()
         );
     }
-    
+
     public List<Subscription> findAll(ModuleType moduleType) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX, moduleType.name(), null, "moduleType = :hashKeyValue" );
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
+            moduleType.name(), null, "moduleType = :hashKeyValue");
         return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null)).collect(Collectors.toList());
-                
+            .stream()
+            .map(s -> findOne(s).orElse(null))
+            .collect(Collectors.toList());
+    }
+
+    public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
+            new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
+            "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
+        return subscriptions
+            .stream()
+            .map(s -> findOne(s).orElse(null))
+            .collect(Collectors.toList());
+
     }
 }

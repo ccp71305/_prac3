@@ -24,7 +24,6 @@ import static com.inttra.mercury.booking.networkservices.subscription.BookingSub
 public class Subscription {
     private Integer inttraCompanyId;
     private String moduleType;
-    private String contextCode;
     private List<Condition> conditions;
     private List<Action> actions;
     private Map<String, String> preferences;
