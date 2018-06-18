@@ -34,11 +34,14 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Mocked
     private StagedPortPairProcessor stagedPortPairProcessor;
 
+    @Mocked
+    private EventLogger eventLogger;
+
     private OceanScheduleStagingProcessorTask task;
 
     @Before
     public void setup() {
-        task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
     }
 
     private String metaData = "{  \n" +

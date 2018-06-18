@@ -34,7 +34,7 @@ public class OceanScheduleStagingProcessorTask {
     @Inject
     public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-            StagedPortPairProcessor stagedPortPairProcessor) {
+            StagedPortPairProcessor stagedPortPairProcessor, EventLogger eventLogger) {
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
@@ -104,7 +104,7 @@ public class OceanScheduleStagingProcessorTask {
 
     private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
-        if (projections == null ) {
+        if (projections == null) {
             throw new NullPointerException("Projection is missing from meta data for message " + messageId);
         }
         String scac = projections.getScac();
@@ -131,9 +131,9 @@ public class OceanScheduleStagingProcessorTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-                                      final Message message,
-                                      final Event startRunEvent,
-                                      final boolean result) {
+            final Message message,
+            final Event startRunEvent,
+            final boolean result) {
         final Map<String, String> tokens = ImmutableMap.<String, String>builder()
                 .build();
         eventLogger.logCloseRunEvent(
