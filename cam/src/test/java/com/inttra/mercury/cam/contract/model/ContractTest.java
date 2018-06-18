@@ -63,7 +63,7 @@ public class ContractTest {
     public void shouldReturnBookedTeuTotal() {
         //given
         Contract contract = Contract.builder()
-                .bookings(singletonList(Booking.builder().bookedTeu(5).build()))
+                .bookings(singletonList(AllocationBooking.builder().bookedTeu(5).build()))
                 .supplyBookings(singletonList(SupplyBooking.builder().bookedTeu(5).build()))
                 .build();
 

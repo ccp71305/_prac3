@@ -9,7 +9,7 @@ import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Account;
-import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -247,7 +247,7 @@ public class ContractServiceTest {
     public void updateContract_shouldNotOverrideBookings() throws Exception{
         //given
         Contract contractFromDb = createTestContract();
-        final Booking booking = Booking.builder().allocationId("54").bookedTeu(123).build();
+        final AllocationBooking booking = AllocationBooking.builder().allocationId("54").bookedTeu(123).build();
         contractFromDb.setBookings(Collections.singletonList(booking));
         final SupplyBooking supplyBooking = SupplyBooking.builder().bookedTeu(582).supplyId("112").build();
         contractFromDb.setSupplyBookings(Collections.singletonList(supplyBooking));

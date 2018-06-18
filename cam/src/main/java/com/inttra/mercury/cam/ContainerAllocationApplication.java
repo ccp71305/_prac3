@@ -7,6 +7,7 @@ import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeLoadResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
+import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeSearchResource;
 import com.inttra.mercury.cam.clientconfig.ClientConfigurationResource;
 import com.inttra.mercury.cam.config.ContainerAllocationApplicationModule;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
@@ -31,7 +32,6 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 import static java.util.Arrays.asList;
-import static java.util.Collections.emptyList;
 
 public class ContainerAllocationApplication extends InttraServer<ContainerAllocationConfig> {
     public static void main(String[] args) throws Exception {
@@ -93,6 +93,7 @@ public class ContainerAllocationApplication extends InttraServer<ContainerAlloca
         resourceList.add(SupplyManualSearchResource.class);
         resourceList.add(BookingNoticeResource.class);
         resourceList.add(BookingNoticeLoadResource.class);
+        resourceList.add(BookingNoticeSearchResource.class);
         resourceList.add(ClientConfigurationResource.class);
         resourceList.add(AllocationResource.class);
         resourceList.add(CustomerResource.class);

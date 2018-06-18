@@ -7,11 +7,13 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
+import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.Data;
+import lombok.NonNull;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.Nonnull;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -28,10 +30,10 @@ public class AllocationEquipmentMatcher {
         this.cachingContainerTypeService = cachingContainerTypeService;
     }
 
-    public List<AllocationContainerMatch> getBestMatches(@Nonnull List<RichAllocation> allocationsMatchedByBNHeader,
-                                                         @Nonnull BookingNotice bookingNotice) {
+    public List<AllocationContainerMatch> getBestMatches(@NonNull List<RichAllocation> allocationsMatchedByBNHeader,
+                                                         @NonNull BookingNotice bookingNotice) {
         if (allocationsMatchedByBNHeader.isEmpty()) {
-            throw new RuntimeException("The allocations matched by header list cannot be empty.");
+            return Collections.emptyList();
         }
 
         final List<ExtendedAllocation> extendedAllocations = allocationsMatchedByBNHeader.stream()
@@ -50,6 +52,7 @@ public class AllocationEquipmentMatcher {
                     bestMatch.setMatched(true);
                     return AllocationContainerMatch.builder()
                             .allocation(bestMatch.getAllocation())
+                            .supply(bestMatch.getSupply())
                             .bookingNotice(bookingNotice)
                             .bookingContainer(extendedContainer.getContainer())
                             .bookingContainerType(extendedContainer.getContainerType())
@@ -60,12 +63,12 @@ public class AllocationEquipmentMatcher {
 
     private ExtendedAllocation getBestMatch(List<ExtendedAllocation> extendedAllocations,
                                             ExtendedContainer extendedContainer) {
-        final Comparator<ExtendedAllocation> comparator = createOrderComparator();
+        final Comparator<ExtendedAllocation> equipmentComparator = createEquipmentComparator();
 
         final Optional<ExtendedAllocation> exactEquipment = extendedAllocations.stream()
                 .filter(allocation -> Objects.equals(allocation.getContainerType().getTypeCode(),
                         extendedContainer.getContainerType().getTypeCode()))
-                .max(comparator);
+                .max(equipmentComparator);
         if (exactEquipment.isPresent()) {
             return exactEquipment.get();
         }
@@ -73,7 +76,7 @@ public class AllocationEquipmentMatcher {
         final Optional<ExtendedAllocation> relatedEquipment = extendedAllocations.stream()
                 .filter(allocation -> Objects.equals(allocation.getContainerType().getDisplayCategory(),
                         extendedContainer.getContainerType().getDisplayCategory()))
-                .max(comparator);
+                .max(equipmentComparator);
         if (relatedEquipment.isPresent()) {
             return relatedEquipment.get();
         }
@@ -81,25 +84,30 @@ public class AllocationEquipmentMatcher {
         final Optional<ExtendedAllocation> genericEquipment = extendedAllocations.stream()
                 .filter(allocation -> Objects.equals(allocation.getContainerType().getTypeCode(),
                         ContainerType.GENERIC_CONTAINER_CODE))
-                .max(comparator);
+                .max(equipmentComparator);
         if (genericEquipment.isPresent()) {
             return genericEquipment.get();
         }
 
         final Optional<ExtendedAllocation> noEquipment = extendedAllocations.stream()
-                .max(comparator);
+                .max(createTeuQuantityComparator());
         return noEquipment.get();
     }
 
-    private Comparator<ExtendedAllocation> createOrderComparator() {
+    private Comparator<ExtendedAllocation> createTeuQuantityComparator() {
+        return Comparator
+                .comparingInt(allocation -> allocation.getAllocation().getQuantity());
+    }
+
+    private Comparator<ExtendedAllocation> createIsNotMatchedComparator() {
         Comparator<ExtendedAllocation> byIsMatched = (a1, a2) ->
                 Boolean.compare(a1.isMatched, a2.isMatched);
+        return byIsMatched.reversed();
+    }
 
-        Comparator<ExtendedAllocation> byTeuQuantity = Comparator
-                .comparingInt(allocation -> allocation.getAllocation().getQuantity());
-
-        return byIsMatched.reversed()
-                .thenComparing(byTeuQuantity);
+    private Comparator<ExtendedAllocation> createEquipmentComparator() {
+        return createIsNotMatchedComparator()
+                .thenComparing(createTeuQuantityComparator());
     }
 
     private Optional<ExtendedAllocation> tryCreateExtendedAllocation(RichAllocation richAllocation) {
@@ -112,7 +120,8 @@ public class AllocationEquipmentMatcher {
         }
 
         return containerTypeOptional
-                .map(containerType -> new ExtendedAllocation(richAllocation.getAllocation(), containerType));
+                .map(containerType -> new ExtendedAllocation(richAllocation.getAllocation(),
+                        richAllocation.getSupply(), containerType));
     }
 
     private ExtendedContainer createExtendedContainer(Container container) {
@@ -127,6 +136,7 @@ public class AllocationEquipmentMatcher {
     @Data
     private final class ExtendedAllocation {
         private final Allocation allocation;
+        private final Supply supply;
         private final ContainerType containerType;
         private boolean isMatched;
     }

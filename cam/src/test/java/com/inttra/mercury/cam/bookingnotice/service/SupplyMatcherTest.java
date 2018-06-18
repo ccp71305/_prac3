@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
@@ -97,7 +96,8 @@ public class SupplyMatcherTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+        SupplyMatchPredicate matchPredicate = supplyFinder.getMatchPredicate(bookingNotice);
+        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice, matchPredicate);
 
         //then
         assertThat(matchedSupply).isPresent();
@@ -117,7 +117,8 @@ public class SupplyMatcherTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+        SupplyMatchPredicate matchPredicate = supplyFinder.getMatchPredicate(bookingNotice);
+        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice, matchPredicate);
 
         //then
         assertThat(matchedSupply).isNotPresent();
@@ -136,7 +137,8 @@ public class SupplyMatcherTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+        SupplyMatchPredicate matchPredicate = supplyFinder.getMatchPredicate(bookingNotice);
+        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice, matchPredicate);
 
         //then
         assertThat(supplyMatches).isNotPresent();
@@ -153,7 +155,8 @@ public class SupplyMatcherTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+        SupplyMatchPredicate matchPredicate = supplyFinder.getMatchPredicate(bookingNotice);
+        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice, matchPredicate);
 
         //then
         assertThat(supplyMatches).isNotPresent();
@@ -172,26 +175,11 @@ public class SupplyMatcherTest {
                 MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
 
         //when
-        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+        SupplyMatchPredicate matchPredicate = supplyFinder.getMatchPredicate(bookingNotice);
+        Optional<Supply> supplyMatches = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice, matchPredicate);
 
         //then
         assertThat(supplyMatches).isNotPresent();
-    }
-
-    @Test
-    public void shouldWrapSupplyMatchExceptions() {
-        //given
-        given(networkParticipantServiceClientMock.findNetworkParticipantByScac(MAERSK_SCAC))
-                .willThrow(UnableToMatchSupplyException.class);
-
-        BookingNotice bookingNotice = createBookingNotice(
-                MAERSK_SCAC, DEPARTURE_DATE_TIME_UTC, PORT_OF_LOAD_UNLOC, PORT_OF_DISCHARGE_UNLOC, MAERSK_CONTRACT_NUMBER);
-
-        //when
-        Optional<Supply> matchedSupply = supplyFinder.getBestMatchSupply(INTTRA_COMPANY_ID, bookingNotice);
-
-        //then
-        assertThat(matchedSupply).isNotPresent();
     }
 
     @Test
@@ -206,7 +194,8 @@ public class SupplyMatcherTest {
         given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(singletonList(supply));
 
         //when
-        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice);
+        SupplyMatchPredicate matchPredicate = supplyFinder.getMatchPredicate(bookingNotice);
+        Optional<Supply> matchedSupply = supplyFinder.findSupply(INTTRA_COMPANY_ID, bookingNotice, matchPredicate);
 
         //then
         assertThat(matchedSupply).isNotPresent();

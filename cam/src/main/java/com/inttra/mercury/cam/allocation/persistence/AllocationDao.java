@@ -87,23 +87,6 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
         table.updateItem(updateItemSpec);
     }
 
-    /**
-     * Use lower level API to update the Booking fields without worry about race condition
-     */
-    public void updateBookingFields(final Allocation allocation) {
-        final Table table = dynamoDB.getTable(tableName);
-        final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
-                .withPrimaryKey(new PrimaryKey("uniqueId", allocation.getForecastId(), "distinguishedName", allocation.getDistinguishedName()))
-                .withUpdateExpression("set bookedTeu = :bookedTeu, fFReferenceNumber = :fFReferenceNumber, inttraReferenceNumber = :inttraReferenceNumber, audit = :audit")
-                .withConditionExpression("attribute_exists(uniqueId)")
-                .withValueMap(new ValueMap()
-                        .withNumber(":bookedTeu", allocation.getBookedTeu())
-                        .withString(":fFReferenceNumber", allocation.getFFReferenceNumber())
-                        .withString(":inttraReferenceNumber", allocation.getInttraReferenceNumber())
-                        .with(":audit", allocation.getAudit().toMap()));
-        table.updateItem(updateItemSpec);
-    }
-
     public List<Allocation> findAllocations(final int globalParticipantId,
                                             final YearAndWeek from,
                                             final YearAndWeek to) {

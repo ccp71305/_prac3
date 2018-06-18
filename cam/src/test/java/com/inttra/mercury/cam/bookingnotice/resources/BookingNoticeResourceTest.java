@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.resources;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -31,6 +32,9 @@ public class BookingNoticeResourceTest {
 
     @Mock
     private ResponseHandler responseHandler;
+
+    @Mock
+    private TenantContextFactory tenantContextFactory;
 
     @InjectMocks
     private BookingNoticeResource bookingNoticeResource;

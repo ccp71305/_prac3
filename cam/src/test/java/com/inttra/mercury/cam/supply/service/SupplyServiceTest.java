@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.supply.service;
 
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -94,7 +96,9 @@ public class SupplyServiceTest {
         when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder()
                 .uniqueId(supplyId)
                 .teuQuantity(50)
-                .teuAllocated(20)
+                .allocations(ImmutableList.of(Allocation.builder()
+                        .quantity(20)
+                        .build()))
                 .build()));
 
         //then

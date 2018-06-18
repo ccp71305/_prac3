@@ -42,6 +42,7 @@ public class BookingNoticeMapper {
         bookingNotice.setState(BookingState.getById(booking.getStatusId()).getCode());
         bookingNotice.setSource(BookingNoticeSourceType.INTTRA.name());
         bookingNotice.setCreatedDateTimeUTC(booking.getDateOfIssue());
+        bookingNotice.setGlobalParticipantId(parentParticipantId);
         bookingNotice.setBookerParticipantId(parentParticipantId);
         bookingNotice.setCarrier(carrier);
         bookingNotice.setInttraReference(booking.getInttraReference());

@@ -22,21 +22,11 @@ public class Audit {
 
     @DynamoDBTypeConverted(converter = LocalDateWithOptionalTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd['T']HH:mm:ss")
-    protected LocalDateTime createdDateUtc;
+    private LocalDateTime createdDateUtc;
 
-    protected String lastModifiedBy;
+    private String lastModifiedBy;
 
     @DynamoDBTypeConverted(converter = LocalDateWithOptionalTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd['T']HH:mm:ss")
-    protected LocalDateTime lastModifiedDateUtc;
-
-    public Map<String, Object> toMap() {
-        final LocalDateWithOptionalTimeTypeConverter localDateWithOptionalTimeTypeConverter = new LocalDateWithOptionalTimeTypeConverter();
-        return new HashMap<String, Object>(){{
-            put("createdBy", createdBy);
-            put("createdDateUtc", localDateWithOptionalTimeTypeConverter.convert(createdDateUtc));
-            put("lastModifiedBy", lastModifiedBy);
-            put("lastModifiedDateUtc", localDateWithOptionalTimeTypeConverter.convert(lastModifiedDateUtc));
-        }};
-    }
+    private LocalDateTime lastModifiedDateUtc;
 }
