@@ -41,8 +41,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
+    clientId: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: network-participants
@@ -64,10 +64,10 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking-local                      # Optional. Defaults to (empty)
+        - os-local                           # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.local.booking          # Optional. Defaults to (none).
+      prefix: inttra.local.oceanschedules    # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
