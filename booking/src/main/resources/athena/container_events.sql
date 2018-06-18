@@ -1,6 +1,44 @@
 CREATE DATABASE IF NOT EXISTS %2$s
 LOCATION 's3://%1$s/%2$s';
 
+CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_HEADER (
+`TX_SET_HDR_NUMBER` bigint,
+`SENDER_ID` string,
+`SENDER_QUALIFIER` string,
+`RECEIVER_ID` string,
+`RECEIVER_QUALIFIER` string,
+`MESSAGE_ID` string,
+`MESSAGE_NUMBER` string,
+`MESSAGE_FUNCTION_CODE` string,
+`PROCESSED_FLAG` string,
+`INTFC_PROCESSING_STATUS` string,
+`INTFC_PROCESSING_DATETIME` DATE,
+`COMMENTS` string,
+`RECEIVED_DATETIME` DATE,
+`MESSAGE_DATETIME` DATE,
+`CARRIER` string,
+`CARRIER_CODE_AGE` string,
+`CARRIER_REF` string,
+`BOOKING_MATCH_METHOD_ID` bigint,
+`BOOKING_SERVICE_ID` int,
+`BK_MATCH_IND` int,
+`BK2_MATCH_IND` int,
+`SI_MATCH_IND` int,
+`BL_MATCH_IND` int,
+`FOUR_F_MATCH_IND` int,
+`LAST_PROCESS_ID` int
+) PARTITIONED BY (
+  zip string 
+)
+ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
+WITH SERDEPROPERTIES (
+  'serialization.format' = '^',
+  'field.delim' = '^',
+  'collection.delim' = 'undefined',
+  'mapkey.delim' = 'undefined'
+) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_HEADER/'
+TBLPROPERTIES ('has_encrypted_data'='true');
+
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_REF (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
