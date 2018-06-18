@@ -59,6 +59,22 @@
     ]
   },
   {
+    "itemName": "bookingNew",
+    "itemLabel": "Book",
+    "childItems": [
+      {
+        "itemName": "bookingCreateNew",
+        "itemLabel": "Create New",
+        "itemLinkUrl": "${bookingPortalURL}/#!/create"
+      },
+      {
+        "itemName": "bookings",
+        "itemLabel": "My Bookings",
+        "itemLinkUrl": "${bookingPortalURL}/#!/search"
+      }
+    ]
+  },
+  {
     "itemName": "document",
     "itemLabel": "Document",
     "childItems": [
@@ -179,7 +195,7 @@
         "childItems": [
           {
             "itemName": "analyzeCreateNew",
-            "itemLabel": "Ccreate New",
+            "itemLabel": "Create New",
             "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/create"
           },
           {

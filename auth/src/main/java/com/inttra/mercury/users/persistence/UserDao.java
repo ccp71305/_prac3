@@ -73,4 +73,8 @@ public class UserDao {
     public List<UserCompany> getUserCompanies(int userId) {
         return mapper.getUserCompanies(userId);
     }
+
+    public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
+        return mapper.getMigratedModulesForCompany(inttraCompanyId);
+    }
 }
