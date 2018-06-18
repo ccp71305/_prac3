@@ -30,7 +30,7 @@ public class AllocationDetails {
 
     private int allocatedTeu;
 
-    private double bookedTeu;
+    private int bookedTeu;
 
     private RateType rateType;
 

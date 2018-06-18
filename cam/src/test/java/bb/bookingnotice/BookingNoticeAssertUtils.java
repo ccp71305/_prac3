@@ -89,7 +89,7 @@ public final class BookingNoticeAssertUtils {
         return AllocationBooking.builder()
                 .allocationId(allocationDetails.getAllocationId())
                 .fFReferenceNumber(allocationDetails.getFFReferenceNumbers().get(0))
-                .bookedTeu((int) allocationDetails.getBookedTeu())
+                .bookedTeu(allocationDetails.getBookedTeu())
                 .build();
     }
 

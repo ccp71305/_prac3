@@ -179,8 +179,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 },
                 "containers": [
                     {
-                        "containerISOCode": "22G0",
-                        "count": 5
+                        "containerISOCode": "42G0",
+                        "count": 8
                     }
                 ],
                 "references": [
@@ -224,29 +224,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
         val actualBookingNotices = BookingNoticeFunctions.findByTrackingId(response.trackingId)
         actualBookingNotices.toJson() shouldBe """
             [
-              {
-                "uniqueId": "4",
-                "globalParticipantId": 119,
-                "bookerParticipantId": 119,
-                "state": "Confirm",
-                "source": "External",
-                "trackingId": "0",
-                "createdDateTimeUTC": "2018-04-18T03:00:00.000",
-                "references": [
-                  {
-                    "type": "FFReferenceNumber",
-                    "value": "FFREF2"
-                  }
-                ],
-                "version": 1,
-                "audit": {
-                  "createdBy": "dev test",
-                  "createdDateUtc": "2018-04-09T10:15:30",
-                  "lastModifiedBy": "dev test",
-                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
-                },
-                "freightForwarderReference": "FFREF2"
-              },
               {
                 "uniqueId": "1",
                 "globalParticipantId": 119,
@@ -408,8 +385,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 },
                 "containers": [
                   {
-                    "containerISOCode": "22G0",
-                    "count": 5
+                    "containerISOCode": "42G0",
+                    "count": 8
                   }
                 ],
                 "references": [
@@ -453,19 +430,19 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "freightForwarderReference": "FFREF2",
                     "contractId": "119|CONTRACT100|17600|17975",
                     "containerType": {
-                      "id": 103,
-                      "typeCode": "22G0",
-                      "groupCode": "22GP",
-                      "shortDescription": "20 Standard Dry (22G0)",
+                      "id": 831,
+                      "typeCode": "42G0",
+                      "groupCode": "42GP",
+                      "shortDescription": "40 Standard Dry (42G0)",
                       "displayCategory": "General Purpose",
-                      "teu": 1.0
+                      "teu": 2.0
                     },
                     "container": {
-                      "containerISOCode": "22G0",
-                      "count": 5
+                      "containerISOCode": "42G0",
+                      "count": 8
                     },
                     "allocationTeuQuantity": 10,
-                    "bookedTeuQuantity": 5,
+                    "bookedTeuQuantity": 16,
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -506,10 +483,33 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "forecastId": "${savedForecasts.first().uniqueId}",
                     "freightForwarderReference": "FFREF2",
                     "contractId": "119|CONTRACT100|17600|17975",
-                    "bookedTeuQuantity": 5,
+                    "bookedTeuQuantity": 16,
                     "created": "2018-04-09T10:15:30.000"
                   }
                 ]
+              },
+              {
+                "uniqueId": "4",
+                "globalParticipantId": 119,
+                "bookerParticipantId": 119,
+                "state": "Confirm",
+                "source": "External",
+                "trackingId": "0",
+                "createdDateTimeUTC": "2018-04-18T03:00:00.000",
+                "references": [
+                  {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF2"
+                  }
+                ],
+                "version": 1,
+                "audit": {
+                  "createdBy": "dev test",
+                  "createdDateUtc": "2018-04-09T10:15:30",
+                  "lastModifiedBy": "dev test",
+                  "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "freightForwarderReference": "FFREF2"
               },
               {
                 "uniqueId": "3",
@@ -537,7 +537,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
             ]
             """
 
-        val actualAllocations = AllocationFunctions.findByWeekRange(200001, 203001)
+        val actualAllocations = AllocationFunctions.findByWeekRange(201819, 201819)
         actualAllocations.toJson() shouldBe """
             [
               {
@@ -547,7 +547,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "yearAndWeek": 201819,
                 "containerQuantity": 10,
                 "allocatedTeu": 10,
-                "bookedTeu": 10.0,
+                "bookedTeu": 21,
                 "rateType": "FAK",
                 "containerType": "22G0",
                 "containerTypeDescription": "20 Standard Dry (22G0)",
@@ -589,5 +589,54 @@ class SaveMultipleBookingsOnAllocationBBTest {
               }
             ]
             """
+
+        val contract = ContractFunctions.findAll().filter { contract ->
+            contract.contractNumber == "CONTRACT100"
+        }.first()
+
+        contract.toJson() shouldBe """
+            {
+              "uniqueId": "119|CONTRACT100|17600|17975",
+              "globalParticipantId": 119,
+              "carrierParticipantId": 171,
+              "contractNumber": "CONTRACT100",
+              "effectiveFrom": "2018-03-10",
+              "effectiveUntil": "2019-03-20",
+              "carrierName": "COSCO",
+              "mqcType": "CONTRACT",
+              "contractLevelMqcs": 21,
+              "audit": {
+                "createdBy": "dev test",
+                "createdDateUtc": "2018-04-09T10:15:30",
+                "lastModifiedBy": "dev test",
+                "lastModifiedDateUtc": "2018-04-09T10:15:30"
+              },
+              "commitments": [
+                {
+                  "rateType": "FAK",
+                  "accounts": []
+                }
+              ],
+              "bookings": [
+                {
+                  "matchId": "5",
+                  "bookingRequestId": "1",
+                  "allocationId": "${savedAllocation.allocationId}",
+                  "bookedTeu": 5,
+                  "ffreferenceNumber": "FFREF1"
+                },
+                {
+                  "matchId": "6",
+                  "bookingRequestId": "2",
+                  "allocationId": "${savedAllocation.allocationId}",
+                  "bookedTeu": 16,
+                  "ffreferenceNumber": "FFREF2"
+                }
+              ],
+              "version": 3,
+              "associationExists": false,
+              "totalBookedTeu": 21
+            }
+        """
     }
 }

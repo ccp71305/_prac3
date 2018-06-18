@@ -25,6 +25,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,7 +63,9 @@ public class BookingNoticeSearchResource {
                                                              @NotEmpty @PathParam("trackingId") String trackingId) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return bookingNoticeService.findByTrackingId(tenantContext, trackingId);
+            List<BookingNotice> byTrackingId = bookingNoticeService.findByTrackingId(tenantContext, trackingId);
+            byTrackingId.sort(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
+            return byTrackingId;
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
@@ -75,7 +78,9 @@ public class BookingNoticeSearchResource {
                                                         @NotEmpty @PathParam("ffRef") String ffRef) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return bookingNoticeService.findByFreightForwarderRef(tenantContext, ffRef);
+            List<BookingNotice> byFreightForwarderRef = bookingNoticeService.findByFreightForwarderRef(tenantContext, ffRef);
+            byFreightForwarderRef.sort(Comparator.comparing(BookingNotice::getFreightForwarderReference));
+            return byFreightForwarderRef;
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
