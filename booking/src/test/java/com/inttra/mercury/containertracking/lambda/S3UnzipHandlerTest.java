@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.lambda;
+package com.inttra.mercury.containertracking.lambda;
 
 import java.util.Collections;
 import java.util.List;
@@ -9,6 +9,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.amazonaws.services.s3.AmazonS3;
+import com.inttra.mercury.containertracking.lambda.S3UnzipHandler;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class S3UnzipHandlerTest {

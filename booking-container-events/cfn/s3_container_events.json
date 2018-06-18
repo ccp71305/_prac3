@@ -155,7 +155,7 @@
                     "Fn::Sub": "${Environment}_lambda_${Application}_S3ExtractLambda"
                 },
                 "Runtime": "java8",
-                "Handler": "com.inttra.mercury.booking.lambda.S3UnzipHandler::handle",
+                "Handler": "com.inttra.mercury.containertracking.lambda.S3UnzipHandler::handle",
                 "Role": {
                     "Fn::GetAtt": [
                         "S3ExtractLambdaRole",
