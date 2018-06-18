@@ -5,6 +5,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
@@ -39,21 +41,21 @@ public class MenuResource {
     private List<Menu> menuItemsResponse;
     private List<Menu> headerItemsResponse;
 
+    private EnvironmentConfig environmentConfig;
+
     private TemplateEngine templateEngine;
 
     @Inject
-    public MenuResource(ApplicationConfiguration applicationConfiguration, TemplateEngine templateEngine) {
+    public MenuResource(AuthServiceConfig authServiceConfig, TemplateEngine templateEngine) {
         this.templateEngine = templateEngine;
 
-        //TODO: Load from property
-        Map<String, String> urlMap = new HashMap<>();
-        urlMap.put("ship", "https://ship.inttra.com");
-
         try {
+            this.environmentConfig = authServiceConfig.getEnvironmentConfig();
+
             ObjectMapper objectMapper = new ObjectMapper();
-            String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(urlMap);
+            String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(environmentConfig);
             menuItemsResponse = objectMapper.readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
-            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(urlMap);
+            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(environmentConfig);
             headerItemsResponse = objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | TemplateException e) {
             e.printStackTrace();
