@@ -52,6 +52,8 @@ import com.inttra.mercury.booking.validation.ValidationError;
 
 import lombok.extern.slf4j.Slf4j;
 
+import static javafx.scene.input.KeyCode.T;
+
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
  */
@@ -123,8 +125,7 @@ public class BookingProcessorTask {
                             break;
                         case CPD:
                             List<ValidationError> errors = new ArrayList<>();
-                            ConfirmPendingMessage carrierRequest = customDeserialize(responseString, errors);
-
+                            ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
@@ -137,7 +138,7 @@ public class BookingProcessorTask {
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
                                         break;
                                     case DECLINE:
-                                        DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
+                                        DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
                                         applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
                                         break;
                                     default:
@@ -219,7 +220,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    private ConfirmPendingMessage customDeserialize(String responseString, List<ValidationError> errors) throws IOException {
+    private <T> T customDeserialize(Class<T> contractType, String responseString, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();
@@ -232,6 +233,7 @@ public class BookingProcessorTask {
                                                               JsonDeserializer<?> deserializer) {
                 return new EnumDeserializer(beanDescription.getBeanClass(), errors);
             }
+
             @Override
             public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
                                                           BeanDescription beanDescription,
@@ -247,7 +249,7 @@ public class BookingProcessorTask {
         });
         mapper.registerModule(simpleModule);
         JsonParser parser = factory.createParser(responseString);
-        return mapper.readValue(parser, ConfirmPendingMessage.class);
+        return mapper.readValue(parser, contractType);
     }
 
 }
