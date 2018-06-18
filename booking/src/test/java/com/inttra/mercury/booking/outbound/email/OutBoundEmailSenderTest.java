@@ -135,7 +135,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, Collections.singletonList("xin.wang@inttra.com"),
+        outboundEmailSender.sendSuccessEmail(requestContract, null, Collections.singletonList("xin.wang@inttra.com"),
             channel, null, 3);
 
         // verify
@@ -159,7 +159,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(amendContract, Collections.singletonList("xin.wang@inttra.com"),
+        outboundEmailSender.sendSuccessEmail(amendContract, null, Collections.singletonList("xin.wang@inttra.com"),
             channel, null, 2);
 
         // verify
@@ -185,7 +185,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        outboundEmailSender.sendSuccessEmail(confirm, Collections.singletonList("xin.wang@inttra.com"),
+        outboundEmailSender.sendSuccessEmail(confirm, null, Collections.singletonList("xin.wang@inttra.com"),
             channel, emailReferences, 2);
 
         // verify
@@ -212,7 +212,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
-        outboundEmailSender.sendSuccessEmail(pending, Collections.singletonList("xin.wang@inttra.com"),
+        outboundEmailSender.sendSuccessEmail(pending, null, Collections.singletonList("xin.wang@inttra.com"),
             channel, emailReferences, 2);
 
         // verify
@@ -230,14 +230,16 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Your Booking Declined, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
-                    "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3"))
+                .withSubject(new Content().withData("Your Booking Declined, IR=null, REV=2, " +
+                    "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, MT=DP, " +
+                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         DeclineMessage decline = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
-        outboundEmailSender.sendSuccessEmail(decline, Collections.singletonList("xin.wang@inttra.com"),
+        outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, Collections.singletonList("xin.wang@inttra.com"),
             channel, emailReferences, 2);
 
         // verify
@@ -255,13 +257,16 @@ public class OutBoundEmailSenderTest {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Cancelled, IR=null, REV=2, " +
-                    "CARR=888999, SID=1, SR=2, FFR=3, BPC=999999, BP=QATest-Booking-Shipper"))
+                .withSubject(new Content().withData("Booking Cancelled, IR=null, REV=2, CARR=888999, " +
+                    "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, MT=DP, " +
+                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
-        outboundEmailSender.sendSuccessEmail(decline, Collections.singletonList("xin.wang@inttra.com"),
+        outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, Collections.singletonList("xin.wang@inttra.com"),
             channel, emailReferences, 2);
 
         // verify
