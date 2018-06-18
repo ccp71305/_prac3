@@ -31,6 +31,9 @@ public class Condition {
         String sourceValue = sourceValueMap.getOrDefault(ruleName, STR_EMPTY);
         boolean result = false;
         switch (ruleName) {
+            case  ConditionEvaluator.CONDITION_CONTEXT_CODE:
+                result = ConditionEvaluator.contextCodeEvaluation(sourceValue, operator, values);
+
             case  ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC:
                 result = ConditionEvaluator.placeofCarrierReceiptUnlocEvaluation(sourceValue, operator, values);
                 break;

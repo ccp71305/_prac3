@@ -9,7 +9,6 @@ import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class SubscriptionsService {
@@ -25,22 +24,15 @@ public class SubscriptionsService {
         return subscriptionsDao.save(subscription);
     }
 
-    public Optional<Subscription> findSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode) {
-        final DynamoHashKey<String> id = Subscription.builder()
-            .inttraCompanyId(inttraCompanyId)
-            .moduleType(moduleType)
-            .contextCode(contextCode)
-            .build();
-        return subscriptionsDao.findOne(id);
+    public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType) {
+        return subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId);
     }
 
-    public void deleteSubscriptionById(Integer inttraCompanyId, ModuleType moduleType, ContextCode contextCode)
+    public void deleteSubscriptionById(String hashKey)
         throws DBRecordNotFoundException {
 
         final Subscription subscription = Subscription.builder()
-            .inttraCompanyId(inttraCompanyId)
-            .moduleType(moduleType)
-            .contextCode(contextCode)
+            .hashKey(hashKey)
             .build();
         subscriptionsDao.deleteById(subscription);
     }

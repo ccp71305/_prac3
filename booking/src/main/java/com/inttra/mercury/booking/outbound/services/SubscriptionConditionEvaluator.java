@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.ArrayList;
@@ -30,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -46,37 +49,26 @@ public class SubscriptionConditionEvaluator {
         this.networkParticipantService = networkParticipantService;
     }
 
-    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking) {
+    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking, Function<List<Action>, Boolean> actionPredicate) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
-        List<Subscription> subscriptionListWithConditions = new ArrayList<>();
-
-        // get Subscriptions with Conditon
-        if(subscriptionList != null && !subscriptionList.isEmpty()) {
-            for (Subscription subscription : subscriptionList) {
-                if(subscription != null && subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-                    subscriptionListWithConditions.add(subscription);
-                }
-            }
-        }
-
-        // If no conditions exist return SubscriptionList.
-        if(subscriptionListWithConditions.isEmpty()){
+        
+        if (subscriptionList == null) {
             return subscriptionList;
         }
 
         Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
         for (Subscription subscription : subscriptionList ) {
-            if(subscription != null && subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-                boolean subscriptionStatus = subscription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
-                    .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
-                if(subscriptionStatus) {
+            if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
+                if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+                    boolean subscriptionStatus = subscription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
+                            .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
+                    if (subscriptionStatus) {
+                        resultSubscriptionList.add(subscription);
+                    }
+                } else {
                     resultSubscriptionList.add(subscription);
                 }
             }
-            else{
-                resultSubscriptionList.add(subscription);
-            }
-
         }
         return resultSubscriptionList;
     }
@@ -88,6 +80,8 @@ public class SubscriptionConditionEvaluator {
         Location bookingOffice = getBookingOffice(booking);
         Location bookersLocation = getBookersLocation(booking);
 
+        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, booking.calcState().getContextCode());
+        
         // PlaceOfReceipt UNLOC
         valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt));
 

@@ -178,6 +178,18 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return this.query(null, hashKey, sortKey, queryExpression);
     }
 
+    protected List<T> query(String globalSecondaryIndexName, AttributeValue hashKey, AttributeValue sortKey, String queryExpression) {
+        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        if (hashKey != null) {
+            expressionAttributeValues.put(":hashKeyValue", hashKey);
+        }
+
+        if (sortKey != null) {
+            expressionAttributeValues.put(":sortKeyValue", sortKey);
+        }
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
+    }
+
     protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
         final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         if (hashKey != null) {
@@ -187,6 +199,10 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         if (sortKey != null) {
             expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(sortKey));
         }
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
+    }
+
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression) {
 
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
             .withConsistentRead(false)
