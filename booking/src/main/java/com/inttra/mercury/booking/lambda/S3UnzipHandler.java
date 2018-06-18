@@ -49,6 +49,7 @@ public class S3UnzipHandler {
 	public static final String ZIP_ENTRY_NAME_PATTERNS_PROPERTY = "zipEntryNamePatterns";
 	
 	static final List<Pattern> DEFAULT_ZIP_ENTRY_NAME_PATTERNS = CollectionSupport.list(
+			Pattern.compile("(IFTSTA_IN_HEADER)(_.*)"),
 			Pattern.compile("(IFTSTA_IN_STATUS_REF)(_.*)"),
 			Pattern.compile("(IFTSTA_IN_CONSIGN_STATUS)(_.*)"),
 			Pattern.compile("(IFTSTA_IN_STATUS_DATE)(_.*)"),
