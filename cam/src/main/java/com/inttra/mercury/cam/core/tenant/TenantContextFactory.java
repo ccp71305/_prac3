@@ -38,7 +38,6 @@ public class TenantContextFactory {
         if (inttraPrincipal instanceof User) {
             User user = (User) inttraPrincipal;
             tenantContextBuilder.userId(user.getUserId())
-                    .emailAddress(user.getEmailAddress())
                     .loginName(user.getLoginName())
                     .firstName(user.getFirstName())
                     .surName(user.getSurName());

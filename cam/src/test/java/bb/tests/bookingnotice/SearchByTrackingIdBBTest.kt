@@ -63,16 +63,33 @@ class SearchByTrackingIdBBTest {
                     "value": "FFREF1"
                   }
                 ],
-                "freightForwarderReference": "FFREF1",
+                "version": 2,
                 "audit": {
                   "createdBy": "dev test",
                   "createdDateUtc": "2018-04-09T10:15:30",
                   "lastModifiedBy": "dev test",
                   "lastModifiedDateUtc": "2018-04-09T10:15:30"
                 },
-                "version": 1
+                "freightForwarderReference": "FFREF1",
+                "bookingEvents": [
+                  {
+                    "@type": "ConfirmAccepted",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "sourceBookingNoticeId": "1",
+                    "created": "2018-04-09T10:15:30.000"
+                  }
+                ]
               }
-           ]
+            ]
        """
     }
 

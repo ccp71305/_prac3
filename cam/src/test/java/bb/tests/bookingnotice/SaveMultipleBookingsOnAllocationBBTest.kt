@@ -267,7 +267,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "value": "CONTRACT100"
                   }
                 ],
-                "version": 4,
+                "version": 5,
                 "audit": {
                   "createdBy": "dev test",
                   "createdDateUtc": "2018-04-09T10:15:30",
@@ -277,6 +277,61 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "freightForwarderReference": "FFREF1",
                 "bookingEvents": [
                   {
+                    "@type": "RequestAccepted",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "1",
+                    "sourceBookingNoticeId": "1",
+                    "carrierId": 171,
+                    "portOfLoadByUnLoc": 222102,
+                    "portOfDischargeByUnLoc": 221999,
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
+                    "@type": "AllocationMatchPredicateResolved",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "1",
+                    "sourceBookingNoticeId": "1",
+                    "allocationSearchCriteria": {
+                      "carrierParticipantId": 171,
+                      "contractNumber": "CONTRACT100",
+                      "sailDate": {
+                        "year": 2018,
+                        "week": 19
+                      },
+                      "portOfLoadLocationCodes": [
+                        "CNSHG",
+                        "CNSGH",
+                        "CNSHA"
+                      ],
+                      "portOfDischargeLocationCodes": [
+                        "CNTAO",
+                        "CNQDG",
+                        "CNQIN"
+                      ],
+                      "globalParticipantId": 119,
+                      "consignor": "${savedCustomer.customerKey}"
+                    },
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
                     "@type": "AllocationMatched",
                     "tenantContext": {
                       "globalParticipantId": 119,
@@ -284,7 +339,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "companyId": 1000,
                       "userId": 100000,
                       "loginName": "devtest@inttra.com",
-                      "emailAddress": "devtest@inttra.com",
                       "firstName": "dev",
                       "surName": "test",
                       "shipper": false
@@ -321,7 +375,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "companyId": 1000,
                       "userId": 100000,
                       "loginName": "devtest@inttra.com",
-                      "emailAddress": "devtest@inttra.com",
                       "firstName": "dev",
                       "surName": "test",
                       "shipper": false
@@ -338,7 +391,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "companyId": 1000,
                       "userId": 100000,
                       "loginName": "devtest@inttra.com",
-                      "emailAddress": "devtest@inttra.com",
                       "firstName": "dev",
                       "surName": "test",
                       "shipper": false
@@ -399,7 +451,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "value": "CONTRACT100"
                   }
                 ],
-                "version": 4,
+                "version": 5,
                 "audit": {
                   "createdBy": "dev test",
                   "createdDateUtc": "2018-04-09T10:15:30",
@@ -409,6 +461,61 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "freightForwarderReference": "FFREF2",
                 "bookingEvents": [
                   {
+                    "@type": "RequestAccepted",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "2",
+                    "carrierId": 171,
+                    "portOfLoadByUnLoc": 222102,
+                    "portOfDischargeByUnLoc": 221999,
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
+                    "@type": "AllocationMatchPredicateResolved",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "2",
+                    "allocationSearchCriteria": {
+                      "carrierParticipantId": 171,
+                      "contractNumber": "CONTRACT100",
+                      "sailDate": {
+                        "year": 2018,
+                        "week": 19
+                      },
+                      "portOfLoadLocationCodes": [
+                        "CNSHG",
+                        "CNSGH",
+                        "CNSHA"
+                      ],
+                      "portOfDischargeLocationCodes": [
+                        "CNTAO",
+                        "CNQDG",
+                        "CNQIN"
+                      ],
+                      "globalParticipantId": 119,
+                      "consignor": "${savedCustomer.customerKey}"
+                    },
+                    "created": "2018-04-09T10:15:30.000"
+                  },
+                  {
                     "@type": "AllocationMatched",
                     "tenantContext": {
                       "globalParticipantId": 119,
@@ -416,7 +523,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "companyId": 1000,
                       "userId": 100000,
                       "loginName": "devtest@inttra.com",
-                      "emailAddress": "devtest@inttra.com",
                       "firstName": "dev",
                       "surName": "test",
                       "shipper": false
@@ -453,7 +559,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "companyId": 1000,
                       "userId": 100000,
                       "loginName": "devtest@inttra.com",
-                      "emailAddress": "devtest@inttra.com",
                       "firstName": "dev",
                       "surName": "test",
                       "shipper": false
@@ -470,7 +575,6 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "companyId": 1000,
                       "userId": 100000,
                       "loginName": "devtest@inttra.com",
-                      "emailAddress": "devtest@inttra.com",
                       "firstName": "dev",
                       "surName": "test",
                       "shipper": false
@@ -502,14 +606,31 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "value": "FFREF2"
                   }
                 ],
-                "version": 1,
+                "version": 2,
                 "audit": {
                   "createdBy": "dev test",
                   "createdDateUtc": "2018-04-09T10:15:30",
                   "lastModifiedBy": "dev test",
                   "lastModifiedDateUtc": "2018-04-09T10:15:30"
                 },
-                "freightForwarderReference": "FFREF2"
+                "freightForwarderReference": "FFREF2",
+                "bookingEvents": [
+                  {
+                    "@type": "ConfirmAccepted",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "sourceBookingNoticeId": "4",
+                    "created": "2018-04-09T10:15:30.000"
+                  }
+                ]
               },
               {
                 "uniqueId": "3",
@@ -525,14 +646,31 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "value": "FFREF1"
                   }
                 ],
-                "version": 1,
+                "version": 2,
                 "audit": {
                   "createdBy": "dev test",
                   "createdDateUtc": "2018-04-09T10:15:30",
                   "lastModifiedBy": "dev test",
                   "lastModifiedDateUtc": "2018-04-09T10:15:30"
                 },
-                "freightForwarderReference": "FFREF1"
+                "freightForwarderReference": "FFREF1",
+                "bookingEvents": [
+                  {
+                    "@type": "ConfirmAccepted",
+                    "tenantContext": {
+                      "globalParticipantId": 119,
+                      "networkParticipantId": 119,
+                      "companyId": 1000,
+                      "userId": 100000,
+                      "loginName": "devtest@inttra.com",
+                      "firstName": "dev",
+                      "surName": "test",
+                      "shipper": false
+                    },
+                    "sourceBookingNoticeId": "3",
+                    "created": "2018-04-09T10:15:30.000"
+                  }
+                ]
               }
             ]
             """

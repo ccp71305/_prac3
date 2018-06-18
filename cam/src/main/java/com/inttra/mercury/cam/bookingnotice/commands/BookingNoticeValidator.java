@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -20,6 +21,8 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
 import com.inttra.mercury.cam.redshift.model.BookingState;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,6 +39,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final GeographyClient geographyClient;
     private final ErrorMessagesService errorMessagesService;
+    private final Clock clock;
 
     public interface BookingErrorMessages {
         String CARRIER_NOTCONNECTED = "cfast.error.bookingnotice.carrier.notconnected";
@@ -52,30 +56,48 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
 
     @Inject
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
-                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService) {
+                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService, Clock clock) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.errorMessagesService = errorMessagesService;
         this.bookingNoticeService = bookingNoticeService;
+        this.clock = clock;
     }
 
     @Override
     protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.Validate command) {
         if (!BookingState.isCodeValid(bookingNotice.getState())) {
             String errorMessage = errorMessagesService.formatError(command.getTenantContext(), ErrorString.wrap(BookingErrorMessages.INVALID_STATE));
-            BookingEvent.Rejected rejected = BookingEvent.Rejected.builder()
+            BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(command.getTenantContext())
                     .parentBookingRequestId(bookingNotice.getUniqueId())
                     .sourceBookingNoticeId(bookingNotice.getUniqueId())
                     .freightForwarderReference(bookingNotice.getFreightForwarderReference())
                     .reasons(ImmutableList.of(errorMessage))
+                    .created(LocalDateTime.now(clock))
                     .build();
-            return Collections.singletonList(rejected);
+            return Collections.singletonList(requestRejected);
         }
         if (BookingState.isRequest(bookingNotice) && BookingState.isExternalSource(bookingNotice)) {
             return validateRequest(command.getTenantContext(), bookingNotice);
+        }
+        if (BookingState.isConfirm(bookingNotice)) {
+            BookingEvent.ConfirmAccepted confirmAccepted = BookingEvent.ConfirmAccepted.builder()
+                    .tenantContext(command.getTenantContext())
+                    .sourceBookingNoticeId(bookingNotice.getUniqueId())
+                    .created(LocalDateTime.now(clock))
+                    .build();
+            return Collections.singletonList(confirmAccepted);
+        }
+        if (BookingState.isTerminatingState(bookingNotice)) {
+            BookingEvent.CancelAccepted cancelAccepted = BookingEvent.CancelAccepted.builder()
+                    .tenantContext(command.getTenantContext())
+                    .sourceBookingNoticeId(bookingNotice.getUniqueId())
+                    .created(LocalDateTime.now(clock))
+                    .build();
+            return Collections.singletonList(cancelAccepted);
         }
         return Collections.emptyList();
     }
@@ -85,24 +107,35 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         final String freightForwarderReference = bookingNoticeRequest.getFreightForwarderReference();
 
         validateFfRef(tenantContext, bookingNoticeRequest, errors);
-        validateCarrier(tenantContext, errors, bookingNoticeRequest.getCarrier());
-        validateFirstMainCarriage(errors, bookingNoticeRequest.getFirstMainCarriage());
-        validateLastMainCarriage(errors, bookingNoticeRequest.getLastMainCarriage());
+        Optional<NetworkParticipant> carrier = validateCarrier(tenantContext, errors, bookingNoticeRequest.getCarrier());
+        Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, bookingNoticeRequest.getFirstMainCarriage());
+        Optional<Geography> portOfDischarge = validateLastMainCarriage(errors, bookingNoticeRequest.getLastMainCarriage());
 
-        if (!errors.isEmpty()) {
+        if (errors.isEmpty() && carrier.isPresent() && portOfLoad.isPresent() && portOfDischarge.isPresent()) {
+            BookingEvent.RequestAccepted requestAccepted = BookingEvent.RequestAccepted.builder()
+                    .tenantContext(tenantContext)
+                    .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
+                    .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
+                    .carrierId(carrier.get().getId())
+                    .portOfLoadByUnLoc(portOfLoad.get().getLocationId())
+                    .portOfDischargeByUnLoc(portOfDischarge.get().getLocationId())
+                    .created(LocalDateTime.now(clock))
+                    .build();
+            return Collections.singletonList(requestAccepted);
+        } else {
             List<String> reasons = errors.stream()
                     .map(errorString -> errorMessagesService.formatError(tenantContext, errorString))
                     .collect(Collectors.toList());
-            BookingEvent.Rejected rejected = BookingEvent.Rejected.builder()
+            BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(tenantContext)
                     .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                     .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
                     .freightForwarderReference(freightForwarderReference)
                     .reasons(reasons)
+                    .created(LocalDateTime.now(clock))
                     .build();
-            return Collections.singletonList(rejected);
+            return Collections.singletonList(requestRejected);
         }
-        return Collections.emptyList();
     }
 
     private void validateFfRef(TenantContext tenantContext, BookingNotice bookingNoticeRequest, List<ErrorString> errors) {
@@ -126,7 +159,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         }
     }
 
-    private void validateCarrier(TenantContext tenantContext, List<ErrorString> errors, Carrier carrier) {
+    private Optional<NetworkParticipant> validateCarrier(TenantContext tenantContext, List<ErrorString> errors, Carrier carrier) {
         if (carrier != null && isNotBlank(carrier.getScac())) {
             String scacCode = carrier.getScac().trim();
             Optional<NetworkParticipant> networkParticipantByScac = networkParticipantClient.findNetworkParticipantByScac(scacCode);
@@ -137,6 +170,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                 if (!connectionBetweenParticipants.getOrDefault(carrierParticipant.getId(), false)) {
                     ErrorString carrierNotConnected = ErrorString.wrap(BookingErrorMessages.CARRIER_NOTCONNECTED, scacCode);
                     errors.add(carrierNotConnected);
+                } else {
+                    return Optional.of(carrierParticipant);
                 }
             } else {
                 ErrorString carrierNotFound = ErrorString.wrap(BookingErrorMessages.CARRIER_NOTFOUND, scacCode);
@@ -146,12 +181,16 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             ErrorString noCarrierInfo = ErrorString.wrap(BookingErrorMessages.CARRIER_BLANK);
             errors.add(noCarrierInfo);
         }
+        return Optional.empty();
     }
 
-    private void validateFirstMainCarriage(List<ErrorString> errors, FirstMainCarriage firstMainCarriage) {
+    private Optional<Geography> validateFirstMainCarriage(List<ErrorString> errors, FirstMainCarriage firstMainCarriage) {
         if (firstMainCarriage != null && isNotBlank(firstMainCarriage.getPortOfLoadUNLoc())) {
             String portOfLoadUNLoc = firstMainCarriage.getPortOfLoadUNLoc();
-            if (!geographyClient.getByUnlocCode(portOfLoadUNLoc).isPresent()) {
+            Optional<Geography> byUnlocCode = geographyClient.getByUnlocCode(portOfLoadUNLoc);
+            if (byUnlocCode.isPresent()) {
+                return byUnlocCode;
+            } else {
                 ErrorString invalidPort = ErrorString.wrap(BookingErrorMessages.PORTOFLOAD_INVALID, portOfLoadUNLoc);
                 errors.add(invalidPort);
             }
@@ -159,12 +198,16 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             ErrorString invalidFirstMainCarriage = ErrorString.wrap(BookingErrorMessages.FIRSTCARRIAGE_BLANK);
             errors.add(invalidFirstMainCarriage);
         }
+        return Optional.empty();
     }
 
-    private void validateLastMainCarriage(List<ErrorString> errors, LastMainCarriage lastMainCarriage) {
+    private Optional<Geography> validateLastMainCarriage(List<ErrorString> errors, LastMainCarriage lastMainCarriage) {
         if (lastMainCarriage != null && isNotBlank(lastMainCarriage.getPortOfDischargeUNLoc())) {
             String portOfDischargeUNLoc = lastMainCarriage.getPortOfDischargeUNLoc();
-            if (!geographyClient.getByUnlocCode(portOfDischargeUNLoc).isPresent()) {
+            Optional<Geography> byUnlocCode = geographyClient.getByUnlocCode(portOfDischargeUNLoc);
+            if (byUnlocCode.isPresent()) {
+                return byUnlocCode;
+            } else {
                 ErrorString invalidPort = ErrorString.wrap(BookingErrorMessages.PORTOFDISCHARGE_INVALID, portOfDischargeUNLoc);
                 errors.add(invalidPort);
             }
@@ -172,5 +215,6 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             ErrorString invalidLastMainCarriage = ErrorString.wrap(BookingErrorMessages.LASTCARRIAGE_BLANK);
             errors.add(invalidLastMainCarriage);
         }
+        return Optional.empty();
     }
 }

@@ -27,7 +27,6 @@ public class TenantContext implements Predicate<TenantSpecific> {
     //User specific
     private Integer userId;
     private String loginName;
-    private String emailAddress;
     private String firstName;
     private String surName;
 

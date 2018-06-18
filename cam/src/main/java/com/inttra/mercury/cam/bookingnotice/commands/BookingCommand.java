@@ -42,4 +42,25 @@ public interface BookingCommand {
         private TenantContext tenantContext;
         private String bookingNoticeId;
     }
+
+    @Value
+    @Builder
+    class MatchAllocations implements BookingCommand {
+        private TenantContext tenantContext;
+        private String bookingNoticeId;
+    }
+
+    @Value
+    @Builder
+    class MatchSupply implements BookingCommand {
+        private TenantContext tenantContext;
+        private String bookingNoticeId;
+    }
+
+    @Value
+    @Builder
+    class ProcessState implements BookingCommand {
+        private TenantContext tenantContext;
+        private String bookingNoticeId;
+    }
 }

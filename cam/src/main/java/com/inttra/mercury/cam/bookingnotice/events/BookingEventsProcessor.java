@@ -1,9 +1,12 @@
 package com.inttra.mercury.cam.bookingnotice.events;
 
+import com.inttra.mercury.cam.bookingnotice.commands.AllocationMatchCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.AmendConfirmCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.BookingCommand;
+import com.inttra.mercury.cam.bookingnotice.commands.BookingNoticeStateProcessor;
 import com.inttra.mercury.cam.bookingnotice.commands.BookingTerminationCommandHandler;
 import com.inttra.mercury.cam.bookingnotice.commands.ExternalConfirmCommandHandler;
+import com.inttra.mercury.cam.bookingnotice.commands.SupplyMatchCommandHandler;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -15,6 +18,9 @@ public class BookingEventsProcessor implements BookingEventHandler {
     private final ExternalConfirmCommandHandler externalConfirmCommandHandler;
     private final BookingEventHandler[] bookingEventHandlers;
     private final AmendConfirmCommandHandler amendConfirmCommandHandler;
+    private final AllocationMatchCommandHandler allocationMatchCommandHandler;
+    private final SupplyMatchCommandHandler supplyMatchCommandHandler;
+    private final BookingNoticeStateProcessor bookingNoticeStateProcessor;
 
     @Inject
     BookingEventsProcessor(
@@ -22,10 +28,13 @@ public class BookingEventsProcessor implements BookingEventHandler {
             ExternalConfirmCommandHandler externalConfirmCommandHandler,
             SupplyMatchEventHandler supplyMatchEventHandler,
             AllocationMatchEventHandler allocationMatchEventHandler,
-            AmendConfirmCommandHandler amendConfirmCommandHandler) {
+            AmendConfirmCommandHandler amendConfirmCommandHandler, AllocationMatchCommandHandler allocationMatchCommandHandler, SupplyMatchCommandHandler supplyMatchCommandHandler, BookingNoticeStateProcessor bookingNoticeStateProcessor) {
         this.bookingTerminationCommandHandler = bookingTerminationCommandHandler;
         this.externalConfirmCommandHandler = externalConfirmCommandHandler;
         this.amendConfirmCommandHandler = amendConfirmCommandHandler;
+        this.allocationMatchCommandHandler = allocationMatchCommandHandler;
+        this.supplyMatchCommandHandler = supplyMatchCommandHandler;
+        this.bookingNoticeStateProcessor = bookingNoticeStateProcessor;
 
         bookingEventHandlers = new BookingEventHandler[]{supplyMatchEventHandler, allocationMatchEventHandler};
     }
@@ -70,6 +79,23 @@ public class BookingEventsProcessor implements BookingEventHandler {
         for (BookingEventHandler handler : bookingEventHandlers) {
             handler.onSupplyMatchReleased(supplyMatchReleased);
         }
+    }
+
+    @Override
+    public void onRequestAccepted(BookingEvent.RequestAccepted requestAccepted) {
+        BookingCommand.MatchAllocations matchAllocations = BookingCommand.MatchAllocations.builder()
+                .tenantContext(requestAccepted.getTenantContext())
+                .bookingNoticeId(requestAccepted.getParentBookingRequestId())
+                .build();
+        List<BookingEvent> bookingEvents = allocationMatchCommandHandler.handle(matchAllocations);
+        bookingEvents.forEach(event -> event.visit(this));
+
+        BookingCommand.ProcessState command = BookingCommand.ProcessState.builder()
+                .tenantContext(requestAccepted.getTenantContext())
+                .bookingNoticeId(requestAccepted.getParentBookingRequestId())
+                .build();
+        List<BookingEvent> stateEvents = bookingNoticeStateProcessor.handle(command);
+        stateEvents.forEach(event -> event.visit(this));
     }
 
     @Override
@@ -118,5 +144,35 @@ public class BookingEventsProcessor implements BookingEventHandler {
                 .build();
         List<BookingEvent> bookingEvents = amendConfirmCommandHandler.handle(command);
         bookingEvents.forEach(event -> event.visit(this));
+    }
+
+    @Override
+    public void onNoAllocationMatched(BookingEvent.NoAllocationsMatched noAllocationsMatched) {
+        BookingCommand.MatchSupply command = BookingCommand.MatchSupply.builder()
+                .tenantContext(noAllocationsMatched.getTenantContext())
+                .bookingNoticeId(noAllocationsMatched.getParentBookingRequestId())
+                .build();
+        List<BookingEvent> bookingEvents = supplyMatchCommandHandler.handle(command);
+        bookingEvents.forEach(event -> event.visit(this));
+    }
+
+    @Override
+    public void onConfirmAccepted(BookingEvent.ConfirmAccepted confirmAccepted) {
+        BookingCommand.ProcessState command = BookingCommand.ProcessState.builder()
+                .tenantContext(confirmAccepted.getTenantContext())
+                .bookingNoticeId(confirmAccepted.getSourceBookingNoticeId())
+                .build();
+        List<BookingEvent> stateEvents = bookingNoticeStateProcessor.handle(command);
+        stateEvents.forEach(event -> event.visit(this));
+    }
+
+    @Override
+    public void onCancelAccepted(BookingEvent.CancelAccepted cancelAccepted) {
+        BookingCommand.ProcessState command = BookingCommand.ProcessState.builder()
+                .tenantContext(cancelAccepted.getTenantContext())
+                .bookingNoticeId(cancelAccepted.getSourceBookingNoticeId())
+                .build();
+        List<BookingEvent> stateEvents = bookingNoticeStateProcessor.handle(command);
+        stateEvents.forEach(event -> event.visit(this));
     }
 }

@@ -45,7 +45,7 @@ public class BookingNoticeView implements BookingEventHandler {
     }
 
     @Override
-    public void onRejected(BookingEvent.Rejected rejected) {
+    public void onRequestRejected(BookingEvent.RequestRejected requestRejected) {
         valid = false;
     }
 

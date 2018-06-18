@@ -210,7 +210,7 @@ public class BookingNoticeFinderTest {
 
     private void markBookingNoticesAsInvalid(BookingNotice... bookingNotices) {
         BookingNoticeView view = new BookingNoticeView();
-        view.onRejected(null);
+        view.onRequestRejected(null);
 
         for (BookingNotice bookingNotice : bookingNotices) {
             given(viewRecovery.recover(eq(bookingNotice))).willReturn(view);
