@@ -15,7 +15,7 @@ public enum TargetType {
     SHIPPER("Shipper", ValueType.INTTRA_COMPANY_ID),
     BOOKER("Booker", ValueType.INTTRA_COMPANY_ID),
     NOTIFY_PARTY("Notify_Party", ValueType.INTTRA_COMPANY_ID),
-    CONTEXT_CODE("Context Code", ValueType.CONTEXT_CODE);
+    CONTEXT_CODE("Context_Code", ValueType.CONTEXT_CODE);
 
     @Getter
     private String description;
