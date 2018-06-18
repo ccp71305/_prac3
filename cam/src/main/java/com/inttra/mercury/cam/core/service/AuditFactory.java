@@ -23,7 +23,6 @@ public class AuditFactory {
         this.clock = clock;
     }
 
-
     public void populate(TenantContext context, Auditable auditable) {
         Audit audit = create(context, auditable);
         auditable.setAudit(audit);
@@ -39,7 +38,6 @@ public class AuditFactory {
                 .lastModifiedDateUtc(now)
                 .build();
     }
-
 
     private String getUserName(TenantContext context) {
         String firstName = context.getFirstName();

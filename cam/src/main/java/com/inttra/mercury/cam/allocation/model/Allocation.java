@@ -47,8 +47,6 @@ public class Allocation implements Auditable, TypedEntity {
 
     private int quantity;
 
-    private String inttraReferenceNumber;
-
     private Audit audit;
 
     private List<AllocationBooking> bookings;

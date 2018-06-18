@@ -56,7 +56,7 @@ public class AllocationSearchCriteriaBuilder {
                     .orElse(null);
 
             if (consignorCustomerKey == null && consigneeCustomerKey == null) {
-                throw new InvalidBookingNoticeException("Can't resolve any customers in the AllocationBooking");
+                throw new InvalidBookingNoticeException("Can't resolve any customers in the Booking");
             }
 
             return AllocationSearchCriteria.builder()

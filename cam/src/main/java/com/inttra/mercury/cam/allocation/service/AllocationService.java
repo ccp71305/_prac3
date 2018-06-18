@@ -218,8 +218,6 @@ public class AllocationService implements BookingEventHandler {
                 contractService.updateContracts(contractId, AllocationBooking.builder()
                         .matchId(booking.getMatchId())
                         .allocationId(latestAllocation.getAllocationId())
-                        .fFReferenceNumber(booking.getFFReferenceNumber())
-                        .inttraReferenceNumber(latestAllocation.getInttraReferenceNumber())
                         .bookedTeu(TERMINATING_INDICATOR)
                         .build());
             }

@@ -10,17 +10,15 @@ import javax.inject.Singleton;
 import java.util.List;
 
 @Singleton
-public class BookingNoticeStore {
-    private final BookingNoticeService bookingNoticeService;
+public class BookingNoticeTracker {
     private final IdFactory idFactory;
 
     @Inject
-    public BookingNoticeStore(BookingNoticeService bookingNoticeService, IdFactory idFactory) {
-        this.bookingNoticeService = bookingNoticeService;
+    public BookingNoticeTracker(IdFactory idFactory) {
         this.idFactory = idFactory;
     }
 
-    public String batchSave(TenantContext context, List<BookingNotice> bookingNotices) {
+    public String enrich(TenantContext context, List<BookingNotice> bookingNotices) {
         final String trackingId = idFactory.get();
         for (BookingNotice bookingNotice : bookingNotices) {
             bookingNotice.setTrackingId(trackingId);
@@ -29,7 +27,6 @@ public class BookingNoticeStore {
                 bookingNotice.setSource(BookingNoticeSourceType.External.toString());
             }
         }
-        bookingNoticeService.saveAll(context, bookingNotices);
         return trackingId;
     }
 }

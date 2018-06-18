@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.commands.BookingNoticeValidator;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.ValidationView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,17 +18,18 @@ import java.util.function.Consumer;
 @Slf4j
 public class BookingNoticeSubmitterService {
     private final BookingNoticeValidator bookingNoticeValidator;
-    private final BookingNoticeStore bookingNoticeStore;
+    private final BookingNoticeTracker bookingNoticeTracker;
     private final AcceptedBookingsSubmitter acceptedBookingsSubmitter;
-
+    private final BookingNoticeService bookingNoticeService;
 
     @Inject
     public BookingNoticeSubmitterService(BookingNoticeValidator bookingNoticeValidator,
-                                         BookingNoticeStore bookingNoticeStore,
-                                         AcceptedBookingsSubmitter acceptedBookingsSubmitter) {
+                                         BookingNoticeTracker bookingNoticeTracker,
+                                         AcceptedBookingsSubmitter acceptedBookingsSubmitter, BookingNoticeService bookingNoticeService) {
         this.bookingNoticeValidator = bookingNoticeValidator;
-        this.bookingNoticeStore = bookingNoticeStore;
+        this.bookingNoticeTracker = bookingNoticeTracker;
         this.acceptedBookingsSubmitter = acceptedBookingsSubmitter;
+        this.bookingNoticeService = bookingNoticeService;
     }
 
     public String submitBookingNoticesSync(TenantContext tenantContext, List<BookingNotice> bookingNotices) {
@@ -40,7 +42,8 @@ public class BookingNoticeSubmitterService {
 
     private String submitBookings(TenantContext tenantContext, List<BookingNotice> bookingNotices,
                                   Consumer<ValidationView> bookingSubmitter) {
-        String trackingId = bookingNoticeStore.batchSave(tenantContext, bookingNotices);
+        String trackingId = bookingNoticeTracker.enrich(tenantContext, bookingNotices);
+        bookingNoticeService.saveAll(tenantContext, bookingNotices);
 
         ValidationView validationView = new ValidationView();
         for (BookingNotice bookingNotice : bookingNotices) {
