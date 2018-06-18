@@ -690,6 +690,75 @@
     </tbody>
 </table>
 
+{{#isNotEmpty Contract.transportLegs }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td>
+            <strong>
+                TRANSPORT PLAN DETAILS
+            </strong>
+        </td>
+    </tr>
+    
+    {{~#each Contract.transportLegs }}
+    <tr valign="top">
+        <td>
+            <strong>
+                {{#equals 'PreCarriage' stage }}PRE CARRIAGE:
+                {{~ else equals 'MainCarriage' stage }}MAIN CARRIAGE:
+                {{~ else equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
+                {{ @index_1 }}
+            </strong><br/>
+            <span class="data_nopad">
+                {{~#if mode }}
+                   Transport Mode:  {{ mode.description }}
+                {{~/if ~}}
+                {{~#if means }}
+                   / Conveyance Type:  {{ means.description }}
+                {{~/if ~}}
+                {{~#if meansDescription }}
+                   / Conveyance Type Description:  {{ meansDescription }}
+                {{~/if ~}}
+                {{~#if carrierScac }}
+                   / Carrier:  {{ carrierScac }}
+                {{~/if ~}}
+               <br/>
+                {{~#if vesselName }}
+                   Vessel:  {{ vesselName }}
+                {{~/if ~}}
+                {{~#if vesselFlagCountry.countryCodeValue }}
+                   / Country:  {{ vesselFlagCountry.countryCodeValue }}
+                {{~/if ~}}
+                {{~#if lloydsCode }}
+                   / Lloyd's Code:  {{ lloydsCode }}
+                {{~/if ~}}
+                {{~#if conveyanceNumber }}
+                   / Voyage Number:  {{ conveyanceNumber }}
+                {{~/if ~}}
+               <br/>
+                {{~#if startLocation }}
+                   Start Location: {{startLocation.formattedLocation }}
+                   {{~#if startLocation.locationDate.dateValue }}
+                        / Estimated Departure Date: {{ startLocation.locationDate.formattedDate }}
+                   {{~/if ~}}
+                {{~/if ~}}
+               <br/>
+                {{~#if endLocation }}
+                   Start Location: {{endLocation.formattedLocation }}
+                   {{~#if endLocation.locationDate.dateValue }}
+                        / Estimated Departure Date: {{ endLocation.locationDate.formattedDate }}
+                   {{~/if ~}}
+                {{~/if ~}}
+             </span>
+        </td>
+    </tr>
+    {{/each ~}}
+    
+    </tbody>
+</table>
+{{/isNotEmpty}}
+
 
 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:15px">
     <tr>
