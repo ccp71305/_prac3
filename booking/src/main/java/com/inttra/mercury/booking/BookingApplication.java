@@ -153,8 +153,8 @@ public class BookingApplication {
             .command(new CreateIndex())
             .command(new DeleteIndex())
             .command(new RebuildIndex())
-            .command(new com.inttra.mercury.booking.athena.CreateTables())
-            .command(new com.inttra.mercury.booking.athena.DeleteTables())
+            .command(new com.inttra.mercury.containertracking.athena.CreateTables())
+            .command(new com.inttra.mercury.containertracking.athena.DeleteTables())
             // .tasks() // Custom Tasks.
             // .bundle(Assets) // Include Asset Bundle
     		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))

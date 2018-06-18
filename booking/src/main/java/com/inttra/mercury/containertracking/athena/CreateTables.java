@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.athena;
+package com.inttra.mercury.containertracking.athena;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,7 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.config.ContainerEventsConfig;
+import com.inttra.mercury.containertracking.config.ContainerTrackingConfig;
 
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -30,7 +30,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
 		
-		ContainerEventsConfig containerEventsConfig = bookingConfig.getContainerEventsConfig();
+		ContainerTrackingConfig containerEventsConfig = bookingConfig.getContainerEventsConfig();
 		
 		String ddl = String.format(getResourceAsString("athena/container_events.sql"),
 				containerEventsConfig.getS3Bucket(),

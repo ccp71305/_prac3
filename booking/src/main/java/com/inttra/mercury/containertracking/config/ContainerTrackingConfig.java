@@ -1,9 +1,9 @@
-package com.inttra.mercury.booking.config;
+package com.inttra.mercury.containertracking.config;
 
 import lombok.Data;
 
 @Data
-public class ContainerEventsConfig {
+public class ContainerTrackingConfig {
 
 	private String environment;
 	
