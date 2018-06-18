@@ -239,7 +239,7 @@ public class ValidationContext {
 
     public Optional<LocationAdditionalInfo> getLocationAdditionalInfoForLocation(Location location) {
         if(transactionLocationAddInfoList != null && !transactionLocationAddInfoList.isEmpty()) {
-            transactionLocationAddInfoList.stream().filter(locationAdditionalInfo -> matchLocationAdditionalInfo(locationAdditionalInfo, location))
+            return transactionLocationAddInfoList.stream().filter(locationAdditionalInfo -> matchLocationAdditionalInfo(locationAdditionalInfo, location))
                 .findFirst();
         }
         return Optional.empty();
@@ -250,9 +250,10 @@ public class ValidationContext {
 	    if(locationAdditionalInfo != null && location != null) {
 	        countryCodeValue = location.getCountry() == null ? "" : location.getCountry().getCountryCodeValue();
 	        return Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()).equals(Strings.nullToEmpty(location.getIdentifierValue()))
-                && compareLocationIdentifierType(locationAdditionalInfo.getLocationIdentifierType(), location.getIdentifierType())
-                && locationAdditionalInfo.getLocationType() == location.getLocationType()
-                && Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()).equals(Strings.nullToEmpty(countryCodeValue));
+                    && compareLocationIdentifierType(locationAdditionalInfo.getLocationIdentifierType(), location.getIdentifierType())
+                    && locationAdditionalInfo.getLocationType() == location.getLocationType()
+                    && Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()).equals(Strings.nullToEmpty(countryCodeValue));
+
         }
         return false;
     }
