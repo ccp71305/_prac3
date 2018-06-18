@@ -4,7 +4,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
-
+import com.inttra.mercury.containertracking.config.ContainerTrackingConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import lombok.Data;
@@ -30,5 +30,8 @@ public class BookingConfig extends ApplicationConfiguration {
 
 	@NotNull
 	private EmailSenderConfig emailSenderConfig;
+	
+	@NotNull
+	private ContainerTrackingConfig containerEventsConfig;
 
 }
