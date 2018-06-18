@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -234,4 +236,33 @@ public class ValidationContext {
         }
         return Optional.empty();
     }
+
+    public Optional<LocationAdditionalInfo> getLocationAdditionalInfoForLocation(Location location) {
+        if(transactionLocationAddInfoList != null && !transactionLocationAddInfoList.isEmpty()) {
+            transactionLocationAddInfoList.stream().filter(locationAdditionalInfo -> matchLocationAdditionalInfo(locationAdditionalInfo, location))
+                .findFirst();
+        }
+        return Optional.empty();
+    }
+
+    private boolean matchLocationAdditionalInfo(LocationAdditionalInfo locationAdditionalInfo, Location location) {
+	    String countryCodeValue = null;
+	    if(locationAdditionalInfo != null && location != null) {
+	        countryCodeValue = location.getCountry() == null ? "" : location.getCountry().getCountryCodeValue();
+	        return Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()).equals(Strings.nullToEmpty(location.getIdentifierValue()))
+                && compareLocationIdentifierType(locationAdditionalInfo.getLocationIdentifierType(), location.getIdentifierType())
+                && locationAdditionalInfo.getLocationType() == location.getLocationType()
+                && Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()).equals(Strings.nullToEmpty(countryCodeValue));
+        }
+        return false;
+    }
+
+    private boolean compareLocationIdentifierType(LocationIdentifierType sourceLocationIdentifierType, LocationIdentifierType destLocationIdentifierType) {
+	    if(sourceLocationIdentifierType == null && destLocationIdentifierType == null){
+	        return  true;
+        }
+        return sourceLocationIdentifierType == destLocationIdentifierType;
+    }
+
+
 }

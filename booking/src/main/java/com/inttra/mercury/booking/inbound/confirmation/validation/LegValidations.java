@@ -23,7 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
@@ -61,7 +60,7 @@ public class LegValidations extends DateValidations {
             .filter(transportLeg -> acceptedTransportTypeList.contains(transportLeg.getStage()))
             .collect(Collectors.toList())
             .forEach(transportLeg -> {
-                errorList.addAll(checkTransportLeg(transportLeg, context.getTransactionLocationAddInfoList()));
+                errorList.addAll(checkTransportLeg(transportLeg, context));
                 errorList.addAll(checkTransportLegDates(transportLeg));
                 errorList.addAll(checkTransportVesselFlagCountry(transportLeg, context.getLocationNetworkInfo()));
             });
@@ -210,14 +209,14 @@ public class LegValidations extends DateValidations {
         return Optional.empty();
     }
 
-    private List<ValidationError> checkTransportLeg(TransportLeg transportLeg, Set<LocationAdditionalInfo> locationAdditionalInfoList) {
+    private List<ValidationError> checkTransportLeg(TransportLeg transportLeg, ValidationContext validationContext) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Arrays.asList(transportLeg.getStartLocation(), transportLeg.getEndLocation()).stream()
             .filter(Objects::nonNull).collect(Collectors.toList())
         .forEach(location -> {
-            Optional<LocationAdditionalInfo> locationAdditionalInfo = getSpecificLocationAdditionalInfo(location, locationAdditionalInfoList);
+            Optional<LocationAdditionalInfo> filteredLocationalInfo = validationContext.getLocationAdditionalInfoForLocation(location);
               if (acceptedLocationTypeList.contains(location.getLocationType())) {
-                if (!isLocationValid(locationAdditionalInfo)) {
+                if (!isLocationValid(filteredLocationalInfo)) {
                   if (LocationIdentifierType.UNLOC.equals(location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_215047)
                             .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
@@ -235,7 +234,7 @@ public class LegValidations extends DateValidations {
                             .build());
                   }
                 }
-                if (!isCountryValid(locationAdditionalInfo)) {
+                if (!isCountryValid(filteredLocationalInfo)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
                           .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                           .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
@@ -249,20 +248,10 @@ public class LegValidations extends DateValidations {
   }
 
     private boolean isLocationValid(Optional<LocationAdditionalInfo> locationAdditionalInfo) {
-        return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved());
+        return locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved();
     }
 
     private boolean isCountryValid(Optional<LocationAdditionalInfo> locationAdditionalInfo) {
-        return (locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolvedCountry());
-    }
-
-
-    private Optional<LocationAdditionalInfo> getSpecificLocationAdditionalInfo(Location location, Set<LocationAdditionalInfo> locationAdditionalInfoList) {
-        return locationAdditionalInfoList.stream()
-                .filter(locationAdditionalInfo ->
-                        locationAdditionalInfo.getIdentifierValue() != null && locationAdditionalInfo.getLocationType() != null &&
-                        locationAdditionalInfo.getIdentifierValue().equals(location.getIdentifierValue()) &&
-                        locationAdditionalInfo.getLocationType().equals(location.getLocationType()))
-                .findFirst();
+        return locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolvedCountry();
     }
 }
