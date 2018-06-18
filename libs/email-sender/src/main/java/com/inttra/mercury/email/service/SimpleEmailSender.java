@@ -43,7 +43,7 @@ public class SimpleEmailSender {
             .withDestination(new Destination()
                 .withToAddresses(new String[]{toAddress(content.getToEmail(), content.getToName())}))
             .withMessage(new Message()
-                .withSubject(new Content().withData(content.getSubject()))
+                .withSubject(new Content().withData(replaceLinebreak(content.getSubject())))
                 .withBody(body));
 
         try {
@@ -55,6 +55,16 @@ public class SimpleEmailSender {
             log.error("Unable to send email: ", e);
             throw e;
         }
+    }
+
+    /**
+     * In case email subject generated contains line break which block email to be sent out
+     */
+    private String replaceLinebreak(String input) {
+        if (input != null) {
+            return input.replaceAll("[\\t\\n\\r]+"," ");
+        }
+        return input;
     }
 
     private String toAddress(String toEmail, String toName) {
