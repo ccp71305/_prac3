@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
@@ -21,7 +20,6 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
-import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
 import javax.ws.rs.ProcessingException;
@@ -53,27 +51,27 @@ public class SparkUtil {
     // SPARK Maps
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
 
-    private static final String integerToString(Integer i) {
-        if (i == null) {
+    private static final String longToString(Long l) {
+        if (l == null) {
             return null;
         }
-        return Integer.toString(i);
+        return Long.toString(l);
     }
 
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         return new ElasticSearchOSRecord(
-                integerToString(row.getAs("scheduleId")),
-                integerToString(row.getAs("carrierId")),
+                longToString(row.getAs("scheduleId")),
+                longToString(row.getAs("carrierId")),
                 null,
                 row.getAs("vesselName"),
                 row.getAs("voyageNumber"),
                 row.getAs("lloydsNumber"),
-                integerToString(row.getAs("loadPortLocationId")),
+                longToString(row.getAs("loadPortLocationId")),
                 null,
                 row.getAs("loadPortUnLocCode"),
                 row.getAs("loadPortDepartureDate"),
-                integerToString(row.getAs("destinationPortLocationId")),
+                longToString(row.getAs("destinationPortLocationId")),
                 null,
                 row.getAs("destinationPortUnLocCode"),
                 row.getAs("destinationPortArrivalDate"),
@@ -99,9 +97,11 @@ public class SparkUtil {
                 servicesTransshipmentPort.setLeg1ServiceName(servicesTSFields[1]);
                 servicesTransshipmentPort.setTransshipmentPortUncode(servicesTSFields[2]);
                 servicesTransshipmentPort.setLeg2ServiceName(servicesTSFields[3]);
+                /*
                 if (missingFields) {
                     log.warn("Line has missing fields: {}", line);
                 }
+                */
             } else {
                 log.warn("Line does not have 4 fields: " + servicesTSFields.length);
                 log.warn("Line -> '{}'", line);
@@ -117,17 +117,17 @@ public class SparkUtil {
     private static final MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         List<Map<String, Object>> legs = new ArrayList<>();
         ElasticSearchOSRecord rec = new ElasticSearchOSRecord(
-                integerToString(row.getAs("direct_SCHEDULE_ID")),
-                integerToString(row.getAs("direct_CARRIER_ID")),
+                longToString(row.getAs("direct_SCHEDULE_ID")),
+                longToString(row.getAs("direct_CARRIER_ID")),
                 row.getAs("direct_COMPANY_NAME"),
                 row.getAs("direct_VESSEL_NAME"),
                 row.getAs("direct_VOYAGE_NUMBER"),
                 row.getAs("direct_LLOYDS_NUMBER"),
-                integerToString(row.getAs("direct_LOAD_PORT_ID")),
+                longToString(row.getAs("direct_LOAD_PORT_ID")),
                 row.getAs("direct_LOAD_PORT_DESCRIPTION"),
                 row.getAs("direct_LOAD_PORT_UN_CODE"),
                 row.getAs("direct_LOAD_DEPARTURE_DATE"),
-                integerToString(row.getAs("direct_DESTINATION_PORT_ID")),
+                longToString(row.getAs("direct_DESTINATION_PORT_ID")),
                 row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
                 row.getAs("direct_DESTINATION_PORT_UN_CODE"),
                 row.getAs("direct_DESTINATION_ARRIVAL_DATE"),
@@ -136,17 +136,17 @@ public class SparkUtil {
 
         if (!Strings.isNullOrEmpty(row.<String>getAs("leg1_LOAD_PORT_ID"))) {
             ElasticSearchOSRecord leg1 = new ElasticSearchOSRecord(
-                    integerToString(row.getAs("leg1_SCHEDULE_ID")),
-                    integerToString(row.getAs("leg1_CARRIER_ID")),
+                    longToString(row.getAs("leg1_SCHEDULE_ID")),
+                    longToString(row.getAs("leg1_CARRIER_ID")),
                     row.getAs("leg1_COMPANY_NAME"),
                     row.getAs("leg1_VESSEL_NAME"),
                     row.getAs("leg1_VOYAGE_NUMBER"),
                     row.getAs("leg1_LLOYDS_NUMBER"),
-                    integerToString(row.getAs("leg1_LOAD_PORT_ID")),
+                    longToString(row.getAs("leg1_LOAD_PORT_ID")),
                     row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
                     row.getAs("leg1_LOAD_PORT_UN_CODE"),
                     row.getAs("leg1_LOAD_DEPARTURE_DATE"),
-                    integerToString(row.getAs("leg1_DESTINATION_PORT_ID")),
+                    longToString(row.getAs("leg1_DESTINATION_PORT_ID")),
                     row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
                     row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
                     row.getAs("leg1_DESTINATION_ARRIVAL_DATE"),
@@ -158,17 +158,17 @@ public class SparkUtil {
             legs.add(leg1Map);
 
             ElasticSearchOSRecord leg2 = new ElasticSearchOSRecord(
-                    integerToString(row.getAs("leg2_SCHEDULE_ID")),
-                    integerToString(row.getAs("leg2_CARRIER_ID")),
+                    longToString(row.getAs("leg2_SCHEDULE_ID")),
+                    longToString(row.getAs("leg2_CARRIER_ID")),
                     row.getAs("leg2_COMPANY_NAME"),
                     row.getAs("leg2_VESSEL_NAME"),
                     row.getAs("leg2_VOYAGE_NUMBER"),
                     row.getAs("leg2_LLOYDS_NUMBER"),
-                    integerToString(row.getAs("leg2_LOAD_PORT_ID")),
+                    longToString(row.getAs("leg2_LOAD_PORT_ID")),
                     row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
                     row.getAs("leg2_LOAD_PORT_UN_CODE"),
                     row.getAs("leg2_LOAD_DEPARTURE_DATE"),
-                    integerToString(row.getAs("leg2_DESTINATION_PORT_ID")),
+                    longToString(row.getAs("leg2_DESTINATION_PORT_ID")),
                     row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
                     row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
                     row.getAs("leg2_DESTINATION_ARRIVAL_DATE"),
