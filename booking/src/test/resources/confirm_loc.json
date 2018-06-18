@@ -29,7 +29,12 @@
 		}],
  		"identifierType": "UNLOC",
 		"identifierValue": "CNDAL",
-		"locationType" : "PlaceOfLoad"
+		"locationType" : "PlaceOfLoad",
+          "country" : {
+            "countryCodeType" : "ISO",
+            "countryCodeValue": "CN",
+            "countryName" : "China"
+          }
 	    },
 	    "endLocation" : {
 		"locationDates" : [{
@@ -39,7 +44,12 @@
 		}],
 		"locationType" : "PlaceOfDischarge",
 		"identifierType": "UNLOC",
-		"identifierValue": "CNSHA"
+		"identifierValue": "CNSHA",
+          "country" : {
+            "countryCodeType" : "ISO",
+            "countryCodeValue": "CN",
+            "countryName" : "China"
+          }
 	    }
 	},
 	{
@@ -54,7 +64,12 @@
 		}],
 		"locationType" : "PlaceOfLoad",
 		"identifierType": "UNLOC",
-		"identifierValue": "CNSHA"
+		"identifierValue": "CNSHA",
+          "country" : {
+            "countryCodeType" : "ISO",
+            "countryCodeValue": "CN",
+            "countryName" : "China"
+          }
 	    },
 	    "endLocation" : {
 		"locationDates" : [{
@@ -64,7 +79,12 @@
 		}],
 		"identifierType": "UNLOC",
 		"identifierValue": "USSAV",
-		"locationType" : "PlaceOfDischarge"
+		"locationType" : "PlaceOfDischarge",
+          "country" : {
+            "countryCodeType" : "ISO",
+            "countryCodeValue": "CN",
+            "countryName" : "China"
+          }
 	    }
 	}
   ],

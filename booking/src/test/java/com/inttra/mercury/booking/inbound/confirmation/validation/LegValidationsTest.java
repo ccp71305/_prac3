@@ -45,7 +45,7 @@ public class LegValidationsTest {
 
       context.getTransactionLocationAddInfoList()
           .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
-              .identifierValue(locationIdentifier).country(country).build());
+              .identifierValue(locationIdentifier).locationIdentifierType(LocationIdentifierType.UNLOC).country(country).build());
       leg.setStartLocation(Location.builder().locationType(LocationType.PlaceOfLoad)
           .identifierType(locationIdentifierType).identifierValue(locationIdentifier).build());
       confirmPendingMessage.getTransportLegs().clear();
@@ -54,8 +54,7 @@ public class LegValidationsTest {
       List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
       Assert.assertNotNull(errorList);
-      Assert.assertEquals(1, errorList.size());
-      Assert.assertEquals(LegValidations.ERROR_215047, errorList.get(0).getKey());
+      Assert.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_215047)).count() > 0);
   }
 
     @Test
@@ -66,7 +65,7 @@ public class LegValidationsTest {
 
         context.getTransactionLocationAddInfoList()
             .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
-                .identifierValue(locationIdentifier).country(country).build());
+                .identifierValue(locationIdentifier).locationIdentifierType(LocationIdentifierType.PartnerAlias).country(country).build());
         leg.setStartLocation(Location.builder().locationType(LocationType.PlaceOfLoad)
             .identifierType(locationIdentifierType).identifierValue(locationIdentifier).build());
         confirmPendingMessage.getTransportLegs().clear();
@@ -75,8 +74,7 @@ public class LegValidationsTest {
         List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
         Assert.assertNotNull(errorList);
-        Assert.assertEquals(1, errorList.size());
-        Assert.assertEquals(LegValidations.ERROR_224091, errorList.get(0).getKey());
+        Assert.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_224091)).count() > 0);
     }
 
     @Test

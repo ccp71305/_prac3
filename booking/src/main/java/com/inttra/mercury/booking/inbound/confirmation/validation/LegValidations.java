@@ -214,9 +214,8 @@ public class LegValidations extends DateValidations {
         Arrays.asList(transportLeg.getStartLocation(), transportLeg.getEndLocation()).stream()
             .filter(Objects::nonNull).collect(Collectors.toList())
         .forEach(location -> {
-            Optional<LocationAdditionalInfo> filteredLocationalInfo = validationContext.getLocationAdditionalInfoForLocation(location);
               if (acceptedLocationTypeList.contains(location.getLocationType())) {
-                if (!isLocationValid(filteredLocationalInfo)) {
+                if (!location.isResolvedLocation(location, validationContext)) {
                   if (LocationIdentifierType.UNLOC.equals(location.getIdentifierType())) {
                     validationErrorList.add(ValidationError.builder(messages, ERROR_215047)
                             .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
@@ -234,7 +233,7 @@ public class LegValidations extends DateValidations {
                             .build());
                   }
                 }
-                if (!isCountryValid(filteredLocationalInfo)) {
+                if (!location.isResolvedCountry(location, validationContext)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
                           .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                           .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
@@ -246,12 +245,4 @@ public class LegValidations extends DateValidations {
             });
     return validationErrorList;
   }
-
-    private boolean isLocationValid(Optional<LocationAdditionalInfo> locationAdditionalInfo) {
-        return locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolved();
-    }
-
-    private boolean isCountryValid(Optional<LocationAdditionalInfo> locationAdditionalInfo) {
-        return locationAdditionalInfo.isPresent() && locationAdditionalInfo.get().isResolvedCountry();
-    }
 }
