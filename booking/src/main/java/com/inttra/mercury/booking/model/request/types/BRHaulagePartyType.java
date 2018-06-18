@@ -6,6 +6,7 @@ public enum BRHaulagePartyType {
     ShipFromDoor(PartyRole.ShipFromDoor),
     ShipToDoor(PartyRole.ShipToDoor),
     IntermediateStopOff(PartyRole.IntermediateStopOff),
+    ReeferSubcontractor(PartyRole.ReeferSubcontractor),
     EmptyPickUp(PartyRole.EmptyPickUp);
 
     private PartyRole masterPartyRole;

@@ -19,7 +19,7 @@ import java.util.Map;
  * A no-op implementation of the OutboundService for use in dev
  * environments.
  */
-public class DummyOutboundService<T extends Contract> implements OutboundService<T> {
+public class DummyOutboundService implements OutboundService {
 
 	private static final Logger logger = LoggerFactory.getLogger(DummyOutboundService.class);
 
@@ -34,13 +34,13 @@ public class DummyOutboundService<T extends Contract> implements OutboundService
     }
 
     @Override
-	public void processBusinessErrors(T inputContract, EnrichedAttributes enrichedAttributes,
+	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
 									  MultivaluedHashMap<String, String> list, MetaData metaData) {
 		logger.info("OutboundService disabled, not handling processBusinessErrors()");
 	}
 
     @Override
-    public void processInternalError(T inputContract, InternalException exception, MetaData metaData) {
+    public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
         logger.info("OutboundService disabled, not handling processBookingOutbound()");
     }
 

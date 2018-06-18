@@ -11,4 +11,8 @@ public enum  BookingSubscriptionPreferences {
     BookingSubscriptionPreferences(String code) {
         this.code = code;
     }
+
+    public String getCode(){
+        return this.code;
+    }
 }
