@@ -7,6 +7,7 @@ import com.amazonaws.services.s3.model.S3Object;
 import com.inttra.mercury.txtracking.model.Annotations;
 import com.inttra.mercury.txtracking.model.Component;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
+import com.inttra.mercury.txtracking.model.KeyValue;
 import com.inttra.mercury.txtracking.support.Json;
 import io.searchbox.core.SearchResult;
 import lombok.extern.log4j.Log4j;
@@ -45,7 +46,8 @@ public class GetWorkflowDetailsResolver {
                 EventStoreConstants.TYPE,
                 EventStoreConstants.META_DATA_EXIT_STATUS,
                 EventStoreConstants.META_DATA_BUCKET,
-                EventStoreConstants.META_DATA_FILENAME
+                EventStoreConstants.META_DATA_FILENAME,
+                EventStoreConstants.TOKENS
         }, new String[]{});
         BoolQueryBuilder b = QueryBuilders.boolQuery();
         b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,
@@ -79,6 +81,12 @@ public class GetWorkflowDetailsResolver {
         det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
         det.setName((String) hit.source.get(EventStoreConstants.COMPONENT));
         det.setStartRunEventId((String) hit.source.get(EventStoreConstants.EVENT_ID));
+        Map<String, String> maps = (Map) hit.source.get(EventStoreConstants.TOKENS);
+        if (maps != null) {
+            for (Map.Entry<String, String> entry : maps.entrySet()) {
+                det.addTokens(new KeyValue(entry.getKey(), entry.getValue()));
+            }
+        }
     }
 
     private void updateCloseRun(List<Component> returnList, SearchResult.Hit<Map, Void> hit) {
@@ -103,6 +111,12 @@ public class GetWorkflowDetailsResolver {
         det.setName((String) hit.source.get(EventStoreConstants.COMPONENT));
         det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
         det.setEndRunEventId((String) hit.source.get(EventStoreConstants.EVENT_ID));
+        Map<String, String> maps = (Map) hit.source.get(EventStoreConstants.TOKENS);
+        if (maps != null) {
+            for (Map.Entry<String, String> entry : maps.entrySet()) {
+                det.addTokens(new KeyValue(entry.getKey(), entry.getValue()));
+            }
+        }
     }
 
     private Component matchRun(List<Component> list, String runId) {
