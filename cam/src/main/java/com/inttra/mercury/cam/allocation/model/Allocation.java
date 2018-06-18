@@ -3,11 +3,11 @@ package com.inttra.mercury.cam.allocation.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.contract.model.AllocationBooking;
@@ -51,18 +51,23 @@ public class Allocation implements Auditable, TypedEntity {
 
     private List<AllocationBooking> bookings;
 
+    @JsonIgnore
+    private int bookedTeuOld; //for backward compatibility
+
     @DynamoDBAttribute
     public int getBookedTeu() {
         if (bookings == null) {
-            return 0;
+            return bookedTeuOld;
         }
         return bookings.stream()
                 .mapToInt(AllocationBooking::getBookedTeu)
                 .sum();
     }
 
-    public void setBookedTeu(int teu) {
-        // ignore
+    public void setBookedTeu(int bookedTeu) {
+        if (bookings == null) {
+            this.bookedTeuOld = bookedTeu;
+        }
     }
 
     public List<String> getFFReferenceNumbers() {
