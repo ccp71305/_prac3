@@ -52,8 +52,6 @@ import com.inttra.mercury.booking.validation.ValidationError;
 
 import lombok.extern.slf4j.Slf4j;
 
-import static javafx.scene.input.KeyCode.T;
-
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
  */
