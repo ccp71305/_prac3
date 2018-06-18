@@ -136,6 +136,7 @@ public class AuthResource {
         }
 
         try {
+            //TODO: look at the 2x calls to OKTA
             User inttraUser = userService.getUser(authRequest.getUsername());
             User oktaUser = oktaAuthenticator.loginUser(inttraUser.getLoginName(), authRequest.getPassword());
             inttraUser.setLastLogin(oktaUser.getLastLogin());
@@ -189,6 +190,7 @@ public class AuthResource {
                         return buildSwitchedPrincipal(token, entitlementList, readOnlyRoles);
                     }
                     case AdminUserSwitch: {
+                        //Note: User switch to take Admin to preferred company of the target user -> Admin then have to do a company switch after context change.
                         return userService.getUser(token.getSwitchLoginName());
                     }
                     case UserCompanySwitch: {
@@ -301,9 +303,13 @@ public class AuthResource {
         Token currentToken = tokenService.validateToken(authorization);
         final User loggedInUser = getUserById(currentToken.getUserId());
 
+        if (loggedInUser.isLegacyUser()) {
+            throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
+        }
+
         // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
         Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
-        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
+        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(SUDO_ADMIN_ROLE)) {
             switch (contextSwitchRequest.getContextSwitchType()) {
                 case AdminSudo: { //get all roles possible for entitlements of the company
                     Set<String> rolesForModules = rolesDao.getRolesForModuleList(entitlements);
@@ -317,16 +323,22 @@ public class AuthResource {
                     User switchUser = userService.getUser(contextSwitchRequest.getSwitchLoginName());
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
                 }
-                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles)
+                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles) + Any Company if INTTRA SUDO ADMIN
                     return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
                 }
             }
         }
 
         if (contextSwitchRequest.getContextSwitchType().equals(ContextSwitchType.UserCompanySwitch)) {
-            //TODO: Validate if the user is available in requested company (1 User:Many Companies scenario)
-            //TODO: Roles are still @ User Level (not User-Company) - Revisit this
-            return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
+            if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+            try {
+                Set<String> userCompanyRoles = userService.getUserCompanyRoles(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId());
+                return switchToken(authorization, contextSwitchRequest, entitlements, userCompanyRoles);
+            } catch (IllegalArgumentException iae) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }

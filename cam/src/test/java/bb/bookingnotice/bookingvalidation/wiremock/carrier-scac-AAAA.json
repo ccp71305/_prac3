@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?scacCode=XXXX",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": []
+  }
+}
+
+

@@ -9,7 +9,6 @@ import com.google.inject.Module;
 import com.google.inject.util.Modules;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -54,7 +53,6 @@ public abstract class TestDataContext {
     protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
     protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao);
     protected ContractDao contractDao = new ContractDao(dbMapper);
-    protected BookingNoticeDao bookingNoticeDao = new BookingNoticeDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);
     protected CustomerReferenceDao customerReferenceDao = new CustomerReferenceDao(dbMapper);

@@ -83,12 +83,6 @@ public class ConnectionsResource {
 
             ModuleType moduleType = ModuleType.fromCode(module);
 
-            //For backward compatibility
-            //TODO refactor cam server/ui to provide globalParent explicitly.
-            if (moduleType == ModuleType.ContainerAllocationManagement) {
-                includeSourceGlobal = true;
-            }
-
             return connectionSearchService.search(type, moduleType, name, inttraCompanyId, includeSourceGlobal, onlyGlobalCompanies);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
@@ -102,11 +96,11 @@ public class ConnectionsResource {
             @QueryParam("globalParticipantId") Integer globalParticipantId,
             @QueryParam("sourceId") Integer sourceId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @NotNull @QueryParam("module") ModuleType module,
+            @NotNull @QueryParam("module") String module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
-
+        ModuleType moduleType = ModuleType.fromCode(module);
         return connectionSearchService.
-                verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, module, idsToVerify);
+                verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, moduleType, idsToVerify);
     }
 
     @POST

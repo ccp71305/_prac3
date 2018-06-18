@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -17,6 +18,7 @@ import org.junit.Test;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -32,29 +34,32 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Mocked
     private StagedPortPairProcessor stagedPortPairProcessor;
 
+    @Mocked
+    private EventLogger eventLogger;
+
     private String metaData = "{  \n" +
-                "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
-                "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
-                "   \"rootWorkflowId\":\"rudra-test\",\n" +
-                "   \"parentWorkflowId\":\"2337736c-f65c-45ac-85ef-9a09e7debf3a\",\n" +
-                "   \"bucket\":\"inttra-int-workspace\",\n" +
-                "   \"fileName\":\"rudra-test/oneTransFileForTest.txt\",\n" +
-                "   \"component\":\"router\",\n" +
-                "   \"exitStatus\":\"success\",\n" +
-                "   \"timestamp\":\"2018-03-01 03:40:02.75\",\n" +
-                "   \"projections\":{  \n" +
-                "      \"formatId\":\"58\",\n" +
-                "      \"scac\":\"HLCU\",\n" +
-                "      \"mftId\":\"CA2000\",\n" +
-                "      \"s3EventCreationTime\":\"2018-03-01 03:40:04.06\",\n" +
-                "      \"dispatcherStartRunTime\":\"2018-02-28 22:39:58.91\",\n" +
-                "      \"contextCode\":\"publishSchedule\",\n" +
-                "      \"ediId\":\"CA2000\",\n" +
-                "      \"structuralValidationForFormatDisabled\":\"true\",\n" +
-                "      \"integrationProfileId\":\"2\",\n" +
-                "      \"integrationProfileFormatId\":\"7\"\n" +
-                "   }\n" +
-                "}";
+            "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
+            "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
+            "   \"rootWorkflowId\":\"rudra-test\",\n" +
+            "   \"parentWorkflowId\":\"2337736c-f65c-45ac-85ef-9a09e7debf3a\",\n" +
+            "   \"bucket\":\"inttra-int-workspace\",\n" +
+            "   \"fileName\":\"rudra-test/oneTransFileForTest.txt\",\n" +
+            "   \"component\":\"router\",\n" +
+            "   \"exitStatus\":\"success\",\n" +
+            "   \"timestamp\":\"2018-03-01 03:40:02.75\",\n" +
+            "   \"projections\":{  \n" +
+            "      \"formatId\":\"58\",\n" +
+            "      \"scac\":\"HLCU\",\n" +
+            "      \"mftId\":\"CA2000\",\n" +
+            "      \"s3EventCreationTime\":\"2018-03-01 03:40:04.06\",\n" +
+            "      \"dispatcherStartRunTime\":\"2018-02-28 22:39:58.91\",\n" +
+            "      \"contextCode\":\"publishSchedule\",\n" +
+            "      \"ediId\":\"CA2000\",\n" +
+            "      \"structuralValidationForFormatDisabled\":\"true\",\n" +
+            "      \"integrationProfileId\":\"2\",\n" +
+            "      \"integrationProfileFormatId\":\"7\"\n" +
+            "   }\n" +
+            "}";
 
 
     /**
@@ -62,7 +67,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testNewInstance() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         SQSClient actualSQS = Deencapsulation.getField(
                 task,
                 "sqsClient");
@@ -77,6 +82,12 @@ public class OceanScheduleStagingProcessorTaskTest {
                 task,
                 "stagedPortPairProcessor");
         assertEquals(stagedPortPairProcessor, actualProcessor);
+
+        EventLogger actualEventLogger = Deencapsulation.getField(
+                task,
+                "eventLogger"
+        );
+        assertEquals(eventLogger, actualEventLogger);
     }
 
     /**
@@ -84,7 +95,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNullMessageList() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
 
         Deencapsulation.invoke(
                 task,
@@ -98,7 +109,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testEmptyMessageList() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         List<Message> messages = new ArrayList<>();
         Deencapsulation.invoke(
                 task,
@@ -112,7 +123,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNullMessageMessageList() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         List<Message> messages = new ArrayList<>();
         messages.add(null);
         Deencapsulation.invoke(
@@ -127,7 +138,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testValidMessageList() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         List<Message> messages = new ArrayList<>();
         Message message = new Message();
         messages.add(message);
@@ -145,7 +156,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoMetaData() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         Message message = new Message();
         Deencapsulation.invoke(
                 task,
@@ -159,7 +170,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = IOException.class)
     public void testBadMetaData() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         Message message = new Message();
         message.setBody("this will not work");
         Deencapsulation.invoke(
@@ -174,7 +185,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testValidMetaData() {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         Message message = new Message();
         message.setBody(metaData);
         MetaData actualMetaData = Deencapsulation.invoke(
@@ -190,8 +201,8 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoMessageIdFromMetaData() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("messageId","noMessageId"), MetaData.class);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
+        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("messageId", "noMessageId"), MetaData.class);
         Deencapsulation.invoke(
                 task,
                 "getMessageId",
@@ -204,9 +215,9 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testValidMessageIdFromMetaData() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
-        String  actualMessageId = Deencapsulation.invoke(
+        String actualMessageId = Deencapsulation.invoke(
                 task,
                 "getMessageId",
                 metaDataObj
@@ -219,8 +230,8 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoProjectionsFromMetaData() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("projections","noProjections"), MetaData.class);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
+        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("projections", "noProjections"), MetaData.class);
         Deencapsulation.invoke(
                 task,
                 "getScac",
@@ -234,8 +245,8 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoScacCodeFromMetaData() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
-        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac","noScac"), MetaData.class);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
+        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac", "noScac"), MetaData.class);
         Deencapsulation.invoke(
                 task,
                 "getScac",
@@ -249,7 +260,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testValidScacCodeFromMetaData() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
         String actualScac = Deencapsulation.invoke(
                 task,
@@ -273,14 +284,14 @@ public class OceanScheduleStagingProcessorTaskTest {
             }
         }.getMockInstance();
 
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, processor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, processor, eventLogger);
         List<Message> messages = new ArrayList<>();
         Message message = new Message();
         message.setBody(metaData);
         messages.add(message);
         try {
             task.process(messages);
-        } catch(Exception e) {
+        } catch (Exception e) {
             assertTrue(e.getMessage().contains(errorMsg));
         }
     }
@@ -296,7 +307,7 @@ public class OceanScheduleStagingProcessorTaskTest {
             }
         }.getMockInstance();
 
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, processor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, processor, eventLogger);
         List<Message> messages = new ArrayList<>();
         Message message = new Message();
         message.setBody(metaData);
@@ -309,7 +320,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test(expected = Exception.class)
     public void testSendOsLoaderMessageFailed() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
         new Expectations() {{
             sqsClient.sendMessage(anyString, anyString);
@@ -328,7 +339,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testSendOsLoaderMessagePassed() throws IOException {
-        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor);
+        OceanScheduleStagingProcessorTask task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
 
         Deencapsulation.invoke(
@@ -337,7 +348,8 @@ public class OceanScheduleStagingProcessorTaskTest {
                 metaDataObj
         );
         new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString); times = 1;
+            sqsClient.sendMessage(anyString, anyString);
+            times = 1;
         }};
 
     }

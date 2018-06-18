@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 
 @Singleton
 public class EventGenerator {
@@ -29,18 +30,25 @@ public class EventGenerator {
     public static final String TOKEN_BOOKING_ID = "bookingId";
     public static final String TOKEN_SHIPMENT_ID = "shipmentId";
     public static final String TOKEN_CARRIER_REF = "carrierReferenceNumber";
-    public static final String TOKEN_BOOKER_NAME = "bookerName";
     public static final String TOKEN_BOOKER_COMPANY_ID = "bookerId";
-    public static final String TOKEN_CARRIER_NAME = "carrierName";
+    public static final String TOKEN_BOOKER_NAME = "bookerName";
+    public static final String TOKEN_SHIPPER_ID = "shipperId";
+    public static final String TOKEN_SHIPPER_NAME = "shipperName";
     public static final String TOKEN_CARRIER_ID = "carrierId";
+    public static final String TOKEN_CARRIER_NAME = "carrierName";
+
+    public static final String TOKEN_ERRORS = "tokenErrors";
+    
+    public static final String TOKEN_EVALUATED_SUBSCRIPTIONS_CNT = "evaluatedSubcriptionCnt";
+    public static final String TOKEN_OUTBOUND_JSON_FILE = "outboundJsonFile";
+    public static final String TOKEN_INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
+    public static final String TOKEN_EMAILS = "tokenEmails";
 
     private final Clock clock;
-    private final RandomGenerator randomGenerator;
 
     @Inject
-    public EventGenerator(final RandomGenerator randomGenerator) {
+    public EventGenerator() {
         this.clock = Clock.systemUTC();
-        this.randomGenerator = randomGenerator;
     }
 
     public Event getStartWorkflowEvent(final WorkflowAware workflowAware,
@@ -84,12 +92,29 @@ public class EventGenerator {
                 .build();
     }
 
-    public Event getCloseRunEvent(final WorkflowAware workflowAware,
-                                  final Event startRunEvent,
+
+    public Event getCloseRunEvent(final Event startRunEvent,
+                                  final boolean success,
+                                  final Map<String, String> tokens) {
+        return eventFromWorkflowAware(startRunEvent)
+                .setCategory(SYSTEM)
+                .setComponent(startRunEvent.getComponent())
+                .setRunTag(startRunEvent.getComponent() + RUN_POSTFIX)
+                .setRunId(startRunEvent.getRunId())
+                .setType(CLOSE_RUN)
+                .setStatus(success ? STATUS_SUCCESS : STATUS_FAILURE)
+                .setStartTimestamp(startRunEvent.getStartTimestamp())
+                .setEndTimestamp(LocalDateTime.now(clock))
+                .setTokens(tokens)
+                .build();
+    }
+
+
+    public Event getCloseRunEvent(final Event startRunEvent,
                                   final String content,
                                   final boolean success,
                                   final Map<String, String> tokens) {
-        return eventFromWorkflowAware(workflowAware)
+        return eventFromWorkflowAware(startRunEvent)
                 .setCategory(SYSTEM)
                 .setComponent(startRunEvent.getComponent())
                 .setRunTag(startRunEvent.getComponent() + RUN_POSTFIX)
@@ -109,7 +134,7 @@ public class EventGenerator {
                 workflowAware.getWorkflowId(),
                 workflowAware.getParentWorkflowId(),
                 workflowAware.getRootWorkflowId(),
-                randomGenerator.randomEventId(),
+                UUID.randomUUID().toString(),
                 LocalDateTime.now(clock));
     }
 }

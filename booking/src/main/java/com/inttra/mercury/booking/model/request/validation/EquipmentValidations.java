@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -17,7 +18,6 @@ import org.apache.commons.lang.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +26,7 @@ public class EquipmentValidations {
 
     private static final MessageSupport messages = new MessageSupport("EquipmentValidations");
     private ReferenceDataService referenceDataService;
+    private ValidationHelper validationHelper;
 
     private static final String ERROR_215171 = "215171";
     private static final String ERROR_200800 = "200800";
@@ -39,9 +40,14 @@ public class EquipmentValidations {
                             PartyRole.ShipFromDoor.toString(),
                             PartyRole.IntermediateStopOff.toString()));
 
+    private static final List<HaulageDateType> validHaulageDateSet = Arrays.asList(HaulageDateType.EstimatedDoorDeliveryDate,
+                    HaulageDateType.EarliestDropOffDate, HaulageDateType.ClosingDate, HaulageDateType.EmptyPositioningDate,
+                    HaulageDateType.FullPickUpDateTime, HaulageDateType.EmptyPickupDate, HaulageDateType.StopOffPositioningDate);
+
     @Inject
     public EquipmentValidations(ReferenceDataService referenceDataService, ValidationHelper validationHelper) {
         this.referenceDataService = referenceDataService;
+        this.validationHelper = validationHelper;
     }
 
     public List<ValidationError> executeEquipmentValidations(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
@@ -79,16 +85,18 @@ public class EquipmentValidations {
                 }
             }
 
+            // Haulage validations
             if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
-                    TransactionParty haulageParty = haulagePoint.getHaulageParty();
 
+                for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
+                    // Haulage Party Validations
+                    TransactionParty haulageParty = haulagePoint.getHaulageParty();
                     if (haulageParty != null && haulageParty.getContacts() != null
                             && haulageParty.getPartyRole() != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
 
                         for (Contact contact : haulageParty.getContacts()) {
                             if (contact.getContactType().equals(ContactType.InformationContact)) {
-                                boolean contactDetailsExist = false;
+                                boolean contactDetailsExist;
                                 // either of Phone, fax, Email exist
                                 contactDetailsExist = (!(contact.getEmails() == null || contact.getEmails().isEmpty())
                                         || !(contact.getFaxes() == null || contact.getFaxes().isEmpty())
@@ -104,12 +112,20 @@ public class EquipmentValidations {
                             }
                         }
                     }
+
+                    // Haulage Date Validations
+                    errors.addAll(haulagePoint.checkHaulageDate(validHaulageDateSet,
+                            haulagePoint,
+                            equipment.getEquipmentSizeCode().getSizeCodeValue(),
+                            equipment.getIdentifierValue(),
+                            i,
+                            validationHelper));
                 }
             }
-
         }
         return errors;
     }
+
 
     private String getEquipmentSizeCodeValue(Equipment equipment){
         return equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "";

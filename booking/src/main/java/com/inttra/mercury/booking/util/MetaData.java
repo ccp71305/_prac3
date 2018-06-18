@@ -4,23 +4,16 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.inttra.mercury.booking.common.event.WorkflowAware;
-import com.inttra.mercury.booking.util.Json;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Singular;
-import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -51,6 +44,27 @@ public class MetaData implements WorkflowAware {
         return Json.DATE_FORMATTER.format(getTimestamp());
     }
 
+    public String toString() {
+        return "com.inttra.mercury.booking.util.MetaData(messageId=" + this.getMessageId() + ", workflowId=" + this.getWorkflowId() 
+                + ", rootWorkflowId=" + this.getRootWorkflowId() + ", parentWorkflowId=" + this.getParentWorkflowId()
+                + ", bucket=" + this.getBucket() + ", fileName=" + this.getFileName() + ", component=" + this.getComponent()
+                + ", exitStatus=" + this.getExitStatus() + ", timestamp=" + this.getTimestamp() + ", projections=" + this.getProjections() + ")";
+    }
+    
+    public MetaData subWorkflowClone() {
+       return MetaData.builder()
+               .messageId(messageId)
+               .rootWorkflowId(rootWorkflowId)
+               .parentWorkflowId(rootWorkflowId)
+               .bucket(bucket)
+               .fileName(fileName)
+               .component(component)
+               .exitStatus(exitStatus)
+               .timestamp(timestamp)
+               .projections(projections)
+               .build();
+    }
+
     public static class Projection {
         public static final String MESSAGE_TYPE = "MessageType";
         public static final String RELEASE_VERSION = "ReleaseVersion";
@@ -74,7 +88,7 @@ public class MetaData implements WorkflowAware {
         public static final String FILE_CREATED_TIME = "s3EventCreationTime";
         public static final String DISPATCHER_RECEIVED_TIME = "dispatcherStartRunTime";
         public static final String S3_EVENT_CREATED_TIME = "s3EventCreationTime";
-
     }
+    
 }
 

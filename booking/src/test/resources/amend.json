@@ -46,7 +46,7 @@
   "transactionLocations": [{
     "locationType": "BLReleaseOffice",
     "locationDates": [{
-      "type": "EarliestDepartureDate",
+      "type": "BLReleaseDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDD"
     }],
@@ -63,8 +63,8 @@
   }, {
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
-      "type": "BLReleaseDate",
-      "dateValue": "20180104",
+      "type": "LatestDeliveryDate",
+      "dateValue": "20180108",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
@@ -80,7 +80,7 @@
   }, {
     "locationType": "PlaceOfReceipt",
     "locationDates": [{
-      "type": "BLReleaseDate",
+      "type": "EarliestDepartureDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDD"
     }],

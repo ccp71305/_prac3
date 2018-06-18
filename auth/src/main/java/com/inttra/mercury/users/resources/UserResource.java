@@ -9,6 +9,8 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -51,13 +53,12 @@ public class UserResource {
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
-    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
-    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
     private final UserDao persistenceLayer;
     private final EmailValidator emailValidator;
     private final OktaUserService oktaUserService;
+    private final UserService userService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
     private final EmailSender emailSender;
@@ -73,11 +74,12 @@ public class UserResource {
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
                         UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
-                        EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
+                        UserService userService, EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
                         LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
         this.persistenceLayer = persistenceLayer;
         this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
+        this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -96,20 +98,18 @@ public class UserResource {
     @Path("/{login}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public User getUser(@PathParam("login") String loginName) {
-        User user = persistenceLayer.getUserbyLogin(loginName);
+        User user = getUserByLogin(loginName);
 
-        if (user == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+        if (!user.isLegacyUser()) {
+            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
+            if (entitlements != null) {
+                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+            }
 
-        List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-        if (entitlements != null) {
-            user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-        }
-
-        List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
-        if (userRoles != null) {
-            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId(), user.getCompanyId());
+            if (userRoles != null) {
+                user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            }
         }
 
         return user;
@@ -195,7 +195,7 @@ public class UserResource {
         validateUserBeforeAdd(user);
         User newUser = null;
         try {
-            newUser = createInttraUser(user);
+            newUser = userService.createInttraUser(user);
             oktaUserService.createUser(newUser);
             tokenService.invalidateActiveOTTForUser(newUser.getUserId());
             Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
@@ -371,7 +371,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
         for (UserRole userRole : userRoles) {
-            if (!(userRole.getUserId() == userId)) {
+            if (!(userRole.getUserId() == userId) && userRole.getInttraCompanyId().equals(0)) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
         }
@@ -385,8 +385,15 @@ public class UserResource {
     @Timed
     @Path("/{userId}/roles")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<UserRole> getUserRoles(@PathParam("userId") int userId) {
-        return persistenceLayer.getUserRoles(userId);
+    public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+        return persistenceLayer.getUserRoles(userId, inttraCompanyId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{userId}/companies")
+    public List<UserCompany> getUserCompanies(@PathParam("userId") int userId) {
+        return persistenceLayer.getUserCompanies(userId);
     }
 
     @DELETE
@@ -425,17 +432,15 @@ public class UserResource {
         }
 
         List<User> userList = users.stream().map(persistenceLayer::getUserById).collect(Collectors.toList());
-        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
-
-        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
-            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
-        }
-
         for (User user : userList) {
             User oktaUser = oktaUserService.getUser(user.getLoginName());
-            System.out.println(user.getLoginName());
             user.setLastLogin(oktaUser.getLastLogin());
             user.setUserStatus(oktaUser.getUserStatus());
+        }
+
+        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
+        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
+            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
         }
 
         return userList;
@@ -477,29 +482,6 @@ public class UserResource {
         WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         log.error("User Creation Failed : " + user, wae);
         throw wae;
-    }
-
-    private User createInttraUser(User user) {
-        try {
-            User newUser = persistenceLayer.addUser(user);
-            Set<String> roles = user.getRoles();
-
-            try {
-                if (roles != null && roles.size() > 0) {
-                    newUser.setRoles(new HashSet<>());
-                    roles.forEach(role -> {
-                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
-                        persistenceLayer.addUserRole(userRole);
-                        newUser.getRoles().add(role);
-                    });
-                }
-            } catch (PersistenceException pe) {
-                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-            }
-            return newUser;
-        } catch (PersistenceException pe) {
-            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
-        }
     }
 
     private boolean validatePassword(String password) {

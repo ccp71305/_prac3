@@ -33,9 +33,7 @@ import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import org.junit.*;
 
 import javax.ws.rs.client.ClientBuilder;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
+import java.util.*;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
@@ -83,7 +81,7 @@ public class TokenServiceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass
@@ -131,6 +129,16 @@ public class TokenServiceTest {
                 .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
         clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build()));
+/*
+        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("devtest@inttra.com").companyId(1000)
+                .emailAddress("devtest@inttra.com").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+
+        Set<String> roles = new HashSet<>();
+        roles.add("NETWORK_USER");
+        roles.add("OCEANSCHEDULE_USER");
+
+        user.setRoles(roles);
+        userService.createInttraUser(user);*/
     }
 
     @Test

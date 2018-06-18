@@ -67,8 +67,8 @@ public class CustomerDashboardFunctionalTest extends TestFixture {
 
         processData(forecast);
         processData(
-                createAllocation(forecast, 1.5, 1),
-                createAllocation(forecast, 1.0, 1)
+                createAllocation(forecast, 2, 1),
+                createAllocation(forecast, 1, 1)
         );
 
         //when
@@ -89,10 +89,10 @@ public class CustomerDashboardFunctionalTest extends TestFixture {
                 singletonList(CustomerSummary.builder()
                         .customerId(CUSTOMER_KEY_1)
                         .forecastedTeu(5.0)
-                        .bookedTeu(2)
+                        .bookedTeu(3)
                         .fulfilledTeu(2)
                         .fulfilledPercentage(40.0)
-                        .bookedPercentage(40.0)
+                        .bookedPercentage(60.0)
                         .build())
         ));
     }
@@ -195,7 +195,7 @@ public class CustomerDashboardFunctionalTest extends TestFixture {
         ));
     }
 
-    private Allocation createAllocation(Forecast forecast, double bookedTeu, int quantity) {
+    private Allocation createAllocation(Forecast forecast, int bookedTeu, int quantity) {
         String allocationId = UUID.randomUUID().toString();
         return Allocation.builder()
                 .allocationId(allocationId)

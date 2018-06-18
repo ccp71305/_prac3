@@ -15,10 +15,9 @@
         },
         "rateType": "NAC",
         "teuQuantity": 0,
-        "teuAllocated": 0,
-        "teuRemaining": 0,
         "version": 1,
-        "teuBooked" : 0
+        "teuBooked" : 0,
+        "teuAllocated": 0
       }
     ],
     [
@@ -33,9 +32,8 @@
         },
         "rateType": "FAK",
         "teuQuantity": 0,
-        "teuAllocated": 0,
-        "teuRemaining": 0,
         "version": 1,
+        "teuAllocated": 0,
         "teuBooked" : 0
       }
     ]

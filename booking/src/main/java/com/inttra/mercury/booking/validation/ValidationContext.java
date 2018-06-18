@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

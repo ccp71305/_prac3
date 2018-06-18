@@ -129,7 +129,7 @@ public class BookingNoticeMapperTest {
         booking.setMainConveyanceNumber("714E");
         booking.setMainPortOfDischargeUnlocode("EGPSE");
         booking.setReferences(asList(
-                new ReferenceRecord("868501702", 3, "Carrier Booking Reference"),
+                new ReferenceRecord("868501702", 3, "Carrier AllocationBooking Reference"),
                 new ReferenceRecord("7911980", 6, "Contract Number")));
         booking.setParties(singletonList(new PartyRecord(3, 917958, "DHL LOGISTIKA DOO")));
         booking.setContainers(singletonList(new ContainerRecord("42G1", 1)));

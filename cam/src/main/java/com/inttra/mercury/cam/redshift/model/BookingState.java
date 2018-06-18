@@ -1,5 +1,11 @@
 package com.inttra.mercury.cam.redshift.model;
 
+import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType;
+
+import static com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType.External;
+import static com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType.INTTRA;
+
 public enum BookingState {
     REQUEST(1, "Request"),
     PENDING(2, "Pending"),
@@ -33,6 +39,33 @@ public enum BookingState {
             }
         }
         return UNKNOWN;
+    }
+
+    public static boolean isRequest(BookingNotice bookingNotice) {
+        return REQUEST == BookingState.getByCode(bookingNotice.getState());
+    }
+
+
+    public static boolean isTerminatingState(BookingNotice bookingNotice) {
+        return BookingState.DECLINE == BookingState.getByCode(bookingNotice.getState()) ||
+                BookingState.CANCEL == BookingState.getByCode(bookingNotice.getState());
+    }
+
+
+    public static boolean isExternalSource(BookingNotice bookingNotice) {
+        return External == BookingNoticeSourceType.valueOf(bookingNotice.getSource());
+    }
+
+    public static boolean isConfirm(BookingNotice bookingNotice) {
+        return CONFIRM == BookingState.getByCode(bookingNotice.getState());
+    }
+
+    public static boolean isAmend(BookingNotice bookingNotice) {
+        return AMEND == BookingState.getByCode(bookingNotice.getState());
+    }
+
+    public static boolean isINTTRASource(BookingNotice bookingNotice) {
+        return INTTRA == BookingNoticeSourceType.valueOf(bookingNotice.getSource());
     }
 
     public static boolean isCodeValid(String code) {

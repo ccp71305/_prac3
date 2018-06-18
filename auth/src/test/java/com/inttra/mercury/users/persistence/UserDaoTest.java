@@ -30,23 +30,23 @@ public class UserDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class, EntitlementsMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass
     public static void setUp() throws Exception {
         persistenceLayer = databaseRule.getInstance(UserDao.class);
-        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("joecoder@dev.org")
+        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("joecoder@dev.org").companyId(1000)
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
 
         expectedUserResult = persistenceLayer.addUser(user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
-        UserRole role1 = UserRole.builder().userId(expectedUserResult.getUserId()).role("NETWORK_USER").build();
+        UserRole role1 = UserRole.builder().userId(expectedUserResult.getUserId()).inttraCompanyId(1000).role("NETWORK_USER").build();
         persistenceLayer.addUserRole(role1);
         userRoles.add(role1.getRole());
 
-        UserRole role2 = UserRole.builder().userId(expectedUserResult.getUserId()).role("OCEANSCHEDULE_USER").build();
+        UserRole role2 = UserRole.builder().userId(expectedUserResult.getUserId()).inttraCompanyId(1000).role("OCEANSCHEDULE_USER").build();
         persistenceLayer.addUserRole(role2);
         userRoles.add(role2.getRole());
     }
@@ -65,7 +65,7 @@ public class UserDaoTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId());
+        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId(), 1000);
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));

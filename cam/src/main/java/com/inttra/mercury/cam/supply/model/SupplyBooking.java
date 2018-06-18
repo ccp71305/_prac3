@@ -14,6 +14,8 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBDocument
 public class SupplyBooking {
+    private String bookingRequestId;
+
     private String supplyId;
 
     private String fFReferenceNumber;

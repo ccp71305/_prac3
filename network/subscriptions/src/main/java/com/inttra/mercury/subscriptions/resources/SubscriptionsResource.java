@@ -1,6 +1,8 @@
 package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -52,10 +54,10 @@ public class SubscriptionsResource {
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
     public Optional<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @PathParam("moduleType") @NotNull String module,
         @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
         @QueryParam("contextCode") @NotNull ContextCode contextCode) {
-
+        ModuleType moduleType = ModuleType.fromCode(module);
         return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode);
     }
 
@@ -79,9 +81,11 @@ public class SubscriptionsResource {
     @Timed
     @Path("/{moduleType}")
     public List<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
+        @PathParam("moduleType") @NotNull String module,
         @QueryParam("inttraCompanyIds") List<Integer> inttraCompanyIds,
         @QueryParam("contextCode") ContextCode contextCode) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+
         if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty() && contextCode != null) {
             return subscriptionsService.findAllSubscriptions(inttraCompanyIds, moduleType, contextCode);
         }

@@ -2,6 +2,7 @@ package com.inttra.mercury.cam;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -38,6 +39,11 @@ public class TestUtil {
     }
 
     @SneakyThrows(IOException.class)
+    public static String readFile(File file) {
+        return prettify(Resources.toString(file.toURI().toURL(), Charsets.UTF_8));
+    }
+
+    @SneakyThrows(IOException.class)
     public static String prettify(String jsonString) {
         if (jsonString == null || jsonString.isEmpty()) {
             return "<EMPTY RESPONSE>";
@@ -68,6 +74,11 @@ public class TestUtil {
         System.out.println("Received: \n" + httpResponse);
 
         return httpResponse;
+    }
+
+    @SneakyThrows(IOException.class)
+    public static JsonNode toTree(String json) {
+        return JSON_MAPPER.readTree(json);
     }
 
     @SneakyThrows(IOException.class)

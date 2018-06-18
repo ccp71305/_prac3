@@ -158,7 +158,7 @@ public class SupplyMatchingBBTest {
     }
 
     @Test
-    public void shouldIgnoreDuplicateBookingNoticeFF() {
+    public void shouldRejectDuplicateBookingNoticeFFRef() {
         //given
         Contract contract = saveContract();
         Supply[] supplies = saveSupplies(contract);
@@ -167,13 +167,43 @@ public class SupplyMatchingBBTest {
         submitBookingNoticeConfirm();
 
         //when
-        submitBookingNoticeRequest();
+        String errorResponse = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN)
+                .body(new File(PAYLOAD_DIR + "booking-notice-request-1.json"))
+                .when().post("/cam/booking-notices?sync=true")
+                .then().statusCode(400).extract().response().prettyPrint();
+        submitBookingNoticeConfirm();
+        Supply[] matchedSupplies = getSupplies(supplies[0].getYearAndWeek(), supplies[0].getYearAndWeek());
+
+        //then
+        String expectedErrResponse = TestUtil.readFile(new File(PAYLOAD_DIR + "booking-notice-err-response-1.json"));
+        assertThat(TestUtil.prettify(errorResponse)).isEqualTo(expectedErrResponse);
+        assertThat(matchedSupplies).isNotEmpty();
+        assertThat(matchedSupplies[0].getTeuBooked()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
+    }
+
+    @Test
+    public void shouldAcceptValidDuplicateBookingNoticeFFRefAfterInvalid() {
+        //given
+        Contract contract = saveContract();
+        Supply[] supplies = saveSupplies(contract);
+
+        RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN)
+                .body(new File(PAYLOAD_DIR + "booking-notice-request-invalid.json"))
+                .when().post("/cam/booking-notices?sync=true")
+                .then().statusCode(400);
+
+        //when
+        BookingNotice bookingNoticeRequest = submitBookingNoticeRequest();
         submitBookingNoticeConfirm();
         Supply[] matchedSupplies = getSupplies(supplies[0].getYearAndWeek(), supplies[0].getYearAndWeek());
 
         //then
         assertThat(matchedSupplies).isNotEmpty();
-        assertThat(matchedSupplies[0].getTeuBooked()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
+        assertThat(matchedSupplies[0].getTeuBooked()).isEqualTo(bookingNoticeRequest.getContainers().get(0).getCount());
     }
 
     private void submitBookingNoticeConfirm() {

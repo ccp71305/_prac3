@@ -33,7 +33,7 @@ public class PasswordValidationServiceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass

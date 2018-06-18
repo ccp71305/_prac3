@@ -1,10 +1,12 @@
 package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
+import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -14,6 +16,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -26,11 +29,13 @@ import java.util.List;
 @Slf4j
 public class BookingNoticeResource {
     private final static int REQUEST_SIZE_LIMIT = 20;
+    private final TenantContextFactory tenantContextFactory;
     private final BookingNoticeSubmitterService bookingNoticeService;
     private final ResponseHandler responseHandler;
 
     @Inject
-    public BookingNoticeResource(BookingNoticeSubmitterService bookingNoticeService, ResponseHandler responseHandler) {
+    public BookingNoticeResource(TenantContextFactory tenantContextFactory, BookingNoticeSubmitterService bookingNoticeService, ResponseHandler responseHandler) {
+        this.tenantContextFactory = tenantContextFactory;
         this.bookingNoticeService = bookingNoticeService;
         this.responseHandler = responseHandler;
     }
@@ -41,19 +46,21 @@ public class BookingNoticeResource {
     public Response submitBookingNotices(@Context SecurityContext securityContext,
                                          List<BookingNotice> bookingNotices,
                                          @QueryParam("sync") boolean synchronously) {
-        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         Response response;
         try {
+            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
             checkIfRequestLarge(bookingNotices);
             final String trackingId;
             if (synchronously) {
-                trackingId = bookingNoticeService.submitBookingNoticesSync(principal, bookingNotices);
+                trackingId = bookingNoticeService.submitBookingNoticesSync(tenantContext, bookingNotices);
             } else {
-                trackingId = bookingNoticeService.submitBookingNoticesAsync(principal, bookingNotices);
+                trackingId = bookingNoticeService.submitBookingNoticesAsync(tenantContext, bookingNotices);
             }
             response = Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
                     .build();
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             response = Response.status(Response.Status.BAD_REQUEST)
                     .entity(responseHandler.createValidationErrorResponse(e))

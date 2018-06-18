@@ -256,7 +256,7 @@ public class OutBoundEmailSenderTest {
                 .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("Booking Cancelled, IR=null, REV=2, " +
-                    "CARR=888999, BPC=999999, BP=QATest-Booking-Shipper"))
+                    "CARR=888999, SID=1, SR=2, FFR=3, BPC=999999, BP=QATest-Booking-Shipper"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
@@ -283,6 +283,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
@@ -315,6 +316,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
@@ -385,6 +387,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 

@@ -30,9 +30,10 @@ public class CancelEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", generateProcessedTime());
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        vars.put("ReferenceNumberFromRequest", referenceNumberFromRequest);
+        vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequest);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
+        vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);

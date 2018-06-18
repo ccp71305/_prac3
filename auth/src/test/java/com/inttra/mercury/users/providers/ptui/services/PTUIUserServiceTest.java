@@ -23,7 +23,7 @@ public class PTUIUserServiceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
         Arrays.asList(UserMapper.class, PTUIUserMapper.class),
         Collections.emptyList(),
-        ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass

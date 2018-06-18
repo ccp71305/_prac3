@@ -20,7 +20,7 @@ public class MenuResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(),
             Collections.emptyList(),
-            ServiceName.AUTH
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass

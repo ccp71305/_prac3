@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -74,6 +75,8 @@ public class ValidationPlanFactory {
 
     private com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations;
 
+    private LocationValidations requestAmendLocationValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -94,7 +97,8 @@ public class ValidationPlanFactory {
 	        HeaderValidations confirmPendingHeaderValidations,
             com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
             com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
-            com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations) {
+            com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
+            LocationValidations requestAmendLocationValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -115,6 +119,7 @@ public class ValidationPlanFactory {
 		this.declineHeaderValidations = declineHeaderValidations;
 		this.requestAmendEquipmentValidations = requestAmendEquipmentValidations;
 		this.requestAmendCargoValidations = requestAmendCargoValidations;
+		this.requestAmendLocationValidations = requestAmendLocationValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -149,6 +154,8 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkParties);
         rules.add(requestLegValidations::executeRequestLegRules);
         rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
+        rules.add(requestAmendLocationValidations::checkForLocationDates);
+        rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {

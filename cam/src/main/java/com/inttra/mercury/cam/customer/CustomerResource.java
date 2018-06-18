@@ -95,7 +95,7 @@ public class CustomerResource {
         } catch (CustomerNotFoundException e) {
             throw new NotFoundException(e);
         } catch (CannotEditCustomerException e) {
-            throw new BadRequestException(e);
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (StaleDataException e) {
             throw new WebApplicationException(e, Response.Status.CONFLICT);
         }

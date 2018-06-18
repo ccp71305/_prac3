@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -28,6 +29,8 @@ public class BookingNoticeLoadResourceTest {
     private BookingLoaderService bookingLoaderServiceMock;
     @Mock
     private SecurityContext securityContextMock;
+    @Mock
+    private TenantContextFactory tenantContextFactory;
 
     @InjectMocks
     private BookingNoticeLoadResource resource;

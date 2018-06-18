@@ -81,7 +81,7 @@ public class AllocationMatchingBBTest {
         int week = 201819;
         Forecast[] forecastWithAllocations = getForecasts(week, week);
         assertThat(forecastWithAllocations[0].getAllocations()).hasSize(1);
-        assertThat(forecastWithAllocations[0].getAllocations().get(0).getFFReferenceNumber()).isEqualTo(bookingNoticeRequest.getFreightForwarderReference());
+        assertThat(forecastWithAllocations[0].getAllocations().get(0).getFFReferenceNumbers().get(0)).isEqualTo(bookingNoticeRequest.getFreightForwarderReference());
 
         Contract[] theContract = getContracts();
         assertThat(theContract).hasSize(1);
@@ -131,7 +131,7 @@ public class AllocationMatchingBBTest {
     }
 
     @Test
-    public void shouldIgnoreDuplicateBookingNoticeFF() {
+    public void shouldRejectDuplicateBookingNoticeFFRef() {
         //given
         Customer customer = saveConsignorCustomer();
         Contract contract = saveContract();
@@ -150,8 +150,47 @@ public class AllocationMatchingBBTest {
         submitBookingNoticeConfirm();
 
         //when
+        String errorResponse = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN)
+                .body(new File(PAYLOAD_DIR + "booking-notice-request.json"))
+                .when().post("/cam/booking-notices?sync=true")
+                .then().statusCode(400).extract().response().prettyPrint();
+        Allocation[] allocations = allocate(forecastMatchId, supplyMatchId, 7);
+
+        //then
+        String expectedErrResponse = TestUtil.readFile(new File(PAYLOAD_DIR + "booking-notice-err-response-1.json"));
+        assertThat(TestUtil.prettify(errorResponse)).isEqualTo(expectedErrResponse);
+        assertThat(allocations).isNotEmpty();
+        assertThat(allocations[0].getBookedTeu()).isEqualTo((int) ceil(amendCount * TEU_SIZE_P5G0));
+    }
+
+    @Test
+    public void shouldAcceptDuplicateBookingNoticeFFRefAfterInvalid() {
+        //given
+        Customer customer = saveConsignorCustomer();
+        Contract contract = saveContract();
+
+        Forecast[] forecasts = saveForecasts(customer);
+        saveSupplies(contract);
+
+        String forecastMatchId = forecasts[0].getUniqueId();
+        MatchedSupply bestMatch = findBestMatch(forecastMatchId);
+
+        String supplyMatchId = bestMatch.getAllocationPreferenceMatches().get(0).get(0).getUniqueId();
+        allocate(forecastMatchId, supplyMatchId, 7);
+
+        //when
+        RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN)
+                .body(new File(PAYLOAD_DIR + "booking-notice-invalid-request.json"))
+                .when().post("/cam/booking-notices?sync=true")
+                .then().statusCode(400);
         submitBookingNoticeRequest();
+        int amendCount = submitBookingNoticeAmend();
         submitBookingNoticeConfirm();
+
         Allocation[] allocations = allocate(forecastMatchId, supplyMatchId, 7);
 
         //then

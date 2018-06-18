@@ -120,11 +120,6 @@ public class OutboundEmailSender {
 
         Map<String, Object> vars = new HashMap<>();
         switch (contract.getBookingStateValue()) {
-            case REQUEST:
-            case AMEND:
-                BookingRequestContract request = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(request, null, null);
-                break;
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
@@ -134,14 +129,12 @@ public class OutboundEmailSender {
                 break;
             case DECLINE:
                 DeclineMessage declineMessage = (DeclineMessage) contract;
-                //vars = requestAmendEmailVariablesConverter.convert(declineMessage);
-                break;
-            case CANCEL:
-                CancelMessage cancelMessage = (CancelMessage) contract;
-                //vars = requestAmendEmailVariablesConverter.convert(cancelMessage);
+                vars = declineEmailVariablesConverter.convert(declineMessage, null, null, null);
+                vars.put("subject", generateValidateEmailSubject(declineMessage));
+                vars.put("submitter", declineMessage.getCarrier());
                 break;
             default:
-                log.error("No Booking state matched when sending email");
+                log.error("No Booking state matched when sending error email");
                 break;
         }
 
@@ -181,6 +174,7 @@ public class OutboundEmailSender {
                 case AMEND:
                     BookingRequestContract request = (BookingRequestContract) contract;
                     vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null);
+                    vars.put("submitter", contract.getBooker());
                     break;
                 case PENDING:
                 case CONFIRM:
@@ -190,7 +184,8 @@ public class OutboundEmailSender {
                     break;
                 case DECLINE:
                     DeclineMessage declineMessage = (DeclineMessage) contract;
-                    //vars = requestAmendEmailVariablesConverter.convert(declineMessage);
+                    vars = declineEmailVariablesConverter.convert(declineMessage, null, null, null);
+                    vars.put("submitter", declineMessage.getCarrier());
                     break;
                 case CANCEL:
                     CancelMessage cancelMessage = (CancelMessage) contract;

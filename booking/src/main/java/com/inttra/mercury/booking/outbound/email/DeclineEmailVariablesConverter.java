@@ -34,9 +34,12 @@ public class DeclineEmailVariablesConverter {
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
+        vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
 
-        vars.put("ShowMultipleReference", StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())
+        if (referenceNumberFromRequestAmend != null) {
+            vars.put("ShowMultipleReference", StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())
             || StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipperReferenceNumber()));
+        }
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);

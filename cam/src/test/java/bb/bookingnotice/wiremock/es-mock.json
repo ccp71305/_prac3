@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "ANY",
+    "urlPathPattern": "/es/(.*)"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {}
+  }
+}
+
+

@@ -316,7 +316,7 @@ Container Number:  HLCU1234567 (Actual)
       Above Deck
       Food Grade Container Requested
 
-   ADDITIONAL CONTAINER PREFERENCES
+   ADDITIONAL CONTAINER REFERENCES
       Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_518Loq, EQUIPMENTREFERENCEVALUE_IyeoLyF
 
    CONTAINER COMMENTS
@@ -416,7 +416,7 @@ Container Number:  HLCU1234568 (Actual)
       Above Deck
       Food Grade Container Requested
 
-   ADDITIONAL CONTAINER PREFERENCES
+   ADDITIONAL CONTAINER REFERENCES
       Vehicle Identification Number(s):  EQUIPMENTREFERENCEVALUE_mQpvGylH, EQUIPMENTREFERENCEVALUE_upUvGW
 
    CONTAINER COMMENTS

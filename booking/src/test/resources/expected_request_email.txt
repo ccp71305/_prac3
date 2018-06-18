@@ -26,7 +26,7 @@ PLACE OF DELIVERY
     Country:  AD/ADSJL_CNTRY_NAME
 
     LATEST DELIVERY DATE
-       2018-01-04
+       2018-01-08
 
 BOOKER
     Company:  999999/PARTYNAME_eXVJEU
@@ -79,7 +79,7 @@ PLACE OF DELIVERY
    Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      2018-01-04
+      2018-01-08
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -230,7 +230,7 @@ Container Number:  20A0 (Actual)
       Clean Container Requested
       Equipment Substituted
 
-   ADDITIONAL CONTAINER PREFERENCES
+   ADDITIONAL CONTAINER REFERENCES
       Customer Load Reference(s):  EQUIPMENTREFERENCEVALUE_t4IvHNf6
       Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_9mzatk
 
@@ -343,7 +343,7 @@ Container Number:  20B0 (Actual)
       Clean Container Requested
       Equipment Substituted
 
-   ADDITIONAL CONTAINER PREFERENCES
+   ADDITIONAL CONTAINER REFERENCES
       Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_9i453u
       Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_Td6Bj
 
