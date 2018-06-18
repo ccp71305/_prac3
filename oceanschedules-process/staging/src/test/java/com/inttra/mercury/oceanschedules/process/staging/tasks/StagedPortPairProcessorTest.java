@@ -34,7 +34,6 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoder;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
-import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -295,7 +294,7 @@ public class StagedPortPairProcessorTest {
             {
                 s3WorkspaceService.listSubFolders(anyString, anyString);
                 result = subFolder;
-                sparkSession.read().schema((StructType) any).json(anyString);
+                sparkSession.read().json(anyString);
                 result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
@@ -324,7 +323,7 @@ public class StagedPortPairProcessorTest {
             {
                 s3WorkspaceService.listSubFolders(anyString, anyString);
                 result = subFolder;
-                sparkSession.read().schema((StructType) any).json(anyString);
+                sparkSession.read().json(anyString);
                 result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
@@ -687,10 +686,10 @@ public class StagedPortPairProcessorTest {
         String processDate = "processDate";
         String suffix = "suffix";
         String expectedValue = destinationFolder +
-                 S3WorkspaceService.S3_PATH_DELIMITER +
-                 processDate +
-                 S3WorkspaceService.S3_PATH_DELIMITER +
-                 suffix;
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                processDate +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                suffix;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createOutputName",
@@ -709,9 +708,9 @@ public class StagedPortPairProcessorTest {
         String processDate = "processDate";
         String suffix = "suffix";
         String expectedValue = destinationFolder +
-                 processDate +
-                 S3WorkspaceService.S3_PATH_DELIMITER +
-                 suffix;
+                processDate +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                suffix;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createOutputName",
@@ -729,9 +728,9 @@ public class StagedPortPairProcessorTest {
         String destinationBucket = "destinationBucket";
         String filename = "filename";
         String expectedValue = S3A_PREFIX +
-                 destinationBucket +
-                 S3WorkspaceService.S3_PATH_DELIMITER +
-                 filename;
+                destinationBucket +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                filename;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createS3Afilename",
@@ -809,8 +808,8 @@ public class StagedPortPairProcessorTest {
         String folder = "a";
         String filename = "b";
         String expectedResult = folder +
-                 S3WorkspaceService.S3_PATH_DELIMITER +
-                 filename;
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                filename;
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "concatenateByS3PathDelimiter",
                 folder,
@@ -826,7 +825,7 @@ public class StagedPortPairProcessorTest {
         String folder = "a/";
         String filename = "b";
         String expectedResult = folder +
-                 filename;
+                filename;
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "concatenateByS3PathDelimiter",
                 folder,
