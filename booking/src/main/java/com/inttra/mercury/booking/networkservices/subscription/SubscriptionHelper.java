@@ -18,7 +18,7 @@ public class SubscriptionHelper {
 
     private static Map<String, String> getConditionRuleNameMap() {
         Map<String, String> conditionRuleNames = new HashMap<>();
-        conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.CONTEXT_CODE), ConditionEvaluator.CONDITION_CONTEXT_CODE);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.CONTEXT_CODE, ValueType.CONTEXT_CODE), ConditionEvaluator.CONDITION_CONTEXT_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.UNLOC), ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.COUNTRY_CODE), ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_COUNTRY_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PORT_OF_LOAD, ValueType.UNLOC), ConditionEvaluator.CONDITION_PORT_OF_LOAD_UNLOC);

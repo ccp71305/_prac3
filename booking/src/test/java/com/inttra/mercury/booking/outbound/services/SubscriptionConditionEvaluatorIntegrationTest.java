@@ -95,12 +95,22 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       // Subscription with Booker's Location as Condition
       List<Condition> conditionList_BL = getConditionsForBookersLocation(Arrays.asList("ADS"), Arrays.asList("AD"));
       Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).build();
+      
+      //Context Code 
+      List<Condition> requestConntext = Collections.singletonList(getCondition(TargetType.CONTEXT_CODE, Operator.EQ, 
+              ValueType.CONTEXT_CODE, Collections.singletonList("requestBooking")));
+      Subscription requestConntextSubscription = Subscription.builder().conditions(requestConntext).build();
 
-      subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
-
+      List<Condition> confirmContext = Collections.singletonList(getCondition(TargetType.CONTEXT_CODE, Operator.EQ,
+              ValueType.CONTEXT_CODE, Collections.singletonList("confirmBooking")));
+      Subscription confirmContextSubscription = Subscription.builder().conditions(confirmContext).build();
+      
+      subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL,
+              requestConntextSubscription, confirmContextSubscription));
+      
       List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
       Assert.assertNotNull(resultSubscriptionList);
-      Assert.assertEquals(resultSubscriptionList.size(),4);
+      Assert.assertEquals(resultSubscriptionList.size(),5);
 
   }
 
