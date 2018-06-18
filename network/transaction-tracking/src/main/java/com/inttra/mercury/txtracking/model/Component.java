@@ -3,6 +3,7 @@ package com.inttra.mercury.txtracking.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -16,5 +17,10 @@ public class Component {
     private List<Annotation> exceptions;
     private String startRunEventId;
     private String endRunEventId;
+    private List<KeyValue> tokens = new ArrayList<>();
+
+    public void addTokens(KeyValue keyValue) {
+        tokens.add(keyValue);
+    }
 }
 
