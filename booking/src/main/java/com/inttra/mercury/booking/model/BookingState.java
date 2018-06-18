@@ -170,6 +170,12 @@ public enum BookingState {
         transitions.put(
         		new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.AMEND),
         		new Failure(BookingState.DECLINE, BookingState.AMEND, ERROR_213001));
+        transitions.put(
+        		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.PENDING),
+        		new Failure(BookingState.CANCEL, BookingState.PENDING, ERROR_213001));
+        transitions.put(
+        		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.CONFIRM),
+        		new Failure(BookingState.CANCEL, BookingState.PENDING, ERROR_213001));
     }
 
     private boolean active;
