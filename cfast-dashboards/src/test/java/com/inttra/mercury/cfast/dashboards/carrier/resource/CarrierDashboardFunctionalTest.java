@@ -268,7 +268,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
                 .build();
     }
 
-    private Allocation createAllocation(Supply supply, double bookedTeu, int quantity) {
+    private Allocation createAllocation(Supply supply, int bookedTeu, int quantity) {
         String allocationId = UUID.randomUUID().toString();
         return Allocation.builder()
                 .allocationId(allocationId)
