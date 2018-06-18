@@ -4,12 +4,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.config.ServiceDefinition;
 import java.util.List;
-import java.util.Optional;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +34,7 @@ public class SubscriptionServiceImpl {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/" + inttraCompanyId.toString();
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
 
-        List<Subscription> subscriptions = client.get(serviceUri,params,List.class);
+        List<Subscription> subscriptions = client.get(serviceUri,params,new GenericType<List<Subscription>>(){});
         return subscriptions;
     }
 }
