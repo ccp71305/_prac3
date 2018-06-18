@@ -7,7 +7,6 @@ import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -47,7 +46,7 @@ public class ExampleCaller {
         templateEmailSender.sendTemplateEmail("ExampleTemplate", "xin.wang@inttra.com", "xin", vars);
     }
 
-//    public static void main(String[] args) throws IOException {
+//    public static void main(String[] args) throws Exception {
 //        ExampleCaller exampleCaller = new ExampleCaller();
 //        exampleCaller.send();
 //    }
