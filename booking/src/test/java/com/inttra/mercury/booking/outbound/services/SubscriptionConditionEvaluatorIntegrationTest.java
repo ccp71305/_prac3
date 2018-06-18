@@ -82,28 +82,28 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       subscriptionList = new ArrayList<>();
       // Subscription with Place Of Receipt as Condition
       List<Condition> conditionList_POR = getConditionsForPlaceOfReceipt(Arrays.asList("ADSCO"), Arrays.asList("AD"));
-      Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).build();
+      Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).actions(Collections.emptyList()).build();
 
       // Subscription with Port of Load as Condition
       List<Condition> conditionList_POL = getConditionsForPortOfLoad(Arrays.asList("CNSHA"), Arrays.asList("CN"));
-      Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).build();
+      Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).actions(Collections.emptyList()).build();
 
       // Subscription with Booking Office as Condition
       List<Condition> conditionList_BO = getConditionsForBookingOffice(Arrays.asList("DSC"), Arrays.asList("CN"));
-      Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).build();
+      Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).actions(Collections.emptyList()).build();
 
       // Subscription with Booker's Location as Condition
       List<Condition> conditionList_BL = getConditionsForBookersLocation(Arrays.asList("ADS"), Arrays.asList("AD"));
-      Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).build();
+      Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).actions(Collections.emptyList()).build();
       
       //Context Code 
       List<Condition> requestConntext = Collections.singletonList(getCondition(TargetType.CONTEXT_CODE, Operator.EQ, 
               ValueType.CONTEXT_CODE, Collections.singletonList("requestBooking")));
-      Subscription requestConntextSubscription = Subscription.builder().conditions(requestConntext).build();
+      Subscription requestConntextSubscription = Subscription.builder().conditions(requestConntext).actions(Collections.emptyList()).build();
 
       List<Condition> confirmContext = Collections.singletonList(getCondition(TargetType.CONTEXT_CODE, Operator.EQ,
               ValueType.CONTEXT_CODE, Collections.singletonList("confirmBooking")));
-      Subscription confirmContextSubscription = Subscription.builder().conditions(confirmContext).build();
+      Subscription confirmContextSubscription = Subscription.builder().conditions(confirmContext).actions(Collections.emptyList()).build();
       
       subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL,
               requestConntextSubscription, confirmContextSubscription));
@@ -137,20 +137,20 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         // Subscription with Place Of Receipt as Condition
         List<Condition> conditionList_POR = getConditionsForPlaceOfReceipt(Arrays.asList(TestSupport.genRandomString("UNLOC_"))
             , Arrays.asList("AD"));
-        Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).build();
+        Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).actions(Collections.emptyList()).build();
 
         // Subscription with Port of Load as Condition
         List<Condition> conditionList_POL = getConditionsForPortOfLoad(Arrays.asList(TestSupport.genRandomString("UNLOC_"))
             , Arrays.asList("CN"));
-        Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).build();
+        Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).actions(Collections.emptyList()).build();
 
         // Subscription with Booking Office as Condition
         List<Condition> conditionList_BO = getConditionsForBookingOffice(Arrays.asList("DSC"), Arrays.asList("CN"));
-        Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).build();
+        Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).actions(Collections.emptyList()).build();
 
         // Subscription with Booker's Location as Condition
         List<Condition> conditionList_BL = getConditionsForBookersLocation(Arrays.asList("ADS"), Arrays.asList("AD"));
-        Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).build();
+        Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).actions(Collections.emptyList()).build();
 
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
