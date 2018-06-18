@@ -83,3 +83,10 @@ oktaConfig:
 mailConfig:
   senderEmailAddress: no-reply@developer-beta.inttra.com
 
+environmentConfig:
+  shipmentPortalURL: https://beta.inttra.com
+  cfastPortalURL: https://cfast-beta.inttra.com
+  osPortalURL: https://os-beta.inttra.com
+  bookingPortalURL: https://booking-beta.inttra.com
+  myAdminPortalURL: https://myadmin-beta.inttra.com
+  myAccountPortalURL: https://myaccount-beta.inttra.com

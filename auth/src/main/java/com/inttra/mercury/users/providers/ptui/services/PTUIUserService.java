@@ -116,6 +116,11 @@ public class PTUIUserService {
     }
 
     public void suspendUser(String loginName) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+        if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_SUSPENDED)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         ptuiUserDao.suspendUser(loginName);
     }
 

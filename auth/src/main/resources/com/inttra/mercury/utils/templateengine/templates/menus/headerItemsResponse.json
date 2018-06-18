@@ -10,17 +10,17 @@
           {
             "itemName": "myAccount",
             "itemLabel": "My Account",
-            "itemLinkUrl": "https://myadmin-alpha.inttra.com"
+            "itemLinkUrl": "${myAdminPortalURL}"
           },
           {
             "itemName": "myCompanyAccount",
             "itemLabel": "My Company's Account",
-            "itemLinkUrl": "https://www.alpha.inttra.com/admin/adminView#/adminAccount/companyAccount/profile"
+            "itemLinkUrl": "${shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile"
           },
           {
             "itemName": "childCompanies",
             "itemLabel": "Child Companies",
-            "itemLinkUrl": "https://www.alpha.inttra.com/admin/adminView#/adminAccount/companyAccount/childCompanies/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/childCompanies/{ts}"
           }
         ]
       },
@@ -31,17 +31,17 @@
           {
             "itemName": "carrierConnections",
             "itemLabel": "Carrier Connections",
-            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/create"
+            "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/create"
           },
           {
             "itemName": "newCarrierConnections",
             "itemLabel": "New Carrier Connections",
-            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/workspace/myReports"
+            "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/workspace/myReports"
           },
           {
             "itemName": "partnerConnections",
             "itemLabel": "Partner Connections",
-            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/workspace/myTemplates"
+            "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/workspace/myTemplates"
           }
         ]
       }
@@ -54,13 +54,13 @@
       {
         "itemName": "myAccount",
         "itemLabel": "My Account",
-        "itemLinkUrl": "https://myadmin-alpha.inttra.com"
+        "itemLinkUrl": "${myAccountPortalURL}"
       }
     ]
   },
   {
     "itemName": "shop",
     "itemLabel": "Shop Inttra",
-    "itemLinkUrl": "https://www.ship.inttra.com/portal/ssoShop?ts={ts}"
+    "itemLinkUrl": "${shipmentPortalURL}/portal/ssoShop?ts={ts}"
   }
 ]
