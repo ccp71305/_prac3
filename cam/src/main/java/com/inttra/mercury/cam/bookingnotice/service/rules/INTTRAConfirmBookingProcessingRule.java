@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Slf4j
-public class INTTRAConfirmBookingProcessingRule implements BookingProcessingRule {
+public class INTTRAConfirmBookingProcessingRule extends AbstractBookingProcessingRule {
     private final ContainerCalculator containerCalculator;
     private final Clock clock;
     private final ViewRecovery viewRecovery;
@@ -53,6 +53,6 @@ public class INTTRAConfirmBookingProcessingRule implements BookingProcessingRule
                     .build();
             return Optional.of(event);
         }
-        return Optional.empty();
+        return visitNextRuleIfPresent(tenantContext, request, bookingNotices);
     }
 }
