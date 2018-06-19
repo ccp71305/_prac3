@@ -127,4 +127,9 @@ public class UserService {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
+
+    public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
+        return userDao.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
 }

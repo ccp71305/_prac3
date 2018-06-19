@@ -13,17 +13,6 @@
             "itemLinkUrl": "${shipmentPortalURL}/#/schedules"
           }
         ]
-      },
-      {
-        "itemName": "cargoInsurance",
-        "itemLabel": "Cargo Insurance",
-        "childItems": [
-          {
-            "itemName": "manageQuotes",
-            "itemLabel": "Manage Quotes",
-            "itemLinkUrl": "${shipmentPortalURL}/bkact/bkCargoRedirect#/cargoInsurance"
-          }
-        ]
       }
     ]
   },
@@ -55,6 +44,22 @@
         "itemName": "bookingSearch",
         "itemLabel": "Search",
         "itemLinkUrl": "${shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}"
+      }
+    ]
+  },
+  {
+    "itemName": "bookingNew",
+    "itemLabel": "Book",
+    "childItems": [
+      {
+        "itemName": "bookingCreateNew",
+        "itemLabel": "Create New",
+        "itemLinkUrl": "${bookingPortalURL}/#!/create"
+      },
+      {
+        "itemName": "bookings",
+        "itemLabel": "My Bookings",
+        "itemLinkUrl": "${bookingPortalURL}/#!/search"
       }
     ]
   },
@@ -179,7 +184,7 @@
         "childItems": [
           {
             "itemName": "analyzeCreateNew",
-            "itemLabel": "Ccreate New",
+            "itemLabel": "Create New",
             "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/create"
           },
           {

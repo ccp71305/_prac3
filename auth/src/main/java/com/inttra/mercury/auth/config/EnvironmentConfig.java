@@ -1,8 +1,10 @@
 package com.inttra.mercury.auth.config;
 
+import lombok.Builder;
 import lombok.Data;
 
 @Data
+@Builder
 public class EnvironmentConfig {
 
     private String shipmentPortalURL;

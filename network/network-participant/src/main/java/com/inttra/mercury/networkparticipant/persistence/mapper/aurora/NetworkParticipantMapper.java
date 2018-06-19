@@ -72,7 +72,7 @@ public interface NetworkParticipantMapper {
     Contact getContact(int id);
 
     @Select("select a.Id as id, a.networkParticipantId as networkParticipantId, a.module as module, " +
-            "a.migrated as migrated, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy " +
+            "a.migrated as migrated, a.migratedDate as migratedDate, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy " +
             "from ParticipantModuleMigration a where a.NetworkParticipantId = #{id}")
     ParticipantModule getParticipantModule(int id);
 
@@ -110,10 +110,10 @@ public interface NetworkParticipantMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
-    @Insert("INSERT INTO ParticipantModuleMigration (Id, networkParticipantId, module, migrated, lastModifiedBy) " +
+    @Insert("INSERT INTO ParticipantModuleMigration (Id, networkParticipantId, module, migrated, migratedDate, lastModifiedBy) " +
             "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertParticipantModule(Contact contact);
+    int insertParticipantModule(ParticipantModule module);
 
     @Insert("INSERT INTO ParticipantContact (Id, networkParticipantId, firstName, surname, emailAddress, primaryPhone, mobilePhone, " +
             "fax, position, department, preferredLanguage, lastModifiedBy) " +
@@ -138,8 +138,8 @@ public interface NetworkParticipantMapper {
             "lastModifiedBy = #{lastModifiedBy}"})
     int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
 
-    @Insert({"INSERT INTO ParticipantModuleMigration (networkParticipantId, module, migrated, lastModifiedBy) ",
-            "VALUES (#{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{lastModifiedBy})",
+    @Insert({"INSERT INTO ParticipantModuleMigration (networkParticipantId, module, migrated, migratedDate, lastModifiedBy) ",
+            "VALUES (#{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{migratedDate}, #{lastModifiedBy})",
             "ON DUPLICATE KEY UPDATE module = #{module}, lastModifiedBy = #{lastModifiedBy}"})
     int upsertParticipantModule(ParticipantModule participantModule);
 
