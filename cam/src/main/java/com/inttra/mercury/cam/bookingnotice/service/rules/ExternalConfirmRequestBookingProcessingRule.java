@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public class ExternalConfirmRequestBookingProcessingRule implements BookingProcessingRule {
+public class ExternalConfirmRequestBookingProcessingRule extends AbstractBookingProcessingRule {
     private final ViewRecovery viewRecovery;
     private final Clock clock;
 
@@ -27,7 +27,7 @@ public class ExternalConfirmRequestBookingProcessingRule implements BookingProce
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> relatedBookingNotices) {
         BookingNoticeView bookingNoticeView = viewRecovery.recover(request);
         if (bookingNoticeView.isConfirmed() || bookingNoticeView.isTerminated() || !bookingNoticeView.isValid()) {
-            return Optional.empty();
+            return visitNextRuleIfPresent(tenantContext, request, relatedBookingNotices);
         }
 
         Optional<BookingNotice> confirm = relatedBookingNotices.stream()
@@ -44,6 +44,6 @@ public class ExternalConfirmRequestBookingProcessingRule implements BookingProce
                     .build();
             return Optional.of(event);
         }
-        return Optional.empty();
+        return visitNextRuleIfPresent(tenantContext, request, relatedBookingNotices);
     }
 }

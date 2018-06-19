@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-public class TerminatingStateBookingProcessingRule implements BookingProcessingRule {
+public class TerminatingStateBookingProcessingRule extends AbstractBookingProcessingRule {
     private final Clock clock;
     private final ViewRecovery viewRecovery;
 
@@ -44,6 +44,6 @@ public class TerminatingStateBookingProcessingRule implements BookingProcessingR
                 return Optional.of(terminated);
             }
         }
-        return Optional.empty();
+        return visitNextRuleIfPresent(tenantContext, request, bookingNotices);
     }
 }

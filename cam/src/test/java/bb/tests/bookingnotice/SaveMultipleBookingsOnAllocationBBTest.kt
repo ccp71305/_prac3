@@ -346,7 +346,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "parentBookingRequestId": "1",
                     "sourceBookingNoticeId": "1",
                     "uniqueMatchId": "5",
-                    "allocationId": "${savedAllocation.allocationId}",
+                    "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
                     "freightForwarderReference": "FFREF1",
@@ -398,7 +398,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "parentBookingRequestId": "1",
                     "sourceBookingNoticeId": "3",
                     "uniqueMatchId": "5",
-                    "allocationId": "${savedAllocation.allocationId}",
+                    "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
                     "freightForwarderReference": "FFREF1",
@@ -530,7 +530,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "parentBookingRequestId": "2",
                     "sourceBookingNoticeId": "2",
                     "uniqueMatchId": "6",
-                    "allocationId": "${savedAllocation.allocationId}",
+                    "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
                     "freightForwarderReference": "FFREF2",
@@ -582,7 +582,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "parentBookingRequestId": "2",
                     "sourceBookingNoticeId": "4",
                     "uniqueMatchId": "6",
-                    "allocationId": "${savedAllocation.allocationId}",
+                    "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
                     "freightForwarderReference": "FFREF2",
@@ -679,7 +679,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
         actualAllocations.toJson() shouldBe """
             [
               {
-                "allocationId": "${savedAllocation.allocationId}",
+                "allocationId": "${savedAllocation?.allocationId}",
                 "supplyId": "${savedSupplies.first().uniqueId}",
                 "forecastId": "${savedForecasts.first().uniqueId}",
                 "yearAndWeek": 201819,
@@ -759,14 +759,14 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 {
                   "matchId": "5",
                   "bookingRequestId": "1",
-                  "allocationId": "${savedAllocation.allocationId}",
+                  "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 5,
                   "ffreferenceNumber": "FFREF1"
                 },
                 {
                   "matchId": "6",
                   "bookingRequestId": "2",
-                  "allocationId": "${savedAllocation.allocationId}",
+                  "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 16,
                   "ffreferenceNumber": "FFREF2"
                 }

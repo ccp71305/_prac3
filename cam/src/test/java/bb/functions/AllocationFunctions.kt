@@ -9,7 +9,7 @@ import javax.ws.rs.core.HttpHeaders
 
 object AllocationFunctions {
 
-    fun allocate(forecast: Forecast, supply: Supply, teuQuantity: Int) : Allocation {
+    fun allocate(forecast: Forecast, supply: Supply, teuQuantity: Int) : Allocation? {
         val allocations = RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
@@ -23,7 +23,7 @@ object AllocationFunctions {
         return allocations
                 .filter { allocation -> allocation.forecastId == forecast.uniqueId
                         && allocation.supplyId == supply.uniqueId  }
-                .first()
+                .firstOrNull()
     }
 
     fun findByWeekRange(yearAndWeekFrom: Int, yearAndWeekTo: Int) : Array<AllocationDetails> {

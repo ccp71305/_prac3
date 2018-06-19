@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
-import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
@@ -18,27 +17,22 @@ import java.util.Optional;
 
 @Singleton
 public class BookingProcessingService {
-    private final List<BookingProcessingRule> bookingProcessingRules;
+    private final BookingProcessingRule bookingProcessingRule;
 
     @Inject
     public BookingProcessingService(TerminatingStateBookingProcessingRule terminatingStateContainerResolver,
                                     INTTRAConfirmBookingProcessingRule inttraConfirmContainerResolver,
                                     ExternalConfirmAmendBookingProcessingRule externalConfirmAmendContainerResolver,
                                     ExternalConfirmRequestBookingProcessingRule externalConfirmRequestContainerResolver) {
-        bookingProcessingRules = ImmutableList.of(terminatingStateContainerResolver,
-                inttraConfirmContainerResolver,
-                externalConfirmAmendContainerResolver,
-                externalConfirmRequestContainerResolver);
+        terminatingStateContainerResolver.setNextRule(inttraConfirmContainerResolver);
+        inttraConfirmContainerResolver.setNextRule(externalConfirmAmendContainerResolver);
+        externalConfirmAmendContainerResolver.setNextRule(externalConfirmRequestContainerResolver);
+
+        this.bookingProcessingRule = terminatingStateContainerResolver;
     }
 
     public Optional<BookingEvent> getBookingProjection(TenantContext tenantContext, BookingNotice request, List<BookingNotice> requestRelatedNotices) {
         requestRelatedNotices.sort(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
-        for (BookingProcessingRule rule : bookingProcessingRules) {
-            Optional<BookingEvent> event = rule.applyToRequest(tenantContext, request, requestRelatedNotices);
-            if (event.isPresent()) {
-                return event;
-            }
-        }
-        return Optional.empty();
+        return bookingProcessingRule.applyToRequest(tenantContext, request, requestRelatedNotices);
     }
 }
