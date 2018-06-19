@@ -135,3 +135,10 @@ emailSenderConfig:
   internalEmails:
     - appianway+bkqa@inttra.com
 
+containerEventsConfig:
+  # S3 bucket where data files live
+  s3Bucket: inttra2-qa-s3-booking-container-events
+  # uncomment to explictly name region
+  #region: us-west-2
+  # will be used as the Athena DB name
+  environment: inttra2_qa_booking

@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -24,18 +23,15 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
+import lombok.extern.slf4j.Slf4j;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.service.BookingLocator.CODE_224002;
 
 @Slf4j
 @Singleton
@@ -96,9 +92,6 @@ public class ValidationService {
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
                 .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
 
-        final LocationNetworkInfo locationNetworkInfo = this.locationEnrichment
-                .enrichTransactionLocation2(contract, ownerResolvedParty.getPartyId());
-
         String carrierPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Carrier)
                 .map(Party::getPartyId).findFirst().orElse(null);
@@ -108,7 +101,7 @@ public class ValidationService {
 
         try {
             final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
-            return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, locationNetworkInfo);
+            return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),

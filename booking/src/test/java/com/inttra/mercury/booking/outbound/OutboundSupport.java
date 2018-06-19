@@ -89,7 +89,6 @@ public class OutboundSupport {
 
         return Arrays.asList(Subscription.builder()
                 .actions(Arrays.asList(action, error_email, email_action))
-                .contextCode(BookingState.REQUEST.getContextCode())
                 .inttraCompanyId(999999)
             .moduleType("Booking")
             .build());

@@ -3,11 +3,9 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
@@ -62,18 +60,18 @@ public class LegValidations extends DateValidations {
             .forEach(transportLeg -> {
                 errorList.addAll(checkTransportLeg(transportLeg, context));
                 errorList.addAll(checkTransportLegDates(transportLeg));
-                errorList.addAll(checkTransportVesselFlagCountry(transportLeg, context.getLocationNetworkInfo()));
+                errorList.addAll(checkTransportVesselFlagCountry(transportLeg, context));
             });
         return errorList;
     }
 
-    private List<ValidationError> checkTransportVesselFlagCountry(TransportLeg transportLeg, LocationNetworkInfo locationNetworkInfo) {
+    private List<ValidationError> checkTransportVesselFlagCountry(TransportLeg transportLeg, ValidationContext context) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         if(transportLeg.getVesselFlagCountry() != null &&
             !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeType()) &&
             !Strings.isNullOrEmpty(transportLeg.getVesselFlagCountry().getCountryCodeValue())) {
-            if(!locationNetworkInfo.getResolvedCountry(transportLeg.getVesselFlagCountry().getCountryCodeType()
-                ,transportLeg.getVesselFlagCountry().getCountryCodeValue()).isPresent()) {
+            Location vesselFlagCountryAsLocation = Location.builder().country(transportLeg.getVesselFlagCountry()).build();
+            if(!vesselFlagCountryAsLocation.isResolvedCountry(vesselFlagCountryAsLocation, context)) {
                 validationErrorList.add(ValidationError.builder(messages, ERROR_215042)
                     .identifierValue(transportLeg.getVesselFlagCountry().getCountryCodeValue())
                     .transportsequenceNo(transportLeg.getSequenceNumber())

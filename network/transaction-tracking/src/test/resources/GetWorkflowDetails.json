@@ -34,7 +34,8 @@
       "type",
       "eventContent.exitStatus",
       "eventContent.bucket",
-      "eventContent.fileName"
+      "eventContent.fileName",
+      "tokens"
     ],
     "excludes": []
   },

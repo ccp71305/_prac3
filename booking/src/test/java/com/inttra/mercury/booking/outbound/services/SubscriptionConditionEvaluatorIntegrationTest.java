@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import org.mockito.Mockito;
@@ -81,25 +82,35 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       subscriptionList = new ArrayList<>();
       // Subscription with Place Of Receipt as Condition
       List<Condition> conditionList_POR = getConditionsForPlaceOfReceipt(Arrays.asList("ADSCO"), Arrays.asList("AD"));
-      Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).build();
+      Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).actions(Collections.emptyList()).build();
 
       // Subscription with Port of Load as Condition
       List<Condition> conditionList_POL = getConditionsForPortOfLoad(Arrays.asList("CNSHA"), Arrays.asList("CN"));
-      Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).build();
+      Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).actions(Collections.emptyList()).build();
 
       // Subscription with Booking Office as Condition
       List<Condition> conditionList_BO = getConditionsForBookingOffice(Arrays.asList("DSC"), Arrays.asList("CN"));
-      Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).build();
+      Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).actions(Collections.emptyList()).build();
 
       // Subscription with Booker's Location as Condition
       List<Condition> conditionList_BL = getConditionsForBookersLocation(Arrays.asList("ADS"), Arrays.asList("AD"));
-      Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).build();
+      Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).actions(Collections.emptyList()).build();
+      
+      //Context Code 
+      List<Condition> requestConntext = Collections.singletonList(getCondition(TargetType.CONTEXT_CODE, Operator.EQ, 
+              ValueType.CONTEXT_CODE, Collections.singletonList("requestBooking")));
+      Subscription requestConntextSubscription = Subscription.builder().conditions(requestConntext).actions(Collections.emptyList()).build();
 
-      subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
-
-      List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+      List<Condition> confirmContext = Collections.singletonList(getCondition(TargetType.CONTEXT_CODE, Operator.EQ,
+              ValueType.CONTEXT_CODE, Collections.singletonList("confirmBooking")));
+      Subscription confirmContextSubscription = Subscription.builder().conditions(confirmContext).actions(Collections.emptyList()).build();
+      
+      subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL,
+              requestConntextSubscription, confirmContextSubscription));
+      
+      List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
       Assert.assertNotNull(resultSubscriptionList);
-      Assert.assertEquals(resultSubscriptionList.size(),4);
+      Assert.assertEquals(resultSubscriptionList.size(),5);
 
   }
 
@@ -126,24 +137,24 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         // Subscription with Place Of Receipt as Condition
         List<Condition> conditionList_POR = getConditionsForPlaceOfReceipt(Arrays.asList(TestSupport.genRandomString("UNLOC_"))
             , Arrays.asList("AD"));
-        Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).build();
+        Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).actions(Collections.emptyList()).build();
 
         // Subscription with Port of Load as Condition
         List<Condition> conditionList_POL = getConditionsForPortOfLoad(Arrays.asList(TestSupport.genRandomString("UNLOC_"))
             , Arrays.asList("CN"));
-        Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).build();
+        Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).actions(Collections.emptyList()).build();
 
         // Subscription with Booking Office as Condition
         List<Condition> conditionList_BO = getConditionsForBookingOffice(Arrays.asList("DSC"), Arrays.asList("CN"));
-        Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).build();
+        Subscription subscription_BO = Subscription.builder().conditions(conditionList_BO).actions(Collections.emptyList()).build();
 
         // Subscription with Booker's Location as Condition
         List<Condition> conditionList_BL = getConditionsForBookersLocation(Arrays.asList("ADS"), Arrays.asList("AD"));
-        Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).build();
+        Subscription subscription_BL = Subscription.builder().conditions(conditionList_BL).actions(Collections.emptyList()).build();
 
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),2);
 
@@ -192,7 +203,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         subscriptionList.addAll(Arrays.asList(subscription_POR, subscription_POL, subscription_BO, subscription_BL));
 
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(0, resultSubscriptionList.size());
 
@@ -201,16 +212,28 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
     @Test(groups = {"integration"})
     public void testEvaluateSubscriptionConditions_NoConditions() throws IOException {
 
-        Booking booking = Mockito.mock(Booking.class);
-        subscriptionList = new ArrayList<>();
-        subscriptionList.add(Subscription.builder().build());
-        subscriptionList.add(Subscription.builder().build());
-        subscriptionList.add(Subscription.builder().build());
-        subscriptionList.add(null);
+        setUp();
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        BookingService bookingService = newBookingService();
 
-        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking);
+        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
+
+        confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
+        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+        Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
+        
+        Booking booking = confResult.getBooking();
+        subscriptionList = new ArrayList<>();
+        subscriptionList.add(Subscription.builder().actions(Collections.emptyList()).build());
+        subscriptionList.add(Subscription.builder().actions(Collections.emptyList()).build());
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
-        Assert.assertEquals(4, resultSubscriptionList.size());
+        Assert.assertEquals(2, resultSubscriptionList.size());
 
     }
 

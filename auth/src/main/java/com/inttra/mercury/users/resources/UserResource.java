@@ -386,6 +386,9 @@ public class UserResource {
     @Path("/{userId}/roles")
     @RolesAllowed({"NETWORK_ADMIN"})
     public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+        if (inttraCompanyId == null || inttraCompanyId == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         return persistenceLayer.getUserRoles(userId, inttraCompanyId);
     }
 

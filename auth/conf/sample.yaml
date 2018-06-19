@@ -79,3 +79,11 @@ mailConfig:
 partnerDetails:
   partnerName: odex
   partnerURL: https://odex.co/sso/inttra.do
+
+environmentConfig:
+  shipmentPortalURL: https://alpha.inttra.com
+  cfastPortalURL: https://cfast-alpha.inttra.com
+  osPortalURL: https://os-alpha.inttra.com
+  bookingPortalURL: https://booking-alpha.inttra.com
+  myAdminPortalURL: https://myadmin-alpha.inttra.com
+  myAccountPortalURL: https://myaccount-alpha.inttra.com
