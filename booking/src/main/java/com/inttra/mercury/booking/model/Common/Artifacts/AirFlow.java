@@ -17,5 +17,5 @@ public class AirFlow {
     @DynamoDBTypeConvertedEnum
     private AirFlowType type;
 
-    private double value;
+    private Double value;
 }

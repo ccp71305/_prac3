@@ -1,0 +1,65 @@
+package com.inttra.mercury.booking.inbound.confirmation.validation;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationError;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.util.List;
+
+@Slf4j
+public class NumberDeserializer extends StdDeserializer {
+
+    static final String ERROR_444444 = "444444";
+    private static final MessageSupport messages = new MessageSupport("ValidationSupport");
+
+    @Getter
+    private List<ValidationError> errors;
+
+    public NumberDeserializer(Class<?> clazz, List<ValidationError> errors) {
+        super(clazz);
+        this.errors = errors;
+    }
+
+    @Override
+    public Object deserialize(JsonParser parser, DeserializationContext deserializationContext) throws IOException {
+        String input = parser.getValueAsString();
+        boolean isError = false;
+        Object parsedValue = null;
+        if (_valueClass == Integer.class) {
+            try {
+                 parsedValue = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                isError = true;
+            }
+        } else if (_valueClass == Double.class) {
+            try {
+                parsedValue = Double.parseDouble(input);
+            } catch (NumberFormatException e) {
+                isError = true;
+            }
+        } else if (_valueClass == Long.class) {
+            try {
+                parsedValue = Long.parseLong(input);
+            } catch (NumberFormatException e) {
+                isError = true;
+            }
+        } else
+        {
+            return deserialize(parser, deserializationContext);
+        }
+
+        if (isError) {
+            errors.add(ValidationError.builder(messages, ERROR_444444)
+                    .invalidFieldName("todo")
+                    .invalidFieldValue(input)
+                    .build());
+        }
+
+        return parsedValue;
+    }
+}

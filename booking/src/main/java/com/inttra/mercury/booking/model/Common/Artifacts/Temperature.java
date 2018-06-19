@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Temperature {
     private TemperatureType type;
-    private double value;
+    private Double value;
 }

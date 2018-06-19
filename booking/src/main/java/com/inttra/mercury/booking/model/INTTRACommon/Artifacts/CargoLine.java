@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CargoLine {
 
-    private long lineNumber;
+    private Integer lineNumber;
 
     @Valid
     private OuterPackage outerPackage;
