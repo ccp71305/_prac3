@@ -13,17 +13,6 @@
             "itemLinkUrl": "${shipmentPortalURL}/#/schedules"
           }
         ]
-      },
-      {
-        "itemName": "cargoInsurance",
-        "itemLabel": "Cargo Insurance",
-        "childItems": [
-          {
-            "itemName": "manageQuotes",
-            "itemLabel": "Manage Quotes",
-            "itemLinkUrl": "${shipmentPortalURL}/bkact/bkCargoRedirect#/cargoInsurance"
-          }
-        ]
       }
     ]
   },
