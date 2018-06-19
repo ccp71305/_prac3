@@ -289,10 +289,12 @@ public class OutboundEmailSender {
 
             // put all available value into current contract
             for (Map.Entry<String, Object> entry : subjectVars.entrySet()) {
-                if (!vars.containsKey(entry.getKey())) {
+                if (!vars.containsKey(entry.getKey()) || vars.get(entry.getKey()) == null) {
                     vars.put(entry.getKey(), entry.getValue());
                 }
             }
+
+            vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
         }
     }
 }

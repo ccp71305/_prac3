@@ -28,7 +28,6 @@ CUSTOMER COMMENTS
    _2VpgLla
    _0ep3PAte0
 
-
 BOOKER
    Company ID (INTTRA):  999999
    Company Name:  QATest-Booking-Shipper

@@ -384,10 +384,10 @@ public class OutboundServiceImpl implements OutboundService {
         if(contract != null){
             return contract.calcTransactionReferences().stream()
                     .filter(x -> referenceType.toString().equals(x.calcReferenceType()))
-                    .map(x -> x.getReferenceValue()).findFirst().orElse("");
+                    .map(x -> x.getReferenceValue()).findFirst().orElse(null);
         }
 
-        return "";
+        return null;
     }
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {
