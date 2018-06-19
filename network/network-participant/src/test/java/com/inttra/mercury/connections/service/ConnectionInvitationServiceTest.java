@@ -42,60 +42,6 @@ public class ConnectionInvitationServiceTest {
     private ConnectionInvitationService connectionInvitationService;
 
     @Test
-    public void shouldSaveAndConnectInvitedParticipant() throws ClientNotFoundException {
-        // given
-        NetworkParticipant invitedParticipant = new NetworkParticipant();
-        invitedParticipant.setName("Nike EU");
-        invitedParticipant.setId(101);
-        invitedParticipant.setGlobalParentId(100);
-        given(networkParticipantService.addNetworkParticipant(any()))
-                .willReturn(invitedParticipant);
-
-        NetworkParticipant loggedInClient = new NetworkParticipant();
-        loggedInClient.setName("Jas EU");
-        loggedInClient.setId(2);
-        loggedInClient.setGlobalParentId(1);
-        given(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID))
-                .willReturn(Optional.of(loggedInClient));
-
-        NetworkParticipant managingParticipant = new NetworkParticipant();
-        managingParticipant.setId(1);
-        managingParticipant.setName("Jas Global");
-        given(networkParticipantService.getNetworkParticipantById(1))
-                .willReturn(Optional.of(managingParticipant));
-
-        ParticipantInvitation invitation = new ParticipantInvitation();
-        invitation.setName("Nike EU");
-        Address address = new Address();
-        address.setStreet1("Colosseum 1");
-        address.setStreet2("1213 NL");
-        address.setCity("Hilversum");
-        address.setCountry("The Netherlands");
-        invitation.setAddress(address);
-        invitation.setGlobalParticipantId(100);
-        invitation.setManagingParticipantId(1);
-        invitation.setAlias("Nike European Headquarters");
-
-        // when
-        Optional<Connection> connection = connectionInvitationService.invite(INTTRA_COMPANY_ID, invitation);
-
-        // then
-        verify(connectionsDao).insert(detailsCaptor.capture());
-        ConnectionDetails savedDetails = detailsCaptor.getValue();
-
-        assertThat(savedDetails.getSourceNetworkParticipantId()).isEqualTo(invitation.getManagingParticipantId());
-        int globalParentId = NetworkParticipantService.getGlobalParentId(loggedInClient);
-        assertThat(savedDetails.getGlobalNetworkParticipantId()).isEqualTo(globalParentId);
-        assertThat(savedDetails.getTargetNetworkParticipantId()).isEqualTo(invitedParticipant.getId());
-        assertThat(savedDetails.getType()).isEqualByComparingTo(ConnectionType.CUSTOMER);
-        assertThat(savedDetails.isActive()).isTrue();
-
-        assertThat(connection).isPresent();
-        assertThat(connection.get().getManagingParticipant().getId()).isEqualTo(managingParticipant.getId());
-        assertThat(connection.get().getParticipant().getId()).isEqualTo(invitedParticipant.getId());
-    }
-
-    @Test
     public void shouldSaveAndConnectParticipant() throws ClientNotFoundException, ParticipantNotFoundException {
         // given
         NetworkParticipant carrierParticipant = new NetworkParticipant();
