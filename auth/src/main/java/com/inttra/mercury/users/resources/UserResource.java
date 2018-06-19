@@ -359,7 +359,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/password/set")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void setPassword(ChangePasswordRequest changePasswordRequest){
 
         if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
