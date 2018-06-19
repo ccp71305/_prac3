@@ -3,6 +3,7 @@ package com.inttra.mercury.users.providers.ptui.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
@@ -130,5 +131,9 @@ public class PTUIUserService {
 
     public void unlockUser(String loginName) {
         ptuiUserDao.unlockUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        ptuiUserDao.setPassword(changePasswordRequest);
     }
 }
