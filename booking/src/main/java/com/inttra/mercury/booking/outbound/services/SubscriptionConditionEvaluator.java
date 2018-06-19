@@ -120,10 +120,13 @@ public class SubscriptionConditionEvaluator {
     }
 
     private String getCountryCode(Location location) {
-        if(location != null && location.getCountry() != null &&
-            location.getCountry().getCountryCodeType() != null &&
-            CountryCodeType.ISO.toString().equals(location.getCountry().getCountryCodeType())) {
-            return  location.getCountry().getCountryCodeValue();
+        if(location != null && LocationIdentifierType.UNLOC.equals(location.getIdentifierType())
+            && !Strings.isNullOrEmpty(location.getIdentifierValue())) {
+          Optional<Country> country =  geographyService.getByLocationCode(location.getIdentifierValue())
+              .flatMap(geo -> geographyService.getCountryById(geo.getCountryId()));
+          if(country.isPresent()) {
+              return  getCountryCodeValue(country.get());
+          }
         }
         return "";
     }
