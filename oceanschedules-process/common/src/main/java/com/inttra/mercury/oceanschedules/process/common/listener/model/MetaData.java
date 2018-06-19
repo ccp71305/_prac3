@@ -13,11 +13,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public final class MetaData implements WorkflowAware {
-    private String messageId;
-    private String workflowId;
-    private String rootWorkflowId;
-    private String parentWorkflowId;
-    private String bucket;
-    private String fileName;
-    private Projection projections;
+
+    private final String messageId;
+    private final String workflowId;
+    private final String rootWorkflowId;
+    private final String parentWorkflowId;
+    private final String bucket;
+    private final String fileName;
+    private final Projection projections;
 }
