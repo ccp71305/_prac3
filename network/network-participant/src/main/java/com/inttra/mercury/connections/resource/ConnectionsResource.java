@@ -103,24 +103,6 @@ public class ConnectionsResource {
                 verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, moduleType, idsToVerify);
     }
 
-    @POST
-    @Timed
-    @Path("/invite")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
-                                               @NotNull @Valid ParticipantInvitation invitation) {
-        try {
-            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
-            final Integer inttraCompanyId = Optional.ofNullable(principal)
-                    .map(InttraPrincipal::getCompanyId)
-                    .orElseThrow(ClientNotFoundException::new);
-            validateInvitation(invitation, inttraCompanyId);
-            return connectionInvitationService.invite(inttraCompanyId, invitation);
-        } catch (ClientNotFoundException e) {
-            throw new NotFoundException(e.getMessage());
-        }
-    }
-
     private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
         Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
         if (!validate.isEmpty()) {
