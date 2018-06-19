@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.CanonicalScheduleResolver;
@@ -31,14 +32,17 @@ public class InboundScheduleGenerator {
     private final AnsiMapper ansiMapper;
     private final Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
     private final Predicate<Port> portPredicate = buildPortValidator();
+    private final InformationLogger informationLogger;
 
     @Inject
     public InboundScheduleGenerator(CanonicalScheduleResolver canonicalScheduleResolver,
                                     EdifactMapper edifactMapper,
-                                    AnsiMapper ansiMapper) {
+                                    AnsiMapper ansiMapper,
+                                    InformationLogger informationLogger) {
         this.canonicalScheduleResolver = canonicalScheduleResolver;
         this.edifactMapper = edifactMapper;
         this.ansiMapper = ansiMapper;
+        this.informationLogger = informationLogger;
     }
 
     public List<CanonicalSchedule> getCanonicalObject(String responseString, String envelopeCode) throws IOException, IllegalAccessException, InvocationTargetException {
@@ -50,6 +54,7 @@ public class InboundScheduleGenerator {
                 canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
+                informationLogger.addMessage(String.format("Canonical Schedules before validation: %d", canonicalSchedules.size()));
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
                 canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
                 if (!canonicalSchedules.isEmpty()) {

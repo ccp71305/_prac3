@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
@@ -43,6 +44,7 @@ public class ScheduleProcessorTask {
     private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
     private final S3WorkspaceService s3WorkspaceService;
+    private final InformationLogger informationLogger;
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -52,7 +54,8 @@ public class ScheduleProcessorTask {
                                  FormatServiceImpl formatServiceImpl,
                                  PortPairPersister portPairPersister,
                                  EventLogger eventLogger,
-                                 OceanSchedulesInboundProcessorConfiguration config) {
+                                 OceanSchedulesInboundProcessorConfiguration config,
+                                 InformationLogger informationLogger) {
         this.exceptionEventHandler = exceptionEventHandler;
         this.s3WorkspaceService = s3WorkspaceService;
         this.inboundScheduleGenerator = inboundScheduleGenerator;
@@ -61,6 +64,7 @@ public class ScheduleProcessorTask {
         this.portPairPersister = portPairPersister;
         this.eventLogger = eventLogger;
         this.config = config;
+        this.informationLogger = informationLogger;
     }
 
     /**
@@ -84,28 +88,34 @@ public class ScheduleProcessorTask {
 
                 try {
                     metaData = getMetaData(message);
-
+                    informationLogger.addMessage(String.format("Message received: %s", message.getBody()));
                     runId = UUID.randomUUID().toString();
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
-
+                    informationLogger.addMessage(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
                     fileName = metaData.getFileName();
                     envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                    informationLogger.addMessage(String.format("Processing file: %s", fileName));
                     log.info("Processing file: {}", fileName);
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
                     if (canonicalSchedules != null) {
+                        informationLogger.addMessage(String.format("Canonical Schedules after validation: %d", canonicalSchedules.size()));
                         Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                         portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
                     }
+                    informationLogger.addMessage(String.format("Successfully processed file: %s", fileName));
                     log.info("Successfully processed file: {}", fileName);
                     result = true;
                 } catch (Exception ex) {
+                    informationLogger.addMessage(String.format("Failed processed file: %s", fileName));
                     log.error("Failed processing file: {}", fileName, ex);
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         publishCloseRunEvent(metaData, startRunEvent, result);
+                        informationLogger.addMessage(String.format("Close Event - Inbound Published with RunID: %s", runId));
+                        informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
                     }
                 }
             }

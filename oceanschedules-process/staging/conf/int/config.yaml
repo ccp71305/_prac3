@@ -17,6 +17,7 @@ s3Config:
   s3ConfigBucket: inttra-config
   s3ServiceTranshipment: dev/oceanschedules-loader/service_transhipment.txt
 
+
 sparkConfig:
   debugMaxToStringFields: 200
   driverMaxResultSize: 5g
