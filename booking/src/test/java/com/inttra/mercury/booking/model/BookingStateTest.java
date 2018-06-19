@@ -80,6 +80,8 @@ public class BookingStateTest {
 		}
 		catch (StateTransitionException e) {
 			Assert.assertEquals(e.getCode(), BookingState.ERROR_213001);
+			Assert.assertTrue(e.getMessage().contains(fromState.getDisplayCode()));
+			Assert.assertTrue(e.getMessage().contains(toState.getDisplayCode()));
 		}
 	}
 	
