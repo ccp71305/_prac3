@@ -55,6 +55,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       NetworkParticipant networkParticipant =NetworkParticipant.builder().inttraCompanyId("999999")
           .address(Arrays.asList(Address.builder().geoLocationId("100").build())).id(100).build();
 
+      Mockito.when(geographyService.getByLocationCode(Mockito.anyString())).thenReturn(Optional.of(geography));
       Mockito.when(geographyService.getGeographyById(Mockito.anyInt())).thenReturn(Optional.of(geography));
       Mockito.when(geographyService.getCountryById(Mockito.anyInt())).thenReturn(Optional.of(country));
       Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.of(networkParticipant));
@@ -85,7 +86,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).actions(Collections.emptyList()).build();
 
       // Subscription with Port of Load as Condition
-      List<Condition> conditionList_POL = getConditionsForPortOfLoad(Arrays.asList("CNSHA"), Arrays.asList("CN"));
+      List<Condition> conditionList_POL = getConditionsForPortOfLoad(Arrays.asList("CNSHA"), Arrays.asList("AD"));
       Subscription subscription_POL = Subscription.builder().conditions(conditionList_POL).actions(Collections.emptyList()).build();
 
       // Subscription with Booking Office as Condition
