@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.Event;
@@ -235,6 +236,17 @@ public class OutboundServiceImpl implements OutboundService {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
+        
+        //send email to transaction contact.
+        Contact contact = inputContract.getTransactionContact();
+        if (contact != null && !CollectionUtils.isNullOrEmpty(contact.getEmails())) {
+            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
+
+            Contract enrichedContract = enrich(inputContract, enrichedAttributes,
+                    ownerNetworkParticipantId, false);
+            
+            outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, contact.getEmails(), metaData, format, profile);
+        }
 
         //Send Emails.
         if (subscriptionList != null) {

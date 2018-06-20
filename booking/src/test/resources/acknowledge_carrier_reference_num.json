@@ -18,7 +18,7 @@
     "contactType": "NotificationContact",
     "phones": ["_w5JxT", "_Y4GhGlHAf"],
     "faxes": ["_nkr8hTTLt", "_YUDoB"],
-    "emails": ["_vgzrzhm", "_FNJ65"]
+    "emails": []
   },
   "cargoHazardousIndicator": true,
   "cargoControlledEnvironmentIndicator": true,
