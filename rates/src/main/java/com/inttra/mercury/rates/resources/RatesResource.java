@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.resources;
 
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.rates.model.Rate;
 import com.inttra.mercury.resources.HttpStatus;
@@ -36,16 +37,32 @@ import com.inttra.mercury.rates.services.RatesService;
 @Produces(MediaType.APPLICATION_JSON)
 public class RatesResource {
 
+    private final RatesService ratesService;
+
+    @Inject
+    public RatesResource(RatesService ratesService) {
+        this.ratesService = ratesService;
+    }
+
     @GET
     @Timed
     public List<Rate> getAll(@Context SecurityContext securityContext, @QueryParam("from") Integer from,
                              @QueryParam("to") Integer to) {
         final User user = (User) securityContext.getUserPrincipal();
 
-        RatesService service = new RatesService();
 
-        return service.getAllRates();
+        return ratesService.getAllRates();
+    }
 
-
+    @POST
+    @Path("/submit")
+    @Timed
+    public Rate save(@Context SecurityContext securityContext, @Valid Rate rate) {
+        final User user = (User) securityContext.getUserPrincipal();
+        try {
+            return ratesService.saveRate(rate);
+        } catch (Exception ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
     }
 }

@@ -1,14 +1,34 @@
 package com.inttra.mercury.rates.services;
 
 import com.inttra.mercury.rates.model.*;
+import com.inttra.mercury.rates.peristence.RatesDao;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+
+@Singleton
+@Slf4j
 public class RatesService {
+
+    private RatesDao ratesDao;
+
+    @Inject
+    public RatesService(RatesDao ratesDao){
+        this.ratesDao = ratesDao;
+    }
+
+    public Rate saveRate(Rate rate)
+    {
+        Rate aRate = ratesDao.save(rate);
+        return aRate;
+    }
 
     public List<Rate> getAllRates(){
 
@@ -40,7 +60,7 @@ public class RatesService {
         cList.add(aCharge2);
         cList.add(aCharge3);
 
-        aRate1.setUniqueId(UUID.randomUUID().toString());
+        aRate1.setHashKey(UUID.randomUUID().toString());
         aRate1.setTransshipmentAllowed(false);
         aRate1.setBaseRate(3320.0);
         aRate1.setBaseRateCurrency(CurrencyCodeType.USD);
@@ -86,10 +106,14 @@ public class RatesService {
         Location locationFrom = new Location();
         locationFrom.setUnloCode("BEANR");
 
+
+
         Location locationTo = new Location();
         locationTo.setUnloCode("USNYC");
 
         aRate1.setLocationTo(locationTo);
+        aRate1.setPortOfDischarge(locationTo);
+        aRate1.setPortOfLoad(locationFrom);
         aRate1.setLocationFrom(locationFrom);
 
         aRate1.setServiceMode(MoveType.PORTTOPORT);
