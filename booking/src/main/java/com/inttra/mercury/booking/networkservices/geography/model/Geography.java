@@ -27,5 +27,7 @@ public class Geography {
     private String countryName;
 
     private String unLocode;
+
+    private String countryCode;
     
 }
