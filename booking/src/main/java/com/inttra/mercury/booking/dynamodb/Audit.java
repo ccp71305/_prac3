@@ -1,18 +1,14 @@
 package com.inttra.mercury.booking.dynamodb;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
-
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.util.FlexibleLocalDateTimeDeserializer;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -45,5 +41,13 @@ public class Audit {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime lastModifiedDateUtc;
 
-
+    public Audit(InttraPrincipal actor) {
+    	setCreatedById(actor.getId());
+    	setCreatedByType(actor.getPrincipalType());
+    	setCreatedBy(actor.getName());
+    	setCreatedByFullName(actor.calcFullName());
+    	setCreatedByChannel(actor.getChannel());
+    	setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+    }
+    
 }

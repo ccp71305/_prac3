@@ -810,5 +810,65 @@ public class BookingServiceTest {
         }
         return input;
     }
+    
+    @Test
+    public void testGetBookingNotInPartiesWithAcccess() throws Exception {
 
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+    	
+    	Booking booking = Mockito.mock(Booking.class);
+    	Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
+    	Mockito.when(booking.calcAllCompanyIdsWithAccess()).thenReturn(CollectionSupport.set("888999"));
+    	
+        bookingLocator = Mockito.mock(BookingLocator.class);
+        setup();
+        Mockito.when(bookingLocator.findByInttraReferenceNumber(Mockito.eq(inttraReferenceNumber))).thenReturn(booking);
+        
+        InttraPrincipal actor0 = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+        InttraPrincipal actor1 = TestSupport.genRandomUser(888998, "BOOKING_CPD");
+
+        Booking bookingForActor0 = bookingService.getBooking(actor0, inttraReferenceNumber);
+        Assert.assertNotNull(bookingForActor0);
+        
+        Booking bookingForActor1 = bookingService.getBooking(actor1, inttraReferenceNumber);
+        Assert.assertNull(bookingForActor1);
+        
+        Mockito.verify(booking, Mockito.times(2)).calcAllCompanyIdsWithAccess();
+        
+        Mockito.verifyNoMoreInteractions(booking);
+    }
+
+    @Test
+    public void testGetBookingsNotInPartiesWithAccess() {
+    	
+    	String carrierId = TestSupport.genRandomString("CARRIER_");
+    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	Booking booking = Mockito.mock(Booking.class);
+    	Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
+    	Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+    	Mockito.when(booking.calcAllCompanyIdsWithAccess()).thenReturn(CollectionSupport.set("888999"));
+    	
+        bookingLocator = Mockito.mock(BookingLocator.class);
+        setup();
+        Mockito.when(bookingLocator.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking));
+        
+        InttraPrincipal actor0 = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+        InttraPrincipal actor1 = TestSupport.genRandomUser(888998, "BOOKING_CPD");
+        
+        List<Booking> bookingsForActor0 = bookingService.getBookings(actor0, carrierId, carrierReferenceNumber);
+        Assert.assertNotNull(bookingsForActor0);
+        Assert.assertEquals(bookingsForActor0.size(), 1);
+        
+        List<Booking> bookingsForActor1 = bookingService.getBookings(actor1, carrierId, carrierReferenceNumber);
+        Assert.assertNotNull(bookingsForActor1);
+        Assert.assertEquals(bookingsForActor1.size(), 0);
+        
+        Mockito.verify(booking, Mockito.times(2)).calcAllCompanyIdsWithAccess();
+        
+        Mockito.verifyNoMoreInteractions(booking);
+
+
+    }
+    
 }
