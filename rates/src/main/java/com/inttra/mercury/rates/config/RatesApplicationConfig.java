@@ -12,7 +12,7 @@ import java.util.List;
 
 @Getter
 @Setter
-public class RatesConfig extends ApplicationConfiguration{
+public class RatesApplicationConfig extends ApplicationConfiguration{
 
 
     @NotBlank

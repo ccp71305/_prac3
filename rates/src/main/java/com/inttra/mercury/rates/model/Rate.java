@@ -21,8 +21,8 @@ import com.inttra.mercury.rates.utilities.LocalDateTypeConverter;
 @DynamoDBTable(tableName = "rate")
 public class Rate {
 
-    @DynamoDBHashKey(attributeName = "inttraId")
-    private String Id;
+    @DynamoDBHashKey(attributeName = "uniqueId")
+    private String uniqueId;
 
     @DynamoDBAttribute(attributeName = "carrierRateId")
     private String carrierRateId;
@@ -73,6 +73,12 @@ public class Rate {
     private Location locationFrom;
 
     @NotNull
+    private Location portOfLoad;
+
+    @NotNull
+    private Location portOfDischarge;
+
+    @NotNull
     private Location locationTo;
 
     @DynamoDBAttribute(attributeName = "transitTimeInDays")
@@ -93,11 +99,24 @@ public class Rate {
     @DynamoDBAttribute(attributeName = "isTransshipmentAllowed")
     private boolean isTransshipmentAllowed;
 
+
+    @DynamoDBAttribute(attributeName = "dangerousGoodsIndicator")
+    private boolean dangerousGoodsIndicator;
+
+    @DynamoDBAttribute(attributeName = "reeferDryUseIndicator")
+    private boolean dryGoodsIndicator;
+
     @DynamoDBAttribute(attributeName = "rateBasis")
     private RateBasisType rateBasis;
 
     @DynamoDBAttribute(attributeName = "calculationType")
     private CalculationType calculationType;
+
+    @DynamoDBAttribute(attributeName = "includedCommodities")
+    private List<String> includedCommodities;
+
+    @DynamoDBAttribute(attributeName = "excludedCommodities")
+    private List<String> excludedCommodities;
 
     @DynamoDBAttribute(attributeName = "comments")
     private String comments;
