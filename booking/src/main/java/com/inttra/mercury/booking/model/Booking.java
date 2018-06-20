@@ -494,11 +494,14 @@ public class Booking {
 		return null;
 	}
 	
-	public Integer calcNumContainers() {
-		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
+	public List<Equipment> calcEquipment() {
+		return CollectionSupport.lastOrNull(details.stream()
 				.map(BookingDetail::getPayload)
 				.collect(Collectors.toList()), Contract::calcEquipment);
-		return equipment.stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
+	}
+	
+	public Integer calcNumContainers() {
+		return calcEquipment().stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {

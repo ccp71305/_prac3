@@ -19,16 +19,18 @@ import com.inttra.mercury.booking.common.event.EventPublisher;
 import com.inttra.mercury.booking.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
-import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.module.JestModule;
+
 import io.dropwizard.setup.Environment;
 
 public class BookingApplicationInjector extends AbstractModule {
@@ -98,6 +100,8 @@ public class BookingApplicationInjector extends AbstractModule {
         	bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
+        
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         
     }
 
