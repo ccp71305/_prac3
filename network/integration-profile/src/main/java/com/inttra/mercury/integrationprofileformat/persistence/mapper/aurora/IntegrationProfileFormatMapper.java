@@ -18,6 +18,7 @@ public interface IntegrationProfileFormatMapper {
           @Result(property = "integrationProfileFormatId", column = "Id", id = true),
           @Result(property = "integrationProfileId", column = "integrationProfileId"),
           @Result(property = "formatId", column = "formatId"),
+          @Result(property = "archiveFormatType", column = "formatId", one =@One(select="getarchiveFormatType")),
           @Result(property = "transformer", column = "transformerName"),
           @Result(property = "integrationProfileFormatAttributes", column = "id", javaType = List.class,
                 many = @Many(select = "getIntegrationProfileFormatAttributes")),
@@ -86,4 +87,7 @@ public interface IntegrationProfileFormatMapper {
     @Delete("DELETE FROM `IntegrationProfileFormatAttribute` " +
           "WHERE integrationProfileFormatId = #{id}")
     int deleteIntegrationProfileFormatAttribute(int id);
+
+    @Select("SELECT archiveFormatType FROM Network.Format where Id = #{id}")
+    String getarchiveFormatType();
 }
