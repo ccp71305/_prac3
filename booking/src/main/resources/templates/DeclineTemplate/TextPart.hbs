@@ -113,8 +113,12 @@ Not Provided
 --------------------------------------------------
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
-Tariff Number:  Not Provided
-Contract Number:  Not Provided
+{{~#if FreightTariffNumber }}
+Tariff Number:  {{#each FreightTariffNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+{{~#if ContractNumber }}
+Contract Number:  {{#each ContractNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{~/if ~}}
