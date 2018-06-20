@@ -6,7 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -26,7 +26,7 @@ public class ExternalConfirmRequestBookingProcessingRule extends AbstractBooking
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> relatedBookingNotices) {
         BookingNoticeView bookingNoticeView = viewRecovery.recover(request);
-        if (bookingNoticeView.isConfirmed() || bookingNoticeView.isTerminated() || !bookingNoticeView.isValid()) {
+        if (bookingNoticeView.isExternallyConfirmed()) {
             return visitNextRuleIfPresent(tenantContext, request, relatedBookingNotices);
         }
 

@@ -1,13 +1,11 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -16,24 +14,17 @@ import java.util.List;
 import java.util.Optional;
 
 public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingProcessingRule {
-    private final ViewRecovery viewRecovery;
     private final ContainerCalculator containerCalculator;
     private final Clock clock;
 
     @Inject
-    public ExternalConfirmAmendBookingProcessingRule(ViewRecovery viewRecovery, ContainerCalculator containerCalculator, Clock clock) {
-        this.viewRecovery = viewRecovery;
+    public ExternalConfirmAmendBookingProcessingRule(ContainerCalculator containerCalculator, Clock clock) {
         this.containerCalculator = containerCalculator;
         this.clock = clock;
     }
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
-        BookingNoticeView bookingNoticeView = viewRecovery.recover(request);
-        if (bookingNoticeView.isTerminated() || !bookingNoticeView.isValid()) {
-            return visitNextRuleIfPresent(tenantContext, request, bookingNotices);
-        }
-
         Optional<BookingNotice> bookingNoticeConfirmOpt = bookingNotices.stream()
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)

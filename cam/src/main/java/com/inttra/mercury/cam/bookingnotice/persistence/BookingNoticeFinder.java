@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 
 import java.util.ArrayList;
 import java.util.Collections;

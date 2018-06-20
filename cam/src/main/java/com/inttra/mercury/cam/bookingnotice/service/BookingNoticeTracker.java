@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSourceType;
 import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 

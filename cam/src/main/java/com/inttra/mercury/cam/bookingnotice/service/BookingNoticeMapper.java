@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSourceType;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
@@ -11,7 +12,7 @@ import com.inttra.mercury.cam.bookingnotice.model.Reference;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.BookingRecord;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.redshift.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 

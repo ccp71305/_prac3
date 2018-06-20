@@ -31,7 +31,7 @@ public class BookingProcessingService {
         this.bookingProcessingRule = terminatingStateContainerResolver;
     }
 
-    public Optional<BookingEvent> getBookingProjection(TenantContext tenantContext, BookingNotice request, List<BookingNotice> requestRelatedNotices) {
+    public Optional<BookingEvent> process(TenantContext tenantContext, BookingNotice request, List<BookingNotice> requestRelatedNotices) {
         requestRelatedNotices.sort(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
         return bookingProcessingRule.applyToRequest(tenantContext, request, requestRelatedNotices);
     }

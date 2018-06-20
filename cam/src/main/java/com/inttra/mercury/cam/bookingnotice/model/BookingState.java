@@ -1,10 +1,7 @@
-package com.inttra.mercury.cam.redshift.model;
+package com.inttra.mercury.cam.bookingnotice.model;
 
-import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType;
-
-import static com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType.External;
-import static com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSourceType.INTTRA;
+import static com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSourceType.External;
+import static com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSourceType.INTTRA;
 
 public enum BookingState {
     REQUEST(1, "Request"),
