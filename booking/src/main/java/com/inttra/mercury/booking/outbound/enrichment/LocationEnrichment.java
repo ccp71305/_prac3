@@ -125,19 +125,4 @@ public class LocationEnrichment {
                 locationAdditionalInfo.getGeography().getLocationId(), ownerNetworkParticipantId);
         return alias.map(Alias::getAlias).orElse(null);
     }
-
-    private LocationAdditionalInfo getSingleLocationAdditionalInfo(
-        Location location, EnrichedAttributes enrichedAttributes) {
-
-        return enrichedAttributes
-            .getTransactionLocationInfoList()
-            .stream()
-            .filter(
-                locationAdditionalInfo ->
-                    locationAdditionalInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue())
-                        && locationAdditionalInfo.getLocationType() == location.getLocationType()
-                        && locationAdditionalInfo.isResolved())
-            .findFirst()
-            .orElse(null);
-    }
 }
