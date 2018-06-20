@@ -253,18 +253,45 @@ public class Booking {
 	}
 
 	public Optional<TransportLeg> calcFirstTransportLeg() {
-		return Optional.ofNullable(calcTransportLegs())
-				.orElse(Collections.emptyList())
-				.stream()
-				.findFirst();
+		BookingState state = calcState();
+		return calcFirstTransportLeg(state);
+	}
+	
+	public Optional<TransportLeg> calcFirstTransportLeg(BookingState state) {
+		switch (state) {
+		case CANCEL:
+			return Optional.ofNullable(calcTransportLegs(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND))
+					.orElse(Collections.emptyList())
+					.stream()
+					.findFirst();
+		default:
+			return Optional.ofNullable(calcTransportLegs())
+					.orElse(Collections.emptyList())
+					.stream()
+					.findFirst();
+		}
 	}
 
 	public Optional<TransportLeg> calcMainCarriageTransportLeg() {
-		return Optional.ofNullable(calcTransportLegs())
-				.orElse(Collections.emptyList())
-				.stream()
-				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
-				.findFirst();
+		BookingState state = calcState();
+		return calcMainCarriageTransportLeg(state);
+	}
+	
+	public Optional<TransportLeg> calcMainCarriageTransportLeg(BookingState state) {
+		switch (state) {
+		case CANCEL:
+			return Optional.ofNullable(calcTransportLegs(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND))
+					.orElse(Collections.emptyList())
+					.stream()
+					.filter(x -> x.getStage() == TransportStageType.MainCarriage)
+					.findFirst();
+		default:
+			return Optional.ofNullable(calcTransportLegs())
+					.orElse(Collections.emptyList())
+					.stream()
+					.filter(x -> x.getStage() == TransportStageType.MainCarriage)
+					.findFirst();
+		}
 	}
 
 	public String calcMainCarriageVesselName() {
