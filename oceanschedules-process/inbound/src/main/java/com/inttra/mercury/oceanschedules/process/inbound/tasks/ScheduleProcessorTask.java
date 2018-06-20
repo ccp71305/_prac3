@@ -113,9 +113,9 @@ public class ScheduleProcessorTask {
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
-                        publishCloseRunEvent(metaData, startRunEvent, result);
                         informationLogger.addMessage(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
+                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
+                        publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
                 }
             }
@@ -150,9 +150,9 @@ public class ScheduleProcessorTask {
 
     private void publishCloseRunEvent(final MetaData metaData,
                                       final Event startRunEvent,
-                                      final boolean result) {
-        final Map<String, String> tokens = ImmutableMap.<String, String>builder()
-                .build();
+                                      final boolean result, String key) {
+
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("S3Location", key).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,

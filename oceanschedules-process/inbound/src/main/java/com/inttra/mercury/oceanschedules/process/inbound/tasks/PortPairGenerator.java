@@ -5,11 +5,14 @@ import com.google.common.collect.Multimap;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.common.base.Charsets;
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -26,15 +29,27 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairValidation.validatePortPair;
 
+@Slf4j
 @Singleton
 public class PortPairGenerator {
+
+    private final InformationLogger informationLogger;
+
+    @Inject
+    public PortPairGenerator(InformationLogger informationLogger) {
+        this.informationLogger = informationLogger;
+    }
 
     public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
         Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
         portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
         List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
+        informationLogger.addMessage(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
+        log.info(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
         portPairScheduleList = validatePortPair(portPairScheduleList);
         if (!portPairScheduleList.isEmpty()) {
+            informationLogger.addMessage(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
+            log.info(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
             Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
             portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
             if (!portPairSchedulesByScacCode.isEmpty()) {

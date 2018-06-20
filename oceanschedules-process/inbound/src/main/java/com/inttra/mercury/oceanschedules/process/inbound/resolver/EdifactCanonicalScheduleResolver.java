@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound.resolver;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactDate;
@@ -13,17 +15,27 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactAct
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
  * Resolves Json from Contivo into fields needed for Canonical Schedule Object
  */
+@Slf4j
 @Singleton
 public class EdifactCanonicalScheduleResolver {
+
+    private final InformationLogger informationLogger;
+
+    @Inject
+    public EdifactCanonicalScheduleResolver(InformationLogger informationLogger) {
+        this.informationLogger = informationLogger;
+    }
 
     public BiConsumer<EdifactSchedule, CanonicalSchedule> resolveEdifactCanonicalSchedule() {
         return (edifactSchedule, canonicalSchedule) -> {
@@ -46,6 +58,9 @@ public class EdifactCanonicalScheduleResolver {
                         canonicalSchedule.setAlternateVoyageNumber(voyageNumber.getVoyageValue());
                     }
                 }
+            } else {
+                informationLogger.addMessage("No Voyage Number found");
+                log.info("No Voyage Number found");
             }
         };
     }
@@ -55,6 +70,9 @@ public class EdifactCanonicalScheduleResolver {
             if (edifactSchedule.getDocumentDate() != null) {
                 EdifactDate edifactDate = edifactSchedule.getDocumentDate();
                 canonicalSchedule.setDocumentTimestamp(resolveDate(edifactDate.getDateValue()));
+            } else {
+                informationLogger.addMessage("No Document Date found");
+                log.info("No Document Date found");
             }
         };
     }
@@ -81,6 +99,9 @@ public class EdifactCanonicalScheduleResolver {
                 canonicalPort.setPortType(CanonicalPortType.PLACE_OF_DELIVERY.getAttribute());
             } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
                 canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
+            } else {
+                informationLogger.addMessage(String.format("Invalid Port Type received: %s", edifactPort.getPortType()));
+                log.info(String.format("Invalid Port Type received: %s", edifactPort.getPortType()));
             }
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
@@ -108,14 +129,20 @@ public class EdifactCanonicalScheduleResolver {
     }
 
     private LocalDateTime resolveDate(String input) {
-        if (input.length() >= Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())) {
-            String date = input.substring(0, Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute()));
-            return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
-        } else if (input.length() == Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute())) {
-            String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
-            return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
-        } else {
-            //TODO Log Error
+        try {
+            if (input.length() >= Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())) {
+                String date = input.substring(0, Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute()));
+                return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
+            } else if (input.length() == Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute())) {
+                String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
+                return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
+            } else {
+                informationLogger.addMessage("Invalid Date Format received");
+                log.info("Invalid Date Format received");
+            }
+        } catch (DateTimeParseException e) {
+            informationLogger.addMessage(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
+            log.info(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
         }
         return null;
     }
@@ -130,6 +157,9 @@ public class EdifactCanonicalScheduleResolver {
                 canonicalSchedule.setActionType(ActionType.ORIGINAL.getAttribute());
             } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
                 canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
+            } else {
+                informationLogger.addMessage(String.format("Invalid Action Type received: %s", edifactSchedule.getActionType()));
+                log.info(String.format("Invalid Action Type received: %s", edifactSchedule.getActionType()));
             }
         };
     }
@@ -144,6 +174,9 @@ public class EdifactCanonicalScheduleResolver {
                         break;
                     }
                 }
+            } else {
+                informationLogger.addMessage("No Service Name found");
+                log.info("No Service Name found");
             }
         };
     }

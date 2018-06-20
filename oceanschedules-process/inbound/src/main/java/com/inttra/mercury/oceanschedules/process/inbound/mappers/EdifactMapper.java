@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactPort;
@@ -12,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Singleton
 public class EdifactMapper implements InboundToCanonicalScheduleMapper {
 
@@ -27,20 +30,26 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
+    private final InformationLogger informationLogger;
 
     @Inject
-    public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver) {
+    public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver, InformationLogger informationLogger) {
         this.edifactCanonicalScheduleResolver = edifactCanonicalScheduleResolver;
+        this.informationLogger = informationLogger;
     }
 
     @Override
     public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(content, EdifactScheduleWrapper.class);
         if (edifactScheduleWrapper == null) {
+            informationLogger.addMessage("Content from Edifact to JSON Mapped file has no content");
+            log.info("Content from Edifact to JSON Mapped file has no content");
             return new ArrayList<>();
         }
         List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         if (edifactSchedules == null) {
+            informationLogger.addMessage("No schedules were found in Edifact to JSON Mapped file");
+            log.info("No schedules were found in Edifact to JSON Mapped file");
             return new ArrayList<>();
         }
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
@@ -69,6 +78,9 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
                 ports.add(port);
             }
             canonicalSchedule.setPorts(ports);
+        } else {
+            informationLogger.addMessage("No ports found");
+            log.info("No ports found");
         }
     }
 

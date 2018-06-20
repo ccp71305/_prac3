@@ -6,9 +6,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,11 +19,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
 
+@Slf4j
 @Singleton
 public class PortPairPersister {
 
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
+    private final InformationLogger informationLogger;
 
     private String destinationPrefix;
     private String bucketName;
@@ -29,9 +33,11 @@ public class PortPairPersister {
 
     @Inject
 
-    public PortPairPersister(S3WorkspaceService s3WorkspaceService, OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration) {
+    public PortPairPersister(S3WorkspaceService s3WorkspaceService, OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration,
+                             InformationLogger informationLogger) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesInboundProcessorConfiguration = oceanSchedulesInboundProcessorConfiguration;
+        this.informationLogger = informationLogger;
     }
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
@@ -97,7 +103,8 @@ public class PortPairPersister {
             s3WorkspaceService.putObject(bucketName, destinationFileName, content);
             fileNameList.add(destinationFileName);
         } catch (JsonProcessingException jsonProcessingException) {
-            //TODO Log Errors
+            informationLogger.addMessage(String.format("Json Processing Exception for scac: %s", key));
+            log.error(String.format("Json Processing Exception for scac: %s", key), jsonProcessingException);
         }
     }
 
@@ -105,7 +112,9 @@ public class PortPairPersister {
         int expectedFileCount = 0;
         for (Entry entry : portPairSchedulesByScacCode.entrySet()) {
             int size = ((List) entry.getValue()).size();
-            int fileCount = (int) Math.ceil((double)size / schedulesPerFileLimit);
+            int fileCount = (int) Math.ceil((double) size / schedulesPerFileLimit);
+            informationLogger.addMessage(String.format("Number of files to be generated: %d for scac: %s", fileCount, entry.getKey()));
+            log.info(String.format("Number of files to be generated: %d for scac: %s", fileCount, entry.getKey()));
             expectedFileCount += fileCount;
         }
         return expectedFileCount;

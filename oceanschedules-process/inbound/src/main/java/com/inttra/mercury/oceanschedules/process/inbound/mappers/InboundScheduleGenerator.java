@@ -7,6 +7,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.CanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
+import lombok.extern.slf4j.Slf4j;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.tasks.CanonicalScheduleEnricher.enrichCanonicalSchedule;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
@@ -24,6 +25,7 @@ import java.util.function.Predicate;
  * and also performs validations as per the business rules in the IG
  * for oceanschedules inbound EDI
  */
+@Slf4j
 @Singleton
 public class InboundScheduleGenerator {
 
@@ -49,8 +51,12 @@ public class InboundScheduleGenerator {
         if (responseString != null) {
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                informationLogger.addMessage("Processing Edifact file");
+                log.info("Processing Edifact file");
                 canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
             } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                informationLogger.addMessage("Processing Ansi file");
+                log.info("Processing Ansi file");
                 canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
