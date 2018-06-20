@@ -318,7 +318,7 @@
                             <schemes>https</schemes>
                             <info>
                                 <title>C-FAST Dashboards API</title>
-                                <version>1.0</version>
+                                <version>${build.number}</version>
                             </info>
                             <swaggerDirectory>${project.build.outputDirectory}/</swaggerDirectory>
                             <swaggerFileName>cfast-dashboards-1.0</swaggerFileName>
