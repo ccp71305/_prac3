@@ -161,14 +161,16 @@ public class SubscriptionConditionEvaluator {
     private Geography getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {
         List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
             .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
-        if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()){
+        if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()) {
             Contract contract = filteredBookingDetails.get(filteredBookingDetails.size() -1).getPayload();
             EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
-            Optional<TransportLeg> mainCarriageTransLeg = contract.calcTrasnportLegs().stream()
-                .filter(x -> TransportStageType.MainCarriage.equals(x.getStage())).findFirst();
-            mainCarriageTransLeg.map(TransportLeg::getStartLocation).ifPresent(location -> {
-                return;enrichedAttributes.getTransactionLocationInfoList().stream().findFirst()
-            });
+            if(contract != null && enrichedAttributes != null) {
+                Location mainCarriageStartLocation =  contract.calcTrasnportLegs().stream()
+                    .filter(x -> TransportStageType.MainCarriage.equals(x.getStage()))
+                    .map(TransportLeg::getStartLocation).findFirst().orElse(null);
+                return enrichedAttributes.getLocationAdditionalInfoForLocation(mainCarriageStartLocation)
+                    .map(LocationAdditionalInfo::getGeography).orElse(null);
+            }
         }
 
         return null;
