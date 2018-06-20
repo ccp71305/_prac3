@@ -71,8 +71,7 @@ public class LocationEnrichment {
     private Location enrichLocation(
         Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
         if(location != null) {
-            LocationAdditionalInfo locationAdditionalInfo =
-                getSingleLocationAdditionalInfo(location, enrichedAttributes);
+            LocationAdditionalInfo locationAdditionalInfo = enrichedAttributes.getLocationAdditionalInfoForLocation(location).orElse(null);
             if (locationAdditionalInfo != null && locationAdditionalInfo.isResolved()) {
                 // override with enriched UNLOC
                 location.setIdentifierType(LocationIdentifierType.UNLOC);
