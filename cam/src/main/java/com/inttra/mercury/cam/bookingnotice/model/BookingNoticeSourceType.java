@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.bookingnotice.service;
+package com.inttra.mercury.cam.bookingnotice.model;
 
 public enum BookingNoticeSourceType {
     External,

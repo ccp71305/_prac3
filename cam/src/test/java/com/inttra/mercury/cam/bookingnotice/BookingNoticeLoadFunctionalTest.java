@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.bookingnotice;
 
 import com.google.inject.Guice;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
@@ -19,7 +18,7 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;

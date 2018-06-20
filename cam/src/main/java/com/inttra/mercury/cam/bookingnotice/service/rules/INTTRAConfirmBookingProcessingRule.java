@@ -1,14 +1,12 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -21,13 +19,11 @@ import java.util.Optional;
 public class INTTRAConfirmBookingProcessingRule extends AbstractBookingProcessingRule {
     private final ContainerCalculator containerCalculator;
     private final Clock clock;
-    private final ViewRecovery viewRecovery;
 
     @Inject
-    public INTTRAConfirmBookingProcessingRule(ContainerCalculator containerCalculator, Clock clock, ViewRecovery viewRecovery) {
+    public INTTRAConfirmBookingProcessingRule(ContainerCalculator containerCalculator, Clock clock) {
         this.containerCalculator = containerCalculator;
         this.clock = clock;
-        this.viewRecovery = viewRecovery;
     }
 
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
@@ -35,8 +31,7 @@ public class INTTRAConfirmBookingProcessingRule extends AbstractBookingProcessin
                 .filter(BookingState::isINTTRASource)
                 .filter(BookingState::isConfirm)
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
-        BookingNoticeView view = viewRecovery.recover(request);
-        if (latestConfirm.isPresent() && !view.isTerminated() && view.isValid()) {
+        if (latestConfirm.isPresent()) {
             BookingNotice inttraConfirm = latestConfirm.get();
             List<Container> containers = inttraConfirm.getContainers();
             List<Integer> containerTeus = containerCalculator.getTeuQuantities(containers);
