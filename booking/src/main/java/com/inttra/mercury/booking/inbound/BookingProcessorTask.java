@@ -95,8 +95,7 @@ public class BookingProcessorTask {
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
                     log.debug("ContextCode: " + contextCode);
-
-
+                    
                     /**
                      * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
                      * respectively. If this is no longer the case this should be reworked to catch
