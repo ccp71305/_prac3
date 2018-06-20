@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyImportService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
 import com.inttra.mercury.resources.HttpStatus;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -42,6 +43,7 @@ import java.util.Optional;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Supply API")
 public class SupplyResource {
     private final SupplyService supplyService;
     private final SupplyImportService supplyImportService;

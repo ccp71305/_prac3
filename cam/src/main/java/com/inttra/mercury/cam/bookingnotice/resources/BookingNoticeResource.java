@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -27,6 +28,7 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Slf4j
+@Api(value = "Booking Notice Submit API")
 public class BookingNoticeResource {
     private final static int REQUEST_SIZE_LIMIT = 20;
     private final TenantContextFactory tenantContextFactory;

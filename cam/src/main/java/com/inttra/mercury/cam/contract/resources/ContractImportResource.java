@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.resources.HttpStatus;
+import io.swagger.annotations.Api;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,6 +28,7 @@ import javax.ws.rs.core.SecurityContext;
 @Path("/contracts/import")
 @Slf4j
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Contract Import API")
 public class ContractImportResource {
     private final ContractImportService contractImportService;
 
