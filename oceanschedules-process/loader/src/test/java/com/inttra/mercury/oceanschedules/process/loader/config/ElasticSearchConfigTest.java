@@ -1,12 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
-import mockit.Deencapsulation;
+import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-
 public class ElasticSearchConfigTest {
+
     private ElasticSearchConfig config = new ElasticSearchConfig();
 
     @Test
@@ -14,6 +13,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "endpointUrl";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetSndpointUrl() {
         String expectedValue = "endpointUrl";
@@ -25,6 +25,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "region";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetRegion() {
         String expectedValue = "region";
@@ -36,6 +37,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "service";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetService() {
         String expectedValue = "service";
@@ -47,6 +49,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "username";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetUsername() {
         String expectedValue = "username";
@@ -58,6 +61,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "password";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetPassword() {
         String expectedValue = "password";
@@ -70,6 +74,7 @@ public class ElasticSearchConfigTest {
         Integer expectedValue = 2;
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetNumberOfShards() {
         String fieldName = "numberOfShards";
@@ -83,6 +88,7 @@ public class ElasticSearchConfigTest {
         Integer expectedValue = 2;
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetNumberOfReplicas() {
         String fieldName = "numberOfReplicas";
@@ -95,6 +101,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "esAliasName";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetEsAliasName() {
         String expectedValue = "esAliasName";
@@ -106,6 +113,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "esIndexPrefix";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetEsIndexPrefix() {
         String expectedValue = "esIndexPrefix";
@@ -117,6 +125,7 @@ public class ElasticSearchConfigTest {
         String expectedValue = "esResourceType";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetEsResourceType() {
         String expectedValue = "esResourceType";
@@ -129,6 +138,7 @@ public class ElasticSearchConfigTest {
         Integer expectedValue = 5;
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetEsPort() {
         String fieldName = "esPort";

@@ -45,9 +45,8 @@ public class ObjectMapperUtil {
         OBJECT_MAPPER.registerModule(javaTimeModule);
     }
 
-    private static final ObjectMapper mapper = getDefaultMapper();
-    private static final ObjectWriter writer = mapper.writer();
-    private static final ObjectWriter prettyWriter = mapper.writerWithDefaultPrettyPrinter();
+    private static final ObjectWriter writer = OBJECT_MAPPER.writer();
+    private static final ObjectWriter prettyWriter = OBJECT_MAPPER.writerWithDefaultPrettyPrinter();
 
     /**
      * Serialize a given object to JSON string
@@ -83,7 +82,7 @@ public class ObjectMapperUtil {
             throw new IllegalArgumentException("Empty JSON content not allowed");
         }
         try {
-            return mapper.readValue(jsonString, type);
+            return OBJECT_MAPPER.readValue(jsonString, type);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -94,7 +93,7 @@ public class ObjectMapperUtil {
             throw new IllegalArgumentException("Empty JSON content not allowed");
         }
         try {
-            return mapper.readValue(jsonString, type);
+            return OBJECT_MAPPER.readValue(jsonString, type);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
