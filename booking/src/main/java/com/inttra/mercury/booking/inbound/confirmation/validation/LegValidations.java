@@ -231,7 +231,7 @@ public class LegValidations extends DateValidations {
                             .build());
                   }
                 }
-                if (!location.isResolvedCountry(location, validationContext)) {
+                if (location.getCountry() != null && !location.isResolvedCountry(location, validationContext)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
                           .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                           .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
