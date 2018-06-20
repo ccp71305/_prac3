@@ -15,18 +15,23 @@ import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand;
 import com.inttra.mercury.cam.config.elasticsearch.ElasticSearchCommand;
 import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
+import com.inttra.mercury.cam.core.StaticSwaggerResource;
 import com.inttra.mercury.cam.customer.CustomerResource;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.supply.resources.SupplyBestMatchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyManualSearchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyResource;
 import io.dropwizard.Bundle;
+import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.bundles.redirect.PathRedirect;
+import io.dropwizard.bundles.redirect.RedirectBundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -56,7 +61,9 @@ public class ContainerAllocationApplication extends InttraServer<ContainerAlloca
     }
 
     private static List<Bundle> getBundles() {
-        return new ArrayList<>();
+        AssetsBundle assetsBundle = new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/cam/swagger", "index.html");
+        RedirectBundle redirectBundle = new RedirectBundle(new PathRedirect("/cam/swagger", "/cam/swagger/index.html?url=/cam/swagger.json"));
+        return Arrays.asList(assetsBundle, redirectBundle);
     }
 
     private static List<ExceptionMapper> getExceptionMappers() {
@@ -97,6 +104,7 @@ public class ContainerAllocationApplication extends InttraServer<ContainerAlloca
         resourceList.add(ClientConfigurationResource.class);
         resourceList.add(AllocationResource.class);
         resourceList.add(CustomerResource.class);
+        resourceList.add(StaticSwaggerResource.class);
         return resourceList;
     }
 }

@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
+import io.swagger.annotations.Api;
 
 import javax.inject.Inject;
 import javax.ws.rs.BadRequestException;
@@ -23,6 +24,7 @@ import java.util.Objects;
 @Path("/booking-notices/load")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Booking Notice Load API")
 public class BookingNoticeLoadResource {
     private final TenantContextFactory tenantContextFactory;
     private final BookingLoaderService bookingLoadService;

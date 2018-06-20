@@ -19,6 +19,7 @@ import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.resources.HttpStatus;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -51,6 +52,7 @@ import static com.inttra.mercury.cam.customer.model.CustomerGrouping.FirstLetter
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Customer API")
 public class CustomerResource {
     public static final String COUNT_HEADER = "X-Total-Count";
     public static final int SEARCH_RESULT_LIMIT = 100;
