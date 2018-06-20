@@ -95,7 +95,7 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{login}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User getUser(@PathParam("login") String loginName) {
         User user = getUserByLogin(loginName);
 
@@ -116,7 +116,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(User user) {
         validateUserBeforeAdd(user);
         User newUser = null;
@@ -147,7 +147,7 @@ public class UserResource {
     @PUT
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User updateUser(User user, @PathParam("userId") int userId) {
         //ToDo: need to encrypt Client Secret
         if (userId == user.getUserId()) {
@@ -255,7 +255,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/unlock")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unlockUser(User user){
         User targetUser = getUserByLogin(user.getLoginName());
 
@@ -269,7 +269,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/suspend")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(User user){
         User targetUser = getUserByLogin(user.getLoginName());
 
@@ -283,7 +283,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/unsuspend")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unsuspendUser(User user){
         User targetUser = getUserByLogin(user.getLoginName());
 
@@ -381,7 +381,7 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
         if (inttraCompanyId == null || inttraCompanyId == 0) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -392,7 +392,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
         for (UserRole userRole : userRoles) {
             if (!(userRole.getUserId() == userId) && userRole.getInttraCompanyId().equals(0)) {
@@ -408,7 +408,7 @@ public class UserResource {
     @DELETE
     @Timed
     @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteUserRoles(@PathParam("userId") int userId) {
         persistenceLayer.deleteRoles(userId);
     }
@@ -433,7 +433,7 @@ public class UserResource {
     @GET
     @Timed
     @Path("/list")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@QueryParam("inttraCompanyId") String inttraCompanyId) {
         if (Strings.isNullOrEmpty(inttraCompanyId)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);

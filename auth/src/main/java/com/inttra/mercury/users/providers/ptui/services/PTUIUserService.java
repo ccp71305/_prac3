@@ -126,6 +126,12 @@ public class PTUIUserService {
     }
 
     public void unsuspend(String loginName) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+        if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE) ||
+                ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         ptuiUserDao.unsuspendUser(loginName);
     }
 
