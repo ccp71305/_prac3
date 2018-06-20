@@ -500,7 +500,7 @@
       "outerPackage": {
         "packageDetails": {
           "count": 29,
-          "typeCode": "UNLOC",
+          "typeCode": "EDI",
           "typeValue": "PK",
           "goodsDescription": "MODULES"
         }
@@ -511,7 +511,7 @@
       "outerPackage": {
         "packageDetails": {
           "count": 11,
-          "typeCode": "UNLOC",
+          "typeCode": "EDI",
           "typeValue": "TK",
           "goodsDescription": "TANKS"
         }
