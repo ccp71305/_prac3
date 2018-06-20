@@ -351,9 +351,6 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private BookingRequestContract getLatestCustomerContract(Booking booking) {
-        if(!booking.calcState().isCarrierStatus()){
-            return null;
-        }
 
         // get Latest Active Booking Details (Request, Amend)
         List<BookingDetail> bookingDetailList = booking.getDetails().stream()
