@@ -49,9 +49,9 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       unlocCode = "ADSCO";
       countryCode = "AD";
       Geography geography = Geography.builder().locationId(TestSupport.getRandomNumber())
-              .countryId(100).unLocode(unlocCode).build();
-      Country country =Country.builder().id(100).identifiers(Arrays.asList(CountryIdentifier
-          .builder().type(CountryIdentifierType.ISOAlpha2).value(countryCode).build())).build();
+              .countryId(100).unLocode(unlocCode).countryCode(countryCode).build();
+      CountryIdentifier countryIdentifier = CountryIdentifier.builder().id(10).type(CountryIdentifierType.ISOAlpha2).value(countryCode).build();
+      Country country = Country.builder().id(100).identifiers(Arrays.asList(countryIdentifier)).build();
       NetworkParticipant networkParticipant =NetworkParticipant.builder().inttraCompanyId("999999")
           .address(Arrays.asList(Address.builder().geoLocationId("100").build())).id(100).build();
 

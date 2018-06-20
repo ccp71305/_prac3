@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -117,7 +118,7 @@ public class SubscriptionConditionEvaluator {
     }
 
     private String getCountryCode(Geography geography) {
-        return geography != null ? Strings.nullToEmpty(geography.getCountryCode()) : "";
+        return geography != null ? getCountryCodeFromGeography(geography) : "";
     }
 
     private Geography getPlaceOfReceipt(Booking booking) {
@@ -184,6 +185,17 @@ public class SubscriptionConditionEvaluator {
             if(enrichedAttributes != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
                 return enrichedAttributes.getTransactionLocationInfoList().stream().filter(locationAdditionalInfo ->
                 locationType.equals(locationAdditionalInfo.getLocationType())).map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
+            }
+        }
+        return null;
+    }
+
+    private String getCountryCodeFromGeography(Geography geography) {
+        if(geography != null) {
+            Country country = geographyService.getCountryById(geography.getCountryId()).orElse(null);
+            if(country != null && country.getIdentifiers() != null) {
+                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                    .map(CountryIdentifier::getValue).findFirst().orElse("");
             }
         }
         return null;
