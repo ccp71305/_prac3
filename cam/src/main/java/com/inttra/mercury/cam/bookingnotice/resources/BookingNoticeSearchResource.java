@@ -7,6 +7,8 @@ import com.inttra.mercury.cam.core.converter.LocalDateTimeConverters;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -33,6 +35,7 @@ import java.util.Optional;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Slf4j
+@Api(value = "Booking Search API")
 public class BookingNoticeSearchResource {
     private final TenantContextFactory tenantContextFactory;
     private final BookingNoticeService bookingNoticeService;
@@ -90,7 +93,9 @@ public class BookingNoticeSearchResource {
     @Path("/date")
     @Timed
     public List<BookingNotice> getBookingNoticesByDate(@Context SecurityContext securityContext,
+                                                       @ApiParam("Format 2018-04-09T10:15:29 or 2018-04-09")
                                                        @NotNull @QueryParam("from") String from,
+                                                       @ApiParam("Format 2018-04-09T10:15:29 or 2018-04-09")
                                                        @NotNull @QueryParam("to") String to) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());

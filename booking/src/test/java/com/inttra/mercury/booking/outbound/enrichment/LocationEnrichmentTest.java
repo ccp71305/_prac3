@@ -154,6 +154,7 @@ public class LocationEnrichmentTest {
           LocationAdditionalInfo.builder()
               .geography(Geography.builder().locationId(locationId).build())
               .identifierValue(startLocationIdentifier)
+              .locationIdentifierType(LocationIdentifierType.UNLOC)
               .locationType(LocationType.PlaceOfLoad)
               .build();
 
@@ -161,6 +162,7 @@ public class LocationEnrichmentTest {
           LocationAdditionalInfo.builder()
               .locationType(LocationType.PlaceOfDelivery)
               .geography(Geography.builder().locationId(locationId).build())
+              .locationIdentifierType(LocationIdentifierType.UNLOC)
               .identifierValue(endLocationIdentifier)
               .build();
 
@@ -233,6 +235,7 @@ public class LocationEnrichmentTest {
           LocationAdditionalInfo.builder()
               .geography(Geography.builder().locationId(locationId).build())
               .identifierValue(locationidentifier)
+              .locationIdentifierType(LocationIdentifierType.UNLOC)
               .locationType(LocationType.PlaceOfPayment)
               .build();
 

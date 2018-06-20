@@ -46,40 +46,41 @@ import java.util.UUID;
 @Slf4j
 public class StagedPortPairProcessor {
 
-    private final static String S3A_PREFIX = "s3a://";
-    private final static String REMOVE_ACTION_TYPE = "18";
-    private final static String SPARK_APP_NAME = "osStageProcessor";
-    private final static StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
+    private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
+    private static final String S3A_PREFIX = "s3a://";
+    private static final String REMOVE_ACTION_TYPE = "18";
+    private static final String SPARK_APP_NAME = "osStageProcessor";
+    private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
 
-    private final static String PORT_PAIR_VIEW = "portPairs";
-    private final static String MAX_DATES_VIEW = "maxDates";
+    private static final String PORT_PAIR_VIEW = "portPairs";
+    private static final String MAX_DATES_VIEW = "maxDates";
 
-    private final static String SQL_GET_MAX_REPROCESS_DATE = " select scacCode, max(TO_DATE(interchangeTimestamp)) maxDate " +
+    private static final String SQL_GET_MAX_REPROCESS_DATE = " select scacCode, max(TO_DATE(interchangeTimestamp)) maxDate " +
             " from " + PORT_PAIR_VIEW +
             " where actionType = '" + REMOVE_ACTION_TYPE + "' " +
             " group by scacCode";
-    private final static String SQL_REMOVE_OLD_DATA = " select pp.* " +
+    private static final String SQL_REMOVE_OLD_DATA = " select pp.* " +
             " from " + PORT_PAIR_VIEW + " pp, " + MAX_DATES_VIEW + " md" +
             " where TO_DATE(pp.interchangeTimestamp) >= md.maxDate and pp.scacCode = md.scacCode";
-    private final static String USABLE_PORT_PAIR_VIEW = "usablePortPairs";
+    private static final String USABLE_PORT_PAIR_VIEW = "usablePortPairs";
 
-    private final static String SQL_REMOVE_INVALID_LOCATIONS = " select * " +
+    private static final String SQL_REMOVE_INVALID_LOCATIONS = " select * " +
             " from " + USABLE_PORT_PAIR_VIEW +
             " where loadPortLocationId is not null " +
             " and destinationPortLocationId is not null";
-    private final static String VALID_LOCATIONS_VIEW = "validLocations";
+    private static final String VALID_LOCATIONS_VIEW = "validLocations";
 
-    private final static String SQL_REMOVE_INVALID_DATE_RANGES = " select * " +
+    private static final String SQL_REMOVE_INVALID_DATE_RANGES = " select * " +
             " from " + VALID_LOCATIONS_VIEW +
             " where datediff(destinationPortArrivalDate, loadPortDepartureDate) <= 90";
-    private final static String VALID_DATES_VIEW = "validDates";
+    private static final String VALID_DATES_VIEW = "validDates";
 
-    private final static String SQL_REMOVE_MATCHING_LOCATIONS = " select * " +
+    private static final String SQL_REMOVE_MATCHING_LOCATIONS = " select * " +
             " from " + VALID_DATES_VIEW +
             " where loadPortUnLocCode != destinationPortUnLocCode";
-    private final static String VALID_PORTS_VIEW  = "validPorts";
+    private static final String VALID_PORTS_VIEW  = "validPorts";
 
-    private final static String SQL_APPLY_BUSINESS_RULES =
+    private static final String SQL_APPLY_BUSINESS_RULES =
             "select cs.* " +
                     ", row_number() over(partition by scacCode, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode order by dupnum, voynum, arrnum, depnum, interchangeTimestamp DESC,(destinationPortArrivalDate - loadPortDepartureDate), destinationPortArrivalDate) dupnum2 " +
                     "from ( " +
@@ -101,18 +102,18 @@ public class StagedPortPairProcessor {
                     "    ) cs " +
                     "  ) cs " +
                     ") cs ";
-    private final static String CATEGORIZED_PORTS_VIEW  = "categorizedPortPairs";
+    private static final String CATEGORIZED_PORTS_VIEW  = "categorizedPortPairs";
 
-    private final static String SQL_GET_VALID_PORT_PAIRS = " select * " +
+    private static final String SQL_GET_VALID_PORT_PAIRS = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where dupnum = 1 " +
             " and voynum = 1 " +
             " and arrnum = 1 " +
             " and depnum = 1 " +
             " and dupnum2 = 1";
-    private final static String FINAL_VALID_PORT_PAIRS_VIEW  = "finalValidPortPairs";
+    private static final String FINAL_VALID_PORT_PAIRS_VIEW  = "finalValidPortPairs";
 
-    private final static String SQL_GET_INVALID_PORT_PAIRS = " select * " +
+    private static final String SQL_GET_INVALID_PORT_PAIRS = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where not (" +
             "  dupnum = 1 " +
@@ -120,10 +121,10 @@ public class StagedPortPairProcessor {
             "  and arrnum = 1 " +
             "  and depnum = 1 " +
             "  and dupnum2 = 1 )";
-    private final static String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
-    private final static StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairSchedule.class).schema().fields();
+    private static final String FINAL_INVALID_PORT_PAIRS_VIEW  = "finalInvalidPortPairs";
+    private static final StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairSchedule.class).schema().fields();
 
-    private final static MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
+    private static final MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
         List<String> text = new ArrayList<>();
         ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
         while (rows.hasNext()) {
@@ -375,7 +376,12 @@ public class StagedPortPairProcessor {
                           String destinationFolder,
                           String processDate) {
 
-        String sparkOutputFilename = createOutputName(destinationFolder, processDate, UUID.randomUUID().toString());
+        // Changed suffix from random file anme ( UUID.randomUUID().toString() )
+        // to fixed file name - should eliminate the need to remove previous output files
+        // since they should be overwritten
+        String suffix = FILE_NAME_SUFFIX;
+
+        String sparkOutputFilename = createOutputName(destinationFolder, processDate, suffix);
         String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();

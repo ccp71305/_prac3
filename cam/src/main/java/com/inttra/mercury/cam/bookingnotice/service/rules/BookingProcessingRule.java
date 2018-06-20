@@ -7,7 +7,10 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import java.util.List;
 import java.util.Optional;
 
-@FunctionalInterface
 public interface BookingProcessingRule {
-    Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices);
+    void setNextRule(BookingProcessingRule nextRule);
+
+    Optional<BookingEvent> applyToRequest(TenantContext tenantContext,
+                                          BookingNotice request,
+                                          List<BookingNotice> bookingNotices);
 }

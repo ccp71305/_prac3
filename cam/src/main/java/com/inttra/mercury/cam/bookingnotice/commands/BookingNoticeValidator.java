@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
@@ -19,7 +20,6 @@ import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
-import com.inttra.mercury.cam.redshift.model.BookingState;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -28,8 +28,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
+import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Singleton
@@ -125,7 +125,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         } else {
             List<String> reasons = errors.stream()
                     .map(errorString -> errorMessagesService.formatError(tenantContext, errorString))
-                    .collect(Collectors.toList());
+                    .collect(toList());
             BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(tenantContext)
                     .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
@@ -141,14 +141,13 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private void validateFfRef(TenantContext tenantContext, BookingNotice bookingNoticeRequest, List<ErrorString> errors) {
         String freightForwarderReference = bookingNoticeRequest.getFreightForwarderReference();
         if (isNotBlank(freightForwarderReference)) {
-            Optional<BookingNotice> requestByFreightForwarderRef = bookingNoticeService.findByFreightForwarderRef(tenantContext, freightForwarderReference)
+            List<BookingNotice> requestsByFreightForwarderRef = bookingNoticeService.findByFreightForwarderRef(tenantContext, freightForwarderReference)
                     .stream()
                     .filter(bookingNotice -> !bookingNotice.getUniqueId().equals(bookingNoticeRequest.getUniqueId()))
                     .filter(BookingState::isRequest)
                     .filter(BookingState::isExternalSource)
-                    .findFirst();
-            if (requestByFreightForwarderRef.isPresent()) {
-                BookingNotice bookingNoticeDuplicate = requestByFreightForwarderRef.get();
+                    .collect(toList());
+            for (BookingNotice bookingNoticeDuplicate : requestsByFreightForwarderRef) {
                 BookingNoticeView duplicateView = viewRecovery.recover(bookingNoticeDuplicate);
                 if (duplicateView.isValid()) {
                     errors.add(ErrorString.wrap(BookingErrorMessages.FFREF_REQUEST_DUPLICATE, bookingNoticeDuplicate.getUniqueId()));

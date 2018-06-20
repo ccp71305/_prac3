@@ -14,5 +14,5 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class RadioActivityMeasure {
     private RadioActivityType type;
-    private double value;
+    private Double value;
 }

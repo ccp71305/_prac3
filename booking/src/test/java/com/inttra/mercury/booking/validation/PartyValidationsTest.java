@@ -5,15 +5,19 @@ import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -68,6 +72,19 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.size(), 1);
     Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221033);
   }
+
+    @Test
+    public void checkFreightCharges() {
+        TransactionParty freightParty = TestSupport.getTestTransactionParty();
+        freightParty.setPartyRole(PartyRole.FreightPayer.toString());
+        Charge charge = Charge.builder().chargeType(ChargeType.AllCharges).paymentTerm(PaymentTermType.ThirdPartyToPay).build();
+        freightParty.setCharges(Arrays.asList(charge));
+        bookingRequestContract.setParties(Arrays.asList(freightParty));
+        List<ValidationError> errors = validations.checkFreightPayerCharges(bookingRequestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_214002);
+    }
 
   @Test
   public void checkCarrierExists() {

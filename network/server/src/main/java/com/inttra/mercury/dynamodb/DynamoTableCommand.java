@@ -124,7 +124,13 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                         List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
                             .map(key -> new AttributeDefinition()
                                     .withAttributeName(key.getAttributeName())
-                                    .withAttributeType(key.getKeyType()))
+                                    .withAttributeType(describeTableResult.getTable()
+                                        .getAttributeDefinitions().stream()
+                                        .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
+                                        .map(a -> a.getAttributeType())
+                                        .findFirst()
+                                        .orElse(ScalarAttributeType.S.toString())
+                            ))
                             .collect(Collectors.toList());
 
                         UpdateTableRequest updateTableRequest = new UpdateTableRequest()

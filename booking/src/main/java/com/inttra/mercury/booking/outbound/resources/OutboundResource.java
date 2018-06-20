@@ -43,8 +43,8 @@ public class OutboundResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public BookingDetail getBookingDetail(@Context SecurityContext sc,
                                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                          @QueryParam("versionNumber") Integer versionNumber) {
+                                          @QueryParam("versionnumber") Integer versionnumber) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return outboundService.getBookingDetail(actor, inttraReference, versionNumber);
+        return outboundService.getBookingDetail(actor, inttraReference, versionnumber);
     }
 }

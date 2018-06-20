@@ -30,6 +30,9 @@ public class ParticipantModule {
     private Boolean migrated;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date migratedDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
 
     @Size(max = 35)

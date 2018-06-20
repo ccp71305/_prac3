@@ -5,7 +5,7 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-public class TerminatingStateBookingProcessingRule implements BookingProcessingRule {
+public class TerminatingStateBookingProcessingRule extends AbstractBookingProcessingRule {
     private final Clock clock;
     private final ViewRecovery viewRecovery;
 
@@ -43,6 +43,7 @@ public class TerminatingStateBookingProcessingRule implements BookingProcessingR
                         .build();
                 return Optional.of(terminated);
             }
+            return visitNextRuleIfPresent(tenantContext, request, bookingNotices);
         }
         return Optional.empty();
     }

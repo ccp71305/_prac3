@@ -71,8 +71,7 @@ public class LocationEnrichment {
     private Location enrichLocation(
         Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
         if(location != null) {
-            LocationAdditionalInfo locationAdditionalInfo =
-                getSingleLocationAdditionalInfo(location, enrichedAttributes);
+            LocationAdditionalInfo locationAdditionalInfo = enrichedAttributes.getLocationAdditionalInfoForLocation(location).orElse(null);
             if (locationAdditionalInfo != null && locationAdditionalInfo.isResolved()) {
                 // override with enriched UNLOC
                 location.setIdentifierType(LocationIdentifierType.UNLOC);
@@ -125,20 +124,5 @@ public class LocationEnrichment {
             geographyService.findAlias(
                 locationAdditionalInfo.getGeography().getLocationId(), ownerNetworkParticipantId);
         return alias.map(Alias::getAlias).orElse(null);
-    }
-
-    private LocationAdditionalInfo getSingleLocationAdditionalInfo(
-        Location location, EnrichedAttributes enrichedAttributes) {
-
-        return enrichedAttributes
-            .getTransactionLocationInfoList()
-            .stream()
-            .filter(
-                locationAdditionalInfo ->
-                    locationAdditionalInfo.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue())
-                        && locationAdditionalInfo.getLocationType() == location.getLocationType()
-                        && locationAdditionalInfo.isResolved())
-            .findFirst()
-            .orElse(null);
     }
 }

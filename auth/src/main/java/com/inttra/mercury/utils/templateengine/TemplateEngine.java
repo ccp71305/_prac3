@@ -1,5 +1,6 @@
 package com.inttra.mercury.utils.templateengine;
 
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.Client;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
@@ -21,6 +22,7 @@ public class TemplateEngine {
 
     private static Template headerItemsResponseTemplate;
     private static Template menuItemsResponseTemplate;
+    private static Template moduleItemsResponseTemplate;
 
 
     public TemplateEngine() {
@@ -36,6 +38,7 @@ public class TemplateEngine {
 
             headerItemsResponseTemplate = cfg.getTemplate("menus/headerItemsResponse.json");
             menuItemsResponseTemplate = cfg.getTemplate("menus/menuItemsResponse.json");
+            moduleItemsResponseTemplate = cfg.getTemplate("menus/moduleItemsResponse.json");
         } catch (IOException e) {
             log.error("Failed Freemarker Initialization", e);
             e.printStackTrace();
@@ -54,16 +57,21 @@ public class TemplateEngine {
         return writer.toString();
     }
 
-    public String prepareheaderItemsResponseTemplate(Map<String, String> urls) throws IOException, TemplateException {
+    public String prepareheaderItemsResponseTemplate(EnvironmentConfig urls) throws IOException, TemplateException {
         Writer writer = new StringWriter();
         headerItemsResponseTemplate.process(urls, writer);
         return writer.toString();
     }
 
-    public String prepareMenuItemsResponseTemplate(Map<String, String> urls) throws IOException, TemplateException {
+    public String prepareMenuItemsResponseTemplate(EnvironmentConfig urls) throws IOException, TemplateException {
         Writer writer = new StringWriter();
         menuItemsResponseTemplate.process(urls, writer);
         return writer.toString();
     }
 
+    public String prepareModuleItemsResponseTemplate(EnvironmentConfig urls) throws IOException, TemplateException {
+        Writer writer = new StringWriter();
+        moduleItemsResponseTemplate.process(urls, writer);
+        return writer.toString();
+    }
 }

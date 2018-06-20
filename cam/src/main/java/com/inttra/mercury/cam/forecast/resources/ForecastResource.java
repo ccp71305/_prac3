@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.resources.HttpStatus;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -43,6 +44,7 @@ import java.util.List;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Forecast API")
 public class ForecastResource {
     private final ForecastService forecastService;
     private final ForecastImportService forecastImportService;

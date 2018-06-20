@@ -71,6 +71,7 @@ public class MetaData implements WorkflowAware {
         public static final String INTEGRATION_PROFILE_ID = "integrationProfileId";
         public static final String INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
         public static final String INTERCHANGE_CONTROL_REFERENCENUMBER = "interchangeControlReferenceNumber";
+        public static final String DOCUMENT_CONTROL_NUMBER = "documentControlNumber";
         public static final String MFT_ID = "mftId";
         public static final String FORMAT_ID = "formatId";
         public static final String TARGET_ID = "targetId";

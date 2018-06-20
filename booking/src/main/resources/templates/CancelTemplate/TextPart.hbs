@@ -19,8 +19,8 @@ Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{~/if ~}}
-{{~#if Contract.carrierReferenceNumber}}
-Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~#if CarrierBookingNumber }}
+Carrier Booking Number:  {{CarrierBookingNumber}}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -70,9 +70,11 @@ CARRIER
 {{!-- Clean line break --}}
 
 CUSTOMER COMMENTS
-{{#each Contract.generalComments }}   {{ this }}
-{{else }}Not Provided
-{{/each ~}}
+{{~#each Contract.generalComments }}
+   {{ this }}
+{{~else }}
+   Not Provided
+{{~/each ~}}
 
 {{!-- Clean line break --}}
 
@@ -121,18 +123,18 @@ BOOKER
 {{!-- Clean line break --}}
 
 MESSAGE CONTACT(S)
-{{~#if Contract.transactionContact }}
-{{~#if Contract.transactionContact.name}}
-   Name:  {{Contract.transactionContact.name}}
+{{~#if transactionContact }}
+{{~#if transactionContact.name}}
+   Name:  {{transactionContact.name}}
 {{~/if ~}}
-{{~#isNotEmpty Contract.transactionContact.emails }}
-   Email Address:  {{join Contract.transactionContact.emails ", " }}
+{{~#isNotEmpty transactionContact.emails }}
+   Email Address:  {{join transactionContact.emails ", " }}
 {{~/isNotEmpty ~}}
-{{~#isNotEmpty Contract.transactionContact.phones }}
-   Phone Number:  {{join Contract.transactionContact.phones ", " }}
+{{~#isNotEmpty transactionContact.phones }}
+   Phone Number:  {{join transactionContact.phones ", " }}
 {{~/isNotEmpty ~}}
-{{#isNotEmpty Contract.transactionContact.faxes }}
-   Fax Number:  {{join Contract.transactionContact.faxes ", " }}
+{{#isNotEmpty transactionContact.faxes }}
+   Fax Number:  {{join transactionContact.faxes ", " }}
 {{~/isNotEmpty ~}}
 {{~ else }}
 Not Provided

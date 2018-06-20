@@ -6,14 +6,14 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public class ExternalConfirmRequestBookingProcessingRule implements BookingProcessingRule {
+public class ExternalConfirmRequestBookingProcessingRule extends AbstractBookingProcessingRule {
     private final ViewRecovery viewRecovery;
     private final Clock clock;
 
@@ -26,8 +26,8 @@ public class ExternalConfirmRequestBookingProcessingRule implements BookingProce
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> relatedBookingNotices) {
         BookingNoticeView bookingNoticeView = viewRecovery.recover(request);
-        if (bookingNoticeView.isConfirmed() || bookingNoticeView.isTerminated() || !bookingNoticeView.isValid()) {
-            return Optional.empty();
+        if (bookingNoticeView.isExternallyConfirmed()) {
+            return visitNextRuleIfPresent(tenantContext, request, relatedBookingNotices);
         }
 
         Optional<BookingNotice> confirm = relatedBookingNotices.stream()
@@ -44,6 +44,6 @@ public class ExternalConfirmRequestBookingProcessingRule implements BookingProce
                     .build();
             return Optional.of(event);
         }
-        return Optional.empty();
+        return visitNextRuleIfPresent(tenantContext, request, relatedBookingNotices);
     }
 }

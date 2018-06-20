@@ -15,5 +15,5 @@ import lombok.NoArgsConstructor;
 public class AcidConcentration {
     private AcidConcentrationType type;
 
-    private double value;
+    private Double value;
 }

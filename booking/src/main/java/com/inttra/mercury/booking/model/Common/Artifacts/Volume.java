@@ -19,5 +19,5 @@ public class Volume {
 
     private VolumeType volumeType;
 
-    private double volumeValue;
+    private Double volumeValue;
 }

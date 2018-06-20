@@ -10,18 +10,7 @@
           {
             "itemName": "scheduleSearch",
             "itemLabel": "Search",
-            "itemLinkUrl": "https://www.alpha.inttra.com/#/schedules"
-          }
-        ]
-      },
-      {
-        "itemName": "cargoInsurance",
-        "itemLabel": "Cargo Insurance",
-        "childItems": [
-          {
-            "itemName": "manageQuotes",
-            "itemLabel": "Manage Quotes",
-            "itemLinkUrl": "https://www.alpha.inttra.com/bkact/bkCargoRedirect#/cargoInsurance"
+            "itemLinkUrl": "${shipmentPortalURL}/#/schedules"
           }
         ]
       }
@@ -34,27 +23,43 @@
       {
         "itemName": "bookingCreateNew",
         "itemLabel": "Create New",
-        "itemLinkUrl": "https://www.alpha.inttra.com/bkact/bkCreate#/bkCreate/{ts}"
+        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}"
       },
       {
         "itemName": "bookFromSchedule",
         "itemLabel": "Book From Schedule",
-        "itemLinkUrl": "https://www.alpha.inttra.com/#/schedules"
+        "itemLinkUrl": "${shipmentPortalURL}/#/schedules"
       },
       {
         "itemName": "bookings",
         "itemLabel": "My Bookings",
-        "itemLinkUrl": "https://www.alpha.inttra.com/bkact/bkWorkspace#/workspace/{ts}"
+        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}"
       },
       {
         "itemName": "bookingTemplates",
         "itemLabel": "Templates",
-        "itemLinkUrl": "https://www.alpha.inttra.com/bkact/bkWorkspace#/workspace/{ts}"
+        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}"
       },
       {
         "itemName": "bookingSearch",
         "itemLabel": "Search",
-        "itemLinkUrl": "https://www.alpha.inttra.com/bkact/bkSearch#/bkSearch/{ts}"
+        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}"
+      }
+    ]
+  },
+  {
+    "itemName": "bookingNew",
+    "itemLabel": "Book",
+    "childItems": [
+      {
+        "itemName": "bookingCreateNew",
+        "itemLabel": "Create New",
+        "itemLinkUrl": "${bookingPortalURL}/#!/create"
+      },
+      {
+        "itemName": "bookings",
+        "itemLabel": "My Bookings",
+        "itemLinkUrl": "${bookingPortalURL}/#!/search"
       }
     ]
   },
@@ -69,27 +74,27 @@
           {
             "itemName": "siCreateNew",
             "itemLabel": "Create New",
-            "itemLinkUrl": "https://www.alpha.inttra.com/siact/create#/create/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/siact/create#/create/{ts}"
           },
           {
             "itemName": "siShippingInstructions",
             "itemLabel": "My Shipping Instructions",
-            "itemLinkUrl": "https://www.alpha.inttra.com/siact/siWorkspaceMenuClick?selectedPaneFromMenu=mysi&hashParams=/workspace/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/siact/siWorkspaceMenuClick?selectedPaneFromMenu=mysi&hashParams=/workspace/{ts}"
           },
           {
             "itemName": "siTemplates",
             "itemLabel": "Templates",
-            "itemLinkUrl": "https://www.alpha.inttra.com/siact/siWorkspaceMenuClick?selectedPaneFromMenu=template&hashParams=/workspace/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/siact/siWorkspaceMenuClick?selectedPaneFromMenu=template&hashParams=/workspace/{ts}"
           },
           {
             "itemName": "siDrafts",
             "itemLabel": "Drafts",
-            "itemLinkUrl": "https://www.alpha.inttra.com/siact/siWorkspaceMenuClick?selectedPaneFromMenu=draft&hashParams=/workspace/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/siact/siWorkspaceMenuClick?selectedPaneFromMenu=draft&hashParams=/workspace/{ts}"
           },
           {
             "itemName": "siSearch",
             "itemLabel": "Search",
-            "itemLinkUrl": "https://www.alpha.inttra.com/siact/searchSi#/search/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/siact/searchSi#/search/{ts}"
           }
         ]
       },
@@ -100,22 +105,22 @@
           {
             "itemName": "blCreateNew",
             "itemLabel": "Create New",
-            "itemLinkUrl": "https://www.alpha.inttra.com/blweb/create#/create/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/blweb/create#/create/{ts}"
           },
           {
             "itemName": "blBillsOfLading",
             "itemLabel": "My Bills Of Lading",
-            "itemLinkUrl": "https://www.alpha.inttra.com/blweb/workspace#/workspace/{ts}/myBL"
+            "itemLinkUrl": "${shipmentPortalURL}/blweb/workspace#/workspace/{ts}/myBL"
           },
           {
             "itemName": "blSharedBillsOfLading",
             "itemLabel": "BLs Shared with Me",
-            "itemLinkUrl": "https://www.alpha.inttra.com/blweb/workspace#/workspace/{ts}/sharedBL"
+            "itemLinkUrl": "${shipmentPortalURL}/blweb/workspace#/workspace/{ts}/sharedBL"
           },
           {
             "itemName": "blSearch",
             "itemLabel": "Search",
-            "itemLinkUrl": "https://www.alpha.inttra.com/blweb/search#/search/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/blweb/search#/search/{ts}"
           }
         ]
       },
@@ -126,22 +131,22 @@
           {
             "itemName": "evgmCreateNew",
             "itemLabel": "Create New",
-            "itemLinkUrl": "https://www.alpha.inttra.com/#/evgm/create"
+            "itemLinkUrl": "${shipmentPortalURL}/#/evgm/create"
           },
           {
             "itemName": "evgmSpreadsheetUpload",
             "itemLabel": "Spreadsheet Upload",
-            "itemLinkUrl": "https://www.alpha.inttra.com/#/evgm/createBulk"
+            "itemLinkUrl": "${shipmentPortalURL}/#/evgm/createBulk"
           },
           {
             "itemName": "myEvgms",
             "itemLabel": "My eVGMs",
-            "itemLinkUrl": "https://www.alpha.inttra.com/#/evgm/workSpace"
+            "itemLinkUrl": "${shipmentPortalURL}/#/evgm/workSpace"
           },
           {
             "itemName": "evgmSearch",
             "itemLabel": "Search",
-            "itemLinkUrl": "https://www.alpha.inttra.com/#/evgm/search"
+            "itemLinkUrl": "${shipmentPortalURL}/#/evgm/search"
           }
         ]
       }
@@ -158,12 +163,12 @@
           {
             "itemName": "oneClickTracking",
             "itemLabel": "One Click Tracking",
-            "itemLinkUrl": "https://www.alpha.inttra.com/track/trackView#/search/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/track/trackView#/search/{ts}"
           },
           {
             "itemName": "advancedTracking",
             "itemLabel": "Advanced Tracking",
-            "itemLinkUrl": "https://www.alpha.inttra.com/track/trackView#/advancedSearch/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/track/trackView#/advancedSearch/{ts}"
           }
         ]
       }
@@ -179,18 +184,18 @@
         "childItems": [
           {
             "itemName": "analyzeCreateNew",
-            "itemLabel": "Ccreate New",
-            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/create"
+            "itemLabel": "Create New",
+            "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/create"
           },
           {
             "itemName": "analyzeReports",
             "itemLabel": "My Reports",
-            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/workspace/myReports/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/workspace/myReports/{ts}"
           },
           {
             "itemName": "analyzeTemplates",
             "itemLabel": "Templates",
-            "itemLinkUrl": "https://www.alpha.inttra.com/reports/workspace#/workspace/myTemplates/{ts}"
+            "itemLinkUrl": "${shipmentPortalURL}/reports/workspace#/workspace/myTemplates/{ts}"
           }
         ]
       }

@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import java.time.LocalDateTime;
@@ -26,6 +27,7 @@ public class Date {
     @Size(max = 35, message = ERROR_999990)
     private String dateValue;
 
+    @DynamoDBTypeConvertedEnum
     private DateFormat dateFormat;
 
     public Date(LocalDateTime localDateTime) {

@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
@@ -188,7 +189,8 @@ public class OutboundServiceImpl implements OutboundService {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
                             metaData, subscriptionEvent, subscriptionTokens);
 
-                    EmailReferences emailReferences = getEmailReferences(booking);
+                    BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
+                    EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
                     // send to email.
                     List<String> recipients = subscription.getEmailActions()
                             .stream()
@@ -200,7 +202,8 @@ public class OutboundServiceImpl implements OutboundService {
 
                     subscriptionTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
 
-                    outboundEmailSender.sendSuccessEmail(copyOfContract, filteredRecipients, channel, emailReferences, booking.getDetails().size());
+                    outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract,
+                        filteredRecipients, channel, emailReferences, booking.getDetails().size());
                     eventLogger.logCloseRunEvent(subscriptionEvent, true, subscriptionTokens);
                 }
             }
@@ -347,17 +350,17 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    private EmailReferences getEmailReferences(Booking booking) {
-
-        if(!booking.calcState().isCarrierStatus()){
-            return EmailReferences.builder().build();
-        }
+    private BookingRequestContract getLatestCustomerContract(Booking booking) {
 
         // get Latest Active Booking Details (Request, Amend)
         List<BookingDetail> bookingDetailList = booking.getDetails().stream()
             .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
-        BookingDetail latestBookingDetail = bookingDetailList != null && !bookingDetailList.isEmpty() ?
-            bookingDetailList.get(bookingDetailList.size() -1) : null;
+        return (BookingRequestContract)(bookingDetailList != null && !bookingDetailList.isEmpty() ?
+            bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
+    }
+
+    private EmailReferences getEmailReferences(Contract latestBookingDetail) {
+
         // Add Shipment ID
         String shipmentId = getReferenceValue(latestBookingDetail, ReferenceType.ShipmentID);
         log.debug(String.format("EmailReference : ShipmentId : %s" ,shipmentId));
@@ -374,14 +377,14 @@ public class OutboundServiceImpl implements OutboundService {
             .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
     }
 
-    private String getReferenceValue(BookingDetail bookingDetail, ReferenceType referenceType) {
-        if(bookingDetail != null && bookingDetail.getPayload() != null){
-            return bookingDetail.getPayload().calcTransactionReferences().stream()
+    private String getReferenceValue(Contract contract, ReferenceType referenceType) {
+        if(contract != null){
+            return contract.calcTransactionReferences().stream()
                     .filter(x -> referenceType.toString().equals(x.calcReferenceType()))
-                    .map(x -> x.getReferenceValue()).findFirst().orElse("");
+                    .map(x -> x.getReferenceValue()).findFirst().orElse(null);
         }
 
-        return "";
+        return null;
     }
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {

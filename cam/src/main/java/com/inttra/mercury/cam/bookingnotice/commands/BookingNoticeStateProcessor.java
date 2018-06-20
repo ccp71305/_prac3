@@ -7,7 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeFinder;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingProcessingService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -63,7 +63,7 @@ public class BookingNoticeStateProcessor {
     private Optional<BookingEvent> processRequest(TenantContext tenantContext, BookingNotice bookingNoticeRequest) {
         final List<BookingNotice> relatedBookingNotices =
                 bookingNoticeFinder.findRelatedBookingNotices(tenantContext, bookingNoticeRequest);
-        Optional<BookingEvent> bookingProjection = bookingProcessingService.getBookingProjection(tenantContext, bookingNoticeRequest, relatedBookingNotices);
+        Optional<BookingEvent> bookingProjection = bookingProcessingService.process(tenantContext, bookingNoticeRequest, relatedBookingNotices);
         bookingProjection.ifPresent(bookingEvent -> bookingEventsAttacher.attach(bookingNoticeRequest, singletonList(bookingEvent)));
         return bookingProjection;
     }
