@@ -11,6 +11,7 @@ import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,7 +44,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(comparingDouble(CustomerSummary::getForecastedTeu).reversed())
+                .sorted(createTopLoadedComparator())
                 .limit(limit)
                 .collect(toList());
     }
@@ -90,6 +91,21 @@ public class CustomerSummaryService {
                 .map(e -> reducer.toWeeklySummary(e.getKey(), e.getValue()))
                 .sorted(comparingInt(CustomerWeeklySummary::getYearAndWeek))
                 .collect(toList());
+    }
+
+    private Comparator<CustomerSummary> createTopLoadedComparator() {
+        final Comparator<CustomerSummary> byForecastedTeu =
+                comparingDouble(CustomerSummary::getForecastedTeu).reversed();
+
+        final Comparator<CustomerSummary> byFulfilledPercentage =
+                comparingDouble(CustomerSummary::getFulfilledPercentage).reversed();
+
+        final Comparator<CustomerSummary> byBookedPercentage =
+                comparingDouble(CustomerSummary::getBookedPercentage).reversed();
+
+        return byForecastedTeu
+                .thenComparing(byFulfilledPercentage)
+                .thenComparing(byBookedPercentage);
     }
 
     private Map<String, List<ForecastAggregate>> groupByCustomerId(List<ForecastAggregate> forecasts) {
