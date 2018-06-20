@@ -10,11 +10,13 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRHaulageParty;
 import com.inttra.mercury.booking.model.request.types.BRHaulagePartyType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -64,10 +66,13 @@ public class PartyValidations {
   public static final String ERROR_224099 = "224099";
   public static final String ERROR_224101 = "224101";
   public static final String ERROR_215285 = "215285";
+  public static final String ERROR_214002 = "214002";
 
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
+
+    private static final List<PaymentTermType> freightTypeAcceptedList = Arrays.asList(PaymentTermType.PayableElsewhere, PaymentTermType.Prepaid, PaymentTermType.Collect);
 
   public List<ValidationError> checkPartyIdAlias(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
@@ -92,6 +97,21 @@ public class PartyValidations {
       }
     }
     return errors;
+  }
+
+  public List<ValidationError> checkFreightPayerCharges(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+
+      List<ValidationError> validationErrorList = new ArrayList<>();
+      // check for Freight term
+      TransactionParty freightParty = bookingRequestContract.getParty(PartyRole.FreightPayer);
+      if(freightParty != null && freightParty.getCharges() != null && !freightParty.getCharges().isEmpty()) {
+          freightParty.getCharges().stream().forEach(charge -> {
+            if(!freightTypeAcceptedList.contains(charge.getPaymentTerm())) {
+                validationErrorList.add(ValidationError.builder(messages, ERROR_214002).build());
+            }
+          });
+      }
+      return validationErrorList;
   }
 
   private ValidationError constructResolutionsErrors(TransactionParty contractParty) {
