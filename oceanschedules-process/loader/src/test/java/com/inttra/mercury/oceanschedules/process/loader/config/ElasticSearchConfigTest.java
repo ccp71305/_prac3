@@ -1,9 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class ElasticSearchConfigTest {
 
     private ElasticSearchConfig config = new ElasticSearchConfig();

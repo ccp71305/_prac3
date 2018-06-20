@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
-import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
 import java.util.List;
@@ -26,17 +25,14 @@ import lombok.extern.slf4j.Slf4j;
 public class OceanScheduleLoaderTask {
 
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
-    private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final TransshipmentAndUploadTask transshipmentAndUploadTask;
     private final EventLogger eventLogger;
 
     @Inject
-    public OceanScheduleLoaderTask(S3WorkspaceService s3WorkspaceService,
-            OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+    public OceanScheduleLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
             TransshipmentAndUploadTask transshipmentAndUploadTask,
             EventLogger eventLogger) {
-        this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.transshipmentAndUploadTask = transshipmentAndUploadTask;
         this.eventLogger = eventLogger;

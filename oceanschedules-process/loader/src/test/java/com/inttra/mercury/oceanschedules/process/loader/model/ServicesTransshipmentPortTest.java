@@ -1,12 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.loader.model;
 
-
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
+import mockit.integration.junit4.JMockit;
+import static org.junit.Assert.assertEquals;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
-import static org.junit.Assert.assertEquals;
-
+@RunWith(JMockit.class)
 public class ServicesTransshipmentPortTest {
 
     ServicesTransshipmentPort servicesTransshipmentPort;
@@ -78,7 +79,7 @@ public class ServicesTransshipmentPortTest {
                 leg1ServiceName,
                 transshipmentPortUncode,
                 leg2ServiceName
-                );
+        );
         assertEquals(transshipmentPortUncode, servicesTransshipmentPort.getTransshipmentPortUncode());
     }
 

@@ -1,33 +1,34 @@
 package com.inttra.mercury.oceanschedules.process.loader.model;
 
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
-import org.junit.Before;
-import org.junit.Test;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.*;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class ElasticSearchOSRecordTest {
 
     private ElasticSearchOSRecord elasticSearchOSRecord;
     private String stringValue;
-    private List<Map<String,Object>> legs = new ArrayList<>();
+    private List<Map<String, Object>> legs = new ArrayList<>();
     private String stringValue2;
-    private List<Map<String,Object>> legs2 = new ArrayList<>();
+    private List<Map<String, Object>> legs2 = new ArrayList<>();
 
     @Before
     public void setUp() {
-        Map<String,Object> leg = new HashMap<>();
+        Map<String, Object> leg = new HashMap<>();
         leg.put("key1", "value1");
         leg.put("key2", "value2");
         legs.add(leg);
         stringValue = "test";
 
-        Map<String,Object> leg2 = new HashMap<>();
+        Map<String, Object> leg2 = new HashMap<>();
         leg2.put("key3", "value3");
         leg2.put("key4", "value4");
         legs2.add(leg2);

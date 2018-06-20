@@ -10,6 +10,21 @@ import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConf
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.ALL_SERVICE_TS_PORT_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.CARRIER_ID_FIELD_NAME;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.CARRIER_SERVICE_TS_PORT_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.DESTINATION_LEGS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.DIRECT_WITH_TS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.PORT_PAIRS_WITH_LEGS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.PORT_PAIR_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.POTENTIAL_TS_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SERVICE_LOAD_PORT_VIEW;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SQL_CODE;
+import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.VALID_TS_VIEW;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import javax.ws.rs.ProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -22,29 +37,14 @@ import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.storage.StorageLevel;
 
-import javax.ws.rs.ProcessingException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.ALL_SERVICE_TS_PORT_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.CARRIER_ID_FIELD_NAME;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.CARRIER_SERVICE_TS_PORT_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.DESTINATION_LEGS_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.DIRECT_WITH_TS_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.PORT_PAIRS_WITH_LEGS_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.PORT_PAIR_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.POTENTIAL_TS_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SERVICE_LOAD_PORT_VIEW;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SQL_CODE;
-import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.VALID_TS_VIEW;
-
-@Slf4j
 /**
  * Provides method to create dataset associated with OS Loader
  */
+@Slf4j
 public class SparkUtil {
-    private static final ObjectMapper MAPPER = ObjectMapperUtil.getDefaultMapper().setPropertyNamingStrategy(PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
+
+    private static final ObjectMapper MAPPER = ObjectMapperUtil.getDefaultMapper().setPropertyNamingStrategy(
+            PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
 
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
 
@@ -98,10 +98,10 @@ public class SparkUtil {
                 servicesTransshipmentPort.setTransshipmentPortUncode(servicesTSFields[2]);
                 servicesTransshipmentPort.setLeg2ServiceName(servicesTSFields[3]);
                 /*
-                if (missingFields) {
-                    log.warn("Line has missing fields: {}", line);
-                }
-                */
+                 * if (missingFields) {
+                 * log.warn("Line has missing fields: {}", line);
+                 * }
+                 */
             } else {
                 log.warn("Line does not have 4 fields: " + servicesTSFields.length);
                 log.warn("Line -> '{}'", line);
@@ -111,7 +111,6 @@ public class SparkUtil {
         }
         return servicesTransshipmentPort;
     };
-
 
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
@@ -186,28 +185,28 @@ public class SparkUtil {
     /**
      * Create SparkConf object with the following configuration:
      * <p>
-     *     Configurable SparkConf keys<br>
-     *     Values set by SparkConfig object<br>
-     *     <li>spark.app.name</li>
-     *     <li>spark.driver.maxResultSize</li>
-     *     <li>spark.driver.memory</li>
-     *     <li>spark.executor.memory</li>
-     *     <li>spark.hadoop.fs.s3a.attempts.maximum</li>
-     *     <li>spark.hadoop.fs.s3a.fast.upload</li>
-     *     <li>spark.hadoop.validateOutputSpecs</li>
-     *     <li>spark.kryoserializer.buffer</li>
-     *     <li>spark.executor.instance</li>
-     *     <li>spark.executor.cores</li>
-     *     <li>spark.local.dir</li><br>
-     *     Values set by ElasticSearchConfig object<br>
-     *     <li>es.resource</li>
-     *     <li>es.nodes</li><br><br>
-     *     Non-configurable SparkConf keys<br>
-     *     <li>spark.hadoop.fs.s3a.aws.credentials.provider</li>
-     *     <li>spark.serializer</li>
-     *     <li>es.nodes.wan.only</li>
-     *     <li>es.nodes.discovery</li>
-     *     <li>es.nodes.ingest.only</li><br><br>
+     * Configurable SparkConf keys<br>
+     * Values set by SparkConfig object<br>
+     * <li>spark.app.name</li>
+     * <li>spark.driver.maxResultSize</li>
+     * <li>spark.driver.memory</li>
+     * <li>spark.executor.memory</li>
+     * <li>spark.hadoop.fs.s3a.attempts.maximum</li>
+     * <li>spark.hadoop.fs.s3a.fast.upload</li>
+     * <li>spark.hadoop.validateOutputSpecs</li>
+     * <li>spark.kryoserializer.buffer</li>
+     * <li>spark.executor.instance</li>
+     * <li>spark.executor.cores</li>
+     * <li>spark.local.dir</li><br>
+     * Values set by ElasticSearchConfig object<br>
+     * <li>es.resource</li>
+     * <li>es.nodes</li><br><br>
+     * Non-configurable SparkConf keys<br>
+     * <li>spark.hadoop.fs.s3a.aws.credentials.provider</li>
+     * <li>spark.serializer</li>
+     * <li>es.nodes.wan.only</li>
+     * <li>es.nodes.discovery</li>
+     * <li>es.nodes.ingest.only</li><br><br>
      * </p>
      *
      * @param appName - Name of Spark application
@@ -218,10 +217,10 @@ public class SparkUtil {
      * @return - Configured SparkConf object
      */
     public static SparkConf createSparkConf(String appName,
-                                            String currentElasticSearchIndexName,
-                                            SparkConfig sparkConfig,
-                                            ElasticSearchConfig esConfig,
-                                            Class[] registeredClasses) {
+            String currentElasticSearchIndexName,
+            SparkConfig sparkConfig,
+            ElasticSearchConfig esConfig,
+            Class[] registeredClasses) {
 
         SparkConf conf = new SparkConf()
                 .setAppName(appName)
@@ -242,18 +241,19 @@ public class SparkUtil {
             conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), tempFolder);
         }
 
-        String esNodes = esConfig.getEndpointUrl().replaceAll("^.*://","") + ":" + String.valueOf(esConfig.getEsPort().intValue());
+        String esNodes = esConfig.getEndpointUrl().replaceAll("^.*://", "") + ":" + String.valueOf(esConfig.getEsPort().intValue());
         log.info("ES Node = {}", esNodes);
         conf.set(SparkConfigKeys.ES_NODES.getKey(), esNodes);
-        conf.set(SparkConfigKeys.ES_NODES_WAN_ONLY.getKey(),"true");
-        conf.set(SparkConfigKeys.ES_NODES_DISCOVERY.getKey(),"false");
-        conf.set(SparkConfigKeys.ES_NODES_INGEST_ONLY.getKey(),"false");
+        conf.set(SparkConfigKeys.ES_NODES_WAN_ONLY.getKey(), "true");
+        conf.set(SparkConfigKeys.ES_NODES_DISCOVERY.getKey(), "false");
+        conf.set(SparkConfigKeys.ES_NODES_INGEST_ONLY.getKey(), "false");
 
         String esResource = currentElasticSearchIndexName + "/" + esConfig.getEsResourceType();
         conf.set(SparkConfigKeys.ES_RESOURCE.getKey(), esResource);
 
         // Non yaml configurable
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.
+                getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
         conf.registerKryoClasses(registeredClasses);
         return conf;
@@ -263,13 +263,14 @@ public class SparkUtil {
      * Creates a Dataset with a view name of "portPairs" containing port pairs loaded from the given source folder
      * (one or more files will be uploaded).
      * Assumes each source file is in JSON format, matching PortPairSchedule structure
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @param sourceFolder - S3 "path" of source files.
-     *                     S3 path assumes to be s3a://[bucket]/[path_to_file]/
+     * S3 path assumes to be s3a://[bucket]/[path_to_file]/
      * @return Dataset containing port pairs
      */
-    public static Dataset<Row> createPortPairDataset(SparkSession sparkSession, String sourceFolder)  {
-        Dataset<Row> dataset =  sparkSession.read().json(sourceFolder);
+    public static Dataset<Row> createPortPairDataset(SparkSession sparkSession, String sourceFolder) {
+        Dataset<Row> dataset = sparkSession.read().json(sourceFolder);
         persistDataset(dataset, PORT_PAIR_VIEW);
         return dataset;
     }
@@ -278,9 +279,10 @@ public class SparkUtil {
      * Creates a Dataset with a view name of "allServiceTsPorts" containing service transshipment ports
      * loaded from the given source file.
      * Assumes source file is a tab-delimited file appropriately defined to satisfy ServicesTransshipmentPort
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @param sourceFile - S3 "path" of source file.
-     *                     S3 path assumes to be s3a://[bucket]/[path_to_file]/[filename]
+     * S3 path assumes to be s3a://[bucket]/[path_to_file]/[filename]
      * @return Dataset containing service transshipment ports
      */
     public static Dataset<Row> createTransshipmentDataset(JavaSparkContext javaSparkContext, SparkSession sparkSession, String sourceFile) {
@@ -293,13 +295,14 @@ public class SparkUtil {
     /**
      * Returns first carrier ID from distinct list of Carrier ID's from "portPairs" view
      * Assumes only one carrier ID will be found in "portPairs" view
+     *
      * @param portPairs - "portPairs" dataset
      * @return String - selected carrier ID
      */
     public static String getCarrierIdFromPortPairs(Dataset<Row> portPairs) {
         List<String> carrierIdList = portPairs.select(CARRIER_ID_FIELD_NAME).distinct().as(Encoders.STRING()).collectAsList();
         int carrierCount = carrierIdList.size();
-        if ( carrierCount != 1) {
+        if (carrierCount != 1) {
             throw new ProcessingException(String.format("Was expecting to find only one carrierID, but found %s", carrierCount));
         }
         return carrierIdList.get(0);
@@ -307,6 +310,7 @@ public class SparkUtil {
 
     /**
      * Creates a Dataset with a view name of "carrierServiceTsPorts", containing service transshipment ports for the given carrier id
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @param carrierId - Carrier ID selection criteria
      * @return Dataset containing filtered service transshipment ports
@@ -317,6 +321,7 @@ public class SparkUtil {
 
     /**
      * Creates a Dataset with a view name of "serviceLoadPort", containing a distinct list of carrierId, serviceName, loadPort
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing distinct carrierId, serviceName, loadPort values.
      */
@@ -327,6 +332,7 @@ public class SparkUtil {
     /**
      * Creates a Dataset with a view name of "destinationLegs", containing port-pairs where
      * load_port of leg 2 is the same as the destination port of leg 1
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing port-pairs representing the second leg of a transshipment
      */
@@ -338,6 +344,7 @@ public class SparkUtil {
      * Creates a Dataset with a view name of "portPairWithLegs", containing two sets of port-pairs
      * Where the first set of port-pairs represents the first leg of a transshipment and the
      * second set of port-pairs represents the second leg
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing all possible combinations of leg1 to leg2 transshipments
      */
@@ -349,6 +356,7 @@ public class SparkUtil {
      * Creates a Dataset with a view name of "potentialTS", containing two sets of port-pairs
      * which represent potential transshipments.
      * "portPairWithLegs' view is filtered by 'serviceLoadPort' view reducing the number of possible transshipments
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing potential transshipments
      */
@@ -361,6 +369,7 @@ public class SparkUtil {
      * which represent valid transshipments.
      * "potentialTS' view is filtered by 'carrierServiceTsPorts' view reducing the number of possible transshipments
      * to contain only valid transshipments
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing valid transshipments
      */
@@ -371,6 +380,7 @@ public class SparkUtil {
     /**
      * Creates a Dataset with a view name of "directWithTs", containing a complete list of posrt-pairs
      * Those with no legs (direct port-pair) and those with transshipments
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing direct schedules and schedules with transshipments
      */
@@ -380,6 +390,7 @@ public class SparkUtil {
 
     /**
      * Creates a Dataset within the given SparkSession, from the given SQL Code, assigning it the given viewName
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @param sqlCode - SQL Code to be executed within the given SparkSession
      * @param resultViewName - View name to be assigned to the resulting dataset
@@ -393,6 +404,7 @@ public class SparkUtil {
 
     /**
      * Persists the dataset and assigns the given name to the dataset
+     *
      * @param dataset - Dataset to be persisted
      * @param viewName - Name of view to be assigned to the dataset
      */
@@ -406,6 +418,7 @@ public class SparkUtil {
     /**
      * Convenience method that will perform the required tasks to create a dataset
      * representing a complete list of direct and transshipment port pairs
+     *
      * @param sparkSession - SparkSession which will have a reference to the dataset
      * @return Dataset containing direct schedules and schedules with transshipments converted to a JavaRDD
      */
@@ -415,12 +428,13 @@ public class SparkUtil {
         createPortPairsWithLegs(sparkSession);
         createPotentialTransshipments(sparkSession);
         createValidTransshipments(sparkSession);
-        Dataset<Row> directWithTs =  createDirectPortPairWithValidTransshipments(sparkSession);
+        Dataset<Row> directWithTs = createDirectPortPairWithValidTransshipments(sparkSession);
         return mapDirectPortPairWithTransshipmentDatasetToJavaRDD(directWithTs);
     }
 
     /**
      * Maps a dataset containing only Direct Port-Pairs to a JavaRDD object
+     *
      * @param directPortPair - Dataset containing direct port-pairs only
      * @return JavaRDD object where the rows have ElasticSearchOSRecord type
      */
@@ -430,6 +444,7 @@ public class SparkUtil {
 
     /**
      * Maps a dataset containing Direct and Transshipment Port-Pairs to a JavaRDD object
+     *
      * @param directPortPairWithTranshipment - Dataset containing direct and transshipment port-pairs
      * @return JavaRDD object where the rows have ElasticSearchOSRecord type
      */
@@ -438,4 +453,3 @@ public class SparkUtil {
     }
 
 }
-

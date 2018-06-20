@@ -5,28 +5,28 @@ import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConf
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
+import static com.inttra.mercury.oceanschedules.process.loader.tasks.TransshipmentAndUploadTask.S3A_PREFIX;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.Verifications;
+import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
+import static org.junit.Assert.assertEquals;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
-import static com.inttra.mercury.oceanschedules.process.loader.tasks.TransshipmentAndUploadTask.S3A_PREFIX;
-import static org.junit.Assert.assertEquals;
-
+@RunWith(JMockit.class)
 public class TransshipmentAndUploadTaskTest {
 
     private OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig = new OceanSchedulesLoaderConfig();
@@ -99,11 +99,15 @@ public class TransshipmentAndUploadTaskTest {
         s3Config.setS3ConfigBucket("a");
         s3Config.setS3ServiceTranshipment("a");
         oceanSchedulesLoaderConfig.setS3Config(s3Config);
-        new Expectations() {{
-            oceanSchedulesLoaderConfig.getS3Config(); times = 1;
-            SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, anyString); times = 1;
-            result = new IOException("fake error");
-        }};
+        new Expectations() {
+            {
+                oceanSchedulesLoaderConfig.getS3Config();
+                times = 1;
+                SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, anyString);
+                times = 1;
+                result = new IOException("fake error");
+            }
+        };
 
         String actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
@@ -118,10 +122,14 @@ public class TransshipmentAndUploadTaskTest {
         s3Config.setS3ConfigBucket("a");
         s3Config.setS3ServiceTranshipment("a");
         oceanSchedulesLoaderConfig.setS3Config(s3Config);
-        new Expectations() {{
-            oceanSchedulesLoaderConfig.getS3Config(); times = 1;
-            SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, anyString); times = 1;
-        }};
+        new Expectations() {
+            {
+                oceanSchedulesLoaderConfig.getS3Config();
+                times = 1;
+                SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, anyString);
+                times = 1;
+            }
+        };
 
         String actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
@@ -137,7 +145,7 @@ public class TransshipmentAndUploadTaskTest {
         String actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "getLatestCarrierSubFolder",
-                bucket, carrierFolder );
+                bucket, carrierFolder);
     }
 
     @Test
@@ -151,21 +159,23 @@ public class TransshipmentAndUploadTaskTest {
         subDirs.add(expectedResult);
         subDirs.add(bucket + "/" + carrierFolder + "/1001/1");
 
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(bucket, carrierFolder);
-            result = subDirs;
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(bucket, carrierFolder);
+                result = subDirs;
+            }
+        };
 
         String actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "getLatestCarrierSubFolder",
-                bucket, carrierFolder );
+                bucket, carrierFolder);
         assertEquals(expectedResult, actualResult);
     }
 
     @Test
     public void testCreatePortPairDatasetValid(@Mocked SparkUtil sparkUtil,
-                                               @Mocked Dataset dataset) {
+            @Mocked Dataset dataset) {
         String scac = "scac";
         String bucket = "bucket";
         String folder = "os/scac/folder";
@@ -183,44 +193,47 @@ public class TransshipmentAndUploadTaskTest {
         subDirs.add(bucket + "/" + folder + "/" + file);
         subDirs.add(bucket + "/" + folder + "/1001/1");
 
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = subDirs;
-            sparkUtil.createPortPairDataset(sparkSession, anyString);
-            result = dataset;
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subDirs;
+                sparkUtil.createPortPairDataset(sparkSession, anyString);
+                result = dataset;
+            }
+        };
 
         Dataset actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "createPortPairDataset",
-                sparkSession, scac );
+                sparkSession, scac);
         assertEquals(dataset, actualResult);
     }
 
     @Test
     public void testCreateSparkConfValid(@Mocked SparkUtil sparkUtil,
-                                         @Mocked SparkConf sparkConf) {
+            @Mocked SparkConf sparkConf) {
         String scac = "scac";
         String index = "index";
-        new Expectations() {{
-            SparkUtil.createSparkConf(anyString, anyString, (SparkConfig)any, (ElasticSearchConfig)any, (Class[])any);
-            result = sparkConf;
-        }};
+        new Expectations() {
+            {
+                SparkUtil.createSparkConf(anyString, anyString, (SparkConfig) any, (ElasticSearchConfig) any, (Class[]) any);
+                result = sparkConf;
+            }
+        };
 
         SparkConf actualResult = Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "createSparkConf",
-                scac, index );
+                scac, index);
         assertEquals(sparkConf, actualResult);
     }
 
-
     @Test
     public void testCreateTransshipmentsAndUploadToES(@Mocked SparkUtil sparkUtil,
-                                                      @Mocked SparkConf sparkConf,
-                                                      @Mocked JavaSparkContext javaSparkContext,
-                                                      @Mocked Dataset dataset,
-                                                      @Mocked JavaEsSpark javaEsSpark) {
+            @Mocked SparkConf sparkConf,
+            @Mocked JavaSparkContext javaSparkContext,
+            @Mocked Dataset dataset,
+            @Mocked JavaEsSpark javaEsSpark) {
         String scac = "scac";
         String index = "index";
         String bucket = "bucket";
@@ -239,17 +252,19 @@ public class TransshipmentAndUploadTaskTest {
         subDirs.add(bucket + "/" + folder + "/" + file);
         subDirs.add(bucket + "/" + folder + "/1001/1");
 
-        new Expectations() {{
-            SparkUtil.createSparkConf(anyString, anyString, (SparkConfig)any, (ElasticSearchConfig)any, (Class[])any);
-            result = sparkConf;
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = subDirs;
-        }};
+        new Expectations() {
+            {
+                SparkUtil.createSparkConf(anyString, anyString, (SparkConfig) any, (ElasticSearchConfig) any, (Class[]) any);
+                result = sparkConf;
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subDirs;
+            }
+        };
 
         Deencapsulation.invoke(
                 transshipmentAndUploadTask,
                 "createTransshipmentsAndUploadToES",
-                scac, index );
+                scac, index);
 
     }
 
