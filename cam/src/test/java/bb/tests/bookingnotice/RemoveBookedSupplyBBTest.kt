@@ -127,10 +127,6 @@ class RemoveBookedSupplyBBTest {
                     "scac": "COSU"
                 },
                 "parties": [
-                    {
-                        "partyType": "Consignor",
-                        "partnerAlias": "CONSIGN1"
-                    }
                 ],
                 "firstMainCarriage": {
                     "portOfLoadUNLoc": "CNSHG",

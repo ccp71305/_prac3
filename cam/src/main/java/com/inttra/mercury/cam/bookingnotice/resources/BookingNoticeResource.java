@@ -64,6 +64,7 @@ public class BookingNoticeResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
+            log.error("Submitted invalid booking notices.", e);
             response = Response.status(Response.Status.BAD_REQUEST)
                     .entity(responseHandler.createValidationErrorResponse(e))
                     .build();
