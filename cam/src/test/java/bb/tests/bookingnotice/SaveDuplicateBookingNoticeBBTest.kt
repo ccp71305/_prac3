@@ -1,10 +1,7 @@
 package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
-import bb.functions.BookingNoticeFunctions
-import bb.functions.fromJson
-import bb.functions.shouldBe
-import bb.functions.toJson
+import bb.functions.*
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.customer.model.Customer
@@ -77,10 +74,6 @@ class SaveDuplicateBookingNoticeBBTest {
                         "scac": "XXXX"
                     },
                     "parties": [
-                        {
-                        "partyType": "Consignor",
-                        "partnerAlias": "CONSIGN1"
-                        }
                     ],
                     "firstMainCarriage": {
                         "portOfLoadUNLoc": "ZZZZZ",
@@ -123,10 +116,6 @@ class SaveDuplicateBookingNoticeBBTest {
                     "scac": "COSU"
                 },
                 "parties": [
-                    {
-                        "partyType": "Consignor",
-                        "partnerAlias": "CONSIGN1"
-                    }
                 ],
                 "firstMainCarriage": {
                     "portOfLoadUNLoc": "CNSHG",

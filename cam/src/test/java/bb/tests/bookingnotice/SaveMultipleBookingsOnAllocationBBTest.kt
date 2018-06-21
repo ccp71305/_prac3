@@ -291,8 +291,32 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "parentBookingRequestId": "1",
                     "sourceBookingNoticeId": "1",
                     "carrierId": 171,
-                    "portOfLoadByUnLoc": 222102,
-                    "portOfDischargeByUnLoc": 221999,
+                    "carrierName": "COSCO",
+                    "portOfLoad": {
+                      "locationId": 222102,
+                      "unlocCode": "CNSHG",
+                      "countryId": 1890,
+                      "locationName": "Shanghai Pt",
+                      "subdivisionName": "Shanghai",
+                      "countryName": "CHINA"
+                    },
+                    "portOfDischarge": {
+                      "locationId": 221999,
+                      "unlocCode": "CNTAO",
+                      "countryId": 1890,
+                      "locationName": "Qingdao Liuting International Apt",
+                      "subdivisionName": "Shandong",
+                      "countryName": "CHINA"
+                    },
+                    "yearAndWeek": {
+                      "year": 2018,
+                      "week": 13
+                    },
+                    "consignor": {
+                      "customerKey": "${savedCustomer.customerKey}",
+                      "name": "John The Consignor",
+                      "alias": "CONSIGN1"
+                    },
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -475,8 +499,32 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "parentBookingRequestId": "2",
                     "sourceBookingNoticeId": "2",
                     "carrierId": 171,
-                    "portOfLoadByUnLoc": 222102,
-                    "portOfDischargeByUnLoc": 221999,
+                    "carrierName": "COSCO",
+                    "portOfLoad": {
+                      "locationId": 222102,
+                      "unlocCode": "CNSHG",
+                      "countryId": 1890,
+                      "locationName": "Shanghai Pt",
+                      "subdivisionName": "Shanghai",
+                      "countryName": "CHINA"
+                    },
+                    "portOfDischarge": {
+                      "locationId": 221999,
+                      "unlocCode": "CNTAO",
+                      "countryId": 1890,
+                      "locationName": "Qingdao Liuting International Apt",
+                      "subdivisionName": "Shandong",
+                      "countryName": "CHINA"
+                    },
+                    "yearAndWeek": {
+                      "year": 2018,
+                      "week": 13
+                    },
+                    "consignor": {
+                      "customerKey": "${savedCustomer.customerKey}",
+                      "name": "John The Consignor",
+                      "alias": "CONSIGN1"
+                    },
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {

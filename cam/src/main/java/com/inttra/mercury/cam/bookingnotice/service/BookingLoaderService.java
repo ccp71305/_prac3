@@ -11,7 +11,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
 import com.inttra.mercury.cam.redshift.model.BookingRecord;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
-import com.inttra.mercury.cam.redshift.model.PartyType;
+import com.inttra.mercury.cam.bookingnotice.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
 import java.util.ArrayList;
@@ -27,8 +27,8 @@ import static com.inttra.mercury.cam.bookingnotice.model.BookingState.CANCEL;
 import static com.inttra.mercury.cam.bookingnotice.model.BookingState.CONFIRM;
 import static com.inttra.mercury.cam.bookingnotice.model.BookingState.DECLINE;
 import static com.inttra.mercury.cam.bookingnotice.model.BookingState.REQUEST;
-import static com.inttra.mercury.cam.redshift.model.PartyType.Consignee;
-import static com.inttra.mercury.cam.redshift.model.PartyType.Shipper;
+import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Consignee;
+import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Shipper;
 import static com.inttra.mercury.cam.redshift.model.ReferenceType.CarrierBookingNumber;
 import static com.inttra.mercury.cam.redshift.model.ReferenceType.CarrierContractNumber;
 import static com.inttra.mercury.cam.redshift.model.ReferenceType.ConsigneeReference;

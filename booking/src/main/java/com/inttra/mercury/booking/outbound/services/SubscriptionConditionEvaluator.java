@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -75,10 +76,10 @@ public class SubscriptionConditionEvaluator {
 
     private Map<String, String> getValuesForConditionEvaluation(Booking booking) {
         Map<String, String> valuesMap = new HashMap<>();
-        Location placeOfReceipt = getPlaceOfReceipt(booking);
-        Location portOfLoad = getPortOfLoad(booking);
-        Location bookingOffice = getBookingOffice(booking);
-        Location bookersLocation = getBookersLocation(booking);
+        Geography placeOfReceipt = getPlaceOfReceipt(booking);
+        Geography portOfLoad = getPortOfLoad(booking);
+        Geography bookingOffice = getBookingOffice(booking);
+        Geography bookersLocation = getBookersLocation(booking);
 
         valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, booking.calcState().getContextCode());
         
@@ -112,41 +113,23 @@ public class SubscriptionConditionEvaluator {
 
 
 
-    private String getUnlocCode(Location location) {
-        if(location != null) {
-            return location.getIdentifierValue();
-        }
-        return "";
+    private String getUnlocCode(Geography geography) {
+        return geography != null ? Strings.nullToEmpty(geography.getUnLocode()) : "";
     }
 
-    private String getCountryCode(Location location) {
-        if(location != null && location.getCountry() != null &&
-            location.getCountry().getCountryCodeType() != null &&
-            CountryCodeType.ISO.toString().equals(location.getCountry().getCountryCodeType())) {
-            return  location.getCountry().getCountryCodeValue();
-        }
-        return "";
+    private String getCountryCode(Geography geography) {
+        return geography != null ? getCountryCodeFromGeography(geography) : "";
     }
 
-    private Location getPlaceOfReceipt(Booking booking) {
-        BookingState bookingState =  booking.calcState();
-        switch (bookingState) {
-            case REQUEST:
-            case AMEND:
-                return getTransactionLocation(booking, Arrays.asList(bookingState), LocationType.PlaceOfReceipt);
-
-            case CANCEL:
-            case PENDING:
-            case CONFIRM:
-            case DECLINE:
-                return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.PlaceOfReceipt);
-
-            default:
-                return null;
-        }
+    private Geography getPlaceOfReceipt(Booking booking) {
+        return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.PlaceOfReceipt);
     }
 
-    private Location getPortOfLoad(Booking booking) {
+    private Geography getBookingOffice(Booking booking) {
+        return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
+    }
+
+    private Geography getPortOfLoad(Booking booking) {
         BookingState bookingState =  booking.calcState();
         switch (bookingState) {
             case REQUEST:
@@ -164,102 +147,55 @@ public class SubscriptionConditionEvaluator {
         }
     }
 
-    private Location getBookingOffice(Booking booking) {
-        BookingState bookingState =  booking.calcState();
-        switch (bookingState) {
-            case REQUEST:
-            case AMEND:
-                return getTransactionLocation(booking, Arrays.asList(bookingState), LocationType.BookingOffice);
-
-            case CANCEL:
-            case PENDING:
-            case CONFIRM:
-            case DECLINE:
-                return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
-
-            default:
-                return null;
-        }
-    }
-
-    private Location getBookersLocation(Booking booking) {
+    private Geography getBookersLocation(Booking booking) {
         NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
         if(networkParticipant != null && networkParticipant.getAddress() != null) {
              String geoLocationId = networkParticipant.getAddress().stream()
                  .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
              if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                 Optional<Geography> geography = geographyService.getGeographyById(Integer.valueOf(geoLocationId));
-                 if(geography.isPresent()){
-                     Optional<Country> country = geographyService.getCountryById(geography.get().getCountryId());
-                     String unlocCode = geography.map(Geography::getUnLocode).orElse(null);
-                     String countryCodeValue = getCountryCodeValue(country.get());
-                     return Location.builder().identifierType(LocationIdentifierType.UNLOC)
-                         .identifierValue(unlocCode)
-                         .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
-                             .countryCodeType(CountryCodeType.ISO.toString())
-                             .countryCodeValue(countryCodeValue)
-                             .build()).build();
-                 }
+                 return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
              }
         }
         return null;
     }
 
-    private String getCountryCodeValue(Country country) {
-        if(country != null){
-            return country.getIdentifiers().stream().filter(x -> x.getType() == CountryIdentifierType.ISOAlpha2)
-                .findFirst().map(x -> x.getValue()).orElse(null);
-        }
-        return null;
-    }
-
-    private Location getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {
-        List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
-            .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
-        if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()){
-            Contract contract = filteredBookingDetails.get(filteredBookingDetails.size() -1).getPayload();
-            EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
-
-            Optional<TransportLeg> mainCarriageTransLeg = contract.calcTrasnportLegs().stream()
-                .filter(x -> TransportStageType.MainCarriage.equals(x.getStage())).findFirst();
-
-            return resolveLocation(mainCarriageTransLeg.map(TransportLeg::getStartLocation).orElse(null), enrichedAttributes);
-        }
-
-        return null;
-    }
-
-    private Location getTransactionLocation(Booking booking, List<BookingState> bookingStateList, LocationType locationType) {
+    private Geography getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {
         List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
             .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
         if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()) {
-            Contract latestContract = filteredBookingDetails.get(filteredBookingDetails.size() -1).getPayload();
+            Contract contract = filteredBookingDetails.get(filteredBookingDetails.size() -1).getPayload();
             EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
-            if(latestContract != null) {
-                Location location = latestContract.getTransactionLocations().stream()
-                    .filter(x -> locationType.equals(x.getLocationType())).findFirst().orElse(null);
-                return resolveLocation(location,enrichedAttributes);
+            if(contract != null && enrichedAttributes != null) {
+                Location mainCarriageStartLocation =  contract.calcTrasnportLegs().stream()
+                    .filter(x -> TransportStageType.MainCarriage.equals(x.getStage()))
+                    .map(TransportLeg::getStartLocation).findFirst().orElse(null);
+                return enrichedAttributes.getLocationAdditionalInfoForLocation(mainCarriageStartLocation)
+                    .map(LocationAdditionalInfo::getGeography).orElse(null);
             }
         }
 
         return null;
     }
 
-    private Location resolveLocation(Location sourceLocation, EnrichedAttributes enrichedAttributes) {
-        if(sourceLocation != null) {
-            if(LocationIdentifierType.UNLOC.equals(sourceLocation.getIdentifierType())) {
-                return  sourceLocation;
+    private Geography getTransactionLocation(Booking booking, List<BookingState> bookingStateList, LocationType locationType) {
+        List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
+            .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
+        if(filteredBookingDetails != null && !filteredBookingDetails.isEmpty()) {
+            EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
+            if(enrichedAttributes != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
+                return enrichedAttributes.getTransactionLocationInfoList().stream().filter(locationAdditionalInfo ->
+                locationType.equals(locationAdditionalInfo.getLocationType())).map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
             }
-            else if(LocationIdentifierType.PartnerAlias.equals(sourceLocation.getLocationType()) &&
-                enrichedAttributes != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
-                Optional<LocationAdditionalInfo> locationAdditionalInfo =  enrichedAttributes.getTransactionLocationInfoList().stream()
-                    .filter(x -> x.getLocationType().equals(sourceLocation.getLocationType())
-                        && x.getIdentifierValue().equals(sourceLocation.getIdentifierValue()))
-                    .findFirst();
-                if(locationAdditionalInfo.isPresent()) {
-                    String unlocCode = locationAdditionalInfo.map(LocationAdditionalInfo::getGeography).map(Geography::getUnLocode).orElse("");
-                    return Location.builder().identifierType(LocationIdentifierType.UNLOC).identifierValue(unlocCode).build();
-                }
+        }
+        return null;
+    }
+
+    private String getCountryCodeFromGeography(Geography geography) {
+        if(geography != null) {
+            Country country = geographyService.getCountryById(geography.getCountryId()).orElse(null);
+            if(country != null && country.getIdentifiers() != null) {
+                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                    .map(CountryIdentifier::getValue).findFirst().orElse("");
             }
         }
         return null;

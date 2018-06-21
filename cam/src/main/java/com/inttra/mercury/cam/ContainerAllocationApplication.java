@@ -6,6 +6,7 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.cam.allocation.resources.AllocationResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeLoadResource;
+import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeReportResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeResource;
 import com.inttra.mercury.cam.bookingnotice.resources.BookingNoticeSearchResource;
 import com.inttra.mercury.cam.clientconfig.ClientConfigurationResource;
@@ -101,6 +102,7 @@ public class ContainerAllocationApplication extends InttraServer<ContainerAlloca
         resourceList.add(BookingNoticeResource.class);
         resourceList.add(BookingNoticeLoadResource.class);
         resourceList.add(BookingNoticeSearchResource.class);
+        resourceList.add(BookingNoticeReportResource.class);
         resourceList.add(ClientConfigurationResource.class);
         resourceList.add(AllocationResource.class);
         resourceList.add(CustomerResource.class);

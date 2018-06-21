@@ -90,7 +90,10 @@ class SaveInvalidBookingNoticeBBTest {
                 }, {
                     "freightForwarderReference" : " ",
                     "message" : "Invalid port of discharge AAAAA"
-            } ]
+                }, {
+                    "freightForwarderReference":" ",
+                    "message":"Invalid Shipper customer alias (CONSIGN1)"
+                } ]
         }
         """
     }

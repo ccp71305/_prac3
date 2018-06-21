@@ -13,7 +13,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.redshift.model.BookingRecord;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
-import com.inttra.mercury.cam.redshift.model.PartyType;
+import com.inttra.mercury.cam.bookingnotice.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
 import java.util.List;

@@ -18,6 +18,7 @@ import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -66,15 +67,11 @@ public class AllocationService implements BookingEventHandler {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
-
-    public List<Allocation> updateAllocationsQuantity(final String forecastId,
-                                                      final String supplyId,
-                                                      final int quantity,
-                                                      final User user) {
+    public List<Allocation> updateAllocationsQuantity(TenantContext tenantContext, String forecastId,
+                                                      String supplyId, int quantity) {
         // find allocations through forecast and supply to verify inttraCompanyId
-        final int inttraCompanyId = user.getCompanyId();
-        final Optional<Forecast> optionalForecast = forecastService.findOne(inttraCompanyId, forecastId);
-        final Optional<Supply> optionalSupply = supplyService.findOne(inttraCompanyId, supplyId);
+        final Optional<Forecast> optionalForecast = forecastService.findOne(tenantContext, forecastId);
+        final Optional<Supply> optionalSupply = supplyService.findOne(tenantContext, supplyId);
 
         if (!optionalForecast.isPresent() || !optionalSupply.isPresent()) {
             throw new ForecastSupplyNotFoundException(forecastId, supplyId);
@@ -89,7 +86,7 @@ public class AllocationService implements BookingEventHandler {
         final Allocation latestAllocation = this.generateOrGetUpdatedAllocation(forecastId, supplyId, quantity,
                 forecast.getGlobalParticipantId(), forecast.getYearAndWeek(), optionalAllocation);
 
-        return saveAllocation(quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations(), supply.getDetails().getContractId());
+        return  saveAllocation(tenantContext, quantity, optionalAllocation, latestAllocation, forecast.getAllocations(), supply.getAllocations(), supply.getDetails().getContractId());
     }
 
     public List<RichAllocation> findRichAllocations(final String ffRef, final AllocationSearchCriteria searchCriteria) {
@@ -184,7 +181,7 @@ public class AllocationService implements BookingEventHandler {
         }
     }
 
-    private List<Allocation> saveAllocation(int quantity, Optional<Allocation> optionalAllocation,
+    private List<Allocation> saveAllocation(TenantContext tenantContext, int quantity, Optional<Allocation> optionalAllocation,
                                             Allocation latestAllocation, List<Allocation> forecastAllocations,
                                             List<Allocation> supplyAllocations, String contractId) {
         // return unique set that contains all allocations from forecast and supply
@@ -206,21 +203,17 @@ public class AllocationService implements BookingEventHandler {
         } else if (quantity == 0) {
             allocationsResult.remove(latestAllocation);
 
-            removeBookingFromContract(latestAllocation, contractId);
+            removeBookingFromContract(tenantContext, latestAllocation, contractId);
             allocationDao.delete(latestAllocation);
         }
         return new ArrayList<>(allocationsResult);
     }
 
-    private void removeBookingFromContract(Allocation latestAllocation, String contractId) {
+    private void removeBookingFromContract(TenantContext tenantContext, Allocation latestAllocation, String contractId) {
         if (latestAllocation.getBookings() != null) {
-            for (AllocationBooking booking : latestAllocation.getBookings()) {
-                contractService.updateContracts(contractId, AllocationBooking.builder()
-                        .matchId(booking.getMatchId())
-                        .allocationId(latestAllocation.getAllocationId())
-                        .bookedTeu(TERMINATING_INDICATOR)
-                        .build());
-            }
+            latestAllocation.getBookings().forEach(booking ->
+                    contractService.onAllocationRemoved(tenantContext, contractId, booking)
+            );
         }
     }
 

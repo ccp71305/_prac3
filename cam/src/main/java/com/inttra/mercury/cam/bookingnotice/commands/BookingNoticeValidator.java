@@ -6,20 +6,28 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
+import com.inttra.mercury.cam.bookingnotice.model.Party;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.model.CustomerUnit;
+import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.bookingnotice.model.PartyType;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -29,6 +37,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Consignee;
+import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Shipper;
 import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
@@ -39,6 +49,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final GeographyClient geographyClient;
     private final ErrorMessagesService errorMessagesService;
+    private final CustomerService customerService;
     private final Clock clock;
 
     public interface BookingErrorMessages {
@@ -52,17 +63,20 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String INVALID_STATE = "cfast.error.bookingnotice.state.invalid";
         String FFREF_REQUEST_DUPLICATE = "cfast.error.bookingnotice.ffref.duplicate";
         String FFREF_REQUEST_BLANK = "cfast.error.bookingnotice.ffref.blank";
+        String SAIL_DATE_BLANK = "cfast.error.bookingnotice.saildate.blank";
+        String CANNOT_RESOLVE_ALIAS = "cfast.error.bookingnotice.customer.invalid";
     }
 
     @Inject
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
-                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService, Clock clock) {
+                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.errorMessagesService = errorMessagesService;
         this.bookingNoticeService = bookingNoticeService;
+        this.customerService = customerService;
         this.clock = clock;
     }
 
@@ -110,15 +124,34 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         Optional<NetworkParticipant> carrier = validateCarrier(tenantContext, errors, bookingNoticeRequest.getCarrier());
         Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, bookingNoticeRequest.getFirstMainCarriage());
         Optional<Geography> portOfDischarge = validateLastMainCarriage(errors, bookingNoticeRequest.getLastMainCarriage());
+        Optional<YearAndWeek> yearAndWeek = validateSailDate(errors, bookingNoticeRequest.getCreatedDateTimeUTC());
 
-        if (errors.isEmpty() && carrier.isPresent() && portOfLoad.isPresent() && portOfDischarge.isPresent()) {
+        Optional<Customer> shipperCustomer = Optional.empty();
+        Optional<Party> shipperParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Shipper);
+        if (shipperParty.isPresent()) {
+            shipperCustomer = validateParty(errors, tenantContext, shipperParty.get(), Shipper);
+        }
+        Optional<Customer> consigneeCustomer = Optional.empty();
+        Optional<Party> consigneeParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Consignee);
+        if (consigneeParty.isPresent()) {
+            consigneeCustomer = validateParty(errors, tenantContext, consigneeParty.get(), Consignee);
+        }
+
+        if (errors.isEmpty() && carrier.isPresent()
+                && portOfLoad.isPresent() && portOfDischarge.isPresent()
+                && yearAndWeek.isPresent()) {
+            NetworkParticipant carrierParticipant = carrier.get();
             BookingEvent.RequestAccepted requestAccepted = BookingEvent.RequestAccepted.builder()
                     .tenantContext(tenantContext)
                     .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                     .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
-                    .carrierId(carrier.get().getId())
-                    .portOfLoadByUnLoc(portOfLoad.get().getLocationId())
-                    .portOfDischargeByUnLoc(portOfDischarge.get().getLocationId())
+                    .carrierId(carrierParticipant.getId())
+                    .carrierName(carrierParticipant.getName())
+                    .portOfLoad(new Seaport(portOfLoad.get()))
+                    .portOfDischarge(new Seaport(portOfDischarge.get()))
+                    .yearAndWeek(yearAndWeek.get())
+                    .consignor(shipperCustomer.map(CustomerUnit::of).orElse(null))
+                    .consignee(consigneeCustomer.map(CustomerUnit::of).orElse(null))
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(requestAccepted);
@@ -136,6 +169,29 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .build();
             return Collections.singletonList(requestRejected);
         }
+    }
+
+    private Optional<Customer> validateParty(List<ErrorString> errors, TenantContext tenantContext, Party party, PartyType partyType) {
+        Optional<Customer> partyCustomer = getCustomerForParty(tenantContext, party);
+        if (partyCustomer.isPresent()) {
+            return partyCustomer;
+        } else {
+            errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, partyType, party.getPartnerAlias()));
+            return Optional.empty();
+        }
+    }
+
+    private Optional<Customer> getCustomerForParty(TenantContext tenantContext, Party party) {
+        return customerService.getByAlias(tenantContext.getGlobalParticipantId(), party.getPartnerAlias());
+    }
+
+    private Optional<YearAndWeek> validateSailDate(List<ErrorString> errors, LocalDateTime createdDateTimeUTC) {
+        if (createdDateTimeUTC == null) {
+            errors.add(ErrorString.wrap(BookingErrorMessages.SAIL_DATE_BLANK));
+            return Optional.empty();
+        }
+        YearAndWeek yearAndWeek = new YearAndWeek(createdDateTimeUTC);
+        return Optional.of(yearAndWeek);
     }
 
     private void validateFfRef(TenantContext tenantContext, BookingNotice bookingNoticeRequest, List<ErrorString> errors) {

@@ -19,8 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.redshift.model.PartyType.Consignee;
-import static com.inttra.mercury.cam.redshift.model.PartyType.Shipper;
+import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Consignee;
+import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Shipper;
 import static java.util.stream.Collectors.toList;
 
 @Slf4j
