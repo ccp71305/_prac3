@@ -3,6 +3,7 @@ package com.inttra.mercury.connections.service;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.*;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
@@ -19,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +67,12 @@ public class ConnectionInvitationServiceTest {
         participantConnection.setAlias("blah");
         participantConnection.setActive(true);
 
+        ConnectionDetails connectionDetails = new ConnectionDetails();
+        connectionDetails.setSourceNetworkParticipantId(2);
+        connectionDetails.setTargetNetworkParticipantId(101);
+        connectionDetails.setType(ConnectionType.CARRIER);
+        connectionDetails.setActive(true);
+
         try {
             Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
             Assert.assertTrue(false);
@@ -101,6 +109,21 @@ public class ConnectionInvitationServiceTest {
         assertThat(connection).isPresent();
         assertThat(connection.get().getManagingParticipant().getId()).isEqualTo(loggedInClient.getId());
         assertThat(connection.get().getParticipant().getId()).isEqualTo(carrierParticipant.getId());
+
+        //Connection Already Exists scenario
+
+        //Given
+        given(connectionsDao.searchConnectionDetails(new ConnectionsSearchCriteria(ConnectionType.CARRIER,
+                ModuleType.ContainerAllocationManagement, null, 2,null, false)))
+                .willReturn(Arrays.asList(connectionDetails));
+        try {
+            //When
+            connectionInvitationService.connect(participantConnection);
+            Assert.assertTrue(false);
+            //Then
+        } catch (InputValidationException ive) {
+            Assert.assertTrue(true);
+        }
 
     }
 }
