@@ -45,8 +45,8 @@ public class MercuryRequestLoggingFilter implements ContainerRequestFilter {
         if (containerRequestContext.getSecurityContext() != null 
                 && containerRequestContext.getSecurityContext().getUserPrincipal() != null) {
             InttraPrincipal principal = (InttraPrincipal)containerRequestContext.getSecurityContext().getUserPrincipal();
-            MDC.put(MDC_TAG.USER.getValue(), "USER: " + principal.getPrincipalType());
-            MDC.put(MDC_TAG.COMPANY.getValue(), "COMPANY: " + principal.getId());
+            MDC.put(MDC_TAG.USER.getValue(), principal.getPrincipalType() + ": " + principal.getId());
+            MDC.put(MDC_TAG.COMPANY.getValue(), "COMPANY: " + principal.getCompanyId());
         }
         
         String mdc_value = UUID.randomUUID().toString();
