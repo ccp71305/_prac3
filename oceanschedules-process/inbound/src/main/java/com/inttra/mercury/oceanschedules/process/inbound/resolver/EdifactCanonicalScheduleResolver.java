@@ -65,8 +65,7 @@ public class EdifactCanonicalScheduleResolver {
                     }
                 }
             } else {
-                informationLogger.addMessage(NO_VOYAGE_NUMBER);
-                log.warn(NO_VOYAGE_NUMBER);
+                informationLogger.addWarnLog(NO_VOYAGE_NUMBER);
             }
         };
     }
@@ -77,8 +76,7 @@ public class EdifactCanonicalScheduleResolver {
                 EdifactDate edifactDate = edifactSchedule.getDocumentDate();
                 canonicalSchedule.setDocumentTimestamp(resolveDate(edifactDate.getDateValue()));
             } else {
-                informationLogger.addMessage(NO_DOCUMENT_DATE);
-                log.warn(NO_DOCUMENT_DATE);
+                informationLogger.addWarnLog(NO_DOCUMENT_DATE);
             }
         };
     }
@@ -106,8 +104,7 @@ public class EdifactCanonicalScheduleResolver {
             } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
                 canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
             } else {
-                informationLogger.addMessage(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
-                log.warn(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
+                informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
             }
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
@@ -143,12 +140,10 @@ public class EdifactCanonicalScheduleResolver {
                 String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
                 return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
             } else {
-                informationLogger.addMessage(INVALID_DATE_FORMAT);
-                log.warn(INVALID_DATE_FORMAT);
+                informationLogger.addWarnLog(INVALID_DATE_FORMAT);
             }
         } catch (DateTimeParseException e) {
-            informationLogger.addMessage(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
-            log.warn(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
+            informationLogger.addWarnLog(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
         }
         return null;
     }
@@ -164,8 +159,7 @@ public class EdifactCanonicalScheduleResolver {
             } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
                 canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
             } else {
-                informationLogger.addMessage(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
-                log.warn(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
+                informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
             }
         };
     }
@@ -181,8 +175,7 @@ public class EdifactCanonicalScheduleResolver {
                     }
                 }
             } else {
-                informationLogger.addMessage(NO_SERVICE_NAME);
-                log.warn(NO_SERVICE_NAME);
+                informationLogger.addWarnLog(NO_SERVICE_NAME);
             }
         };
     }

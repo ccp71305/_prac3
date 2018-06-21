@@ -82,7 +82,6 @@ public class PortPairPersister {
             } catch (Exception e) {
                 deleteFiles(fileNameList, bucketName);
                 return false;
-                //TODO Log Errors
             }
         }
         return false;
@@ -103,8 +102,7 @@ public class PortPairPersister {
             s3WorkspaceService.putObject(bucketName, destinationFileName, content);
             fileNameList.add(destinationFileName);
         } catch (JsonProcessingException jsonProcessingException) {
-            informationLogger.addMessage(String.format("Json Processing Exception for scac: %s", key));
-            log.error(String.format("Json Processing Exception for scac: %s", key), jsonProcessingException);
+            informationLogger.addErrorLog(String.format("Json Processing Exception for scac: %s", key));
         }
     }
 
@@ -113,8 +111,7 @@ public class PortPairPersister {
         for (Entry entry : portPairSchedulesByScacCode.entrySet()) {
             int size = ((List) entry.getValue()).size();
             int fileCount = (int) Math.ceil((double) size / schedulesPerFileLimit);
-            informationLogger.addMessage(String.format("Number of files to be generated: %d for scac: %s", fileCount, entry.getKey()));
-            log.info(String.format("Number of files to be generated: %d for scac: %s", fileCount, entry.getKey()));
+            informationLogger.addInfoLog(String.format("Number of files to be generated: %d for scac: %s", fileCount, entry.getKey()));
             expectedFileCount += fileCount;
         }
         return expectedFileCount;

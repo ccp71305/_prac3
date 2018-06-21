@@ -45,14 +45,12 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(content, EdifactScheduleWrapper.class);
         if (edifactScheduleWrapper == null) {
-            informationLogger.addMessage(NO_CONTENT);
-            log.warn(NO_CONTENT);
+            informationLogger.addWarnLog(NO_CONTENT);
             return new ArrayList<>();
         }
         List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         if (edifactSchedules == null) {
-            informationLogger.addMessage(NO_SCHEDULES);
-            log.warn(NO_SCHEDULES);
+            informationLogger.addWarnLog(NO_SCHEDULES);
             return new ArrayList<>();
         }
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
@@ -82,8 +80,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             }
             canonicalSchedule.setPorts(ports);
         } else {
-            informationLogger.addMessage(NO_PORTS);
-            log.warn(NO_PORTS);
+            informationLogger.addWarnLog(NO_PORTS);
         }
     }
 

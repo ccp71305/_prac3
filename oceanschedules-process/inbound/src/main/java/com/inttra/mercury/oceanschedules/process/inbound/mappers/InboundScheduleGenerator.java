@@ -53,16 +53,14 @@ public class InboundScheduleGenerator {
         if (responseString != null) {
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                informationLogger.addMessage(EDIFACT_FILE);
-                log.info(EDIFACT_FILE);
+                informationLogger.addInfoLog(EDIFACT_FILE);
                 canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
             } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                informationLogger.addMessage(ANSI_FILE);
-                log.info(ANSI_FILE);
+                informationLogger.addInfoLog(ANSI_FILE);
                 canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
-                informationLogger.addMessage(String.format("Canonical Schedules before validation: %d", canonicalSchedules.size()));
+                informationLogger.addInfoLog(String.format("Canonical Schedules before validation: %d", canonicalSchedules.size()));
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
                 canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
                 if (!canonicalSchedules.isEmpty()) {

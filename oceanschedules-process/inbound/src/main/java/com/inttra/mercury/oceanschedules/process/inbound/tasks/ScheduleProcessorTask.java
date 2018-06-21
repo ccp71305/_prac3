@@ -88,34 +88,29 @@ public class ScheduleProcessorTask {
 
                 try {
                     metaData = getMetaData(message);
-                    informationLogger.addMessage(String.format("Message received: %s", message.getBody()));
+                    informationLogger.addInfoLog(String.format("Message received: %s", message.getBody()));
                     runId = UUID.randomUUID().toString();
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
-                    informationLogger.addMessage(String.format("Start Event - Inbound Published with RunID: %s", runId));
-                    log.info(String.format("Start Event - Inbound Published with RunID: %s", runId));
+                    informationLogger.addInfoLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
                     fileName = metaData.getFileName();
                     envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
-                    informationLogger.addMessage(String.format("Processing file: %s", fileName));
-                    log.info("Processing file: {}", fileName);
+                    informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
                     if (canonicalSchedules != null) {
-                        informationLogger.addMessage(String.format("Canonical Schedules after validation: %d", canonicalSchedules.size()));
+                        informationLogger.addInfoLog(String.format("Canonical Schedules after validation: %d", canonicalSchedules.size()));
                         Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                         portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
                     }
-                    informationLogger.addMessage(String.format("Successfully processed file: %s", fileName));
-                    log.info("Successfully processed file: {}", fileName);
+                    informationLogger.addInfoLog(String.format("Successfully processed file: %s", fileName));
                     result = true;
                 } catch (Exception ex) {
-                    informationLogger.addMessage(String.format("Failed processed file: %s", fileName));
-                    log.error("Failed processing file: {}", fileName, ex);
+                    informationLogger.addErrorLog(String.format("Failed processed file: %s", fileName));
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
-                        informationLogger.addMessage(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        log.info(String.format("Close Event - Inbound Published with RunID: %s", runId));
+                        informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
                         String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }

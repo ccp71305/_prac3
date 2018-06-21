@@ -42,8 +42,8 @@ public class InformationLogger {
     /**
      * Save list of messages as a JSON formatted file to S3
      *
-     * @param bucket - S3 bucket name
-     * @param folder - S3 prefix
+     * @param bucket    - S3 bucket name
+     * @param folder    - S3 prefix
      * @param clearList - Indicator to clear list after persisting
      *                  True means to clear list
      *                  False means to maintain list as is
@@ -68,6 +68,7 @@ public class InformationLogger {
 
     /**
      * Adds a string message to list of messages
+     *
      * @param message - String content to be recorded
      */
     public void addMessage(String message) {
@@ -86,5 +87,20 @@ public class InformationLogger {
      */
     public void clearList() {
         messages.clear();
+    }
+
+    public void addInfoLog(String message) {
+        addMessage(message);
+        log.info(message);
+    }
+
+    public void addWarnLog(String message) {
+        addMessage(message);
+        log.warn(message);
+    }
+
+    public void addErrorLog(String message) {
+        addMessage(message);
+        log.error(message);
     }
 }
