@@ -3,6 +3,7 @@ package com.inttra.mercury.users.providers.ptui.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
@@ -125,10 +126,20 @@ public class PTUIUserService {
     }
 
     public void unsuspend(String loginName) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+        if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE) ||
+                ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         ptuiUserDao.unsuspendUser(loginName);
     }
 
     public void unlockUser(String loginName) {
         ptuiUserDao.unlockUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        ptuiUserDao.setPassword(changePasswordRequest);
     }
 }

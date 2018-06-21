@@ -21,29 +21,35 @@
     "itemLabel": "Book",
     "childItems": [
       {
-        "itemName": "bookingCreateNew",
-        "itemLabel": "Create New",
-        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}"
-      },
-      {
-        "itemName": "bookFromSchedule",
-        "itemLabel": "Book From Schedule",
-        "itemLinkUrl": "${shipmentPortalURL}/#/schedules"
-      },
-      {
-        "itemName": "bookings",
-        "itemLabel": "My Bookings",
-        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}"
-      },
-      {
-        "itemName": "bookingTemplates",
-        "itemLabel": "Templates",
-        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}"
-      },
-      {
-        "itemName": "bookingSearch",
-        "itemLabel": "Search",
-        "itemLinkUrl": "${shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}"
+        "itemName": "bookingsub",
+        "itemLabel": "Booking",
+        "childItems": [
+          {
+            "itemName": "bookingCreateNew",
+            "itemLabel": "Create New",
+            "itemLinkUrl": "${shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}"
+          },
+          {
+            "itemName": "bookFromSchedule",
+            "itemLabel": "Book From Schedule",
+            "itemLinkUrl": "${shipmentPortalURL}/#/schedules"
+          },
+          {
+            "itemName": "bookings",
+            "itemLabel": "My Bookings",
+            "itemLinkUrl": "${shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}"
+          },
+          {
+            "itemName": "bookingTemplates",
+            "itemLabel": "Templates",
+            "itemLinkUrl": "${shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}"
+          },
+          {
+            "itemName": "bookingSearch",
+            "itemLabel": "Search",
+            "itemLinkUrl": "${shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}"
+          }
+        ]
       }
     ]
   },
@@ -52,14 +58,20 @@
     "itemLabel": "Book",
     "childItems": [
       {
-        "itemName": "bookingCreateNew",
-        "itemLabel": "Create New",
-        "itemLinkUrl": "${bookingPortalURL}/#!/create"
-      },
-      {
-        "itemName": "bookings",
-        "itemLabel": "My Bookings",
-        "itemLinkUrl": "${bookingPortalURL}/#!/search"
+        "itemName": "bookingsub",
+        "itemLabel": "Booking",
+        "childItems": [
+          {
+            "itemName": "bookingCreateNew",
+            "itemLabel": "Create New",
+            "itemLinkUrl": "${bookingPortalURL}/#!/create"
+          },
+          {
+            "itemName": "bookings",
+            "itemLabel": "My Bookings",
+            "itemLinkUrl": "${bookingPortalURL}/#!/search"
+          }
+        ]
       }
     ]
   },

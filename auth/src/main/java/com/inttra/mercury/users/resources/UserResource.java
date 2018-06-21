@@ -28,7 +28,6 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
@@ -96,7 +95,7 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{login}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User getUser(@PathParam("login") String loginName) {
         User user = getUserByLogin(loginName);
 
@@ -113,6 +112,71 @@ public class UserResource {
         }
 
         return user;
+    }
+
+    @POST
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public User addUser(User user) {
+        validateUserBeforeAdd(user);
+        User newUser = null;
+        try {
+            newUser = userService.createInttraUser(user);
+            oktaUserService.createUser(newUser);
+            tokenService.invalidateActiveOTTForUser(newUser.getUserId());
+            Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+
+            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                    + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
+            emailSender.sendUserActivationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
+                    user.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
+                    userMgmtCommEmailAddress);
+        } catch (WebApplicationException wae) {
+            //TODO: delete user or not - depending on decision to share same identity across environments
+            if (newUser != null) {
+                persistenceLayer.deleteUser(newUser.getUserId());
+            }
+            throw wae;
+        }
+
+        log.info("User Created : " + newUser);
+
+        return newUser;
+    }
+
+    @PUT
+    @Timed
+    @Path("/{userId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public User updateUser(User user, @PathParam("userId") int userId) {
+        //ToDo: need to encrypt Client Secret
+        if (userId == user.getUserId()) {
+            return persistenceLayer.updateUser(userId, user);
+        } else {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/activate")
+    public void activateUser(ChangePasswordRequest changePasswordRequest){
+        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+                !(validatePassword(changePasswordRequest.getNewPassword())) ||
+                Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+        User user = persistenceLayer.getUserById(tokenObj.getUserId());
+
+        if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
+            oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+            tokenService.invalidateToken(changePasswordRequest.getToken());
+            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
     }
 
     @POST
@@ -190,32 +254,44 @@ public class UserResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public User addUser(User user) {
-        validateUserBeforeAdd(user);
-        User newUser = null;
-        try {
-            newUser = userService.createInttraUser(user);
-            oktaUserService.createUser(newUser);
-            tokenService.invalidateActiveOTTForUser(newUser.getUserId());
-            Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+    @Path("/unlock")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void unlockUser(User user){
+        User targetUser = getUserByLogin(user.getLoginName());
 
-            String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                    + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
-            emailSender.sendUserActivationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
-                    user.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
-                    userMgmtCommEmailAddress);
-        } catch (WebApplicationException wae) {
-            //TODO: delete user or not - depending on decision to share same identity across environments
-            if (newUser != null) {
-                persistenceLayer.deleteUser(newUser.getUserId());
-            }
-            throw wae;
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.unlockUser(user.getLoginName());
+        } else {
+            oktaUserService.unlockUser(user.getLoginName());
         }
+    }
 
-        log.info("User Created : " + newUser);
+    @POST
+    @Timed
+    @Path("/suspend")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void suspendUser(User user){
+        User targetUser = getUserByLogin(user.getLoginName());
 
-        return newUser;
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.suspendUser(user.getLoginName());
+        } else {
+            oktaUserService.suspendUser(user.getLoginName());
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/unsuspend")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void unsuspendUser(User user){
+        User targetUser = getUserByLogin(user.getLoginName());
+
+        if (targetUser.isLegacyUser()) {
+            ptuiUserService.unsuspend(user.getLoginName());
+        } else {
+            oktaUserService.unsuspendUser(user.getLoginName());
+        }
     }
 
     @POST
@@ -241,56 +317,6 @@ public class UserResource {
                     userMgmtCommEmailAddress);
         } catch (Exception e) {
             log.error("Reset Password Failure for user: " + user.getLoginName(), e);
-        }
-    }
-
-    //TODO: Sunset below operation (Needs Chatbot Update)
-    @POST
-    @Timed
-    @Path("/{login}/unlock")
-    public void unlockUser(@PathParam("login") String loginName){
-        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(loginName)))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-        oktaUserService.unlockUser(loginName);
-    }
-
-    @POST
-    @Timed
-    @Path("/unlock")
-    public void unlockUser(User user){
-        User targetUser = getUserByLogin(user.getLoginName());
-
-        if (targetUser.isLegacyUser()) {
-            ptuiUserService.unlockUser(user.getLoginName());
-        } else {
-            oktaUserService.unlockUser(user.getLoginName());
-        }
-    }
-
-    @POST
-    @Timed
-    @Path("/suspend")
-    public void suspendUser(User user){
-        User targetUser = getUserByLogin(user.getLoginName());
-
-        if (targetUser.isLegacyUser()) {
-            ptuiUserService.suspendUser(user.getLoginName());
-        } else {
-            oktaUserService.suspendUser(user.getLoginName());
-        }
-    }
-
-    @POST
-    @Timed
-    @Path("/unsuspend")
-    public void unsuspendUser(User user){
-        User targetUser = getUserByLogin(user.getLoginName());
-
-        if (targetUser.isLegacyUser()) {
-            ptuiUserService.unsuspend(user.getLoginName());
-        } else {
-            oktaUserService.unsuspendUser(user.getLoginName());
         }
     }
 
@@ -332,43 +358,41 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/activate")
-    public void activateUser(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
-                !(validatePassword(changePasswordRequest.getNewPassword())) ||
-                Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+    @Path("/password/set")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void setPassword(ChangePasswordRequest changePasswordRequest){
+
+        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
+                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+                !(validatePassword(changePasswordRequest.getNewPassword()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
-        User user = persistenceLayer.getUserById(tokenObj.getUserId());
+        User user = getUserByLogin(changePasswordRequest.getLoginName());
 
-        if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
-            tokenService.invalidateToken(changePasswordRequest.getToken());
-            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+        if (user.isLegacyUser()) {
+            ptuiUserService.setPassword(changePasswordRequest);
         } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+
     }
 
-    @PUT
+    @GET
     @Timed
-    @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public User updateUser(User user, @PathParam("userId") int userId) {
-        //ToDo: need to encrypt Client Secret
-        if (userId == user.getUserId()) {
-            return persistenceLayer.updateUser(userId, user);
-        } else {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+    @Path("/{userId}/roles")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+        if (inttraCompanyId == null || inttraCompanyId == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+        return persistenceLayer.getUserRoles(userId, inttraCompanyId);
     }
 
     @POST
     @Timed
     @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
         for (UserRole userRole : userRoles) {
             if (!(userRole.getUserId() == userId) && userRole.getInttraCompanyId().equals(0)) {
@@ -381,15 +405,12 @@ public class UserResource {
         }
     }
 
-    @GET
+    @DELETE
     @Timed
     @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
-        if (inttraCompanyId == null || inttraCompanyId == 0) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-        return persistenceLayer.getUserRoles(userId, inttraCompanyId);
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteUserRoles(@PathParam("userId") int userId) {
+        persistenceLayer.deleteRoles(userId);
     }
 
     @GET
@@ -397,14 +418,6 @@ public class UserResource {
     @Path("/{userId}/companies")
     public List<UserCompany> getUserCompanies(@PathParam("userId") int userId) {
         return persistenceLayer.getUserCompanies(userId);
-    }
-
-    @DELETE
-    @Timed
-    @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void deleteUserRoles(@PathParam("userId") int userId) {
-        persistenceLayer.deleteRoles(userId);
     }
 
     @POST
@@ -420,7 +433,8 @@ public class UserResource {
     @GET
     @Timed
     @Path("/list")
-    public List<User> listUsers(@QueryParam("inttraCompanyId") String inttraCompanyId) {
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<User> listUsersForACompany(@QueryParam("inttraCompanyId") String inttraCompanyId) {
         if (Strings.isNullOrEmpty(inttraCompanyId)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -455,33 +469,33 @@ public class UserResource {
         }
 
         if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
-            throwError(user, MISSING_USER_NAME);
+            throwUserCreationError(user, MISSING_USER_NAME);
         }
 
         if (user.getCompanyId() == null || user.getCompanyId() == 0) {
-            throwError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
+            throwUserCreationError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
         }
 
         if (!(emailValidator.validate(user.getLoginName()))) {
-            throwError(user, LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            throwUserCreationError(user, LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
         }
 
         if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
-            throwError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            throwUserCreationError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
             if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
-                throwError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+                throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
 
         if (persistenceLayer.getUserbyLogin(user.getLoginName()) != null) {
-            throwError(user, USER_ALREADY_EXISTS_ERROR_MESSAGE);
+            throwUserCreationError(user, USER_ALREADY_EXISTS_ERROR_MESSAGE);
         }
     }
 
-    private void throwError(User user, String errorMessage) {
+    private void throwUserCreationError(User user, String errorMessage) {
         WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         log.error("User Creation Failed : " + user, wae);
         throw wae;

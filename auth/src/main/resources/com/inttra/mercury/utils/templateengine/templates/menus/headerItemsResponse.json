@@ -57,10 +57,5 @@
         "itemLinkUrl": "${myAccountPortalURL}"
       }
     ]
-  },
-  {
-    "itemName": "shop",
-    "itemLabel": "Shop Inttra",
-    "itemLinkUrl": "${shipmentPortalURL}/portal/ssoShop?ts={ts}"
   }
 ]
