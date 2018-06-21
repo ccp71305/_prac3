@@ -58,14 +58,18 @@ public class EnrichedAttributes {
     @JsonIgnore
     @DynamoDBIgnore
     private boolean isMatch(LocationAdditionalInfo locationAdditionalInfo, Location location) {
+        boolean result = false;
         if(locationAdditionalInfo != null && location != null) {
-            String countryIdentifierValue = location.getCountry() == null ? "" : location.getCountry().getCountryCodeValue();
-            return compareEnumForNull(location.getLocationType(), locationAdditionalInfo.getLocationType())
+            // Compare Location Identifier & LocationType
+            result = compareEnumForNull(location.getLocationType(), locationAdditionalInfo.getLocationType())
                 && compareEnumForNull(location.getIdentifierType(), locationAdditionalInfo.getLocationIdentifierType())
-                && Strings.nullToEmpty(location.getIdentifierValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()))
-                && Strings.nullToEmpty(countryIdentifierValue).equals(Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()));
+                && Strings.nullToEmpty(location.getIdentifierValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()));
+            // if Country is present, check country
+            if(result && location.getCountry() != null) {
+                result = result && Strings.nullToEmpty(location.getCountry().getCountryCodeValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()));
+            }
         }
-        return false;
+        return result;
     }
 
     @JsonIgnore
