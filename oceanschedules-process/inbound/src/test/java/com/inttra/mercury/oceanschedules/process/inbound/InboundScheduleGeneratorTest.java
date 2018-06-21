@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
@@ -10,6 +11,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
@@ -39,10 +41,13 @@ public class InboundScheduleGeneratorTest {
     private Predicate<CanonicalSchedule> canonicalSchedulePredicate;
     private Predicate<Port> portPredicate;
 
+    @Mocked
+    private InformationLogger informationLogger;
+
 
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver());
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
         canonicalSchedulePredicate = buildCanonicalScheduleValidator();
         portPredicate = buildPortValidator();
     }
