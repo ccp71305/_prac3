@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.process.loader.tasks;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
-import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
@@ -21,9 +20,6 @@ import org.junit.runner.RunWith;
 
 @RunWith(JMockit.class)
 public class OceanScheduleLoaderTaskTest {
-
-    @Mocked
-    private S3WorkspaceService s3WorkspaceService;
 
     @Mocked
     private OceanSchedulesLoaderConfig config;
