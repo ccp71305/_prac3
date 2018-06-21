@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
@@ -58,5 +59,7 @@ public interface PTUIUserMapper {
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'LKD' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LOGIN_FAILURE >= 10")
     void lockUser(String loginName);
 
+    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    void setPassword(ChangePasswordRequest changePasswordRequest);
 }
 

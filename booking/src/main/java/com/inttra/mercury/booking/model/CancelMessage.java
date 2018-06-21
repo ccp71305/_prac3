@@ -4,6 +4,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -198,5 +200,13 @@ public class CancelMessage implements Contract {
     @JsonIgnore
     @DynamoDBIgnore
     public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
+
+    public Date getCreationDate() {
+        if (creationDate == null) {
+            return new Date(LocalDateTime.now());
+        } else {
+            return creationDate;
+        }
+    }
 
 }

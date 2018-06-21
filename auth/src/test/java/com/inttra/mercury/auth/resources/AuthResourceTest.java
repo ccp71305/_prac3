@@ -238,7 +238,7 @@ public class AuthResourceTest {
         InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network");
         assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
         assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
-        assertEquals(4, inttraPrincipalSudo.getRoles().size());
+        assertEquals(5, inttraPrincipalSudo.getRoles().size());
     }
 
     @AfterClass

@@ -1,6 +1,7 @@
 package com.inttra.mercury.users.providers.ptui.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
@@ -52,5 +53,9 @@ public class PTUIUserDao {
 
     public void unlockUser(String loginName) {
         mapper.activateUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        mapper.setPassword(changePasswordRequest);
     }
 }
