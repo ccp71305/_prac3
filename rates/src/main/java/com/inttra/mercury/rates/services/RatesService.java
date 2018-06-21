@@ -30,6 +30,10 @@ public class RatesService {
         return aRate;
     }
 
+    public List<Rate> getbyPOLandPOD(String POL, String POD){
+        return ratesDao.findManyByPortPair(POL,POD);
+    }
+
     public List<Rate> getAllRates(){
 
         List<Rate> ratesList = new ArrayList<>();

@@ -54,12 +54,26 @@ public class RatesResource {
         return ratesService.getAllRates();
     }
 
+    @GET
+    @Timed
+    @Path("/ports")
+    public List<Rate> getbyPortPair(@Context SecurityContext securityContext, @QueryParam("pol") String pol,
+                             @QueryParam("pod") String pod) {
+        final User user = (User) securityContext.getUserPrincipal();
+
+
+        return ratesService.getbyPOLandPOD(pol,pod);
+    }
+
+
     @POST
     @Path("/submit")
     @Timed
     public Rate save(@Context SecurityContext securityContext, @Valid Rate rate) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
+            //setting unloCode properties
+            rate.setLocationsCodes();
             return ratesService.saveRate(rate);
         } catch (Exception ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
