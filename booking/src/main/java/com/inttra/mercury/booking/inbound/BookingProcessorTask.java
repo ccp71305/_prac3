@@ -104,6 +104,10 @@ public class BookingProcessorTask {
                     switch (contextCode) {
                         case RAC:
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
+                            // exit for legacy bookings
+                            if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
+                                return true;
+                            }
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
                                     applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
@@ -123,6 +127,11 @@ public class BookingProcessorTask {
                         case CPD:
                             List<ValidationError> errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+
+                            // exit for legacy bookings
+                            if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
+                                return true;
+                            }
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
