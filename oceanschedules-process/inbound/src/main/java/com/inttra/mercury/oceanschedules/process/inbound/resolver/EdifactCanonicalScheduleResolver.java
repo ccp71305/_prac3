@@ -38,8 +38,8 @@ public class EdifactCanonicalScheduleResolver {
     private final static String NO_DOCUMENT_DATE = "No Document Date found";
     private final static String NO_VOYAGE_NUMBER = "No Voyage Number found";
     private final static String DATE_TIME_PATTERN = DateResolver.DATE_TIME_PATTERN.getAttribute();
-    private final static String DATE_LENGTH_UPPER_LIMIT = DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute();
-    private final static String DATE_LENGTH_LOWER_LIMIT = DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute();
+    private final static Integer DATE_LENGTH_UPPER_LIMIT = Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute());
+    private final static Integer DATE_LENGTH_LOWER_LIMIT = Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute());
 
 
     @Inject
@@ -137,10 +137,10 @@ public class EdifactCanonicalScheduleResolver {
 
     private LocalDateTime resolveDate(String input) {
         try {
-            if (input.length() >= Integer.parseInt(DATE_LENGTH_UPPER_LIMIT)) {
-                String date = input.substring(0, Integer.parseInt(DATE_LENGTH_UPPER_LIMIT));
+            if (input.length() >= DATE_LENGTH_UPPER_LIMIT) {
+                String date = input.substring(0, DATE_LENGTH_UPPER_LIMIT);
                 return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DATE_TIME_PATTERN));
-            } else if (input.length() == Integer.parseInt(DATE_LENGTH_LOWER_LIMIT)) {
+            } else if (input.length() == DATE_LENGTH_LOWER_LIMIT) {
                 String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
                 return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DATE_TIME_PATTERN));
             } else {
