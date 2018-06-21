@@ -417,14 +417,14 @@ CONSIGNEE'S REFERENCE NUMBER(S)
 {{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
 
-{{~#if FreightForwarderRefNumber }}
+{{~#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
 {{/if ~}}
 
-{{~#if ShipperReferenceNumber }}
+{{~#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
 SHIPPER'S REFERENCE NUMBER(S)
-{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
 {{/if ~}}
 
 {{~#if PurchaseOrderNumber }}
