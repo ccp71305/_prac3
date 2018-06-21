@@ -133,26 +133,26 @@ public class BookingProcessorTask {
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
                                 return true;
                             }
-                                if (carrierRequest.getBookingState() != null) {
-                                    switch (carrierRequest.getBookingState()) {
-                                        case CONFIRM:
-                                            applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
-                                            break;
-                                        case PENDING:
-                                            applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
-                                            break;
-                                        case REPLACE:
-                                            applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
-                                            break;
-                                        case DECLINE:
-                                            DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
-                                            applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
-                                            break;
-                                        default:
-                                            throw new InternalException("In context: " + contextCode +
-                                                    ", unrecognized message: " + responseString);
-                                    }
+                            if (carrierRequest.getBookingState() != null) {
+                                switch (carrierRequest.getBookingState()) {
+                                    case CONFIRM:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
+                                        break;
+                                    case PENDING:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
+                                        break;
+                                    case REPLACE:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
+                                        break;
+                                    case DECLINE:
+                                        DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
+                                        applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
+                                        break;
+                                    default:
+                                        throw new InternalException("In context: " + contextCode +
+                                                ", unrecognized message: " + responseString);
                                 }
+                            }
                             if (!errors.isEmpty()) {
                                 throw new BookingValidationException(responseString, errors, null, null);
                             }
