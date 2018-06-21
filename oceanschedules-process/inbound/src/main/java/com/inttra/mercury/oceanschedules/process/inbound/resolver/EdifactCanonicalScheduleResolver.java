@@ -31,6 +31,12 @@ import java.util.function.BiConsumer;
 public class EdifactCanonicalScheduleResolver {
 
     private final InformationLogger informationLogger;
+    private final static String INVALID_DATE_FORMAT = "Invalid Date Format received";
+    private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
+    private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
+    private final static String NO_SERVICE_NAME = "No Service Name found";
+    private final static String NO_DOCUMENT_DATE = "No Document Date found";
+    private final static String NO_VOYAGE_NUMBER = "No Voyage Number found";
 
     @Inject
     public EdifactCanonicalScheduleResolver(InformationLogger informationLogger) {
@@ -59,8 +65,8 @@ public class EdifactCanonicalScheduleResolver {
                     }
                 }
             } else {
-                informationLogger.addMessage("No Voyage Number found");
-                log.info("No Voyage Number found");
+                informationLogger.addMessage(NO_VOYAGE_NUMBER);
+                log.warn(NO_VOYAGE_NUMBER);
             }
         };
     }
@@ -71,8 +77,8 @@ public class EdifactCanonicalScheduleResolver {
                 EdifactDate edifactDate = edifactSchedule.getDocumentDate();
                 canonicalSchedule.setDocumentTimestamp(resolveDate(edifactDate.getDateValue()));
             } else {
-                informationLogger.addMessage("No Document Date found");
-                log.info("No Document Date found");
+                informationLogger.addMessage(NO_DOCUMENT_DATE);
+                log.warn(NO_DOCUMENT_DATE);
             }
         };
     }
@@ -100,8 +106,8 @@ public class EdifactCanonicalScheduleResolver {
             } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
                 canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
             } else {
-                informationLogger.addMessage(String.format("Invalid Port Type received: %s", edifactPort.getPortType()));
-                log.info(String.format("Invalid Port Type received: %s", edifactPort.getPortType()));
+                informationLogger.addMessage(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
+                log.warn(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
             }
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
@@ -137,12 +143,12 @@ public class EdifactCanonicalScheduleResolver {
                 String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
                 return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
             } else {
-                informationLogger.addMessage("Invalid Date Format received");
-                log.info("Invalid Date Format received");
+                informationLogger.addMessage(INVALID_DATE_FORMAT);
+                log.warn(INVALID_DATE_FORMAT);
             }
         } catch (DateTimeParseException e) {
             informationLogger.addMessage(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
-            log.info(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
+            log.warn(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
         }
         return null;
     }
@@ -158,8 +164,8 @@ public class EdifactCanonicalScheduleResolver {
             } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
                 canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
             } else {
-                informationLogger.addMessage(String.format("Invalid Action Type received: %s", edifactSchedule.getActionType()));
-                log.info(String.format("Invalid Action Type received: %s", edifactSchedule.getActionType()));
+                informationLogger.addMessage(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
+                log.warn(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
             }
         };
     }
@@ -175,8 +181,8 @@ public class EdifactCanonicalScheduleResolver {
                     }
                 }
             } else {
-                informationLogger.addMessage("No Service Name found");
-                log.info("No Service Name found");
+                informationLogger.addMessage(NO_SERVICE_NAME);
+                log.warn(NO_SERVICE_NAME);
             }
         };
     }

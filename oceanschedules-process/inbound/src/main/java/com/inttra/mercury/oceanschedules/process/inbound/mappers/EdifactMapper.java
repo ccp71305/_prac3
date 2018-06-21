@@ -28,6 +28,9 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
+    private final static String NO_CONTENT = "Content from Edifact to JSON Mapped file has no content";
+    private final static String NO_SCHEDULES = "No schedules were found in Edifact to JSON Mapped file";
+    private final static String NO_PORTS = "No ports found";
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
     private final InformationLogger informationLogger;
@@ -42,14 +45,14 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(content, EdifactScheduleWrapper.class);
         if (edifactScheduleWrapper == null) {
-            informationLogger.addMessage("Content from Edifact to JSON Mapped file has no content");
-            log.info("Content from Edifact to JSON Mapped file has no content");
+            informationLogger.addMessage(NO_CONTENT);
+            log.warn(NO_CONTENT);
             return new ArrayList<>();
         }
         List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         if (edifactSchedules == null) {
-            informationLogger.addMessage("No schedules were found in Edifact to JSON Mapped file");
-            log.info("No schedules were found in Edifact to JSON Mapped file");
+            informationLogger.addMessage(NO_SCHEDULES);
+            log.warn(NO_SCHEDULES);
             return new ArrayList<>();
         }
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
@@ -79,8 +82,8 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             }
             canonicalSchedule.setPorts(ports);
         } else {
-            informationLogger.addMessage("No ports found");
-            log.info("No ports found");
+            informationLogger.addMessage(NO_PORTS);
+            log.warn(NO_PORTS);
         }
     }
 

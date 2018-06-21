@@ -47,9 +47,9 @@ public class PortPairGenerator {
         informationLogger.addMessage(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
         log.info(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
         portPairScheduleList = validatePortPair(portPairScheduleList);
+        informationLogger.addMessage(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
+        log.info(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
         if (!portPairScheduleList.isEmpty()) {
-            informationLogger.addMessage(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
-            log.info(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
             Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
             portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
             if (!portPairSchedulesByScacCode.isEmpty()) {

@@ -33,6 +33,14 @@ import java.util.stream.Collectors;
 public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonicalScheduleMapper {
 
     private final InformationLogger informationLogger;
+    private final static String NO_CONTENT = "Content from ANSI to JSON Mapped file has no content";
+    private final static String NO_SCHEDULES = "No schedules were found in ANSI to JSON Mapped file";
+    private final static String NO_PORTS = "No ports found";
+    private final static String MULTIPLE_DEPARTURE_DATES = "Multiple departure dates were provided for one location %s.";
+    private final static String MULTIPLE_ARRIVAL_DATES = "Multiple arrival dates were provided for one location %s.";
+    private final static String INVALID_DATE_TYPE = "Invalid date type was received: %s";
+    private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
+    private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
 
     @Inject
     public AnsiMapper(InformationLogger informationLogger)  {
@@ -59,16 +67,16 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
      */
     private List<AnsiSchedule> getInboundSchedulesFromString(String content) throws IOException {
         if (Strings.isNullOrEmpty(content)) {
-            informationLogger.addMessage("Content from ANSI to JSON Mapped file has no content");
-            log.info("Content from ANSI to JSON Mapped file has no content");
+            informationLogger.addMessage(NO_CONTENT);
+            log.warn(NO_CONTENT);
             content = ObjectMapperUtil.EMPTY_OBJ;
         }
         AnsiScheduleWrapper ansiScheduleWrapper = OBJECT_MAPPER.readValue(content, AnsiScheduleWrapper.class);
         if (ansiScheduleWrapper.getSchedules() != null) {
             return ansiScheduleWrapper.getSchedules();
         } else {
-            informationLogger.addMessage("No schedules were found in ANSI to JSON Mapped file");
-            log.info("No schedules were found in ANSI to JSON Mapped file");
+            informationLogger.addMessage(NO_SCHEDULES);
+            log.warn(NO_SCHEDULES);
             return new ArrayList<>();
         }
     }
@@ -105,8 +113,8 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
 
     private List<Port> mapAnsiPorts(List<AnsiPort> ports) {
         if (ports == null) {
-            informationLogger.addMessage("No ports found");
-            log.info("No ports found");
+            informationLogger.addMessage(NO_PORTS);
+            log.warn(NO_PORTS);
             return null;
         }
         return ports.stream()
@@ -124,8 +132,8 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                 String dateType = ansiDate.getDateType();
                 if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
-                        informationLogger.addMessage(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
-                        log.info(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addMessage(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
+                        log.warn(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
                         if (canonicalPort.getActualDepartureIndicator()) {
                             continue;
                         }
@@ -134,15 +142,15 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
-                        informationLogger.addMessage(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
-                        log.info(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addMessage(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
+                        log.warn(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
                     }
                     canonicalPort.setActualDepartureIndicator(true);
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getArrivalDate() != null) {
-                        informationLogger.addMessage(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
-                        log.info(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addMessage(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
+                        log.warn(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
 
                         if (canonicalPort.getActualArrivalIndicator()) {
                             continue;
@@ -152,14 +160,14 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getArrivalDate() != null) {
-                        informationLogger.addMessage(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
-                        log.info(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addMessage(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
+                        log.warn(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
                     }
                     canonicalPort.setActualArrivalIndicator(true);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else {
-                    informationLogger.addMessage(String.format("Invalid date type was received: %s", dateType ));
-                    log.info(String.format("Invalid date type was received: %s", dateType ));
+                    informationLogger.addMessage(String.format(INVALID_DATE_TYPE, dateType ));
+                    log.warn(String.format(INVALID_DATE_TYPE, dateType ));
                 }
             }
         }
@@ -176,8 +184,8 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PLACE_OF_DELIVERY.getAttribute();
         } else {
-            informationLogger.addMessage(String.format("Invalid port type was received: %s", ansiPortType) );
-            log.info(String.format("Invalid port type was received: %s", ansiPortType) );
+            informationLogger.addMessage(String.format(INVALID_PORT_TYPE, ansiPortType) );
+            log.warn(String.format(INVALID_PORT_TYPE, ansiPortType) );
             return null;
         }
     }
@@ -192,8 +200,8 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         } else if (AnsiActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.REISSUE.getAttribute();
         } else {
-            informationLogger.addMessage(String.format("Invalid action type was provided: %s", inboundActionType) );
-            log.info(String.format("Invalid action type was provided: %s", inboundActionType) );
+            informationLogger.addMessage(String.format(INVALID_ACTION_TYPE, inboundActionType) );
+            log.warn(String.format(INVALID_ACTION_TYPE, inboundActionType) );
             return null;
         }
     }

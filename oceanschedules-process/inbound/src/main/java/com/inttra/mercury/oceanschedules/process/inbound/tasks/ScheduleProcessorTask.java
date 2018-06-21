@@ -92,6 +92,7 @@ public class ScheduleProcessorTask {
                     runId = UUID.randomUUID().toString();
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
                     informationLogger.addMessage(String.format("Start Event - Inbound Published with RunID: %s", runId));
+                    log.info(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
                     fileName = metaData.getFileName();
                     envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
@@ -114,6 +115,7 @@ public class ScheduleProcessorTask {
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addMessage(String.format("Close Event - Inbound Published with RunID: %s", runId));
+                        log.info(String.format("Close Event - Inbound Published with RunID: %s", runId));
                         String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
@@ -150,9 +152,9 @@ public class ScheduleProcessorTask {
 
     private void publishCloseRunEvent(final MetaData metaData,
                                       final Event startRunEvent,
-                                      final boolean result, String key) {
+                                      final Boolean result, String key) {
 
-        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("S3Location", key).build();
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("exitStatus", result.toString()).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,

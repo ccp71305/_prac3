@@ -35,6 +35,8 @@ public class InboundScheduleGenerator {
     private final Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
     private final Predicate<Port> portPredicate = buildPortValidator();
     private final InformationLogger informationLogger;
+    private final static String EDIFACT_FILE = "Processing Edifact file";
+    private final static String ANSI_FILE = "Processing Ansi file";
 
     @Inject
     public InboundScheduleGenerator(CanonicalScheduleResolver canonicalScheduleResolver,
@@ -51,12 +53,12 @@ public class InboundScheduleGenerator {
         if (responseString != null) {
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                informationLogger.addMessage("Processing Edifact file");
-                log.info("Processing Edifact file");
+                informationLogger.addMessage(EDIFACT_FILE);
+                log.info(EDIFACT_FILE);
                 canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
             } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                informationLogger.addMessage("Processing Ansi file");
-                log.info("Processing Ansi file");
+                informationLogger.addMessage(ANSI_FILE);
+                log.info(ANSI_FILE);
                 canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
