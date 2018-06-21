@@ -501,9 +501,7 @@ public class Booking {
 	}
 	
 	public String calcFullContainerDropoffLocation() {
-		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
-				.map(BookingDetail::getPayload)
-				.collect(Collectors.toList()), Contract::calcEquipment);
+		List<Equipment> equipment = calcEquipment();
 		for (Equipment e : equipment) {
 			EquipmentHaulage haulage = e.getHaulage();
 			if (haulage != null) {
@@ -521,17 +519,30 @@ public class Booking {
 		return null;
 	}
 	
+	public List<Equipment> calcEquipment() {
+		BookingState state = calcState();
+		return calcEquipment(state);
+	}
+	
+	public List<Equipment> calcEquipment(BookingState state) {
+		switch (state) {
+		case CANCEL:
+			return CollectionSupport.lastOrNull(details.stream().filter(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
+					.map(BookingDetail::getPayload)
+					.collect(Collectors.toList()), Contract::calcEquipment);
+		default:
+			return CollectionSupport.lastOrNull(details.stream()
+					.map(BookingDetail::getPayload)
+					.collect(Collectors.toList()), Contract::calcEquipment);
+		}
+	}
+	
 	public Integer calcNumContainers() {
-		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
-				.map(BookingDetail::getPayload)
-				.collect(Collectors.toList()), Contract::calcEquipment);
-		return equipment.stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
+		return calcEquipment().stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {
-		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
-				.map(BookingDetail::getPayload)
-				.collect(Collectors.toList()), Contract::calcEquipment);
+		List<Equipment> equipment = calcEquipment();
 		for (Equipment e : equipment) {
 			EquipmentHaulage haulage = e.getHaulage();
 			if (haulage != null) {
@@ -557,9 +568,7 @@ public class Booking {
 	}
 	
 	public List<String> calcContainerTypes() {
-		List<Equipment> equipment = CollectionSupport.lastOrNull(details.stream()
-				.map(BookingDetail::getPayload)
-				.collect(Collectors.toList()), Contract::calcEquipment);
+		List<Equipment> equipment = calcEquipment();
 		return Optional.ofNullable(equipment)
 				.orElse(Collections.emptyList())
 				.stream()

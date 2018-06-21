@@ -962,30 +962,76 @@ public class BookingTest {
     }
     
     @Test
-    public void testCalcNumContainers() {
+    public void testCalcNumContainersAndContainerTypes() {
     	BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
-    	
+
+    	Equipment e0a = new Equipment();
+    	e0a.setCount(4);
+    	e0a.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	Equipment e0b = new Equipment();
+    	e0b.setCount(5);
+    	e0b.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	List<Equipment> equipment0 = CollectionSupport.list(e0a, e0b);
+    	Mockito.when(request.calcEquipment()).thenReturn(equipment0);
+
     	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
     	Mockito.when(detail0.getPayload()).thenReturn(request);
+
+    	Booking booking0 = new Booking(detail0);
+
+    	// request has one set of equipment
     	
-    	Equipment e0 = new Equipment();
-    	e0.setCount(2);
-    	Equipment e1 = new Equipment();
-    	e1.setCount(3);
-    	List<Equipment> equipment = CollectionSupport.list(e0, e1);
+    	Assert.assertNotNull(booking0.calcNumContainers());
+    	Assert.assertEquals(booking0.calcNumContainers(), new Integer(9));
+    	Assert.assertNotNull(booking0.calcContainerTypes());
+    	Assert.assertEquals(booking0.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking0.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking0.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeDescription());
+
+    	Equipment e1a = new Equipment();
+    	e1a.setCount(2);
+    	e1a.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	Equipment e1b = new Equipment();
+    	e1b.setCount(3);
+    	e1b.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	List<Equipment> equipment1 = CollectionSupport.list(e1a, e1b);
     	
     	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
-    	Mockito.when(confirm.calcEquipment()).thenReturn(equipment);
+    	Mockito.when(confirm.calcEquipment()).thenReturn(equipment1);
     	
     	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
     	Mockito.when(detail1.getPayload()).thenReturn(confirm);
 
-    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	Booking booking1 = new Booking(CollectionSupport.list(detail0, detail1));
     	
-    	Assert.assertNotNull(booking.calcNumContainers());
-    	Assert.assertEquals(booking.calcNumContainers(), new Integer(5));
+    	// confirm has another another
+    	
+    	Assert.assertNotNull(booking1.calcNumContainers());
+    	Assert.assertEquals(booking1.calcNumContainers(), new Integer(5));
+    	Assert.assertNotNull(booking1.calcContainerTypes());
+    	Assert.assertEquals(booking1.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking1.calcContainerTypes().get(0), e1a.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking1.calcContainerTypes().get(1), e1b.getEquipmentSizeCode().getSizeCodeDescription());
+    	
+    	CancelMessage cancel = Mockito.mock(CancelMessage.class);
+    	
+    	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail2.getState()).thenReturn(BookingState.CANCEL);
+    	Mockito.when(detail2.getPayload()).thenReturn(cancel);
+    	
+    	Booking booking2 = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+
+    	// cancel reverts back to request
+    	
+    	Assert.assertNotNull(booking2.calcNumContainers());
+    	Assert.assertEquals(booking2.calcNumContainers(), new Integer(9));
+    	Assert.assertNotNull(booking2.calcContainerTypes());
+    	Assert.assertEquals(booking2.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking2.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking2.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeDescription());
+
     }
     
     @Test
@@ -1262,6 +1308,4 @@ public class BookingTest {
 
     }
     
-
-
 }
