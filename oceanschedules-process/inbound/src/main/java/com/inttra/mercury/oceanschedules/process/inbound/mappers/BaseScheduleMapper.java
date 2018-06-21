@@ -21,6 +21,8 @@ import java.util.List;
 abstract class BaseScheduleMapper {
     protected final ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final InformationLogger informationLogger;
+    private final static String INTERCHANGE_DATE_MISSING = "Interchange date/time value is null or missing";
+    private final static String LOCATION_DATE_MISSING = "Location date/time value is null or missing";
 
     public BaseScheduleMapper(InformationLogger informationLogger) {
         this.informationLogger = informationLogger;
@@ -28,15 +30,13 @@ abstract class BaseScheduleMapper {
 
     LocalDateTime convertInterchangeTimestamp(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
-            informationLogger.addMessage("Interchange date/time value is null or missing");
-            log.info("Interchange date/time value is null or missing");
+            informationLogger.addInfoLog(INTERCHANGE_DATE_MISSING);
         } else {
             String format = DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute();
             try {
                 return LocalDateTime.parse(datetimeString, DateTimeFormatter.ofPattern(format));
             } catch (DateTimeParseException e) {
-                informationLogger.addMessage(String.format("Could not transform interchange date/time value %s using format %s", datetimeString, format));
-                log.info(String.format("Could not transform interchange date/time value %s using format %s", datetimeString, format));
+                informationLogger.addInfoLog(String.format("Could not transform interchange date/time value %s using format %s", datetimeString, format));
             }
         }
         return null;
@@ -44,8 +44,7 @@ abstract class BaseScheduleMapper {
 
     LocalDateTime convertLocationDatetime(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
-            informationLogger.addMessage("Location date/time value is null or missing");
-            log.info("Location date/time value is null or missing");
+            informationLogger.addInfoLog(LOCATION_DATE_MISSING);
             return null;
         }
 
@@ -58,8 +57,7 @@ abstract class BaseScheduleMapper {
         } else if (dateLength == lowerLimit) {
             fixedDatetimeString = datetimeString.concat(DateResolver.APPEND_TIME.getAttribute());
         } else {
-            informationLogger.addMessage(String.format("Location date/time %s has invalid length %d", datetimeString, dateLength));
-            log.info(String.format("Location date/time %s has invalid length %d", datetimeString, dateLength));
+            informationLogger.addInfoLog(String.format("Location date/time %s has invalid length %d", datetimeString, dateLength));
             return null;
         }
 
@@ -67,8 +65,7 @@ abstract class BaseScheduleMapper {
         try {
             return LocalDateTime.parse(fixedDatetimeString, DateTimeFormatter.ofPattern(format));
         } catch (DateTimeParseException e) {
-            informationLogger.addMessage(String.format("Could not transform location date/time value %s using format %s", datetimeString, format));
-            log.info(String.format("Could not transform location date/time value %s using format %s", datetimeString, format));
+            informationLogger.addInfoLog(String.format("Could not transform location date/time value %s using format %s", datetimeString, format));
         }
 
         return null;

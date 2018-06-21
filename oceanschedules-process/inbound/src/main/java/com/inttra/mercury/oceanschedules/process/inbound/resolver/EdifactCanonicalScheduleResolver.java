@@ -37,6 +37,10 @@ public class EdifactCanonicalScheduleResolver {
     private final static String NO_SERVICE_NAME = "No Service Name found";
     private final static String NO_DOCUMENT_DATE = "No Document Date found";
     private final static String NO_VOYAGE_NUMBER = "No Voyage Number found";
+    private final static String DATE_TIME_PATTERN = DateResolver.DATE_TIME_PATTERN.getAttribute();
+    private final static String DATE_LENGTH_UPPER_LIMIT = DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute();
+    private final static String DATE_LENGTH_LOWER_LIMIT = DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute();
+
 
     @Inject
     public EdifactCanonicalScheduleResolver(InformationLogger informationLogger) {
@@ -133,17 +137,17 @@ public class EdifactCanonicalScheduleResolver {
 
     private LocalDateTime resolveDate(String input) {
         try {
-            if (input.length() >= Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())) {
-                String date = input.substring(0, Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute()));
-                return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
-            } else if (input.length() == Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute())) {
+            if (input.length() >= Integer.parseInt(DATE_LENGTH_UPPER_LIMIT)) {
+                String date = input.substring(0, Integer.parseInt(DATE_LENGTH_UPPER_LIMIT));
+                return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DATE_TIME_PATTERN));
+            } else if (input.length() == Integer.parseInt(DATE_LENGTH_LOWER_LIMIT)) {
                 String date = input.concat(DateResolver.APPEND_TIME.getAttribute());
-                return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute()));
+                return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(DATE_TIME_PATTERN));
             } else {
                 informationLogger.addWarnLog(INVALID_DATE_FORMAT);
             }
         } catch (DateTimeParseException e) {
-            informationLogger.addWarnLog(String.format("Could not transform date/time value %s using format %s", input, DateResolver.DATE_TIME_PATTERN.getAttribute()));
+            informationLogger.addWarnLog(String.format("Could not transform date/time value %s using format %s", input, DATE_TIME_PATTERN));
         }
         return null;
     }
