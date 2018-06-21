@@ -16,7 +16,7 @@
             "Type": "String"
         },
         "Application": {
-            "Description": "Application-specific component for resource names in this stack, e.g. booking_BookingDetail",
+            "Description": "Application-specific component for resource names in this stack, e.g. bookingBookingDetail",
             "Type": "String"
         },
         "CodeS3Bucket": {
@@ -60,7 +60,7 @@
             "Type": "AWS::IAM::Role",
             "Properties": {
                 "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_S3ArchiveLambdaRole"
+                    "Fn::Sub": "${Environment}-${Application}-S3ArchiveLambdaRole"
                 },
                 "AssumeRolePolicyDocument": {
                     "Version": "2012-10-17",
@@ -80,7 +80,7 @@
                 },
                 "Path": "/",
                 "ManagedPolicyArns": [
-					"arn:aws:iam::081020446316:role/DEV_LAMBDA_BASIC_EXECUTION"
+					"arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
                 ],
                 "Policies": [
                     {
@@ -156,13 +156,13 @@
               "Sid": "AllowRoleAccessInINTTRAAccountINT",
               "Effect": "Allow",
               "Principal": {
-                "AWS": "arn:aws:iam::081020446316:role/INTTRA_INT_BOOKING_S3ArchiveLambdaRole2"
+                "AWS": "arn:aws:iam::081020446316:role/INTTRA_CodeMgmt"
               },
               "Action": "s3:PutObject",
-              "Resource": [
-                "arn:aws:s3:::${Environment}-s3-${Application}-s3archive",
-                "arn:aws:s3:::${Environment}-s3-${Application}-s3archive/*"
-              ]
+                                    "Resource": [
+					{ "Fn::Sub": "arn:aws:s3:::${S3ArchiveBucket}/*" },
+					{ "Fn::Sub": "arn:aws:s3:::${S3ArchiveBucket}" }
+                                    ]
             }
           ]
         }

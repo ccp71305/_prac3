@@ -76,7 +76,8 @@
                             "Effect": "Allow",
                             "Principal": {
                                 "Service": [
-                                    "lambda.amazonaws.com"
+                                    "lambda.amazonaws.com",
+									"es.amazonaws.com"
                                 ]
                             },
                             "Action": [
@@ -87,7 +88,7 @@
                 },
                 "Path": "/",
                 "ManagedPolicyArns": [
-					"arn:aws:iam::081020446316:role/DEV_LAMBDA_BASIC_EXECUTION"
+					"arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
                 ],
                 "Policies": [
                     {
