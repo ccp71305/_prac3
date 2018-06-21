@@ -134,14 +134,14 @@ public class SupplyService implements BookingEventHandler {
         throw new CannotEditSupplyException("Supply not found");
     }
 
-    public void delete(String supplyId, User user) {
-        Optional<Supply> supplyOptional = findOne(user.getCompanyId(), supplyId);
+    public void delete(TenantContext tenantContext, String supplyId) {
+        Optional<Supply> supplyOptional = findOne(tenantContext, supplyId);
         Supply supply = supplyOptional.orElseThrow(NotFoundException::new);
 
         if (supply.getTeuAllocated() > 0) {
             throw new CannotDeleteSupplyException("Cannot delete supply that has been allocated");
         }
-        removeBookingsFromContract(supply);
+        removeBookingsFromContract(tenantContext, supply);
         supplyDao.delete(supplyId);
         contractTrackerService.deleteBySupplyId(supply.getUniqueId());
     }
@@ -204,12 +204,11 @@ public class SupplyService implements BookingEventHandler {
         }
     }
 
-    private void removeBookingsFromContract(Supply supply) {
+    private void removeBookingsFromContract(TenantContext tenantContext, Supply supply) {
         if (supply.getBookings() != null) {
-            supply.getBookings().forEach(booking -> {
-                booking.setBookedTeu(AllocationService.TERMINATING_INDICATOR);
-                contractService.updateContracts(supply.getDetails().getContractId(), booking);
-            });
+            supply.getBookings().forEach(booking ->
+                    contractService.onSupplyRemoved(tenantContext, supply.getDetails().getContractId(), booking)
+            );
         }
     }
 

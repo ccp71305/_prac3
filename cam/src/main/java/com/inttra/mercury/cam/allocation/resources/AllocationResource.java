@@ -8,6 +8,8 @@ import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -34,11 +36,13 @@ import java.util.List;
 @Api(value = "Allocation/Ready to Book API")
 public class AllocationResource {
 
-    private AllocationService allocationService;
+    private final AllocationService allocationService;
+    private final TenantContextFactory tenantContextFactory;
 
     @Inject
-    public AllocationResource(AllocationService allocationService) {
+    public AllocationResource(AllocationService allocationService, TenantContextFactory tenantContextFactory) {
         this.allocationService = allocationService;
+        this.tenantContextFactory = tenantContextFactory;
     }
 
     @PUT
@@ -49,9 +53,9 @@ public class AllocationResource {
                                    @QueryParam("forecastId") String forecastId,
                                    @QueryParam("supplyId") String supplyId,
                                    @QueryParam("quantity") @Min(value = 0L, message = "The value must be positive") int quantity) {
-        final User user = (User) securityContext.getUserPrincipal();
+        final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return allocationService.updateAllocationsQuantity(forecastId, supplyId, quantity, user);
+            return allocationService.updateAllocationsQuantity(tenantContext, forecastId, supplyId, quantity);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

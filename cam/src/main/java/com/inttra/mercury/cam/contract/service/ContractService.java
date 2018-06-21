@@ -24,6 +24,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
@@ -225,74 +226,28 @@ public class ContractService implements BookingEventHandler {
         return contract.constructPrimaryKey();
     }
 
+    public void onAllocationRemoved(TenantContext tenantContext, String contractId, AllocationBooking booking) {
+        final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
+        contractOptional.ifPresent(contract -> {
+            if (contract.getBookings() != null) {
+                contract.getBookings().removeIf(allocationBooking ->
+                        Objects.equals(allocationBooking, booking));
 
-    public void updateContracts(String contractId, SupplyBooking booking) {
-        List<Contract> contracts = getContractsByIds(singletonList(contractId));
-        Contract contract = contracts.get(0);
-        if (contract.getSupplyBookings() == null) {
-            contract.setSupplyBookings(new ArrayList<>());
-        }
-
-        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
-            contract.getSupplyBookings()
-                    .removeIf(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()));
-        } else {
-            Optional<SupplyBooking> existingBooking = contract.getSupplyBookings().stream()
-                    .filter(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()))
-                    .filter(supplyBooking -> Objects.equals(supplyBooking.getFFReferenceNumber(), booking.getFFReferenceNumber()))
-                    .filter(supplyBooking -> Objects.equals(supplyBooking.getInttraReferenceNumber(), booking.getInttraReferenceNumber()))
-                    .findFirst();
-            if (existingBooking.isPresent()) {
-                SupplyBooking supplyBooking = existingBooking.get();
-                supplyBooking.setFFReferenceNumber(booking.getFFReferenceNumber());
-                supplyBooking.setInttraReferenceNumber(booking.getInttraReferenceNumber());
-                supplyBooking.setBookedTeu(booking.getBookedTeu());
-            } else {
-                contract.getSupplyBookings().add(booking);
+                contractDao.save(contract);
             }
-        }
-
-        saveAll(singletonList(contract));
-    }
-
-    public void updateContracts(String contractId, AllocationBooking booking) {
-        List<Contract> contracts = getContractsByIds(singletonList(contractId));
-        Contract contract = contracts.get(0);
-
-        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
-            contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
-        } else {
-            contract.setBookings(this.updateBookings(contract.getBookings(), booking));
-        }
-
-        saveAll(singletonList(contract));
-    }
-
-    public List<AllocationBooking> updateBookings(final List<AllocationBooking> bookings,
-                                                  final AllocationBooking booking) {
-        final List<AllocationBooking> results = bookings == null ? new ArrayList<>() : bookings;
-        final Optional<AllocationBooking> optionalBooking = results.stream()
-                .filter(a -> a.equals(booking))
-                .findFirst();
-        optionalBooking.ifPresent(b -> {
-            b.setBookedTeu(booking.getBookedTeu());
-            b.setFFReferenceNumber(booking.getFFReferenceNumber());
-            b.setInttraReferenceNumber(booking.getInttraReferenceNumber());
-            b.setAllocationId(booking.getAllocationId());
         });
-
-        if (!optionalBooking.isPresent()) {
-            results.add(booking);
-        }
-        return results;
     }
 
-    public List<AllocationBooking> deleteBookings(final List<AllocationBooking> bookings,
-                                                  final AllocationBooking booking) {
-        final List<AllocationBooking> results = bookings == null ? new ArrayList<>() : bookings;
-        return results.stream()
-                .filter(a -> !a.equals(booking))
-                .collect(toList());
+    public void onSupplyRemoved(TenantContext tenantContext, String contractId, SupplyBooking booking) {
+        final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
+        contractOptional.ifPresent(contract -> {
+            if (contract.getSupplyBookings() != null) {
+                contract.getSupplyBookings().removeIf(supplyBooking ->
+                        Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()));
+
+                contractDao.save(contract);
+            }
+        });
     }
 
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {

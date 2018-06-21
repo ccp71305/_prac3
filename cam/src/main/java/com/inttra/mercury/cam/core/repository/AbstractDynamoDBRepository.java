@@ -31,6 +31,11 @@ public abstract class AbstractDynamoDBRepository<T, K> implements DynamoDBReposi
         return entity;
     }
 
+    /**
+     * Use for initial save only of Versioned entities
+     * @param entities
+     * @return saved entities
+     */
     @Override
     public List<T> saveAll(final List<T> entities) {
         // batch saveAll does not set version automatically

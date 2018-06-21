@@ -55,7 +55,7 @@ public class JerseyClientRequestLogger extends MercuryRequestConsoleLogAppender 
     }
 
     private void appendToLog(StringBuilder buffer) {
-        log.info(getFormattedMessage(buffer.toString()));
+        log.debug(getFormattedMessage(buffer.toString()));
     }
 
     private String getFormattedMessage(String logMessage) {

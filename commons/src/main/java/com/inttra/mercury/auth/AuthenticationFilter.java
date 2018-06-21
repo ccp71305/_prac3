@@ -12,7 +12,6 @@ import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
-import javax.ws.rs.Priorities;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
@@ -24,7 +23,7 @@ import java.security.Principal;
 
 @Singleton
 @PreMatching
-@Priority(Priorities.AUTHENTICATION)
+@Priority(2)
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 

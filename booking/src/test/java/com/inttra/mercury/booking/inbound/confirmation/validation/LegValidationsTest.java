@@ -81,11 +81,14 @@ public class LegValidationsTest {
         String locationIdentifier = TestSupport.genRandomString("LOC_IDENTIFIER_");
         LocationIdentifierType locationIdentifierType = LocationIdentifierType.PartnerAlias;
 
+        com.inttra.mercury.booking.model.Common.Artifacts.Country country =
+            com.inttra.mercury.booking.model.Common.Artifacts.Country.builder().countryCodeType(CountryCodeType.ISO.toString())
+                .countryCodeValue("").build();
         context.getTransactionLocationAddInfoList()
             .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
                 .identifierValue(locationIdentifier).build());
         leg.setStartLocation(Location.builder().locationType(LocationType.PlaceOfLoad)
-            .identifierType(locationIdentifierType).identifierValue(locationIdentifier).build());
+            .identifierType(locationIdentifierType).identifierValue(locationIdentifier).country(country).build());
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
 

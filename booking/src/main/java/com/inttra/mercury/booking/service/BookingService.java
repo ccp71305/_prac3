@@ -1,7 +1,17 @@
 package com.inttra.mercury.booking.service;
 
+import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -14,23 +24,15 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import java.time.Clock;
-import java.time.OffsetDateTime;
-import java.util.Date;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Singleton
@@ -78,20 +80,24 @@ public class BookingService {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    Audit newAudit(InttraPrincipal actor) {
-        Audit a = new Audit();
-        a.setCreatedById(actor.getId());
-        a.setCreatedByType(actor.getPrincipalType());
-        a.setCreatedBy(actor.getName());
-        a.setCreatedByFullName(actor.calcFullName());
-        a.setCreatedByChannel(actor.getChannel());
-        a.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
-        return a;
-    }
-
     public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
-        return booking;
+        if (booking != null && booking.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))) {
+        	return booking;
+        }
+        else {
+        	return null;
+        }
+    }
+    
+    public List<Booking> getBookings(InttraPrincipal actor, String carrierId, String carrierReferenceNumber) {
+    	List<Booking> bookings = bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+    	if (bookings != null) {
+    		return bookings.stream().filter(x -> x.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))).collect(Collectors.toList());
+    	}
+    	else {
+    		return Collections.emptyList();
+    	}
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
@@ -144,7 +150,7 @@ public class BookingService {
     BookingResult create(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
     	
     	log.debug("Creating booking in state {}", to);
-        Audit a = newAudit(context.getActor());
+        Audit a = new Audit(context.getActor());
         String inttraReferenceNumber = idGenerator.getUniqueId();
         contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
@@ -158,7 +164,7 @@ public class BookingService {
 
     BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
 
-        Audit a = newAudit(context.getActor());
+        Audit a = new Audit(context.getActor());
         Booking booking = context.getBooking();
         String inttraReferenceNumber = booking.getInttraReferenceNumber();
         contract.setInttraReference(inttraReferenceNumber);
