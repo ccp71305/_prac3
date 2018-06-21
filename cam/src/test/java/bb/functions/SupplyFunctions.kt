@@ -29,4 +29,12 @@ object SupplyFunctions {
                 .then()
                 .extract().body().`as`(Array<Supply>::class.java)
     }
+
+    fun deleteById(supply: Supply) {
+        RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .delete("/cam/supplies/${supply.uniqueId}");
+    }
 }

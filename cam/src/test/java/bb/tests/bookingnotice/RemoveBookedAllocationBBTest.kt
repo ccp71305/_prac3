@@ -96,7 +96,7 @@ class RemoveBookedAllocationBBTest {
                 "accounts" : [ ]
             } ],
             "bookings" : [ ],
-            "version" : 1,
+            "version" : 3,
             "associationExists" : false,
             "totalBookedTeu" : 0
         } ]

@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -81,6 +82,14 @@ public class ForecastService {
         return forecasts;
     }
 
+    public Optional<Forecast> findOne(final TenantContext tenantContext, final String forecastId) {
+        Optional<Forecast> forecast = forecastDao.findOne(forecastId)
+                .filter(s -> s.getGlobalParticipantId() == tenantContext.getGlobalParticipantId());
+        forecast.ifPresent(forecastOutboundEnricher::enrich);
+        return forecast;
+    }
+
+    @Deprecated
     public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
         Optional<Forecast> forecast = forecastDao.findOne(forecastId)

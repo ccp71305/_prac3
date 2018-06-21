@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.Before;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class SupplyServiceTest {
+
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
 
@@ -43,7 +45,7 @@ public class SupplyServiceTest {
     private SupplyExternalDataValidator validator;
 
     @Mock
-    private User user;
+    private TenantContext tenantContext;
 
     @Mock
     private SupplyOutboundEnricher supplyEnricher;
@@ -76,7 +78,7 @@ public class SupplyServiceTest {
         when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder().uniqueId(supplyId).build()));
 
         //when
-        supplyService.delete(supplyId, user);
+        supplyService.delete(tenantContext, supplyId);
 
         //then
         verify(supplyDao).delete(supplyId);
@@ -85,7 +87,7 @@ public class SupplyServiceTest {
     @Test
     public void shouldNotDeleteNonExistingSupply() throws Exception {
         //when/then
-        assertThatThrownBy(() -> supplyService.delete("non-existing-supply-id", user))
+        assertThatThrownBy(() -> supplyService.delete(tenantContext,"non-existing-supply-id"))
                 .isInstanceOf(NotFoundException.class);
     }
 
@@ -102,7 +104,7 @@ public class SupplyServiceTest {
                 .build()));
 
         //then
-        assertThatThrownBy(() -> supplyService.delete(supplyId, user))
+        assertThatThrownBy(() -> supplyService.delete(tenantContext, supplyId))
                 .isInstanceOf(SupplyService.CannotDeleteSupplyException.class);
     }
 
