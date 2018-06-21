@@ -9,6 +9,7 @@ import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS;
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_MAX_AGE;
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.io.IOException;
+import javax.annotation.Priority;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.container.ContainerResponseFilter;
@@ -21,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  */
 @Slf4j
+@Priority(1)
 public class CORSCustomFilter implements ContainerResponseFilter {
 
     @Override
@@ -31,9 +33,9 @@ public class CORSCustomFilter implements ContainerResponseFilter {
 
         MultivaluedMap<String, Object> headers = responseContext.getHeaders();
 
-        log.info("URL: " + requestContext.getUriInfo().getRequestUri().toString());
-        log.info("Method: " + requestContext.getMethod() + requestContext);
-        log.info("Header Parameters: " + headers);
+        log.debug("URL: " + requestContext.getUriInfo().getRequestUri().toString());
+        log.debug("Method: " + requestContext.getMethod() + requestContext);
+        log.debug("Header Parameters: " + headers);
 
         if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches(
                 "(.*).inttra.com")) {
