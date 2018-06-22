@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.Before;
 import org.junit.Test;
@@ -75,7 +76,10 @@ public class SupplyServiceTest {
     public void shouldCallDeleteSupply() throws Exception {
         //given
         final String supplyId = "hashkey";
-        when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder().uniqueId(supplyId).build()));
+        when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder()
+                .uniqueId(supplyId)
+                .details(SupplyDetails.builder().contractId("contractId").build())
+                .build()));
 
         //when
         supplyService.delete(tenantContext, supplyId);

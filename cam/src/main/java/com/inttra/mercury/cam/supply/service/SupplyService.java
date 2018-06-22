@@ -141,7 +141,7 @@ public class SupplyService implements BookingEventHandler {
         if (supply.getTeuAllocated() > 0) {
             throw new CannotDeleteSupplyException("Cannot delete supply that has been allocated");
         }
-        removeBookingsFromContract(tenantContext, supply);
+        contractService.onSupplyRemoved(tenantContext, supply.getDetails().getContractId(), supply);
         supplyDao.delete(supplyId);
         contractTrackerService.deleteBySupplyId(supply.getUniqueId());
     }
@@ -201,14 +201,6 @@ public class SupplyService implements BookingEventHandler {
                         Objects.equals(supplyMatchReleased.getParentBookingRequestId(), bookingToRemove.getBookingRequestId()));
                 supplyDao.save(supply);
             }
-        }
-    }
-
-    private void removeBookingsFromContract(TenantContext tenantContext, Supply supply) {
-        if (supply.getBookings() != null) {
-            supply.getBookings().forEach(booking ->
-                    contractService.onSupplyRemoved(tenantContext, supply.getDetails().getContractId(), booking)
-            );
         }
     }
 

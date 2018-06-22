@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.allocation.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.exceptions.ForecastSupplyNotFoundException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
@@ -11,6 +12,10 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.service.SupplyService;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,6 +33,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/allocations")
 @Slf4j
@@ -37,11 +43,16 @@ import java.util.List;
 public class AllocationResource {
 
     private final AllocationService allocationService;
+    private final ForecastService forecastService;
+    private final SupplyService supplyService;
     private final TenantContextFactory tenantContextFactory;
 
     @Inject
-    public AllocationResource(AllocationService allocationService, TenantContextFactory tenantContextFactory) {
+    public AllocationResource(AllocationService allocationService, ForecastService forecastService,
+                              SupplyService supplyService, TenantContextFactory tenantContextFactory) {
         this.allocationService = allocationService;
+        this.forecastService = forecastService;
+        this.supplyService = supplyService;
         this.tenantContextFactory = tenantContextFactory;
     }
 
@@ -49,15 +60,29 @@ public class AllocationResource {
     @Path("allocate-teu")
     @Timed
     @RolesAllowed({"ALLOCATION_EDIT", "ALLOCATION_SUPER"})
-    public List<Allocation> update(@Context SecurityContext securityContext,
-                                   @QueryParam("forecastId") String forecastId,
-                                   @QueryParam("supplyId") String supplyId,
-                                   @QueryParam("quantity") @Min(value = 0L, message = "The value must be positive") int quantity) {
-        final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+    public List<Allocation> allocateTeu(@Context SecurityContext securityContext,
+                                        @QueryParam("forecastId") String forecastId,
+                                        @QueryParam("supplyId") String supplyId,
+                                        @QueryParam("quantity") @Min(value = 0L, message = "The value must be positive") int quantity) {
         try {
-            return allocationService.updateAllocationsQuantity(tenantContext, forecastId, supplyId, quantity);
+            final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+
+            final Optional<Forecast> forecast = forecastService.findOne(tenantContext, forecastId);
+            final Optional<Supply> supply = supplyService.findOne(tenantContext, supplyId);
+
+            if (!forecast.isPresent() || !supply.isPresent()) {
+                throw new ForecastSupplyNotFoundException(forecastId, supplyId);
+            }
+
+            if (quantity == 0) {
+                return allocationService.deleteAllocation(tenantContext, forecast.get(), supply.get());
+            } else {
+                return allocationService.allocateTeu(tenantContext, forecast.get(), supply.get(), quantity);
+            }
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (ForecastSupplyNotFoundException e) {
+            throw new WebApplicationException(e, Response.Status.NOT_FOUND);
         }
     }
 
