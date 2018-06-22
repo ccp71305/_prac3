@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,9 +87,14 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
 
     private LocalDateTime setInterchangeTimestamp(String input) {
         LocalDateTime interchangeTimestamp;
-        if (!Strings.isNullOrEmpty(input)) {
-            interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
-        } else {
+        try {
+            if (!Strings.isNullOrEmpty(input)) {
+                interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
+            } else {
+                interchangeTimestamp = null;
+            }
+        } catch (DateTimeParseException dateTimeParseException) {
+            informationLogger.addWarnLog(String.format("Could not transform date/time value %s using format %s", input, DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
             interchangeTimestamp = null;
         }
         return interchangeTimestamp;
