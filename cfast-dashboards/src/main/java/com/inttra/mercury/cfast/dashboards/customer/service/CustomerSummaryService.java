@@ -26,8 +26,9 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 @Singleton
 public class CustomerSummaryService {
-    private Store<ForecastAggregateKey, ForecastAggregate> forecastStore;
-    private ForecastsReducer reducer = new ForecastsReducer();
+    private final Store<ForecastAggregateKey, ForecastAggregate> forecastStore;
+    private final ForecastsReducer reducer = new ForecastsReducer();
+    private final Comparator<CustomerSummary> customerSummaryComparator = createCustomerSummaryComparator();
 
     @Inject
     public CustomerSummaryService(Store<ForecastAggregateKey, ForecastAggregate> forecastStore) {
@@ -44,7 +45,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(createTopLoadedComparator())
+                .sorted(customerSummaryComparator)
                 .limit(limit)
                 .collect(toList());
     }
@@ -67,7 +68,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(comparingDouble(CustomerSummary::getForecastedTeu).reversed())
+                .sorted(customerSummaryComparator)
                 .collect(toList());
     }
 
@@ -93,7 +94,7 @@ public class CustomerSummaryService {
                 .collect(toList());
     }
 
-    private Comparator<CustomerSummary> createTopLoadedComparator() {
+    private Comparator<CustomerSummary> createCustomerSummaryComparator() {
         final Comparator<CustomerSummary> byForecastedTeu =
                 comparingDouble(CustomerSummary::getForecastedTeu).reversed();
 
