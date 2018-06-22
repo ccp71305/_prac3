@@ -103,6 +103,11 @@ public class MenuResource {
                 .userName(loggedInUser.getFirstName() + " " + loggedInUser.getSurName())
                 .environmentConfig(environmentConfig)
                 .build();
+
+        if (loggedInUser.getAddress() != null) {
+            menuEnvironmentConfig.setCompanyLocation(loggedInUser.getAddress().getCity() + " " + loggedInUser.getAddress().getCountry());
+        }
+
         try {
             String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(menuEnvironmentConfig);
             ObjectMapper objectMapper = new ObjectMapper();

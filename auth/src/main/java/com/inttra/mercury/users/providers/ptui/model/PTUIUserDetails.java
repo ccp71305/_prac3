@@ -3,6 +3,7 @@ package com.inttra.mercury.users.providers.ptui.model;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.auth.model.Address;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -52,6 +53,8 @@ public class PTUIUserDetails {
 
     private String middleName;
 
+    private String companyName;
+
     private String emailAddress;
 
     private String primaryPhone;
@@ -69,4 +72,6 @@ public class PTUIUserDetails {
     private String inttraCompanyId;
 
     private int networkParticipantId;
+
+    private Address address;
 }

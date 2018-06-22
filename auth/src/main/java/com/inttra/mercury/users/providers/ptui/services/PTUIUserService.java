@@ -77,6 +77,7 @@ public class PTUIUserService {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .companyName(ptuiUserDetails.getCompanyName())
                 .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
                 .emailAddress(ptuiUserDetails.getEmailAddress())
                 .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
@@ -84,6 +85,7 @@ public class PTUIUserService {
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
                 .lastLogin(ptuiUserDetails.getLastAccess())
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
+                .address(ptuiUserDetails.getAddress())
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));

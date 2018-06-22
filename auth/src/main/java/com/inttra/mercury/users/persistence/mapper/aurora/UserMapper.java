@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.persistence.mapper.aurora;
 
+import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
@@ -27,6 +28,11 @@ public interface UserMapper {
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId " +
             "and npi.type = 'inttraCompanyId' where u.login = #{loginName}")
     User getUserByLogin(String loginName);
+
+    @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
+            "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
+            "where a.NetworkParticipantId = #{id}")
+    Address getAddress(int id);
 
     @Select("SELECT userId, inttraCompanyId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
             "FROM UserRole where userId = #{userId} and role = #{role}")

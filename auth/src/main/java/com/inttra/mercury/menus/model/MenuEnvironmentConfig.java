@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class MenuEnvironmentConfig {
     private String userName;
     private String companyName;
+    private String companyLocation;
     private String inttraCompanyId;
     private EnvironmentConfig environmentConfig;
 }
