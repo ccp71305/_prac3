@@ -7,6 +7,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,16 @@ public class EnrichedAttributes {
             }
         }
         return result;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Integer getInttraCompanyId(PartyRole partyRole) {
+        if(transactionPartyList != null) {
+            return transactionPartyList.stream().filter(party -> partyRole.equals(party.calcPartyRole()))
+                .findFirst().map(party -> Integer.valueOf(party.getPartyId())).orElse(null);
+        }
+        return null;
     }
 
     @JsonIgnore

@@ -34,6 +34,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.SubscriptionParty;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
@@ -160,8 +161,9 @@ public class OutboundServiceImpl implements OutboundService {
         Channel channel = booking.getChannel();
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         // get subscriptions
-        List<Integer> inttraCompanyIdList = getSubscriptionEligibileCompayIds(inputContract.getParties(),
-                enrichedAttributes.getTransactionPartyList());
+        List<SubscriptionParty> subscriptionPartyList = ServiceHelper.getPartiesForSubscription(booking);
+        Set<Integer> inttraCompanyIdList = subscriptionPartyList.stream().filter(x -> x.getInttraCompanyId() != null)
+            .map(SubscriptionParty::getInttraCompanyId).collect(Collectors.toSet());
         eventLogger.logCloseRunEvent(event, true, tokenAccumalator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
@@ -329,19 +331,6 @@ public class OutboundServiceImpl implements OutboundService {
 
         return networkParticipant.get().getId();
     }
-
-    private List<Integer> getSubscriptionEligibileCompayIds(List<? extends Party> parties,
-                                                List<? extends Party> resolvedParties) {
-
-        final Set<PartyRole> transactionRoles = parties.stream().map(x -> x.calcPartyRole()).collect(Collectors.toSet());
-        List<Integer> inttraCompanyIdList = resolvedParties.stream()
-                .filter(x -> transactionRoles.contains(x.calcPartyRole()))
-                .map(resolvedParty -> Integer.valueOf(resolvedParty.getPartyId()))
-                .collect(Collectors.toList());
-
-        return inttraCompanyIdList;
-    }
-
 
     private IntegrationProfile getIntegrationProfileById(MetaData metaData) {
         try {
