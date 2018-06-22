@@ -269,7 +269,7 @@
       }
     }, {
       "chargeType": "DestinationHaulage",
-      "paymentTerm": "ThirdPartyToPay",
+      "paymentTerm": "Collect",
       "chargeLocation": {
         "identifierType": "UNLOC",
         "identifierValue": "IDENTIFIERVALUE_gNmHdX",
