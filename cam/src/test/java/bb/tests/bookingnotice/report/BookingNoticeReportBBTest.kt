@@ -2,15 +2,18 @@ package bb.tests.bookingnotice.report
 
 import bb.BlackBoxRule
 import bb.functions.BookingNoticeReportFunctions
+import bb.tests.bookingnotice.report.ExcelWorkbookAssert.assertThatWorkbook
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
+import java.io.FileOutputStream
 
 class BookingNoticeReportBBTest {
+    private val ASSETS_DIR = "src/test/java/bb/tests/bookingnotice/report/assets/"
 
     @get:Rule
     val bbRule = BlackBoxRule("/bookingnotice/wiremock")
@@ -22,16 +25,19 @@ class BookingNoticeReportBBTest {
     }
 
     @Test
-    fun `should return excel template filled with booking notices`() {
+    fun `should return excel template with no data message for no booking notices`() {
         //when
-        val excelInputStream = BookingNoticeReportFunctions.excel("2018-04-18")
+        val excelInputStream = BookingNoticeReportFunctions.excel("2020-01-01")
 
         //then
-        assertThat(excelInputStream).isNotNull()
-
         val workbook = XSSFWorkbook(excelInputStream)
-        assertThat(workbook.numberOfSheets).isEqualTo(2)
-        assertThat(workbook.getSheetAt(0).sheetName).isEqualTo("Reconciled")
-        assertThat(workbook.getSheetAt(1).sheetName).isEqualTo("Exceptions")
+
+        val expected = XSSFWorkbook(File(ASSETS_DIR + "no-data-daily-report.xlsx"))
+        assertThatWorkbook(workbook).isSameAs(expected)
+
+        workbook.use {
+            val fileOutputStream = FileOutputStream("target/test-daily-report-no-data.xlsx")
+            workbook.write(fileOutputStream)
+        }
     }
 }

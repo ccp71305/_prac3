@@ -25,7 +25,7 @@ public class ExternalConfirmRequestBookingProcessingRule extends AbstractBooking
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> relatedBookingNotices) {
-        BookingNoticeView bookingNoticeView = viewRecovery.recover(request);
+        BookingNoticeView bookingNoticeView = viewRecovery.recover(request, BookingNoticeView::new);
         if (bookingNoticeView.isExternallyConfirmed()) {
             return visitNextRuleIfPresent(tenantContext, request, relatedBookingNotices);
         }

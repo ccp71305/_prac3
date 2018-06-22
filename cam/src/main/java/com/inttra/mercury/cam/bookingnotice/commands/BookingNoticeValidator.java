@@ -204,7 +204,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .filter(BookingState::isExternalSource)
                     .collect(toList());
             for (BookingNotice bookingNoticeDuplicate : requestsByFreightForwarderRef) {
-                BookingNoticeView duplicateView = viewRecovery.recover(bookingNoticeDuplicate);
+                BookingNoticeView duplicateView = viewRecovery.recover(bookingNoticeDuplicate, BookingNoticeView::new);
                 if (duplicateView.isValid()) {
                     errors.add(ErrorString.wrap(BookingErrorMessages.FFREF_REQUEST_DUPLICATE, bookingNoticeDuplicate.getUniqueId()));
                 }

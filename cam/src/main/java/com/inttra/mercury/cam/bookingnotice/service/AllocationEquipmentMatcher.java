@@ -3,14 +3,14 @@ package com.inttra.mercury.cam.bookingnotice.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
+import com.inttra.mercury.cam.bookingnotice.mappers.ContainerToRichContainerMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.Container;
+import com.inttra.mercury.cam.bookingnotice.model.RichContainer;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.Data;
 import lombok.NonNull;
-import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
@@ -24,10 +24,12 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 public class AllocationEquipmentMatcher {
     private final CachingContainerTypeService cachingContainerTypeService;
+    private final ContainerToRichContainerMapper containerToRichContainerMapper;
 
     @Inject
-    public AllocationEquipmentMatcher(CachingContainerTypeService cachingContainerTypeService) {
+    public AllocationEquipmentMatcher(CachingContainerTypeService cachingContainerTypeService, ContainerToRichContainerMapper containerToRichContainerMapper) {
         this.cachingContainerTypeService = cachingContainerTypeService;
+        this.containerToRichContainerMapper = containerToRichContainerMapper;
     }
 
     public List<AllocationContainerMatch> getBestMatches(@NonNull List<RichAllocation> allocationsMatchedByBNHeader,
@@ -42,8 +44,8 @@ public class AllocationEquipmentMatcher {
                 .map(Optional::get)
                 .collect(toList());
 
-        final List<ExtendedContainer> extendedContainers = bookingNotice.getContainers().stream()
-                .map(this::createExtendedContainer)
+        final List<RichContainer> extendedContainers = bookingNotice.getContainers().stream()
+                .map(containerToRichContainerMapper::toRich)
                 .collect(toList());
 
         return extendedContainers.stream()
@@ -62,7 +64,7 @@ public class AllocationEquipmentMatcher {
     }
 
     private ExtendedAllocation getBestMatch(List<ExtendedAllocation> extendedAllocations,
-                                            ExtendedContainer extendedContainer) {
+                                            RichContainer extendedContainer) {
         final Comparator<ExtendedAllocation> equipmentComparator = createEquipmentComparator();
 
         final Optional<ExtendedAllocation> exactEquipment = extendedAllocations.stream()
@@ -124,26 +126,11 @@ public class AllocationEquipmentMatcher {
                         richAllocation.getSupply(), containerType));
     }
 
-    private ExtendedContainer createExtendedContainer(Container container) {
-        final Optional<ContainerType> containerTypeOptional =
-                cachingContainerTypeService.getContainerType(container.getContainerISOCode());
-        return containerTypeOptional
-                .map(containerType -> new ExtendedContainer(container, containerType))
-                .orElseThrow(() -> new RuntimeException("Could not resolve the container type with code "
-                        + container.getContainerISOCode()));
-    }
-
     @Data
     private final class ExtendedAllocation {
         private final Allocation allocation;
         private final Supply supply;
         private final ContainerType containerType;
         private boolean isMatched;
-    }
-
-    @Value
-    private final class ExtendedContainer {
-        private final Container container;
-        private final ContainerType containerType;
     }
 }

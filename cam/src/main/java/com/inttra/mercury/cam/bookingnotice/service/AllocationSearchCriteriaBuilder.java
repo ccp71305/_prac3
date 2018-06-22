@@ -11,7 +11,6 @@ import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
-import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -46,7 +45,7 @@ public class AllocationSearchCriteriaBuilder {
             YearAndWeek sailDate = new YearAndWeek(bookingNotice.getFirstMainCarriage().getEstimatedDepartureDateTimeUTC());
             List<String> portOfLoadLocationCodes = getRelatedLocationCodes(bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc());
             List<String> portOfDischargeLocationCodes = getRelatedLocationCodes(bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc());
-            String contractNumber = BookingNoticeUtil.getReference(bookingNotice, ReferenceType.CarrierContractNumber).orElse(null);
+            String contractNumber = bookingNotice.getContractNumber();
             Integer parentBookerNetworkParticipantId = bookingNotice.getBookerParticipantId();
             String consignorCustomerKey = BookingNoticeUtil.getParty(bookingNotice, Shipper)
                     .flatMap(party -> getCustomerParticipantKey(party.getPartnerAlias(), parentBookerNetworkParticipantId))
