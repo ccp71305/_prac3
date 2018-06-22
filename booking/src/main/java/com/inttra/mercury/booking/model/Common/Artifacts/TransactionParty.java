@@ -9,18 +9,18 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @DynamoDBDocument
@@ -131,6 +131,17 @@ public class TransactionParty implements Party {
         return this.contacts.stream()
             .filter(c -> c.getContactType() == ContactType.InformationContact)
             .collect(Collectors.toList());
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<String> getPushNotificationEmailAddresses() {
+        if (contacts != null) {
+            return this.contacts.stream().filter(contact -> ContactType.NotificationContact.equals(contact.getContactType()))
+                .map(Contact::getEmails).filter(Objects::nonNull).flatMap(List::stream)
+                .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     public static class TransactionPartyBuilder {

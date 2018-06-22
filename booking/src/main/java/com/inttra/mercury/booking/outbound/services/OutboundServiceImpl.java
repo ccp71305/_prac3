@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -21,7 +20,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -34,19 +32,10 @@ import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.model.SubscriptionParty;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import java.util.Arrays;
-
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import javax.ws.rs.core.MultivaluedHashMap;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +43,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import javax.ws.rs.core.MultivaluedHashMap;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 @Singleton
 @Slf4j
@@ -161,9 +155,10 @@ public class OutboundServiceImpl implements OutboundService {
         Channel channel = booking.getChannel();
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         // get subscriptions
-        List<SubscriptionParty> subscriptionPartyList = ServiceHelper.getPartiesForSubscription(booking);
-        Set<Integer> inttraCompanyIdList = subscriptionPartyList.stream().filter(x -> x.getInttraCompanyId() != null)
-            .map(SubscriptionParty::getInttraCompanyId).collect(Collectors.toSet());
+        List<TransactionParty> transactionPartyList = getAllHeaderParties(booking);
+        Set<Integer> inttraCompanyIdList = transactionPartyList.stream().filter(party -> StringUtils.isNumeric(party.getPartyINTTRACompanyId()))
+            .map(party -> Integer.valueOf(party.getPartyINTTRACompanyId())).collect(Collectors.toSet());
+
         eventLogger.logCloseRunEvent(event, true, tokenAccumalator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
@@ -407,4 +402,33 @@ public class OutboundServiceImpl implements OutboundService {
         return actions.stream().filter(action -> action.getActionType() == ActionType.EDI || action.getActionType() == ActionType.EMAIL)
                 .findFirst().isPresent();
     }
+
+    private List<TransactionParty> getAllHeaderParties(Booking booking) {
+        Map<PartyRole, TransactionParty> transactionPartyMap = new HashMap<>();
+        for(int index = 0; index < booking.getDetails().size(); index++) {
+            Contract contract = booking.getDetails().get(index).getPayload();
+            EnrichedAttributes enrichedAttributes = booking.getDetails().get(index).getEnrichedAttributes();
+
+            for (TransactionParty party : contract.getTransactionParties()) {
+                // Construct party object with InttracompanyID(Resolved), partyRole & Contacts.
+                TransactionParty transactionParty = TransactionParty.builder()
+                    .partyRole(party.getPartyRole())
+                    .partyINTTRACompanyId(String.valueOf(enrichedAttributes.getInttraCompanyId(party.calcPartyRole())))
+                    .contacts(party.getContacts())
+                    .build();
+                if(!transactionPartyMap.containsKey(party.getPartyRole())) {
+                    transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                }
+                else {
+                    // override the party if the latest party has notification email address.
+                    if(!party.getPushNotificationEmailAddresses().isEmpty()) {
+                        transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                    }
+                }
+            }
+        }
+        return transactionPartyMap.values().stream().collect(Collectors.toList());
+    }
+
+
 }
