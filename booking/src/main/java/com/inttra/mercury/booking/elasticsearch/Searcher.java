@@ -13,6 +13,7 @@ import javax.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -221,22 +222,16 @@ public class Searcher {
 		
 		String request = JsonSupport.toJson(q);
 		
-		long start = System.currentTimeMillis();
-		try {
-			SearchResult result = jestClient.execute(new Search.Builder(request)
-					.addIndex(ElasticsearchSupport.INDEX_NAME)
-					.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-					.build());
+		SearchResult result = jestClient.execute(new Search.Builder(request)
+				.addIndex(ElasticsearchSupport.INDEX_NAME)
+				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+				.build());
 
-			return result;
-		}
-		finally {
-			long end = System.currentTimeMillis();
-			logger.info(String.format("doSearch() took %d ms for %s", (end - start), request));
-		}
+		return result;
 		
 	}
 	
+	@Timed
 	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters) throws Exception {
 		List<QueryComponent<?>> must = filters != null ? filters : new ArrayList<QueryComponent<?>>();
 		if (queryString.isPresent()) {
@@ -245,6 +240,7 @@ public class Searcher {
 		return doSearch(actor, from, size, sort, must);
 	}
 
+	@Timed
 	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
 		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)));
 	}

@@ -94,6 +94,14 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+    - type: log
+      logger: metrics
+      includes:
+        - com.inttra.mercury.booking.resources.SearchResource.*
+        - com.inttra.mercury.booking.elasticsearch.Searcher.*
+        - com.inttra.mercury.booking.elasticsearch.Indexer.*
+      useRegexFilters: true
+
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator
