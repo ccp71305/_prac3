@@ -79,20 +79,34 @@
   },
   {
     "itemName": "profile",
-    "itemLabel": "${userName}",
+    "itemLabel": "${(userName)!}",
     "childItems": [
       {
         "itemName": "companyName",
-        "itemLabel": "${companyName}"
+        "itemLabel": "${(companyName)!}"
+      },
+      {
+        "itemName": "companyLocation",
+        "itemLabel": "${(companyLocation)!}"
       },
       {
         "itemName": "inttraCompanyId",
-        "itemLabel": "INTTRA ID: ${inttraCompanyId}"
+        "itemLabel": "INTTRA ID: ${(inttraCompanyId)!}"
       },
       {
         "itemName": "myAccount",
         "itemLabel": "My Account",
         "itemLinkUrl": "${environmentConfig.myAccountPortalURL}"
+      },
+      {
+        "itemName": "changePassword",
+        "itemLabel": "Change Password",
+        "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/myAccount/changePassword"
+      },
+      {
+        "itemName": "logout",
+        "itemLabel": "Logout",
+        "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/portal/login?logout=true"
       }
     ]
   }
