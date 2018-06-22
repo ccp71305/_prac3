@@ -103,14 +103,16 @@ public class PartyValidations {
 
       List<ValidationError> validationErrorList = new ArrayList<>();
       // check for Freight term
-      TransactionParty freightParty = bookingRequestContract.getParty(PartyRole.FreightPayer);
-      if(freightParty != null && freightParty.getCharges() != null && !freightParty.getCharges().isEmpty()) {
-          freightParty.getCharges().stream().forEach(charge -> {
-            if(!freightTypeAcceptedList.contains(charge.getPaymentTerm())) {
-                validationErrorList.add(ValidationError.builder(messages, ERROR_214002).build());
-            }
-          });
-      }
+      bookingRequestContract.getTransactionParties().forEach(party ->{
+          if(party != null && party.getCharges() != null && !party.getCharges().isEmpty()) {
+              party.getCharges().stream().forEach(charge -> {
+                  if(!freightTypeAcceptedList.contains(charge.getPaymentTerm())) {
+                      validationErrorList.add(ValidationError.builder(messages, ERROR_214002).build());
+                  }
+              });
+          }
+      });
+
       return validationErrorList;
   }
 
