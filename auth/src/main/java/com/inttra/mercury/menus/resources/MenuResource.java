@@ -10,17 +10,16 @@ import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
+import com.inttra.mercury.menus.model.MenuEnvironmentConfig;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
+import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.*;
@@ -58,8 +57,6 @@ public class MenuResource {
             ObjectMapper objectMapper = new ObjectMapper();
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(environmentConfig);
             menuItemsResponse = objectMapper.readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
-            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(environmentConfig);
-            headerItemsResponse = objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
             moduleItemsResponse = objectMapper.readValue(moduleItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | TemplateException e) {
@@ -98,7 +95,22 @@ public class MenuResource {
     @Timed
     @Path("/header-items")
     public List<Menu> getHeaderItems(@Context SecurityContext securityContext) {
-        return headerItemsResponse;
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+
+        MenuEnvironmentConfig menuEnvironmentConfig = MenuEnvironmentConfig.builder()
+                .companyName(loggedInUser.getCompanyName())
+                .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
+                .userName(loggedInUser.getFirstName() + " " + loggedInUser.getSurName())
+                .environmentConfig(environmentConfig)
+                .build();
+        try {
+            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(menuEnvironmentConfig);
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
+        } catch (IOException | TemplateException  e) {
+            log.error("Header template Processing Failure", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @GET
