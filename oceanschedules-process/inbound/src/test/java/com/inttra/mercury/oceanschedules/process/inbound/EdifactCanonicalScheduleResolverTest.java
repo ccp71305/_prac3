@@ -265,4 +265,52 @@ public class EdifactCanonicalScheduleResolverTest {
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
     }
+
+    @Test
+    public void testDateFormatResolverSuccess() throws IOException {
+        System.out.println("testDateFormatResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"100\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        Assert.assertNull("Expected Departure Date to be null",  ports.get(0).getDepartureDate());
+    }
 }

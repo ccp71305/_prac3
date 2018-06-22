@@ -15,6 +15,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactAct
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateFormat;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
@@ -113,6 +114,10 @@ public class EdifactCanonicalScheduleResolver {
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
                 for (EdifactDate date : dates) {
+                    if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) ||
+                            !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(date.getDateFormatId())) {
+                        continue;
+                    }
                     if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                         if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
                             canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
