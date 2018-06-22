@@ -45,6 +45,8 @@ public class ScheduleProcessorTask {
     private final EventLogger eventLogger;
     private final S3WorkspaceService s3WorkspaceService;
     private final InformationLogger informationLogger;
+    private final static String SUCCESS = "success";
+    private final static String FAILURE = "failure";
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -81,7 +83,7 @@ public class ScheduleProcessorTask {
                 MetaData metaData = null;
                 String runId = null;
                 Event startRunEvent = null;
-                String bucketName  = null;
+                String bucketName = null;
                 String fileName = null;
                 String envelopeCode = null;
                 boolean result = false;
@@ -149,7 +151,13 @@ public class ScheduleProcessorTask {
                                       final Event startRunEvent,
                                       final Boolean result, String key) {
 
-        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("exitStatus", result.toString()).build();
+        String status;
+        if (result) {
+            status = SUCCESS;
+        } else {
+            status = FAILURE;
+        }
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("osInboundStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
