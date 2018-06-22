@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.SupplyMatchPredicate;
 import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
@@ -246,6 +247,7 @@ public interface BookingEvent extends TenantSpecific {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+        private BookingState terminationType;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 

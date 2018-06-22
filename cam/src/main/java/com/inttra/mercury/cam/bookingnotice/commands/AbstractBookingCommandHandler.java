@@ -25,7 +25,7 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> {
         Optional<BookingNotice> optionalBookingNotice = bookingNoticeService.findById(command.getTenantContext(), command.getBookingNoticeId());
         if (optionalBookingNotice.isPresent()) {
             BookingNotice bookingNotice = optionalBookingNotice.get();
-            BookingNoticeView bookingNoticeView = viewRecovery.recover(bookingNotice);
+            BookingNoticeView bookingNoticeView = viewRecovery.recover(bookingNotice, BookingNoticeView::new);
             List<BookingEvent> bookingEvents = handleCommand(bookingNotice, bookingNoticeView, command);
             bookingEventsAttacher.attach(bookingNotice, bookingEvents);
             return bookingEvents;

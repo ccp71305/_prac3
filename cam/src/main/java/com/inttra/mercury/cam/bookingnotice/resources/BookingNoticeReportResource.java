@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -46,12 +47,13 @@ public class BookingNoticeReportResource {
     @Path("/excel")
     @Timed
     public Response getExcelDailyReport(@Context SecurityContext securityContext,
+                                        @Context HttpServletResponse response,
                                         @NotNull @QueryParam("from") String from) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
             LocalDateTime dateFrom = LocalDateTime.parse(from, LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
 
-            InputStream fileStream = bookingNoticeReporter.createReport();
+            InputStream fileStream = bookingNoticeReporter.createDailyReport(tenantContext, dateFrom);
             String fileName = DateTimeFormatter.ofPattern(FILE_NAME_FOR_DATE).format(dateFrom);
 
             return Response.ok(fileStream, MediaType.APPLICATION_OCTET_STREAM)

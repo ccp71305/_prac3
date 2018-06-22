@@ -41,7 +41,7 @@ public class BookingNoticeFinderTest {
 
     @Before
     public void setUp() {
-        given(viewRecovery.recover(any())).willReturn(new BookingNoticeView());
+        given(viewRecovery.recover(any(), any())).willReturn(new BookingNoticeView());
     }
 
     @Test
@@ -213,7 +213,7 @@ public class BookingNoticeFinderTest {
         view.onRequestRejected(null);
 
         for (BookingNotice bookingNotice : bookingNotices) {
-            given(viewRecovery.recover(eq(bookingNotice))).willReturn(view);
+            given(viewRecovery.recover(eq(bookingNotice), any())).willReturn(view);
         }
     }
 

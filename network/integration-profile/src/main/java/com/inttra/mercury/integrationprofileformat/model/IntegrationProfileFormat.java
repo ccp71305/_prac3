@@ -30,6 +30,9 @@ public class IntegrationProfileFormat {
     private String format;
 
     @JsonIgnore
+    private String archiveFormatType;
+
+    @JsonIgnore
     private String envelopeVersion;
 
     @JsonIgnore
