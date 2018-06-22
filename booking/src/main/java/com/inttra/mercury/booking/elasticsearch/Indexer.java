@@ -29,36 +29,57 @@ public class Indexer {
 	}
 	
 	public IndexedBooking index(Booking booking) {
-		
-		IndexedBooking indexedBooking = new IndexedBooking(booking);
 
-		String json = JsonSupport.toJson(indexedBooking);
+		long start = System.currentTimeMillis();
 
-		try {
-			jestClient.execute(new Index.Builder(json)
-                    .index(ElasticsearchSupport.INDEX_NAME)
-                    .type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-                    .id(indexedBooking.getId())
-                    .build());
-		} catch (IOException e) {
-			throw new RuntimeIOException(e);
+		try { 
+			IndexedBooking indexedBooking = new IndexedBooking(booking);
+
+			String json = JsonSupport.toJson(indexedBooking);
+
+			try {
+				jestClient.execute(new Index.Builder(json)
+						.index(ElasticsearchSupport.INDEX_NAME)
+						.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+						.id(indexedBooking.getId())
+						.build());
+			} catch (IOException e) {
+				throw new RuntimeIOException(e);
+			}
+
+			logger.info(String.format("Indexed booking %s", indexedBooking.getId()));
+
+			return indexedBooking;
+
 		}
+		finally {
 
-		logger.info(String.format("Indexed booking %s", indexedBooking.getId()));
-		
-		return indexedBooking;
-		
+			long end = System.currentTimeMillis();
+			logger.info(String.format("index() took %d ms", (end - start)));
+		}	
 	}
 	
 	public JestResult get(String bookingId) throws Exception {
 		
-		Get get = new Get.Builder(ElasticsearchSupport.INDEX_NAME, bookingId)
-				.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-				.build();
+		long start = System.currentTimeMillis();
 
-		JestResult result = jestClient.execute(get);
-		
-		return result;
+		try {
+
+			Get get = new Get.Builder(ElasticsearchSupport.INDEX_NAME, bookingId)
+					.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+					.build();
+
+			JestResult result = jestClient.execute(get);
+
+			return result;
+
+		}
+		finally {
+			
+			long end = System.currentTimeMillis();
+			logger.info(String.format("get() took %d ms", (end - start)));
+			
+		}
 	}
 
 	public JestResult delete(String id) {

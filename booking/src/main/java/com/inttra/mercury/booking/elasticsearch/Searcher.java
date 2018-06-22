@@ -221,14 +221,19 @@ public class Searcher {
 		
 		String request = JsonSupport.toJson(q);
 		
-		logger.debug(request);
+		long start = System.currentTimeMillis();
+		try {
+			SearchResult result = jestClient.execute(new Search.Builder(request)
+					.addIndex(ElasticsearchSupport.INDEX_NAME)
+					.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+					.build());
 
-		SearchResult result = jestClient.execute(new Search.Builder(request)
-                .addIndex(ElasticsearchSupport.INDEX_NAME)
-                .addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-                .build());
-		
-		return result;
+			return result;
+		}
+		finally {
+			long end = System.currentTimeMillis();
+			logger.info(String.format("doSearch() took %d ms for %s", (end - start), request));
+		}
 		
 	}
 	
