@@ -21,6 +21,7 @@ import javax.ws.rs.core.SecurityContext;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
@@ -98,6 +99,7 @@ public class SearchResource {
 	@Path("/simple")
 	@ApiOperation(value = "Perform a simple search")
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	@Timed
 	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req) throws Exception { 
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
@@ -112,6 +114,7 @@ public class SearchResource {
 		return newSearchResponse(result, req.getFrom());
 	}
 	
+	@Timed
 	private SearchResponse newSearchResponse(SearchResult result, long from) {
 		
 		SearchResultSummary summary = null;

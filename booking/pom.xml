@@ -328,6 +328,11 @@
             <version>2.4.3</version>
             <scope>test</scope>
         </dependency>
+	<dependency>
+	    <groupId>com.palominolabs.metrics</groupId>
+	    <artifactId>metrics-guice</artifactId>
+	    <version>3.2.2</version>
+	</dependency>
     </dependencies>
     <build>
         <finalName>booking-${project.version}</finalName>
