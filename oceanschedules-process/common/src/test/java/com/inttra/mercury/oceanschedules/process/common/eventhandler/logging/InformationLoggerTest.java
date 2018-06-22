@@ -33,34 +33,11 @@ public class InformationLoggerTest {
     public void testAddMessage() {
         String message = "this is a test";
         logger.addMessage(message);
-        List<Object> list = logger.getMessageList();
+        List<String> list = logger.getMessageList();
         assertEquals(message, list.get(0));
     }
 
-    /**
-     * Test adding a serializable object to list of messages
-     */
-    @Test
-    public void testAddObject() {
-        Set<Integer> testSet = new HashSet<>();
-        testSet.add(1);
-        testSet.add(2);
 
-        logger.addObject(testSet);
-        List<Object> list = logger.getMessageList();
-        assertEquals(testSet, list.get(0));
-    }
-
-    /**
-     * Test get immutable list of messages
-     */
-    @Test(expected = UnsupportedOperationException.class)
-    public void testGetMessageList() {
-        String message = "this is a test";
-        logger.addMessage(message);
-        List<Object> list = logger.getMessageList();
-        list.add(message);
-    }
 
     /**
      * Test clearing list
@@ -69,7 +46,7 @@ public class InformationLoggerTest {
     public void testClearList() {
         String message = "this is a test";
         logger.addMessage(message);
-        List<Object> list = logger.getMessageList();
+        List<String> list = logger.getMessageList();
         assertEquals(list.size(), 1);
 
         logger.clearList();
@@ -100,7 +77,7 @@ public class InformationLoggerTest {
         String filename = logger.saveToS3(s3Bucket, s3Folder, false);
         assertEquals(3, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
 
-        List<Object> list = logger.getMessageList();
+        List<String> list = logger.getMessageList();
         assertEquals(list.size(), 1);
     }
 
@@ -116,7 +93,7 @@ public class InformationLoggerTest {
         String filename = logger.saveToS3(s3Bucket, s3Folder, true);
         assertEquals(3, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
 
-        List<Object> list = logger.getMessageList();
+        List<String> list = logger.getMessageList();
         assertEquals(list.size(), 0);
     }
 

@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
 import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
@@ -28,6 +29,7 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import lombok.extern.slf4j.Slf4j;
 
@@ -36,11 +38,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.allocation.service.AllocationService.TERMINATING_INDICATOR;
-import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -226,27 +225,19 @@ public class ContractService implements BookingEventHandler {
         return contract.constructPrimaryKey();
     }
 
-    public void onAllocationRemoved(TenantContext tenantContext, String contractId, AllocationBooking booking) {
+    public void onAllocationRemoved(TenantContext tenantContext, String contractId, Allocation allocation) {
         final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
         contractOptional.ifPresent(contract -> {
-            if (contract.getBookings() != null) {
-                contract.getBookings().removeIf(allocationBooking ->
-                        Objects.equals(allocationBooking, booking));
-
-                contractDao.save(contract);
-            }
+            contract.onAllocationDeleted(allocation);
+            contractDao.save(contract);
         });
     }
 
-    public void onSupplyRemoved(TenantContext tenantContext, String contractId, SupplyBooking booking) {
+    public void onSupplyRemoved(TenantContext tenantContext, String contractId, Supply supply) {
         final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
         contractOptional.ifPresent(contract -> {
-            if (contract.getSupplyBookings() != null) {
-                contract.getSupplyBookings().removeIf(supplyBooking ->
-                        Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()));
-
-                contractDao.save(contract);
-            }
+            contract.onSupplyDeleted(supply);
+            contractDao.save(contract);
         });
     }
 

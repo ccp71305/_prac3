@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -56,6 +57,9 @@ public class ScheduleProcessTaskTest {
     @Mocked
     private OceanSchedulesInboundProcessorConfiguration config;
 
+    @Mocked
+    private InformationLogger informationLogger;
+
     private Format format = new Format();
 
     private String simpleAnsiContent = "{\n" +
@@ -91,6 +95,13 @@ public class ScheduleProcessTaskTest {
             @Mock
             public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
                 return true;
+            }
+        }).getMockInstance();
+
+        informationLogger = (new MockUp<InformationLogger>(){
+            @Mock
+            String saveToS3(String bucket, String folder, boolean clearList) {
+                return "key";
             }
         }).getMockInstance();
 
@@ -156,7 +167,8 @@ public class ScheduleProcessTaskTest {
                 formatServiceImpl,
                 portPairPersister,
                 eventLogger,
-                config);
+                config,
+                informationLogger);
         message = new Message();
         message.setBody("{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +

@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 
@@ -88,7 +89,7 @@ public class BookingNoticeFinder {
 
     private List<BookingNotice> filterOutInvalidBookingNotices(List<BookingNotice> bookingNotices) {
         return bookingNotices.stream()
-                .filter(bookingNotice -> viewRecovery.recover(bookingNotice).isValid())
+                .filter(bookingNotice -> viewRecovery.recover(bookingNotice, BookingNoticeView::new).isValid())
                 .collect(toList());
     }
 

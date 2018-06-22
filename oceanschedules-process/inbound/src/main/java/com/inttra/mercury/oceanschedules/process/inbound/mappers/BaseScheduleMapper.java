@@ -2,7 +2,9 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import lombok.extern.slf4j.Slf4j;
 
@@ -18,17 +20,23 @@ import java.util.List;
 @Slf4j
 abstract class BaseScheduleMapper {
     protected final ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
-    private List<String> warningList = new ArrayList<>();
+    private final InformationLogger informationLogger;
+    private final static String INTERCHANGE_DATE_MISSING = "Interchange date/time value is null or missing";
+    private final static String LOCATION_DATE_MISSING = "Location date/time value is null or missing";
+
+    public BaseScheduleMapper(InformationLogger informationLogger) {
+        this.informationLogger = informationLogger;
+    }
 
     LocalDateTime convertInterchangeTimestamp(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
-            addWarning("Interchange date/time value is null or missing");
+            informationLogger.addInfoLog(INTERCHANGE_DATE_MISSING);
         } else {
             String format = DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute();
             try {
                 return LocalDateTime.parse(datetimeString, DateTimeFormatter.ofPattern(format));
             } catch (DateTimeParseException e) {
-                addWarning(String.format("Could not transform interchange date/time value %s using format %s", datetimeString, format));
+                informationLogger.addInfoLog(String.format("Could not transform interchange date/time value %s using format %s", datetimeString, format));
             }
         }
         return null;
@@ -36,7 +44,7 @@ abstract class BaseScheduleMapper {
 
     LocalDateTime convertLocationDatetime(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
-            addWarning("Location date/time value is null or missing");
+            informationLogger.addInfoLog(LOCATION_DATE_MISSING);
             return null;
         }
 
@@ -49,7 +57,7 @@ abstract class BaseScheduleMapper {
         } else if (dateLength == lowerLimit) {
             fixedDatetimeString = datetimeString.concat(DateResolver.APPEND_TIME.getAttribute());
         } else {
-            addWarning(String.format("Location date/time %s has invalid length %d", datetimeString, dateLength));
+            informationLogger.addInfoLog(String.format("Location date/time %s has invalid length %d", datetimeString, dateLength));
             return null;
         }
 
@@ -57,23 +65,10 @@ abstract class BaseScheduleMapper {
         try {
             return LocalDateTime.parse(fixedDatetimeString, DateTimeFormatter.ofPattern(format));
         } catch (DateTimeParseException e) {
-            addWarning(String.format("Could not transform location date/time value %s using format %s", datetimeString, format));
+            informationLogger.addInfoLog(String.format("Could not transform location date/time value %s using format %s", datetimeString, format));
         }
 
         return null;
-    }
-
-    protected void addWarning(String message) {
-        warningList.add(message);
-        log.warn(message);
-    }
-
-    /**
-     * Get list of warnings generated during mapping inbound schedule to Canonical schedule
-     * @return
-     */
-    public List<String> getWarningList() {
-        return warningList;
     }
 
 }

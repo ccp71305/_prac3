@@ -193,10 +193,10 @@ public class OutboundServiceImpl implements OutboundService {
                     BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
                     EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
                     // send to email.
-                    List<String> recipients = subscription.getEmailActions()
+                    Set<String> recipients = subscription.getEmailActions()
                             .stream()
                             .map(Action::getRefId)
-                            .collect(Collectors.toList());
+                            .collect(Collectors.toSet());
 
                     // filterout blacklisted email
                     List<String> filteredRecipients = blacklistEmailService.validate(recipients);

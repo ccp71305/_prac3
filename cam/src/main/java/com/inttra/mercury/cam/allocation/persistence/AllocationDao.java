@@ -4,10 +4,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
-import com.amazonaws.services.dynamodbv2.document.PrimaryKey;
-import com.amazonaws.services.dynamodbv2.document.Table;
-import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
-import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
@@ -70,21 +66,6 @@ public class AllocationDao extends AbstractDynamoDBRepository<Allocation, String
 
     public void delete(final Allocation allocation) {
         this.tableMapper.delete(allocation);
-    }
-
-    /**
-     * Use lower level API to update the quantity field without worry about race condition
-     */
-    public void updateQuantity(final Allocation allocation) {
-        final Table table = dynamoDB.getTable(tableName);
-        final UpdateItemSpec updateItemSpec = new UpdateItemSpec()
-                .withPrimaryKey(new PrimaryKey("uniqueId", allocation.getForecastId(), "distinguishedName", allocation.getDistinguishedName()))
-                .withUpdateExpression("set quantity = :quantity, audit = :audit")
-                .withConditionExpression("attribute_exists(uniqueId)")
-                .withValueMap(new ValueMap()
-                        .withInt(":quantity", allocation.getQuantity())
-                        .with(":audit", allocation.getAudit().toMap()));
-        table.updateItem(updateItemSpec);
     }
 
     public List<Allocation> findAllocations(final int globalParticipantId,

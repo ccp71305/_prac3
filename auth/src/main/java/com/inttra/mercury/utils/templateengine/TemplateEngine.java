@@ -2,6 +2,7 @@ package com.inttra.mercury.utils.templateengine;
 
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.menus.model.MenuEnvironmentConfig;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
@@ -57,7 +58,7 @@ public class TemplateEngine {
         return writer.toString();
     }
 
-    public String prepareheaderItemsResponseTemplate(EnvironmentConfig urls) throws IOException, TemplateException {
+    public String prepareheaderItemsResponseTemplate(MenuEnvironmentConfig urls) throws IOException, TemplateException {
         Writer writer = new StringWriter();
         headerItemsResponseTemplate.process(urls, writer);
         return writer.toString();

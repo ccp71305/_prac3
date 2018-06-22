@@ -286,7 +286,7 @@ public class OutboundServiceTest {
         
         List<String> subErrorEmailList = carrierSubscriptionList.stream().map(Subscription::getEmailActions)
             .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
-        when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
+        when(blacklistEmailService.validate(Mockito.anyCollection())).thenReturn(subErrorEmailList);
         
         EventLogger eventLogger = mock(EventLogger.class);
         OutboundServiceImpl outboundService =

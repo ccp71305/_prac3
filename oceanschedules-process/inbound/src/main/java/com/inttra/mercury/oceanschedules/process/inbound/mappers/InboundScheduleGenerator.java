@@ -2,10 +2,12 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.CanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
+import lombok.extern.slf4j.Slf4j;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.tasks.CanonicalScheduleEnricher.enrichCanonicalSchedule;
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
@@ -23,6 +25,7 @@ import java.util.function.Predicate;
  * and also performs validations as per the business rules in the IG
  * for oceanschedules inbound EDI
  */
+@Slf4j
 @Singleton
 public class InboundScheduleGenerator {
 
@@ -31,25 +34,33 @@ public class InboundScheduleGenerator {
     private final AnsiMapper ansiMapper;
     private final Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
     private final Predicate<Port> portPredicate = buildPortValidator();
+    private final InformationLogger informationLogger;
+    private final static String EDIFACT_FILE = "Processing Edifact file";
+    private final static String ANSI_FILE = "Processing Ansi file";
 
     @Inject
     public InboundScheduleGenerator(CanonicalScheduleResolver canonicalScheduleResolver,
                                     EdifactMapper edifactMapper,
-                                    AnsiMapper ansiMapper) {
+                                    AnsiMapper ansiMapper,
+                                    InformationLogger informationLogger) {
         this.canonicalScheduleResolver = canonicalScheduleResolver;
         this.edifactMapper = edifactMapper;
         this.ansiMapper = ansiMapper;
+        this.informationLogger = informationLogger;
     }
 
     public List<CanonicalSchedule> getCanonicalObject(String responseString, String envelopeCode) throws IOException, IllegalAccessException, InvocationTargetException {
         if (responseString != null) {
             List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
             if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                informationLogger.addInfoLog(EDIFACT_FILE);
                 canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
             } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
+                informationLogger.addInfoLog(ANSI_FILE);
                 canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
             }
             if (canonicalSchedules != null) {
+                informationLogger.addInfoLog(String.format("Canonical Schedules before validation: %d", canonicalSchedules.size()));
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
                 canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
                 if (!canonicalSchedules.isEmpty()) {
