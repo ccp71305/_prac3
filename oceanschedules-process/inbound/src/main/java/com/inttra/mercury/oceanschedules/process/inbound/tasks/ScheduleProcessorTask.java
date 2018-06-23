@@ -129,10 +129,15 @@ public class ScheduleProcessorTask {
     }
 
     private String getEnvelopeCode(String formatId) {
+        log.debug("formatId = {}", formatId);
         String envelopeCode = null;
-        Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
-        if (formatOptional.isPresent()) {
-            envelopeCode = formatOptional.get().getEnvelopeCode();
+        try {
+            Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
+            if (formatOptional.isPresent()) {
+                envelopeCode = formatOptional.get().getEnvelopeCode();
+            }
+        } catch (Exception e) {
+            log.error("getEnvelopeCode error", e);
         }
         return envelopeCode;
     }

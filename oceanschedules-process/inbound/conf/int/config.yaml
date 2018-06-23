@@ -19,6 +19,25 @@ logging:
       level: ERROR
     "org.coursera.metrics.datadog.transport":
       level: ERROR
+    "com.amazonaws.auth":
+      level: ERROR
+    "org.hibernate.validator":
+      level: ERROR
+    "io.dropwizard.serve":
+      level: ERROR
+    "com.amazonaws.http":
+      level: ERROR
+    "com.amazonaws.internal":
+      level: ERROR
+    "io.dropwizard.setup":
+      level: INFO
+    "com.amazonaws.request":
+      level: INFO
+    "com.amazonaws.requestId":
+      level: INFO
+    "com.codahale.metrics":
+      level: INFO
+
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
