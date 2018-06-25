@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.common.listener;
 
+import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
@@ -22,6 +23,9 @@ import static org.junit.Assert.assertTrue;
 public class SQSListenerTest {
     @Mocked
     private SQSClient sqs;
+
+    @Mocked
+    private AmazonSQS amazonSQS;
 
     @Mocked
     private Consumer<List<Message>> taskProcessor;
@@ -163,8 +167,10 @@ public class SQSListenerTest {
         messages.add(new Message());
 
         new Expectations() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any); result = receiveMessageResult;
-            receiveMessageResult.getMessages(); result = messages;
+            sqs.receiveMessage((ReceiveMessageRequest) any);
+            result = receiveMessageResult;
+            receiveMessageResult.getMessages();
+            result = messages;
         }};
 
         Thread testRunner = new Thread(new Runnable() {
