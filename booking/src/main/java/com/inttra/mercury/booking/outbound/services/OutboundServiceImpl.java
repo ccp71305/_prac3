@@ -211,8 +211,8 @@ public class OutboundServiceImpl implements OutboundService {
         // send push notification.
         Event pushNotificationEvent = eventLogger.logStartRunEvent(metaData);
         Map<String, String> pushNotificationTokens = new HashMap<>();
+        Contract latestCustomerContract = null;
 
-        Contract currentContract = booking.getDetails().get(booking.getDetails().size() -1).getPayload();
         Set<String> pushNotificationEmailAddresses = transactionPartyList.stream()
             .map(TransactionParty::getPushNotificationEmailAddresses)
             .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
@@ -221,8 +221,20 @@ public class OutboundServiceImpl implements OutboundService {
         List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
         pushNotificationTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
 
-        outboundEmailSender.sendPushNotificationEmail(currentContract, getLatestCustomerContract(booking)
-            ,filteredRecipients, channel, getEmailReferences(currentContract), booking.getDetails().size());
+        inputContract = enrich(inputContract, enrichedAttributes, 1000, false);
+
+        List<BookingDetail> latestCustomerBookingDetailList = booking.getDetails().stream()
+            .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
+
+        if(latestCustomerBookingDetailList != null && !latestCustomerBookingDetailList.isEmpty()) {
+            latestCustomerContract = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getPayload();
+            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getEnrichedAttributes();
+
+            latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 1000, false);
+        }
+
+        outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
+            , channel, getEmailReferences(inputContract), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(pushNotificationEvent, true, pushNotificationTokens);
 
