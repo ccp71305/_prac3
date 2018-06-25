@@ -10,14 +10,18 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
+import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.Party;
+import com.inttra.mercury.cam.bookingnotice.model.PartyType;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
+import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
@@ -27,7 +31,6 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
-import com.inttra.mercury.cam.bookingnotice.model.PartyType;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -51,6 +54,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private final ErrorMessagesService errorMessagesService;
     private final CustomerService customerService;
     private final Clock clock;
+    private final CachingContainerTypeService cachingContainerTypeService;
 
     public interface BookingErrorMessages {
         String CARRIER_NOTCONNECTED = "cfast.error.bookingnotice.carrier.notconnected";
@@ -66,11 +70,15 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String SAIL_DATE_BLANK = "cfast.error.bookingnotice.saildate.blank";
         String CREATED_DATE_BLANK = "cfast.error.bookingnotice.createddate.blank";
         String CANNOT_RESOLVE_ALIAS = "cfast.error.bookingnotice.customer.invalid";
+        String CONTAINER_CODE_INVALID = "cfast.error.bookingnotice.containercode.invalid";
+        String CONTAINERS_BLANK = "cfast.error.bookingnotice.containers.blank";
     }
 
     @Inject
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
-                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock) {
+                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient,
+                                  ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock,
+                                  CachingContainerTypeService cachingContainerTypeService) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
@@ -79,6 +87,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         this.bookingNoticeService = bookingNoticeService;
         this.customerService = customerService;
         this.clock = clock;
+        this.cachingContainerTypeService = cachingContainerTypeService;
     }
 
     @Override
@@ -123,6 +132,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
 
         validateFfRef(tenantContext, bookingNoticeRequest, errors);
         validateCreatedDate(errors, bookingNoticeRequest.getCreatedDateTimeUTC());
+        validateContainers(errors, bookingNoticeRequest.getContainers());
         Optional<NetworkParticipant> carrier = validateCarrier(tenantContext, errors, bookingNoticeRequest.getCarrier());
         final FirstMainCarriage firstMainCarriage = bookingNoticeRequest.getFirstMainCarriage();
         Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, firstMainCarriage);
@@ -201,6 +211,20 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private void validateCreatedDate(List<ErrorString> errors, LocalDateTime createdDateTimeUTC) {
         if (createdDateTimeUTC == null) {
             errors.add(ErrorString.wrap(BookingErrorMessages.CREATED_DATE_BLANK));
+        }
+    }
+
+    private void validateContainers(List<ErrorString> errors, List<Container> containers) {
+        if (containers != null && !containers.isEmpty()) {
+            containers.forEach(container -> {
+                final Optional<ContainerType> containerType =
+                        cachingContainerTypeService.getContainerType(container.getContainerISOCode());
+                if (!containerType.isPresent()) {
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINER_CODE_INVALID, container.getContainerISOCode()));
+                }
+            });
+        } else {
+            errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINERS_BLANK));
         }
     }
 
