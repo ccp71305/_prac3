@@ -150,7 +150,9 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
-
+        tokenAccumalator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
+        tokenAccumalator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
+        
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
@@ -175,6 +177,7 @@ public class OutboundServiceImpl implements OutboundService {
                 for (Subscription subscription : subscriptionList) {
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData);
                     Map<String, String> subscriptionTokens = new HashMap<>();
+                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
 
@@ -198,8 +201,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                     // filterout blacklisted email
                     List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-
-                    subscriptionTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
 
                     outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract,
                         filteredRecipients, channel, emailReferences, booking.getDetails().size());

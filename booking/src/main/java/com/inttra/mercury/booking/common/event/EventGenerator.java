@@ -36,13 +36,17 @@ public class EventGenerator {
     public static final String TOKEN_SHIPPER_NAME = "shipperName";
     public static final String TOKEN_CARRIER_ID = "carrierId";
     public static final String TOKEN_CARRIER_NAME = "carrierName";
+    public static final String TOKEN_CHANNEL = "channel";
+    public static final String TOKEN_USER = "user";
 
+    public static final String TOKEN_SUBSCRIPTION = "subscription";
+    public static final String TOKEN_SUBSCRIPTION_EDI = "subscriptionEdi";
+    public static final String TOKEN_SUBSCRIPTION_EMAILS = "subscriptionEmails";
+    
     public static final String TOKEN_ERRORS = "tokenErrors";
     
-    public static final String TOKEN_EVALUATED_SUBSCRIPTIONS_CNT = "evaluatedSubcriptionCnt";
     public static final String TOKEN_OUTBOUND_JSON_FILE = "outboundJsonFile";
     public static final String TOKEN_INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
-    public static final String TOKEN_EMAILS = "tokenEmails";
 
     private final Clock clock;
 
