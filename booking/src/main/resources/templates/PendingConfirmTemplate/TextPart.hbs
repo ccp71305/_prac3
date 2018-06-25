@@ -451,7 +451,9 @@ LOCAL BOOKING NUMBER(S)
 {{~#each Contract.transportLegs }}
 
 --------------------------------------------------
-{{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
+{{#equals 'PreCarriage' stage }}PRE CARRIAGE:
+{{~ else equals 'MainCarriage' stage }}MAIN CARRIAGE:
+{{~ else equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
 {{~#if mode }}
    Transport Mode:  {{ mode.description }}
