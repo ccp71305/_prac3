@@ -114,7 +114,7 @@ public class EdifactCanonicalScheduleResolver {
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
                 for (EdifactDate date : dates) {
-                    if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) ||
+                    if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) &&
                             !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(date.getDateFormatId())) {
                         continue;
                     }
