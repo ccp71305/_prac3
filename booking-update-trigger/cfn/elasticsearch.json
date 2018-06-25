@@ -49,7 +49,11 @@
             "Description": "Memory in MB for Lambda code",
             "Type": "Number",
             "Default": 512
-        }
+        },
+	"DynamoDbEnvironment" : {
+	    "Description" : "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking"
+	    "Type" : "String"
+	}
     },
     "Resources": {
         "ElasticsearchLambdaLogGroup": {
@@ -158,7 +162,7 @@
                 "Environment": {
                     "Variables": {
                         "dynamoDbEnvironment": {
-                            "Ref": "Environment"
+                            "Ref": "DynamoDbEnvironment"
                         },
                         "elasticsearchEndpointUrl": {
                             "Ref": "ElasticsearchDomainEndpoint"
