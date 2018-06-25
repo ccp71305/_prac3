@@ -75,10 +75,10 @@ public class EnrichedAttributes {
 
     @JsonIgnore
     @DynamoDBIgnore
-    public Integer getInttraCompanyId(PartyRole partyRole) {
+    public TransactionParty getResolvedParty(PartyRole partyRole) {
         if(transactionPartyList != null) {
             return transactionPartyList.stream().filter(party -> partyRole.equals(party.calcPartyRole()))
-                .findFirst().map(party -> Integer.valueOf(party.getPartyId())).orElse(null);
+                .findFirst().orElse(null);
         }
         return null;
     }

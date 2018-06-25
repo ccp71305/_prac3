@@ -156,8 +156,8 @@ public class OutboundServiceImpl implements OutboundService {
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         // get subscriptions
         List<TransactionParty> transactionPartyList = getAllHeaderParties(booking);
-        Set<Integer> inttraCompanyIdList = transactionPartyList.stream().filter(party -> StringUtils.isNumeric(party.getPartyINTTRACompanyId()))
-            .map(party -> Integer.valueOf(party.getPartyINTTRACompanyId())).collect(Collectors.toSet());
+        Set<Integer> inttraCompanyIdList = transactionPartyList.stream().filter(party -> StringUtils.isNumeric(party.getPartyId()))
+            .map(party -> Integer.valueOf(party.getPartyId())).collect(Collectors.toSet());
 
         eventLogger.logCloseRunEvent(event, true, tokenAccumalator);
 
@@ -410,13 +410,19 @@ public class OutboundServiceImpl implements OutboundService {
             EnrichedAttributes enrichedAttributes = booking.getDetails().get(index).getEnrichedAttributes();
 
             for (TransactionParty party : contract.getTransactionParties()) {
-                // Construct party object with InttracompanyID(Resolved), partyRole & Contacts.
-                TransactionParty transactionParty = TransactionParty.builder()
-                    .partyRole(party.getPartyRole())
-                    .partyINTTRACompanyId(String.valueOf(enrichedAttributes.getInttraCompanyId(party.calcPartyRole())))
-                    .contacts(party.getContacts())
-                    .build();
-                if(!transactionPartyMap.containsKey(party.getPartyRole())) {
+
+                TransactionParty transactionParty = enrichedAttributes.getResolvedParty(party.calcPartyRole());
+
+                // Incase party identifier is not provided.
+                if(transactionParty == null){
+                    transactionParty = TransactionParty.builder().partyRole(party.getPartyRole())
+                        .build();
+                }
+
+                // set the contacts from source.
+                transactionParty.setContacts(party.getContacts());
+
+                if(!transactionPartyMap.containsKey(party.calcPartyRole())) {
                     transactionPartyMap.put(party.calcPartyRole(), transactionParty);
                 }
                 else {
