@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.email;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
@@ -8,6 +9,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
@@ -33,6 +35,58 @@ class SubjectLineGenerator {
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
+
+    public void populatePushNotificationSubject(Map<String, Object> vars) {
+        List<String> subjectDetails = new ArrayList<>();
+        Contract contract = (Contract) vars.get("Contract");
+
+        subjectDetails.add((String)vars.get("SubjectTitle"));
+        if(!Strings.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
+            subjectDetails.add("Carrier Booking Number=" + contract.getCarrierReferenceNumber());
+        }
+
+        String shipperReferenceNumber = getShipperReferenceNumber(vars);
+        if(!Strings.isNullOrEmpty(shipperReferenceNumber)) {
+            subjectDetails.add("Shippers Reference Number=" + shipperReferenceNumber);
+        }
+
+        String forwardersReferenceNumber = getForwardersReferenceNumber(vars);
+        if(!Strings.isNullOrEmpty(forwardersReferenceNumber)) {
+            subjectDetails.add("Forwarders Reference Number=" + forwardersReferenceNumber);
+        }
+
+        if(!Strings.isNullOrEmpty(contract.getInttraReference())) {
+            subjectDetails.add("INTTRA Reference Number=" + contract.getInttraReference());
+        }
+
+        String subject = subjectDetails.stream().collect(Collectors.joining(", "));
+        vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
+
+    }
+
+    private String getForwardersReferenceNumber(Map<String, Object> vars) {
+        String forwardersReferenceNumber = getReferenceValue("FreightForwarderRefNumber", vars);
+        forwardersReferenceNumber = Strings.isNullOrEmpty(forwardersReferenceNumber) ?
+            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getFreightForwarderRefNumber() : forwardersReferenceNumber;
+        return forwardersReferenceNumber;
+    }
+
+    private String getShipperReferenceNumber(Map<String, Object> vars) {
+        String shipperReferenceNumber = getReferenceValue("ShipperReferenceNumber", vars);
+        shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) ?
+            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
+        return shipperReferenceNumber;
+    }
+
+    private String getReferenceValue(String referenceName, Map<String, Object> vars) {
+        List<TransactionReference> referenceList = (List<TransactionReference>) vars.get(referenceName);
+        if(referenceList!= null && !referenceList.isEmpty()) {
+            return  referenceList.get(0).getReferenceValue();
+        }
+        return null;
+    }
+
+
 
     public List<String> generateLabels(Map<String, Object> vars) {
 

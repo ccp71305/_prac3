@@ -209,13 +209,22 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         // send push notification.
-        Contract currentContract = booking.getDetails().get(booking.getDetails().size() -1).getPayload();
-        List<String> pushNotificationEmailAddressList = transactionPartyList.stream()
-            .map(TransactionParty::getPushNotificationEmailAddresses)
-            .flatMap(List::stream).collect(Collectors.toList());
+        Event pushNotificationEvent = eventLogger.logStartRunEvent(metaData);
+        Map<String, String> pushNotificationTokens = new HashMap<>();
 
-        outboundEmailSender.sendSuccessEmail(currentContract, getLatestCustomerContract(booking)
-            ,pushNotificationEmailAddressList, channel, getEmailReferences(currentContract), booking.getDetails().size());
+        Contract currentContract = booking.getDetails().get(booking.getDetails().size() -1).getPayload();
+        Set<String> pushNotificationEmailAddresses = transactionPartyList.stream()
+            .map(TransactionParty::getPushNotificationEmailAddresses)
+            .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
+
+        // filter blacklisted email
+        List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
+        pushNotificationTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+        outboundEmailSender.sendPushNotificationEmail(currentContract, getLatestCustomerContract(booking)
+            ,filteredRecipients, channel, getEmailReferences(currentContract), booking.getDetails().size());
+
+        eventLogger.logCloseRunEvent(pushNotificationEvent, true, pushNotificationTokens);
 
     }
 
