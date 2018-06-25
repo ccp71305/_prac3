@@ -14,7 +14,7 @@ import java.util.List;
 @Slf4j
 public class EnumDeserializer extends StdDeserializer {
 
-    static final String ERROR_333333 = "333333";
+    private static final String ERROR_333333 = "333333";
     private static final MessageSupport messages = new MessageSupport("ValidationSupport");
 
     @Getter
