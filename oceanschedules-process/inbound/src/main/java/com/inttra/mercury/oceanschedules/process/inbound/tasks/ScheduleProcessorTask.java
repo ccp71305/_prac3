@@ -137,7 +137,8 @@ public class ScheduleProcessorTask {
                 envelopeCode = formatOptional.get().getEnvelopeCode();
             }
         } catch (Exception e) {
-            log.error("getEnvelopeCode error", e);
+            informationLogger.addErrorLog(String.format("Could not resolve format ID %s to envelopeCode", formatId));
+            throw e;
         }
         return envelopeCode;
     }

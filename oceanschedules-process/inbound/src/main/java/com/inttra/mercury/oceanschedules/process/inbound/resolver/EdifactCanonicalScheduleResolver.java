@@ -32,9 +32,13 @@ import java.util.function.BiConsumer;
 public class EdifactCanonicalScheduleResolver {
 
     private final InformationLogger informationLogger;
+    private final static String INVALID_VOYAGE_REFERENCE_TYPE = "Unknown voyage reference type was received: %s";
     private final static String INVALID_DATE_FORMAT = "Invalid Date Format received";
     private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
+    private final static String INVALID_PORT_DATE_FORMAT_TYPE = "Invalid date format type %s was received for port %s";
+    private final static String INVALID_PORT_DATE_TYPE = "Invalid date type %s was received for port %s";
     private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
+    private final static String STRING_TO_DATE_CONVERSION_ERROR = "Could not transform date/time value %s using format %s";
     private final static String NO_SERVICE_NAME = "No Service Name found";
     private final static String NO_DOCUMENT_DATE = "No Document Date found";
     private final static String NO_VOYAGE_NUMBER = "No Voyage Number found";
@@ -67,6 +71,8 @@ public class EdifactCanonicalScheduleResolver {
                         canonicalSchedule.setVoyageNumber(voyageNumber.getVoyageValue());
                     } else if (EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageNumber.getVoyageType())) {
                         canonicalSchedule.setAlternateVoyageNumber(voyageNumber.getVoyageValue());
+                    } else {
+                        informationLogger.addWarnLog(String.format(INVALID_VOYAGE_REFERENCE_TYPE, voyageNumber.getVoyageType()));
                     }
                 }
             } else {
@@ -114,8 +120,9 @@ public class EdifactCanonicalScheduleResolver {
             if (edifactPort.getDates() != null) {
                 List<EdifactDate> dates = edifactPort.getDates();
                 for (EdifactDate date : dates) {
-                    if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) ||
+                    if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) &&
                             !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(date.getDateFormatId())) {
+                        informationLogger.addWarnLog(String.format(INVALID_PORT_DATE_FORMAT_TYPE, date.getDateFormatId(), edifactPort.getUnLocCode()));
                         continue;
                     }
                     if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
@@ -134,6 +141,8 @@ public class EdifactCanonicalScheduleResolver {
                     } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
                         canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
                         canonicalPort.setActualDepartureIndicator(true);
+                    } else {
+                        informationLogger.addWarnLog(String.format(INVALID_PORT_DATE_TYPE, date.getDateType(), edifactPort.getUnLocCode()));
                     }
                 }
             }
@@ -152,7 +161,7 @@ public class EdifactCanonicalScheduleResolver {
                 informationLogger.addWarnLog(INVALID_DATE_FORMAT);
             }
         } catch (DateTimeParseException e) {
-            informationLogger.addWarnLog(String.format("Could not transform date/time value %s using format %s", input, DATE_TIME_PATTERN));
+            informationLogger.addWarnLog(String.format(STRING_TO_DATE_CONVERSION_ERROR, input, DATE_TIME_PATTERN));
         }
         return null;
     }

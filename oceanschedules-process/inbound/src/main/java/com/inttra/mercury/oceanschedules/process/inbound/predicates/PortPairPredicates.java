@@ -32,30 +32,24 @@ public class PortPairPredicates {
     }
 
     private static boolean testDate(PortPairSchedule portPairSchedule) {
-        if (portPairSchedule != null) {
-            LocalDateTime loadPortDepartureDate = portPairSchedule.getLoadPortDepartureDate().truncatedTo(ChronoUnit.DAYS);
-            LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.DAYS);
-            long dayDifference = ChronoUnit.DAYS.between(loadPortDepartureDate, destinationPortArrivalDate);
-            int difference = Long.valueOf(dayDifference).intValue();
-            if (difference <= Integer.parseInt(PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute())) {
-                return true;
-            }
-            return false;
+        LocalDateTime loadPortDepartureDate = portPairSchedule.getLoadPortDepartureDate().truncatedTo(ChronoUnit.DAYS);
+        LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.DAYS);
+        long dayDifference = ChronoUnit.DAYS.between(loadPortDepartureDate, destinationPortArrivalDate);
+        int difference = Long.valueOf(dayDifference).intValue();
+        if (difference <= Integer.parseInt(PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute())) {
+            return true;
         }
-        return true;
+        return false;
     }
 
     private static boolean compareDate(PortPairSchedule portPairSchedule) {
-        if (portPairSchedule != null) {
-            LocalDateTime loadPortDepartureDate = portPairSchedule.getLoadPortDepartureDate().truncatedTo(ChronoUnit.HOURS);
-            LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.HOURS);
-            long hourDifference = ChronoUnit.HOURS.between(loadPortDepartureDate, destinationPortArrivalDate);
-            int difference = Long.valueOf(hourDifference).intValue();
-            if (difference > Integer.parseInt(PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute())) {
-                return true;
-            }
-            return false;
+        LocalDateTime loadPortDepartureDate = portPairSchedule.getLoadPortDepartureDate().truncatedTo(ChronoUnit.HOURS);
+        LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.HOURS);
+        long hourDifference = ChronoUnit.HOURS.between(loadPortDepartureDate, destinationPortArrivalDate);
+        int difference = Long.valueOf(hourDifference).intValue();
+        if (difference > Integer.parseInt(PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute())) {
+            return true;
         }
-        return true;
+        return false;
     }
 }
