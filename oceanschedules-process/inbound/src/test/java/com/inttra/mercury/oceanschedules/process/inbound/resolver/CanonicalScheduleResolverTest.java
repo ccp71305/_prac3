@@ -79,6 +79,6 @@ public class CanonicalScheduleResolverTest {
     @Test
     public void resolveCanonicalSchedule()  {
 
-        canonicalScheduleList
+        
     }
 }
