@@ -266,9 +266,6 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         List<Port> ports = canonicalScheduleList.get(0).getPorts();
-        System.out.println(ports);
-        System.out.println(ports.get(0));
-        System.out.println(ports.get(1));
         Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
     }
 
