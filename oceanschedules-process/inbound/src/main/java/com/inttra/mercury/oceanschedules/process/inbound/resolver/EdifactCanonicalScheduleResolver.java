@@ -106,47 +106,56 @@ public class EdifactCanonicalScheduleResolver {
 
     private BiConsumer<EdifactPort, Port> resolvePorts() {
         return (edifactPort, canonicalPort) -> {
-            if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PLACE_OF_RECEIPT.getAttribute());
-            } else if ((EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PORT_OF_LOAD.getAttribute());
-            } else if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PLACE_OF_DELIVERY.getAttribute());
-            } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
-                canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
-            } else {
-                informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
-            }
-            if (edifactPort.getDates() != null) {
-                List<EdifactDate> dates = edifactPort.getDates();
-                for (EdifactDate date : dates) {
-                    if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) &&
-                            !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(date.getDateFormatId())) {
-                        informationLogger.addWarnLog(String.format(INVALID_PORT_DATE_FORMAT_TYPE, date.getDateFormatId(), edifactPort.getUnLocCode()));
-                        continue;
-                    }
-                    if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                        if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
-                            canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
-                            canonicalPort.setActualArrivalIndicator(false);
-                        }
-                    } else if (EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+            setPortType(edifactPort, canonicalPort);
+            setPortDates(edifactPort, canonicalPort);
+        };
+    }
+
+    private void setPortType(EdifactPort edifactPort, Port canonicalPort) {
+        if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+            canonicalPort.setPortType(CanonicalPortType.PLACE_OF_RECEIPT.getAttribute());
+        } else if ((EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+            canonicalPort.setPortType(CanonicalPortType.PORT_OF_LOAD.getAttribute());
+        } else if ((EdifactPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+            canonicalPort.setPortType(CanonicalPortType.PLACE_OF_DELIVERY.getAttribute());
+        } else if ((EdifactPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
+            canonicalPort.setPortType(CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
+        } else {
+            informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, edifactPort.getPortType()));
+        }
+    }
+
+    private void setPortDates(EdifactPort edifactPort, Port canonicalPort) {
+        if (edifactPort.getDates() != null) {
+            List<EdifactDate> dates = edifactPort.getDates();
+            for (EdifactDate date : dates) {
+                if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) &&
+                        !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(date.getDateFormatId())) {
+                    informationLogger.addWarnLog(String.format(INVALID_PORT_DATE_FORMAT_TYPE, date.getDateFormatId(), edifactPort.getUnLocCode()));
+                    continue;
+                }
+                if (EdifactDateType.ESTIMATED_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
                         canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
-                        canonicalPort.setActualArrivalIndicator(true);
-                    } else if (EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                        if (canonicalPort.getActualDepartureIndicator() == null || !canonicalPort.getActualDepartureIndicator()) {
-                            canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
-                            canonicalPort.setActualDepartureIndicator(false);
-                        }
-                    } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
-                        canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
-                        canonicalPort.setActualDepartureIndicator(true);
-                    } else {
-                        informationLogger.addWarnLog(String.format(INVALID_PORT_DATE_TYPE, date.getDateType(), edifactPort.getUnLocCode()));
+                        canonicalPort.setActualArrivalIndicator(false);
                     }
+                } else if (EdifactDateType.ACTUAL_ARRIVAL_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    canonicalPort.setArrivalDate(resolveDate(date.getDateValue()));
+                    canonicalPort.setActualArrivalIndicator(true);
+                } else if (EdifactDateType.ESTIMATED_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    if (canonicalPort.getActualDepartureIndicator() == null || !canonicalPort.getActualDepartureIndicator()) {
+                        canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
+                        canonicalPort.setActualDepartureIndicator(false);
+                    }
+                } else if (EdifactDateType.ACTUAL_DEPARTURE_DATE.getAttribute().equalsIgnoreCase(date.getDateType())) {
+                    canonicalPort.setDepartureDate(resolveDate(date.getDateValue()));
+                    canonicalPort.setActualDepartureIndicator(true);
+                } else {
+                    informationLogger.addWarnLog(String.format(INVALID_PORT_DATE_TYPE, date.getDateType(), edifactPort.getUnLocCode()));
                 }
             }
-        };
+        }
+
     }
 
     private LocalDateTime resolveDate(String input) {
