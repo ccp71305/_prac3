@@ -8,6 +8,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.fail;
 
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -323,6 +327,38 @@ public class BookingProcessorTaskTest {
 
         verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
 
+    }
+
+    @Test(groups = {"integration"})
+    public void testInvalidEnumConfirmBooking() {
+        try {
+            s3WorkspaceService = mock(S3WorkspaceService.class);
+            partyLocator = mock(PartyLocator.class);
+
+            processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator, outboundService, mock(EventLogger.class));
+
+            //Given
+            Map<String, String> projections = new HashMap<>();
+            projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+            MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+            String filename = "src\\test\\resources\\confirmBad.json";
+            Path pathToFile = Paths.get(filename);
+            Path absolutePath = pathToFile.toAbsolutePath();
+            String responseString = new String(Files.readAllBytes(absolutePath), Charset.forName("UTF-8"));
+
+            //When
+            Message message = mock(Message.class);
+            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+            log.error(responseString);
+            when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(responseString);
+            when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+            processor.process(Collections.singletonList(message));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
 }

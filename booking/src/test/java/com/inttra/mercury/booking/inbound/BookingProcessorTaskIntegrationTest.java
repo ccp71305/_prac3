@@ -19,11 +19,6 @@ import com.inttra.mercury.booking.validation.ValidationPlan;
 import lombok.extern.slf4j.Slf4j;
 import org.testng.annotations.Test;
 
-import java.io.IOException;
-import java.nio.charset.Charset;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -185,40 +180,6 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
             processor.process(Collections.singletonList(message));
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            fail();
-        }
-    }
-
-    @Test(groups = {"integration"})
-    public void testInvalidEnumConfirmBooking() {
-        try {
-            s3WorkspaceService = mock(S3WorkspaceService.class);
-            partyLocator = mock(PartyLocator.class);
-            service = getInstance(BookingService.class);
-            outboundService = getInstance(DummyOutboundService.class);
-
-            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class));
-
-            //Given
-            Map<String, String> projections = new HashMap<>();
-            projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-
-            MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
-            String filename = "src\\test\\resources\\confirmBad.json";
-            Path pathToFile = Paths.get(filename);
-            Path absolutePath = pathToFile.toAbsolutePath();
-            String responseString = new String(Files.readAllBytes(absolutePath), Charset.forName("UTF-8"));
-
-            //When
-            Message message = mock(Message.class);
-            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
-
-            log.error(responseString);
-            when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(responseString);
-            when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-            processor.process(Collections.singletonList(message));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
