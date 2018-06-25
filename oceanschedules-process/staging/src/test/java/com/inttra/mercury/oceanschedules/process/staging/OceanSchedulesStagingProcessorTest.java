@@ -259,4 +259,9 @@ public class OceanSchedulesStagingProcessorTest {
         }};
 
     }
+
+    @Test
+    public void emptyTest() {
+        System.out.println("No test");
+    }
 }
