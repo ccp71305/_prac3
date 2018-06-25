@@ -112,6 +112,55 @@ public class OutboundEmailSender {
         }
     }
 
+    public void sendPushNotificationEmail(Contract contract,
+                                 BookingRequestContract latestCustomerContract,
+                                 List<String> recipients,
+                                 Channel channel,
+                                 EmailReferences emailReferences,
+                                 int version) {
+        if (recipients == null || recipients.isEmpty()) {
+            return;
+        }
+
+        Map<String, Object> vars;
+        switch (contract.getBookingStateValue()) {
+            case REQUEST: case AMEND:
+                BookingRequestContract requestAmend = (BookingRequestContract) contract;
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
+                subjectLineGenerator.populateSubject(vars);
+                templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
+                break;
+
+            case PENDING: case CONFIRM:
+                ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
+                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, emailReferences, version);
+                subjectLineGenerator.populateSubject(vars);
+                templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
+                break;
+
+            case DECLINE:
+                DeclineMessage decline = (DeclineMessage) contract;
+                vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
+                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, channel, version, vars);
+                templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
+                break;
+
+            case CANCEL:
+                CancelMessage cancel = (CancelMessage) contract;
+                vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
+                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, channel, version, vars);
+                templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
+                break;
+
+            case REPLACE:
+                break;
+
+            default:
+                log.error("No Booking state matched when sending email");
+                break;
+        }
+    }
+
     public void sendValidationErrorEmail(Contract contract, MultivaluedHashMap<String, String> errors,
                                          List<String> recipients, MetaData metaData, Format format,
                                          IntegrationProfile integrationProfile) {
