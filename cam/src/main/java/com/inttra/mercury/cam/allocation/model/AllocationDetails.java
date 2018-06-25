@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -20,7 +22,7 @@ public class AllocationDetails {
 
     private String forecastId;
 
-    private String fFReferenceNumber;
+    private List<String> fFReferenceNumbers;
 
     private int yearAndWeek;
 
@@ -28,7 +30,7 @@ public class AllocationDetails {
 
     private int allocatedTeu;
 
-    private double bookedTeu;
+    private int bookedTeu;
 
     private RateType rateType;
 

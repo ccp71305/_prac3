@@ -19,6 +19,9 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
   ptuiAuthenticationUri: https://www1.beta.inttra.com/portalservices/v1/user/session
@@ -135,3 +138,10 @@ emailSenderConfig:
   internalEmails:
     - appianway+bkqa@inttra.com
 
+containerEventsConfig:
+  # S3 bucket where data files live
+  s3Bucket: inttra2-qa-s3-booking-container-events
+  # uncomment to explictly name region
+  #region: us-west-2
+  # will be used as the Athena DB name
+  environment: inttra2_qa_booking

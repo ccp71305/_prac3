@@ -37,13 +37,7 @@ public class Allocation implements Auditable, TypedEntity {
     private int quantity;
 
     @DynamoDBAttribute
-    private double bookedTeu;
-
-    @DynamoDBAttribute(attributeName = "fFReferenceNumber")
-    private String fFReferenceNumber;
-
-    @DynamoDBAttribute
-    private String inttraReferenceNumber;
+    private int bookedTeu;
 
     @DynamoDBAttribute
     private Audit audit;

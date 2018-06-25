@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/containertype?typeCode=42R1",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 862,
+        "typeCode": "42R1",
+        "groupCode": "42RT",
+        "typeCategory": "Reefer",
+        "description": "Thermal containers - Mechanically refrigerated and heated",
+        "shortDescription": "40 Reefer (42R1)",
+        "oogFlag": false,
+        "listHeight": "8ft 6in",
+        "height": 8.5,
+        "listLength": "40ft",
+        "length": 40,
+        "listWidth": "8ft",
+        "width": 8,
+        "spareIndicator": false,
+        "nonStandardType": "9",
+        "displayFlag": true,
+        "displayCategory": "Refrigerated",
+        "statusCode": "active",
+        "teu": 2,
+        "lastModifiedDateUtc": "2018-02-27 16:59:38",
+        "lastModifiedBy": "Admin"
+      }
+    ]
+  }
+}

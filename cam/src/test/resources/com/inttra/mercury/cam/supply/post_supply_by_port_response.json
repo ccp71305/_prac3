@@ -15,8 +15,6 @@
     },
     "rateType": "FAK",
     "teuQuantity": 10,
-    "teuAllocated": 0,
-    "teuRemaining": 0,
     "port": {
       "locationId": 1,
       "unlocCode": "USNYC",
@@ -32,6 +30,7 @@
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
     "version": 1,
+    "teuAllocated": 0,
     "teuBooked" : 0
   },
   {
@@ -50,8 +49,6 @@
     },
     "rateType": "FAK",
     "teuQuantity": 10,
-    "teuAllocated": 0,
-    "teuRemaining": 0,
     "port": {
       "locationId": 1,
       "unlocCode": "USNYC",
@@ -67,6 +64,7 @@
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
     "version": 1,
+    "teuAllocated": 0,
     "teuBooked" : 0
   },
   {
@@ -85,8 +83,6 @@
     },
     "rateType": "FAK",
     "teuQuantity": 10,
-    "teuAllocated": 0,
-    "teuRemaining": 0,
     "port": {
       "locationId": 2,
       "unlocCode": "CNNGB",
@@ -100,6 +96,7 @@
       "lastModifiedDateUtc": "2017-10-09T10:15:30"
     },
     "version": 1,
+    "teuAllocated": 0,
     "teuBooked" : 0
   }
 ]

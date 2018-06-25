@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
@@ -29,6 +30,9 @@ public class OceanScheduleLoaderTaskTest {
 
     @Mocked
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
+
+    @Mocked
+    private EventLogger eventLogger;
 
     private String metaData = "{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
@@ -60,7 +64,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test
     public void testNewInstance() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         S3WorkspaceService actualS3 = Deencapsulation.getField(
                 task,
                 "s3WorkspaceService");
@@ -82,7 +86,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNullMessageList() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
 
         Deencapsulation.invoke(
                 task,
@@ -96,7 +100,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testEmptyMessageList() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         List<Message> messages = new ArrayList<>();
         Deencapsulation.invoke(
                 task,
@@ -110,7 +114,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNullMessageMessageList() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         List<Message> messages = new ArrayList<>();
         messages.add(null);
         Deencapsulation.invoke(
@@ -125,7 +129,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test
     public void testValidMessageList() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         List<Message> messages = new ArrayList<>();
         Message message = new Message();
         messages.add(message);
@@ -143,7 +147,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoMetaData() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         Message message = new Message();
         Deencapsulation.invoke(
                 task,
@@ -157,7 +161,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = IOException.class)
     public void testBadMetaData() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         Message message = new Message();
         message.setBody("this will not work");
         Deencapsulation.invoke(
@@ -172,7 +176,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test
     public void testValidMetaData() {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         Message message = new Message();
         message.setBody(metaData);
         MetaData actualMetaData = Deencapsulation.invoke(
@@ -188,7 +192,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoMessageIdFromMetaData() throws IOException {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("messageId","noMessageId"), MetaData.class);
         Deencapsulation.invoke(
                 task,
@@ -202,7 +206,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test
     public void testValidMessageIdFromMetaData() throws IOException {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
         String  actualMessageId = Deencapsulation.invoke(
                 task,
@@ -217,7 +221,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoProjectionsFromMetaData() throws IOException {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("projections","noProjections"), MetaData.class);
         Deencapsulation.invoke(
                 task,
@@ -232,7 +236,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test(expected = NullPointerException.class)
     public void testNoScacCodeFromMetaData() throws IOException {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac","noScac"), MetaData.class);
         Deencapsulation.invoke(
                 task,
@@ -247,7 +251,7 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test
     public void testValidScacCodeFromMetaData() throws IOException {
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, transshipmentAndUploadTask, eventLogger);
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
         String actualScac = Deencapsulation.invoke(
                 task,
@@ -271,7 +275,7 @@ public class OceanScheduleLoaderTaskTest {
             }
         }.getMockInstance();
 
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, processor);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, processor, eventLogger);
         List<Message> messages = new ArrayList<>();
         Message message = new Message();
         message.setBody(metaData);
@@ -294,7 +298,7 @@ public class OceanScheduleLoaderTaskTest {
             }
         }.getMockInstance();
 
-        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, processor);
+        OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(s3WorkspaceService, config, processor, eventLogger);
         List<Message> messages = new ArrayList<>();
         Message message = new Message();
         message.setBody(metaData);

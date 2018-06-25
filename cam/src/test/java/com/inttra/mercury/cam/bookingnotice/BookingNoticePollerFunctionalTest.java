@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.BookingNoticePollerConfig;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import lombok.SneakyThrows;
 import org.apache.ibatis.jdbc.ScriptRunner;
 import org.h2.jdbcx.JdbcDataSource;
@@ -50,6 +51,8 @@ public class BookingNoticePollerFunctionalTest extends TestDataContext {
 
     private BookingLoaderService bookingLoaderService = mock(BookingLoaderService.class);
 
+    private TenantContextFactory tenantContextFactory = new TenantContextFactory(null);
+
     private BookingNoticeSubmitterService bookingSubmitService = mock(BookingNoticeSubmitterService.class);
 
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeListCaptor = ArgumentCaptor.forClass(List.class);
@@ -61,11 +64,12 @@ public class BookingNoticePollerFunctionalTest extends TestDataContext {
 
     private BookingNoticePollerConfig bookingNoticePollerConfig = createConfig();
 
-    private BookingNoticePoller bookingNoticePoller = new BookingNoticePoller(lockClient, createAuditRepository(), bookingLoaderService, bookingSubmitService, bookingNoticePollerConfig);
+    private BookingNoticePoller bookingNoticePoller = new BookingNoticePoller(lockClient, createAuditRepository(), bookingLoaderService, bookingSubmitService, bookingNoticePollerConfig, tenantContextFactory);
 
     @Before
     public void setUp() throws Exception {
         super.setUp();
+        tenantContextFactory = injector.getInstance(TenantContextFactory.class);
         createLockTableIfNotExists();
     }
 

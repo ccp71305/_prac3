@@ -64,7 +64,7 @@ public class OktaUserService {
                     .userStatus(oktaUser.getStatus().toString())
                     .build();
         } catch (ResourceException | IllegalArgumentException e) {
-            throw new WebApplicationException(MISSING_USER_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(MISSING_USER_ERROR_MESSAGE + ": " + loginName, Response.Status.BAD_REQUEST);
         }
     }
 

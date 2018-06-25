@@ -15,5 +15,5 @@ import lombok.NoArgsConstructor;
 public class HumidityPercentage {
     private HumidityPercentageType type;
 
-    private double value;
+    private Double value;
 }

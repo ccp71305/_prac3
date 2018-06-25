@@ -1,6 +1,8 @@
 package com.inttra.mercury.users.providers.ptui.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
@@ -13,11 +15,21 @@ public class PTUIUserDao {
     private PTUIUserMapper mapper;
 
     public PTUIUserDetails getUserDetailsForLoginName(String loginName) {
-        return mapper.getUserDetailsByLogin(loginName);
+        PTUIUserDetails ptuiUserDetails = mapper.getUserDetailsByLogin(loginName);
+        if (ptuiUserDetails != null) {
+            Address address = mapper.getAddress(ptuiUserDetails.getNetworkParticipantId());
+            ptuiUserDetails.setAddress(address);
+        }
+        return ptuiUserDetails;
     }
 
     public PTUIUserDetails getUserDetailsForUserId(int userId) {
-        return mapper.getUserDetailsById(userId);
+        PTUIUserDetails ptuiUserDetails = mapper.getUserDetailsById(userId);
+        if (ptuiUserDetails != null) {
+            Address address = mapper.getAddress(ptuiUserDetails.getNetworkParticipantId());
+            ptuiUserDetails.setAddress(address);
+        }
+        return ptuiUserDetails;
     }
 
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
@@ -52,5 +64,9 @@ public class PTUIUserDao {
 
     public void unlockUser(String loginName) {
         mapper.activateUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        mapper.setPassword(changePasswordRequest);
     }
 }

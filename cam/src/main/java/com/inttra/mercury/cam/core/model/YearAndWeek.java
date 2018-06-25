@@ -1,5 +1,8 @@
 package com.inttra.mercury.cam.core.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
@@ -10,11 +13,14 @@ import java.time.Year;
 import java.time.temporal.WeekFields;
 import java.util.regex.Pattern;
 
+import static com.fasterxml.jackson.annotation.JsonCreator.Mode.PROPERTIES;
+
 /**
  * Utility class to represent pair week and year in format `201700`, `201752`
  */
 @Getter
 @EqualsAndHashCode
+@JsonSerialize
 public final class YearAndWeek {
     public static final String REGEXP = "^[0-9]{6}$";
     public static final Pattern PATTERN = Pattern.compile(REGEXP);
@@ -23,10 +29,11 @@ public final class YearAndWeek {
     public static final YearAndWeek MAX = YearAndWeek.valueOf(999952);
     public static final YearAndWeek MIN = YearAndWeek.valueOf(100001);
 
-    private final int week;
     private final int year;
+    private final int week;
 
-    public YearAndWeek(int year, int week) {
+    @JsonCreator(mode = PROPERTIES)
+    public YearAndWeek(@JsonProperty("year") int year, @JsonProperty("week") int week) {
         checkValidValue(week, year);
         this.week = week;
         this.year = year;

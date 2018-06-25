@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.NetworkParticipantFunction;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
@@ -27,13 +28,34 @@ public class ErrorMessagesService {
         shipperMessages = ResourceBundle.getBundle("errormessages_shipper");
     }
 
+    @Deprecated
     public String formatError(ErrorString errorString) {
         String messageByKey = getMessageByKey(errorString.getErrorMessageKey());
         return String.format(messageByKey, errorString.getPayload());
     }
 
+    /**
+     * Use tenant context
+     * {@link com.inttra.mercury.cam.core.tenant.TenantContext}
+     */
+    @Deprecated
     public String getMessageByKey(String key) {
         if (isCurrentUserShipper() && shipperMessages.containsKey(key)) {
+            return shipperMessages.getString(key);
+        } else if (defaultMessages.containsKey(key)) {
+            return defaultMessages.getString(key);
+        } else {
+            return key;
+        }
+    }
+
+    public String formatError(TenantContext tenantContext, ErrorString errorString) {
+        String messageByKey = getMessageByKey(tenantContext, errorString.getErrorMessageKey());
+        return String.format(messageByKey, errorString.getPayload());
+    }
+
+    public String getMessageByKey(TenantContext tenantContext, String key) {
+        if (tenantContext.isShipper() && shipperMessages.containsKey(key)) {
             return shipperMessages.getString(key);
         } else if (defaultMessages.containsKey(key)) {
             return defaultMessages.getString(key);

@@ -26,7 +26,7 @@ PLACE OF DELIVERY
     Country:  AD/ADSJL_CNTRY_NAME
 
     LATEST DELIVERY DATE
-       2018-01-04
+       2018-01-08
 
 BOOKER
     Company:  999999/PARTYNAME_eXVJEU
@@ -79,7 +79,7 @@ PLACE OF DELIVERY
    Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      2018-01-04
+      2018-01-08
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -132,7 +132,7 @@ OUTER PACK 1 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  617.094 Pounds
-   Gross Volume:  504.3678477581147 CubicFeet
+   Gross Volume:  504.3678 CubicFeet
    Export License Number:  VALUE_aY2lPWm
       Issue Date:  2018-05-04
       Expiry Date:  2018-10-14
@@ -148,13 +148,13 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.526 Pounds
-      Gross Volume:  45.34543322430651 CubicFeet
+      Gross Volume:  45.3454 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
-      Gross Volume:  489.6932730102699 CubicFeet
+      Gross Volume:  489.6932 CubicFeet
 
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
@@ -171,7 +171,7 @@ OUTER PACK 2 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  152.319 Pounds
-   Gross Volume:  208.0530115233691 CubicFeet
+   Gross Volume:  208.053 CubicFeet
    Vehicle Identification Number(s):  VALUE_PHcOt
    Export License Number:  VALUE_C0wDiekax
       Issue Date:  2018-05-04
@@ -187,13 +187,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
-      Gross Volume:  216.7213551470115 CubicMeters
+      Gross Volume:  216.7213 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds
-      Gross Volume:  506.9144997476226 CubicFeet
+      Gross Volume:  506.9144 CubicFeet
 
 
 --------------------------------------------------
@@ -206,9 +206,9 @@ Container Number:  20A0 (Actual)
    Size/Type Code:  20A0
    Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
 
-   Number of Containers:  7702
+   Number of Containers:  1
    Net Weight:  17.913112586156576 Pounds
-   Net Volume:  294.0516239134917 CubicMeters
+   Net Volume:  294.0516 CubicMeters
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
@@ -229,6 +229,8 @@ Container Number:  20A0 (Actual)
       Swept Container Requested
       Clean Container Requested
       Equipment Substituted
+
+   ADDITIONAL CONTAINER REFERENCES
       Customer Load Reference(s):  EQUIPMENTREFERENCEVALUE_t4IvHNf6
       Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_9mzatk
 
@@ -251,6 +253,8 @@ Container Number:  20A0 (Actual)
          STREET01_C6gPwU
          STREET02_2GlDr
 
+      City:  CITY_ZLy5F
+      State:  STATE_p7WO55
       Postal Code:  POSTALCODE_BM
       Country Code:  DE
 
@@ -286,6 +290,8 @@ Container Number:  20A0 (Actual)
          STREET01_9quBFY
          STREET02_f7Hfs
 
+      City:  CITY_QQ1nelW
+      State:  STATE_5Dd7s
       Postal Code:  POSTALCODE_7n
       Country Code:  DE
 
@@ -313,9 +319,9 @@ Container Number:  20B0 (Actual)
    Size/Type Code:  20A0
    Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
 
-   Number of Containers:  6891
+   Number of Containers:  1
    Net Weight:  477.28358673794344 Kilograms
-   Net Volume:  7.338955590763696 CubicMeters
+   Net Volume:  7.3389 CubicMeters
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
@@ -336,6 +342,8 @@ Container Number:  20B0 (Actual)
       Swept Container Requested
       Clean Container Requested
       Equipment Substituted
+
+   ADDITIONAL CONTAINER REFERENCES
       Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_9i453u
       Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_Td6Bj
 
@@ -358,6 +366,8 @@ Container Number:  20B0 (Actual)
          STREET01_ZusooFJ
          STREET02_EoVgW04
 
+      City:  CITY_YDM8E
+      State:  STATE_WX7XJild
       Postal Code:  POSTALCODE_5W
       Country Code:  DE
 
@@ -393,6 +403,8 @@ Container Number:  20B0 (Actual)
          STREET01_o5xL80
          STREET02_VTRfNrIz
 
+      City:  CITY_HQL0b
+      State:  STATE_OMsslt
       Postal Code:  POSTALCODE_IC
       Country Code:  DE
 
@@ -433,6 +445,8 @@ CARRIER
       STREET01_lMX0HjIV
       STREET02_Hy94vP
 
+      City:  CITY_KUlSt3Ru
+      State:  STATE_7p1mJklQb
       Postal Code:  POSTALCODE_dQ
       Country Code:  DE
 
@@ -454,6 +468,8 @@ BOOKER
       STREET01_pNiJpbn
       STREET02_BKDIZk
 
+      City:  CITY_dESFc
+      State:  STATE_7ZaGO
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 
@@ -478,6 +494,8 @@ SHIPPER
       STREET01_pNiJpbn
       STREET02_BKDIZk
 
+      City:  CITY_dESFc
+      State:  STATE_7ZaGO
       Postal Code:  POSTALCODE_y49
       Country Code:  DE
 

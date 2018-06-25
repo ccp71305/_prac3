@@ -7,7 +7,6 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidatio
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
-import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -15,6 +14,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -75,6 +75,8 @@ public class ValidationPlanFactory {
 
     private com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations;
 
+    private LocationValidations requestAmendLocationValidations;
+
 	@Inject
 	public ValidationPlanFactory(
 			CarrierValidations carrierValidations,
@@ -95,7 +97,8 @@ public class ValidationPlanFactory {
 	        HeaderValidations confirmPendingHeaderValidations,
             com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
             com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
-            com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations) {
+            com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
+            LocationValidations requestAmendLocationValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -116,6 +119,7 @@ public class ValidationPlanFactory {
 		this.declineHeaderValidations = declineHeaderValidations;
 		this.requestAmendEquipmentValidations = requestAmendEquipmentValidations;
 		this.requestAmendCargoValidations = requestAmendCargoValidations;
+		this.requestAmendLocationValidations = requestAmendLocationValidations;
 	}
 
     public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -150,6 +154,9 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkParties);
         rules.add(requestLegValidations::executeRequestLegRules);
         rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
+        rules.add(requestAmendLocationValidations::checkForLocationDates);
+        rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
+        rules.add(partyValidations::checkFreightPayerCharges);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
@@ -162,9 +169,8 @@ public class ValidationPlanFactory {
             addCarrierRules(rules, context);
         }
 
-        rules.add(requestAmendEquipmentValidations::checkForEquipmentSizeCode);
-        rules.add(requestAmendEquipmentValidations::equipmentCountChecks);
-        rules.add(requestAmendCargoValidations::checkForGrossWeight);
+        rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
+        rules.add(requestAmendCargoValidations::checkForGrossWeightVolume);
 
         return new ValidationPlan(rules);
     }

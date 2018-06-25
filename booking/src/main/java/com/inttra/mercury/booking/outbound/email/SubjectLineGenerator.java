@@ -28,38 +28,18 @@ class SubjectLineGenerator {
 
     @SuppressWarnings("unchecked")
     public void populateSubject(Map<String, Object> vars) {
-        List<String> subjectDetails = new ArrayList<>();
 
-        Contract contract = (Contract) vars.get("Contract");
-        if (contract instanceof BookingRequestContract) {
-            if (contract.getBookingStateValue() == BookingState.REQUEST) {
-                subjectDetails.add("Booking Request");
-            } else if (contract.getBookingStateValue() == BookingState.AMEND) {
-                subjectDetails.add("Booking Amended");
-            }
-        } else if (contract instanceof ConfirmPendingMessage) {
-            if (contract.getBookingStateValue() == BookingState.CONFIRM) {
-                subjectDetails.add("Your Booking Confirmed");
-            } else if (contract.getBookingStateValue() == BookingState.PENDING) {
-                subjectDetails.add("Your Booking in Pending Status");
-            }
-        } else if (contract instanceof DeclineMessage) {
-            subjectDetails.add("Your Booking Declined");
-        } else if (contract instanceof CancelMessage) {
-            subjectDetails.add("Booking Cancelled");
-        } else {
-            log.error("No contract type matched when generate subject lines");
-        }
-
-        subjectDetails.addAll(generateLabels(vars));
-
+        List<String> subjectDetails = generateLabels(vars);
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
 
-    private List<String> generateLabels(Map<String, Object> vars) {
+    public List<String> generateLabels(Map<String, Object> vars) {
+
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
+
+        subjectDetails.add((String)vars.get("SubjectTitle"));
         subjectDetails.add("IR=" + contract.getInttraReference());
         subjectDetails.add("REV=" + vars.get("Version"));
         TransactionParty carrierParty = (TransactionParty) vars.get("Carrier");

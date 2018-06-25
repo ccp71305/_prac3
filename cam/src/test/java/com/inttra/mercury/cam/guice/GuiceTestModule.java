@@ -15,6 +15,8 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.MutableClock;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
+import com.inttra.mercury.cam.core.CompactIntegerIdFactory;
+import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.external.AuthClient;
@@ -84,6 +86,7 @@ public class GuiceTestModule extends AbstractModule {
         bind(DynamoDBMapper.class).toInstance(dbMapper);
         bind(MutableClock.class).toInstance(clock);
         bind(Clock.class).toInstance(clock);
+        bind(IdFactory.class).to(CompactIntegerIdFactory.class);
         bind(DynamoDB.class).toInstance(dynamoDB);
         bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
         bind(Client.class).toInstance(ClientBuilder.newClient());

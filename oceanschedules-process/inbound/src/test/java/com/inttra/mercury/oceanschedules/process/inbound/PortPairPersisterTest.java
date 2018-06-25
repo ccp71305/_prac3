@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.s3.model.PutObjectResult;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
@@ -38,10 +39,13 @@ public class PortPairPersisterTest {
     private PortPairPersister portPairPersister;
     private boolean writeSuccessful;
 
+    @Mocked
+    private InformationLogger informationLogger;
+
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver());
-        portPairGenerator = new PortPairGenerator();
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
+        portPairGenerator = new PortPairGenerator(informationLogger);
 
         s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
             @Mock
@@ -72,7 +76,7 @@ public class PortPairPersisterTest {
             }
         }).getMockInstance();
 
-        portPairPersister = new PortPairPersister(s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
+        portPairPersister = new PortPairPersister(s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration, informationLogger);
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {

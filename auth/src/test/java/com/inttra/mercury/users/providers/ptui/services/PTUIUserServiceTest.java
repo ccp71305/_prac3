@@ -23,7 +23,7 @@ public class PTUIUserServiceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
         Arrays.asList(UserMapper.class, PTUIUserMapper.class),
         Collections.emptyList(),
-        ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass
@@ -36,7 +36,7 @@ public class PTUIUserServiceTest {
         PTUIUserDetails ptuiUserDetails = instance.getUserDetailsByLogin("CU200000");
         Assert.assertTrue(ptuiUserDetails != null);
         Assert.assertTrue(ptuiUserDetails.getLoginName().equals("CU200000"));
-        Assert.assertEquals(ptuiUserDetails.getNetworkParticipantId(), 120);
+        Assert.assertEquals(ptuiUserDetails.getNetworkParticipantId(), 119);
     }
 
     @Test

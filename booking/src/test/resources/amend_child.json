@@ -16,7 +16,7 @@
     "contactType": "NotificationContact",
     "phones": ["_w5JxT", "_Y4GhGlHAf"],
     "faxes": ["_nkr8hTTLt", "_YUDoB"],
-    "emails": ["_vgzrzhm", "_FNJ65"]
+    "emails": []
   },
   "contractVersion": "CONTRACTVERSION_l8aI4",
   "totalEquipmentCount": 2334,
@@ -27,7 +27,7 @@
   },
   "totalGrossVolume": {
     "volumeType": "FTQ",
-    "volumeValue": 124.34704912801031
+    "volumeValue": 124.3454
   },
   "cargoHazardousIndicator": true,
   "cargoControlledEnvironmentIndicator": true,
@@ -45,7 +45,7 @@
   "transactionLocations": [{
     "locationType": "BLReleaseOffice",
     "locationDate": {
-      "type": "EarliestDepartureDate",
+      "type": "BLReleaseDate",
       "dateValue": "20180104",
       "dateFormat": "CCYYMMDD"
     },
@@ -61,11 +61,11 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
     "locationType": "PlaceOfDelivery",
-    "locationDate": {
-      "type": "BLReleaseDate",
-      "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
-    },
+    "locationDates": [{
+      "type": "LatestDeliveryDate",
+      "dateValue": "20180108",
+      "dateFormat": "CCYYMMDD"
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "ADENC",
     "city": "CITY_gepRaqP",
@@ -78,11 +78,11 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
     "locationType": "PlaceOfReceipt",
-    "locationDate": {
-      "type": "BLReleaseDate",
+    "locationDates": [{
+      "type": "EarliestDepartureDate",
       "dateValue": "20180104",
-      "dateFormat": "CCYYMMDDHHMM"
-    },
+      "dateFormat": "CCYYMMDD"
+    }],
     "identifierType": "UNLOC",
     "identifierValue": "ADALV",
     "city": "CITY_gepRaqP",
@@ -273,7 +273,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 504.3678477581147
+          "volumeValue": 504.3454
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
@@ -313,7 +313,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 45.34543322430651
+            "volumeValue": 45.3454
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_TXTY7",
@@ -324,7 +324,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 489.6932730102699
+            "volumeValue": 489.3454
           }
         }
         ]
@@ -347,7 +347,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 208.0530115233691
+          "volumeValue": 208.3454
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
@@ -387,7 +387,7 @@
           },
           "grossVolume": {
             "volumeType": "MTQ",
-            "volumeValue": 216.7213551470115
+            "volumeValue": 216.3454
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENTIFIER_RrPs2hBn",
@@ -398,7 +398,7 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 506.9144997476226
+            "volumeValue": 506.3454
           }
         }
         ]
@@ -407,7 +407,7 @@
   }
   ],
   "equipments": [{
-    "count": 7702,
+    "count": 1,
     "identifierIsActual": true,
     "identifierValue": "20A0",
     "equipmentSizeCode": {
@@ -424,7 +424,7 @@
     },
     "netVolume": {
       "volumeType": "MTQ",
-      "volumeValue": 294.0516239134917
+      "volumeValue": 294.3454
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
@@ -458,112 +458,9 @@
         "type": "Meter",
         "value": 267.8947399774795
       }
-    },
-    "haulage": {
-      "arrangement": "CarrierMerchant",
-      "points": [{
-        "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_Ktcq5N",
-          "partyAlias": "PARTYALIAS_gkiTtmm",
-          "partyName": "PARTYNAME_4IrvOi8",
-          "dunsNumber": "DUNSNUMBER_eWIJr4x",
-          "passThroughCode": "PASSTHROUGHCODE_NgZSK",
-          "address": {
-            "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_8YPULpAkf",
-            "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_IeDmlAF5",
-            "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_4iVfuiY",
-            "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_iEkPO",
-            "street01": "STREET01_C6gPwU",
-            "street02": "STREET02_2GlDr",
-            "city": "CITY_ZLy5F",
-            "state": "STATE_p7WO55",
-            "postalCode": "POSTALCODE_BM",
-            "country": {
-              "countryCodeType": "ISO",
-              "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-            }
-          },
-          "contacts": [{
-            "name": "NAME_z65nmmAG",
-            "contactType": "NotificationContact",
-            "phones": ["_skuDMJ", "_HpVTvKP"],
-            "faxes": ["_GTyOzSLj", "_N0xPbX0hB"],
-            "emails": ["_amVdttF", "_zl5XVKNlt"]
-          }, {
-            "name": "NAME_MdHbR9hD8",
-            "contactType": "NotificationContact",
-            "phones": ["_byTUbap", "_gZGPhAvP"],
-            "faxes": ["_xdGA4XP", "_LwfA6"],
-            "emails": ["_HUGTAmai", "_e5XZLo8A"]
-          }
-          ],
-          "role": "EmptyPickUp"
-        },
-        "dates": [{
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "RequestedEmptyPickUpDate"
-        }, {
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "EmptyPositioningDate"
-        }
-        ]
-      }, {
-        "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_oKEjl",
-          "partyAlias": "PARTYALIAS_jVYjmsQZ6",
-          "partyName": "PARTYNAME_YcXlO",
-          "dunsNumber": "DUNSNUMBER_YO15Ch",
-          "passThroughCode": "PASSTHROUGHCODE_AfWHYpWal",
-          "address": {
-            "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_AiS1p",
-            "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_xhdf9L0",
-            "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_s3T26jfrX",
-            "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_OrKyWP3w",
-            "street01": "STREET01_9quBFY",
-            "street02": "STREET02_f7Hfs",
-            "city": "CITY_QQ1nelW",
-            "state": "STATE_5Dd7s",
-            "postalCode": "POSTALCODE_7n",
-            "country": {
-              "countryCodeType": "ISO",
-              "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-            }
-          },
-          "contacts": [{
-            "name": "NAME_2acp1h",
-            "contactType": "AlternateContact",
-            "phones": ["_RdhzVR8", "_GrHa3Nh"],
-            "faxes": ["_Q6CtHKeip", "_aWwQWs"],
-            "emails": ["_wqYrD3c", "_HQ4GF"]
-          }, {
-            "name": "NAME_zx0GM",
-            "contactType": "InformationContact",
-            "phones": ["_w8wEn", "_ccg914"],
-            "faxes": ["_BOFKgr5Mg", "_tDpwmXw"],
-            "emails": ["_wxCpBMn", "_8TsPHzp6O"]
-          }
-          ],
-          "role": "ShipToDoor"
-        },
-        "dates": [{
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "RequestedPositionDateAtStopOff"
-        }, {
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "EmptyPositioningDate"
-        }
-        ]
-      }
-      ]
     }
   }, {
-    "count": 6891,
+    "count": 1,
     "identifierIsActual": true,
     "identifierValue": "20B0",
     "equipmentSizeCode": {
@@ -580,7 +477,7 @@
     },
     "netVolume": {
       "volumeType": "MTQ",
-      "volumeValue": 7.338955590763696
+      "volumeValue": 7.3454
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
@@ -614,109 +511,6 @@
         "type": "Feet",
         "value": 229.548552589414
       }
-    },
-    "haulage": {
-      "arrangement": "MerchantCarrier",
-      "points": [{
-        "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_gaYPPGke",
-          "partyAlias": "PARTYALIAS_RKK4fb",
-          "partyName": "PARTYNAME_E84XkXW",
-          "dunsNumber": "DUNSNUMBER_nijUx",
-          "passThroughCode": "PASSTHROUGHCODE_9up5u",
-          "address": {
-            "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_PI9Dhh",
-            "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_PP1qNjuz",
-            "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_7qz03pJ",
-            "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_8hWeKu4R",
-            "street01": "STREET01_ZusooFJ",
-            "street02": "STREET02_EoVgW04",
-            "city": "CITY_YDM8E",
-            "state": "STATE_WX7XJild",
-            "postalCode": "POSTALCODE_5W",
-            "country": {
-              "countryCodeType": "ISO",
-              "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-            }
-          },
-          "contacts": [{
-            "name": "NAME_r5zKu0vt",
-            "contactType": "AlternateContact",
-            "phones": ["_W8JoQkp", "_DCMLGLbx"],
-            "faxes": ["_xJHCr", "_nE86WIva"],
-            "emails": ["_Zee1pxeQ", "_zTNwPuUvR"]
-          }, {
-            "name": "NAME_QjBHSTQ",
-            "contactType": "InformationContact",
-            "phones": ["_2WcSKA", "_l7qlf"],
-            "faxes": ["_p3eN1Xqx", "_4TSOL"],
-            "emails": ["_OmSSAwL", "_wz5tBYVJe"]
-          }
-          ],
-          "role": "IntermediateStopOff"
-        },
-        "dates": [{
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "FullPickUpDateTime"
-        }, {
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDD",
-          "haulageDateType": "EmptyPositioningDate"
-        }
-        ]
-      }, {
-        "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_z5dm36Ou",
-          "partyAlias": "PARTYALIAS_X4LogFy",
-          "partyName": "PARTYNAME_3vl7fXvCO",
-          "dunsNumber": "DUNSNUMBER_EpTJRYKQq",
-          "passThroughCode": "PASSTHROUGHCODE_iaIEj4",
-          "address": {
-            "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_RZXRfaP",
-            "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_1Mfw7",
-            "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_JESStJQ",
-            "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_zX7l4",
-            "street01": "STREET01_o5xL80",
-            "street02": "STREET02_VTRfNrIz",
-            "city": "CITY_HQL0b",
-            "state": "STATE_OMsslt",
-            "postalCode": "POSTALCODE_IC",
-            "country": {
-              "countryCodeType": "ISO",
-              "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
-            }
-          },
-          "contacts": [{
-            "name": "NAME_FfpSyH",
-            "contactType": "InformationContact",
-            "phones": ["_CFHWUhI", "_9ilZgg"],
-            "faxes": ["_r5RZs87VW", "_F0tz9aH"],
-            "emails": ["_f6OwP", "_FRLH43N8"]
-          }, {
-            "name": "NAME_1z6NQu",
-            "contactType": "AlternateContact",
-            "phones": ["_DIF9ziA", "_Lvl6ok"],
-            "faxes": ["_tF2dCi9", "_DrBZQrRm"],
-            "emails": ["_n7ACRA", "_2O5g41uQ"]
-          }
-          ],
-          "role": "ShipFromDoor"
-        },
-        "dates": [{
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDDHHMM",
-          "haulageDateType": "EmptyPositioningDate"
-        }, {
-          "dateValue": "20180104",
-          "dateFormat": "CCYYMMDD",
-          "haulageDateType": "RequestedDoorDeliveryDate"
-        }
-        ]
-      }
-      ]
     }
   }
   ]

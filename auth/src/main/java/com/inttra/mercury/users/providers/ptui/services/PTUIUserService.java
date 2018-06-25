@@ -3,6 +3,7 @@ package com.inttra.mercury.users.providers.ptui.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
@@ -39,7 +40,7 @@ public class PTUIUserService {
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
         if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
-            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) && ptuiUserDetails.getLoginFailure() >= 10) {
+            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) || (ptuiUserDetails.getLoginFailure() >= 10)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
@@ -76,6 +77,7 @@ public class PTUIUserService {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .companyName(ptuiUserDetails.getCompanyName())
                 .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
                 .emailAddress(ptuiUserDetails.getEmailAddress())
                 .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
@@ -83,6 +85,7 @@ public class PTUIUserService {
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
                 .lastLogin(ptuiUserDetails.getLastAccess())
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
+                .address(ptuiUserDetails.getAddress())
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
@@ -116,14 +119,29 @@ public class PTUIUserService {
     }
 
     public void suspendUser(String loginName) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+        if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_SUSPENDED)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         ptuiUserDao.suspendUser(loginName);
     }
 
     public void unsuspend(String loginName) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
+        if (ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE) ||
+                ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         ptuiUserDao.unsuspendUser(loginName);
     }
 
     public void unlockUser(String loginName) {
         ptuiUserDao.unlockUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        ptuiUserDao.setPassword(changePasswordRequest);
     }
 }

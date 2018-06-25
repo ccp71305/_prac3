@@ -1,19 +1,19 @@
 package com.inttra.mercury.booking.outbound.model;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
@@ -43,6 +43,43 @@ public class EnrichedAttributes {
             this.packageTypeList =  new ArrayList<>();
         }
         this.packageTypeList.add(packageType);
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public Optional<LocationAdditionalInfo> getLocationAdditionalInfoForLocation(Location location) {
+        if(location != null && transactionLocationInfoList != null && !transactionLocationInfoList.isEmpty()) {
+          return transactionLocationInfoList.stream()
+              .filter(locationAdditionalInfo -> isMatch(locationAdditionalInfo, location)).findFirst();
+        }
+        return Optional.empty();
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    private boolean isMatch(LocationAdditionalInfo locationAdditionalInfo, Location location) {
+        boolean result = false;
+        if(locationAdditionalInfo != null && location != null) {
+            // Compare Location Identifier & LocationType
+            result = compareEnumForNull(location.getLocationType(), locationAdditionalInfo.getLocationType())
+                && compareEnumForNull(location.getIdentifierType(), locationAdditionalInfo.getLocationIdentifierType())
+                && Strings.nullToEmpty(location.getIdentifierValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()));
+            // if Country is present, check country
+            if(result && location.getCountry() != null) {
+                result = result && Strings.nullToEmpty(location.getCountry().getCountryCodeValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()));
+            }
+        }
+        return result;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    private boolean compareEnumForNull(Enum one, Enum two) {
+        if(one == null && two == null) {
+            return true;
+        }
+        boolean result = one == two;
+        return result;
     }
 
 

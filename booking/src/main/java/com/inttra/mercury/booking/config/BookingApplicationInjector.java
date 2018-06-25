@@ -19,7 +19,6 @@ import com.inttra.mercury.booking.common.event.EventPublisher;
 import com.inttra.mercury.booking.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
-import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
@@ -29,18 +28,23 @@ import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.module.JestModule;
+import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
+
 import io.dropwizard.setup.Environment;
 
 public class BookingApplicationInjector extends AbstractModule {
 
     private BookingConfig bookingConfig;
+    
+    private Environment environment;
 
-    public BookingApplicationInjector(BookingConfig bookingConfig) {
+    public BookingApplicationInjector(BookingConfig bookingConfig, Environment environment) {
         this.bookingConfig = bookingConfig;
+        this.environment = environment;
     }
 
     public static BookingApplicationInjector generator(BookingConfig bc, Environment environment) {
-        return new BookingApplicationInjector(bc);
+        return new BookingApplicationInjector(bc, environment);
     }
     
     @Provides
@@ -58,6 +62,8 @@ public class BookingApplicationInjector extends AbstractModule {
 
     @Override
     public void configure() {
+
+        install(MetricsInstrumentationModule.builder().withMetricRegistry(environment.metrics()).build());
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);

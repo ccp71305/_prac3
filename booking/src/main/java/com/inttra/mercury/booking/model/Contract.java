@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -61,6 +62,9 @@ public interface Contract {
 
     @JsonIgnore
     public List<Location> getTransactionLocations();
+    
+    @JsonIgnore
+    public Contact getTransactionContact();
 
     /**
      * If this message expresses transaction references, return them. Otherwise

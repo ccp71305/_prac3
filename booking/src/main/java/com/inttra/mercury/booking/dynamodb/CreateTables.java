@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.dynamodb;
 
+import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
+
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,6 +21,7 @@ import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.util.UniqueId;
+import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.CollectionSupport;
@@ -26,8 +29,6 @@ import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
-
-import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
 
 
 public class CreateTables extends ConfiguredCommand<BookingConfig> {
@@ -50,7 +51,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class, UniqueId.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class, UniqueId.class, ContainerTrackingEvent.class);
 
         for (Class<?> table : tables) {
 

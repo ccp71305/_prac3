@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.inttra.mercury.booking.util.StringListPattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -16,7 +18,9 @@ import javax.validation.constraints.Size;
 
 
 @Data
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 @DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Contact {

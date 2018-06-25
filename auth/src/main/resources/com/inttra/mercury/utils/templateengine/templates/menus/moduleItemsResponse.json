@@ -1,0 +1,37 @@
+[
+  {
+    "itemName": "Administration",
+    "itemLabel": "Administration",
+    "itemLinkUrl": "${myAdminPortalURL}"
+  },
+  {
+    "itemName": "Profile",
+    "itemLabel": "Profile",
+    "itemLinkUrl": "${myAccountPortalURL}"
+  },
+  {
+    "itemName": "Shipment",
+    "itemLabel": "Shipment",
+    "itemLinkUrl": "${shipmentPortalURL}"
+  },
+  {
+    "itemName": "ContainerAllocationManagement",
+    "itemLabel": "CFAST",
+    "itemLinkUrl": "${cfastPortalURL}"
+  },
+  {
+    "itemName": "OceanSchedule",
+    "itemLabel": "Ocean Schedules",
+    "itemLinkUrl": "${osPortalURL}"
+  },
+  {
+    "itemName": "Booking",
+    "itemLabel": "Booking",
+    "itemLinkUrl": "${bookingPortalURL}"
+  },
+  {
+    "itemName": "Shop",
+    "itemLabel": "Shop Inttra",
+    "itemLinkUrl": "${shipmentPortalURL}/portal/ssoShop?ts={ts}"
+  }
+]

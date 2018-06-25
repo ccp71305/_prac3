@@ -1,11 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
 import mockit.Deencapsulation;
+import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -23,6 +25,9 @@ import static org.junit.Assert.assertTrue;
 public class AnsiMapperTest {
     private AnsiMapper ansiMapper;
     private String invalidJSON = "{this is invalid json}";
+
+    @Mocked
+    private InformationLogger informationLogger;
 
     private String noSchedules = "{\n" +
             " \"schedules\": []\n" +
@@ -369,7 +374,7 @@ public class AnsiMapperTest {
 
     @Before
     public void setUp() throws Exception {
-        ansiMapper = new AnsiMapper();
+        ansiMapper = new AnsiMapper(informationLogger);
     }
 
     /**

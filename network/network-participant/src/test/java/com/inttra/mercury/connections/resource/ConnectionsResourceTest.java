@@ -59,17 +59,6 @@ public class ConnectionsResourceTest {
                 .hasMessage("Cannot find specific client: 12345");
     }
 
-    @Test
-    public void shouldThrowValidationException() {
-        given(invitationValidationService.validate(anyInt(), any())).willReturn(ImmutableSet.of("Field invalid"));
-        // when/then
-        ParticipantInvitation invitation = new ParticipantInvitation();
-
-        assertThatThrownBy(() -> resource.inviteCustomer(securityContext, invitation))
-                .isExactlyInstanceOf(InputValidationException.class)
-                .hasMessage("[Field invalid]");
-    }
-
     private static final SecurityContext securityContext = new SecurityContext() {
         @Override
         public Principal getUserPrincipal() {

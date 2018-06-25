@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
-import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -45,7 +44,7 @@ public class LegValidationsTest {
 
       context.getTransactionLocationAddInfoList()
           .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
-              .identifierValue(locationIdentifier).country(country).build());
+              .identifierValue(locationIdentifier).locationIdentifierType(LocationIdentifierType.UNLOC).country(country).build());
       leg.setStartLocation(Location.builder().locationType(LocationType.PlaceOfLoad)
           .identifierType(locationIdentifierType).identifierValue(locationIdentifier).build());
       confirmPendingMessage.getTransportLegs().clear();
@@ -54,8 +53,7 @@ public class LegValidationsTest {
       List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
       Assert.assertNotNull(errorList);
-      Assert.assertEquals(1, errorList.size());
-      Assert.assertEquals(LegValidations.ERROR_215047, errorList.get(0).getKey());
+      Assert.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_215047)).count() > 0);
   }
 
     @Test
@@ -66,7 +64,7 @@ public class LegValidationsTest {
 
         context.getTransactionLocationAddInfoList()
             .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
-                .identifierValue(locationIdentifier).country(country).build());
+                .identifierValue(locationIdentifier).locationIdentifierType(LocationIdentifierType.PartnerAlias).country(country).build());
         leg.setStartLocation(Location.builder().locationType(LocationType.PlaceOfLoad)
             .identifierType(locationIdentifierType).identifierValue(locationIdentifier).build());
         confirmPendingMessage.getTransportLegs().clear();
@@ -75,8 +73,7 @@ public class LegValidationsTest {
         List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
         Assert.assertNotNull(errorList);
-        Assert.assertEquals(1, errorList.size());
-        Assert.assertEquals(LegValidations.ERROR_224091, errorList.get(0).getKey());
+        Assert.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_224091)).count() > 0);
     }
 
     @Test
@@ -84,11 +81,14 @@ public class LegValidationsTest {
         String locationIdentifier = TestSupport.genRandomString("LOC_IDENTIFIER_");
         LocationIdentifierType locationIdentifierType = LocationIdentifierType.PartnerAlias;
 
+        com.inttra.mercury.booking.model.Common.Artifacts.Country country =
+            com.inttra.mercury.booking.model.Common.Artifacts.Country.builder().countryCodeType(CountryCodeType.ISO.toString())
+                .countryCodeValue("").build();
         context.getTransactionLocationAddInfoList()
             .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
                 .identifierValue(locationIdentifier).build());
         leg.setStartLocation(Location.builder().locationType(LocationType.PlaceOfLoad)
-            .identifierType(locationIdentifierType).identifierValue(locationIdentifier).build());
+            .identifierType(locationIdentifierType).identifierValue(locationIdentifier).country(country).build());
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
 
@@ -237,9 +237,10 @@ public class LegValidationsTest {
     public void testForTransportVesselFlagValidCountry() throws Exception {
         Country country = TestSupport.genRandomCountry();
         String countryIdentifierValue = country.getIdentifiers().get(0).getValue();
-        LocationNetworkInfo locationNetworkInfo = new LocationNetworkInfo();
-        locationNetworkInfo.addToResolvedCountryList(CountryCodeType.ISO.toString(),countryIdentifierValue,country);
-        context = new ValidationContext(null, null, null, null, null, locationNetworkInfo);
+        LocationAdditionalInfo locationAdditionalInfo = LocationAdditionalInfo.builder().country(country)
+            .countryIdentifierValue(countryIdentifierValue).build();
+        context = new ValidationContext();
+        context.getTransactionLocationAddInfoList().add(locationAdditionalInfo);
 
         leg.setVesselFlagCountry(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
             .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue(countryIdentifierValue).build());
@@ -252,7 +253,7 @@ public class LegValidationsTest {
 
     @Test
     public void testForTransportVesselFlagInvalidCountry() throws Exception {
-        context = new ValidationContext(null, null, null, null, null, LocationNetworkInfo.builder().build());
+        context = new ValidationContext();
         leg.setVesselFlagCountry(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
             .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue(TestSupport.genRandomString("ID_")).build());
         confirmPendingMessage.getTransportLegs().clear();

@@ -8,7 +8,6 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
-import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
@@ -25,7 +24,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
-import java.util.Optional;
 
 @Singleton
 @Path("/subscription")
@@ -43,7 +41,6 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
     public Subscription createOrUpdate(@Valid Subscription subscription) {
         return subscriptionsService.createOrUpdate(subscription);
     }
@@ -51,40 +48,25 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public Optional<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
-
-        return subscriptionsService.findSubscriptionById(inttraCompanyId, moduleType, contextCode);
+    public List<Subscription> getSubscription(
+        @PathParam("moduleType") @NotNull String module,
+        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findSubscription(inttraCompanyId, moduleType);
     }
 
     @DELETE
     @Timed
-    @Path("/{moduleType}/{inttraCompanyId}")
+    @Path("/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId,
-        @QueryParam("contextCode") @NotNull ContextCode contextCode) {
+        @PathParam("hashKey") @NotNull String hashKey) {
 
         try {
-            subscriptionsService.deleteSubscriptionById(inttraCompanyId, moduleType, contextCode);
+            subscriptionsService.deleteSubscriptionById(hashKey);
         } catch (DBRecordNotFoundException e) {
             throw new NotFoundException(e);
         }
     }
 
-    @GET
-    @Timed
-    @Path("/{moduleType}")
-    public List<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull ModuleType moduleType,
-        @QueryParam("inttraCompanyIds") List<Integer> inttraCompanyIds,
-        @QueryParam("contextCode") ContextCode contextCode) {
-        if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty() && contextCode != null) {
-            return subscriptionsService.findAllSubscriptions(inttraCompanyIds, moduleType, contextCode);
-        }
-        return subscriptionsService.findAllSubscriptions(moduleType);
-    }
 }

@@ -21,6 +21,9 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
   ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
@@ -140,3 +143,10 @@ emailSenderConfig:
   internalEmails:
     - appianway+bkdev@inttra.com
 
+containerEventsConfig:
+  # S3 bucket where data files live
+  s3Bucket: inttra-int-s3-booking-container-events
+  # uncomment to explictly name region
+  #region: us-west-2
+  # will be used as the Athena DB name
+  environment: local

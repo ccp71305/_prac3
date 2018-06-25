@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.bookingnotice.model;
 
-import com.inttra.mercury.cam.redshift.model.PartyType;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 
 import java.util.List;

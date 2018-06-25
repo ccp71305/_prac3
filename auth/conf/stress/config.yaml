@@ -83,6 +83,14 @@ oktaConfig:
 mailConfig:
   senderEmailAddress: no-reply@developer-gamma.inttra.com
 
+environmentConfig:
+  shipmentPortalURL: https://gamma.inttra.com
+  cfastPortalURL: https://cfast-gamma.inttra.com
+  osPortalURL: https://os-gamma.inttra.com
+  bookingPortalURL: https://booking-gamma.inttra.com
+  myAdminPortalURL: https://myadmin-gamma.inttra.com
+  myAccountPortalURL: https://myaccount-gamma.inttra.com
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:

@@ -38,15 +38,13 @@ CARRIER COMMENTS
 
 MESSAGE CONTACT(S)
    Name:  NAME_DXWG4jO
-   Email Address:  _gj0QyGQ59, _akFW2ZyxF
    Phone Number:  _lqxUU, _yud9MJP
    Fax Number:  _lfaZKHA9, _Woh3bbM5H
 
 --------------------------------------------------
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
-Tariff Number:  Not Provided
-Contract Number:  Not Provided
+Tariff Number:  FreightTariffNumber_12345_req
 INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
 Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 

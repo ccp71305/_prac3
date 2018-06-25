@@ -1,6 +1,8 @@
 package com.inttra.mercury.users.persistence.mapper.aurora;
 
+import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -27,10 +29,16 @@ public interface UserMapper {
             "and npi.type = 'inttraCompanyId' where u.login = #{loginName}")
     User getUserByLogin(String loginName);
 
-    @Select("SELECT userId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
+    @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
+            "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
+            "where a.NetworkParticipantId = #{id}")
+    Address getAddress(int id);
+
+    @Select("SELECT userId, inttraCompanyId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
             "FROM UserRole where userId = #{userId} and role = #{role}")
     @Results(id="UserRoleResult", value = {
             @Result(column = "userId", property = "userId"),
+            @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
             @Result(column = "role", property = "role"),
             @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
             @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
@@ -39,10 +47,10 @@ public interface UserMapper {
     })
     UserRole getUserRole(int userId, String role);
 
-    @Select("SELECT userId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
-            "FROM UserRole where userId = #{userId}")
+    @Select("SELECT userId, inttraCompanyId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
+            "FROM UserRole where userId = #{userId} and inttraCompanyId = #{inttraCompanyId}")
     @ResultMap("UserRoleResult")
-    List<UserRole> getUserRoles(int userId);
+    List<UserRole> getUserRoles(UserCompany userCompany);
 
     @Insert("INSERT INTO `User` " +
             "(userId, login, networkParticipantId, firstName, surName, companyName, emailAddress, primaryPhone, lastLegalAgreementId, lastLegalAgreementDate) " +
@@ -52,8 +60,8 @@ public interface UserMapper {
     int addUser(User user);
 
     @Insert("INSERT INTO UserRole " +
-            "(userId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +
-            "VALUES(#{userId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
+            "(userId, inttraCompanyId, `role`, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt) " +
+            "VALUES(#{userId}, #{inttraCompanyId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserRole(UserRole userRole);
 
     @Update("UPDATE `User` " +
@@ -78,6 +86,23 @@ public interface UserMapper {
     @Select("SELECT description FROM PasswordSequences where description like #{password}")
     List<String> getPasswordSequenceMatches(String password);
 
-    @Select("select userId from `User` where networkParticipantId = (select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{inttraCompanyId})")
+    @Select("select userId from `UserCompany` where inttraCompanyId = #{inttraCompanyId}")
     List<Integer> getUserIdsForCompany(String inttraCompanyId);
+
+    @Insert("INSERT INTO UserCompany " +
+            "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDate) " +
+            "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
+    void addUserCompany(UserCompany userCompany);
+
+    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' " +
+            "LEFT OUTER JOIN NetworkParticipant np on npi.networkParticipantId = np.id " +
+            "where uc.userId = #{userId}")
+    List<UserCompany> getUserCompanies(int userId);
+
+    @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
+            "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId}) " +
+            "and migratedDate <= CURRENT_TIMESTAMP")
+    List<String> getMigratedModulesForCompany(Integer inttraCompanyId);
+
 }

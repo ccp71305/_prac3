@@ -15,4 +15,6 @@ public class TestingPurposeConfig {
      * Example: 2017-10-09T10:15:30.00Z
      */
     private String clockTime;
+
+    private boolean useCompactIntegerIdGenerator;
 }

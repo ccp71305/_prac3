@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.*;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
@@ -61,6 +62,8 @@ public class UserResourceTest {
 
     private static OktaUserService oktaUserService;
 
+    private static UserService userService;
+
     private static EmailValidator emailValidator;
 
     private static TokenService tokenService;
@@ -81,13 +84,15 @@ public class UserResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
             Collections.emptyList(),
-            ServiceName.AUTH, ServiceName.NETWORK_PARTICIPANT
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
     @BeforeClass
     public static void setUp() throws Exception {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
+
+        userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService);
         when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
@@ -111,7 +116,7 @@ public class UserResourceTest {
 
         templateEmailSender = mock(EmailSender.class);
 
-        instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService,
+        instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
                 templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
 
@@ -208,7 +213,7 @@ public class UserResourceTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = instance.getUserRoles(expectedUserResult.getUserId());
+        List<UserRole> userRolesResult = instance.getUserRoles(expectedUserResult.getUserId(), Integer.valueOf(1000));
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));
@@ -271,6 +276,6 @@ public class UserResourceTest {
 
     @Test
     public void listUsers() {
-        Assert.assertTrue(instance.listUsers("1000").size() > 0);
+        Assert.assertTrue(instance.listUsersForACompany("1000").size() > 0);
     }
 }

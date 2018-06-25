@@ -33,7 +33,7 @@ First Main Carriage (Voyage):  {{FirstMainCarriage.conveyanceNumber}}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
-{{#equals 'CONFIRM' Contract.bookingState }}
+{{#equals 'CONFIRM' Contract.bookingStateValue }}
 --------------------------------------------------
 CHANGE SUMMARY:
 --------------------------------------------------
@@ -107,13 +107,24 @@ BOOKING OFFICE
       {{ BookingOffice.address.street02 }}
 {{~/if ~}}
 
-{{~#if BookingOffice.address.postalCode }}
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
+{{~#if BookingOffice.address.city }}
+   City:  {{ BookingOffice.address.city }}
+{{~/if ~}}
+{{~#if BookingOffice.address.state }}
+   State:  {{ BookingOffice.address.state }}
+{{~/if ~}}
+{{~#if BookingOffice.address.postalCode }}
    Postal Code:  {{ BookingOffice.address.postalCode }}
 {{~/if ~}}
-{{~#if  BookingOffice.address.country.countryCodeValue }}
+{{~#if BookingOffice.address.country.countryCodeValue }}
    Country Code:  {{ BookingOffice.address.country.countryCodeValue }}
+{{~else if BookingOffice.address.country.countryName }}
+   Country Name:  {{ BookingOffice.address.country.countryName }}
 {{~/if ~}}
+
 {{~ else }}
 Not Provided
 {{~/if ~}}
@@ -154,12 +165,22 @@ CARRIER
       {{ Carrier.address.street02 }}
 {{~/if ~}}
 
-{{~#if Carrier.address.postalCode }}
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
+{{~#if Carrier.address.city }}
+   City:  {{ Carrier.address.city }}
+{{~/if ~}}
+{{~#if Carrier.address.state }}
+   State:  {{ Carrier.address.state }}
+{{~/if ~}}
+{{~#if Carrier.address.postalCode }}
    Postal Code:  {{ Carrier.address.postalCode }}
 {{~/if ~}}
-{{~#if  Carrier.address.country.countryCodeValue }}
+{{~#if Carrier.address.country.countryCodeValue }}
    Country Code:  {{ Carrier.address.country.countryCodeValue }}
+{{~else if Carrier.address.country.countryName }}
+   Country Name:  {{ Carrier.address.country.countryName }}
 {{~/if ~}}
 
 {{!-- Clean line break--}}
@@ -396,14 +417,14 @@ CONSIGNEE'S REFERENCE NUMBER(S)
 {{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
 
-{{~#if FreightForwarderRefNumber }}
+{{~#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
 {{/if ~}}
 
-{{~#if ShipperReferenceNumber }}
+{{~#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
 SHIPPER'S REFERENCE NUMBER(S)
-{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
 {{/if ~}}
 
 {{~#if PurchaseOrderNumber }}
@@ -719,8 +740,9 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Clean line break --}}
 
    --------------------------------------------------
-   ADDITIONAL CONTAINER PREFERENCES
+
 {{~#if specialServices }}
+   ADDITIONAL CONTAINER PREFERENCES
 {{~#equals 'AboveDeck' specialServices.stowage }}
       Above Deck
 {{~ else equals 'BelowDeck' specialServices.stowage }}
@@ -748,7 +770,12 @@ Container Number:  {{#if identifierValue ~}}
       Equipment Substituted
 {{~/if ~}}
 {{~/if ~}}
+
 {{~#each splittedEquipmentReference }}
+{{~#if @first}}
+
+   ADDITIONAL CONTAINER REFERENCES
+{{~/if~}}
 {{~#equals 'CustomerLoadReference' @key }}
       Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
 {{~else equals 'VehicleIdentificationNumber' @key }}
@@ -821,12 +848,22 @@ Container Number:  {{#if identifierValue ~}}
          {{ haulageParty.address.street02 }}
 {{~/if ~}}
 
-{{~#if haulageParty.address.postalCode }}
+{{!-- Start line break --}}
+{{!-- End line break --}}
 
+{{~#if haulageParty.address.city }}
+      City:  {{ haulageParty.address.city }}
+{{~/if ~}}
+{{~#if haulageParty.address.state }}
+      State:  {{ haulageParty.address.state }}
+{{~/if ~}}
+{{~#if haulageParty.address.postalCode }}
       Postal Code:  {{ haulageParty.address.postalCode }}
 {{~/if ~}}
-{{~#if  haulageParty.address.country.countryCodeValue }}
+{{~#if haulageParty.address.country.countryCodeValue }}
       Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{~else if haulageParty.address.country.countryName }}
+      Country Name:  {{ haulageParty.address.country.countryName }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -951,12 +988,21 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Start line break --}}
 {{!-- End line break --}}
 
+{{~#if address.city }}
+      City:  {{ address.city }}
+{{~/if ~}}
+{{~#if address.state }}
+      State:  {{ address.state }}
+{{~/if ~}}
 {{~#if address.postalCode }}
       Postal Code:  {{ address.postalCode }}
 {{~/if ~}}
-{{~#if  address.country.countryCodeValue }}
+{{~#if address.country.countryCodeValue }}
       Country Code:  {{ address.country.countryCodeValue }}
+{{~else if address.country.countryName }}
+      Country Name:  {{ address.country.countryName }}
 {{~/if ~}}
+
 {{~else }}
       Not Provided
 {{~/if ~}}

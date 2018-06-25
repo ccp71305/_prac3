@@ -56,6 +56,8 @@ CARRIER
       STREET01_RGyQ3S
       STREET02_QoQvkPN
 
+   City:  CITY_oDE6tBVC
+   State:  STATE_Pg3Ho
    Postal Code:  POSTALCODE_NU
    Country Code:  DE
 
@@ -67,7 +69,6 @@ CARRIER
 
 MESSAGE CONTACT(S)
    Name:  NAME_DXWG4jO
-   Email Address:  _gj0QyGQ59, _akFW2ZyxF
    Phone Number:  _lqxUU, _yud9MJP
    Fax Number:  _lfaZKHA9, _Woh3bbM5H
 
@@ -138,10 +139,10 @@ CONSIGNEE'S REFERENCE NUMBER(S)
 ConsigneeReferenceNumber_12345_conf
 
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-Number_12345_conf
+3
 
 SHIPPER'S REFERENCE NUMBER(S)
-ShipperReferenceNumber_12345_conf
+2
 
 PURCHASE ORDER NUMBER(S)
 Number_12345_conf
@@ -223,7 +224,7 @@ OUTER PACK 1 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  598.796 Pounds
-   Gross Volume:  655.6088500839614 CubicFeet
+   Gross Volume:  655.3454 CubicFeet
    Vehicle Identification Number(s):  VALUE_MzCte4p
    Unique Consignment Number:  VALUE_phwxt1jrw
    Purchase Order Number(s):  VALUE_MzCte4i
@@ -243,13 +244,13 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  76.33416745464783 Pounds
-      Gross Volume:  905.8314766491642 CubicFeet
+      Gross Volume:  905.3454 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RFVZ6ILF (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  101.2124362026432 Pounds
-      Gross Volume:  140.13899229921245 CubicFeet
+      Gross Volume:  140.3454 CubicFeet
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
 --------------------------------------------------
@@ -265,7 +266,7 @@ OUTER PACK 2 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  317.001 Pounds
-   Gross Volume:  368.2041023057261 CubicFeet
+   Gross Volume:  368.3454 CubicFeet
    Unique Consignment Number:  VALUE_EhEWDrH, VALUE_Gzndnui
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -278,13 +279,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  30.030399986825216 Kilograms
-      Gross Volume:  940.2931357331463 CubicMeters
+      Gross Volume:  940.3454 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_0KJIVW (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
-      Gross Volume:  470.7307505499008 CubicMeters
+      Gross Volume:  470.3454 CubicMeters
 
 --------------------------------------------------
 6. CONTAINER DETAILS:
@@ -298,7 +299,7 @@ Container Number:  HLCU1234567 (Actual)
 
    Number of Containers:  1
    Net Weight:  256.958 Pounds
-   Net Volume:  744.8370907279307 CubicFeet
+   Net Volume:  744.3454 CubicFeet
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
@@ -313,6 +314,8 @@ Container Number:  HLCU1234567 (Actual)
    ADDITIONAL CONTAINER PREFERENCES
       Above Deck
       Food Grade Container Requested
+
+   ADDITIONAL CONTAINER REFERENCES
       Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_518Loq, EQUIPMENTREFERENCEVALUE_IyeoLyF
 
    CONTAINER COMMENTS
@@ -334,6 +337,8 @@ Container Number:  HLCU1234567 (Actual)
          STREET01_9YV0hL
          STREET02_osUn7YJH
 
+      City:  CITY_U9EuGt
+      State:  STATE_ObgDO
       Postal Code:  POSTALCODE_
       Country Code:  DE
 
@@ -366,6 +371,8 @@ Container Number:  HLCU1234567 (Actual)
          STREET01_GQ3BADN
          STREET02_9BJHfe
 
+      City:  CITY_eJeR4MBe
+      State:  STATE_7npL9
       Postal Code:  POSTALCODE_l
       Country Code:  DE
 
@@ -392,7 +399,7 @@ Container Number:  HLCU1234568 (Actual)
 
    Number of Containers:  1
    Net Weight:  907.462 Kilograms
-   Net Volume:  560.4177854154548 CubicFeet
+   Net Volume:  560.3454 CubicFeet
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
    Service Arrangement:  FCL/FCL
@@ -407,6 +414,8 @@ Container Number:  HLCU1234568 (Actual)
    ADDITIONAL CONTAINER PREFERENCES
       Above Deck
       Food Grade Container Requested
+
+   ADDITIONAL CONTAINER REFERENCES
       Vehicle Identification Number(s):  EQUIPMENTREFERENCEVALUE_mQpvGylH, EQUIPMENTREFERENCEVALUE_upUvGW
 
    CONTAINER COMMENTS
@@ -428,6 +437,8 @@ Container Number:  HLCU1234568 (Actual)
          STREET01_31YD3
          STREET02_nJ0BpZhOS
 
+      City:  CITY_87DaZkW
+      State:  STATE_EcWBN
       Postal Code:  POSTALCODE_3V
       Country Code:  DE
 
@@ -460,6 +471,8 @@ Container Number:  HLCU1234568 (Actual)
          STREET01_gfQ2czu1
          STREET02_X8IoUIKF1
 
+      City:  CITY_Jd6nd
+      State:  STATE_GclrWPe
       Postal Code:  POSTALCODE_y
       Country Code:  DE
 
@@ -497,6 +510,8 @@ BOOKER
       STREET01_9u6I3I
       STREET02_wbPdxiA4m
 
+      City:  CITY_jADDuSuAH
+      State:  STATE_yZh5UMgd
       Postal Code:  POSTALCODE_x
       Country Code:  DE
 
@@ -521,6 +536,8 @@ CARRIER
       STREET01_RGyQ3S
       STREET02_QoQvkPN
 
+      City:  CITY_oDE6tBVC
+      State:  STATE_Pg3Ho
       Postal Code:  POSTALCODE_NU
       Country Code:  DE
 

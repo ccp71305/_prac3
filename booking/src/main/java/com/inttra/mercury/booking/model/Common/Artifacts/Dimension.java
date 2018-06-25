@@ -18,5 +18,5 @@ public class Dimension {
 
     private DimensionType type;
 
-    private double value;
+    private Double value;
 }

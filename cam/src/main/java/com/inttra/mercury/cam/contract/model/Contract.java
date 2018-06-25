@@ -13,13 +13,16 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.TenantSpecific;
 import com.inttra.mercury.cam.core.model.Versioned;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
@@ -53,7 +56,7 @@ import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @DynamoDBTable(tableName = TABLE_NAME)
-public class Contract implements Versioned, Auditable {
+public class Contract implements TenantSpecific, Versioned, Auditable {
     public static final String TABLE_NAME = "contract";
     public static final String CONTRACT_NUMBER_PATTERN = "[a-zA-Z0-9_. /-]{0,1024}";
 
@@ -105,7 +108,7 @@ public class Contract implements Versioned, Auditable {
     private List<Commitment> commitments;
 
     @DynamoDBAttribute(attributeName = "bookings")
-    private List<Booking> bookings;
+    private List<AllocationBooking> bookings;
 
     @DynamoDBAttribute(attributeName = "supplyBookings")
     private List<SupplyBooking> supplyBookings;
@@ -113,11 +116,11 @@ public class Contract implements Versioned, Auditable {
     @DynamoDBIgnore
     @JsonGetter("totalBookedTeu")
     public int totalBookedTeu() {
-        List<Booking> allocationBookingsList = defaultIfNull(bookings, emptyList());
+        List<AllocationBooking> allocationBookingsList = defaultIfNull(bookings, emptyList());
         List<SupplyBooking> supplyBookingsList = defaultIfNull(supplyBookings, emptyList());
 
         int allocationBookedTeuTotal = allocationBookingsList.stream()
-                .mapToInt(booking -> (int) booking.getBookedTeu()).sum();
+                .mapToInt(AllocationBooking::getBookedTeu).sum();
 
         int supplyBookedTeuTotal = supplyBookingsList.stream()
                 .mapToInt(SupplyBooking::getBookedTeu).sum();
@@ -243,5 +246,23 @@ public class Contract implements Versioned, Auditable {
                     .filter(Objects::nonNull).allMatch(commitment -> commitment.getMqcsInTEUs() != null);
         }
         return true;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void onAllocationDeleted(Allocation allocation) {
+        if (getBookings() != null) {
+            getBookings().removeIf(booking ->
+                    Objects.equals(booking.getAllocationId(), allocation.getAllocationId()));
+        }
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void onSupplyDeleted(Supply supply) {
+        if (getSupplyBookings() != null) {
+            getSupplyBookings().removeIf(booking ->
+                    Objects.equals(booking.getSupplyId(), supply.getUniqueId()));
+        }
     }
 }

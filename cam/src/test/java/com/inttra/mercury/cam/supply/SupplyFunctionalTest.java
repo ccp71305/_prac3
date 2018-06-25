@@ -35,8 +35,10 @@ import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_SERVICE_
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
+import static com.inttra.mercury.cam.TestUtil.prettify;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
+import static com.inttra.mercury.cam.TestUtil.toTree;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -79,7 +81,7 @@ public class SupplyFunctionalTest extends TestDataContext {
         });
 
         actual = ignoreUniqueIds(actual);
-        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+        assertThat(toTree(toJson(actual))).isEqualTo(toTree(expectedResponse));
     }
 
     @Test

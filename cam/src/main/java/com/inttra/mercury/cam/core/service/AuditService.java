@@ -17,7 +17,12 @@ import java.util.Optional;
 import static org.apache.commons.lang3.StringUtils.SPACE;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
+/**
+ * Deprecated as uses request scope security context.
+ * Use {@link AuditFactory} instead with {@link com.inttra.mercury.cam.core.tenant.TenantContext}
+ */
 @Slf4j
+@Deprecated
 public class AuditService {
 
     public static final String SYSTEM = "SYSTEM";

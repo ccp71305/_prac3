@@ -7,6 +7,9 @@ import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsApplicationModu
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
 import com.inttra.mercury.cfast.dashboards.customer.resource.CustomerDashboardResource;
 import com.inttra.mercury.cfast.dashboards.util.StaticSwaggerResource;
+import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.bundles.redirect.PathRedirect;
+import io.dropwizard.bundles.redirect.RedirectBundle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +27,8 @@ public class CfastDashboardsApplication {
                 .configurationClass(CfastDashboardsConfig.class)
                 .resources(resourceList)
                 .command(new DynamoTableCommand())
+                .bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/cam/dashboards/swagger", "index.html"))
+                .bundle(new RedirectBundle(new PathRedirect("/cam/dashboards/swagger", "/cam/dashboards/swagger/index.html?url=/cam/dashboards/swagger.json")))
                 .build();
 
         server.run(args);

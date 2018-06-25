@@ -83,12 +83,6 @@ public class ConnectionsResource {
 
             ModuleType moduleType = ModuleType.fromCode(module);
 
-            //For backward compatibility
-            //TODO refactor cam server/ui to provide globalParent explicitly.
-            if (moduleType == ModuleType.ContainerAllocationManagement) {
-                includeSourceGlobal = true;
-            }
-
             return connectionSearchService.search(type, moduleType, name, inttraCompanyId, includeSourceGlobal, onlyGlobalCompanies);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
@@ -102,29 +96,11 @@ public class ConnectionsResource {
             @QueryParam("globalParticipantId") Integer globalParticipantId,
             @QueryParam("sourceId") Integer sourceId,
             @NotNull @QueryParam("type") ConnectionType type,
-            @NotNull @QueryParam("module") ModuleType module,
+            @NotNull @QueryParam("module") String module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
-
+        ModuleType moduleType = ModuleType.fromCode(module);
         return connectionSearchService.
-                verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, module, idsToVerify);
-    }
-
-    @POST
-    @Timed
-    @Path("/invite")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
-                                               @NotNull @Valid ParticipantInvitation invitation) {
-        try {
-            final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
-            final Integer inttraCompanyId = Optional.ofNullable(principal)
-                    .map(InttraPrincipal::getCompanyId)
-                    .orElseThrow(ClientNotFoundException::new);
-            validateInvitation(invitation, inttraCompanyId);
-            return connectionInvitationService.invite(inttraCompanyId, invitation);
-        } catch (ClientNotFoundException e) {
-            throw new NotFoundException(e.getMessage());
-        }
+                verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, moduleType, idsToVerify);
     }
 
     private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {

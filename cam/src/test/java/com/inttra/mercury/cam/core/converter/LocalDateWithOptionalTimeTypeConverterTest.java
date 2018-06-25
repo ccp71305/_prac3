@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class LocalDateWithOptionalTimeTypeConverterTest {
 
-    private LocalDateWithOptionalTimeTypeConverter converter = new LocalDateWithOptionalTimeTypeConverter();
+    private LocalDateTimeConverters.OptionalTimeTypeConverter converter = new LocalDateTimeConverters.OptionalTimeTypeConverter();
 
     @Test
     public void shouldParseDateTime() {

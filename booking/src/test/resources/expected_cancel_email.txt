@@ -6,8 +6,9 @@ The following Booking Cancellation was processed by INTTRA on Friday, Apr 20, 20
 BOOKING CANCELLATION SUMMARY:
 --------------------------------------------------
 Booking Status:  Cancelled
+Customer Shipment ID:  1
 
-Customer Transaction Assembled Date:  2018-02-01 00:00
+Customer Transaction Assembled Date:  2018-02-01
 
 CARRIER
    Company ID (INTTRA):  888999
@@ -27,7 +28,6 @@ CUSTOMER COMMENTS
    _2VpgLla
    _0ep3PAte0
 
-
 BOOKER
    Company ID (INTTRA):  999999
    Company Name:  QATest-Booking-Shipper
@@ -44,7 +44,6 @@ BOOKER
 
 MESSAGE CONTACT(S)
    Name:  Change
-   Email Address:  _vgzrzhm, _FNJ65
    Phone Number:  _w5JxT, _Y4GhGlHAf
    Fax Number:  _nkr8hTTLt, _YUDoB
 

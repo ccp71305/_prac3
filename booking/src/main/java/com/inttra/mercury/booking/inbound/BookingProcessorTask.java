@@ -1,9 +1,22 @@
 package com.inttra.mercury.booking.inbound;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.DeserializationConfig;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
+import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
 import org.apache.commons.lang3.StringUtils;
 
 import com.amazonaws.services.sqs.model.Message;
@@ -20,7 +33,6 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.validation.RawFieldValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -74,7 +86,6 @@ public class BookingProcessorTask {
                 MetaData metaData = null;
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
-                    MetaData newMetaData = eventLogger.logStartSubWorkflowEvent(metaData, true);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
@@ -84,8 +95,7 @@ public class BookingProcessorTask {
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
                     log.debug("ContextCode: " + contextCode);
-
-
+                    
                     /**
                      * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
                      * respectively. If this is no longer the case this should be reworked to catch
@@ -94,6 +104,10 @@ public class BookingProcessorTask {
                     switch (contextCode) {
                         case RAC:
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
+                            // exit for legacy bookings
+                            if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
+                                return true;
+                            }
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
                                     applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
@@ -111,29 +125,35 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
-                            RawFieldValidations rawFieldValidations = new RawFieldValidations(responseString, ConfirmPendingMessage.class);
-                            BookingValidationException bookingValidationException = rawFieldValidations.validateBeforeDeserialization();
-                            ConfirmPendingMessage carrierRequest = convertFromJson(responseString, ConfirmPendingMessage.class);
-                            switch (carrierRequest.getBookingState()) {
-                                case CONFIRM:
-                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
-                                    break;
-                                case PENDING:
-                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
-                                    break;
-                                case REPLACE:
-                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
-                                    break;
-                                case DECLINE:
-                                    DeclineMessage declineMessage = convertFromJson(responseString, DeclineMessage.class);
-                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
-                                    break;
-                                default:
-                                    throw new InternalException("In context: " + contextCode +
-                                            ", unrecognized message: " + responseString);
+                            List<ValidationError> errors = new ArrayList<>();
+                            ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+
+                            // exit for legacy bookings
+                            if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
+                                return true;
                             }
-                            if (!bookingValidationException.getErrors().isEmpty()) {
-                                throw bookingValidationException;
+                            if (carrierRequest.getBookingState() != null) {
+                                switch (carrierRequest.getBookingState()) {
+                                    case CONFIRM:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
+                                        break;
+                                    case PENDING:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
+                                        break;
+                                    case REPLACE:
+                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
+                                        break;
+                                    case DECLINE:
+                                        DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
+                                        applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
+                                        break;
+                                    default:
+                                        throw new InternalException("In context: " + contextCode +
+                                                ", unrecognized message: " + responseString);
+                                }
+                            }
+                            if (!errors.isEmpty()) {
+                                throw new BookingValidationException(responseString, errors, null, null);
                             }
                             break;
                         default:
@@ -152,12 +172,12 @@ public class BookingProcessorTask {
                     log.error("Validation Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
                             validationErrorsToResponse(e.getErrors()), metaData);
-                } catch (InternalException e) {
-                    log.error(e.getMessage());
-                    outboundService.processInternalError(e.getContract(), e, metaData);
                 } catch (StateTransitionException e) {
                     log.error(e.getMessage());
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+                } catch (InternalException e) {
+                    log.error(e.getMessage());
+                    outboundService.processInternalError(e.getContract(), e, metaData);
                 } catch (Exception e) {
                     log.error("Unexpected exception occurred", e);
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
@@ -204,6 +224,38 @@ public class BookingProcessorTask {
             errors.add(error.getCode(), error.getMessage());
         }
         return errors;
+    }
+
+    private <T> T customDeserialize(Class<T> contractType, String responseString, List<ValidationError> errors) throws IOException {
+        // TODO : Optimize object mapper instantiation since it is a heavy object
+        JsonFactory factory = new JsonFactory();
+        ObjectMapper mapper = new ObjectMapper();
+        SimpleModule simpleModule = new SimpleModule();
+        simpleModule.setDeserializerModifier(new BeanDeserializerModifier() {
+            @Override
+            public JsonDeserializer<?> modifyEnumDeserializer(DeserializationConfig config,
+                                                              JavaType type,
+                                                              BeanDescription beanDescription,
+                                                              JsonDeserializer<?> deserializer) {
+                return new EnumDeserializer(beanDescription.getBeanClass(), errors);
+            }
+
+            @Override
+            public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
+                                                          BeanDescription beanDescription,
+                                                          JsonDeserializer<?> deserializer) {
+                System.out.println(beanDescription.getBeanClass().toString());
+                if (beanDescription.getBeanClass() == Integer.class
+                        || beanDescription.getBeanClass() == Double.class
+                        || beanDescription.getBeanClass() == Long.class) {
+                    return new NumberDeserializer(beanDescription.getBeanClass(), errors);
+                }
+                return deserializer;
+            }
+        });
+        mapper.registerModule(simpleModule);
+        JsonParser parser = factory.createParser(responseString);
+        return mapper.readValue(parser, contractType);
     }
 
 }

@@ -82,24 +82,27 @@ SPLIT SPECIFICS
 Not Provided
 
 CARRIER COMMENTS
-{{#each Contract.carrierComments }}   {{ this }}
-{{else }}Not Provided
-{{/each ~}}
+{{~#each Contract.carrierComments }}
+   {{ this }}
+{{~else }}
+   Not Provided
+{{~/each ~}}
 
 {{!-- Clean line break --}}
+
 MESSAGE CONTACT(S)
-{{~#if Contract.transactionContact }}
-{{~#if Contract.transactionContact.name}}
-   Name:  {{Contract.transactionContact.name}}
+{{~#if transactionContact }}
+{{~#if transactionContact.name}}
+   Name:  {{transactionContact.name}}
 {{~/if ~}}
-{{~#isNotEmpty Contract.transactionContact.emails }}
-   Email Address:  {{join Contract.transactionContact.emails ", " }}
+{{~#isNotEmpty transactionContact.emails }}
+   Email Address:  {{join transactionContact.emails ", " }}
 {{~/isNotEmpty ~}}
-{{~#isNotEmpty Contract.transactionContact.phones }}
-   Phone Number:  {{join Contract.transactionContact.phones ", " }}
+{{~#isNotEmpty transactionContact.phones }}
+   Phone Number:  {{join transactionContact.phones ", " }}
 {{~/isNotEmpty ~}}
-{{#isNotEmpty Contract.transactionContact.faxes }}
-   Fax Number:  {{join Contract.transactionContact.faxes ", " }}
+{{#isNotEmpty transactionContact.faxes }}
+   Fax Number:  {{join transactionContact.faxes ", " }}
 {{~/isNotEmpty ~}}
 {{~ else }}
 Not Provided
@@ -110,8 +113,12 @@ Not Provided
 --------------------------------------------------
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
-Tariff Number:  Not Provided
-Contract Number:  Not Provided
+{{~#if FreightTariffNumber }}
+Tariff Number:  {{#each FreightTariffNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+{{~#if ContractNumber }}
+Contract Number:  {{#each ContractNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{~/if ~}}

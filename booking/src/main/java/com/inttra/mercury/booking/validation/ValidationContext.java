@@ -1,5 +1,18 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.ConditionOperator;
+import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.util.CollectionSupport;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -10,30 +23,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Condition;
-import com.inttra.mercury.booking.model.ConditionOperator;
-import com.inttra.mercury.booking.model.ConditionTarget;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.LocationNetworkInfo;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.networkservices.geography.model.Country;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.util.CollectionSupport;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Only Getters and Adders */
 @NoArgsConstructor
@@ -61,21 +54,6 @@ public class ValidationContext {
 
 	@Getter
 	private Channel channel;
-
-    @Getter
-    private LocationNetworkInfo locationNetworkInfo = new LocationNetworkInfo();
-
-	public ValidationContext(final InttraPrincipal actor, final Booking booking,
-			final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-			final Channel channel, final LocationNetworkInfo locationNetworkInfo) {
-		this.actor = actor;
-		this.booking = booking;
-		this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
-				.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
-		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
-		this.locationNetworkInfo = locationNetworkInfo;
-		this.channel = channel;
-	}
 
     public ValidationContext(final InttraPrincipal actor, final Booking booking,
         final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
@@ -220,18 +198,4 @@ public class ValidationContext {
 		// XXX obtain correct locale for actor for message resolution
 		return Locale.getDefault();
 	}
-
-    public Optional<Geography> getResolvedGeography(Location location) {
-        if(locationNetworkInfo != null){
-            return this.locationNetworkInfo.getResolvedGeographyForLocation(location);
-        }
-        return Optional.empty();
-    }
-
-    public Optional<Country> getResolvedCountry(Location location) {
-        if(locationNetworkInfo != null){
-            return this.locationNetworkInfo.getResolvedCountryForLocation(location);
-        }
-        return Optional.empty();
-    }
 }

@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
@@ -29,6 +31,23 @@ import java.util.stream.Collectors;
 @Slf4j
 @Singleton
 public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonicalScheduleMapper {
+
+    private final InformationLogger informationLogger;
+    private final static String NO_CONTENT = "Content from ANSI to JSON Mapped file has no content";
+    private final static String NO_SCHEDULES = "No schedules were found in ANSI to JSON Mapped file";
+    private final static String NO_PORTS = "No ports found";
+    private final static String MULTIPLE_DEPARTURE_DATES = "Multiple departure dates were provided for one location %s.";
+    private final static String MULTIPLE_ARRIVAL_DATES = "Multiple arrival dates were provided for one location %s.";
+    private final static String INVALID_DATE_TYPE = "Invalid date type was received: %s";
+    private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
+    private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
+
+    @Inject
+    public AnsiMapper(InformationLogger informationLogger)  {
+        super(informationLogger);
+        this.informationLogger = informationLogger;
+    }
+
     /**
      * Convenience method for generating Canonical Schedules from a string
      * @param content - String content containing ANSI formatted schedules
@@ -48,14 +67,14 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
      */
     private List<AnsiSchedule> getInboundSchedulesFromString(String content) throws IOException {
         if (Strings.isNullOrEmpty(content)) {
-            addWarning("Content from ANSI to JSON Mapped file has no content");
+            informationLogger.addWarnLog(NO_CONTENT);
             content = ObjectMapperUtil.EMPTY_OBJ;
         }
         AnsiScheduleWrapper ansiScheduleWrapper = OBJECT_MAPPER.readValue(content, AnsiScheduleWrapper.class);
         if (ansiScheduleWrapper.getSchedules() != null) {
             return ansiScheduleWrapper.getSchedules();
         } else {
-            addWarning("No schedules were found in ANSI to JSON Mapped file");
+            informationLogger.addWarnLog(NO_SCHEDULES);
             return new ArrayList<>();
         }
     }
@@ -92,7 +111,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
 
     private List<Port> mapAnsiPorts(List<AnsiPort> ports) {
         if (ports == null) {
-            addWarning("No ports found");
+            informationLogger.addWarnLog(NO_PORTS);
             return null;
         }
         return ports.stream()
@@ -110,7 +129,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                 String dateType = ansiDate.getDateType();
                 if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
-                        addWarning(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addWarnLog(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
                         if (canonicalPort.getActualDepartureIndicator()) {
                             continue;
                         }
@@ -119,13 +138,13 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
-                        addWarning(String.format("Multiple departure dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addWarnLog(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
                     }
                     canonicalPort.setActualDepartureIndicator(true);
                     canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getArrivalDate() != null) {
-                        addWarning(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addWarnLog(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
 
                         if (canonicalPort.getActualArrivalIndicator()) {
                             continue;
@@ -135,12 +154,12 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else if (AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getArrivalDate() != null) {
-                        addWarning(String.format("Multiple arrival dates were provided for one location %s.", ansiPort.getUnLocCode()));
+                        informationLogger.addWarnLog(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
                     }
                     canonicalPort.setActualArrivalIndicator(true);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else {
-                    addWarning(String.format("Invalid date type was received: %s", dateType ));
+                    informationLogger.addWarnLog(String.format(INVALID_DATE_TYPE, dateType ));
                 }
             }
         }
@@ -157,7 +176,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PLACE_OF_DELIVERY.getAttribute();
         } else {
-            addWarning(String.format("Invalid port type was received: %s", ansiPortType) );
+            informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, ansiPortType) );
             return null;
         }
     }
@@ -172,7 +191,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         } else if (AnsiActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.REISSUE.getAttribute();
         } else {
-            addWarning(String.format("Invalid action type was provided: %s", inboundActionType) );
+            informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, inboundActionType) );
             return null;
         }
     }

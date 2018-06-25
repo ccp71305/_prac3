@@ -11,6 +11,7 @@ import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,8 +26,9 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 @Singleton
 public class CustomerSummaryService {
-    private Store<ForecastAggregateKey, ForecastAggregate> forecastStore;
-    private ForecastsReducer reducer = new ForecastsReducer();
+    private final Store<ForecastAggregateKey, ForecastAggregate> forecastStore;
+    private final ForecastsReducer reducer = new ForecastsReducer();
+    private final Comparator<CustomerSummary> customerSummaryComparator = createCustomerSummaryComparator();
 
     @Inject
     public CustomerSummaryService(Store<ForecastAggregateKey, ForecastAggregate> forecastStore) {
@@ -43,7 +45,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(comparingDouble(CustomerSummary::getForecastedTeu).reversed())
+                .sorted(customerSummaryComparator)
                 .limit(limit)
                 .collect(toList());
     }
@@ -66,7 +68,7 @@ public class CustomerSummaryService {
 
         return customerForecasts.entrySet().stream()
                 .map(e -> reducer.toSummary(e.getKey(), e.getValue()))
-                .sorted(comparingDouble(CustomerSummary::getForecastedTeu).reversed())
+                .sorted(customerSummaryComparator)
                 .collect(toList());
     }
 
@@ -90,6 +92,21 @@ public class CustomerSummaryService {
                 .map(e -> reducer.toWeeklySummary(e.getKey(), e.getValue()))
                 .sorted(comparingInt(CustomerWeeklySummary::getYearAndWeek))
                 .collect(toList());
+    }
+
+    private Comparator<CustomerSummary> createCustomerSummaryComparator() {
+        final Comparator<CustomerSummary> byForecastedTeu =
+                comparingDouble(CustomerSummary::getForecastedTeu).reversed();
+
+        final Comparator<CustomerSummary> byFulfilledPercentage =
+                comparingDouble(CustomerSummary::getFulfilledPercentage).reversed();
+
+        final Comparator<CustomerSummary> byBookedPercentage =
+                comparingDouble(CustomerSummary::getBookedPercentage).reversed();
+
+        return byForecastedTeu
+                .thenComparing(byFulfilledPercentage)
+                .thenComparing(byBookedPercentage);
     }
 
     private Map<String, List<ForecastAggregate>> groupByCustomerId(List<ForecastAggregate> forecasts) {

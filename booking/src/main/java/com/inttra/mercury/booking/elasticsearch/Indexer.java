@@ -8,6 +8,7 @@ import org.eclipse.jetty.io.RuntimeIOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.util.JsonSupport;
 
@@ -27,29 +28,31 @@ public class Indexer {
 	public Indexer(JestClient jestClient) {
 		this.jestClient = jestClient;
 	}
-	
+
+	@Timed
 	public IndexedBooking index(Booking booking) {
-		
+
 		IndexedBooking indexedBooking = new IndexedBooking(booking);
 
 		String json = JsonSupport.toJson(indexedBooking);
 
 		try {
 			jestClient.execute(new Index.Builder(json)
-                    .index(ElasticsearchSupport.INDEX_NAME)
-                    .type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-                    .id(indexedBooking.getId())
-                    .build());
+					.index(ElasticsearchSupport.INDEX_NAME)
+					.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+					.id(indexedBooking.getId())
+					.build());
 		} catch (IOException e) {
 			throw new RuntimeIOException(e);
 		}
 
 		logger.info(String.format("Indexed booking %s", indexedBooking.getId()));
-		
+
 		return indexedBooking;
-		
+
 	}
 	
+	@Timed
 	public JestResult get(String bookingId) throws Exception {
 		
 		Get get = new Get.Builder(ElasticsearchSupport.INDEX_NAME, bookingId)
@@ -57,8 +60,9 @@ public class Indexer {
 				.build();
 
 		JestResult result = jestClient.execute(get);
-		
+
 		return result;
+
 	}
 
 	public JestResult delete(String id) {

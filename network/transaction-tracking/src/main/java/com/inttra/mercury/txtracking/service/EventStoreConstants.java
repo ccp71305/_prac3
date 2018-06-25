@@ -12,6 +12,7 @@ public class EventStoreConstants {
     public static final String START_TIMESTAMP = "startTimestamp";
     public static final String TYPE = "type";
     public static final String KEYWORD = ".keyword";
+    public static final String TOKENS = "tokens";
     public static final String META_DATA = "eventContent";
     public static final String META_DATA_EXIT_STATUS = "eventContent.exitStatus";
     public static final String META_DATA_BUCKET = "eventContent.bucket";
