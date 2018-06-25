@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
+import com.inttra.mercury.booking.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
@@ -94,7 +95,6 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
         
-        
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
         if (appianWayConfig.isOutboundEnabled()) {
@@ -104,7 +104,7 @@ public class BookingApplicationInjector extends AbstractModule {
         	bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
-        
+        install(new ExternalWrapperModule());
     }
 
 
