@@ -35,6 +35,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -206,6 +207,25 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
+
+        // send push notification.
+        Event pushNotificationEvent = eventLogger.logStartRunEvent(metaData);
+        Map<String, String> pushNotificationTokens = new HashMap<>();
+
+        Contract currentContract = booking.getDetails().get(booking.getDetails().size() -1).getPayload();
+        Set<String> pushNotificationEmailAddresses = transactionPartyList.stream()
+            .map(TransactionParty::getPushNotificationEmailAddresses)
+            .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
+
+        // filter blacklisted email
+        List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
+        pushNotificationTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+        outboundEmailSender.sendPushNotificationEmail(currentContract, getLatestCustomerContract(booking)
+            ,filteredRecipients, channel, getEmailReferences(currentContract), booking.getDetails().size());
+
+        eventLogger.logCloseRunEvent(pushNotificationEvent, true, pushNotificationTokens);
+
     }
 
     @Override
@@ -410,7 +430,6 @@ public class OutboundServiceImpl implements OutboundService {
             EnrichedAttributes enrichedAttributes = booking.getDetails().get(index).getEnrichedAttributes();
 
             for (TransactionParty party : contract.getTransactionParties()) {
-
                 TransactionParty transactionParty = enrichedAttributes.getResolvedParty(party.calcPartyRole());
 
                 // Incase party identifier is not provided.
@@ -422,13 +441,19 @@ public class OutboundServiceImpl implements OutboundService {
                 // set the contacts from source.
                 transactionParty.setContacts(party.getContacts());
 
-                if(!transactionPartyMap.containsKey(party.calcPartyRole())) {
+                // For Carrier push notification, always get the latest TransactionParty from the carrier transaction
+                if(PartyRole.Carrier.equals(party.calcPartyRole()) && contract.getBookingStateValue().isCarrierStatus()) {
                     transactionPartyMap.put(party.calcPartyRole(), transactionParty);
                 }
                 else {
-                    // override the party if the latest party has notification email address.
-                    if(!party.getPushNotificationEmailAddresses().isEmpty()) {
+                    if(!transactionPartyMap.containsKey(party.getPartyRole())) {
                         transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                    }
+                    else {
+                        // override the party if the latest party has notification email address.
+                        if(!party.getPushNotificationEmailAddresses().isEmpty()) {
+                            transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                        }
                     }
                 }
             }

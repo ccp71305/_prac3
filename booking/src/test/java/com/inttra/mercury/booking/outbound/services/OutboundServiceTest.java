@@ -297,7 +297,7 @@ public class OutboundServiceTest {
         MetaData metaData = mock(MetaData.class);
         outboundService.process(newBooking, metaData);
         
-        int numberOfRuns = 1 + carrierSubscriptionList.size();
+        int numberOfRuns = 2 + carrierSubscriptionList.size();
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
