@@ -101,9 +101,14 @@ public class BookingProcessorTask {
                      * respectively. If this is no longer the case this should be reworked to catch
                      * parse exception thrown from Json.fromJsonString method and then serialize Cancel/Decline
                      */
+                    List<ValidationError> errors;
                     switch (contextCode) {
                         case RAC:
+                            errors = new ArrayList<>();
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
+                            if (!errors.isEmpty()) {
+                                throw new BookingValidationException(responseString, errors, null, null);
+                            }
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
                                 return true;
@@ -125,9 +130,11 @@ public class BookingProcessorTask {
                             }
                             break;
                         case CPD:
-                            List<ValidationError> errors = new ArrayList<>();
+                            errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
-
+                            if (!errors.isEmpty()) {
+                                throw new BookingValidationException(responseString, errors, null, null);
+                            }
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
                                 return true;
@@ -151,9 +158,6 @@ public class BookingProcessorTask {
                                         throw new InternalException("In context: " + contextCode +
                                                 ", unrecognized message: " + responseString);
                                 }
-                            }
-                            if (!errors.isEmpty()) {
-                                throw new BookingValidationException(responseString, errors, null, null);
                             }
                             break;
                         default:
@@ -226,7 +230,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    private <T> T customDeserialize(Class<T> contractType, String responseString, List<ValidationError> errors) throws IOException {
+    public <T> T customDeserialize(Class<T> contractType, String responseString, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();

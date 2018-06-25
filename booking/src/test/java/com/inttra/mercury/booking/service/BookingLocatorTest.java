@@ -22,7 +22,7 @@ public class BookingLocatorTest {
     @Test
     public void testGetBookingWithInttraReference() throws Exception {
 
-        String inttraReference = TestSupport.genRandomString("INTTRARef_");
+        String inttraReference = "2179375665720321";//TestSupport.genRandomString("INTTRARef_");
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
