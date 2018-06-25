@@ -131,7 +131,7 @@ elasticsearchConfig:
   #password: changeme
 
   # uncommment this to enable indexing
-  indexingEnabled: true
+  #indexingEnabled: true
 
 # uncomment to enable the Swagger UI for this environment
 enableSwaggerUI: true
