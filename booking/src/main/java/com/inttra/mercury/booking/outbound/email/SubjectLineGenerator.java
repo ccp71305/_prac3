@@ -36,7 +36,7 @@ class SubjectLineGenerator {
         vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
     }
 
-    public void populatePushNotificationSubject(Map<String, Object> vars) {
+    public void populateShortSubject(Map<String, Object> vars) {
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
 
