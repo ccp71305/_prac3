@@ -155,7 +155,6 @@ public class EdifactCanonicalScheduleResolver {
                 }
             }
         }
-
     }
 
     private LocalDateTime resolveDate(String input) {

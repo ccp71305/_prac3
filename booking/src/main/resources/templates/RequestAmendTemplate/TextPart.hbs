@@ -118,12 +118,12 @@ BOOKER
 Move Type:  {{ Contract.moveType.description }}
 {{~/if ~}}
 
-{{~#if UniqueConsignmentNumber.referenceValue }}
-Unique Consignment Number:  {{ UniqueConsignmentNumber.referenceValue }}
+{{~#if UniqueConsignmentNumber }}
+Unique Consignment Number: {{#each UniqueConsignmentNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
-{{~#if CanadianCargoControlNumber.referenceValue }}
-Cargo Control Number:  {{CanadianCargoControlNumber.referenceValue}}
+{{~#if CanadianCargoControlNumber }}
+Cargo Control Number: {{#each CanadianCargoControlNumber }} {{ referenceValue }}{{/each }}
 {{~/if ~}}
 
 {{~#if Contract.creationDate.dateValue }}
@@ -299,7 +299,9 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{~#each Contract.transportLegs }}
 
 --------------------------------------------------
-{{#equals 'PreCarriage' stage }}PRE CARRIAGE:{{/equals}}{{#equals 'MainCarriage' stage }}MAIN CARRIAGE:{{/equals}}{{#equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
+{{#equals 'PreCarriage' stage }}PRE CARRIAGE:
+{{~ else equals 'MainCarriage' stage }}MAIN CARRIAGE:
+{{~ else equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
 --------------------------------------------------
 {{~#if mode }}
    Transport Mode:  {{ mode.description }}

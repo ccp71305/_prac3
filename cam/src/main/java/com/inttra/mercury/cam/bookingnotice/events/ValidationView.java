@@ -31,10 +31,11 @@ public class ValidationView implements BookingEventHandler {
     @Override
     public void onRequestRejected(BookingEvent.RequestRejected requestRejected) {
         for (String reason : requestRejected.getReasons()) {
-            BookingNoticeError e = new BookingNoticeError();
-            e.setFreightForwarderReference(requestRejected.getFreightForwarderReference());
-            e.setMessage(reason);
-            responseErrors.add(e);
+            final BookingNoticeError error = BookingNoticeError.builder()
+                    .freightForwarderReference(requestRejected.getFreightForwarderReference())
+                    .message(reason)
+                    .build();
+            responseErrors.add(error);
         }
     }
 }
