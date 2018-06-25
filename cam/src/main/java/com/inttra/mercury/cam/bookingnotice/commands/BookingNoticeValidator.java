@@ -64,6 +64,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String FFREF_REQUEST_DUPLICATE = "cfast.error.bookingnotice.ffref.duplicate";
         String FFREF_REQUEST_BLANK = "cfast.error.bookingnotice.ffref.blank";
         String SAIL_DATE_BLANK = "cfast.error.bookingnotice.saildate.blank";
+        String CREATED_DATE_BLANK = "cfast.error.bookingnotice.createddate.blank";
         String CANNOT_RESOLVE_ALIAS = "cfast.error.bookingnotice.customer.invalid";
     }
 
@@ -83,7 +84,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     @Override
     protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.Validate command) {
         if (!BookingState.isCodeValid(bookingNotice.getState())) {
-            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), ErrorString.wrap(BookingErrorMessages.INVALID_STATE));
+            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), ErrorString.wrap(BookingErrorMessages.INVALID_STATE, bookingNotice.getState()));
             BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(command.getTenantContext())
                     .parentBookingRequestId(bookingNotice.getUniqueId())
@@ -121,10 +122,13 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         final String freightForwarderReference = bookingNoticeRequest.getFreightForwarderReference();
 
         validateFfRef(tenantContext, bookingNoticeRequest, errors);
+        validateCreatedDate(errors, bookingNoticeRequest.getCreatedDateTimeUTC());
         Optional<NetworkParticipant> carrier = validateCarrier(tenantContext, errors, bookingNoticeRequest.getCarrier());
-        Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, bookingNoticeRequest.getFirstMainCarriage());
+        final FirstMainCarriage firstMainCarriage = bookingNoticeRequest.getFirstMainCarriage();
+        Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, firstMainCarriage);
         Optional<Geography> portOfDischarge = validateLastMainCarriage(errors, bookingNoticeRequest.getLastMainCarriage());
-        Optional<YearAndWeek> yearAndWeek = validateSailDate(errors, bookingNoticeRequest.getCreatedDateTimeUTC());
+        Optional<YearAndWeek> yearAndWeek = validateSailDate(errors,
+                firstMainCarriage != null ? firstMainCarriage.getEstimatedDepartureDateTimeUTC() : null);
 
         Optional<Customer> shipperCustomer = Optional.empty();
         Optional<Party> shipperParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Shipper);
@@ -176,7 +180,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         if (partyCustomer.isPresent()) {
             return partyCustomer;
         } else {
-            errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, partyType, party.getPartnerAlias()));
+            errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, partyType.getCode(), party.getPartnerAlias()));
             return Optional.empty();
         }
     }
@@ -185,13 +189,19 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         return customerService.getByAlias(tenantContext.getGlobalParticipantId(), party.getPartnerAlias());
     }
 
-    private Optional<YearAndWeek> validateSailDate(List<ErrorString> errors, LocalDateTime createdDateTimeUTC) {
-        if (createdDateTimeUTC == null) {
+    private Optional<YearAndWeek> validateSailDate(List<ErrorString> errors, LocalDateTime sailDateTimeUTC) {
+        if (sailDateTimeUTC == null) {
             errors.add(ErrorString.wrap(BookingErrorMessages.SAIL_DATE_BLANK));
             return Optional.empty();
         }
-        YearAndWeek yearAndWeek = new YearAndWeek(createdDateTimeUTC);
+        YearAndWeek yearAndWeek = new YearAndWeek(sailDateTimeUTC);
         return Optional.of(yearAndWeek);
+    }
+
+    private void validateCreatedDate(List<ErrorString> errors, LocalDateTime createdDateTimeUTC) {
+        if (createdDateTimeUTC == null) {
+            errors.add(ErrorString.wrap(BookingErrorMessages.CREATED_DATE_BLANK));
+        }
     }
 
     private void validateFfRef(TenantContext tenantContext, BookingNotice bookingNoticeRequest, List<ErrorString> errors) {
