@@ -51,7 +51,7 @@
             "Default": 512
         },
 	"DynamoDbEnvironment" : {
-	    "Description" : "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking"
+	    "Description" : "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
 	    "Type" : "String"
 	}
     },
