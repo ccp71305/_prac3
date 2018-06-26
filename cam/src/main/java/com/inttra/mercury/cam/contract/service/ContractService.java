@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
 import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
@@ -22,11 +23,14 @@ import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import lombok.extern.slf4j.Slf4j;
 
@@ -35,11 +39,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.allocation.service.AllocationService.TERMINATING_INDICATOR;
-import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -47,6 +48,7 @@ import static java.util.stream.Collectors.toList;
 public class ContractService implements BookingEventHandler {
     private final ContractDao contractDao;
     private final AuditService auditService;
+    private final AuditFactory auditFactory;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
     private final CustomerService customerService;
@@ -55,12 +57,13 @@ public class ContractService implements BookingEventHandler {
     @Inject
     public ContractService(final ContractDao contractDao,
                            final AuditService auditService,
-                           final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           AuditFactory auditFactory, final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ContractTrackerService contractTrackerService,
                            final CustomerService customerService,
                            final ContractsSortComparator sortingComparator) {
         this.contractDao = contractDao;
         this.auditService = auditService;
+        this.auditFactory = auditFactory;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
         this.customerService = customerService;
@@ -225,74 +228,20 @@ public class ContractService implements BookingEventHandler {
         return contract.constructPrimaryKey();
     }
 
-
-    public void updateContracts(String contractId, SupplyBooking booking) {
-        List<Contract> contracts = getContractsByIds(singletonList(contractId));
-        Contract contract = contracts.get(0);
-        if (contract.getSupplyBookings() == null) {
-            contract.setSupplyBookings(new ArrayList<>());
-        }
-
-        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
-            contract.getSupplyBookings()
-                    .removeIf(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()));
-        } else {
-            Optional<SupplyBooking> existingBooking = contract.getSupplyBookings().stream()
-                    .filter(supplyBooking -> Objects.equals(supplyBooking.getSupplyId(), booking.getSupplyId()))
-                    .filter(supplyBooking -> Objects.equals(supplyBooking.getFFReferenceNumber(), booking.getFFReferenceNumber()))
-                    .filter(supplyBooking -> Objects.equals(supplyBooking.getInttraReferenceNumber(), booking.getInttraReferenceNumber()))
-                    .findFirst();
-            if (existingBooking.isPresent()) {
-                SupplyBooking supplyBooking = existingBooking.get();
-                supplyBooking.setFFReferenceNumber(booking.getFFReferenceNumber());
-                supplyBooking.setInttraReferenceNumber(booking.getInttraReferenceNumber());
-                supplyBooking.setBookedTeu(booking.getBookedTeu());
-            } else {
-                contract.getSupplyBookings().add(booking);
-            }
-        }
-
-        saveAll(singletonList(contract));
-    }
-
-    public void updateContracts(String contractId, AllocationBooking booking) {
-        List<Contract> contracts = getContractsByIds(singletonList(contractId));
-        Contract contract = contracts.get(0);
-
-        if (booking.getBookedTeu() == TERMINATING_INDICATOR) {
-            contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
-        } else {
-            contract.setBookings(this.updateBookings(contract.getBookings(), booking));
-        }
-
-        saveAll(singletonList(contract));
-    }
-
-    public List<AllocationBooking> updateBookings(final List<AllocationBooking> bookings,
-                                                  final AllocationBooking booking) {
-        final List<AllocationBooking> results = bookings == null ? new ArrayList<>() : bookings;
-        final Optional<AllocationBooking> optionalBooking = results.stream()
-                .filter(a -> a.equals(booking))
-                .findFirst();
-        optionalBooking.ifPresent(b -> {
-            b.setBookedTeu(booking.getBookedTeu());
-            b.setFFReferenceNumber(booking.getFFReferenceNumber());
-            b.setInttraReferenceNumber(booking.getInttraReferenceNumber());
-            b.setAllocationId(booking.getAllocationId());
+    public void onAllocationRemoved(TenantContext tenantContext, String contractId, Allocation allocation) {
+        final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
+        contractOptional.ifPresent(contract -> {
+            contract.onAllocationDeleted(allocation);
+            contractDao.save(contract);
         });
-
-        if (!optionalBooking.isPresent()) {
-            results.add(booking);
-        }
-        return results;
     }
 
-    public List<AllocationBooking> deleteBookings(final List<AllocationBooking> bookings,
-                                                  final AllocationBooking booking) {
-        final List<AllocationBooking> results = bookings == null ? new ArrayList<>() : bookings;
-        return results.stream()
-                .filter(a -> !a.equals(booking))
-                .collect(toList());
+    public void onSupplyRemoved(TenantContext tenantContext, String contractId, Supply supply) {
+        final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
+        contractOptional.ifPresent(contract -> {
+            contract.onSupplyDeleted(supply);
+            contractDao.save(contract);
+        });
     }
 
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
@@ -317,7 +266,7 @@ public class ContractService implements BookingEventHandler {
             bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
             bookings.add(allocationBooking);
 
-            auditService.fillAuditInfo(contract);
+            auditFactory.populate(allocationMatchConfirmed.getTenantContext(), contract);
             contractDao.save(contract);
         }
     }
@@ -331,7 +280,7 @@ public class ContractService implements BookingEventHandler {
 
             if (contract.getBookings() != null) {
                 contract.getBookings().removeIf(oldBooking -> allocationMatchReleased.getUniqueMatchId().equals(oldBooking.getMatchId()));
-                auditService.fillAuditInfo(contract);
+                auditFactory.populate(allocationMatchReleased.getTenantContext(), contract);
                 contractDao.save(contract);
             }
         }
@@ -359,7 +308,7 @@ public class ContractService implements BookingEventHandler {
             supplyBookings.removeIf(oldBooking -> supplyBooking.getBookingRequestId().equals(oldBooking.getBookingRequestId()));
             supplyBookings.add(supplyBooking);
 
-            auditService.fillAuditInfo(contract);
+            auditFactory.populate(supplyMatchConfirmed.getTenantContext(), contract);
             contractDao.save(contract);
         }
     }
@@ -373,7 +322,7 @@ public class ContractService implements BookingEventHandler {
 
             if (contract.getBookings() != null) {
                 contract.getBookings().removeIf(oldBooking -> supplyMatchReleased.getParentBookingRequestId().equals(oldBooking.getBookingRequestId()));
-                auditService.fillAuditInfo(contract);
+                auditFactory.populate(supplyMatchReleased.getTenantContext(), contract);
                 contractDao.save(contract);
             }
         }

@@ -14,6 +14,7 @@ public class OceanSchedulesInboundProcessorConfiguration extends ApplicationConf
 
     private String s3WorkspaceBucket;
     private String s3StagingPath;
+    private String s3LogPath;
 
     private int portPairSchedulesPerFileLimit;
 

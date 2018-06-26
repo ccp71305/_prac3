@@ -247,12 +247,12 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
 								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"206153",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"294418",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -264,7 +264,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null,null),
 								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"206154",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -275,7 +275,7 @@ public class ValidationContextTest {
 				Collections.emptySet(),
 				CollectionSupport.set(
 						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null), 
+								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null, null),
 								new Country(1892, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"223017",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -290,12 +290,12 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfDelivery, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
 								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"206153",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"294418",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -308,7 +308,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfDelivery, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
 								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"206153",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -319,7 +319,7 @@ public class ValidationContextTest {
 				Collections.emptySet(),
 				CollectionSupport.set(
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"294418",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -331,12 +331,12 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206155, TestSupport.genRandomString("GEO_"), null, 1844, null, null), 
+								new Geography(206155, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
 								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"206155",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 								"294418",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
@@ -469,7 +469,7 @@ public class ValidationContextTest {
 						.partyName(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"304030",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
@@ -482,7 +482,7 @@ public class ValidationContextTest {
 						.partyName(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"222349",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
@@ -495,7 +495,7 @@ public class ValidationContextTest {
 						.partyName(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"304030",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
@@ -508,7 +508,7 @@ public class ValidationContextTest {
 						.partyName(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"222349",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
@@ -526,7 +526,7 @@ public class ValidationContextTest {
 		ValidationContext context1 = newValidationContextWithMocks(
 				Collections.emptySet(),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222347, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
+						new Geography(222347, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"222347",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
@@ -535,7 +535,7 @@ public class ValidationContextTest {
 		ValidationContext context2 = newValidationContextWithMocks(
 				Collections.emptySet(),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null), 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
 						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"222349",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
@@ -544,7 +544,7 @@ public class ValidationContextTest {
 		ValidationContext context3 = newValidationContextWithMocks(
 				Collections.emptySet(),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null), 
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
 						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
 						"304030",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));

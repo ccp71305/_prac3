@@ -32,8 +32,7 @@ public class ObjectMapperUtil {
     public static ObjectMapper getDefaultMapper() {
         final ObjectMapper mapper = new ObjectMapper()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-                .findAndRegisterModules();
+                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
         // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so registering the formatter is required here
         JavaTimeModule javaTimeModule = new JavaTimeModule();
@@ -57,7 +56,7 @@ public class ObjectMapperUtil {
 
         try {
             return writer.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }

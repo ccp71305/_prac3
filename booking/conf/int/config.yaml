@@ -11,7 +11,7 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -21,6 +21,10 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
 
 securityResources:
   ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
@@ -90,6 +94,14 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+    - type: log
+      logger: metrics
+      includes:
+        - com.inttra.mercury.booking.resources.SearchResource.*
+        - com.inttra.mercury.booking.elasticsearch.Searcher.*
+        - com.inttra.mercury.booking.elasticsearch.Indexer.*
+      useRegexFilters: true
+
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator

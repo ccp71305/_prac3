@@ -225,12 +225,12 @@ class SaveMultipleBookingsOnAllocationBBTest {
         actualBookingNotices.toJson() shouldBe """
             [
               {
-                "uniqueId": "1",
+                "uniqueId": "2",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "0",
+                "trackingId": "1",
                 "createdDateTimeUTC": "2018-03-29T02:00:00.000",
                 "carrier": {
                   "scac": "COSU"
@@ -288,11 +288,35 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "1",
-                    "sourceBookingNoticeId": "1",
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "2",
                     "carrierId": 171,
-                    "portOfLoadByUnLoc": 222102,
-                    "portOfDischargeByUnLoc": 221999,
+                    "carrierName": "COSCO",
+                    "portOfLoad": {
+                      "locationId": 222102,
+                      "unlocCode": "CNSHG",
+                      "countryId": 1890,
+                      "locationName": "Shanghai Pt",
+                      "subdivisionName": "Shanghai",
+                      "countryName": "CHINA"
+                    },
+                    "portOfDischarge": {
+                      "locationId": 221999,
+                      "unlocCode": "CNTAO",
+                      "countryId": 1890,
+                      "locationName": "Qingdao Liuting International Apt",
+                      "subdivisionName": "Shandong",
+                      "countryName": "CHINA"
+                    },
+                    "yearAndWeek": {
+                      "year": 2018,
+                      "week": 19
+                    },
+                    "consignor": {
+                      "customerKey": "${savedCustomer.customerKey}",
+                      "name": "John The Consignor",
+                      "alias": "CONSIGN1"
+                    },
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -307,8 +331,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "1",
-                    "sourceBookingNoticeId": "1",
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "2",
                     "allocationSearchCriteria": {
                       "carrierParticipantId": 171,
                       "contractNumber": "CONTRACT100",
@@ -343,9 +367,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "1",
-                    "sourceBookingNoticeId": "1",
-                    "uniqueMatchId": "5",
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "2",
+                    "uniqueMatchId": "6",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -379,8 +403,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "1",
-                    "sourceBookingNoticeId": "3",
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "4",
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -395,9 +419,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "1",
-                    "sourceBookingNoticeId": "3",
-                    "uniqueMatchId": "5",
+                    "parentBookingRequestId": "2",
+                    "sourceBookingNoticeId": "4",
+                    "uniqueMatchId": "6",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -409,12 +433,12 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 ]
               },
               {
-                "uniqueId": "2",
+                "uniqueId": "3",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "0",
+                "trackingId": "1",
                 "createdDateTimeUTC": "2018-03-29T02:00:00.000",
                 "carrier": {
                   "scac": "COSU"
@@ -472,11 +496,35 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
+                    "parentBookingRequestId": "3",
+                    "sourceBookingNoticeId": "3",
                     "carrierId": 171,
-                    "portOfLoadByUnLoc": 222102,
-                    "portOfDischargeByUnLoc": 221999,
+                    "carrierName": "COSCO",
+                    "portOfLoad": {
+                      "locationId": 222102,
+                      "unlocCode": "CNSHG",
+                      "countryId": 1890,
+                      "locationName": "Shanghai Pt",
+                      "subdivisionName": "Shanghai",
+                      "countryName": "CHINA"
+                    },
+                    "portOfDischarge": {
+                      "locationId": 221999,
+                      "unlocCode": "CNTAO",
+                      "countryId": 1890,
+                      "locationName": "Qingdao Liuting International Apt",
+                      "subdivisionName": "Shandong",
+                      "countryName": "CHINA"
+                    },
+                    "yearAndWeek": {
+                      "year": 2018,
+                      "week": 19
+                    },
+                    "consignor": {
+                      "customerKey": "${savedCustomer.customerKey}",
+                      "name": "John The Consignor",
+                      "alias": "CONSIGN1"
+                    },
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -491,8 +539,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
+                    "parentBookingRequestId": "3",
+                    "sourceBookingNoticeId": "3",
                     "allocationSearchCriteria": {
                       "carrierParticipantId": 171,
                       "contractNumber": "CONTRACT100",
@@ -527,9 +575,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
-                    "uniqueMatchId": "6",
+                    "parentBookingRequestId": "3",
+                    "sourceBookingNoticeId": "3",
+                    "uniqueMatchId": "7",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -563,8 +611,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "4",
+                    "parentBookingRequestId": "3",
+                    "sourceBookingNoticeId": "5",
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -579,9 +627,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "4",
-                    "uniqueMatchId": "6",
+                    "parentBookingRequestId": "3",
+                    "sourceBookingNoticeId": "5",
+                    "uniqueMatchId": "7",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -593,12 +641,12 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 ]
               },
               {
-                "uniqueId": "4",
+                "uniqueId": "5",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Confirm",
                 "source": "External",
-                "trackingId": "0",
+                "trackingId": "1",
                 "createdDateTimeUTC": "2018-04-18T03:00:00.000",
                 "references": [
                   {
@@ -627,18 +675,18 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "sourceBookingNoticeId": "4",
+                    "sourceBookingNoticeId": "5",
                     "created": "2018-04-09T10:15:30.000"
                   }
                 ]
               },
               {
-                "uniqueId": "3",
+                "uniqueId": "4",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Confirm",
                 "source": "External",
-                "trackingId": "0",
+                "trackingId": "1",
                 "createdDateTimeUTC": "2018-04-18T03:00:00.000",
                 "references": [
                   {
@@ -667,7 +715,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "sourceBookingNoticeId": "3",
+                    "sourceBookingNoticeId": "4",
                     "created": "2018-04-09T10:15:30.000"
                   }
                 ]
@@ -757,15 +805,15 @@ class SaveMultipleBookingsOnAllocationBBTest {
               ],
               "bookings": [
                 {
-                  "matchId": "5",
-                  "bookingRequestId": "1",
+                  "matchId": "6",
+                  "bookingRequestId": "2",
                   "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 5,
                   "ffreferenceNumber": "FFREF1"
                 },
                 {
-                  "matchId": "6",
-                  "bookingRequestId": "2",
+                  "matchId": "7",
+                  "bookingRequestId": "3",
                   "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 16,
                   "ffreferenceNumber": "FFREF2"

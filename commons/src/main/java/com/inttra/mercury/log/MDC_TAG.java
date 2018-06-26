@@ -1,8 +1,10 @@
 package com.inttra.mercury.log;
 
 public enum MDC_TAG {
-    ID("ID");
-
+    ID("ID"),
+    USER("USER"),
+    COMPANY("COMPANY");
+    
     private String value;
     MDC_TAG(String value) {
         this.value = value;

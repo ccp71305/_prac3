@@ -83,7 +83,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             service = getInstance(BookingService.class);
             
             outboundService = getInstance(OutboundServiceImpl.class);
-
+            
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class));
 
             ValidationPlan<ConfirmPendingMessage> plan = spy(ValidationPlan.class);

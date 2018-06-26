@@ -286,7 +286,7 @@ public class OutboundServiceTest {
         
         List<String> subErrorEmailList = carrierSubscriptionList.stream().map(Subscription::getEmailActions)
             .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
-        when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
+        when(blacklistEmailService.validate(Mockito.anyCollection())).thenReturn(subErrorEmailList);
         
         EventLogger eventLogger = mock(EventLogger.class);
         OutboundServiceImpl outboundService =
@@ -297,7 +297,7 @@ public class OutboundServiceTest {
         MetaData metaData = mock(MetaData.class);
         outboundService.process(newBooking, metaData);
         
-        int numberOfRuns = 1 + carrierSubscriptionList.size();
+        int numberOfRuns = 2 + carrierSubscriptionList.size();
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 

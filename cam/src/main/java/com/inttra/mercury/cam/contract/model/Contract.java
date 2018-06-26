@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -21,6 +22,7 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
 import com.inttra.mercury.cam.core.model.Versioned;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import io.dropwizard.validation.ValidationMethod;
 import lombok.AllArgsConstructor;
@@ -244,5 +246,23 @@ public class Contract implements TenantSpecific, Versioned, Auditable {
                     .filter(Objects::nonNull).allMatch(commitment -> commitment.getMqcsInTEUs() != null);
         }
         return true;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void onAllocationDeleted(Allocation allocation) {
+        if (getBookings() != null) {
+            getBookings().removeIf(booking ->
+                    Objects.equals(booking.getAllocationId(), allocation.getAllocationId()));
+        }
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void onSupplyDeleted(Supply supply) {
+        if (getSupplyBookings() != null) {
+            getSupplyBookings().removeIf(booking ->
+                    Objects.equals(booking.getSupplyId(), supply.getUniqueId()));
+        }
     }
 }

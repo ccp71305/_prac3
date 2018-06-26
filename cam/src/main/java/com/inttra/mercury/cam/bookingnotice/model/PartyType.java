@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.redshift.model;
+package com.inttra.mercury.cam.bookingnotice.model;
 
 public enum PartyType {
     Carrier(1, "Carrier", "Carrier"),

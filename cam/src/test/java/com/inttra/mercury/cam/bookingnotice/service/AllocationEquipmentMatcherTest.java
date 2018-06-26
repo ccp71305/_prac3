@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.service;
 
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.RichAllocation;
+import com.inttra.mercury.cam.bookingnotice.mappers.ContainerToRichContainerMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.TeuUtil;
@@ -27,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
-@RunWith(MockitoJUnitRunner.class)
 public class AllocationEquipmentMatcherTest {
     private static final ContainerType CONTAINER_TYPE_22G0 =
             ContainerType.builder()
@@ -57,22 +58,22 @@ public class AllocationEquipmentMatcherTest {
     private static final ContainerType CONTAINER_TYPE_GENERIC =
             ContainerType.TEU1;
 
-    @Mock
     private CachingContainerTypeService cachingContainerTypeService;
 
-    @InjectMocks
     private AllocationEquipmentMatcher allocationEquipmentMatcher;
 
     @Before
     public void beforeEach() {
+        cachingContainerTypeService = mock(CachingContainerTypeService.class);
         given(cachingContainerTypeService.getContainerType(eq(CONTAINER_TYPE_22G0.getTypeCode())))
                 .willReturn(Optional.of(CONTAINER_TYPE_22G0));
         given(cachingContainerTypeService.getContainerType(eq(CONTAINER_TYPE_42G1.getTypeCode())))
                 .willReturn(Optional.of(CONTAINER_TYPE_42G1));
-        given(cachingContainerTypeService.getContainerType(eq(CONTAINER_TYPE_62G1.getTypeCode())))
-                .willReturn(Optional.of(CONTAINER_TYPE_62G1));
         given(cachingContainerTypeService.getContainerType(eq(CONTAINER_TYPE_GENERIC.getTypeCode())))
                 .willReturn(Optional.of(CONTAINER_TYPE_GENERIC));
+        given(cachingContainerTypeService.getContainerType(eq(CONTAINER_TYPE_62G1.getTypeCode())))
+                .willReturn(Optional.of(CONTAINER_TYPE_62G1));
+        allocationEquipmentMatcher = new AllocationEquipmentMatcher(cachingContainerTypeService, new ContainerToRichContainerMapper(cachingContainerTypeService));
     }
 
     @Test

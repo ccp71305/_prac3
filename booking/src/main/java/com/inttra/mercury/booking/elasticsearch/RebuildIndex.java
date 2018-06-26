@@ -35,12 +35,14 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
     	
-    	Injector injector = Guice.createInjector(new BookingApplicationInjector(bookingConfig),
-    			new JerseyClientModule(bookingConfig, new Environment(getName(), 
-    					bootstrap.getObjectMapper(), 
-    					bootstrap.getValidatorFactory().getValidator(), 
-    					bootstrap.getMetricRegistry(), 
-    					bootstrap.getClassLoader())),
+    	Environment environment = new Environment(getName(), 
+				bootstrap.getObjectMapper(), 
+				bootstrap.getValidatorFactory().getValidator(), 
+				bootstrap.getMetricRegistry(), 
+				bootstrap.getClassLoader());
+    	
+    	Injector injector = Guice.createInjector(new BookingApplicationInjector(bookingConfig, environment),
+    			new JerseyClientModule(bookingConfig, environment),
         		new ApplicationConfigurationInjector<>(bookingConfig, BookingConfig.class));
     	
     	Indexer indexer = injector.getInstance(Indexer.class);

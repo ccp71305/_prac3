@@ -15,7 +15,7 @@
     "contactType": "NotificationContact",
     "phones": ["_w5JxT", "_Y4GhGlHAf"],
     "faxes": ["_nkr8hTTLt", "_YUDoB"],
-    "emails": ["_vgzrzhm", "_FNJ65"]
+    "emails": []
   },
   "contractVersion": "CONTRACTVERSION_l8aI4",
   "totalEquipmentCount": 2334,
@@ -327,7 +327,7 @@
       }
     }, {
       "chargeType": "DestinationHaulage",
-      "paymentTerm": "ThirdPartyToPay",
+      "paymentTerm": "Collect",
       "chargeLocation": {
         "identifierType": "UNLOC",
         "identifierValue": "IDENTIFIERVALUE_gNmHdX",

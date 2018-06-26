@@ -2,16 +2,22 @@ package com.inttra.mercury.cam.bookingnotice.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.SupplyMatchPredicate;
 import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
 import com.inttra.mercury.cam.core.model.ContainerType;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
+import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
+import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import lombok.Builder;
 import lombok.Data;
 
@@ -43,6 +49,8 @@ import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
         @JsonSubTypes.Type(value = BookingEvent.AllocationMatchPredicateResolved.class, name = "AllocationMatchPredicateResolved"),
         @JsonSubTypes.Type(value = BookingEvent.SupplyMatchPredicateResolved.class, name = "SupplyMatchPredicateResolved"),
 })
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JacksonConvertedJson(targetType = BookingEvent.class)
 public interface BookingEvent extends TenantSpecific {
     TenantContext getTenantContext();
@@ -239,6 +247,7 @@ public interface BookingEvent extends TenantSpecific {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+        private BookingState terminationType;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
@@ -306,9 +315,16 @@ public interface BookingEvent extends TenantSpecific {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
         private String sourceBookingNoticeId;
+
         private int carrierId;
-        private int portOfLoadByUnLoc;
-        private int portOfDischargeByUnLoc;
+        private String carrierName;
+
+        private Seaport portOfLoad;
+        private Seaport portOfDischarge;
+        private YearAndWeek yearAndWeek;
+        private CustomerUnit consignor;
+        private CustomerUnit consignee;
+
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
@@ -366,7 +382,7 @@ public interface BookingEvent extends TenantSpecific {
         @JsonIgnore
         @Override
         public String getParentBookingRequestId() {
-           throw new NotSupportedException();
+            throw new NotSupportedException();
         }
 
         @Override

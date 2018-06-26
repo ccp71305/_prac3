@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
 import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
@@ -8,14 +9,15 @@ import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
-import com.inttra.mercury.cam.supply.service.SupplyService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -53,8 +55,11 @@ public class AllocationServiceMatchingTest {
     @Mock
     private ForecastService forecastService;
 
-    @Mock
-    private SupplyService supplyService;
+    @Inject
+    private IdFactory idFactory;
+
+    @Inject
+    private AuditFactory auditFactory;
 
     private AllocationService allocationService;
 
@@ -83,8 +88,9 @@ public class AllocationServiceMatchingTest {
 
         given(supplyDao.findOne(any(String.class))).willReturn(Optional.of(supply));
 
-        allocationService = new AllocationService(supplyService, forecastService,
-                contractService, new ForecastToRichAllocationsMapper(supplyDao), null, auditService, allocationDao, null);
+        allocationService = new AllocationService(forecastService,
+                contractService, new ForecastToRichAllocationsMapper(supplyDao), null,
+                auditService, auditFactory, allocationDao, null, idFactory);
     }
 
     private AllocationSearchCriteria createSearchCriteria() {

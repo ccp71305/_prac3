@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
@@ -47,11 +49,15 @@ import java.util.Optional;
 public class SupplyResource {
     private final SupplyService supplyService;
     private final SupplyImportService supplyImportService;
+    private final TenantContextFactory tenantContextFactory;
 
     @Inject
-    public SupplyResource(SupplyService supplyService, SupplyImportService supplyImportService) {
+    public SupplyResource(SupplyService supplyService,
+                          SupplyImportService supplyImportService,
+                          TenantContextFactory tenantContextFactory) {
         this.supplyService = supplyService;
         this.supplyImportService = supplyImportService;
+        this.tenantContextFactory = tenantContextFactory;
     }
 
     @GET
@@ -119,9 +125,9 @@ public class SupplyResource {
     @RolesAllowed({"SUPPLY_EDIT"})
     public void deleteById(@Context SecurityContext securityContext,
                                @PathParam("id") String supplyId) {
-        final User user = (User) securityContext.getUserPrincipal();
+        final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            supplyService.delete(supplyId, user);
+            supplyService.delete(tenantContext, supplyId);
         } catch (SupplyService.CannotDeleteSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

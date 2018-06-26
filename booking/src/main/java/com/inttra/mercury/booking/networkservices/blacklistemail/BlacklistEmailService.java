@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.config.ServiceDefinition;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import javax.ws.rs.core.GenericType;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +28,7 @@ public class BlacklistEmailService {
     }
 
     @ExternalCall
-    public List<String> validate(List<String> sourceEmailAddressList) {
+    public List<String> validate(Collection<String> sourceEmailAddressList) {
         if(sourceEmailAddressList == null || sourceEmailAddressList.isEmpty()) {
             return new ArrayList<>();
         }

@@ -69,7 +69,6 @@ CARRIER
 
 MESSAGE CONTACT(S)
    Name:  NAME_DXWG4jO
-   Email Address:  _gj0QyGQ59, _akFW2ZyxF
    Phone Number:  _lqxUU, _yud9MJP
    Fax Number:  _lfaZKHA9, _Woh3bbM5H
 
@@ -140,10 +139,10 @@ CONSIGNEE'S REFERENCE NUMBER(S)
 ConsigneeReferenceNumber_12345_conf
 
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-Number_12345_conf
+3
 
 SHIPPER'S REFERENCE NUMBER(S)
-ShipperReferenceNumber_12345_conf
+2
 
 PURCHASE ORDER NUMBER(S)
 Number_12345_conf

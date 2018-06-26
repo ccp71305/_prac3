@@ -27,7 +27,7 @@ public class TerminatingStateBookingProcessingRule extends AbstractBookingProces
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
-        BookingNoticeView view = viewRecovery.recover(request);
+        BookingNoticeView view = viewRecovery.recover(request, BookingNoticeView::new);
         if (!view.isTerminated() && view.isValid()) {
             Optional<BookingNotice> terminatingStateOptional = bookingNotices.stream()
                     .filter(BookingState::isTerminatingState)
@@ -39,6 +39,7 @@ public class TerminatingStateBookingProcessingRule extends AbstractBookingProces
                         .tenantContext(tenantContext)
                         .parentBookingRequestId(request.getUniqueId())
                         .sourceBookingNoticeId(terminatingState.getUniqueId())
+                        .terminationType(BookingState.getByCode(terminatingState.getState()))
                         .created(LocalDateTime.now(clock))
                         .build();
                 return Optional.of(terminated);

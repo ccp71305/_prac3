@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactPort;
@@ -12,35 +13,45 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Singleton
 public class EdifactMapper implements InboundToCanonicalScheduleMapper {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
+    private final static String NO_CONTENT = "Content from Edifact to JSON Mapped file has no content";
+    private final static String NO_SCHEDULES = "No schedules were found in Edifact to JSON Mapped file";
+    private final static String NO_PORTS = "No ports found";
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
+    private final InformationLogger informationLogger;
 
     @Inject
-    public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver) {
+    public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver, InformationLogger informationLogger) {
         this.edifactCanonicalScheduleResolver = edifactCanonicalScheduleResolver;
+        this.informationLogger = informationLogger;
     }
 
     @Override
     public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(content, EdifactScheduleWrapper.class);
         if (edifactScheduleWrapper == null) {
+            informationLogger.addWarnLog(NO_CONTENT);
             return new ArrayList<>();
         }
         List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
         if (edifactSchedules == null) {
+            informationLogger.addWarnLog(NO_SCHEDULES);
             return new ArrayList<>();
         }
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
@@ -69,14 +80,21 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
                 ports.add(port);
             }
             canonicalSchedule.setPorts(ports);
+        } else {
+            informationLogger.addWarnLog(NO_PORTS);
         }
     }
 
     private LocalDateTime setInterchangeTimestamp(String input) {
         LocalDateTime interchangeTimestamp;
-        if (!Strings.isNullOrEmpty(input)) {
-            interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
-        } else {
+        try {
+            if (!Strings.isNullOrEmpty(input)) {
+                interchangeTimestamp = LocalDateTime.parse(input, DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
+            } else {
+                interchangeTimestamp = null;
+            }
+        } catch (DateTimeParseException dateTimeParseException) {
+            informationLogger.addWarnLog(String.format("Could not transform date/time value %s using format %s", input, DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute()));
             interchangeTimestamp = null;
         }
         return interchangeTimestamp;

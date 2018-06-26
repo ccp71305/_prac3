@@ -7,6 +7,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,14 +59,28 @@ public class EnrichedAttributes {
     @JsonIgnore
     @DynamoDBIgnore
     private boolean isMatch(LocationAdditionalInfo locationAdditionalInfo, Location location) {
+        boolean result = false;
         if(locationAdditionalInfo != null && location != null) {
-            String countryIdentifierValue = location.getCountry() == null ? "" : location.getCountry().getCountryCodeValue();
-            return compareEnumForNull(location.getLocationType(), locationAdditionalInfo.getLocationType())
+            // Compare Location Identifier & LocationType
+            result = compareEnumForNull(location.getLocationType(), locationAdditionalInfo.getLocationType())
                 && compareEnumForNull(location.getIdentifierType(), locationAdditionalInfo.getLocationIdentifierType())
-                && Strings.nullToEmpty(location.getIdentifierValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()))
-                && Strings.nullToEmpty(countryIdentifierValue).equals(Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()));
+                && Strings.nullToEmpty(location.getIdentifierValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()));
+            // if Country is present, check country
+            if(result && location.getCountry() != null) {
+                result = result && Strings.nullToEmpty(location.getCountry().getCountryCodeValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()));
+            }
         }
-        return false;
+        return result;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public TransactionParty getResolvedParty(PartyRole partyRole) {
+        if(transactionPartyList != null) {
+            return transactionPartyList.stream().filter(party -> partyRole.equals(party.calcPartyRole()))
+                .findFirst().orElse(null);
+        }
+        return null;
     }
 
     @JsonIgnore

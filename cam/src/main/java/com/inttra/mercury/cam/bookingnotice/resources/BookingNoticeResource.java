@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeError;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.bookingnotice.service.ValidationException;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -9,6 +10,7 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -22,6 +24,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Collections;
 import java.util.List;
 
 @Path("/booking-notices")
@@ -48,35 +51,42 @@ public class BookingNoticeResource {
     public Response submitBookingNotices(@Context SecurityContext securityContext,
                                          List<BookingNotice> bookingNotices,
                                          @QueryParam("sync") boolean synchronously) {
-        Response response;
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            checkIfRequestLarge(bookingNotices);
+            validateParameters(bookingNotices);
+
             final String trackingId;
             if (synchronously) {
                 trackingId = bookingNoticeService.submitBookingNoticesSync(tenantContext, bookingNotices);
             } else {
                 trackingId = bookingNoticeService.submitBookingNoticesAsync(tenantContext, bookingNotices);
             }
-            response = Response.status(Response.Status.OK)
+            return Response.status(Response.Status.OK)
                     .entity(responseHandler.createSuccessResponse(trackingId))
                     .build();
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
-            response = Response.status(Response.Status.BAD_REQUEST)
+            log.info("Submitted invalid booking notices. " + e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST)
                     .entity(responseHandler.createValidationErrorResponse(e))
                     .build();
         } catch (RequestLargeException e) {
-            response = Response.status(Response.Status.REQUEST_ENTITY_TOO_LARGE)
+            return Response.status(Response.Status.REQUEST_ENTITY_TOO_LARGE)
                     .entity(responseHandler.createRequestEntityLargeErrorResponse())
                     .build();
         }
-        return response;
     }
 
-    private void checkIfRequestLarge(final List<BookingNotice> bookingNotices) throws RequestLargeException {
-        if (bookingNotices.size() > REQUEST_SIZE_LIMIT)
-            throw new RequestLargeException("Request payload large");
+    private void validateParameters(final List<BookingNotice> bookingNotices) {
+        if (bookingNotices == null) {
+            final BookingNoticeError error = BookingNoticeError.builder()
+                    .message("Request payload is empty").build();
+            throw new ValidationException(StringUtils.EMPTY, Collections.singletonList(error));
+        }
+
+        if (bookingNotices.size() > REQUEST_SIZE_LIMIT) {
+            throw new RequestLargeException("Request payload too large");
+        }
     }
 }

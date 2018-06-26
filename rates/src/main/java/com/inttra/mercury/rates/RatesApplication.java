@@ -4,8 +4,11 @@ import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
-import com.inttra.mercury.rates.config.RatesConfig;
+import com.inttra.mercury.rates.config.DynamoTableCommand;
+import com.inttra.mercury.rates.config.RatesApplicationConfig;
+import com.inttra.mercury.rates.config.RatesApplicationModule;
 import com.inttra.mercury.rates.resources.RatesResource;
+import com.inttra.mercury.rates.config.DynamoTableCommand;
 import io.dropwizard.Bundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -19,7 +22,7 @@ import java.util.function.BiFunction;
 
 import static java.util.Arrays.asList;
 
-public class RatesApplication extends InttraServer<RatesConfig> {
+public class RatesApplication extends InttraServer<RatesApplicationConfig> {
 
     public static void main(String[] args) throws Exception {
         new RatesApplication().run(args);
@@ -32,13 +35,13 @@ public class RatesApplication extends InttraServer<RatesConfig> {
                 getCommands(),
                 getTasks(),
                 getHealthCheckMap(),
-                RatesConfig.class,
+                RatesApplicationConfig.class,
                 getExceptionMappers(),
                 getBundles(),
                 getPostSetupHooks());
     }
 
-    private static List<PostSetupHook<RatesConfig>> getPostSetupHooks() {
+    private static List<PostSetupHook<RatesApplicationConfig>> getPostSetupHooks() {
         return new ArrayList<>();
     }
 
@@ -59,15 +62,17 @@ public class RatesApplication extends InttraServer<RatesConfig> {
     }
 
     private static List<Command> getCommands() {
-        return new ArrayList<>();
+
+        return new ArrayList<>(asList(new DynamoTableCommand()));
     }
 
-    private static List<BiFunction<? super RatesConfig, Environment, Module>> getModuleGenerators() {
-        return new ArrayList<>();
+    private static List<BiFunction<? super RatesApplicationConfig, Environment, Module>> getModuleGenerators() {
+        return new ArrayList<>(asList(RatesApplicationModule::new));
     }
 
     private static List<Module> getGuiceModules() {
         return new ArrayList<>();
+
     }
 
     private static List<Class<?>> getResources() {

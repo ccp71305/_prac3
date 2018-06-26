@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperFieldModel;
@@ -89,6 +90,12 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     @DynamoDBIndexHashKey(attributeName = "carrierBookingNumber", globalSecondaryIndexName = "globalCarrierBookingNumber-index")
     public String getCarrierBookingNumber() {
         return BookingNoticeUtil.getReference(this, ReferenceType.CarrierBookingNumber).orElse(null);
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getContractNumber() {
+        return BookingNoticeUtil.getReference(this, ReferenceType.CarrierContractNumber).orElse(null);
     }
 
     @DynamoDBTyped(DynamoDBMapperFieldModel.DynamoDBAttributeType.L)
