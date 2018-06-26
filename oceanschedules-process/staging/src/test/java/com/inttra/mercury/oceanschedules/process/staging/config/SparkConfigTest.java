@@ -1,10 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.staging.config;
 
 import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
-import org.junit.Test;
-
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class SparkConfigTest {
 
     private SparkConfig config = new SparkConfig();
@@ -15,6 +17,7 @@ public class SparkConfigTest {
         String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetHadoopFsS3aAttemptsMaximum() {
         String fieldName = "hadoopFsS3aAttemptsMaximum";
@@ -27,6 +30,7 @@ public class SparkConfigTest {
         String expectedValue = "driverMaxResultSize";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetDriverMaxResultSize() {
         String expectedValue = "driverMaxResultSize";
@@ -39,6 +43,7 @@ public class SparkConfigTest {
         String expectedValue = Boolean.TRUE.toString();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetHadoopValidateOutputSpecs() {
         String fieldName = "hadoopValidateOutputSpecs";
@@ -51,6 +56,7 @@ public class SparkConfigTest {
         String expectedValue = "executorMemory";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetExecutorMemory() {
         String expectedValue = "executorMemory";
@@ -62,6 +68,7 @@ public class SparkConfigTest {
         String expectedValue = "driverMemory";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetDriverMemory() {
         String expectedValue = "driverMemory";
@@ -74,6 +81,7 @@ public class SparkConfigTest {
         String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetDebugMaxToStringFields() {
         String fieldName = "debugMaxToStringFields";
@@ -87,6 +95,7 @@ public class SparkConfigTest {
         String expectedValue = Boolean.TRUE.toString();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetHadoopFsS3aFastUpload() {
         String fieldName = "hadoopFsS3aFastUpload";
@@ -99,6 +108,7 @@ public class SparkConfigTest {
         String expectedValue = "kryoserializerBuffer";
         assertEquals(expectedValue, ModelHelper.set(config, expectedValue, expectedValue));
     }
+
     @Test
     public void testGetKryoserializerBuffer() {
         String expectedValue = "kryoserializerBuffer";
@@ -111,6 +121,7 @@ public class SparkConfigTest {
         String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetExecutorInstance() {
         String fieldName = "executorInstance";
@@ -124,6 +135,7 @@ public class SparkConfigTest {
         String expectedValue = "5";
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetExecutorCores() {
         String fieldName = "executorCores";
@@ -137,6 +149,7 @@ public class SparkConfigTest {
         Integer expectedValue = 5;
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetOutputPartitionCount() {
         String fieldName = "outputPartitionCount";

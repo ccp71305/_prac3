@@ -9,17 +9,13 @@ import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.an
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.ws.rs.core.Form;
-import javax.ws.rs.core.GenericType;
-import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
 public class FormatServiceImpl implements FormatService {
+
     private final String FORMAT_SERVICE_KEY = "format";
 
     private final NetworkServiceClient client;
@@ -28,7 +24,7 @@ public class FormatServiceImpl implements FormatService {
 
     @Inject
     public FormatServiceImpl(@Named(FORMAT_SERVICE_KEY) final ServiceDefinition formatServiceDefinition,
-                             final NetworkServiceClient client) {
+            final NetworkServiceClient client) {
         this.client = client;
         this.formatServiceDefinition = formatServiceDefinition;
         this.formatIdToFormatCache = new ServiceCache<>(createCacheLoaderForFormatIdToFormatCache());

@@ -8,19 +8,18 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
+
     private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
@@ -28,7 +27,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                         final NetworkServiceClient client) {
+            final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
         this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForScacCodeToParticipantCache());
@@ -43,7 +42,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 serviceDefinition.getUri(),
                 params,
                 new GenericType<List<NetworkParticipant>>() {
-                });
+        });
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 

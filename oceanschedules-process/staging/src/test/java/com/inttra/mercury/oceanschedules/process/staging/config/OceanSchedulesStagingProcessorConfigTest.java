@@ -1,11 +1,14 @@
 package com.inttra.mercury.oceanschedules.process.staging.config;
 
 import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
-import org.junit.Test;
-
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class OceanSchedulesStagingProcessorConfigTest {
+
     private OceanSchedulesLoaderConfig config = new OceanSchedulesLoaderConfig();
 
     @Test
@@ -14,6 +17,7 @@ public class OceanSchedulesStagingProcessorConfigTest {
         S3Config expectedValue = new S3Config();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetS3Config() {
         String fieldName = "s3Config";
@@ -27,6 +31,7 @@ public class OceanSchedulesStagingProcessorConfigTest {
         AwsConfig expectedValue = new AwsConfig();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetAwsConfig() {
         String fieldName = "awsConfig";
@@ -40,6 +45,7 @@ public class OceanSchedulesStagingProcessorConfigTest {
         SparkConfig expectedValue = new SparkConfig();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetSparkConfig() {
         String fieldName = "sparkConfig";

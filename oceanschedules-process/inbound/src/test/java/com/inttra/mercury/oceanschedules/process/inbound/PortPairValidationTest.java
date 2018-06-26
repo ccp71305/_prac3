@@ -1,12 +1,14 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
+import java.util.List;
+import java.util.Map;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -14,11 +16,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.util.List;
-import java.util.Map;
-
 @RunWith(JMockit.class)
 public class PortPairValidationTest {
+
     private PortPairGenerator portPairGenerator;
     private String responseString;
     private Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode;
@@ -26,7 +26,6 @@ public class PortPairValidationTest {
 
     @Mocked
     private InformationLogger informationLogger;
-
 
     @Before
     public void setUp() {
@@ -192,7 +191,7 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules List to be Null",  portPairSchedulesByScacCode);
+        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
     }
 
     @Test
@@ -290,7 +289,7 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules List to be Null",  portPairSchedulesByScacCode);
+        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
     }
 
     @Test
