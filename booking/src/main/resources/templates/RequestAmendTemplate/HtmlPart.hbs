@@ -1094,6 +1094,37 @@ PROHIBITED TRANSSHIPMENT PORT
 
 
 
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td valign="top"><strong>CHARGE TYPE</strong></td>
+        <td valign="top"><strong>ARRANGEMENT</strong></td>
+        <td valign="top"><strong>FREIGHT PAYER</strong></td>
+        <td valign="top"><strong>PAYMENT LOCATION</strong></td>
+    </tr>
+
+    {{#each Contract.parties }}
+        {{#each charges }}
+        <tr valign="top">
+            <td valign="top">
+                <strong>{{ chargeType.description }}: </strong>
+            </td>
+            <td valign="top">
+                <span class="data_nopad">{{ paymentTerm.description }}</span>
+            </td>
+            <td valign="top">
+                <span class="data_nopad">{{ ../partyRole }}</span>
+            </td>
+            <td valign="top">
+                <span class="data_nopad">{{ chargeLocation.formattedLocation }}</span>
+            </td>
+        </tr>
+        {{/each }}
+    {{/each}}
+    </tbody>
+</table>
+
+
 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:15px">
     <tr>
         <td>
