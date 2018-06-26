@@ -245,6 +245,5 @@ public class ValidationSupportTest {
     }
     
     public static final class OtherPayload implements Payload {
-    	
     }
 }
