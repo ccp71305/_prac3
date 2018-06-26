@@ -262,6 +262,6 @@ public class OceanSchedulesStagingProcessorTest {
 
     @Test
     public void emptyTest() {
-        System.out.println("No test");
+        System.out.println("PB: NO TEST HERE");
     }
 }
