@@ -80,10 +80,11 @@
     {{/inline}}
 
     {{#*inline "inline-reference" }}
+        {{~#if references }}
             <strong>
                 {{ label }} <br/>
             </strong>
-        {{~#if references }}
+
             {{#each references }}
             <span class="data_nopad">
                 {{ referenceValue }}<br/>
@@ -95,9 +96,8 @@
             <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
             {{/if }}
             {{/each }}
-        {{~ else }}
-            Not Provided<br/>
-        {{~/if ~}}<br/>
+            <br/>
+        {{~/if ~}}
     {{/inline}}
 
     <style type="text/css">
