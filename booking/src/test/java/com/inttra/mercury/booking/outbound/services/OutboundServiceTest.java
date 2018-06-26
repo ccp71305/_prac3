@@ -313,7 +313,7 @@ public class OutboundServiceTest {
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKING_ID), bookingDetail.getBookingId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
-        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_EMAILS),
+        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
                 StringUtils.join(carrierSubscriptionList.get(0).getEmailActions().stream().map(a -> a.getRefId()).collect(Collectors.toList()), ","));
 
         carrierSubscriptionList.forEach(
