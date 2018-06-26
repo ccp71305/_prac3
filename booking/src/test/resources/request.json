@@ -50,13 +50,7 @@
 	{
 	    "sequenceNumber" : "2",
 	    "stage" : "MainCarriage",
-	    "vesselName" : "EL CAMINO ROYALE",
-        "carrierScac": "SCAC",
-        "vesselFlagCountry": {
-           "countryCodeValue": "US"
-        },
-        "lloydsCode": "LLOYDSCODE",
-        "conveyanceNumber": "CONVEYANCENUMBER"
+	    "vesselName" : "EL CAMINO ROYALE"
 	}
     ],
   "transactionLocations": [{

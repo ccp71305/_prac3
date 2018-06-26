@@ -133,8 +133,8 @@ public class OutBoundEmailSenderTest {
             .withMessage(new Message()
                 .withSubject(new Content().withData("Booking Request, IR=null, REV=3, CARR=888999, " +
                     "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, " +
-                    "VES=EL CAMINO ROYALE, VOY=CONVEYANCENUMBER, MT=DP, SH=PARTYNAME_eXVJEU,..."))
+                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body()
                     .withHtml(new Content().withData(expectedEmailHtmlContent))
                     .withText(new Content().withData(expectedEmailContent))
@@ -243,8 +243,8 @@ public class OutBoundEmailSenderTest {
             .withMessage(new Message()
                 .withSubject(new Content().withData(StringUtils.abbreviate("Your Booking Declined, IR=null, REV=2, " +
                     "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, " +
-                    "VOY=CONVEYANCENUMBER, MT=DP, SH=PARTYNAME_e...", SubjectLineGenerator.MAX_SUBJECT_LENGTH)))
+                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", SubjectLineGenerator.MAX_SUBJECT_LENGTH)))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
@@ -270,8 +270,8 @@ public class OutBoundEmailSenderTest {
             .withMessage(new Message()
                 .withSubject(new Content().withData("Booking Cancelled, IR=null, REV=2, CARR=888999, " +
                     "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, " +
-                    "VOY=CONVEYANCENUMBER, MT=DP, SH=PARTYNAME_eXVJE..."))
+                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
                 .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
 
         // Send email
