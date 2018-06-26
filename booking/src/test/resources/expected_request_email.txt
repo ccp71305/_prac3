@@ -10,6 +10,7 @@ Provided Via:  INTTRA Web
 
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
 First Main Carriage (Vessel):   EL CAMINO ROYALE
+First Main Carriage (Voyage):  CONVEYANCENUMBER
 
 BOOKING OFFICE
     City:  ADSCO/ADSCO_CITY_gepRaqP
@@ -121,7 +122,12 @@ PRE CARRIAGE:
 --------------------------------------------------
 MAIN CARRIAGE:
 --------------------------------------------------
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDSCODE
    Vessel Name:  EL CAMINO ROYALE
+   Vessel Flag Country Code:  US
+   Voyage Number:  CONVEYANCENUMBER
+
 --------------------------------------------------
 5. CARGO DETAILS:
 --------------------------------------------------
