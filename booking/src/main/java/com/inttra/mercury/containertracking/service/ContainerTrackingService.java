@@ -41,24 +41,29 @@ public class ContainerTrackingService {
 		this.networkParticipantService = networkParticipantService;
 	}
 
+	/**
+	 * Get all of the containers associated with a booking, or null if no containers are found.
+	 */
 	public List<Container> getContainers(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
-		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
-		if (booking != null) {
-			Map<String, List<ContainerTrackingEvent>> byEquipmentId = containerTrackingEventDao
-					.findByInttraReferenceNumber(inttraReferenceNumber)
+		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
+		if (events != null && !events.isEmpty()) {
+			return events
 					.stream()
-					.collect(Collectors.groupingBy(ContainerTrackingEvent::getEquipmentId));
-			return byEquipmentId.values().stream().map(Container::new).collect(Collectors.toList());
+					.collect(Collectors.groupingBy(ContainerTrackingEvent::getEquipmentId))
+					.values().stream().map(Container::new).collect(Collectors.toList());
 		}
 		else {
 			return null;
 		}
 	}
 	
+	/**
+	 * Get all of the containers associated with a equipment identifier and booking, or null if no containers are found.
+	 */
 	public Container getContainer(InttraPrincipal actor, String inttraReferenceNumber, String equipmentId) throws Exception {
-		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
-		if (booking != null) {
-			return new Container(containerTrackingEventDao.findByInttraReferenceNumberAndEquipmentId(inttraReferenceNumber, equipmentId));
+		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumberAndEquipmentId(inttraReferenceNumber, equipmentId);
+		if (events != null && !events.isEmpty()) {
+			return new Container(events);
 		}
 		else {
 			return null;
