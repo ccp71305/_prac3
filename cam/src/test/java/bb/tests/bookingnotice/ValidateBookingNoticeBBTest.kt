@@ -422,6 +422,192 @@ class ValidateBookingNoticeBBTest {
         """
     }
 
+    @Test
+    fun `should return error message on empty container code`() {
+        //given
+        val bookingNotice = """
+        {
+            "state": "Request",
+            "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+            "carrier": {
+                "scac": "COSU"
+            },
+            "parties": [
+                {
+                    "partyType": "Consignor",
+                    "partnerAlias": "CONSIGN1"
+                }
+            ],
+            "firstMainCarriage": {
+                "portOfLoadUNLoc": "CNSHG",
+                "estimatedDepartureDateTimeUTC": "2018-05-07T02:00:00",
+                "vesselName": "ABC",
+                "lloydsCode": 0,
+                "voyageNumber": "XYZ"
+            },
+            "lastMainCarriage": {
+                "portOfDischargeUNLoc": "CNTAO"
+            },
+            "containers": [
+            ],
+            "references": [
+                {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF1"
+                },
+                {
+                    "type": "CarrierContractNumber",
+                    "value": "CONTRACT100"
+                }
+            ]
+        }
+        """.fromJson(BookingNotice::class.java)
+
+        //when
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+
+        //then
+        response.toJson() shouldBe """
+        {
+          "trackingId" : "0",
+          "message" : "Validation Error. More information in http://mercury-swagger-ui.s3-website-us-east-1.amazonaws.com/booking-notice-api-0.1.htm",
+          "errors" : [ {
+            "freightForwarderReference" : "FFREF1",
+            "message" : "Invalid blank containers"
+          } ]
+        }
+        """
+    }
+
+    @Test
+    fun `should not return error message when only one party is valid`() {
+        //given
+        val bookingNotice = """
+        {
+            "state": "Request",
+            "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+            "carrier": {
+                "scac": "COSU"
+            },
+            "parties": [
+                {
+                    "partyType": "Consignee",
+                    "partnerAlias": "NOEXISTERINO"
+                },
+                {
+                    "partyType": "Consignor",
+                    "partnerAlias": "CONSIGN1"
+                }
+            ],
+            "firstMainCarriage": {
+                "portOfLoadUNLoc": "CNSHG",
+                "estimatedDepartureDateTimeUTC": "2018-05-07T02:00:00",
+                "vesselName": "ABC",
+                "lloydsCode": 0,
+                "voyageNumber": "XYZ"
+            },
+            "lastMainCarriage": {
+                "portOfDischargeUNLoc": "CNTAO"
+            },
+            "containers": [
+                {
+                    "containerISOCode": "22G0",
+                    "count": 190
+                }
+            ],
+            "references": [
+                {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF1"
+                },
+                {
+                    "type": "CarrierContractNumber",
+                    "value": "CONTRACT100"
+                }
+            ]
+        }
+        """.fromJson(BookingNotice::class.java)
+
+        //when
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+
+        //then
+        response.toJson() shouldBe """
+        {
+          "trackingId" : "0",
+          "message" : "Request Validated and Accepted."
+        }
+        """
+    }
+
+    @Test
+    fun `should return error message when no valid parties found`() {
+        //given
+        val bookingNotice = """
+        {
+            "state": "Request",
+            "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+            "carrier": {
+                "scac": "COSU"
+            },
+            "parties": [
+                {
+                    "partyType": "Consignee",
+                    "partnerAlias": "NOEXISTERINO"
+                },
+                {
+                    "partyType": "Consignor",
+                    "partnerAlias": "NOPENOTHEREEITHER"
+                }
+            ],
+            "firstMainCarriage": {
+                "portOfLoadUNLoc": "CNSHG",
+                "estimatedDepartureDateTimeUTC": "2018-05-07T02:00:00",
+                "vesselName": "ABC",
+                "lloydsCode": 0,
+                "voyageNumber": "XYZ"
+            },
+            "lastMainCarriage": {
+                "portOfDischargeUNLoc": "CNTAO"
+            },
+            "containers": [
+                {
+                    "containerISOCode": "22G0",
+                    "count": 190
+                }
+            ],
+            "references": [
+                {
+                    "type": "FFReferenceNumber",
+                    "value": "FFREF1"
+                },
+                {
+                    "type": "CarrierContractNumber",
+                    "value": "CONTRACT100"
+                }
+            ]
+        }
+        """.fromJson(BookingNotice::class.java)
+
+        //when
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+
+        //then
+        response.toJson() shouldBe """
+        {
+          "trackingId" : "0",
+          "message" : "Validation Error. More information in http://mercury-swagger-ui.s3-website-us-east-1.amazonaws.com/booking-notice-api-0.1.htm",
+          "errors" : [ {
+            "freightForwarderReference" : "FFREF1",
+            "message" : "Invalid Consignor customer alias (NOPENOTHEREEITHER)"
+          }, {
+            "freightForwarderReference" : "FFREF1",
+            "message" : "Invalid Consignee customer alias (NOEXISTERINO)"
+          } ]
+        }
+        """
+    }
+
     private fun saveBookingNoticeWithoutBody(): BookingNoticeResponse {
         return RestAssured.given()
                 .contentType("application/json")

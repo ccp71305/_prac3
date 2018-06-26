@@ -6,7 +6,6 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
@@ -14,7 +13,6 @@ import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.Party;
-import com.inttra.mercury.cam.bookingnotice.model.PartyType;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
@@ -31,6 +29,9 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Value;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -141,16 +142,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         Optional<YearAndWeek> yearAndWeek = validateSailDate(errors,
                 firstMainCarriage != null ? firstMainCarriage.getEstimatedDepartureDateTimeUTC() : null);
 
-        Optional<Customer> shipperCustomer = Optional.empty();
-        Optional<Party> shipperParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Shipper);
-        if (shipperParty.isPresent()) {
-            shipperCustomer = validateParty(errors, tenantContext, shipperParty.get(), Shipper);
-        }
-        Optional<Customer> consigneeCustomer = Optional.empty();
-        Optional<Party> consigneeParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Consignee);
-        if (consigneeParty.isPresent()) {
-            consigneeCustomer = validateParty(errors, tenantContext, consigneeParty.get(), Consignee);
-        }
+        final Customers customers = validateParties(errors, tenantContext, bookingNoticeRequest.getParties());
 
         if (errors.isEmpty() && carrier.isPresent()
                 && portOfLoad.isPresent() && portOfDischarge.isPresent()
@@ -165,8 +157,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .portOfLoad(new Seaport(portOfLoad.get()))
                     .portOfDischarge(new Seaport(portOfDischarge.get()))
                     .yearAndWeek(yearAndWeek.get())
-                    .consignor(shipperCustomer.map(CustomerUnit::of).orElse(null))
-                    .consignee(consigneeCustomer.map(CustomerUnit::of).orElse(null))
+                    .consignor(customers.getConsignor().map(CustomerUnit::of).orElse(null))
+                    .consignee(customers.getConsignee().map(CustomerUnit::of).orElse(null))
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(requestAccepted);
@@ -186,14 +178,36 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         }
     }
 
-    private Optional<Customer> validateParty(List<ErrorString> errors, TenantContext tenantContext, Party party, PartyType partyType) {
-        Optional<Customer> partyCustomer = getCustomerForParty(tenantContext, party);
-        if (partyCustomer.isPresent()) {
-            return partyCustomer;
-        } else {
-            errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, partyType.getCode(), party.getPartnerAlias()));
-            return Optional.empty();
+    private Customers validateParties(List<ErrorString> errors, TenantContext tenantContext, List<Party> partiesNullable) {
+        final List<Party> parties = Optional.ofNullable(partiesNullable).orElse(Collections.emptyList());
+
+        final Optional<Party> consignorParty = parties.stream()
+                .filter(r -> Shipper.getCode().equals(r.getPartyType()))
+                .findAny();
+
+        final Optional<Party> consigneeParty =  parties.stream()
+                .filter(r -> Consignee.getCode().equals(r.getPartyType()))
+                .findAny();
+
+        if (!consignorParty.isPresent() && !consigneeParty.isPresent()) {
+            // add error no valid parties given
+            return new Customers(Optional.empty(), Optional.empty());
         }
+
+        final Optional<Customer> consignorCustomer = consignorParty.map(party -> getCustomerForParty(tenantContext, party))
+                .filter(Optional::isPresent).map(Optional::get);
+
+        final Optional<Customer> consigneeCustomer = consigneeParty.map(party -> getCustomerForParty(tenantContext, party))
+                .filter(Optional::isPresent).map(Optional::get);
+
+        if (!consignorCustomer.isPresent() && !consigneeCustomer.isPresent()) {
+            consignorParty.ifPresent(consignor ->
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, Shipper.getCode(), consignor.getPartnerAlias())));
+            consigneeParty.ifPresent(consignee ->
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, Consignee.getCode(), consignee.getPartnerAlias())));
+        }
+
+        return new Customers(consigneeCustomer, consignorCustomer);
     }
 
     private Optional<Customer> getCustomerForParty(TenantContext tenantContext, Party party) {
@@ -306,5 +320,12 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             errors.add(invalidLastMainCarriage);
         }
         return Optional.empty();
+    }
+
+    @Value
+    @AllArgsConstructor
+    private class Customers {
+        private Optional<Customer> consignee;
+        private Optional<Customer> consignor;
     }
 }
