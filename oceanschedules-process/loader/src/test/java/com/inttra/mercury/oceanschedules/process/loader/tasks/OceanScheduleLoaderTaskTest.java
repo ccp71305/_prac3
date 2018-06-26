@@ -24,6 +24,8 @@ public class OceanScheduleLoaderTaskTest {
     @Mocked
     private OceanSchedulesLoaderConfig config;
 
+    @Mocked TransshipmentAndUploadTask processor;
+
     @Mocked
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
 
@@ -271,12 +273,12 @@ public class OceanScheduleLoaderTaskTest {
     @Test
     public void testProcessFailedTransshipmentAndUploadTask() {
         String errorMsg = "This is a mocked error";
-        TransshipmentAndUploadTask processor = new MockUp<TransshipmentAndUploadTask>() {
+        new MockUp<TransshipmentAndUploadTask>() {
             @Mock
-            public void process(String scacCode) throws Exception {
+            public void process(List<Message> messages) throws Exception {
                 throw new Exception(errorMsg);
             }
-        }.getMockInstance();
+        };
 
         OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(config, processor, eventLogger);
         List<Message> messages = new ArrayList<>();
@@ -295,11 +297,13 @@ public class OceanScheduleLoaderTaskTest {
      */
     @Test
     public void testProcessPassedTransshipmentAndUploadTask() {
-        TransshipmentAndUploadTask processor = new MockUp<TransshipmentAndUploadTask>() {
+        String errorMsg = "This is a mocked error";
+        new MockUp<TransshipmentAndUploadTask>() {
             @Mock
-            public void process(String scac) throws Exception {
+            public void process(List<Message> messages) throws Exception {
+                throw new Exception(errorMsg);
             }
-        }.getMockInstance();
+        };
 
         OceanScheduleLoaderTask task = new OceanScheduleLoaderTask(config, processor, eventLogger);
         List<Message> messages = new ArrayList<>();
