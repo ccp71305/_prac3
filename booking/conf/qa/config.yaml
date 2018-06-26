@@ -136,7 +136,7 @@ appianWayConfig:
 emailSenderConfig:
   sourceEmail: no-reply@booking-beta.inttra.com
   internalEmails:
-    - parul.bhardwaj@inttra.com
+    - appianway+bkqa@inttra.com
 
 containerEventsConfig:
   # S3 bucket where data files live
