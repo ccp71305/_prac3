@@ -206,7 +206,7 @@ public final class TestSupport {
     public static final Volume genRandomVolume() {
         return new Volume(
             getRandomEnumValue(VolumeType.class),
-                TestSupport.getRandomDoubleValue());
+                TestSupport.getRandomDoubleValue().toString());
     }
 
     public static final Temperature genRandomTemperature() {
