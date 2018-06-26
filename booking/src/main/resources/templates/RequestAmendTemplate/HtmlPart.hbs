@@ -80,11 +80,10 @@
     {{/inline}}
 
     {{#*inline "inline-reference" }}
-        {{~#if references }}
             <strong>
                 {{ label }} <br/>
             </strong>
-
+        {{~#if references }}
             {{#each references }}
             <span class="data_nopad">
                 {{ referenceValue }}<br/>
@@ -96,8 +95,9 @@
             <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
             {{/if }}
             {{/each }}
-            <br/>
-        {{~/if ~}}
+        {{~ else }}
+            Not Provided<br/>
+        {{~/if ~}}<br/>
     {{/inline}}
 
     <style type="text/css">
@@ -368,10 +368,6 @@
 
             {{> inline-reference label="EXPORT LICENSE NUMBER" references=ExportLicenseNumber}}
 
-            {{> inline-reference label="CANADIAN CARGO CONTROL NUMBER" references=CanadianCargoControlNumber}}
-
-            {{> inline-reference label="UNIQUE CONSIGNMENT NUMBER" references=UniqueConsignmentNumber}}
-
             {{> inline-reference label="CONSIGNEE ORDER NUMBER" references=ConsigneeOrderNumber}}
 
             {{> inline-reference label="BOOKING NUMBER" references=BookingNumber}}
@@ -478,19 +474,9 @@
                 </span><br/>
             {{~/if ~}}
 
-            <strong>UNIQUE CONSIGNMENT NUMBER</strong><br/>
-            {{~#if UniqueConsignmentNumber }}
-                {{#each UniqueConsignmentNumber }}<span class="data_nopad">{{ referenceValue }}</span><br/>{{/each }}
-            {{~ else }}
-                Not Provided<br>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="UNIQUE CONSIGNMENT NUMBER" references=UniqueConsignmentNumber}}
 
-            <strong>CARGO CONTROL NUMBER</strong><br/>
-            {{~#if CanadianCargoControlNumber }}
-                {{#each CanadianCargoControlNumber }}<span class="data_nopad">{{ referenceValue }}</span><br/>{{/each }}
-            {{~ else }}
-                Not Provided<br>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="CANADIAN CARGO CONTROL NUMBER" references=CanadianCargoControlNumber}}
 
             <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
             {{~#if Contract.creationDate.dateValue }}
