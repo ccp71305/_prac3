@@ -77,7 +77,29 @@
         {{else }}
             Not Provided<br/>
         {{/if}}
-    {{/inline~}}
+    {{/inline}}
+
+    {{#*inline "inline-reference" }}
+            <strong>
+                {{ label }} <br/>
+            </strong>
+        {{~#if references }}
+            {{#each references }}
+            <span class="data_nopad">
+                {{ referenceValue }}<br/>
+            </span>
+            {{#if issueDate }}
+            <span>Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}</span><br/>
+            {{/if }}
+            {{#if expiryDate }}
+            <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
+            {{/if }}
+            {{/each }}
+        {{~ else }}
+            Not Provided<br/>
+        {{~/if ~}}<br/>
+    {{/inline}}
+
     <style type="text/css">
         table.blBody {
             border-collapse: collapse;
@@ -332,160 +354,56 @@
                 REFERENCE NUMBERS
             </strong><br/><br/>
 
-             <strong>
-                TARIFF NUMBER <br/>
-            </strong>
-            {{~#if FreightTariffNumber }}
-                {{#each FreightTariffNumber }}
-                <span class="data_nopad">
-                    {{ referenceValue }}<br/>
-                </span>
-                {{/each ~}}
-            {{~ else }}
-                Not Provided<br/>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="CONTRACT NUMBER" references=ContractNumber}}
 
-            <strong>
-                TARIFF NUMBER<br/>
-            </strong>
-            {{~#if FreightTariffNumber }}
-                {{#each FreightTariffNumber }}
-                <span class="data_nopad">
-                    {{ referenceValue }}<br/>
-                </span>
-                {{/each ~}}
-            {{~ else }}
-                Not Provided<br/>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="OUTBOUND BOOKING AGENT REFERENCE NUMBER" references=OutboundBookingAgentRefNumber}}
 
-            <strong>
-                AGENT'S REFERENCE NUMBER <br/>
-            </strong>
-            {{~#if OutboundBookingAgentRefNumber }}
-                {{#each OutboundBookingAgentRefNumber }}
-                <span class="data_nopad">
-                    {{ referenceValue }}<br/>
-                </span>
-                {{/each ~}}
-            {{~ else }}
-                Not Provided<br/>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="CONTRACT LINE ITEM NUMBER" references=ContractLineItemNumber}}
 
-            <strong>
-                AGENT'S REFERENCE NUMBER <br/>
-            </strong>
-            {{~#if OutboundBookingAgentRefNumber }}
-                {{#each OutboundBookingAgentRefNumber }}
-                <span class="data_nopad">
-                    {{ referenceValue }}<br/>
-                </span>
-                {{/each ~}}
-            {{~ else }}
-                Not Provided<br/>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="CARRIER SOURCE BOOKING NUMBER" references=CarrierSourceBookingNumber}}
 
-            <strong>
-                EXPORT LICENSE NUMBER <br/>
-            </strong>
-            {{~#if ExportLicenseNumber }}
-                {{#each ExportLicenseNumber }}
-                <span class="data_nopad">
-                    {{ referenceValue }}<br/>
-                </span>
-                {{~#if issueDate }}
-                   <span>Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}</span><br/>
-                {{~/if ~}}
-                {{~#if expiryDate }}
-                   <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
-                {{~/if ~}}
-                {{/each ~}}
-            {{~ else }}
-                Not Provided<br/>
-            {{~/if ~}}<br/>
+            {{> inline-reference label="TARIFF NUMBER" references=FreightTariffNumber}}
 
-            <strong>
-                CONTRACT PARTY REFERENCE NUMBER(S)
-            </strong><br/>
-            {{~#if ContractPartyReferenceNumber }}
-                <span class="data_nopad">
-                    {{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="AGENT'S REFERENCE NUMBER" references=OutboundBookingAgentRefNumber}}
 
-            <strong>
-                B/L REFERENCE NUMBER(S)
-            </strong><br/>
-            {{~#if BillOfLadingNumber }}
-                <span class="data_nopad">
-                    {{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="EXPORT LICENSE NUMBER" references=ExportLicenseNumber}}
 
-            <strong>
-                CONSIGNEE'S REFERENCE NUMBER(S)
-            </strong><br/>
-            {{~#if ConsigneeReferenceNumber }}
-                <span class="data_nopad">
-                    {{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="CANADIAN CARGO CONTROL NUMBER" references=CanadianCargoControlNumber}}
 
-            <strong>
-                FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-            </strong><br/>
-            {{~#if FreightForwarderRefNumber }}
-                <span class="data_nopad">
-                    {{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="UNIQUE CONSIGNMENT NUMBER" references=UniqueConsignmentNumber}}
 
-            <strong>
-                SHIPPER'S REFERENCE NUMBER(S)
-            </strong><br/>
-            {{~#if ShipperReferenceNumber }}
-                <span class="data_nopad">
-                    {{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="CONSIGNEE ORDER NUMBER" references=ConsigneeOrderNumber}}
 
-            <strong>
-                PURCHASE ORDER NUMBER(S)
-            </strong><br/>
-            {{~#if PurchaseOrderNumber }}
-                <span class="data_nopad">
-                    {{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="BOOKING NUMBER" references=BookingNumber}}
 
-            <strong>
-                VEHICLE IDENTIFICATION NUMBER(S)
-            </strong><br/>
-            {{~#if VehicleIdentificationNumber }}
-                <span class="data_nopad">
-                    {{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}
-                    {{~else }}{{ referenceValue }}, {{/if}}{{/each }}
-                </span><br/>
-            {{~ else }}
-                Not Provided<br/>
-            {{/if ~}}<br/>
+            {{> inline-reference label="CONTAINER RELEASE NUMBER" references=ContainerReleaseNumber}}
+
+            {{> inline-reference label="LOCAL BOOKING NUMBER" references=LocalBookingNumber}}
+
+            {{> inline-reference label="CONTRACT NUMBER" references=ContractNumber}}
+
+            {{> inline-reference label="EXPORTERS REFERENCE NUMBER" references=ExportersReferenceNumber}}
+
+            {{> inline-reference label="GOVEMENT ASSINGED IDENTIFIER" references=GovtAssignedIdentifier}}
+
+            {{> inline-reference label="INVOICE NUMBER" references=InvoiceNumber}}
+
+            {{> inline-reference label="INTERNAL TRANSACTION NUMBER" references=InternalTransactionNumber}}
+
+            {{> inline-reference label="CONTRACT PARTY REFERENCE NUMBER(S)" references=ContractPartyReferenceNumber}}
+
+            {{> inline-reference label="B/L REFERENCE NUMBER(S)" references=BillOfLadingNumber}}
+
+            {{> inline-reference label="CONSIGNEE'S REFERENCE NUMBER(S)" references=ConsigneeReferenceNumber}}
+
+            {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
+
+            {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}
+
+            {{> inline-reference label="PURCHASE ORDER NUMBER(S)" references=PurchaseOrderNumber}}
+
+            {{> inline-reference label="VEHICLE IDENTIFICATION NUMBER(S)" references=VehicleIdentificationNumber}}
+
         </td>
         
         <td>
@@ -531,7 +449,7 @@
             {{~/if ~}}
             {{~#if Contract.cargoEnvironmentalPollutantIndicator }}
                 <span class="data_nopad">
-                   Booking contains Enviromental Pollutant
+                   Booking contains Environmental Pollutant
                 </span><br/>
             {{~/if ~}}
             {{~#if Contract.cargoOutofGaugeIndicator }}
