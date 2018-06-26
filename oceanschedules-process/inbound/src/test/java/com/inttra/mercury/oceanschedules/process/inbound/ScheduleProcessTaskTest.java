@@ -5,20 +5,19 @@ import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
-import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairPersister;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairPersister;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -98,7 +97,7 @@ public class ScheduleProcessTaskTest {
             }
         }).getMockInstance();
 
-        informationLogger = (new MockUp<InformationLogger>(){
+        informationLogger = (new MockUp<InformationLogger>() {
             @Mock
             String saveToS3(String bucket, String folder, boolean clearList) {
                 return "key";
@@ -210,6 +209,7 @@ public class ScheduleProcessTaskTest {
 
     /**
      * Test ANSI input
+     *
      * @throws Exception
      */
     @Test

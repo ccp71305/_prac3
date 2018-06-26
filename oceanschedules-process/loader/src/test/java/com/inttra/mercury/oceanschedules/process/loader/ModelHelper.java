@@ -3,27 +3,22 @@ package com.inttra.mercury.oceanschedules.process.loader;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
-import mockit.Deencapsulation;
-
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import mockit.Deencapsulation;
 
 public class ModelHelper {
+
     public final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-            .findAndRegisterModules();
+            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     public static ServicesTransshipmentPort createServicesTransshipmentPort(String carrierId,
-                                                                            String leg1Service,
-                                                                            String leg2Service,
-                                                                            String unLocCode) {
+            String leg1Service,
+            String leg2Service,
+            String unLocCode) {
         ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
         servicesTransshipmentPort.setCarrierId(carrierId);
         servicesTransshipmentPort.setLeg1ServiceName(leg1Service);
@@ -32,7 +27,7 @@ public class ModelHelper {
         return servicesTransshipmentPort;
     }
 
-    public static ElasticSearchOSRecord createElasticSearchOSRecord(String stringValue, List< Map<String,Object>> legs) {
+    public static ElasticSearchOSRecord createElasticSearchOSRecord(String stringValue, List< Map<String, Object>> legs) {
         ElasticSearchOSRecord elasticSearchOSRecord = new ElasticSearchOSRecord();
         elasticSearchOSRecord.setSchedule_id(stringValue);
         elasticSearchOSRecord.setCarrier_id(stringValue);
@@ -55,12 +50,12 @@ public class ModelHelper {
 
     public static Object get(Object testObject, String fieldName, Object expectedValue) {
         Deencapsulation.setField(testObject, fieldName, expectedValue);
-        String getMethod = "get" + fieldName.substring(0,1).toUpperCase() + fieldName.substring(1);
+        String getMethod = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
         return Deencapsulation.invoke(testObject, getMethod);
     }
 
     public static Object set(Object testObject, String fieldName, Object expectedValue) {
-        String setMethod = "set" + fieldName.substring(0,1).toUpperCase() + fieldName.substring(1);
+        String setMethod = "set" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
         Deencapsulation.invoke(testObject, setMethod, expectedValue);
         return Deencapsulation.getField(testObject, fieldName);
     }

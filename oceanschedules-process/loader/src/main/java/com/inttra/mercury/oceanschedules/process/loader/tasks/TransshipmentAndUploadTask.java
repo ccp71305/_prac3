@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
 import com.amazonaws.services.s3.model.ObjectListing;
-import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
@@ -14,6 +13,10 @@ import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
+import java.io.FileNotFoundException;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -22,11 +25,6 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
-
-import java.io.FileNotFoundException;
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * This class will
@@ -38,6 +36,7 @@ import java.util.List;
  */
 @Slf4j
 public class TransshipmentAndUploadTask {
+
     public static final String S3A_PREFIX = "s3a://";
     private static final String SPARK_APP_NAME = "osLoaderProcessor";
 
@@ -47,8 +46,8 @@ public class TransshipmentAndUploadTask {
 
     @Inject
     public TransshipmentAndUploadTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                      S3WorkspaceService s3WorkspaceService,
-                                      ElasticSearchUtil elasticsearchUtil) {
+            S3WorkspaceService s3WorkspaceService,
+            ElasticSearchUtil elasticsearchUtil) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
         this.elasticsearchUtil = elasticsearchUtil;
@@ -99,11 +98,11 @@ public class TransshipmentAndUploadTask {
     }
 
     private boolean carrierHasData(String sourceBucket,
-                                   String carrierFolder) {
+            String carrierFolder) {
         ObjectListing s3CarrierObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierFolder, null);
         if (s3CarrierObjects == null || s3CarrierObjects.getObjectSummaries().size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierFolder);
-            log.warn("Could not find files in S3 Path {}",s3Location);
+            log.warn("Could not find files in S3 Path {}", s3Location);
             return false;
         }
         return true;
@@ -147,7 +146,7 @@ public class TransshipmentAndUploadTask {
         return SparkUtil.createSparkConf(appName, indexName, sparkConfig, esConfig, registeredClasses);
     }
 
-    private Dataset<Row> createPortPairDataset(SparkSession sparkSession, String scac) throws FileNotFoundException{
+    private Dataset<Row> createPortPairDataset(SparkSession sparkSession, String scac) throws FileNotFoundException {
         S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
         final String s3WorkspaceBucket = s3Config.getS3WorkspaceBucket();
         final String currentFolder = s3Config.getS3CurrentPath();
@@ -163,20 +162,21 @@ public class TransshipmentAndUploadTask {
     /**
      * Assumes folders have following format: scac/YYYYMMDD/uuid/part-filenames
      * Will order subfolders of /scac in ascending date order and return last element of list
+     *
      * @param bucket - Source S3 bucket name
      * @param carrierFolder - Path location of carrier folder (upt to scac)
-     *                      i.e. os/current_port_pairs/scac
+     * i.e. os/current_port_pairs/scac
      * @return String containing the most recent date sub folder
-     *         i.e. os/current_port_pairs/scac/20180501
+     * i.e. os/current_port_pairs/scac/20180501
      */
     private String getLatestCarrierSubFolder(String bucket, String carrierFolder) throws FileNotFoundException {
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, carrierFolder);
         if (subFolders == null || subFolders.size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(bucket, carrierFolder);
-            throw new FileNotFoundException(String.format("Could not find any carrier port pair files in S3 Path %s",s3Location));
+            throw new FileNotFoundException(String.format("Could not find any carrier port pair files in S3 Path %s", s3Location));
         }
         Collections.sort(subFolders);
-        return subFolders.get(subFolders.size()-1);
+        return subFolders.get(subFolders.size() - 1);
     }
 
     @SuppressWarnings("unchecked")
@@ -199,7 +199,7 @@ public class TransshipmentAndUploadTask {
             path += S3WorkspaceService.S3_PATH_DELIMITER;
         }
         path += filename;
-        return  path;
+        return path;
     }
 
 }

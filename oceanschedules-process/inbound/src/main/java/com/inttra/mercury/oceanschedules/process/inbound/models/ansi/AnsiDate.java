@@ -1,11 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models.ansi;
 
-import lombok.Data;
+import java.io.Serializable;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.io.Serializable;
 
 /**
  * An ANSI representation of a Date
@@ -14,6 +12,7 @@ import java.io.Serializable;
 @Setter
 @NoArgsConstructor
 public class AnsiDate implements Serializable {
+
     private String dateType;
     private String dateValue;
 }

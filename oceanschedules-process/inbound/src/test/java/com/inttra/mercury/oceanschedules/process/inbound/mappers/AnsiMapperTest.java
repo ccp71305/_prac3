@@ -5,24 +5,25 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
-import mockit.Deencapsulation;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
-
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
+import mockit.Deencapsulation;
+import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class AnsiMapperTest {
+
     private AnsiMapper ansiMapper;
     private String invalidJSON = "{this is invalid json}";
 
@@ -446,29 +447,30 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),1);
+        assertEquals(canonicalSchedules.size(), 1);
         assertEquals(canonicalSchedules.get(0).getActionType(), ActionType.ORIGINAL.getAttribute());
-        assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(),ansiSchedules.get(0).getAlternateVoyageNumber());
-        assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(),ansiSchedules.get(0).getConveyanceReferenceNumber());
-        assertEquals(canonicalSchedules.get(0).getLloydsNumber(),ansiSchedules.get(0).getLloydsNumber());
+        assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(), ansiSchedules.get(0).getAlternateVoyageNumber());
+        assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(), ansiSchedules.get(0).getConveyanceReferenceNumber());
+        assertEquals(canonicalSchedules.get(0).getLloydsNumber(), ansiSchedules.get(0).getLloydsNumber());
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getDocumentTimestamp()),ansiSchedules.get(0).getInterchangeTimestamp());
-        assertEquals(canonicalSchedules.get(0).getScacCode(),ansiSchedules.get(0).getScacCode());
-        assertEquals(canonicalSchedules.get(0).getServiceName(),ansiSchedules.get(0).getServiceName());
-        assertEquals(canonicalSchedules.get(0).getVesselName(),ansiSchedules.get(0).getVesselName());
-        assertEquals(canonicalSchedules.get(0).getVesselOwner(),ansiSchedules.get(0).getVesselOwner());
-        assertEquals(canonicalSchedules.get(0).getVoyageNumber(),ansiSchedules.get(0).getVoyageNumber());
-        assertEquals(canonicalSchedules.get(0).getPorts().size(),1);
-        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getName(),ansiSchedules.get(0).getPorts().get(0).getName());
-        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getUnLocCode(),ansiSchedules.get(0).getPorts().get(0).getUnLocCode());
+        assertEquals(df.format(canonicalSchedules.get(0).getDocumentTimestamp()), ansiSchedules.get(0).getInterchangeTimestamp());
+        assertEquals(canonicalSchedules.get(0).getScacCode(), ansiSchedules.get(0).getScacCode());
+        assertEquals(canonicalSchedules.get(0).getServiceName(), ansiSchedules.get(0).getServiceName());
+        assertEquals(canonicalSchedules.get(0).getVesselName(), ansiSchedules.get(0).getVesselName());
+        assertEquals(canonicalSchedules.get(0).getVesselOwner(), ansiSchedules.get(0).getVesselOwner());
+        assertEquals(canonicalSchedules.get(0).getVoyageNumber(), ansiSchedules.get(0).getVoyageNumber());
+        assertEquals(canonicalSchedules.get(0).getPorts().size(), 1);
+        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getName(), ansiSchedules.get(0).getPorts().get(0).getName());
+        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getUnLocCode(), ansiSchedules.get(0).getPorts().get(0).getUnLocCode());
 
         String ansiPortType = ansiSchedules.get(0).getPorts().get(0).getPortTypeId();
         String canonicalPortType = Deencapsulation.invoke(ansiMapper,
                 "getCanonicalPortType", ansiPortType);
-        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getPortType(),canonicalPortType);
+        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getPortType(), canonicalPortType);
 
         df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),ansiSchedules.get(0).getPorts().get(0).getDates().get(0).getDateValue());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()), ansiSchedules.get(0).getPorts().get(0).getDates().get(0).
+                getDateValue());
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
 
@@ -497,7 +499,7 @@ public class AnsiMapperTest {
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
         LocalDateTime locationDatetime = Deencapsulation.invoke(ansiMapper,
                 "convertLocationDatetime", locationDateString);
-        assertEquals(df.format(locationDatetime), locationDateString.substring(0,Integer.valueOf(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())));
+        assertEquals(df.format(locationDatetime), locationDateString.substring(0, Integer.valueOf(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute())));
     }
 
     /**
@@ -560,11 +562,11 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),2);
+        assertEquals(canonicalSchedules.size(), 2);
     }
 
     /**
-     * No ports  positive test
+     * No ports positive test
      */
     @Test
     public void noPortsMapAnsiToCanonical() {
@@ -575,12 +577,12 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),1);
+        assertEquals(canonicalSchedules.size(), 1);
         assertNull(canonicalSchedules.get(0).getPorts());
     }
 
     /**
-     * No port dates  positive test
+     * No port dates positive test
      */
     @Test
     public void noPortDatesMapAnsiToCanonical() {
@@ -591,8 +593,8 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),1);
-        assertEquals(canonicalSchedules.get(0).getPorts().size(),1);
+        assertEquals(canonicalSchedules.size(), 1);
+        assertEquals(canonicalSchedules.get(0).getPorts().size(), 1);
         assertNull(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate());
         assertNull(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate());
     }
@@ -609,7 +611,7 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),1);
+        assertEquals(canonicalSchedules.size(), 1);
         assertNull(canonicalSchedules.get(0).getDocumentTimestamp());
     }
 
@@ -625,7 +627,7 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),1);
+        assertEquals(canonicalSchedules.size(), 1);
         assertNull(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate());
         assertNull(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate());
     }
@@ -642,29 +644,30 @@ public class AnsiMapperTest {
                 "mapAnsiToCanonical", ansiSchedules);
 
         assertNotNull(canonicalSchedules);
-        assertEquals(canonicalSchedules.size(),1);
-        assertEquals(canonicalSchedules.get(0).getActionType(),ActionType.ORIGINAL.getAttribute());
-        assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(),ansiSchedules.get(0).getAlternateVoyageNumber());
-        assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(),ansiSchedules.get(0).getConveyanceReferenceNumber());
-        assertEquals(canonicalSchedules.get(0).getLloydsNumber(),ansiSchedules.get(0).getLloydsNumber());
+        assertEquals(canonicalSchedules.size(), 1);
+        assertEquals(canonicalSchedules.get(0).getActionType(), ActionType.ORIGINAL.getAttribute());
+        assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(), ansiSchedules.get(0).getAlternateVoyageNumber());
+        assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(), ansiSchedules.get(0).getConveyanceReferenceNumber());
+        assertEquals(canonicalSchedules.get(0).getLloydsNumber(), ansiSchedules.get(0).getLloydsNumber());
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.INTERCHANGE_DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getDocumentTimestamp()),ansiSchedules.get(0).getInterchangeTimestamp());
-        assertEquals(canonicalSchedules.get(0).getScacCode(),ansiSchedules.get(0).getScacCode());
-        assertEquals(canonicalSchedules.get(0).getServiceName(),ansiSchedules.get(0).getServiceName());
-        assertEquals(canonicalSchedules.get(0).getVesselName(),ansiSchedules.get(0).getVesselName());
-        assertEquals(canonicalSchedules.get(0).getVesselOwner(),ansiSchedules.get(0).getVesselOwner());
-        assertEquals(canonicalSchedules.get(0).getVoyageNumber(),ansiSchedules.get(0).getVoyageNumber());
-        assertEquals(canonicalSchedules.get(0).getPorts().size(),1);
-        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getName(),ansiSchedules.get(0).getPorts().get(0).getName());
-        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getUnLocCode(),ansiSchedules.get(0).getPorts().get(0).getUnLocCode());
+        assertEquals(df.format(canonicalSchedules.get(0).getDocumentTimestamp()), ansiSchedules.get(0).getInterchangeTimestamp());
+        assertEquals(canonicalSchedules.get(0).getScacCode(), ansiSchedules.get(0).getScacCode());
+        assertEquals(canonicalSchedules.get(0).getServiceName(), ansiSchedules.get(0).getServiceName());
+        assertEquals(canonicalSchedules.get(0).getVesselName(), ansiSchedules.get(0).getVesselName());
+        assertEquals(canonicalSchedules.get(0).getVesselOwner(), ansiSchedules.get(0).getVesselOwner());
+        assertEquals(canonicalSchedules.get(0).getVoyageNumber(), ansiSchedules.get(0).getVoyageNumber());
+        assertEquals(canonicalSchedules.get(0).getPorts().size(), 1);
+        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getName(), ansiSchedules.get(0).getPorts().get(0).getName());
+        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getUnLocCode(), ansiSchedules.get(0).getPorts().get(0).getUnLocCode());
 
         String ansiPortType = ansiSchedules.get(0).getPorts().get(0).getPortTypeId();
         String canonicalPortType = Deencapsulation.invoke(ansiMapper,
                 "getCanonicalPortType", ansiPortType);
-        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getPortType(),canonicalPortType);
+        assertEquals(canonicalSchedules.get(0).getPorts().get(0).getPortType(), canonicalPortType);
 
         df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),ansiSchedules.get(0).getPorts().get(0).getDates().get(0).getDateValue());
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()), ansiSchedules.get(0).getPorts().get(0).getDates().get(0).
+                getDateValue());
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
@@ -722,7 +725,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()), "201804041111");
 
         assertFalse(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
@@ -736,7 +739,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()), "201804041111");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
@@ -750,7 +753,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804072222");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()), "201804072222");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
@@ -764,7 +767,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getDepartureDate()), "201804041111");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualDepartureIndicator());
     }
@@ -778,7 +781,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()), "201804041111");
 
         assertFalse(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
     }
@@ -792,7 +795,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()), "201804041111");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
     }
@@ -806,7 +809,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804072222");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()), "201804072222");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
     }
@@ -820,7 +823,7 @@ public class AnsiMapperTest {
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.getCanonicalSchedules(content);
 
         DateTimeFormatter df = DateTimeFormatter.ofPattern(DateResolver.DATE_TIME_PATTERN.getAttribute());
-        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()),"201804041111");
+        assertEquals(df.format(canonicalSchedules.get(0).getPorts().get(0).getArrivalDate()), "201804041111");
 
         assertTrue(canonicalSchedules.get(0).getPorts().get(0).getActualArrivalIndicator());
     }

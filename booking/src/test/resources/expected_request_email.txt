@@ -9,6 +9,7 @@ The following Booking Request was processed by INTTRA on Friday, Apr 20, 2018 at
 Provided Via:  INTTRA Web
 
 Carrier/NVOCC/Booking Agent:  PARTYNAME_jwGT5iS3 UNSTRUCTUREDADDRESS01_GMlKI0
+First Main Carriage (Vessel):   EL CAMINO ROYALE
 
 BOOKING OFFICE
     City:  ADSCO/ADSCO_CITY_gepRaqP
@@ -111,7 +112,16 @@ PurchaseOrderNumber_12345_req
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:
 --------------------------------------------------
-Not Provided
+
+--------------------------------------------------
+PRE CARRIAGE:
+--------------------------------------------------
+   Vessel Name:  TINY TIM
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Vessel Name:  EL CAMINO ROYALE
 
 --------------------------------------------------
 5. CARGO DETAILS:

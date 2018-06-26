@@ -40,7 +40,19 @@
   },
 
   "generalComments": ["_2VpgLla", "_0ep3PAte0"],
-  "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
+    "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
+    "transportLegs" : [
+	{
+	    "sequenceNumber" : "1",
+	    "stage" : "PreCarriage",
+	    "vesselName" : "TINY TIM"
+	},
+	{
+	    "sequenceNumber" : "2",
+	    "stage" : "MainCarriage",
+	    "vesselName" : "EL CAMINO ROYALE"
+	}
+    ],
   "transactionLocations": [{
     "locationType": "BLReleaseOffice",
     "locationDates": [{
