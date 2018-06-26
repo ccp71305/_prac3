@@ -387,7 +387,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{~/if ~}}
 {{~ else }}
 Not Provided
-{{/each ~}}
+{{~/each ~}}
 
 {{~#if ProhibitedTransshipmentLocation }}
 --------------------------------------------------
@@ -398,7 +398,7 @@ PROHIBITED TRANSSHIPMENT PORT
 {{~#if ProhibitedTransshipmentLocation.subdivision}}
    Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
 {{~/if ~}}
-{{/if ~}}
+{{~/if ~}}
 
 {{~#if RequestedTransshipmentLocation }}
 --------------------------------------------------
@@ -409,7 +409,7 @@ REQUESTED TRANSSHIPMENT PORT
 {{~#if RequestedTransshipmentLocation.subdivision}}
    Subdivision Name:  {{RequestedTransshipmentLocation.subdivision}}
 {{~/if ~}}
-{{/if ~}}
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
