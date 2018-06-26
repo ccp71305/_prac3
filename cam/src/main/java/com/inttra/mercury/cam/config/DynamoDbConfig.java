@@ -18,7 +18,7 @@ public class DynamoDbConfig {
         this.resourcePrefix = resourcePrefix;
 
         dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
-                .withConsistentReads(DynamoDBMapperConfig.ConsistentReads.CONSISTENT)
+                .withConsistentReads(DynamoDBMapperConfig.ConsistentReads.EVENTUAL)
                 .withTableNameOverride(withTableNamePrefix(this.resourcePrefix))
                 .build();
     }

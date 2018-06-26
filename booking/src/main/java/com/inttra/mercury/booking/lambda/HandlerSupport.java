@@ -25,7 +25,7 @@ public class HandlerSupport {
 	 * Get an environment property and convert it to the desired type, with a
 	 * default value if the property is not set.
 	 */
-	static <T> T getenv(String key, Function<String, T> convert, T ifMissing) {
+	public static <T> T getenv(String key, Function<String, T> convert, T ifMissing) {
 		String value = System.getenv(key);
 		if (!StringUtils.isBlank(value)) {
 			return convert.apply(value);
@@ -39,7 +39,7 @@ public class HandlerSupport {
 	 * Get an environment property and convert it to the desired type. Will raise
 	 * an IllegalArgumentException if the property is not set.
 	 */
-	static <T> T getenv(String key, Function<String, T> convert) {
+	public static <T> T getenv(String key, Function<String, T> convert) {
 		String value = System.getenv(key);
 		if (!StringUtils.isBlank(value)) {
 			return convert.apply(value);
@@ -52,7 +52,7 @@ public class HandlerSupport {
 	/**
 	 * Set up logging to INFO and silence some especially noisy loggers.
 	 */
-	static void configureLogging() {
+	public static void configureLogging() {
 		ch.qos.logback.classic.Logger apache = (ch.qos.logback.classic.Logger)LoggerFactory.getLogger("org.apache.http");
 		ch.qos.logback.classic.Logger aws = (ch.qos.logback.classic.Logger)LoggerFactory.getLogger("com.amazonaws");
 		apache.setLevel(Level.ERROR);
@@ -65,7 +65,7 @@ public class HandlerSupport {
 	 * Create an ObjectMapper that deals with some of the idiosyncracies of AWS JSON
 	 * (e.g. mixed lower and upper camel case, dates as floats and longs, etc.)
 	 */
-	static ObjectMapper newObjectMapper() {
+	public static ObjectMapper newObjectMapper() {
 		ObjectMapper objectMapper = new ObjectMapper();
 		objectMapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
 		SimpleModule module = new SimpleModule();

@@ -3,7 +3,7 @@
   "Template": {
     "TemplateName": "RequestAmendTemplate",
     "SubjectPart": "{{{ Subject }}}",
-    "HtmlPart": null,
+    "HtmlPart": "{{> templates/RequestAmendTemplate/HtmlPart}}",
     "TextPart": "{{> templates/RequestAmendTemplate/TextPart}}"
   }
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.users.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
@@ -16,11 +17,21 @@ public class UserDao {
     private UserMapper mapper;
 
     public User getUserById(int userId) {
-        return mapper.getUserById(userId);
+        User user = mapper.getUserById(userId);
+        if (user != null) {
+            Address address = mapper.getAddress(user.getNetworkParticipantId());
+            user.setAddress(address);
+        }
+        return user;
     }
 
     public User getUserbyLogin(String loginName) {
-        return mapper.getUserByLogin(loginName);
+        User user = mapper.getUserByLogin(loginName);
+        if (user != null) {
+            Address address = mapper.getAddress(user.getNetworkParticipantId());
+            user.setAddress(address);
+        }
+        return user;
     }
 
     @Transactional

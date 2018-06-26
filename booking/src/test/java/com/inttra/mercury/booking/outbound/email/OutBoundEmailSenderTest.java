@@ -122,6 +122,7 @@ public class OutBoundEmailSenderTest {
         // expected
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email.html");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
@@ -131,7 +132,10 @@ public class OutBoundEmailSenderTest {
                     "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
                     "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, MT=DP, " +
                     "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+                .withBody(new Body()
+                    .withHtml(new Content().withData(expectedEmailHtmlContent))
+                    .withText(new Content().withData(expectedEmailContent))
+                ));
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -147,6 +151,7 @@ public class OutBoundEmailSenderTest {
         // expected
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_amend_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_amend_email.html");
         SendEmailRequest amend = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
@@ -155,7 +160,10 @@ public class OutBoundEmailSenderTest {
                 .withSubject(new Content().withData("Booking Amended, IR=null, REV=2, CARR=888999, " +
                     "SR=NUMBER_234, BPC=999999, PLR=AEDAS, PLD=ADCAN, MT=DP, SH=QATest-Booking-Shipper, " +
                     "BP=QATest-Booking-Booker1"))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+                .withBody(new Body()
+                    .withHtml(new Content().withData(expectedEmailHtmlContent))
+                    .withText(new Content().withData(expectedEmailContent)))
+            );
 
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);

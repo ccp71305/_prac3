@@ -6,18 +6,20 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeUtil;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Carrier;
+import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.Party;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
+import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
@@ -27,7 +29,9 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
-import com.inttra.mercury.cam.bookingnotice.model.PartyType;
+import lombok.AllArgsConstructor;
+import lombok.Value;
+import org.apache.commons.lang.StringUtils;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -51,6 +55,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private final ErrorMessagesService errorMessagesService;
     private final CustomerService customerService;
     private final Clock clock;
+    private final CachingContainerTypeService cachingContainerTypeService;
 
     public interface BookingErrorMessages {
         String CARRIER_NOTCONNECTED = "cfast.error.bookingnotice.carrier.notconnected";
@@ -64,12 +69,18 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String FFREF_REQUEST_DUPLICATE = "cfast.error.bookingnotice.ffref.duplicate";
         String FFREF_REQUEST_BLANK = "cfast.error.bookingnotice.ffref.blank";
         String SAIL_DATE_BLANK = "cfast.error.bookingnotice.saildate.blank";
+        String CREATED_DATE_BLANK = "cfast.error.bookingnotice.createddate.blank";
         String CANNOT_RESOLVE_ALIAS = "cfast.error.bookingnotice.customer.invalid";
+        String CONTAINER_CODE_INVALID = "cfast.error.bookingnotice.containercode.invalid";
+        String CONTAINER_CODE_BLANK = "cfast.error.bookingnotice.containercode.blank";
+        String CONTAINERS_BLANK = "cfast.error.bookingnotice.containers.blank";
     }
 
     @Inject
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
-                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient, ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock) {
+                                  GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient,
+                                  ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock,
+                                  CachingContainerTypeService cachingContainerTypeService) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
@@ -78,12 +89,14 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         this.bookingNoticeService = bookingNoticeService;
         this.customerService = customerService;
         this.clock = clock;
+        this.cachingContainerTypeService = cachingContainerTypeService;
     }
 
     @Override
     protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.Validate command) {
         if (!BookingState.isCodeValid(bookingNotice.getState())) {
-            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), ErrorString.wrap(BookingErrorMessages.INVALID_STATE));
+            ErrorString errorString = ErrorString.wrap(BookingErrorMessages.INVALID_STATE, bookingNotice.getState());
+            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), errorString);
             BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(command.getTenantContext())
                     .parentBookingRequestId(bookingNotice.getUniqueId())
@@ -121,21 +134,16 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         final String freightForwarderReference = bookingNoticeRequest.getFreightForwarderReference();
 
         validateFfRef(tenantContext, bookingNoticeRequest, errors);
+        validateCreatedDate(errors, bookingNoticeRequest.getCreatedDateTimeUTC());
+        validateContainers(errors, bookingNoticeRequest.getContainers());
         Optional<NetworkParticipant> carrier = validateCarrier(tenantContext, errors, bookingNoticeRequest.getCarrier());
-        Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, bookingNoticeRequest.getFirstMainCarriage());
+        final FirstMainCarriage firstMainCarriage = bookingNoticeRequest.getFirstMainCarriage();
+        Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, firstMainCarriage);
         Optional<Geography> portOfDischarge = validateLastMainCarriage(errors, bookingNoticeRequest.getLastMainCarriage());
-        Optional<YearAndWeek> yearAndWeek = validateSailDate(errors, bookingNoticeRequest.getCreatedDateTimeUTC());
+        Optional<YearAndWeek> yearAndWeek = validateSailDate(errors,
+                firstMainCarriage != null ? firstMainCarriage.getEstimatedDepartureDateTimeUTC() : null);
 
-        Optional<Customer> shipperCustomer = Optional.empty();
-        Optional<Party> shipperParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Shipper);
-        if (shipperParty.isPresent()) {
-            shipperCustomer = validateParty(errors, tenantContext, shipperParty.get(), Shipper);
-        }
-        Optional<Customer> consigneeCustomer = Optional.empty();
-        Optional<Party> consigneeParty = BookingNoticeUtil.getParty(bookingNoticeRequest, Consignee);
-        if (consigneeParty.isPresent()) {
-            consigneeCustomer = validateParty(errors, tenantContext, consigneeParty.get(), Consignee);
-        }
+        final Customers customers = validateParties(errors, tenantContext, bookingNoticeRequest.getParties());
 
         if (errors.isEmpty() && carrier.isPresent()
                 && portOfLoad.isPresent() && portOfDischarge.isPresent()
@@ -150,8 +158,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .portOfLoad(new Seaport(portOfLoad.get()))
                     .portOfDischarge(new Seaport(portOfDischarge.get()))
                     .yearAndWeek(yearAndWeek.get())
-                    .consignor(shipperCustomer.map(CustomerUnit::of).orElse(null))
-                    .consignee(consigneeCustomer.map(CustomerUnit::of).orElse(null))
+                    .consignor(customers.getConsignor().map(CustomerUnit::of).orElse(null))
+                    .consignee(customers.getConsignee().map(CustomerUnit::of).orElse(null))
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(requestAccepted);
@@ -171,27 +179,73 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         }
     }
 
-    private Optional<Customer> validateParty(List<ErrorString> errors, TenantContext tenantContext, Party party, PartyType partyType) {
-        Optional<Customer> partyCustomer = getCustomerForParty(tenantContext, party);
-        if (partyCustomer.isPresent()) {
-            return partyCustomer;
-        } else {
-            errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, partyType, party.getPartnerAlias()));
-            return Optional.empty();
+    private Customers validateParties(List<ErrorString> errors, TenantContext tenantContext, List<Party> partiesNullable) {
+        final List<Party> parties = Optional.ofNullable(partiesNullable).orElse(Collections.emptyList());
+
+        final Optional<Party> consignorParty = parties.stream()
+                .filter(r -> Shipper.getCode().equals(r.getPartyType()))
+                .findAny();
+
+        final Optional<Party> consigneeParty =  parties.stream()
+                .filter(r -> Consignee.getCode().equals(r.getPartyType()))
+                .findAny();
+
+        if (!consignorParty.isPresent() && !consigneeParty.isPresent()) {
+            // add error no valid parties given
+            return new Customers(Optional.empty(), Optional.empty());
         }
+
+        final Optional<Customer> consignorCustomer = consignorParty.map(party -> getCustomerForParty(tenantContext, party))
+                .filter(Optional::isPresent).map(Optional::get);
+
+        final Optional<Customer> consigneeCustomer = consigneeParty.map(party -> getCustomerForParty(tenantContext, party))
+                .filter(Optional::isPresent).map(Optional::get);
+
+        if (!consignorCustomer.isPresent() && !consigneeCustomer.isPresent()) {
+            consignorParty.ifPresent(consignor ->
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, Shipper.getCode(), consignor.getPartnerAlias())));
+            consigneeParty.ifPresent(consignee ->
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CANNOT_RESOLVE_ALIAS, Consignee.getCode(), consignee.getPartnerAlias())));
+        }
+
+        return new Customers(consigneeCustomer, consignorCustomer);
     }
 
     private Optional<Customer> getCustomerForParty(TenantContext tenantContext, Party party) {
         return customerService.getByAlias(tenantContext.getGlobalParticipantId(), party.getPartnerAlias());
     }
 
-    private Optional<YearAndWeek> validateSailDate(List<ErrorString> errors, LocalDateTime createdDateTimeUTC) {
-        if (createdDateTimeUTC == null) {
+    private Optional<YearAndWeek> validateSailDate(List<ErrorString> errors, LocalDateTime sailDateTimeUTC) {
+        if (sailDateTimeUTC == null) {
             errors.add(ErrorString.wrap(BookingErrorMessages.SAIL_DATE_BLANK));
             return Optional.empty();
         }
-        YearAndWeek yearAndWeek = new YearAndWeek(createdDateTimeUTC);
+        YearAndWeek yearAndWeek = new YearAndWeek(sailDateTimeUTC);
         return Optional.of(yearAndWeek);
+    }
+
+    private void validateCreatedDate(List<ErrorString> errors, LocalDateTime createdDateTimeUTC) {
+        if (createdDateTimeUTC == null) {
+            errors.add(ErrorString.wrap(BookingErrorMessages.CREATED_DATE_BLANK));
+        }
+    }
+
+    private void validateContainers(List<ErrorString> errors, List<Container> containers) {
+        if (containers != null && !containers.isEmpty()) {
+            containers.forEach(container -> {
+                if (StringUtils.isNotBlank(container.getContainerISOCode())) {
+                    final Optional<ContainerType> containerType =
+                            cachingContainerTypeService.getContainerType(container.getContainerISOCode());
+                    if (!containerType.isPresent()) {
+                        errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINER_CODE_INVALID, container.getContainerISOCode()));
+                    }
+                } else {
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINER_CODE_BLANK));
+                }
+            });
+        } else {
+            errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINERS_BLANK));
+        }
     }
 
     private void validateFfRef(TenantContext tenantContext, BookingNotice bookingNoticeRequest, List<ErrorString> errors) {
@@ -271,5 +325,12 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             errors.add(invalidLastMainCarriage);
         }
         return Optional.empty();
+    }
+
+    @Value
+    @AllArgsConstructor
+    private class Customers {
+        private Optional<Customer> consignee;
+        private Optional<Customer> consignor;
     }
 }
