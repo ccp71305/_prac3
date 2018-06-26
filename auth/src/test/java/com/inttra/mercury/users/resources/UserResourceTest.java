@@ -2,8 +2,6 @@ package com.inttra.mercury.users.resources;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
-import com.inttra.mercury.auth.model.AuthRequest;
-import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -36,7 +34,6 @@ import javax.ws.rs.WebApplicationException;
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.when;
@@ -92,13 +89,13 @@ public class UserResourceTest {
     public static void setUp() throws Exception {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
+        emailValidator = new EmailValidator();
 
         userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService,
-                mock(PTUIUserService.class), mock(AccuityValidationService.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
+                mock(PTUIUserService.class), mock(AccuityValidationService.class), emailValidator, mock(PasswordValidationService.class));
         when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
-        emailValidator = new EmailValidator();
         legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
@@ -118,9 +115,9 @@ public class UserResourceTest {
 
         templateEmailSender = mock(EmailSender.class);
 
-        instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService, userService,
+        instance = new UserResource(applicationConfiguration, userDao, oktaUserService, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
+                templateEmailSender, legalAgreementDao, ptuiUserService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
