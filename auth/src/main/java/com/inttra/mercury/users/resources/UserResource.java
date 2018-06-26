@@ -4,20 +4,14 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.AuthRequest;
-import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
-import com.inttra.mercury.legalagreement.model.LegalAgreement;
-import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -25,7 +19,6 @@ import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
-import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 
@@ -34,7 +27,6 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 /**
@@ -50,7 +42,6 @@ public class UserResource {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
 
     private final UserDao persistenceLayer;
-    private final EmailValidator emailValidator;
     private final OktaUserService oktaUserService;
     private final UserService userService;
     private final EntitlementsService entitlementsService;
@@ -60,18 +51,15 @@ public class UserResource {
     private final String resetPasswordLinkExpiryDays;
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
-    private final LegalAgreementDao legalAgreementDao;
     private final PTUIUserService ptuiUserService;
-    private final PasswordValidationService passwordValidator;
     private final String cfastLandingPage;
 
     @Inject
     public UserResource(ApplicationConfiguration applicationConfiguration,
-                        UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
+                        UserDao persistenceLayer, OktaUserService oktaUserService,
                         UserService userService, EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
-                        LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
+                        PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
-        this.emailValidator = emailValidator;
         this.oktaUserService = oktaUserService;
         this.userService = userService;
         this.entitlementsService = entitlementsService;
@@ -82,9 +70,7 @@ public class UserResource {
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
         this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
-        this.legalAgreementDao = legalAgreementDao;
         this.ptuiUserService = ptuiUserService;
-        this.passwordValidator = passwordValidator;
     }
 
     @GET
@@ -115,7 +101,7 @@ public class UserResource {
     public User addUser(User user) {
         userService.validateUserBeforeAdd(user);
         if (userService.checkLoginExists(user.getLoginName())) {
-            throw new WebApplicationException(user.getLoginName() + " : " + USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
         User newUser = null;
@@ -181,78 +167,7 @@ public class UserResource {
         }
     }
 
-    @POST
-    @Timed
-    @Path("/{userId}/legalagreement")
-    public void addUserLegalAgreement(@PathParam("userId") int userId, UserLegalAgreement userLegalAgreement) {
-        User user = persistenceLayer.getUserById(userId);
 
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-            if (ptuiUserDetails == null) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            } else {
-                ptuiUserService.updateUserLegalAgreement(PTUIUserDetails.builder().userId(userId).lastLegalAgreementId(userLegalAgreement.getLastLegalAgreementId()).build());
-            }
-        } else {
-            persistenceLayer.updateUserLegalAgreement(User.builder().userId(userId).lastLegalAgreementId(userLegalAgreement.getLastLegalAgreementId()).build());
-        }
-    }
-
-    @GET
-    @Timed
-    @Path("/{userId}/legalagreement")
-    public UserLegalAgreement getUserLegalAgreement(@PathParam("userId") int userId) {
-        User user = persistenceLayer.getUserById(userId);
-
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-            if (ptuiUserDetails == null) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            } else {
-                if (ptuiUserDetails.getLastLegalAgreementId() == 0) {
-                    throw new WebApplicationException(Response.Status.NOT_FOUND);
-                }
-                return UserLegalAgreement.builder()
-                        .lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
-                        .lastLegalAgreementDate(ptuiUserDetails.getLastLegalAgreementDate())
-                        .build();
-            }
-        } else {
-            if (user.getLastLegalAgreementId() == 0) {
-                throw new WebApplicationException(Response.Status.NOT_FOUND);
-            }
-            return UserLegalAgreement.builder()
-                    .lastLegalAgreementId(user.getLastLegalAgreementId())
-                    .lastLegalAgreementDate(user.getLastLegalAgreementDate())
-                    .build();
-        }
-    }
-
-    @GET
-    @Timed
-    @Path("/{userId}/legalagreement/checkLatest")
-    public UserLegalAgreement validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
-        LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
-
-        User user = persistenceLayer.getUserById(userId);
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-            if (ptuiUserDetails == null) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            } else {
-                if (ptuiUserDetails.getLastLegalAgreementId() == 0 || !(ptuiUserDetails.getLastLegalAgreementId() == latestLegalAgreement.getId())) {
-                    throw new WebApplicationException(Response.Status.NOT_FOUND);
-                }
-                return UserLegalAgreement.builder().lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId()).build();
-            }
-        } else {
-            if (user.getLastLegalAgreementId() == 0 || !(user.getLastLegalAgreementId() == latestLegalAgreement.getId())) {
-                throw new WebApplicationException(Response.Status.NOT_FOUND);
-            }
-            return UserLegalAgreement.builder().lastLegalAgreementId(user.getLastLegalAgreementId()).build();
-        }
-    }
 
     @POST
     @Timed

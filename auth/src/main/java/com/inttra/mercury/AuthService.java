@@ -11,8 +11,10 @@ import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
+import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.resources.UserLegalAgreementResource;
 import com.inttra.mercury.users.resources.UserPasswordResource;
 import com.inttra.mercury.users.resources.UserResource;
 import io.dropwizard.assets.AssetsBundle;
@@ -42,6 +44,7 @@ public class AuthService {
                 ClientResource.class,
                 UserResource.class,
                 UserPasswordResource.class,
+                UserLegalAgreementResource.class,
                 AuthResource.class,
                 LegalAgreementResource.class,
                 MenuResource.class));

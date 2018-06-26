@@ -50,6 +50,8 @@ public class UserResourceTest {
 
     private static UserResource instance;
 
+    private static UserLegalAgreementResource ulaInstance;
+
     private static User expectedUserResult;
 
     private static Set<String> userRoles = new HashSet<>();
@@ -117,7 +119,9 @@ public class UserResourceTest {
 
         instance = new UserResource(applicationConfiguration, userDao, oktaUserService, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, legalAgreementDao, ptuiUserService);
+                templateEmailSender, ptuiUserService);
+
+        ulaInstance = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
@@ -226,25 +230,25 @@ public class UserResourceTest {
 
     @Test
     public void addUserLegalAgreement() {
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
-        UserLegalAgreement userLegalAgreement = instance.getUserLegalAgreement(expectedUserResult.getUserId());
+        ulaInstance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        UserLegalAgreement userLegalAgreement = ulaInstance.getUserLegalAgreement(expectedUserResult.getUserId());
         Assert.assertTrue(userLegalAgreement.getLastLegalAgreementId() == 1);
 //        Assert.assertTrue(userLegalAgreement.getLastLegalAgreementDate().before(new Date()));
 
-        instance.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
-        UserLegalAgreement userLegalAgreement1 = instance.getUserLegalAgreement(123456);
+        ulaInstance.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        UserLegalAgreement userLegalAgreement1 = ulaInstance.getUserLegalAgreement(123456);
         Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementId() == 1);
 //        Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementDate().before(new Date()));
     }
 
     @Test
     public void validateLatestUserLegalAgreement() {
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(7).build());
-        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 7);
+        ulaInstance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(7).build());
+        Assert.assertTrue(ulaInstance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 7);
 
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(6).build());
+        ulaInstance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(6).build());
         try {
-            instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId());
+            ulaInstance.validateLatestUserLegalAgreement(expectedUserResult.getUserId());
             Assert.assertTrue(false);
         } catch (WebApplicationException we) {
             Assert.assertTrue(true);
