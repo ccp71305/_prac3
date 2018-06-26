@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
-public final class MetaData implements WorkflowAware {
+public class MetaData implements WorkflowAware {
 
     private String messageId;
     private String workflowId;
