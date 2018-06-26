@@ -30,8 +30,8 @@ import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Value;
+import org.apache.commons.lang.StringUtils;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -72,6 +72,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String CREATED_DATE_BLANK = "cfast.error.bookingnotice.createddate.blank";
         String CANNOT_RESOLVE_ALIAS = "cfast.error.bookingnotice.customer.invalid";
         String CONTAINER_CODE_INVALID = "cfast.error.bookingnotice.containercode.invalid";
+        String CONTAINER_CODE_BLANK = "cfast.error.bookingnotice.containercode.blank";
         String CONTAINERS_BLANK = "cfast.error.bookingnotice.containers.blank";
     }
 
@@ -232,10 +233,14 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private void validateContainers(List<ErrorString> errors, List<Container> containers) {
         if (containers != null && !containers.isEmpty()) {
             containers.forEach(container -> {
-                final Optional<ContainerType> containerType =
-                        cachingContainerTypeService.getContainerType(container.getContainerISOCode());
-                if (!containerType.isPresent()) {
-                    errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINER_CODE_INVALID, container.getContainerISOCode()));
+                if (StringUtils.isNotBlank(container.getContainerISOCode())) {
+                    final Optional<ContainerType> containerType =
+                            cachingContainerTypeService.getContainerType(container.getContainerISOCode());
+                    if (!containerType.isPresent()) {
+                        errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINER_CODE_INVALID, container.getContainerISOCode()));
+                    }
+                } else {
+                    errors.add(ErrorString.wrap(BookingErrorMessages.CONTAINER_CODE_BLANK));
                 }
             });
         } else {
