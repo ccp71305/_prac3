@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Slf4j
 class SubjectLineGenerator {
 
-    private static int MAX_SUBJECT_LENGTH = 256;
+    public static final int MAX_SUBJECT_LENGTH = 256;
 
     @SuppressWarnings("unchecked")
     public void populateSubject(Map<String, Object> vars) {

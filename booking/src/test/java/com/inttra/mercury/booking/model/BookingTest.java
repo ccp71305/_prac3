@@ -387,7 +387,11 @@ public class BookingTest {
     	return placeOfReceipt0;
     }
 
-    private BookingDetail newBookingDetailWithLocation(BookingState state, Location placeOfReceipt, Location placeOfDelivery, TransportLeg leg) {
+    private BookingDetail newBookingDetailWithLocation(BookingState state, Location placeOfReceipt, Location placeOfDelivery, TransportLeg leg0) {
+    	return newBookingDetailWithLocation(state, placeOfReceipt, placeOfDelivery, leg0, null);
+    }
+    
+    private BookingDetail newBookingDetailWithLocation(BookingState state, Location placeOfReceipt, Location placeOfDelivery, TransportLeg leg0, TransportLeg leg1) {
 
     	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail0.getState()).thenReturn(state);
@@ -396,13 +400,13 @@ public class BookingTest {
     	case REQUEST:
     		BookingRequestContract req = Mockito.mock(BookingRequestContract.class);
         	Mockito.when(req.getTransactionLocations()).thenReturn(CollectionSupport.list(placeOfReceipt, placeOfDelivery));
-        	Mockito.when(req.calcTrasnportLegs()).thenReturn(CollectionSupport.list(leg));
+        	Mockito.when(req.calcTrasnportLegs()).thenReturn(CollectionSupport.list(leg0, leg1));
         	Mockito.when(detail0.getPayload()).thenReturn(req);
         	break;
     	case CONFIRM:
         	ConfirmPendingMessage conf = Mockito.mock(ConfirmPendingMessage.class);
         	Mockito.when(conf.getTransactionLocations()).thenReturn(CollectionSupport.list(placeOfReceipt, placeOfDelivery));
-        	Mockito.when(conf.calcTrasnportLegs()).thenReturn(CollectionSupport.list(leg));
+        	Mockito.when(conf.calcTrasnportLegs()).thenReturn(CollectionSupport.list(leg0, leg1));
         	Mockito.when(detail0.getPayload()).thenReturn(conf);
         	break;
     	case CANCEL:
@@ -423,13 +427,23 @@ public class BookingTest {
         	Leg reqLeg = new Leg();
         	reqLeg.setStage(stage);
         	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
+        	reqLeg.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_"));
         	reqLeg.setStartLocation(new TransportLocation(startLocation));
         	reqLeg.setEndLocation(new TransportLocation(endLocation));
     		return reqLeg;
+    	case AMEND:
+        	Leg amendLeg = new Leg();
+        	amendLeg.setStage(stage);
+        	amendLeg.setVesselName(TestSupport.genRandomString("BA_VESSEL_"));
+        	amendLeg.setConveyanceNumber(TestSupport.genRandomString("BA_CONVEYANCE_"));
+        	amendLeg.setStartLocation(new TransportLocation(startLocation));
+        	amendLeg.setEndLocation(new TransportLocation(endLocation));
+    		return amendLeg;
     	case CONFIRM:
         	Leg confLeg = new Leg();
         	confLeg.setStage(stage);
         	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+        	confLeg.setConveyanceNumber(TestSupport.genRandomString("BC_CONVEYANCE_"));
         	confLeg.setStartLocation(new TransportLocation(startLocation));
         	confLeg.setEndLocation(new TransportLocation(endLocation));
         	return confLeg;
@@ -948,30 +962,76 @@ public class BookingTest {
     }
     
     @Test
-    public void testCalcNumContainers() {
+    public void testCalcNumContainersAndContainerTypes() {
     	BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
-    	
+
+    	Equipment e0a = new Equipment();
+    	e0a.setCount(4);
+    	e0a.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	Equipment e0b = new Equipment();
+    	e0b.setCount(5);
+    	e0b.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	List<Equipment> equipment0 = CollectionSupport.list(e0a, e0b);
+    	Mockito.when(request.calcEquipment()).thenReturn(equipment0);
+
     	BookingDetail detail0 = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
     	Mockito.when(detail0.getPayload()).thenReturn(request);
+
+    	Booking booking0 = new Booking(detail0);
+
+    	// request has one set of equipment
     	
-    	Equipment e0 = new Equipment();
-    	e0.setCount(2);
-    	Equipment e1 = new Equipment();
-    	e1.setCount(3);
-    	List<Equipment> equipment = CollectionSupport.list(e0, e1);
+    	Assert.assertNotNull(booking0.calcNumContainers());
+    	Assert.assertEquals(booking0.calcNumContainers(), new Integer(9));
+    	Assert.assertNotNull(booking0.calcContainerTypes());
+    	Assert.assertEquals(booking0.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking0.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking0.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeDescription());
+
+    	Equipment e1a = new Equipment();
+    	e1a.setCount(2);
+    	e1a.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	Equipment e1b = new Equipment();
+    	e1b.setCount(3);
+    	e1b.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	List<Equipment> equipment1 = CollectionSupport.list(e1a, e1b);
     	
     	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
-    	Mockito.when(confirm.calcEquipment()).thenReturn(equipment);
+    	Mockito.when(confirm.calcEquipment()).thenReturn(equipment1);
     	
     	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
     	Mockito.when(detail1.getPayload()).thenReturn(confirm);
 
-    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	Booking booking1 = new Booking(CollectionSupport.list(detail0, detail1));
     	
-    	Assert.assertNotNull(booking.calcNumContainers());
-    	Assert.assertEquals(booking.calcNumContainers(), new Integer(5));
+    	// confirm has another another
+    	
+    	Assert.assertNotNull(booking1.calcNumContainers());
+    	Assert.assertEquals(booking1.calcNumContainers(), new Integer(5));
+    	Assert.assertNotNull(booking1.calcContainerTypes());
+    	Assert.assertEquals(booking1.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking1.calcContainerTypes().get(0), e1a.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking1.calcContainerTypes().get(1), e1b.getEquipmentSizeCode().getSizeCodeDescription());
+    	
+    	CancelMessage cancel = Mockito.mock(CancelMessage.class);
+    	
+    	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail2.getState()).thenReturn(BookingState.CANCEL);
+    	Mockito.when(detail2.getPayload()).thenReturn(cancel);
+    	
+    	Booking booking2 = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+
+    	// cancel reverts back to request
+    	
+    	Assert.assertNotNull(booking2.calcNumContainers());
+    	Assert.assertEquals(booking2.calcNumContainers(), new Integer(9));
+    	Assert.assertNotNull(booking2.calcContainerTypes());
+    	Assert.assertEquals(booking2.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking2.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking2.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeDescription());
+
     }
     
     @Test
@@ -1209,5 +1269,43 @@ public class BookingTest {
     	Assert.assertTrue(companyIds.contains("002"));
     	
     }
+    
+    @Test
+    public void testCalcFirstLegAndMainCarriageVesselNameAndConveyanceNumber() {
 
+    	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
+    	TransportLeg leg0a = newTransportLeg(BookingState.REQUEST, TransportStageType.PreCarriage, placeOfReceipt0, placeOfDelivery0);
+    	TransportLeg leg0b = newTransportLeg(BookingState.REQUEST, TransportStageType.MainCarriage, placeOfReceipt0, placeOfDelivery0);
+    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, null, null, leg0a, leg0b);
+    	Booking booking0 = new Booking(detail0);
+    	
+    	// vessel/voyage comes from request
+    	Assert.assertEquals(booking0.calcFirstLegConveyanceNumber(), leg0a.getConveyanceNumber());
+    	Assert.assertEquals(booking0.calcMainCarriageConveyanceNumber(), leg0b.getConveyanceNumber());
+    	Assert.assertEquals(booking0.calcFirstLegVesselName(), leg0a.getVesselName());
+    	Assert.assertEquals(booking0.calcMainCarriageVesselName(), leg0b.getVesselName());
+
+    	TransportLeg leg1a = newTransportLeg(BookingState.CONFIRM, TransportStageType.PreCarriage, placeOfReceipt0, placeOfDelivery0);
+    	TransportLeg leg1b = newTransportLeg(BookingState.CONFIRM, TransportStageType.MainCarriage, placeOfReceipt0, placeOfDelivery0);
+    	BookingDetail detail1 = newBookingDetailWithLocation(BookingState.CONFIRM, null, null, leg1a, leg1b);
+    	Booking booking1 = new Booking(CollectionSupport.list(detail0, detail1));
+
+    	// vessel/voyage comes from confirm
+    	Assert.assertEquals(booking1.calcFirstLegConveyanceNumber(), leg1a.getConveyanceNumber());
+    	Assert.assertEquals(booking1.calcMainCarriageConveyanceNumber(), leg1b.getConveyanceNumber());
+    	Assert.assertEquals(booking1.calcFirstLegVesselName(), leg1a.getVesselName());
+    	Assert.assertEquals(booking1.calcMainCarriageVesselName(), leg1b.getVesselName());
+    	
+    	// vessel/voyage comes from request when cancelled
+    	BookingDetail detail2 = newBookingDetailWithLocation(BookingState.CANCEL, null, null, null);
+    	Booking booking2 = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+
+    	Assert.assertEquals(booking2.calcFirstLegConveyanceNumber(), leg0a.getConveyanceNumber());
+    	Assert.assertEquals(booking2.calcMainCarriageConveyanceNumber(), leg0b.getConveyanceNumber());
+    	Assert.assertEquals(booking2.calcFirstLegVesselName(), leg0a.getVesselName());
+    	Assert.assertEquals(booking2.calcMainCarriageVesselName(), leg0b.getVesselName());
+
+    }
+    
 }
