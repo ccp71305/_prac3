@@ -260,9 +260,4 @@ public class OceanSchedulesLoaderTest {
 
     }
 
-    @Test
-    public void emptyTest() {
-        System.out.println("PB: Test passed");
-    }
-
 }
