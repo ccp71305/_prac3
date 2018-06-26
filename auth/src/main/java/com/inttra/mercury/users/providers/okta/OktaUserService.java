@@ -73,15 +73,6 @@ public class OktaUserService {
             ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
             Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
 
-            try {
-                com.okta.sdk.resource.user.User existingUser = client.getUser(user.getLoginName());
-                if (existingUser.getProfile().getLogin().equals(user.getLoginName())) {
-                    throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-                }
-            } catch (ResourceException re) {
-                log.info("User does not exist", re);
-            }
-
             UserBuilder.instance()
                     .setLogin(user.getLoginName())
                     .setFirstName(user.getFirstName())
@@ -95,6 +86,20 @@ public class OktaUserService {
             log.error("User Creation Failed", re);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    public boolean checkUserExists(String loginName) {
+        try {
+            ClientCredentials clientCredentials = new TokenClientCredentials(octaAccessToken);
+            Client client = Clients.builder().setOrgUrl(octaUrl).setClientCredentials(clientCredentials).build();
+            com.okta.sdk.resource.user.User existingUser = client.getUser(loginName);
+            if (existingUser.getProfile().getLogin().equals(loginName)) {
+                return true;
+            }
+        } catch (ResourceException re) {
+            log.info("User does not exist", re);
+        }
+        return false;
     }
 
     public void activateUser(String loginName, String password) {

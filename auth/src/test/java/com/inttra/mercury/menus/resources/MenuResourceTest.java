@@ -18,6 +18,10 @@ import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
+import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import io.dropwizard.auth.Auth;
 import org.junit.BeforeClass;
@@ -59,7 +63,8 @@ public class MenuResourceTest {
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
         UserDao userDao = databaseRule.getInstance(UserDao.class);
-        UserService userService = new UserService(userDao, mock(EntitlementsService.class), mock(OktaUserService.class));
+        UserService userService = new UserService(userDao, mock(EntitlementsService.class), mock(OktaUserService.class),
+                mock(PTUIUserService.class), mock(AccuityValidationService.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
         menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService);
 
         securityContext = mock(SecurityContext.class);

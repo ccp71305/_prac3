@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
@@ -104,7 +105,7 @@ public class AuthResourceTest {
         clientService = databaseRule.getInstance(ClientService.class);
         OktaUserService oktaUserService = mock(OktaUserService.class);
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
-        userService = new UserService(userDao, entitlementsService, oktaUserService);
+        userService = new UserService(userDao, entitlementsService, oktaUserService, mock(PTUIUserService.class), mock(AccuityValidationService.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
 
         rolesDao = databaseRule.getInstance(RolesDao.class);
         entitlementsDao = mock(EntitlementsDao.class);

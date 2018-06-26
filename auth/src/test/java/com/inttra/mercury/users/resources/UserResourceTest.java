@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.*;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
@@ -92,7 +93,8 @@ public class UserResourceTest {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
 
-        userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService);
+        userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService,
+                mock(PTUIUserService.class), mock(AccuityValidationService.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
         when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
@@ -252,27 +254,6 @@ public class UserResourceTest {
         }
 
     }
-
-    @Test
-    public void testPasswordValidity() {
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("a1A").build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD").build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcd1234").build())));
-        Assert.assertTrue(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234").build())));
-    }
-
-    private boolean checkPasswordValidationSuccess(List<PasswordValidation> passwordValidations){
-        AtomicBoolean validationSuccess = new AtomicBoolean(true);
-        passwordValidations.forEach(passwordValidation -> {
-            if (!passwordValidation.isValidationStatus()) {
-                validationSuccess.set(false);
-            }
-        });
-        return(validationSuccess.get());
-    }
-
 
     @Test
     public void listUsers() {

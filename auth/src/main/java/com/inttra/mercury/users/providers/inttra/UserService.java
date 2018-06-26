@@ -2,6 +2,7 @@ package com.inttra.mercury.users.providers.inttra;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -9,6 +10,11 @@ import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
+import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
@@ -18,6 +24,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -25,16 +32,52 @@ public class UserService {
 
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
+    public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
+    public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
     private final OktaUserService oktaUserService;
+    private final AccuityValidationService accuityValidationService;
+    private final EmailValidator emailValidator;
+    private final PTUIUserService ptuiUserService;
+    private final PasswordValidationService passwordValidator;
+
 
     @Inject
-    public UserService(UserDao userDao, EntitlementsService entitlementsService, OktaUserService oktaUserService) {
+    public UserService(UserDao userDao, EntitlementsService entitlementsService, OktaUserService oktaUserService,
+                       PTUIUserService ptuiUserService, AccuityValidationService accuityValidationService,
+                       EmailValidator emailValidator, PasswordValidationService passwordValidationService) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.oktaUserService = oktaUserService;
+        this.accuityValidationService = accuityValidationService;
+        this.emailValidator = emailValidator;
+        this.ptuiUserService = ptuiUserService;
+        this.passwordValidator = passwordValidationService;
+    }
+
+    public User getUserByLogin(String loginName) {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User user = userDao.getUserbyLogin(loginName);
+
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
+
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+
+            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+        }
+
+        return user;
     }
 
     public User getUser(String loginName) throws WebApplicationException {
@@ -52,6 +95,10 @@ public class UserService {
         setPreferredCompany(user);
         user.setLastLogin(oktaUser.getLastLogin());
         return getUserEntitlementsAndRoles(user);
+    }
+
+    public boolean checkOFACStatus(String firstName, String middleName, String surName, Integer userId) {
+        return accuityValidationService.checkFAC(firstName, middleName, surName, userId);
     }
 
     private void setPreferredCompany(User user) {
@@ -130,6 +177,64 @@ public class UserService {
 
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return userDao.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public void validateUserBeforeAdd(User user) {
+        if (Strings.isNullOrEmpty(user.getLoginName())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwUserCreationError(user, MISSING_USER_NAME);
+        }
+
+        if (user.getCompanyId() == null || user.getCompanyId() == 0) {
+            throwUserCreationError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
+        }
+
+        if (!(emailValidator.validate(user.getLoginName()))) {
+            throwUserCreationError(user, LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        }
+
+        if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
+            throwUserCreationError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
+                throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+
+    }
+
+    public boolean checkLoginExists(String loginName) {
+        User user = userDao.getUserbyLogin(loginName);
+
+        if (user != null || oktaUserService.checkUserExists(loginName)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private void throwUserCreationError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Creation Failed : " + user, wae);
+        throw wae;
+    }
+
+    public boolean validatePassword(String password) {
+        List<PasswordValidation> passwordValidations = passwordValidator.validatePassword(password);
+
+        AtomicBoolean validationSuccess = new AtomicBoolean(true);
+        passwordValidations.forEach(passwordValidation -> {
+            if (!passwordValidation.isValidationStatus()) {
+                validationSuccess.set(false);
+            }
+        });
+
+        return validationSuccess.get();
     }
 
 }
