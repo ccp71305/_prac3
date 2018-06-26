@@ -15,6 +15,7 @@ import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -33,29 +34,34 @@ public class OceanScheduleLoaderTaskTest {
     @Mocked
     private EventLogger eventLogger;
 
-    private String metaData = "{  \n" +
-            "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
-            "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
-            "   \"rootWorkflowId\":\"rudra-test\",\n" +
-            "   \"parentWorkflowId\":\"2337736c-f65c-45ac-85ef-9a09e7debf3a\",\n" +
-            "   \"bucket\":\"inttra-int-workspace\",\n" +
-            "   \"fileName\":\"rudra-test/oneTransFileForTest.txt\",\n" +
-            "   \"component\":\"router\",\n" +
-            "   \"exitStatus\":\"success\",\n" +
-            "   \"timestamp\":\"2018-03-01 03:40:02.75\",\n" +
-            "   \"projections\":{  \n" +
-            "      \"formatId\":\"58\",\n" +
-            "      \"scac\":\"HLCU\",\n" +
-            "      \"mftId\":\"CA2000\",\n" +
-            "      \"s3EventCreationTime\":\"2018-03-01 03:40:04.06\",\n" +
-            "      \"dispatcherStartRunTime\":\"2018-02-28 22:39:58.91\",\n" +
-            "      \"contextCode\":\"publishSchedule\",\n" +
-            "      \"ediId\":\"CA2000\",\n" +
-            "      \"structuralValidationForFormatDisabled\":\"true\",\n" +
-            "      \"integrationProfileId\":\"2\",\n" +
-            "      \"integrationProfileFormatId\":\"7\"\n" +
-            "   }\n" +
-            "}";
+    private String metaData;
+
+    @Before
+    public void setup() {
+        metaData = "{  \n" +
+                "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
+                "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
+                "   \"rootWorkflowId\":\"rudra-test\",\n" +
+                "   \"parentWorkflowId\":\"2337736c-f65c-45ac-85ef-9a09e7debf3a\",\n" +
+                "   \"bucket\":\"inttra-int-workspace\",\n" +
+                "   \"fileName\":\"rudra-test/oneTransFileForTest.txt\",\n" +
+                "   \"component\":\"router\",\n" +
+                "   \"exitStatus\":\"success\",\n" +
+                "   \"timestamp\":\"2018-03-01 03:40:02.75\",\n" +
+                "   \"projections\":{  \n" +
+                "      \"formatId\":\"58\",\n" +
+                "      \"scac\":\"HLCU\",\n" +
+                "      \"mftId\":\"CA2000\",\n" +
+                "      \"s3EventCreationTime\":\"2018-03-01 03:40:04.06\",\n" +
+                "      \"dispatcherStartRunTime\":\"2018-02-28 22:39:58.91\",\n" +
+                "      \"contextCode\":\"publishSchedule\",\n" +
+                "      \"ediId\":\"CA2000\",\n" +
+                "      \"structuralValidationForFormatDisabled\":\"true\",\n" +
+                "      \"integrationProfileId\":\"2\",\n" +
+                "      \"integrationProfileFormatId\":\"7\"\n" +
+                "   }\n" +
+                "}";
+    }
 
     /**
      * Test new Instance
