@@ -66,14 +66,14 @@ class SubjectLineGenerator {
 
     private String getForwardersReferenceNumber(Map<String, Object> vars) {
         String forwardersReferenceNumber = getReferenceValue("FreightForwarderRefNumber", vars);
-        forwardersReferenceNumber = Strings.isNullOrEmpty(forwardersReferenceNumber) ?
+        forwardersReferenceNumber = Strings.isNullOrEmpty(forwardersReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
             ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getFreightForwarderRefNumber() : forwardersReferenceNumber;
         return forwardersReferenceNumber;
     }
 
     private String getShipperReferenceNumber(Map<String, Object> vars) {
         String shipperReferenceNumber = getReferenceValue("ShipperReferenceNumber", vars);
-        shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) ?
+        shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
             ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
         return shipperReferenceNumber;
     }

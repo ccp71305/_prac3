@@ -31,6 +31,7 @@ import com.amazonaws.services.simpleemail.model.Destination;
 import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
@@ -41,6 +42,7 @@ import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
@@ -150,6 +152,16 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testPushNotificationRequestEmail() throws Exception {
+        String expectedSubject = "Booking Request, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        testPushNotificationEmail("expected_request_email.txt"
+            , "expected_request_email.html",  expectedSubject
+            , requestContract, null, null, 3);
+    }
+
+    @Test
     public void testAmendEmail() throws Exception {
         // expected
         Channel channel = Channel.WEB;
@@ -178,6 +190,16 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testPushNotificationAmendEmail() throws Exception {
+        String expectedSubject = "Booking Amended, Shippers Reference Number=NUMBER_234";
+        BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+
+        testPushNotificationEmail("expected_amend_email.txt"
+            , "expected_amend_email.html",  expectedSubject
+            , amendContract, null, EmailReferences.builder().build(), 2);
+    }
+
+    @Test
     public void testConfirmEmail() throws Exception {
         // expected
         EmailReferences emailReferences = new EmailReferences("1",
@@ -201,6 +223,17 @@ public class OutBoundEmailSenderTest {
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
+    public void testPushNotificationConfirmEmail() throws Exception {
+        String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, INTTRA Reference Number=16282-161441519-358590514";
+        ConfirmPendingMessage confirmContract = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);;
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        testPushNotificationEmail("expected_confirm_email.txt"
+            , null,  expectedSubject
+            , confirmContract, null, emailReferences, 2);
     }
 
     @Test
@@ -231,6 +264,17 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testPushNotificationPendingEmail() throws Exception {
+        String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, INTTRA Reference Number=16282-161441519-358590514";
+        ConfirmPendingMessage pendingContract = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);;
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        testPushNotificationEmail("expected_confirm_email.txt"
+            , null,  expectedSubject
+            , pendingContract, null, emailReferences, 2);
+    }
+
+    @Test
     public void testDeclineEmail() throws Exception {
         // expected
         EmailReferences emailReferences = new EmailReferences("1","2", "3");
@@ -258,6 +302,18 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testPushNotificationDeclineEmail() throws Exception {
+        String expectedSubject = "Your Booking Declined, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        DeclineMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        testPushNotificationEmail("expected_decline_email.txt"
+            , null,  expectedSubject
+            , declineContract, latestCustomerContract, emailReferences, 2);
+    }
+
+    @Test
     public void testCancelEmail() throws Exception {
         // expected
         EmailReferences emailReferences = new EmailReferences("1","2", "3");
@@ -282,6 +338,17 @@ public class OutBoundEmailSenderTest {
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+    @Test
+    public void testPushNotificationCancelEmail() throws Exception {
+        String expectedSubject = "Booking Cancelled, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        CancelMessage cancelContract = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
+        EmailReferences emailReferences = new EmailReferences("1",
+            "2", "3");
+        testPushNotificationEmail("expected_cancel_email.txt"
+            , null,  expectedSubject, cancelContract, latestCustomerContract, emailReferences, 2);
     }
 
     @Test
@@ -440,4 +507,44 @@ public class OutBoundEmailSenderTest {
             throw e;
         }
     }
+
+    private void testPushNotificationEmail(String expectedEmailFileName, String expectedEmailHTMLFileName, String expectedSubject, Contract inputContract,
+                                           BookingRequestContract latestCustomerContract, EmailReferences emailReferences,
+                                           int versionNumber) throws Exception {
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent(expectedEmailFileName);
+        String expectedEmailHtmlContent = Strings.isNullOrEmpty(expectedEmailHTMLFileName) ? "" : loadExpectedEmailContent(expectedEmailHTMLFileName);
+        SendEmailRequest request = null;
+        if(!Strings.isNullOrEmpty(expectedEmailHtmlContent)) {
+            request = new SendEmailRequest()
+                .withSource("no-reply@booking-alpha.inttra.com")
+                .withDestination(new Destination()
+                    .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+                .withMessage(new Message()
+                    .withSubject(new Content().withData(expectedSubject))
+                    .withBody(new Body()
+                        .withHtml(new Content().withData(expectedEmailHtmlContent))
+                        .withText(new Content().withData(expectedEmailContent))
+                    ));
+        }
+        else
+        {
+            request = new SendEmailRequest()
+                .withSource("no-reply@booking-alpha.inttra.com")
+                .withDestination(new Destination()
+                    .withToAddresses(new String[]{"xin.wang@inttra.com"}))
+                .withMessage(new Message()
+                    .withSubject(new Content().withData(expectedSubject))
+                    .withBody(new Body()
+                        .withText(new Content().withData(expectedEmailContent))
+                    ));
+        }
+
+        outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, Collections.singletonList("xin.wang@inttra.com"),
+            channel, emailReferences, versionNumber);
+        // verify
+        verify(amazonSimpleEmailService).sendEmail(request);
+    }
+
+
 }
