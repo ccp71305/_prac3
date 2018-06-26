@@ -46,7 +46,7 @@ public class AllocationSearchCriteriaBuilder {
             List<String> portOfLoadLocationCodes = getRelatedLocationCodes(bookingNotice.getFirstMainCarriage().getPortOfLoadUNLoc());
             List<String> portOfDischargeLocationCodes = getRelatedLocationCodes(bookingNotice.getLastMainCarriage().getPortOfDischargeUNLoc());
             String contractNumber = bookingNotice.getContractNumber();
-            Integer parentBookerNetworkParticipantId = bookingNotice.getBookerParticipantId();
+            Integer parentBookerNetworkParticipantId = bookingNotice.getGlobalParticipantId();
             String consignorCustomerKey = BookingNoticeUtil.getParty(bookingNotice, Shipper)
                     .flatMap(party -> getCustomerParticipantKey(party.getPartnerAlias(), parentBookerNetworkParticipantId))
                     .orElse(null);
