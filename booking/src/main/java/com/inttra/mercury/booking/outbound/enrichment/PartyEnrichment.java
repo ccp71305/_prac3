@@ -166,10 +166,6 @@ public class PartyEnrichment {
                                 .orElse(STR_EMPTY))
             && Strings.isNullOrEmpty(Optional.of(address)
                                 .map(Address::getCountry)
-                                .map(Country::getCountryCodeType)
-                                .orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(Optional.of(address)
-                                .map(Address::getCountry)
                                 .map(Country::getCountryName)
                                 .orElse(STR_EMPTY))) {
             return true;

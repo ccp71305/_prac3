@@ -97,7 +97,7 @@ public class LocationEnrichment {
                     CountryIdentifierType.ISOAlpha2.equals(cIdentifier.getType())).findFirst();
             if (countryIdentifier.isPresent()) {
                 return Country.builder()
-                    .countryCodeType(CountryCodeType.ISO.toString())
+                    .countryCodeType(CountryCodeType.ISO)
                     .countryCodeValue(countryIdentifier.get().getValue())
                     .countryName(country.get().getStandardName())
                     .build();

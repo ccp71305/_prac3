@@ -136,7 +136,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		location.setIdentifierType(LocationIdentifierType.UNLOC);
 		location.setIdentifierValue(TestSupport.genRandomString("", 5));
 		Country country = new Country();
-		country.setCountryCodeType(CountryCodeType.ISO.toString());
+		country.setCountryCodeType(CountryCodeType.ISO);
 		country.setCountryCodeValue(TestSupport.genRandomString("", 2));
 		country.setCountryName(TestSupport.genRandomString(prefix, 25, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED));
 		location.setCountry(country);
