@@ -221,7 +221,8 @@ public class OutboundServiceImpl implements OutboundService {
         List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
         pushNotificationTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
 
-        inputContract = enrich(inputContract, enrichedAttributes, 1000, false);
+        // enrich it with 0 as the ownerid , No alias resolution
+        inputContract = enrich(inputContract, enrichedAttributes, 0, false);
 
         List<BookingDetail> latestCustomerBookingDetailList = booking.getDetails().stream()
             .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
@@ -230,7 +231,7 @@ public class OutboundServiceImpl implements OutboundService {
             latestCustomerContract = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getPayload();
             EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getEnrichedAttributes();
 
-            latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 1000, false);
+            latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false);
         }
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
@@ -415,7 +416,7 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {
+    private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, Integer networkParticipantId, boolean convertContainerCodes) {
         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
 
         // enrichment for party

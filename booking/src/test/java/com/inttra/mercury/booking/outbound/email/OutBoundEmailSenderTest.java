@@ -265,11 +265,11 @@ public class OutBoundEmailSenderTest {
 
     @Test
     public void testPushNotificationPendingEmail() throws Exception {
-        String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, INTTRA Reference Number=16282-161441519-358590514";
+        String expectedSubject = "Your Booking in Pending Status, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=2, Forwarders Reference Number=3, INTTRA Reference Number=INTTRAREFERENCE_G5tHXHX";
         ConfirmPendingMessage pendingContract = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);;
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
-        testPushNotificationEmail("expected_confirm_email.txt"
+        testPushNotificationEmail("expected_pending_email.txt"
             , null,  expectedSubject
             , pendingContract, null, emailReferences, 2);
     }
