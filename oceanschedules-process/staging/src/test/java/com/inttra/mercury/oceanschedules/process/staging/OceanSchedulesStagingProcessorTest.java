@@ -10,20 +10,6 @@ import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
-import mockit.Deencapsulation;
-import mockit.Expectations;
-import mockit.Mock;
-import mockit.MockUp;
-import mockit.Mocked;
-import mockit.Verifications;
-import mockit.integration.junit4.JMockit;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-
-import javax.validation.Validation;
-import javax.validation.ValidationException;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -31,11 +17,24 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Arrays;
-
+import javax.validation.Validation;
+import javax.validation.ValidationException;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
+import mockit.Deencapsulation;
+import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
+import mockit.Mocked;
+import mockit.Verifications;
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertTrue;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
 @RunWith(JMockit.class)
 public class OceanSchedulesStagingProcessorTest {
+
     @Mocked
     private Injector injector;
 
@@ -51,32 +50,32 @@ public class OceanSchedulesStagingProcessorTest {
      * main - Empty input array
      */
     @Test(expected = IllegalArgumentException.class)
-    public void emptyInput()  throws Exception {
-        OceanSchedulesStagingProcessor.main(new String[] {});
+    public void emptyInput() throws Exception {
+        OceanSchedulesStagingProcessor.main(new String[]{});
     }
 
     /**
      * main - Non-null array, with empty element
      */
     @Test(expected = IllegalArgumentException.class)
-    public void emptyInputArgument()  throws Exception {
-        OceanSchedulesStagingProcessor.main(new String[] {""});
+    public void emptyInputArgument() throws Exception {
+        OceanSchedulesStagingProcessor.main(new String[]{""});
     }
 
     /**
      * main - Non-null array, with null element
      */
     @Test(expected = IllegalArgumentException.class)
-    public void  nullInputArgument()  throws Exception {
-        OceanSchedulesStagingProcessor.main(new String[] {null});
+    public void nullInputArgument() throws Exception {
+        OceanSchedulesStagingProcessor.main(new String[]{null});
     }
 
     /**
      * main - Too many arguments
      */
     @Test(expected = IllegalArgumentException.class)
-    public void  tooManyArguments()  throws Exception {
-        OceanSchedulesStagingProcessor.main(new String[] {"a","b"});
+    public void tooManyArguments() throws Exception {
+        OceanSchedulesStagingProcessor.main(new String[]{"a", "b"});
     }
 
     /**
@@ -90,7 +89,7 @@ public class OceanSchedulesStagingProcessorTest {
                 return false;
             }
         };
-        OceanSchedulesStagingProcessor.main(new String[] {"arg1"});
+        OceanSchedulesStagingProcessor.main(new String[]{"arg1"});
     }
 
     /**
@@ -100,16 +99,17 @@ public class OceanSchedulesStagingProcessorTest {
     public void fileReadError(@Mocked ObjectMapper mapper) throws Exception {
         new MockUp<Files>() {
             @Mock
-            boolean exists(Path path,LinkOption... options) {
+            boolean exists(Path path, LinkOption... options) {
                 return true;
             }
         };
-        new Expectations() {{
-            mapper.readValue((File)any, (Class)any);
-            result = new IOException("Mock file read error");
+        new Expectations() {
+            {
+                mapper.readValue((File) any, (Class) any);
+                result = new IOException("Mock file read error");
             }
         };
-        OceanSchedulesStagingProcessor.main(new String[] {"arg1"});
+        OceanSchedulesStagingProcessor.main(new String[]{"arg1"});
     }
 
     /**
@@ -119,16 +119,18 @@ public class OceanSchedulesStagingProcessorTest {
     public void fileParsingError(@Mocked ObjectMapper mapper) throws Exception {
         new MockUp<Files>() {
             @Mock
-            boolean exists(Path path,LinkOption... options) {
+            boolean exists(Path path, LinkOption... options) {
                 return true;
             }
         };
-        new Expectations() {{
-            mapper.readValue((File)any, (Class)any);
-            result = new JsonParseException("Mocked parse failure",null);
-        }};
+        new Expectations() {
+            {
+                mapper.readValue((File) any, (Class) any);
+                result = new JsonParseException("Mocked parse failure", null);
+            }
+        };
 
-        OceanSchedulesStagingProcessor.main(new String[] {"arg1"});
+        OceanSchedulesStagingProcessor.main(new String[]{"arg1"});
     }
 
     /**
@@ -136,13 +138,13 @@ public class OceanSchedulesStagingProcessorTest {
      */
     @Test(expected = CreationException.class)
     public void guiceFailure(@Mocked ObjectMapper mapper,
-                             @Mocked OceanSchedulesLoaderConfig config,
-                             @Mocked Validation validation,
-                             @Mocked ValidatorFactory factory,
-                             @Mocked Validator validator) throws Exception {
+            @Mocked OceanSchedulesLoaderConfig config,
+            @Mocked Validation validation,
+            @Mocked ValidatorFactory factory,
+            @Mocked Validator validator) throws Exception {
         new MockUp<Files>() {
             @Mock
-            boolean exists(Path path,LinkOption... options) {
+            boolean exists(Path path, LinkOption... options) {
                 return true;
             }
         };
@@ -152,14 +154,15 @@ public class OceanSchedulesStagingProcessorTest {
                 throw new CreationException(Arrays.asList(new com.google.inject.spi.Message("this is an error")));
             }
         };
-        new Expectations() {{
-            mapper.readValue((File)any, (Class)any);
-            result = config;
-        }};
+        new Expectations() {
+            {
+                mapper.readValue((File) any, (Class) any);
+                result = config;
+            }
+        };
 
-        OceanSchedulesStagingProcessor.main(new String[] {"arg1"});
+        OceanSchedulesStagingProcessor.main(new String[]{"arg1"});
     }
-
 
     /**
      * validateConfig - Test int value
@@ -174,7 +177,8 @@ public class OceanSchedulesStagingProcessorTest {
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
 
         try {
-            Deencapsulation.invoke(osLoader, "validateConfig", oceanSchedulesLoaderConfig, "FILE_NAME");
+            Deencapsulation.invoke(osLoader, "validateConfig", new Class<?>[]{OceanSchedulesLoaderConfig.class, String.class}, oceanSchedulesLoaderConfig,
+                    "FILE_NAME");
         } catch (ValidationException e) {
             assertTrue(e.getMessage().contains("awsConfig.maxNumberOfMessages -> must be greater than or equal to 1"));
         }
@@ -195,7 +199,8 @@ public class OceanSchedulesStagingProcessorTest {
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
 
         try {
-            Deencapsulation.invoke(osLoader, "validateConfig", oceanSchedulesLoaderConfig, "FILE_NAME");
+            Deencapsulation.invoke(osLoader, "validateConfig", new Class<?>[]{OceanSchedulesLoaderConfig.class, String.class}, oceanSchedulesLoaderConfig,
+                    "FILE_NAME");
         } catch (ValidationException e) {
             assertTrue(e.getMessage().contains("awsConfig.inQueueUrl -> may not be null"));
         }
@@ -217,7 +222,8 @@ public class OceanSchedulesStagingProcessorTest {
         oceanSchedulesLoaderConfig.setAwsConfig(awsConfig);
 
         try {
-            Deencapsulation.invoke(osLoader, "validateConfig", oceanSchedulesLoaderConfig, "FILE_NAME");
+            Deencapsulation.invoke(osLoader, "validateConfig", new Class<?>[]{OceanSchedulesLoaderConfig.class, String.class}, oceanSchedulesLoaderConfig,
+                    "FILE_NAME");
         } catch (ValidationException e) {
             assertTrue(e.getMessage().contains("awsConfig.inQueueUrl -> size must be between 1 and 2147483647"));
         }
@@ -228,15 +234,15 @@ public class OceanSchedulesStagingProcessorTest {
      */
     @Test
     public void validMain(@Mocked ObjectMapper mapper,
-                          @Mocked OceanSchedulesStagingProcessorModule module,
-                          @Mocked SQSListener listener,
-                          @Mocked OceanSchedulesLoaderConfig config,
-                          @Mocked Validation validation,
-                          @Mocked ValidatorFactory factory,
-                          @Mocked Validator validator) throws Exception {
+            @Mocked OceanSchedulesStagingProcessorModule module,
+            @Mocked SQSListener listener,
+            @Mocked OceanSchedulesLoaderConfig config,
+            @Mocked Validation validation,
+            @Mocked ValidatorFactory factory,
+            @Mocked Validator validator) throws Exception {
         new MockUp<Files>() {
             @Mock
-            boolean exists(Path path,LinkOption... options) {
+            boolean exists(Path path, LinkOption... options) {
                 return true;
             }
         };
@@ -247,16 +253,22 @@ public class OceanSchedulesStagingProcessorTest {
             }
         };
 
-        new Expectations() {{
-            mapper.readValue((File)any, (Class)any);
-            result = config;
-        }};
+        new Expectations() {
+            {
+                mapper.readValue((File) any, (Class) any);
+                result = config;
+            }
+        };
 
-        OceanSchedulesStagingProcessor.main(new String[] {"arg1"});
-        new Verifications() {{
-            validator.validate(config); times = 1;
-            listener.startup(); times = 1;
-        }};
+        OceanSchedulesStagingProcessor.main(new String[]{"arg1"});
+        new Verifications() {
+            {
+                validator.validate(config);
+                times = 1;
+                listener.startup();
+                times = 1;
+            }
+        };
 
     }
 

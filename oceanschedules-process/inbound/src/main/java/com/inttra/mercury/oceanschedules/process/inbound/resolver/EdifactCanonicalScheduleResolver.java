@@ -12,17 +12,16 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactVoyage;
 import com.inttra.mercury.oceanschedules.process.inbound.util.*;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateFormat;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
-import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateFormat;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.function.BiConsumer;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Resolves Json from Contivo into fields needed for Canonical Schedule Object
@@ -45,7 +44,6 @@ public class EdifactCanonicalScheduleResolver {
     private final static String DATE_TIME_PATTERN = DateResolver.DATE_TIME_PATTERN.getAttribute();
     private final static Integer DATE_LENGTH_UPPER_LIMIT = Integer.parseInt(DateResolver.DATE_LENGTH_UPPER_LIMIT.getAttribute());
     private final static Integer DATE_LENGTH_LOWER_LIMIT = Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute());
-
 
     @Inject
     public EdifactCanonicalScheduleResolver(InformationLogger informationLogger) {

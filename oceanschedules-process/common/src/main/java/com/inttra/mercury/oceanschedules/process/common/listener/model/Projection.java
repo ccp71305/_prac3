@@ -2,14 +2,18 @@ package com.inttra.mercury.oceanschedules.process.common.listener.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@Data
-@NoArgsConstructor
 @AllArgsConstructor
+@Getter
 public class Projection {
-    private String formatId;
-    private String scac;
+
+    private final String formatId;
+    private final String scac;
+
+    public Projection() {
+        formatId = null;
+        scac = null;
+    }
 }

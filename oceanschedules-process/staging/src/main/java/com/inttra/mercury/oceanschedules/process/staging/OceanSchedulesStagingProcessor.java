@@ -8,19 +8,18 @@ import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.ValidationException;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Set;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.ValidationException;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * This application will listen to an SQS listener for inbound messages
@@ -56,7 +55,7 @@ public class OceanSchedulesStagingProcessor {
                 errorMessages.append(violation.getMessage());
                 errorMessages.append("\n");
             }
-            errorMessages.setLength(errorMessages.length()-1);
+            errorMessages.setLength(errorMessages.length() - 1);
             throw new ValidationException(String.format("Config file %s has %d errors:\n%s", configFile, allViolations.size(), errorMessages.toString()));
         }
     }
@@ -71,10 +70,10 @@ public class OceanSchedulesStagingProcessor {
         Listener sqsListener = null;
         try {
             final Injector injector = Guice.createInjector(new OceanSchedulesStagingProcessorModule(osLoaderConfig));
-            sqsListener  = injector.getInstance(Listener.class);
+            sqsListener = injector.getInstance(Listener.class);
             sqsListener.startup();
         } finally {
-            if (sqsListener != null ) {
+            if (sqsListener != null) {
                 sqsListener.shutdown();
             }
         }

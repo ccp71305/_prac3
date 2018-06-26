@@ -10,33 +10,29 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
-import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
  */
 @Slf4j
 public class OceanScheduleLoaderTask {
+
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
-    private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final TransshipmentAndUploadTask transshipmentAndUploadTask;
     private final EventLogger eventLogger;
 
     @Inject
-    public OceanScheduleLoaderTask(S3WorkspaceService s3WorkspaceService,
-                                   OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                   TransshipmentAndUploadTask transshipmentAndUploadTask,
-                                   EventLogger eventLogger) {
-        this.s3WorkspaceService = s3WorkspaceService;
+    public OceanScheduleLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+            TransshipmentAndUploadTask transshipmentAndUploadTask,
+            EventLogger eventLogger) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.transshipmentAndUploadTask = transshipmentAndUploadTask;
         this.eventLogger = eventLogger;
@@ -97,7 +93,6 @@ public class OceanScheduleLoaderTask {
         return messageId;
     }
 
-
     private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
         if (projections == null) {
@@ -121,9 +116,9 @@ public class OceanScheduleLoaderTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-                                      final Message message,
-                                      final Event startRunEvent,
-                                      final boolean result) {
+            final Message message,
+            final Event startRunEvent,
+            final boolean result) {
         final Map<String, String> tokens = ImmutableMap.<String, String>builder()
                 .build();
         eventLogger.logCloseRunEvent(

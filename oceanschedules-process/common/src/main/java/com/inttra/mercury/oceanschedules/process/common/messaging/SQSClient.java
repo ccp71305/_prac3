@@ -13,15 +13,10 @@ import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
-
-import static com.amazonaws.retry.RetryUtils.isClockSkewError;
-import static com.amazonaws.retry.RetryUtils.isRetryableServiceException;
-import static com.amazonaws.retry.RetryUtils.isThrottlingException;
-
 @Slf4j
 @Singleton
 public class SQSClient implements MessageSender {
+
     private static final String FAILED_ATTEMPTS = "failedAttempts";
     private static final String STRING_DATA_TYPE = "String";
     private final AmazonSQS amazonSQS;

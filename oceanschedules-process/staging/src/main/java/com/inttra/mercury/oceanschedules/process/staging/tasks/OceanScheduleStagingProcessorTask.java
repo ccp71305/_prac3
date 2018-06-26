@@ -12,19 +12,19 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
  */
 @Slf4j
 public class OceanScheduleStagingProcessorTask {
+
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final SQSClient sqsClient;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
@@ -33,8 +33,8 @@ public class OceanScheduleStagingProcessorTask {
 
     @Inject
     public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
-                                             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                             StagedPortPairProcessor stagedPortPairProcessor, EventLogger eventLogger) {
+            OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+            StagedPortPairProcessor stagedPortPairProcessor, EventLogger eventLogger) {
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
@@ -104,7 +104,7 @@ public class OceanScheduleStagingProcessorTask {
 
     private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
-        if (projections == null ) {
+        if (projections == null) {
             throw new NullPointerException("Projection is missing from meta data for message " + messageId);
         }
         String scac = projections.getScac();
@@ -131,9 +131,9 @@ public class OceanScheduleStagingProcessorTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-                                      final Message message,
-                                      final Event startRunEvent,
-                                      final boolean result) {
+            final Message message,
+            final Event startRunEvent,
+            final boolean result) {
         final Map<String, String> tokens = ImmutableMap.<String, String>builder()
                 .build();
         eventLogger.logCloseRunEvent(
