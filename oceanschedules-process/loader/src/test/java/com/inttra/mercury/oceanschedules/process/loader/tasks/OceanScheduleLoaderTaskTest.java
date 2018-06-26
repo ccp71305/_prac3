@@ -24,7 +24,8 @@ public class OceanScheduleLoaderTaskTest {
     @Mocked
     private OceanSchedulesLoaderConfig config;
 
-    @Mocked TransshipmentAndUploadTask processor;
+    @Mocked
+    private TransshipmentAndUploadTask processor;
 
     @Mocked
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
