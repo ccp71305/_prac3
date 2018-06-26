@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
@@ -139,13 +140,16 @@ public class StagedPortPairProcessor {
     };
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
+    private final InformationLogger informationLogger;
 
 
     @Inject
     public StagedPortPairProcessor(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                   S3WorkspaceService s3WorkspaceService) {
+                                   S3WorkspaceService s3WorkspaceService,
+                                   InformationLogger informationLogger) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
+        this.informationLogger = informationLogger;
     }
 
     /**
@@ -158,7 +162,7 @@ public class StagedPortPairProcessor {
             if (Strings.isNullOrEmpty(scac)) {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
-            log.info("OS Stage File Processor - Started");
+            informationLogger.addInfoLog("OS Stage File Processor - Started");
             final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(LocalDateTime.now());
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
@@ -172,15 +176,17 @@ public class StagedPortPairProcessor {
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
             if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierLoaderFolder)) {
-                log.info("OS Stage File Processor - No files to process - Completed Successfully");
+                informationLogger.addInfoLog("OS Stage File Processor - No files to process - Completed Successfully");
                 return;
             }
 
             validateAndSavePortPairs(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
+            informationLogger.addInfoLog("OS Stage Files saved to S3 successfully");
             moveLoaderFilesToArchive(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierLoaderArchiveFolder);
-            log.info("OS Stage File Processor - Completed Successfully");
+            informationLogger.addInfoLog("OS Stage Files moved to archive successfully");
+            informationLogger.addInfoLog("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
-            log.warn("OS Stage File Processor - Failed");
+            informationLogger.addWarnLog("OS Stage File Processor - Failed");
             throw e;
         }
     }
@@ -192,7 +198,7 @@ public class StagedPortPairProcessor {
         ObjectListing s3CarrierStagingObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierStagingFolder, null);
         if (s3CarrierStagingObjects == null || s3CarrierStagingObjects.getObjectSummaries().size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierStagingFolder);
-            log.warn("Could not find staging files in S3 Path {}",s3Location);
+            informationLogger.addWarnLog(String.format("Could not find staging files in S3 Path %s", s3Location));
             return false;
         }
 
@@ -229,7 +235,6 @@ public class StagedPortPairProcessor {
                                           String s3CarrierDestinationFolder,
                                           String scac,
                                           String processDate) {
-        log.info("Validating port pairs for Carrier {}", scac);
         SparkConf conf = createSparkConf(scac);
         try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
@@ -243,24 +248,27 @@ public class StagedPortPairProcessor {
                 createUsablePortPairDataset(sparkSession, maxDates, portPairs);
 
                 // Get port pairs with valid location ID (not null)
-                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
+                Dataset<Row> validLocations = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
+                informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid location filter: %d", validLocations.count()));
 
                 // Get port pairs within valid date range
-                createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES,VALID_DATES_VIEW);
+                Dataset<Row> validDateRange = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES,VALID_DATES_VIEW);
+                informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid date range filter: %d", validDateRange.count()));
 
                 // Get port pairs that do not have the same origin and destination
-                createDatasetFromSQL(sparkSession,SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
+                Dataset<Row> validOriginDeparture = createDatasetFromSQL(sparkSession,SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
+                informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid origin destination filter: %d", validOriginDeparture.count()));
 
                 createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
 
                 Dataset<Row> valid_pp = createDatasetFromSQL(sparkSession, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
                 long countOfValidPortPair = valid_pp.count();
-                log.info("Found {} valid port pairs", countOfValidPortPair);
+                informationLogger.addInfoLog(String.format("Found %d valid port pairs", countOfValidPortPair));
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
 
                 Dataset<Row> invalid_pp = createDatasetFromSQL(sparkSession, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
                 long countOfInvalidPortPair = invalid_pp.count();
-                log.info("Found {} invalid port pairs", countOfInvalidPortPair);
+                informationLogger.addInfoLog(String.format("Found %d invalid port pairs", countOfInvalidPortPair));
             }
         }
     }
@@ -304,14 +312,14 @@ public class StagedPortPairProcessor {
 
         String newInboundPortPairFolder = createSparkPath(sourceBucket , carrierSourceFolder);
         Dataset<Row> dataset =  sparkSession.read().json(newInboundPortPairFolder);
-        log.info("Port pair count {} from staging folder {}", dataset.count(), newInboundPortPairFolder);
+        informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", dataset.count(), newInboundPortPairFolder));
 
         dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
 
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
         dataset.show(1);
-        log.info("Port pair count to be validated {}", dataset.count());
+        informationLogger.addInfoLog(String.format("Port pair count to be validated: %d", dataset.count()));
         return dataset;
     }
 
@@ -339,9 +347,9 @@ public class StagedPortPairProcessor {
         String previouslyProcessedPortPairFolder = getLatestPreviouslyProcessedPortPairs(destinationBucket, carrierDestinationFolder);
         if (previouslyProcessedPortPairFolder != null) {
             previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
-            log.info("Loading data from  {}", previouslyProcessedPortPairFolder);
+            informationLogger.addInfoLog(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
             Dataset<Row> previousDataset =  sparkSession.read().json(previouslyProcessedPortPairFolder);
-            log.info("Port pair count from previous files: {}", previousDataset.count());
+            informationLogger.addInfoLog(String.format("Port pair count from previous files: %s", previousDataset.count()));
 
             return stagingDataset.union(previousDataset);
         }
@@ -360,14 +368,16 @@ public class StagedPortPairProcessor {
                                              Dataset<Row> maxDates,
                                              Dataset<Row> portPairs)  {
         if (maxDates.count() > 0) {
-            log.info("Removing old port pairs");
+            informationLogger.addInfoLog("Removing old port pairs");
             Dataset<Row> dataset = sparkSession.sql(SQL_REMOVE_OLD_DATA);
             dataset.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
             dataset.persist(STORAGE_LEVEL);
             dataset.show(1);
+            informationLogger.addInfoLog(String.format("Final usable port pair count: %d", dataset.count()));
         } else {
-            log.info("Using all port pairs");
+            informationLogger.addInfoLog("Using all port pairs");
             portPairs.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
+            informationLogger.addInfoLog(String.format("Final usable port pair count: %d", portPairs.count()));
         }
     }
 
@@ -376,7 +386,7 @@ public class StagedPortPairProcessor {
                           String destinationFolder,
                           String processDate) {
 
-        // Changed suffix from random file anme ( UUID.randomUUID().toString() )
+        // Changed suffix from random file name ( UUID.randomUUID().toString() )
         // to fixed file name - should eliminate the need to remove previous output files
         // since they should be overwritten
         String suffix = FILE_NAME_SUFFIX;

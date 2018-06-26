@@ -42,4 +42,8 @@ public class S3Config {
     @Size(min = 1)
     private String s3ServiceTranshipment;
 
+    @NotNull
+    @Size(min = 1)
+    private String s3LogPath;
+
 }
