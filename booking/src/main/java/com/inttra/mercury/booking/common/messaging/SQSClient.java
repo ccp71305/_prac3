@@ -69,12 +69,12 @@ public class SQSClient {
         }
     }
 
-    @ExternalCall(maxAttempts = 3, isRecoverable = false)
+    @ExternalCall
     public void deleteMessage(String queueUrl, String messageReceiptHandle) {
         amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
     }
 
-    @ExternalCall(maxAttempts = 3, isRecoverable = false)
+    @ExternalCall
     public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveMessageRequest) {
         ReceiveMessageRequest request = receiveMessageRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
         return amazonSQS.receiveMessage(request);

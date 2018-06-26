@@ -944,4 +944,66 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		
     }
 
+    private void verifyConfirm(
+            BookingService bookingService, InttraPrincipal booker, Contract request, Contract confirm, BookingResult res)
+            throws Exception {
+
+            Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
+
+            BookingLocator bookingLocator = bookingService.getBookingLocator();
+            Booking booking = bookingLocator.findByBookingId(res.getBooking().getBookingId());
+
+            Assert.assertNotNull(booking);
+            Assert.assertNotNull(booking.getBookingId());
+            Assert.assertNotNull(booking.getBookerId());
+            Assert.assertEquals(booking.getBookerId(), request.getBookerId());
+            Assert.assertNotNull(booking.getCarrierId());
+            Assert.assertEquals(booking.getCarrierId(), request.getCarrierId());
+            Assert.assertNotNull(booking.calcState());
+            Assert.assertEquals(booking.calcState(), BookingState.CONFIRM);
+            Assert.assertNotNull(booking.getChannel());
+            Assert.assertEquals(booking.getChannel(), booker instanceof User ? Channel.WEB : Channel.EDI);
+
+            BookingDetailDao bookingDetailDao = bookingService.getBookingDetailDao();
+            List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
+
+            Assert.assertNotNull(details);
+            Assert.assertTrue(details.size() == 2);
+
+            int last = details.size() - 1;
+            BookingDetail detail = details.get(last);
+            Assert.assertNotNull(detail.getBookingId());
+            Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
+            Assert.assertEquals(detail.getPayload(), confirm);
+        }
+
+    @Test(groups = { "integration" })
+    public void testRequestConfirmCancel() throws Exception {
+
+    	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
+
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+
+        ConfirmPendingMessage confirm =
+            TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+
+        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB, null);
+
+        verifyConfirm(bookingService, booker, request, confirm, res1);
+
+        CancelMessage cancel = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
+        cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+
+        BookingResult res2 = bookingService.cancel(booker, cancel, Channel.WEB, null);
+
+        verifyCancelled(bookingService, booker, request, cancel, res2);
+    }
+
 }
