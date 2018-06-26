@@ -448,7 +448,7 @@
         },
         "goodsGrossVolume": {
           "volumeType": "FTQ",
-          "volumeValue": 208.0530
+          "volumeValue": 208.053
         },
         "goodsReferences": [{
           "type": "ExportLicenseNumber",
