@@ -71,7 +71,7 @@ public class Location {
             .map(Location::getCountry)
             .filter(
                 country ->
-                    CountryCodeType.ISO.equals(country.getCountryCodeType()))
+                    CountryCodeType.ISO == country.getCountryCodeType())
             .filter(country -> !Strings.isNullOrEmpty(country.getCountryCodeValue()))
             .isPresent())) &&
             context.getTransactionLocationAddInfoList()
