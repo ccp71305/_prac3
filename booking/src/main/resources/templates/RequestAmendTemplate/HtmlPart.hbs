@@ -760,6 +760,484 @@
 {{/isNotEmpty}}
 
 
+{{~#if ProhibitedTransshipmentLocation }}
+--------------------------------------------------
+PROHIBITED TRANSSHIPMENT PORT
+   UNLOC:  {{#equals 'UNLOC' ProhibitedTransshipmentLocation.identifierType}}{{ProhibitedTransshipmentLocation.identifierValue}}{{/equals}}
+   Name:  {{ProhibitedTransshipmentLocation.city}}
+   Country Code:  {{ProhibitedTransshipmentLocation.country.countryCodeValue}}
+{{~#if ProhibitedTransshipmentLocation.subdivision}}
+   Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
+{{~/if ~}}
+{{/if ~}}
+
+{{#if ShowTransshipmentDetails }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td><strong>TRANSSHIPMENT DETAILS</strong></td>
+    </tr>
+
+    {{~#if ProhibitedTransshipmentLocation }}
+    <tr valign="top">
+        <td>
+            <strong>
+                PROHIBITED TRANSSHIPMENT PORT(S)
+            </strong>
+            <br/>
+            <span class="data_nopad">{{ ProhibitedTransshipmentLocation.formattedLocation }}</span>
+            <br/>
+        </td>
+    </tr>
+    {{/if}}
+
+    {{~#if RequestedTransshipmentLocation }}
+    <tr valign="top">
+        <td>
+            <strong>
+                REQUESTED TRANSSHIPMENT PORT(S)
+            </strong>
+            <br/>
+            <span class="data_nopad">{{ RequestedTransshipmentLocation.formattedLocation }}</span>
+            <br/>
+        </td>
+    </tr>
+    {{/if}}
+    </tbody>
+</table>
+{{/if}}
+
+{{#isNotEmpty Contract.cargoLines }}
+<table width="100%" border="0" cellpadding="2" cellspacing="0" class="blBody">
+
+    <tr valign="top">
+        <td><strong>CARGO / PACKING</strong></td>
+        <td><strong>PACKAGES</strong></td>
+        <td><strong>CARGO DESCRIPTION</strong></td>
+        <td><strong>CARGO WEIGHT (EXCLUDING <br>TARE)</strong></td>
+        <td><strong>GROSS VOLUME</strong></td>
+    </tr>
+
+    {{#each Contract.cargoLines }}
+    <tr valign="top">
+
+        <td>
+            <span class="data_nopad">({{ @index_1 }})&nbsp;Outer</span>
+        </td>
+
+        <td>
+            <span class="data_nopad">
+                {{ outerPackage.packageDetails.count }}&nbsp;
+                {{ outerPackage.packageDetails.typeDescription }}
+            </span>
+        </td>
+
+        <td>
+            <span class="data_nopad">
+                {{ outerPackage.packageDetails.goodsDescription }}<br/><br/>
+
+                {{#if outerPackage.packageDetails.goodsClassificationValue }}
+                   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:
+                   {{~ else equals 'WCO' outerPackage.packageDetails.goodsClassificationType }}Harmonized Code:
+                   {{~/equals }}  {{ outerPackage.packageDetails.goodsClassificationValue }}<br/>
+                {{/if }}
+
+                {{~#each outerPackage.packageDetails.splittedGoodsReference ~}}
+                    {{~#equals 'StockKeepingUnit' @key }}
+                       SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                    {{~else equals 'VehicleIdentificationNumber' @key }}
+                       Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                    {{~else equals 'PurchaseOrderNumber' @key }}
+                       Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                    {{~else equals 'ExportLicenseNumber' @key }}
+                       {{~#each this }}
+                       Export License Number:  {{ this.value }}<br/>
+                       {{~#if this.issueDate }}
+                          Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.issueDateLocalDateTime }}<br/>
+                       {{~/if ~}}
+                       {{~#if this.expiryDate }}
+                          Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.expiryDateLocalDateTime }}<br/>
+                       {{~/if ~}}
+                       {{~/each ~}}
+                    {{~else equals 'CanadianCargoControlNumber' @key }}
+                       Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                    {{~else equals 'UniqueConsignmentNumber' @key }}
+                       Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                    {{~/equals ~}}
+                {{~/each ~}}
+            </span><br/>
+
+            <strong>
+                OUT OF GAUGE CARGO DIMENSIONS
+            </strong><br/>
+            {{~#if outerPackage.packageDetails.outOfGaugeDetails }}
+            <span class="data_nopad">
+                Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}<br/>
+                Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}<br/>
+                Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}<br/>
+            </span>
+            {{~else }}
+                Not Provided<br/>
+            {{/if ~}}
+
+        </td>
+
+        <td>
+            <span class="data_nopad">Cargo Weight (Excluding Tare):&nbsp;{{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}</span><br/>
+        </td>
+
+        <td>
+            <span class="data_nopad">Gross Volume:&nbsp;{{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}</span><br/>
+        </td>
+    </tr>
+    {{/each }}
+</table>
+{{/isNotEmpty}}
+
+
+{{#isNotEmpty Contract.equipments }}
+<table width="100%" border="0" cellpadding="2" cellspacing="0" class="blBody">
+
+    <tr valign="top">
+        <td nowrap="nowrap"><strong>CONTAINER</strong></td>
+        <td nowrap="nowrap"><strong>NET WEIGHT</strong></td>
+        <td nowrap="nowrap"><strong>NET VOLUME</strong></td>
+    </tr>
+
+    {{~#each Contract.equipments }}
+    <tr valign="top">
+        <td>
+            <span class="data_nopad">
+                {{#if identifierIsActual }}
+                    Container Number : &nbsp; {{ identifierValue }}<br/>
+                {{/if }}
+                {{#if count }}
+                    Quantity : &nbsp; {{ count }}<br/>
+                {{/if }}
+                {{#if equipmentSizeCode.sizeCodeValue }}
+                    Size/Type Code: &nbsp;{{ equipmentSizeCode.sizeCodeValue }} &nbsp;({{ equipmentSizeCode.sizeCodeDescription }})<br/>
+                {{/if }}
+                {{#if netWeight.weightValue }}
+                    Net Weight: &nbsp;{{ netWeight.weightValue }} &nbsp;{{ netWeight.weightType.description }}<br/>
+                {{/if }}
+                {{#if netVolume.volumeValue }}
+                    Net Volume: &nbsp; {{ netVolume.volumeValue }} &nbsp;{{ netVolume.volumeType.description }}<br/>
+                {{/if }}
+                {{#equals 'ShipperSupplied' supplierType }}
+                    Equipment Supplier:  Shipper Supplied<br/>
+                {{else equals 'CarrierSupplied' supplierType }}
+                    Equipment Supplier: &nbsp; Carrier Supplied<br/>
+                {{/equals }}
+                {{#if fullIndicator }}
+                    Empty/Full: &nbsp; {{#if fullIndicator }}Full{{/if }}<br/>
+                {{/if }}
+                {{#if serviceType }}
+                    Service Arrangement: &nbsp; {{#equals 'FCLFCL' serviceType }}FCL/FCL
+                    {{~ else equals 'FCLLCL' serviceType }}FCL/LCL{{/equals }}<br/>
+                {{/if }}
+                {{#if haulage.arrangement }}
+                    Haulage Arrangement: &nbsp; {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
+                                        {{~else equals 'CarrierMerchant' haulage.arrangement }}Carrier haulage at Origin, Merchant haulage at Destination (CM)
+                                        {{~else equals 'MerchantCarrier' haulage.arrangement }}Merchant haulage at Origin, Carrier haulage at Destination (MC)
+                                        {{~else equals 'MerchantMerchant' haulage.arrangement }}Merchant haulage at Origin, Merchant haulage at Destination (MM)
+                                        {{~/equals ~}}<br/>
+                {{/if }}
+            </span>
+            <br/>
+
+            <strong>OUT OF GAUGE CONTAINER EXCESS DIMENSIONS</strong><br/>
+            {{#if equipmentOutOfGaugeDetails }}
+                <span class="data_nopad">
+                {{#if equipmentOutOfGaugeDetails.length.value }}
+                      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}<br/>
+                {{/if }}
+                {{#if equipmentOutOfGaugeDetails.width.value }}
+                      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}<br/>
+                {{/if }}
+                {{#if equipmentOutOfGaugeDetails.height.value }}
+                      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}<br/>
+                {{/if }}
+                </span><br/>
+            {{ else }}
+                Not Provided<br/>
+            {{/if}}
+            <br/>
+
+            <strong>
+                <br/>ADDITIONAL CONTAINER PREFERENCES
+            </strong><br/>
+            {{#if specialServices }}
+                <span class="data_nopad">
+                {{#equals 'AboveDeck' specialServices.stowage }}
+                      Above Deck<br/>
+                {{ else equals 'BelowDeck' specialServices.stowage }}
+                      Below Deck<br/>
+                {{/equals }}
+                {{#if specialServices.foodGradeEquipmentRequested}}
+                      Food Grade Container Requested<br/>
+                {{/if }}
+                {{#if specialServices.fumigationRequested}}
+                      Fumigation Requested<br/>
+                {{/if }}
+                {{#if specialServices.garmentOnHangersRequested}}
+                      Garment On Hangers Requested<br/>
+                {{/if }}
+                {{#if specialServices.heavyWeightTestedRequested}}
+                      Heavy Weight Tested Requested<br/>
+                {{/if }}
+                {{#if specialServices.sweptEquipmentRequested}}
+                      Swept Container Requested<br/>
+                {{/if }}
+                {{#if specialServices.cleanEquipmentRequested}}
+                      Clean Container Requested<br/>
+                {{/if }}
+                {{#if specialServices.equipmentSubstituted}}
+                      Equipment Substituted<br/>
+                {{/if }}
+                </span>
+            {{ else }}
+                Not Provided<br/>
+            {{/if }}
+            <br/>
+
+            <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
+            <span class="data_nopad">
+            {{#each splittedEquipmentReference }}
+                {{#equals 'CustomerLoadReference' @key }}
+                      Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{else equals 'VehicleIdentificationNumber' @key }}
+                      Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{else equals 'PurchaseOrderNumber' @key }}
+                      Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{else equals 'CanadianCargoControlNumber' @key }}
+                      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{else equals 'UniqueConsignmentNumber' @key }}
+                      Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{else equals 'ContainerReleaseNumber' @key }}
+                      Container Release Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{else equals 'LogicalContainerNumber' @key }}
+                    Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                {{/equals }}
+            {{/each }}
+            </span>
+            <br/>
+
+            <strong>
+                CONTAINER COMMENTS
+            </strong><br/>
+            {{#isNotEmpty comments}}
+            <span class="data_nopad">
+            {{#each comments }}
+                {{ this }}<br/>
+            {{/each }}
+            </span>
+            {{ else }}
+                Not Provided<br/>
+            {{/isNotEmpty}}
+            <br/>
+
+
+            {{~#each haulage.points }}
+                --------------------<br/>
+                <strong>
+                    {{#equals 'ShipFromDoor' haulageParty.partyRole }}
+                       SHIP FROM{{/equals ~}}
+                    {{~#equals 'ShipToDoor' haulageParty.partyRole }}
+                       SHIP TO{{/equals ~}}
+                    {{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
+                       INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
+                    {{~#equals 'EmptyPickUp' haulageParty.partyRole }}
+                       EMPTY CONTAINER PICK-UP LOCATION
+                    {{/equals }}
+                </strong><br/>
+
+                <span class="data_nopad">
+                    {{#if haulageParty.passThroughCode }}
+                        Company Pass Thru Code:  {{ haulageParty.passThroughCode }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.unstructuredAddress01 }}
+                        {{ haulageParty.address.unstructuredAddress01 }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.unstructuredAddress02 }}
+                        {{ haulageParty.address.unstructuredAddress02 }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.unstructuredAddress03 }}
+                        {{ haulageParty.address.unstructuredAddress03 }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.unstructuredAddress04 }}
+                        {{ haulageParty.address.unstructuredAddress04 }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.street01 }}
+                        {{ haulageParty.address.street01 }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.street02 }}
+                        {{ haulageParty.address.street02 }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.city }}
+                        City:  {{ haulageParty.address.city }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.state }}
+                        State:  {{ haulageParty.address.state }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.postalCode }}
+                        Postal Code:  {{ haulageParty.address.postalCode }}<br/>
+                    {{/if }}
+                    {{#if haulageParty.address.country.countryCodeValue }}
+                        Country Code:  {{ haulageParty.address.country.countryCodeValue }}<br/>
+                    {{else if haulageParty.address.country.countryName }}
+                        Country Name:  {{ haulageParty.address.country.countryName }}<br/>
+                    {{/if }}
+                </span>
+                <br/>
+
+
+                <strong>CONTACT </strong><br/>
+                <span class="data_nopad">
+                    {{#each haulageParty.contacts }}
+                        {{#if name}}
+                             Name:&nbsp;{{ name }}<br/>
+                        {{/if }}
+                        {{#isNotEmpty emails }}
+                             Email Address:  {{join emails ", " }}<br/>
+                        {{/isNotEmpty }}
+                        {{#isNotEmpty phones }}
+                             Phone Number:  {{join phones ", " }}<br/>
+                        {{/isNotEmpty }}
+                        {{#isNotEmpty faxes }}
+                             Fax Number:  {{join faxes ", " }}<br/>
+                        {{/isNotEmpty }}
+                    {{/each }}
+                </span>
+                <br/>
+
+                {{~#each dates }}
+                    <strong>
+                    {{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
+                    {{~else equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
+                    {{~else equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
+                    {{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
+                    {{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
+                    {{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}      ESTIMATED DOOR DELIVERY DATE
+                    {{~else equals 'EarliestDropOffDate' haulageDateType }}      EARLIEST DROP-OFF DATE
+                    {{~else equals 'ClosingDate' haulageDateType }}      CLOSING DATE
+                    {{~else equals 'EmptyPickupDate' haulageDateType }}      EMPTY PICK-UP DATE
+                    {{~else equals 'StopOffPositioningDate' haulageDateType }}      STOP-OFF POSITIONING DATE
+                    {{~/equals }}
+                    </strong>
+                    <br/>
+                    <span class="data_nopad">
+                        {{ formattedDateWithTime }}
+                    </span><br/><br/>
+                    {{~/each ~}}
+                {{/each ~}}
+
+            </td>
+
+            <td>
+                <span class="data_nopad">
+                    {{ netWeight.weightValue }} {{ netWeight.weightType.description }}<br/>
+                </span>
+            </td>
+
+            <td>
+                <span class="data_nopad">
+                    {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}<br/>
+                </span>
+            </td>
+    </tr>
+    {{/each }}
+</table>
+{{/isNotEmpty}}
+
+
+
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td valign="top"><strong>CHARGE TYPE</strong></td>
+        <td valign="top"><strong>ARRANGEMENT</strong></td>
+        <td valign="top"><strong>FREIGHT PAYER</strong></td>
+        <td valign="top"><strong>PAYMENT LOCATION</strong></td>
+    </tr>
+
+    <tr valign="top">
+        <td valign="top">
+            <strong>ADDITIONAL CHARGES: </strong>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Payable Elsewhere</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Forwarder</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">New York City 1 this city can be 256 characters long New York City 1 t, New York City Province 1 70 Characters long 70 characters long 70 char (USNYC) </span>
+        </td>
+    </tr>
+
+    <tr valign="top">
+        <td valign="top">
+            <strong>DESTINATION PORT CHARGES: </strong>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Collect</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Second Additional Notify Party</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">New York City 1 this city can be 256 characters long New York City 1 t, New York City Province 1 70 Characters long 70 characters long 70 char (USNYC) </span>
+        </td>
+    </tr>
+
+    <tr valign="top">
+        <td valign="top">
+            <strong>ORIGIN PORT CHARGES: </strong>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Pre-paid</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Freight Payer</span>
+        </td>
+        <td valign="top">
+        </td>
+    </tr>
+
+    <tr valign="top">
+        <td valign="top">
+            <strong>DESTINATION HAULAGE CHARGES: </strong>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Pre-paid</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Freight Payer</span>
+        </td>
+        <td valign="top">
+        </td>
+    </tr>
+
+
+    <tr valign="top">
+        <td valign="top">
+            <strong>ORIGIN HAULAGE CHARGES: </strong>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Pre-paid</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">Freight Payer</span>
+        </td>
+        <td valign="top">
+            <span class="data_nopad">New York City 1 this city can be 256 characters long New York City 1 t, New York City Province 1 70 Characters long 70 characters long 70 char (USNYC) </span>
+        </td>
+    </tr>
+
+    </tbody>
+</table>
+
+
 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:15px">
     <tr>
         <td>

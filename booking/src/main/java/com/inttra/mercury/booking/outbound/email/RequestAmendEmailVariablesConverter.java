@@ -41,6 +41,8 @@ public class RequestAmendEmailVariablesConverter {
         vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag()
             || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))
         );
+
+
         vars.put("Version", version);
         vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
 
@@ -50,6 +52,8 @@ public class RequestAmendEmailVariablesConverter {
 
         generateEnumTypeVariables(vars);
 
+        vars.put("ShowTransshipmentDetails", vars.get("RequestedTransshipmentLocation") != null
+            && vars.get("ProhibitedTransshipmentLocation") != null);
         return vars;
     }
     
