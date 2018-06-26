@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.externalwrapper.guice.annotation;
 import com.inttra.mercury.booking.externalwrapper.ExternalCallWrapper;
 import com.inttra.mercury.booking.externalwrapper.guice.ExternalWrapperModule;
 
+import javax.ws.rs.NotAuthorizedException;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Inherited;
@@ -30,12 +31,12 @@ public @interface ExternalCall {
     /**
      * @return exceptions eligible for retry
      */
-    Class<? extends Throwable>[] retryableException() default {RuntimeException.class};
+    Class<? extends Throwable>[] retryableException() default {};
 
     /**
      * @return number of attempts before giving up
      */
-    int maxAttempts() default 5;
+    int maxAttempts() default 3;
 
     /**
      * @return disregarding the number of retries retryer will stop execution after executionTimeout.
