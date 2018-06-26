@@ -172,7 +172,7 @@ public class SQSListenerTest {
     @Test
     public void testStartupFalseExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                                  @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
-        System.out.println("testStartupFalseExitOnEmptyQueue");
+        System.out.println("PB: testStartupFalseExitOnEmptyQueue");
         SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
@@ -207,7 +207,7 @@ public class SQSListenerTest {
     @Test
     public void testStartupTrueExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                                 @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
-        System.out.println("testStartupTrueExitOnEmptyQueue");
+        System.out.println("PB: testStartupTrueExitOnEmptyQueue");
         SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());

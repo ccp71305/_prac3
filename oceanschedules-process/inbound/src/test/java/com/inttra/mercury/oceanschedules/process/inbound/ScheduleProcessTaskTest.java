@@ -225,4 +225,9 @@ public class ScheduleProcessTaskTest {
         format.setEnvelopeCode("ANSI");
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
+
+    @Test
+    public void testTrigger() throws Exception {
+        System.out.println("PB: Test passed");
+    }
 }
