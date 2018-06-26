@@ -17,6 +17,7 @@ import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUse
 import com.inttra.mercury.users.resources.UserLegalAgreementResource;
 import com.inttra.mercury.users.resources.UserPasswordResource;
 import com.inttra.mercury.users.resources.UserResource;
+import com.inttra.mercury.users.resources.UserRolesResource;
 import io.dropwizard.assets.AssetsBundle;
 
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public class AuthService {
                 UserResource.class,
                 UserPasswordResource.class,
                 UserLegalAgreementResource.class,
+                UserRolesResource.class,
                 AuthResource.class,
                 LegalAgreementResource.class,
                 MenuResource.class));

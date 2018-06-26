@@ -167,8 +167,6 @@ public class UserResource {
         }
     }
 
-
-
     @POST
     @Timed
     @Path("/unlock")
@@ -209,41 +207,6 @@ public class UserResource {
         } else {
             oktaUserService.unsuspendUser(user.getLoginName());
         }
-    }
-
-    @GET
-    @Timed
-    @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<UserRole> getUserRoles(@PathParam("userId") int userId, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
-        if (inttraCompanyId == null || inttraCompanyId == 0) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-        return persistenceLayer.getUserRoles(userId, inttraCompanyId);
-    }
-
-    @POST
-    @Timed
-    @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
-        for (UserRole userRole : userRoles) {
-            if (!(userRole.getUserId() == userId) && userRole.getInttraCompanyId().equals(0)) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
-        }
-
-        for (UserRole userRole : userRoles) {
-            persistenceLayer.addUserRole(userRole);
-        }
-    }
-
-    @DELETE
-    @Timed
-    @Path("/{userId}/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void deleteUserRoles(@PathParam("userId") int userId) {
-        persistenceLayer.deleteRoles(userId);
     }
 
     @GET

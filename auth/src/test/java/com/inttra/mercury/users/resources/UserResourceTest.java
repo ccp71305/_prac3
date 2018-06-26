@@ -52,6 +52,8 @@ public class UserResourceTest {
 
     private static UserLegalAgreementResource ulaInstance;
 
+    private static UserRolesResource urInstance;
+
     private static User expectedUserResult;
 
     private static Set<String> userRoles = new HashSet<>();
@@ -122,6 +124,8 @@ public class UserResourceTest {
                 templateEmailSender, ptuiUserService);
 
         ulaInstance = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
+
+        urInstance = new UserRolesResource(applicationConfiguration, userDao);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
@@ -216,7 +220,7 @@ public class UserResourceTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = instance.getUserRoles(expectedUserResult.getUserId(), Integer.valueOf(1000));
+        List<UserRole> userRolesResult = urInstance.getUserRoles(expectedUserResult.getUserId(), Integer.valueOf(1000));
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));
@@ -225,7 +229,7 @@ public class UserResourceTest {
 
     @AfterClass
     public static void after() throws Exception {
-        instance.deleteUserRoles(expectedUserResult.getUserId());
+        urInstance.deleteUserRoles(expectedUserResult.getUserId());
     }
 
     @Test
