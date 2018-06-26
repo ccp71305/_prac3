@@ -211,7 +211,7 @@
     </tr>
 </table>
 
-
+{{#isNotEmpty Contract.generalComments }}
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
     <tr valign="top">
@@ -224,14 +224,39 @@
     <tr valign="top">
         <td>
         <span class="data_nopad">
-            {{#each Contract.generalComments }}   {{ this }}<br/>
-            {{~else }}Not Provided
-            {{~/each ~}}
+            {{#each Contract.generalComments }}
+                {{ this }}<br/>
+            {{/each }}
         </span>
         </td>
     </tr>
     </tbody>
 </table>
+{{/isNotEmpty}}
+
+
+{{#isNotEmpty Contract.customerChangeSummary }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td>
+            <strong>
+                CUSTOMER CHARGE SUMMARY
+            </strong>
+        </td>
+    </tr>
+    <tr valign="top">
+        <td>
+        <span class="data_nopad">
+            {{#each Contract.customerChangeSummary }}
+                {{ this }}<br/>
+            {{/each }}
+        </span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+{{/isNotEmpty}}
 
 
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
