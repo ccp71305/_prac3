@@ -184,7 +184,7 @@ public class AllocationService implements BookingEventHandler {
     public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
         final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatched.getForecastId(),
                 Allocation.getSortKey(allocationMatched.getSupplyId()))
-                .filter(allocation -> allocationMatched.getGlobalParticipantId() == allocation.getGlobalParticipantId());
+                .filter(allocationMatched.getTenantContext());
 
         if (optionalAllocation.isPresent()) {
             Allocation allocation = optionalAllocation.get();
@@ -203,7 +203,7 @@ public class AllocationService implements BookingEventHandler {
             bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
             bookings.add(allocationBooking);
 
-            auditService.fillAuditInfo(allocation);
+            auditFactory.populate(allocationMatched.getTenantContext(), allocation);
             allocationDao.save(allocation);
         }
     }
@@ -211,7 +211,7 @@ public class AllocationService implements BookingEventHandler {
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
         final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchConfirmed.getForecastId(),
                 Allocation.getSortKey(allocationMatchConfirmed.getSupplyId()))
-                .filter(allocation -> allocationMatchConfirmed.getGlobalParticipantId() == allocation.getGlobalParticipantId());
+                .filter(allocationMatchConfirmed.getTenantContext());
 
         if (optionalAllocation.isPresent()) {
             Allocation allocation = optionalAllocation.get();
@@ -231,7 +231,7 @@ public class AllocationService implements BookingEventHandler {
             bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
             bookings.add(allocationBooking);
 
-            auditService.fillAuditInfo(allocation);
+            auditFactory.populate(allocationMatchConfirmed.getTenantContext(), allocation);
             allocationDao.save(allocation);
         }
     }
@@ -240,13 +240,14 @@ public class AllocationService implements BookingEventHandler {
     public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
         final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchReleased.getForecastId(),
                 Allocation.getSortKey(allocationMatchReleased.getSupplyId()))
-                .filter(allocation -> allocationMatchReleased.getGlobalParticipantId() == allocation.getGlobalParticipantId());
+                .filter(allocationMatchReleased.getTenantContext());
 
         if (optionalAllocation.isPresent()) {
             Allocation allocation = optionalAllocation.get();
             if (allocation.getBookings() != null) {
                 allocation.getBookings().removeIf(releasedBooking -> allocationMatchReleased.getUniqueMatchId().equals(releasedBooking.getMatchId()));
             }
+            auditFactory.populate(allocationMatchReleased.getTenantContext(), allocation);
             allocationDao.save(allocation);
         }
     }

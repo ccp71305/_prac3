@@ -111,7 +111,7 @@ class ValidateBookingNoticeBBTest {
           "message" : "Validation Error. More information in http://mercury-swagger-ui.s3-website-us-east-1.amazonaws.com/booking-notice-api-0.1.htm",
           "errors" : [ {
             "freightForwarderReference" : "FFREF1",
-            "message" : "Booking notice state request1 is invalid"
+            "message" : "Invalid booking notice state request1"
           } ]
         }
         """
@@ -172,7 +172,7 @@ class ValidateBookingNoticeBBTest {
           "message" : "Validation Error. More information in http://mercury-swagger-ui.s3-website-us-east-1.amazonaws.com/booking-notice-api-0.1.htm",
           "errors" : [ {
             "freightForwarderReference" : "FFREF1",
-            "message" : "Booking notice state null is invalid"
+            "message" : "Invalid booking notice state null"
           } ]
 }
         """

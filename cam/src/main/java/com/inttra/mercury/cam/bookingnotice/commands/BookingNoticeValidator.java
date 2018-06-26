@@ -93,7 +93,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     @Override
     protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.Validate command) {
         if (!BookingState.isCodeValid(bookingNotice.getState())) {
-            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), ErrorString.wrap(BookingErrorMessages.INVALID_STATE, bookingNotice.getState()));
+            ErrorString errorString = ErrorString.wrap(BookingErrorMessages.INVALID_STATE, bookingNotice.getState());
+            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), errorString);
             BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(command.getTenantContext())
                     .parentBookingRequestId(bookingNotice.getUniqueId())

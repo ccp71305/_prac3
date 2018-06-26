@@ -310,7 +310,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     },
                     "yearAndWeek": {
                       "year": 2018,
-                      "week": 13
+                      "week": 19
                     },
                     "consignor": {
                       "customerKey": "${savedCustomer.customerKey}",
@@ -518,7 +518,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     },
                     "yearAndWeek": {
                       "year": 2018,
-                      "week": 13
+                      "week": 19
                     },
                     "consignor": {
                       "customerKey": "${savedCustomer.customerKey}",

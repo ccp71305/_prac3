@@ -24,7 +24,7 @@ public class AllocationMatchingService {
 
     public List<AllocationContainerMatch> matchAllocation(AllocationSearchCriteria searchCriteria, BookingNotice bookingNotice) {
         List<RichAllocation> allocations = new ArrayList<>(allocationService.findRichAllocations(bookingNotice.getFreightForwarderReference(), searchCriteria));
-        log.info("Allocations which are currently not allocated  -> FFRef : {} -> {}", allocations.size(), bookingNotice.getFreightForwarderReference());
+        log.info("Allocations candidates for match -> FFRef : {} -> {}", allocations.size(), bookingNotice.getFreightForwarderReference());
 
         return allocationEquipmentMatcher.getBestMatches(allocations, bookingNotice);
     }

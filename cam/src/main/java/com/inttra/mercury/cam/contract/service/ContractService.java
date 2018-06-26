@@ -23,6 +23,7 @@ import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -47,6 +48,7 @@ import static java.util.stream.Collectors.toList;
 public class ContractService implements BookingEventHandler {
     private final ContractDao contractDao;
     private final AuditService auditService;
+    private final AuditFactory auditFactory;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
     private final CustomerService customerService;
@@ -55,12 +57,13 @@ public class ContractService implements BookingEventHandler {
     @Inject
     public ContractService(final ContractDao contractDao,
                            final AuditService auditService,
-                           final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           AuditFactory auditFactory, final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ContractTrackerService contractTrackerService,
                            final CustomerService customerService,
                            final ContractsSortComparator sortingComparator) {
         this.contractDao = contractDao;
         this.auditService = auditService;
+        this.auditFactory = auditFactory;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
         this.customerService = customerService;
@@ -263,7 +266,7 @@ public class ContractService implements BookingEventHandler {
             bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
             bookings.add(allocationBooking);
 
-            auditService.fillAuditInfo(contract);
+            auditFactory.populate(allocationMatchConfirmed.getTenantContext(), contract);
             contractDao.save(contract);
         }
     }
@@ -277,7 +280,7 @@ public class ContractService implements BookingEventHandler {
 
             if (contract.getBookings() != null) {
                 contract.getBookings().removeIf(oldBooking -> allocationMatchReleased.getUniqueMatchId().equals(oldBooking.getMatchId()));
-                auditService.fillAuditInfo(contract);
+                auditFactory.populate(allocationMatchReleased.getTenantContext(), contract);
                 contractDao.save(contract);
             }
         }
@@ -305,7 +308,7 @@ public class ContractService implements BookingEventHandler {
             supplyBookings.removeIf(oldBooking -> supplyBooking.getBookingRequestId().equals(oldBooking.getBookingRequestId()));
             supplyBookings.add(supplyBooking);
 
-            auditService.fillAuditInfo(contract);
+            auditFactory.populate(supplyMatchConfirmed.getTenantContext(), contract);
             contractDao.save(contract);
         }
     }
@@ -319,7 +322,7 @@ public class ContractService implements BookingEventHandler {
 
             if (contract.getBookings() != null) {
                 contract.getBookings().removeIf(oldBooking -> supplyMatchReleased.getParentBookingRequestId().equals(oldBooking.getBookingRequestId()));
-                auditService.fillAuditInfo(contract);
+                auditFactory.populate(supplyMatchReleased.getTenantContext(), contract);
                 contractDao.save(contract);
             }
         }

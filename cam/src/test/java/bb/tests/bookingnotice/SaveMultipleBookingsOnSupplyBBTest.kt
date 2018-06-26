@@ -117,7 +117,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
             },
             "yearAndWeek" : {
               "year" : 2018,
-              "week" : 13
+              "week" : 19
             },
             "consignor" : {
               "customerKey" : "${customer.customerKey}",
@@ -379,7 +379,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
             },
             "yearAndWeek" : {
               "year" : 2018,
-              "week" : 13
+              "week" : 19
             },
             "consignor" : {
               "customerKey" : "${customer.customerKey}",

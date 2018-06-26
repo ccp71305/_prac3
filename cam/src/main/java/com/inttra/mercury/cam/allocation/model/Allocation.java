@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
+import com.inttra.mercury.cam.core.model.TenantSpecific;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -35,7 +36,7 @@ import static java.util.stream.Collectors.toList;
 @EqualsAndHashCode(of = {"supplyId", "forecastId"})
 @DynamoDBTable(tableName = Forecast.TABLE_NAME)
 @JsonIgnoreProperties({"distinguishedName", "entityType"})
-public class Allocation implements Auditable, TypedEntity {
+public class Allocation implements Auditable, TenantSpecific, TypedEntity {
 
     private String allocationId;
 

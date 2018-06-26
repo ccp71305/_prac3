@@ -92,7 +92,7 @@ class SaveInvalidBookingNoticeBBTest {
                     "message" : "Invalid port of discharge AAAAA"
                 }, {
                     "freightForwarderReference":" ",
-                    "message":"Invalid Shipper customer alias (CONSIGN1)"
+                    "message":"Invalid Consignor customer alias (CONSIGN1)"
                 } ]
         }
         """
