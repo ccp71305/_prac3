@@ -535,37 +535,67 @@
 
             {{#if Contract.bookingStateValue.carrierStatus ~}}
             <strong>CARRIER RESPONSE DATE</strong><br/>
-            13-Apr-2018, 07:05 GMT
+            {{#if Contract.creationDate }}
+            Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}<br/>
+            {{ else }}
+            Not Provided<br/>
+            {{/if }}
+            <br/>
 
-            VGM CUT-OFF DATE
-            13-May-2018 07:05 GMT
-            SI DOCUMENT DUE DATE
-            01-May-2018 00:00 GMT
+            <strong>VGM CUT-OFF DATE</strong><br/>
+            {{#if Contract.vgmDueDate }}
+            VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}<br/>
+            {{ else }}
+            Not Provided<br/>
+            {{/if }}
+            <br/>
 
-            VESSEL RATE OF EXCHANGE
-            1.034 USD
+            <strong>SI DOCUMENT DUE DATE</strong><br/>
+            {{#if Contract.siDueDate }}
+            SI Document Due Date:  {{ Contract.siDueDate.formattedDate }}<br/>
+            {{ else }}
+            Not Provided<br/>
+            {{/if }}
+            <br/>
 
-            FILING OF CARGO MANIFEST WITH CUSTOMS
-            Carrier does NOT File
-            Filer ID/SCAC: ÀÁÂ
+            <strong>VESSEL RATE OF EXCHANGE</strong><br/>
+            {{#each Contract.vesselRateOfExchange }}{{ this }}
+            {{ else }}
+                Not Provided
+            {{~/each ~}}<br/>
+            <br/>
 
-            --------------------
-            FIRST FOREIGN PLACE/PORT OF ACCEPTANCE
-            ELIZABETH, United StatesUnited StatesUnited StatesUnitedUnited States States AN70, (USEWR)
+            <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong>
+            {{#if Contract.complianceDetails.filerID }}
+               Carrier does NOT File
+               Filer ID/SCAC:  {{ Contract.complianceDetails.filerID }}<br/>
+            {{ else }}
+               Not Provided<br/>
+            {{/if }}
+            <br/>
 
-            --------------------
-            FIRST US PORT VISITED
-            Cochin, INDIA AN70, (INCOK)
+            {{~#each Contract.transactionLocations }}
 
-            --------------------
-            LAST NON-US PORT VISITED
-            New York, United StatesUnited StatesUnited StatesUnitedUnited States States AN70, (USNYC)
+            <strong>--------------------<br/>
+            {{#equals 'FirstForeignPortOfAcceptance' locationType }}FIRST FOREIGN PLACE/PORT OF ACCEPTANCE
+            {{~ else equals 'FinalPortForAMSDocumentation' locationType }}FINAL PORT FOR AMS DOCUMENTATION
+            {{~ else equals 'FirstUSPort' locationType }}FIRST US PORT VISITED
+            {{~ else equals 'LastNonUSPort' locationType }}LAST NON-US PORT VISITED
+            {{~/equals}}
+            </strong><br/>
 
-            --------------------
-            FINAL PORT FOR AMS DOCUMENTATION
-            Hong Kong, Hong Kong AN70, (HKHKG)
+            {{ formattedLocation }}<br/>
 
-            AMS Filing Due Date: 02-Jun-2018, 13:00 GMT
+            {{#if locationDate.dateValue}}
+               {{#equals 'FirstForeignPortOfAcceptance' locationType }}AMS Filing Due Date
+               {{~ else equals 'FinalPortForAMSDocumentation' locationType }}AMS Filing Due Date
+               {{~ else equals 'FirstUSPort' locationType }}Estimated Arrival Date
+               {{~ else equals 'LastNonUSPort' locationType }}AMS Filing Due Date
+               {{~/equals}}: {{ locationDate.formattedDate}}<br/>
+            {{/if }}
+            {{ else }}
+               Not Provided<br/>
+            {{/each }}
 
             {{~else ~}}
 
