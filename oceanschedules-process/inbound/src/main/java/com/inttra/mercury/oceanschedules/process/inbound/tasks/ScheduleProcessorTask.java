@@ -90,7 +90,7 @@ public class ScheduleProcessorTask {
 
                 try {
                     metaData = getMetaData(message);
-                    informationLogger.addInfoLog(String.format("Message received: %s", message.getBody()));
+                    informationLogger.addInfoLog(String.format("Message received: %s", metaData));
                     runId = UUID.randomUUID().toString();
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
                     informationLogger.addInfoLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
