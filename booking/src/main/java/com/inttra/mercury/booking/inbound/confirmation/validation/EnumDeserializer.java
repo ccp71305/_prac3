@@ -37,7 +37,7 @@ public class EnumDeserializer extends StdDeserializer {
                 }
             }
             errors.add(ValidationError.builder(messages, ERROR_333333)
-                    .invalidFieldName(clazz.toString())
+                    .invalidFieldName(clazz.getSimpleName())
                     .invalidFieldValue(input)
                     .build());
         }
