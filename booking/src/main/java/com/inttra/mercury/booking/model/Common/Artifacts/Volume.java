@@ -19,6 +19,7 @@ public class Volume {
 
     private VolumeType volumeType;
 
+    @Size(max = 18, message = ERROR_999990)
     private String volumeValue;
 
     // volume is invalid if precision exceeds 4 places, contains more than one decimal and contains commas
