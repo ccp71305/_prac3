@@ -223,13 +223,18 @@ public class OutboundServiceImpl implements OutboundService {
         Map<String, String> notificationTokens = new HashMap<>();
         Contract latestCustomerContract = null;
 
-        Set<String> pushNotificationEmailAddresses = transactionPartyList.stream()
+        List<String> pushNotificationEmailAddresses = transactionPartyList.stream()
             .map(TransactionParty::getPushNotificationEmailAddresses)
-            .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
+            .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
+            .distinct().collect(Collectors.toList());
 
         // filter blacklisted email
-        filteredRecipients.addAll(blacklistEmailService.validate(pushNotificationEmailAddresses));
-        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(filteredRecipients, ","));
+        pushNotificationEmailAddresses = blacklistEmailService.validate(pushNotificationEmailAddresses);
+        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(pushNotificationEmailAddresses, ","));
+
+        // Add to filtered list.
+        filteredRecipients.addAll(pushNotificationEmailAddresses);
+
 
         // NotifyMe is triggered only for Web Carrier based Transaction
         if(Channel.WEB.equals(channel) && booking.calcState().isCarrierStatus()) {
@@ -246,14 +251,15 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             });
 
-            Set<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
+            List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
                 .filter(x -> x.getValue()).map(Map.Entry::getKey)
-                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
+                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
 
             // filter blacklisted email
-            filteredRecipients.addAll(blacklistEmailService.validate(notifyMeEmailAddresses));
-            notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(filteredRecipients, ","));
-
+            notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
+            notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
+            // Add to filtered list.
+            filteredRecipients.addAll(notifyMeEmailAddresses);
         }
 
         // enrich it with 0 as the ownerid , No alias resolution
