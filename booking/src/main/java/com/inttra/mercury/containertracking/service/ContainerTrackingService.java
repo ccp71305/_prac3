@@ -1,0 +1,134 @@
+package com.inttra.mercury.containertracking.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.inject.Inject;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.containertracking.model.Container;
+import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
+import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
+import com.inttra.mercury.containertracking.persistence.ContainerTrackingEventDao;
+
+public class ContainerTrackingService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ContainerTrackingService.class);
+
+	private ContainerTrackingEventDao containerTrackingEventDao;
+
+	private BookingService bookingService;
+	
+	private NetworkParticipantServiceImpl networkParticipantService;
+
+	@Inject
+	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
+			BookingService bookingService,
+			NetworkParticipantServiceImpl networkParticipantService) {
+		this.containerTrackingEventDao = containerTrackingEventDao;
+		this.bookingService = bookingService;
+		this.networkParticipantService = networkParticipantService;
+	}
+
+	/**
+	 * Get all of the containers associated with a booking, or null if no containers are found.
+	 */
+	public List<Container> getContainers(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
+		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
+		if (events != null && !events.isEmpty()) {
+			return events
+					.stream()
+					.collect(Collectors.groupingBy(ContainerTrackingEvent::getEquipmentId))
+					.values().stream().map(Container::new).collect(Collectors.toList());
+		}
+		else {
+			return null;
+		}
+	}
+	
+	/**
+	 * Get all of the containers associated with a equipment identifier and booking, or null if no containers are found.
+	 */
+	public Container getContainer(InttraPrincipal actor, String inttraReferenceNumber, String equipmentId) throws Exception {
+		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumberAndEquipmentId(inttraReferenceNumber, equipmentId);
+		if (events != null && !events.isEmpty()) {
+			return new Container(events);
+		}
+		else {
+			return null;
+		}
+	}
+	
+	public ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
+			Map<String, Optional<NetworkParticipant>> byScac,
+			Map<String, Optional<Booking>> byHashKey, ContainerTrackingEventMessage payload) {
+
+		String scac = payload.getCarrierScac();
+
+		Optional<NetworkParticipant> carrier = byScac.computeIfAbsent(scac, x -> x != null ? networkParticipantService.getByScacCode(x) : Optional.empty());
+		if (!carrier.isPresent()) {
+			logger.info(String.format("Can't resolve carrierScac %s, skipping event %s", scac, payload));
+			return null;
+		}
+		
+		String carrierId = carrier.map(x -> x.getInttraCompanyId()).get();
+		String carrierReferenceNumber = payload.getCarrierReferenceNumber();
+		String hashKey = ContainerTrackingEvent.calcHashKey(carrierId, carrierReferenceNumber);
+		
+		byHashKey.computeIfAbsent(hashKey, x -> getBooking(actor, carrierId, carrierReferenceNumber));
+		if (!byHashKey.containsKey(hashKey) || !byHashKey.get(hashKey).isPresent()) {
+			logger.info(String.format("Can't find booking for carrierId %s and carrierReferenceNumber %s, skipping event %s", carrierId, carrierReferenceNumber, payload));
+			return null;
+		}
+		
+		Booking booking = byHashKey.get(hashKey).get();
+		ContainerTrackingEvent event = new ContainerTrackingEvent(carrierId, booking.getInttraReferenceNumber(), payload, booking.getExpiresOn());
+		event.setAudit(audit);
+
+		return event;
+	}
+	
+	public void addEvents(InttraPrincipal actor, List<ContainerTrackingEventMessage> payloads) {
+		addEvents(actor, payloads.stream());
+	}
+		
+	public void addEvents(InttraPrincipal actor, Stream<ContainerTrackingEventMessage> payloads) {
+
+		Audit audit = new Audit(actor);
+		
+		Map<String, Optional<NetworkParticipant>> byScac = new HashMap<String, Optional<NetworkParticipant>>();
+
+		Map<String, Optional<Booking>> byHashKey = new HashMap<String, Optional<Booking>>();
+		
+		Iterable<ContainerTrackingEvent> iterable = () -> payloads
+				.map(x -> newContainerTrackingEvent(actor, audit, byScac, byHashKey, x))
+				.iterator(); 
+		
+		List<ContainerTrackingEvent> saved = containerTrackingEventDao.save(iterable);
+		
+		logger.info(String.format("Saved %d events", saved.size()));
+		
+	}
+	
+	Optional<Booking> getBooking(InttraPrincipal actor, String carrierId, String carrierReferenceNumber) {
+		List<Booking> bookings = bookingService.getBookings(actor, carrierId, carrierReferenceNumber);
+		if (bookings != null && bookings.size() == 1) {
+			return Optional.of(bookings.get(0));
+		}
+		else {
+			return Optional.empty();
+		}
+	}
+}

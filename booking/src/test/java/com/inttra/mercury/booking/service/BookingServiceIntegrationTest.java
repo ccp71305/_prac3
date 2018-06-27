@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.service;
 
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -27,9 +29,13 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
-import com.inttra.mercury.booking.resources.BookingView;
+import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
+import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import com.inttra.mercury.util.JsonSupport;
 
 import io.searchbox.core.SearchResult;
@@ -747,6 +753,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource(bookingConfirmFileName, ConfirmPendingMessage.class);
         confirmPendingMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
+        confirmPendingMessage.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
 
         BookingResult confirmResult = bookingService.confirm(booker, confirmPendingMessage, Channel.WEB, null); // XXX should be sent as carrier
 
@@ -756,6 +763,31 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(confirmResult.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(confirmResult.getBooking().getCarrierId());
         Assert.assertEquals(confirmResult.getBooking().getCarrierId(), request.getCarrierId());
+        
+        ContainerTrackingService containerTrackingService = getInstance(ContainerTrackingService.class);
+        Booking booking = confirmResult.getBooking();
+        List<Equipment> equipment = booking.calcEquipment();
+        for (int i = 0, len = equipment.size(); i < len; i++) {
+        	List<ContainerTrackingEventMessage> messages = new ArrayList<ContainerTrackingEventMessage>();
+        	for (String statusCode : new String[] { "VE", "AD" }) {
+        		messages.add(ContainerTrackingEventMessage.builder()
+        				.statusCode(statusCode)
+        				.equipmentId(equipment.get(i).getIdentifierValue())
+        				.equipmentTypeId(equipment.get(i).getEquipmentSizeCode().getSizeCodeValue())
+        				.carrierReferenceNumber(booking.getCarrierReferenceNumber())
+        				.carrierScac(booking.calcEnrichedParty(PartyRole.Carrier).getPartyScac())
+        				.sealNumber(TestSupport.genRandomString("SEAL_"))
+        				.statusLocationCode(TestSupport.genRandomString(""))
+        				.statusDate(new Date(LocalDateTime.now()))
+        				.conveyanceNumber(booking.calcMainCarriageConveyanceNumber())
+        				.vesselName(booking.calcMainCarriageVesselName())
+        				.txSetHdrNumber(System.currentTimeMillis())
+        				.zip(TestSupport.genRandomString("ZIP_"))
+        				.build());
+        	}
+        	containerTrackingService.addEvents(booker, messages);
+        }
+
     }
 
     @Test(groups = {"integration"})

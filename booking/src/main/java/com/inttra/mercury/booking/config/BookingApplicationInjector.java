@@ -104,6 +104,7 @@ public class BookingApplicationInjector extends AbstractModule {
         	bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
+        
         install(new ExternalWrapperModule());
     }
 
