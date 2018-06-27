@@ -15,7 +15,6 @@ import java.util.List;
 public class EnumDeserializer extends StdDeserializer {
 
     private static final String ERROR_333333 = "333333";
-    private static final MessageSupport messages = new MessageSupport("ValidationSupport");
 
     @Getter
     private List<ValidationError> errors;
@@ -36,9 +35,9 @@ public class EnumDeserializer extends StdDeserializer {
                     return v;
                 }
             }
-            errors.add(ValidationError.builder(messages, ERROR_333333)
-                    .invalidFieldName(clazz.getSimpleName())
-                    .invalidFieldValue(input)
+            errors.add(ValidationError.builder()
+                    .key(ERROR_333333)
+                    .message(String.format("Invalid %s %s provided.", clazz.getSimpleName(), input))
                     .build());
         }
         return null;
