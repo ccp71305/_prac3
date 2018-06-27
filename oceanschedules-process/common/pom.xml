@@ -73,16 +73,8 @@
                     <artifactId>guice-multibindings</artifactId>
                 </exclusion>
                 <exclusion>
-                    <groupId>com.amazonaws</groupId>
-                    <artifactId>aws-java-sdk-ssm</artifactId>
-                </exclusion>
-                <exclusion>
                     <groupId>mysql</groupId>
                     <artifactId>mysql-connector-java</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.coursera</groupId>
-                    <artifactId>dropwizard-metrics-datadog</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>com.amazonaws</groupId>
@@ -189,7 +181,7 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-core</artifactId>
-            <version>1.11.136</version>
+            <version>${aws-java-sdk.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>
