@@ -299,7 +299,7 @@ public class ValidationError<T> {
 						context.getLocale());
 	}
 
-	public String calcDefaultMessage() {
+	String calcDefaultMessage() {
 	    return messages.resolveMessage(
             key,
             MessageSupport.newELContext(
