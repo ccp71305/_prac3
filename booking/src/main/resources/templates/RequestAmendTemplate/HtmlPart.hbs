@@ -239,7 +239,20 @@
     <tr valign="top">
         <td>
             <strong>
-                CUSTOMER COMMENTS
+                {{#equals 'REQUEST' Contract.bookingStateValue }}
+                    CUSTOMER COMMENTS
+                {{else equals 'AMEND' Contract.bookingStateValue }}
+                    CUSTOMER COMMENTS
+                {{else equals 'CANCEL' Contract.bookingStateValue }}
+                    CUSTOMER COMMENTS
+                {{else equals 'CONFIRM' Contract.bookingStateValue }}
+                    CARRIER COMMENTS
+                {{else equals 'PENDING' Contract.bookingStateValue }}
+                    CARRIER COMMENTS
+                {{else equals 'DECLINE' Contract.bookingStateValue }}
+                    CARRIER COMMENTS
+                {{/equals}}
+
             </strong>
         </td>
     </tr>
@@ -276,6 +289,57 @@
         </span>
         </td>
     </tr>
+    </tbody>
+</table>
+{{/isNotEmpty}}
+
+
+{{#isNotEmpty Contract.carrierReasonForChange }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td>
+            <strong>CARRIER CHANGE SUMMARY</strong>
+        </td>
+    </tr>
+    <tr valign="top">
+        <td>
+        <span class="data_nopad">
+        {{#each Contract.carrierReasonForChange }}
+            {{ this }}<br/>
+        {{/each }}
+        </span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+{{/isNotEmpty}}
+
+
+{{#isNotEmpty Contract.pendingReason }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+        <tr valign="top">
+            <td>
+                <strong>PENDING REASON / COMMENTS</strong>
+            </td>
+        </tr>
+        <tr valign="top">
+            <td>
+                <span class="data_nopad">
+                {{#each Contract.pendingReason }}
+                   {{ this.description }}
+                {{/each }}
+                </span>
+                <br/>
+                <br/>
+                <span class="data_nopad">
+                {{ Contract.pendingDescription}}
+                </span>
+                <span class="data_nopad"></span>
+                <br/>
+            </td>
+        </tr>
     </tbody>
 </table>
 {{/isNotEmpty}}
