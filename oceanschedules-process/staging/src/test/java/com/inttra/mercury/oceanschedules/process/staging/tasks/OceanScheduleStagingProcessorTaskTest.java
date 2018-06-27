@@ -314,7 +314,7 @@ public class OceanScheduleStagingProcessorTaskTest {
         String errorMsg = "This is a mocked error";
         new MockUp<StagedPortPairProcessor>() {
             @Mock
-            public void process(List<Message> messages) throws Exception {
+            public void process(String scac) throws Exception {
                 throw new Exception(errorMsg);
             }
         };
