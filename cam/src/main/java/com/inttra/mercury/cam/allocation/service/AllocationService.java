@@ -10,13 +10,14 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.allocation.search.PortOfDischargePredicate;
 import com.inttra.mercury.cam.allocation.search.PortOfLoadPredicate;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
-import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
-import com.inttra.mercury.cam.contract.model.AllocationBooking;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchReleased;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatched;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -39,23 +40,22 @@ import static java.util.stream.Collectors.toSet;
 
 @Singleton
 @Slf4j
-public class AllocationService implements BookingEventHandler {
+public class AllocationService implements OnAllocationMatchConfirmed, OnAllocationMatched, OnAllocationMatchReleased {
 
     private final ForecastService forecastService;
     private final ContractService contractService;
     private final ForecastToRichAllocationsMapper forecastToRichAllocationsMapper;
     private final RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper;
-    private final AuditService auditService;
     private final AuditFactory auditFactory;
     private final AllocationDao allocationDao;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final IdFactory idFactory;
+    private final WithVersionCheckFailedRetry<Optional<Allocation>> versionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
 
     @Inject
     public AllocationService(ForecastService forecastService,
                              ContractService contractService, ForecastToRichAllocationsMapper forecastToRichAllocationsMapper,
                              RichAllocationToAllocationDetailsMapper richAllocationToAllocationDetailsMapper,
-                             AuditService auditService,
                              AuditFactory auditFactory,
                              AllocationDao allocationDao,
                              NetworkParticipantServiceClient networkParticipantServiceClient,
@@ -64,7 +64,6 @@ public class AllocationService implements BookingEventHandler {
         this.contractService = contractService;
         this.forecastToRichAllocationsMapper = forecastToRichAllocationsMapper;
         this.richAllocationToAllocationDetailsMapper = richAllocationToAllocationDetailsMapper;
-        this.auditService = auditService;
         this.auditFactory = auditFactory;
         this.allocationDao = allocationDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -107,7 +106,6 @@ public class AllocationService implements BookingEventHandler {
         );
         allocation.setQuantity(quantity);
         auditFactory.populate(tenantContext, allocation);
-
         allocationDao.save(allocation);
 
         return Stream.of(forecast.getAllocations(), supply.getAllocations(), singletonList(allocation))
@@ -181,74 +179,54 @@ public class AllocationService implements BookingEventHandler {
                 .collect(toList());
     }
 
+    @Override
     public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
-        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatched.getForecastId(),
-                Allocation.getSortKey(allocationMatched.getSupplyId()))
-                .filter(allocationMatched.getTenantContext());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatched.getForecastId(),
+                    Allocation.getSortKey(allocationMatched.getSupplyId()))
+                    .filter(allocationMatched.getTenantContext());
 
-        if (optionalAllocation.isPresent()) {
-            Allocation allocation = optionalAllocation.get();
-            AllocationBooking allocationBooking = AllocationBooking.builder()
-                    .matchId(allocationMatched.getUniqueMatchId())
-                    .allocationId(allocation.getAllocationId())
-                    .bookingRequestId(allocationMatched.getParentBookingRequestId())
-                    .fFReferenceNumber(allocationMatched.getFreightForwarderReference())
-                    .build();
-
-            if (allocation.getBookings() == null) {
-                allocation.setBookings(new ArrayList<>());
+            if (optionalAllocation.isPresent()) {
+                Allocation allocation = optionalAllocation.get();
+                allocation.onAllocationMatched(allocationMatched);
+                auditFactory.populate(allocationMatched.getTenantContext(), allocation);
+                allocationDao.save(allocation);
             }
-
-            List<AllocationBooking> bookings = allocation.getBookings();
-            bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
-            bookings.add(allocationBooking);
-
-            auditFactory.populate(allocationMatched.getTenantContext(), allocation);
-            allocationDao.save(allocation);
-        }
+            return optionalAllocation;
+        });
     }
 
+    @Override
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
-        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchConfirmed.getForecastId(),
-                Allocation.getSortKey(allocationMatchConfirmed.getSupplyId()))
-                .filter(allocationMatchConfirmed.getTenantContext());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchConfirmed.getForecastId(),
+                    Allocation.getSortKey(allocationMatchConfirmed.getSupplyId()))
+                    .filter(allocationMatchConfirmed.getTenantContext());
 
-        if (optionalAllocation.isPresent()) {
-            Allocation allocation = optionalAllocation.get();
-            AllocationBooking allocationBooking = AllocationBooking.builder()
-                    .matchId(allocationMatchConfirmed.getUniqueMatchId())
-                    .allocationId(allocation.getAllocationId())
-                    .bookingRequestId(allocationMatchConfirmed.getParentBookingRequestId())
-                    .bookedTeu(allocationMatchConfirmed.getBookedTeuQuantity())
-                    .fFReferenceNumber(allocationMatchConfirmed.getFreightForwarderReference())
-                    .build();
-
-            if (allocation.getBookings() == null) {
-                allocation.setBookings(new ArrayList<>());
+            if (optionalAllocation.isPresent()) {
+                Allocation allocation = optionalAllocation.get();
+                allocation.onAllocationMatchConfirmed(allocationMatchConfirmed);
+                auditFactory.populate(allocationMatchConfirmed.getTenantContext(), allocation);
+                allocationDao.save(allocation);
             }
-
-            List<AllocationBooking> bookings = allocation.getBookings();
-            bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
-            bookings.add(allocationBooking);
-
-            auditFactory.populate(allocationMatchConfirmed.getTenantContext(), allocation);
-            allocationDao.save(allocation);
-        }
+            return optionalAllocation;
+        });
     }
 
     @Override
     public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
-        final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchReleased.getForecastId(),
-                Allocation.getSortKey(allocationMatchReleased.getSupplyId()))
-                .filter(allocationMatchReleased.getTenantContext());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Allocation> optionalAllocation = allocationDao.findOne(allocationMatchReleased.getForecastId(),
+                    Allocation.getSortKey(allocationMatchReleased.getSupplyId()))
+                    .filter(allocationMatchReleased.getTenantContext());
 
-        if (optionalAllocation.isPresent()) {
-            Allocation allocation = optionalAllocation.get();
-            if (allocation.getBookings() != null) {
-                allocation.getBookings().removeIf(releasedBooking -> allocationMatchReleased.getUniqueMatchId().equals(releasedBooking.getMatchId()));
+            if (optionalAllocation.isPresent()) {
+                Allocation allocation = optionalAllocation.get();
+                allocation.onAllocationMatchReleased(allocationMatchReleased);
+                auditFactory.populate(allocationMatchReleased.getTenantContext(), allocation);
+                allocationDao.save(allocation);
             }
-            auditFactory.populate(allocationMatchReleased.getTenantContext(), allocation);
-            allocationDao.save(allocation);
-        }
+            return optionalAllocation;
+        });
     }
 }

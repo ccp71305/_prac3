@@ -101,7 +101,6 @@ public class ScheduleProcessorTask {
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
                     if (canonicalSchedules != null) {
-                        informationLogger.addInfoLog(String.format("Canonical Schedules after validation: %d", canonicalSchedules.size()));
                         Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
                         portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
                     }

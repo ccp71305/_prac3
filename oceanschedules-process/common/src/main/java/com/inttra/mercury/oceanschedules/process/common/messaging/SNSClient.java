@@ -6,15 +6,9 @@ import com.amazonaws.services.sns.model.PublishRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import lombok.extern.slf4j.Slf4j;
-
-import java.io.IOException;
-
-import static com.amazonaws.retry.RetryUtils.isClockSkewError;
-import static com.amazonaws.retry.RetryUtils.isRetryableServiceException;
-import static com.amazonaws.retry.RetryUtils.isThrottlingException;
 
 @Slf4j
 @Singleton

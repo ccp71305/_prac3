@@ -4,15 +4,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.WorkflowAware;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@Data
-@NoArgsConstructor
 @AllArgsConstructor
-public final class MetaData implements WorkflowAware {
+@NoArgsConstructor
+@Getter
+public class MetaData implements WorkflowAware {
+
     private String messageId;
     private String workflowId;
     private String rootWorkflowId;
@@ -20,4 +21,5 @@ public final class MetaData implements WorkflowAware {
     private String bucket;
     private String fileName;
     private Projection projections;
+
 }

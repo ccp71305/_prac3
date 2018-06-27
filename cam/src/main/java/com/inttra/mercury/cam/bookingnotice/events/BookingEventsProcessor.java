@@ -16,7 +16,8 @@ import java.util.List;
 public class BookingEventsProcessor implements BookingEventHandler {
     private final BookingTerminationCommandHandler bookingTerminationCommandHandler;
     private final ExternalConfirmCommandHandler externalConfirmCommandHandler;
-    private final BookingEventHandler[] bookingEventHandlers;
+    private final SupplyMatchEventHandler supplyMatchEventHandler;
+    private final AllocationMatchEventHandler allocationMatchEventHandler;
     private final AmendConfirmCommandHandler amendConfirmCommandHandler;
     private final AllocationMatchCommandHandler allocationMatchCommandHandler;
     private final SupplyMatchCommandHandler supplyMatchCommandHandler;
@@ -28,57 +29,48 @@ public class BookingEventsProcessor implements BookingEventHandler {
             ExternalConfirmCommandHandler externalConfirmCommandHandler,
             SupplyMatchEventHandler supplyMatchEventHandler,
             AllocationMatchEventHandler allocationMatchEventHandler,
-            AmendConfirmCommandHandler amendConfirmCommandHandler, AllocationMatchCommandHandler allocationMatchCommandHandler, SupplyMatchCommandHandler supplyMatchCommandHandler, BookingNoticeStateProcessor bookingNoticeStateProcessor) {
+            AmendConfirmCommandHandler amendConfirmCommandHandler,
+            AllocationMatchCommandHandler allocationMatchCommandHandler,
+            SupplyMatchCommandHandler supplyMatchCommandHandler,
+            BookingNoticeStateProcessor bookingNoticeStateProcessor) {
         this.bookingTerminationCommandHandler = bookingTerminationCommandHandler;
         this.externalConfirmCommandHandler = externalConfirmCommandHandler;
+        this.supplyMatchEventHandler = supplyMatchEventHandler;
+        this.allocationMatchEventHandler = allocationMatchEventHandler;
         this.amendConfirmCommandHandler = amendConfirmCommandHandler;
         this.allocationMatchCommandHandler = allocationMatchCommandHandler;
         this.supplyMatchCommandHandler = supplyMatchCommandHandler;
         this.bookingNoticeStateProcessor = bookingNoticeStateProcessor;
-
-        bookingEventHandlers = new BookingEventHandler[]{supplyMatchEventHandler, allocationMatchEventHandler};
     }
 
     @Override
     public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
-        for (BookingEventHandler handler : bookingEventHandlers) {
-            handler.onAllocationMatched(allocationMatched);
-        }
-    }
-
-    @Override
-    public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
-        for (BookingEventHandler handler : bookingEventHandlers) {
-            handler.onSupplyMatched(supplyMatched);
-        }
+        allocationMatchEventHandler.onAllocationMatched(allocationMatched);
     }
 
     @Override
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
-        for (BookingEventHandler handler : bookingEventHandlers) {
-            handler.onAllocationMatchConfirmed(allocationMatchConfirmed);
-        }
+        allocationMatchEventHandler.onAllocationMatchConfirmed(allocationMatchConfirmed);
     }
 
     @Override
     public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
-        for (BookingEventHandler handler : bookingEventHandlers) {
-            handler.onAllocationMatchReleased(allocationMatchReleased);
-        }
+        allocationMatchEventHandler.onAllocationMatchReleased(allocationMatchReleased);
+    }
+
+    @Override
+    public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
+        supplyMatchEventHandler.onSupplyMatched(supplyMatched);
     }
 
     @Override
     public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
-        for (BookingEventHandler handler : bookingEventHandlers) {
-            handler.onSupplyMatchConfirmed(supplyMatchConfirmed);
-        }
+        supplyMatchEventHandler.onSupplyMatchConfirmed(supplyMatchConfirmed);
     }
 
     @Override
     public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
-        for (BookingEventHandler handler : bookingEventHandlers) {
-            handler.onSupplyMatchReleased(supplyMatchReleased);
-        }
+        supplyMatchEventHandler.onSupplyMatchReleased(supplyMatchReleased);
     }
 
     @Override

@@ -13,10 +13,12 @@ import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
-import org.junit.Test;
-
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class OceanSchedulesStagingProcessorModuleTest {
 
     @Mocked
@@ -47,18 +49,17 @@ public class OceanSchedulesStagingProcessorModuleTest {
      * Test new instance
      */
     @Test
-    public void newInstance() throws  Exception {
+    public void newInstance() throws Exception {
         OceanSchedulesStagingProcessorModule oceanSchedulesStagingProcessorModule = new OceanSchedulesStagingProcessorModule(oceanSchedulesLoaderConfig);
         OceanSchedulesLoaderConfig config = Deencapsulation.getField(oceanSchedulesStagingProcessorModule, "configuration");
         assertEquals(oceanSchedulesLoaderConfig, config);
     }
 
-
     /**
      * Test SQS listener
      */
     @Test
-    public void tnewSqsListener() throws  Exception {
+    public void tnewSqsListener() throws Exception {
         String inQueueUrl = "inQueueUrl";
         new MockUp<AwsConfig>() {
             @Mock

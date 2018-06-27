@@ -20,14 +20,13 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.loader.tasks.OceanScheduleLoaderTask;
-import io.searchbox.client.JestClient;
-
 import java.time.Clock;
 
 /**
  * Manage binding for injection
  */
 public class OceanSchedulesLoaderModule extends AbstractModule {
+
     private final OceanSchedulesLoaderConfig configuration;
 
     public OceanSchedulesLoaderModule(OceanSchedulesLoaderConfig config) {
@@ -52,7 +51,6 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
         bind(Listener.class).to(SQSListener.class);
         bind(Clock.class).toInstance(Clock.systemUTC());
 
-
     }
 
     @Provides
@@ -64,7 +62,7 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
     @Provides
     @Singleton
     public SQSListener sqsListener(final SQSClient sqsClient,
-                                   final OceanScheduleLoaderTask processorTask) {
+            final OceanScheduleLoaderTask processorTask) {
         return new SQSListener(
                 sqsClient,
                 configuration.getAwsConfig().getWaitTimeSeconds(),

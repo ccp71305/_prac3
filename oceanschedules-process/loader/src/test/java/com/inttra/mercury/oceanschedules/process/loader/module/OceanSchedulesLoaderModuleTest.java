@@ -19,13 +19,15 @@ import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import vc.inreach.aws.request.AWSSigner;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-
+@RunWith(JMockit.class)
 public class OceanSchedulesLoaderModuleTest {
 
     @Mocked
@@ -56,7 +58,7 @@ public class OceanSchedulesLoaderModuleTest {
      * Test new instance
      */
     @Test
-    public void newInstance() throws  Exception {
+    public void newInstance() throws Exception {
         OceanSchedulesLoaderModule oceanSchedulesLoaderModule = new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig);
         OceanSchedulesLoaderConfig config = Deencapsulation.getField(oceanSchedulesLoaderModule, "configuration");
         assertEquals(oceanSchedulesLoaderConfig, config);
@@ -75,7 +77,7 @@ public class OceanSchedulesLoaderModuleTest {
             }
         };
 
-        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
+        final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         OceanSchedulesLoaderConfig config = injector.getBinding(OceanSchedulesLoaderConfig.class).getProvider().get();
         assertEquals(esNode, config.getEsConfig().getEndpointUrl());
 
@@ -85,7 +87,7 @@ public class OceanSchedulesLoaderModuleTest {
      * Test SQS listener
      */
     @Test
-    public void tnewSqsListener() throws  Exception {
+    public void tnewSqsListener() throws Exception {
         String inQueueUrl = "inQueueUrl";
         new MockUp<BaseAWSConfig>() {
             @Mock
@@ -101,21 +103,22 @@ public class OceanSchedulesLoaderModuleTest {
         assertEquals(inQueueUrl, expectedQueueUrl);
     }
 
-
     /**
      * Test JestModule
      */
     @Test
     public void testJestClient(@Mocked AWSCredentialsProvider awsCredentialsProvider,
-                               @Mocked AwsRegionProvider awsRegionProvider,
-                               @Mocked AWSSigner awsSigner,
-                               @Mocked AWSSigningRequestInterceptor awsSigningRequestInterceptor) {
-        new Expectations() {{
-            elasticSearchConfig.getEndpointUrl();
-            result = "search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com";
-        }};
+            @Mocked AwsRegionProvider awsRegionProvider,
+            @Mocked AWSSigner awsSigner,
+            @Mocked AWSSigningRequestInterceptor awsSigningRequestInterceptor) {
+        new Expectations() {
+            {
+                elasticSearchConfig.getEndpointUrl();
+                result = "search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com";
+            }
+        };
 
-        final Injector injector =  Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
+        final Injector injector = Guice.createInjector(new OceanSchedulesLoaderModule(oceanSchedulesLoaderConfig));
         JestClient jestClient = injector.getBinding(JestClient.class).getProvider().get();
         assertNotNull(jestClient);
 

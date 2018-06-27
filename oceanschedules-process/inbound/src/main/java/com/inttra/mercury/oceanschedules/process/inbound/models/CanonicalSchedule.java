@@ -1,15 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models;
 
-import com.google.common.base.Strings;
-import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.io.Serializable;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 /**
  * Holds a Canonical Schedule Object POJO
@@ -18,6 +14,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 public class CanonicalSchedule implements Serializable {
+
     private LocalDateTime interchangeTimestamp;
     private String actionType;
     private LocalDateTime documentTimestamp;
@@ -33,5 +30,3 @@ public class CanonicalSchedule implements Serializable {
     private String serviceName;
     private List<Port> ports;
 }
-
-

@@ -6,7 +6,10 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
-import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchReleased;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchReleased;
 import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
 import com.inttra.mercury.cam.contract.exceptions.CannotAddContractException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
@@ -14,7 +17,6 @@ import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Account;
-import com.inttra.mercury.cam.contract.model.AllocationBooking;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
@@ -25,17 +27,16 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,8 @@ import static java.util.stream.Collectors.toList;
 
 @Singleton
 @Slf4j
-public class ContractService implements BookingEventHandler {
+public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchReleased,
+        OnAllocationMatchConfirmed, OnAllocationMatchReleased {
     private final ContractDao contractDao;
     private final AuditService auditService;
     private final AuditFactory auditFactory;
@@ -53,6 +55,7 @@ public class ContractService implements BookingEventHandler {
     private final ContractTrackerService contractTrackerService;
     private final CustomerService customerService;
     private final ContractsSortComparator sortingComparator;
+    private final WithVersionCheckFailedRetry<Optional<Contract>> versionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
 
     @Inject
     public ContractService(final ContractDao contractDao,
@@ -244,87 +247,63 @@ public class ContractService implements BookingEventHandler {
         });
     }
 
+    @Override
     public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
-        final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchConfirmed.getContractId())
-                .filter(allocationMatchConfirmed.getTenantContext());
-        if (contractOptional.isPresent()) {
-            final Contract contract = contractOptional.get();
-
-            final AllocationBooking allocationBooking = AllocationBooking.builder()
-                    .matchId(allocationMatchConfirmed.getUniqueMatchId())
-                    .allocationId(allocationMatchConfirmed.getAllocationId())
-                    .bookingRequestId(allocationMatchConfirmed.getParentBookingRequestId())
-                    .bookedTeu(allocationMatchConfirmed.getBookedTeuQuantity())
-                    .fFReferenceNumber(allocationMatchConfirmed.getFreightForwarderReference())
-                    .build();
-
-            if (contract.getBookings() == null) {
-                contract.setBookings(new ArrayList<>());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchConfirmed.getContractId())
+                    .filter(allocationMatchConfirmed.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onAllocationMatchConfirmed(allocationMatchConfirmed);
+                auditFactory.populate(allocationMatchConfirmed.getTenantContext(), contract);
+                contractDao.save(contract);
             }
-
-            List<AllocationBooking> bookings = contract.getBookings();
-            bookings.removeIf(oldBooking -> allocationBooking.getMatchId().equals(oldBooking.getMatchId()));
-            bookings.add(allocationBooking);
-
-            auditFactory.populate(allocationMatchConfirmed.getTenantContext(), contract);
-            contractDao.save(contract);
-        }
+            return contractOptional;
+        });
     }
 
     @Override
     public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
-        final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchReleased.getContractId())
-                .filter(allocationMatchReleased.getTenantContext());
-        if (contractOptional.isPresent()) {
-            final Contract contract = contractOptional.get();
-
-            if (contract.getBookings() != null) {
-                contract.getBookings().removeIf(oldBooking -> allocationMatchReleased.getUniqueMatchId().equals(oldBooking.getMatchId()));
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchReleased.getContractId())
+                    .filter(allocationMatchReleased.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onAllocationMatchReleased(allocationMatchReleased);
                 auditFactory.populate(allocationMatchReleased.getTenantContext(), contract);
                 contractDao.save(contract);
             }
-        }
+            return contractOptional;
+        });
     }
 
     @Override
     public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
-        final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchConfirmed.getContractId())
-                .filter(supplyMatchConfirmed.getTenantContext());
-        if (contractOptional.isPresent()) {
-            final Contract contract = contractOptional.get();
-
-            final SupplyBooking supplyBooking = SupplyBooking.builder()
-                    .supplyId(supplyMatchConfirmed.getSupplyId())
-                    .bookingRequestId(supplyMatchConfirmed.getParentBookingRequestId())
-                    .bookedTeu(supplyMatchConfirmed.getBookedTeuQuantity())
-                    .fFReferenceNumber(supplyMatchConfirmed.getFreightForwarderReference())
-                    .build();
-
-            if (contract.getSupplyBookings() == null) {
-                contract.setSupplyBookings(new ArrayList<>());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchConfirmed.getContractId())
+                    .filter(supplyMatchConfirmed.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onSupplyMatchConfirmed(supplyMatchConfirmed);
+                auditFactory.populate(supplyMatchConfirmed.getTenantContext(), contract);
+                contractDao.save(contract);
             }
-
-            List<SupplyBooking> supplyBookings = contract.getSupplyBookings();
-            supplyBookings.removeIf(oldBooking -> supplyBooking.getBookingRequestId().equals(oldBooking.getBookingRequestId()));
-            supplyBookings.add(supplyBooking);
-
-            auditFactory.populate(supplyMatchConfirmed.getTenantContext(), contract);
-            contractDao.save(contract);
-        }
+            return contractOptional;
+        });
     }
 
     @Override
     public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
-        final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchReleased.getContractId())
-                .filter(supplyMatchReleased.getTenantContext());
-        if (contractOptional.isPresent()) {
-            final Contract contract = contractOptional.get();
-
-            if (contract.getBookings() != null) {
-                contract.getBookings().removeIf(oldBooking -> supplyMatchReleased.getParentBookingRequestId().equals(oldBooking.getBookingRequestId()));
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchReleased.getContractId())
+                    .filter(supplyMatchReleased.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onSupplyMatchReleased(supplyMatchReleased);
                 auditFactory.populate(supplyMatchReleased.getTenantContext(), contract);
                 contractDao.save(contract);
             }
-        }
+            return contractOptional;
+        });
     }
 }

@@ -10,17 +10,15 @@ import com.amazonaws.services.s3.model.PartETag;
 import com.amazonaws.services.s3.model.UploadPartRequest;
 import com.amazonaws.services.s3.model.UploadPartResult;
 import com.google.common.base.Strings;
-import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.ws.rs.ProcessingException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import javax.ws.rs.ProcessingException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class will provide access to uploading large files via S3s multipart upload process
@@ -54,6 +52,7 @@ public class MultiPartUploader {
 
     /**
      * Get destination bucket name where contents will be stored
+     *
      * @return String
      */
     public String getBucket() {
@@ -62,6 +61,7 @@ public class MultiPartUploader {
 
     /**
      * Get destination object name where contents will be stored
+     *
      * @return String
      */
     public String getObjectName() {
@@ -70,6 +70,7 @@ public class MultiPartUploader {
 
     /**
      * Get the response from initial multipart upload request
+     *
      * @return InitiateMultipartUploadResult
      */
     public InitiateMultipartUploadResult getInitResponse() {
@@ -78,6 +79,7 @@ public class MultiPartUploader {
 
     /**
      * Get total number of parts which were uploaded
+     *
      * @return int
      */
     public int getTotalParts() {
@@ -86,6 +88,7 @@ public class MultiPartUploader {
 
     /**
      * Get list PartETags - results of uploaded parts
+     *
      * @return
      */
     public List<PartETag> getPartETags() {
@@ -94,6 +97,7 @@ public class MultiPartUploader {
 
     /**
      * Get total content size uploaded to S3
+     *
      * @return
      */
     public long getTotalContentSize() {
@@ -120,6 +124,7 @@ public class MultiPartUploader {
     /**
      * Upload given content in parts.
      * Each part will be 5M in size
+     *
      * @param content - Content to be uploaded
      */
     @ExternalCall(maxAttempts = 1, retryableException = SdkClientException.class)
@@ -134,22 +139,22 @@ public class MultiPartUploader {
         try {
             long contentLength = content.length();
             long currentPosition = 0;
-            while(currentPosition < contentLength) {
+            while (currentPosition < contentLength) {
                 totalParts++;
 
                 // Last part can be less than 5 MB. Adjust part size.
                 partSize = Math.min(partSize, (contentLength - currentPosition));
                 InputStream partStream = getNextPartAsStream(content, currentPosition, partSize);
 
-                 // Create request to upload a part.
+                // Create request to upload a part.
                 String uploadId = initResponse.getUploadId();
                 UploadPartRequest uploadRequest = new UploadPartRequest()
-                            .withBucketName(bucket)
-                            .withKey(objectName)
-                            .withUploadId(uploadId)
-                            .withPartNumber(totalParts)
-                            .withInputStream(partStream)
-                            .withPartSize(partSize);
+                        .withBucketName(bucket)
+                        .withKey(objectName)
+                        .withUploadId(uploadId)
+                        .withPartNumber(totalParts)
+                        .withInputStream(partStream)
+                        .withPartSize(partSize);
 
                 // Upload part and add response to our list.
                 UploadPartResult uploadPartResult = s3Client.uploadPart(uploadRequest);
@@ -168,7 +173,7 @@ public class MultiPartUploader {
     }
 
     private InputStream getNextPartAsStream(String content, long currentPosition, long partSize) {
-        String part = content.substring((int)currentPosition, (int)(currentPosition + partSize));
+        String part = content.substring((int) currentPosition, (int) (currentPosition + partSize));
         return new ByteArrayInputStream(part.getBytes());
     }
 

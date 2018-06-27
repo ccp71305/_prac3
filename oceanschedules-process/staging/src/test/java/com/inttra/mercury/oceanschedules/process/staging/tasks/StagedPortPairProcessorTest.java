@@ -10,10 +10,15 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;
@@ -30,25 +35,19 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoder;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
-import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
 @RunWith(JMockit.class)
 public class StagedPortPairProcessorTest {
+
     private final static String S3A_PREFIX = "s3a://";
     private final static String mockedExceptionMsg = "Mocked Failure";
     @Mocked
@@ -72,15 +71,17 @@ public class StagedPortPairProcessorTest {
     @Mocked
     private SparkSession sparkSession;
 
+    @Mocked
+    private InformationLogger informationLogger;
+
     private StagedPortPairProcessor stagedPortPairProcessor;
 
     /**
      * Setup before each test
      */
-
     @Before
     public void setUp() throws Exception {
-        stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
+        stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService, informationLogger);
     }
 
     /**
@@ -109,14 +110,13 @@ public class StagedPortPairProcessorTest {
             @Mocked AmazonS3ClientBuilder amazonS3ClientBuilder,
             @Mocked AmazonSQSClientBuilder amazonSQSClientBuilder,
             @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder
-    ) throws Exception{
+    ) throws Exception {
         final Injector injector = Guice.createInjector(new OceanSchedulesStagingProcessorModule(oceanSchedulesLoaderConfig));
         StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
 
         OceanSchedulesLoaderConfig actualConfig = Deencapsulation.getField(processor, "oceanSchedulesLoaderConfig");
         assertEquals(oceanSchedulesLoaderConfig, actualConfig);
     }
-
 
     /**
      * Test moveStagingFilesToLoader method - No files to process
@@ -127,10 +127,14 @@ public class StagedPortPairProcessorTest {
         String carrierStagingFolder = "stage_folder/scac";
         String destinationBucket = "out-bucket";
         String carrierLoaderFolder = "out_folder/scac";
-        new Expectations() {{
-            s3WorkspaceService.getObjectListing (anyString, anyString, anyString);
-            result = null;
-        }};
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getObjectListing(anyString, anyString, anyString);
+                result = null;
+            }
+        };
+
         boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "moveStagingFilesToLoader",
                 sourceBucket, carrierStagingFolder, destinationBucket, carrierLoaderFolder);
@@ -142,23 +146,27 @@ public class StagedPortPairProcessorTest {
      */
     @Test(expected = SdkClientException.class)
     public void testMoveStagingFilesToLoaderCopyError(@Mocked ObjectListing objectListing,
-                                                      @Mocked S3ObjectSummary objectSummary) {
+            @Mocked S3ObjectSummary objectSummary) {
         String sourceBucket = "in_bucket";
         String carrierStagingFolder = "stage_folder/scac";
         String destinationBucket = "out-bucket";
         String carrierLoaderFolder = "out_folder/scac";
         List<S3ObjectSummary> objectSummaries = new ArrayList<>();
         objectSummaries.add(objectSummary);
-        new Expectations() {{
-            objectListing.getObjectSummaries();
-            result = objectSummaries;
-            objectSummary.getKey();
-            result = carrierStagingFolder + "/fileName";
-            s3WorkspaceService.getObjectListing (anyString, anyString, anyString);
-            result = objectListing;
-            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
-            result = new SdkClientException(mockedExceptionMsg);
-        }};
+
+        new Expectations() {
+            {
+                objectListing.getObjectSummaries();
+                result = objectSummaries;
+                objectSummary.getKey();
+                result = carrierStagingFolder + "/fileName";
+                s3WorkspaceService.getObjectListing(anyString, anyString, anyString);
+                result = objectListing;
+                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+                result = new SdkClientException(mockedExceptionMsg);
+            }
+        };
+
         boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "moveStagingFilesToLoader",
                 sourceBucket, carrierStagingFolder, destinationBucket, carrierLoaderFolder);
@@ -169,23 +177,27 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testMoveStagingFilesToLoaderValid(@Mocked ObjectListing objectListing,
-                                                  @Mocked S3ObjectSummary objectSummary) {
+            @Mocked S3ObjectSummary objectSummary) {
         String sourceBucket = "in_bucket";
         String carrierStagingFolder = "stage_folder/scac";
         String destinationBucket = "out-bucket";
         String carrierLoaderFolder = "out_folder/scac";
         List<S3ObjectSummary> objectSummaries = new ArrayList<>();
         objectSummaries.add(objectSummary);
-        new Expectations() {{
-            objectListing.getObjectSummaries();
-            result = objectSummaries;
-            objectSummary.getKey();
-            result = carrierStagingFolder + "/fileName";
-            s3WorkspaceService.getObjectListing (anyString, anyString, anyString);
-            result = objectListing;
-            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
-            s3WorkspaceService.deleteObject(anyString, anyString);
-        }};
+
+        new Expectations() {
+            {
+                objectListing.getObjectSummaries();
+                result = objectSummaries;
+                objectSummary.getKey();
+                result = carrierStagingFolder + "/fileName";
+                s3WorkspaceService.getObjectListing(anyString, anyString, anyString);
+                result = objectListing;
+                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+                s3WorkspaceService.deleteObject(anyString, anyString);
+            }
+        };
+
         boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "moveStagingFilesToLoader",
                 sourceBucket, carrierStagingFolder, destinationBucket, carrierLoaderFolder);
@@ -197,7 +209,7 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testValidateAndSavePortPairsValid(@Mocked JavaSparkContext javaSparkContext,
-                                                  @Mocked SparkContext sparkContext) {
+            @Mocked SparkContext sparkContext) {
         String sourceBucket = "A";
         String s3CarrierSourceFolder = "B";
         String destinationBucket = "C";
@@ -206,7 +218,8 @@ public class StagedPortPairProcessorTest {
         String processDate = "F";
         final AtomicInteger createDatasetFromSQLCount = new AtomicInteger();
 
-        StagedPortPairProcessor stagedPortPairProcessor = new MockUp<StagedPortPairProcessor>() {
+
+        new MockUp<StagedPortPairProcessor>() {
             @Mock
             SparkConf createSparkConf(String scac) {
                 return sparkConf;
@@ -214,10 +227,11 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             Dataset<Row> createDatasetFromCarrierFiles(SparkSession sparkSession,
-                                                              String sourceBucket,
-                                                              String carrierSourceFolder,
-                                                              String destinationBucket,
-                                                              String carrierDestinationFolder) {
+                                                       String sourceBucket,
+                                                       String carrierSourceFolder,
+                                                       String destinationBucket,
+                                                       String carrierDestinationFolder) {
+
                 return dataset;
             }
 
@@ -229,19 +243,22 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             void createUsablePortPairDataset(SparkSession sparkSession,
-                                                     Dataset<Row> maxDates,
-                                                     Dataset<Row> portPairs) {}
+                                             Dataset<Row> maxDates,
+                                             Dataset<Row> portPairs) {
+            }
 
             @Mock
             void saveToS3(Dataset<Row> dataset,
                           String destinationBucket,
                           String destinationFolder,
-                          String processDate) {}
-        }.getMockInstance();
+                          String processDate) {
+            }
+        };
+
 
         new MockUp<Dataset>() {
             @Mock
-            long count() throws Exception{
+            long count() throws Exception {
                 return 1;
             }
         };
@@ -250,7 +267,6 @@ public class StagedPortPairProcessorTest {
                 sourceBucket, s3CarrierSourceFolder, destinationBucket, s3CarrierDestinationFolder, scacCode, processDate);
         assertTrue(createDatasetFromSQLCount.get() == 7);
     }
-
 
     /**
      * Test createSparkConf method - create SparkConf
@@ -271,7 +287,6 @@ public class StagedPortPairProcessorTest {
         assertEquals(expectedValue, sparkConf.getAppId());
     }
 
-
     /**
      * Test createDatasetFromCarrierFiles method - with Previous Folder Found
      */
@@ -288,20 +303,24 @@ public class StagedPortPairProcessorTest {
         subFolder.add(expectedValue);
         subFolder.add("D/2018-01-03");
         subFolder.add("D/2017-12-31");
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = subFolder;
-            sparkSession.read().json(anyString);
-            result = dataset;
-            dataset.persist((StorageLevel)any);
-            dataset.createOrReplaceTempView(anyString);
-            dataset.show(anyInt);
-            dataset.count();
-            result = 5;
-        }};
+
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+                sparkSession.read().json(anyString);
+                result = dataset;
+                dataset.persist((StorageLevel) any);
+                dataset.createOrReplaceTempView(anyString);
+                dataset.show(anyInt);
+                dataset.count();
+                result = 5;
+            }
+        };
+
         Dataset actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createDatasetFromCarrierFiles",
-                sparkSession, sourceBucket, carrierSourceFolder, destinationBucket, carrierDestinationFolder );
+                sparkSession, sourceBucket, carrierSourceFolder, destinationBucket, carrierDestinationFolder);
         assertEquals(dataset, actualResult);
     }
 
@@ -315,20 +334,24 @@ public class StagedPortPairProcessorTest {
         String destinationBucket = "C";
         String carrierDestinationFolder = "D";
         List<String> subFolder = new ArrayList<>();
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = subFolder;
-            sparkSession.read().json(anyString);
-            result = dataset;
-            dataset.persist((StorageLevel)any);
-            dataset.createOrReplaceTempView(anyString);
-            dataset.show(anyInt);
-            dataset.count();
-            result = 5;
-        }};
+
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+                sparkSession.read().json(anyString);
+                result = dataset;
+                dataset.persist((StorageLevel) any);
+                dataset.createOrReplaceTempView(anyString);
+                dataset.show(anyInt);
+                dataset.count();
+                result = 5;
+            }
+        };
+
         Dataset actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createDatasetFromCarrierFiles",
-                sparkSession, sourceBucket, carrierSourceFolder, destinationBucket, carrierDestinationFolder );
+                sparkSession, sourceBucket, carrierSourceFolder, destinationBucket, carrierDestinationFolder);
         assertEquals(dataset, actualResult);
     }
 
@@ -367,10 +390,12 @@ public class StagedPortPairProcessorTest {
     public void testGetLatestPreviouslyProcessedPortPairsS3Error() {
         String destinationBucket = "A";
         String carrierDestinationFolder = "B";
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = new SdkClientException(mockedExceptionMsg);
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = new SdkClientException(mockedExceptionMsg);
+            }
+        };
         Deencapsulation.invoke(stagedPortPairProcessor,
                 "getLatestPreviouslyProcessedPortPairs",
                 destinationBucket, carrierDestinationFolder);
@@ -383,10 +408,12 @@ public class StagedPortPairProcessorTest {
     public void testGetLatestPreviouslyProcessedPortPairsNoS3PathExists() {
         String destinationBucket = "A";
         String carrierDestinationFolder = "B";
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = Collections.<String>emptyList();
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = Collections.<String>emptyList();
+            }
+        };
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "getLatestPreviouslyProcessedPortPairs",
                 destinationBucket, carrierDestinationFolder);
@@ -407,10 +434,12 @@ public class StagedPortPairProcessorTest {
         subFolder.add(expectedValue);
         subFolder.add("A/B/2018-01-03");
         subFolder.add("A/B/2017-12-31");
-        new Expectations() {{
-            s3WorkspaceService.listSubFolders(anyString, anyString);
-            result = subFolder;
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+            }
+        };
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "getLatestPreviouslyProcessedPortPairs",
@@ -436,9 +465,11 @@ public class StagedPortPairProcessorTest {
             void persist() {
                 return;
             }
+
             void createOrReplaceTempView(String viewName) {
                 return;
             }
+
             void show(int numRows) {
                 return;
             }
@@ -448,7 +479,7 @@ public class StagedPortPairProcessorTest {
                     "createDatasetFromSQL",
                     sparkSession, sqlCode, viewName);
         } catch (Exception e) {
-            assertEquals(mockedExceptionMsg,e.getMessage());
+            assertEquals(mockedExceptionMsg, e.getMessage());
         }
     }
 
@@ -470,9 +501,11 @@ public class StagedPortPairProcessorTest {
             void persist() {
                 return;
             }
+
             void createOrReplaceTempView(String viewName) {
                 return;
             }
+
             void show(int numRows) {
                 return;
             }
@@ -490,17 +523,18 @@ public class StagedPortPairProcessorTest {
     public void testFailedCreateUsablePortPairs() {
         Dataset macDates = new MockUp<Dataset>() {
             @Mock
-            long count() throws Exception{
+            long count() throws Exception {
                 throw new Exception(mockedExceptionMsg);
             }
         }.getMockInstance();
-        Dataset<Row> portPairs = new MockUp<Dataset<Row>>() {}.getMockInstance();
+        Dataset<Row> portPairs = new MockUp<Dataset<Row>>() {
+        }.getMockInstance();
         try {
             Deencapsulation.invoke(stagedPortPairProcessor,
                     "createUsablePortPairDataset",
                     sparkSession, macDates, portPairs);
         } catch (Exception e) {
-            assertEquals(mockedExceptionMsg,e.getMessage());
+            assertEquals(mockedExceptionMsg, e.getMessage());
         }
     }
 
@@ -512,6 +546,11 @@ public class StagedPortPairProcessorTest {
         Dataset<Row> usableDataset = new MockUp<Dataset<Row>>() {
             void createOrReplaceTempView(String viewName) {
                 assertNotNull(viewName);
+            }
+
+            @Mock
+            long count() {
+                return 100;
             }
         }.getMockInstance();
 
@@ -527,7 +566,9 @@ public class StagedPortPairProcessorTest {
                 return 100;
             }
         }.getMockInstance();
-        Dataset<Row> portPairs = new MockUp<Dataset<Row>>() {}.getMockInstance();
+
+        Dataset<Row> portPairs = new MockUp<Dataset<Row>>() {
+        }.getMockInstance();
         Deencapsulation.invoke(stagedPortPairProcessor,
                 "createUsablePortPairDataset",
                 sparkSession, macDates, portPairs);
@@ -543,7 +584,13 @@ public class StagedPortPairProcessorTest {
             void createOrReplaceTempView(String viewName) {
                 assertNotNull(viewName);
             }
+
+            @Mock
+            long count() {
+                return 100;
+            }
         }.getMockInstance();
+
 
         Dataset<Row> macDates = new MockUp<Dataset<Row>>() {
             @Mock
@@ -562,10 +609,13 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testFailedSaveToS3() {
-        new Expectations() {{
-            dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
-            result = new Exception(mockedExceptionMsg);
-        }};
+
+        new Expectations() {
+            {
+                dataset.mapPartitions((MapPartitionsFunction) any, (Encoder) any);
+                result = new Exception(mockedExceptionMsg);
+            }
+        };
 
         String destinationBucket = "destinationBucket";
         String destinationFolder = "destinationFolder";
@@ -578,7 +628,7 @@ public class StagedPortPairProcessorTest {
                     destinationFolder,
                     processDate);
         } catch (Exception e) {
-            assertEquals(mockedExceptionMsg,e.getMessage());
+            assertEquals(mockedExceptionMsg, e.getMessage());
         }
     }
 
@@ -587,16 +637,19 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testFailedWriteSaveToS3(@Mocked JavaRDD rdd) {
-        new Expectations() {{
-            dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
-            result = sparkPortPairScheduleDataset;
-            sparkPortPairScheduleDataset.javaRDD();
-            result = rdd;
-            rdd.repartition(anyInt);
-            result = rdd;
-            rdd.saveAsTextFile(anyString);
-            result = new Exception(mockedExceptionMsg);
-        }};
+
+        new Expectations() {
+            {
+                dataset.mapPartitions((MapPartitionsFunction) any, (Encoder) any);
+                result = sparkPortPairScheduleDataset;
+                sparkPortPairScheduleDataset.javaRDD();
+                result = rdd;
+                rdd.repartition(anyInt);
+                result = rdd;
+                rdd.saveAsTextFile(anyString);
+                result = new Exception(mockedExceptionMsg);
+            }
+        };
 
         String destinationBucket = "destinationBucket";
         String destinationFolder = "destinationFolder";
@@ -609,7 +662,7 @@ public class StagedPortPairProcessorTest {
                     destinationFolder,
                     processDate);
         } catch (Exception e) {
-            assertEquals(mockedExceptionMsg,e.getMessage());
+            assertEquals(mockedExceptionMsg, e.getMessage());
         }
     }
 
@@ -618,16 +671,19 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testValidSaveToS3(@Mocked JavaRDD rdd) {
-        new Expectations() {{
-            dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any);
-            result = sparkPortPairScheduleDataset;
-            sparkPortPairScheduleDataset.javaRDD();
-            result = rdd;
-            rdd.repartition(anyInt);
-            result = rdd;
-            rdd.saveAsTextFile(anyString);
-            result = null;
-        }};
+
+        new Expectations() {
+            {
+                dataset.mapPartitions((MapPartitionsFunction) any, (Encoder) any);
+                result = sparkPortPairScheduleDataset;
+                sparkPortPairScheduleDataset.javaRDD();
+                result = rdd;
+                rdd.repartition(anyInt);
+                result = rdd;
+                rdd.saveAsTextFile(anyString);
+                result = null;
+            }
+        };
 
         String destinationBucket = "destinationBucket";
         String destinationFolder = "destinationFolder";
@@ -639,12 +695,18 @@ public class StagedPortPairProcessorTest {
                 destinationFolder,
                 processDate);
 
-        new Verifications() {{
-            dataset.mapPartitions((MapPartitionsFunction)any, (Encoder)any); times = 1;
-            sparkPortPairScheduleDataset.javaRDD();  times = 1;
-            rdd.repartition(anyInt); times = 1;
-            rdd.saveAsTextFile(anyString);  times = 1;
-        }};
+        new Verifications() {
+            {
+                dataset.mapPartitions((MapPartitionsFunction) any, (Encoder) any);
+                times = 1;
+                sparkPortPairScheduleDataset.javaRDD();
+                times = 1;
+                rdd.repartition(anyInt);
+                times = 1;
+                rdd.saveAsTextFile(anyString);
+                times = 1;
+            }
+        };
     }
 
     /**
@@ -655,11 +717,11 @@ public class StagedPortPairProcessorTest {
         String destinationFolder = "destinationFolder/scac";
         String processDate = "processDate";
         String suffix = "suffix";
-        String expectedValue = destinationFolder
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + processDate
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + suffix;
+        String expectedValue = destinationFolder +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                processDate +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                suffix;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createOutputName",
@@ -677,10 +739,10 @@ public class StagedPortPairProcessorTest {
         String destinationFolder = "destinationFolder/scac/";
         String processDate = "processDate";
         String suffix = "suffix";
-        String expectedValue = destinationFolder
-                + processDate
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + suffix;
+        String expectedValue = destinationFolder +
+                processDate +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                suffix;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createOutputName",
@@ -697,10 +759,10 @@ public class StagedPortPairProcessorTest {
     public void testValidCreateS3Afilename() {
         String destinationBucket = "destinationBucket";
         String filename = "filename";
-        String expectedValue = S3A_PREFIX
-                + destinationBucket
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + filename;
+        String expectedValue = S3A_PREFIX +
+                destinationBucket +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                filename;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "createS3Afilename",
@@ -719,10 +781,12 @@ public class StagedPortPairProcessorTest {
         String s3Filename = "s3Filename";
         int partitionCount = 3;
 
-        new Expectations() {{
-            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
-            s3WorkspaceService.deleteObject(anyString, anyString);
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+                s3WorkspaceService.deleteObject(anyString, anyString);
+            }
+        };
 
         Deencapsulation.invoke(stagedPortPairProcessor,
                 "copySparkOutputToS3",
@@ -731,10 +795,14 @@ public class StagedPortPairProcessorTest {
                 s3Filename,
                 partitionCount);
 
-        new Verifications() {{
-            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString); times = partitionCount;
-            s3WorkspaceService.deleteObject( anyString, anyString); times = partitionCount+1;
-        }};
+        new Verifications() {
+            {
+                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+                times = partitionCount;
+                s3WorkspaceService.deleteObject(anyString, anyString);
+                times = partitionCount + 1;
+            }
+        };
     }
 
     /**
@@ -743,10 +811,12 @@ public class StagedPortPairProcessorTest {
     @Test(expected = SdkClientException.class)
     public void testFailedCopySparkOutputToS3() {
 
-        new Expectations() {{
-            s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
-            result = new SdkClientException(mockedExceptionMsg);
-        }};
+        new Expectations() {
+            {
+                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+                result = new SdkClientException(mockedExceptionMsg);
+            }
+        };
 
         String destinationBucket = "destinationBucket";
         String sparkOutputFilename = "sparkOutputFilename";
@@ -770,8 +840,9 @@ public class StagedPortPairProcessorTest {
         String folder = "a";
         String filename = "b";
         String expectedResult = folder
-                              + S3WorkspaceService.S3_PATH_DELIMITER
-                              + filename;
+                + S3WorkspaceService.S3_PATH_DELIMITER
+                + filename;
+
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "concatenateByS3PathDelimiter",
                 folder,
@@ -786,8 +857,8 @@ public class StagedPortPairProcessorTest {
     public void testConcatenateByS3PathDelimiterWithSlash() {
         String folder = "a/";
         String filename = "b";
-        String expectedResult = folder
-                + filename;
+        String expectedResult = folder +
+                filename;
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "concatenateByS3PathDelimiter",
                 folder,

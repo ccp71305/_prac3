@@ -194,14 +194,23 @@ public class BookingProcessorTask {
 
     private <T extends Contract> void applyService(T message, PartyRole role,
                                                    BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
-        InttraPrincipal principal = Client.builder().clientId(EDI_CLIENT).build();
+        Client principal = Client.builder().clientId(EDI_CLIENT).build();
 
+        if (message.getTransactionContact() != null) {
+            if (message.getTransactionContact().getEmails() != null
+                && message.getTransactionContact().getEmails().size() > 0) {
+                principal.setCreatedBy(message.getTransactionContact().getEmails().get(0));
+            }
+            principal.setClientName(message.getTransactionContact().getName());
+        }
+        
         Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
         if (party == null || StringUtils.isBlank(party.getPartyId())) {
             log.error("No submitter found.");
             throw new RuntimeException("No submitter found.");
         }
         principal.setCompanyId(Integer.parseInt(party.getPartyId()));
+        principal.setCompanyName(party.getPartyName());
         final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
 
     }

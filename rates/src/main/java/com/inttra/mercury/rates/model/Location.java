@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 
 @Data
 @Builder
@@ -29,6 +30,7 @@ public class Location {
     /**
      * Corresponding UNLOCODE code, optional
      */
+    @NotNull
     private String unloCode;
 
     private int countryId;

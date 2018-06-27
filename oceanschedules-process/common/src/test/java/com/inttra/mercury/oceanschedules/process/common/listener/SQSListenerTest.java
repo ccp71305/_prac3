@@ -1,21 +1,28 @@
 package com.inttra.mercury.oceanschedules.process.common.listener;
 
+import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import mockit.Deencapsulation;
 import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
@@ -24,12 +31,23 @@ public class SQSListenerTest {
     private SQSClient sqs;
 
     @Mocked
+    private AmazonSQS amazonSQS;
+
+    @Mocked
     private Consumer<List<Message>> taskProcessor;
 
-    private final int waitTimeSeconds = 3;
+    private SQSListener sqsListener;
+
+    private final int waitTimeSeconds = 1;
     private final String queueUrl = "url";
     private final int maxNumberOfMessages = 2;
     private final boolean exitOnEmptyQueue = true;
+
+
+    @Before
+    public void setUp() throws IOException {
+        sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
+    }
 
     /**
      * Test constructor without limit
@@ -47,7 +65,6 @@ public class SQSListenerTest {
      */
     @Test
     public void testConstructorWithLimit() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         boolean actualExitOnEmptyQueue = Deencapsulation.getField(sqsListener, "exitOnEmptyQueue");
         assertTrue(actualExitOnEmptyQueue);
     }
@@ -65,7 +82,6 @@ public class SQSListenerTest {
      */
     @Test
     public void testIsStopShutdownInvoked() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         sqsListener.shutdown();
         boolean shutdown = Deencapsulation.invoke(sqsListener, "isStop");
         assertTrue(shutdown);
@@ -76,7 +92,6 @@ public class SQSListenerTest {
      */
     @Test
     public void testIsStopShutdownNotInvoked() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         boolean shutdown = Deencapsulation.invoke(sqsListener, "isStop");
         assertTrue(!shutdown);
     }
@@ -86,7 +101,6 @@ public class SQSListenerTest {
      */
     @Test
     public void testSubmitMessageWithEmptyListExitTrue() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         List<Message> messages = new ArrayList<>();
         Deencapsulation.invoke(sqsListener, "submitMessage", messages);
         boolean result = Deencapsulation.invoke(sqsListener, "isStop");
@@ -98,8 +112,6 @@ public class SQSListenerTest {
      */
     @Test
     public void testSubmitMessageWithEmptyListExitFalse() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor);
-        List<Message> messages = new ArrayList<>();
         boolean result = Deencapsulation.invoke(sqsListener, "isStop");
         assertTrue(!result);
     }
@@ -109,7 +121,6 @@ public class SQSListenerTest {
      */
     @Test
     public void testSubmitMessage() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
         Deencapsulation.invoke(sqsListener, "submitMessage", messages);
@@ -124,7 +135,6 @@ public class SQSListenerTest {
      */
     @Test(expected = Exception.class)
     public void testPollAndExecuteWithException(@Mocked ReceiveMessageRequest receiveMessageRequest) {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         new Expectations() {{ // an "expectation block"
             sqs.receiveMessage(receiveMessageRequest); result = new Exception("Faked error");
         }};
@@ -137,7 +147,6 @@ public class SQSListenerTest {
     @Test
     public void testPollAndExecute(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                    @Mocked ReceiveMessageResult receiveMessageResult) {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
 
@@ -158,30 +167,30 @@ public class SQSListenerTest {
     @Test
     public void testStartupFalseExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                                  @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
 
-        new Expectations() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any); result = receiveMessageResult;
-            receiveMessageResult.getMessages(); result = messages;
-        }};
+        new MockUp<SQSClient>() {
+            @Mock
+            public List<Message> receiveMessage() {
+                return messages;
+            }
+        };
 
+
+        AtomicInteger counter = new AtomicInteger(0);
         Thread testRunner = new Thread(new Runnable() {
             @Override
             public void run() {
+                counter.incrementAndGet();
                 sqsListener.startup();
             }
         });
         testRunner.start();
-        Thread.sleep(150);
+        Thread.sleep(3000);
         sqsListener.shutdown();
+        assertEquals(1, counter.get());
 
-        new Verifications() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any);
-            taskProcessor.accept((List<Message>)any);
-            sqs.deleteMessage(anyString, anyString);
-        }};
     }
 
     /**
@@ -190,7 +199,6 @@ public class SQSListenerTest {
     @Test
     public void testStartupTrueExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                                 @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, exitOnEmptyQueue);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
 

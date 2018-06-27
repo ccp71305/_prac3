@@ -1,10 +1,8 @@
 package com.inttra.mercury.cam.bookingnotice.events;
 
-public interface BookingEventHandler {
+public interface BookingEventHandler extends OnAllocationMatched, OnAllocationMatchConfirmed, OnAllocationMatchReleased,
+        OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased {
     default void onTerminated(BookingEvent.Terminated terminated) {
-    }
-
-    default void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
     }
 
     default void onInttraConfirmed(BookingEvent.InttraConfirmed confirmed) {
@@ -16,13 +14,16 @@ public interface BookingEventHandler {
     default void onAmendConfirmed(BookingEvent.AmendConfirmed amendConfirmed) {
     }
 
-    default void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
+    default void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
     }
 
     default void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
     }
 
     default void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+    }
+
+    default void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
     }
 
     default void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
@@ -52,5 +53,6 @@ public interface BookingEventHandler {
     default void onNoSupplyMatched(BookingEvent.NoSupplyMatched noSupplyMatched) {
     }
 
-    default void onSupplyMatchCriteriaResolved(BookingEvent.SupplyMatchPredicateResolved supplyMatchPredicateResolved) {}
+    default void onSupplyMatchCriteriaResolved(BookingEvent.SupplyMatchPredicateResolved supplyMatchPredicateResolved) {
+    }
 }

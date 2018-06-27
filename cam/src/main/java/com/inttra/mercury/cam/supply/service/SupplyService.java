@@ -1,37 +1,36 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
-import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchReleased;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatched;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.NotFoundException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
-public class SupplyService implements BookingEventHandler {
+public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased {
     private final SupplyDao supplyDao;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final SupplyExternalDataCollector supplyExternalDataCollector;
@@ -41,6 +40,8 @@ public class SupplyService implements BookingEventHandler {
     private final ContractService contractService;
     private final Enricher<Supply> supplyOutboundEnricher;
     private final AuditService auditService;
+    private final AuditFactory auditFactory;
+    private final WithVersionCheckFailedRetry<Optional<Supply>> versionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
@@ -50,7 +51,7 @@ public class SupplyService implements BookingEventHandler {
                          SupplyFactory supplyFactory,
                          SupplyOutboundEnricher supplyOutboundEnricher,
                          ContractTrackerService contractTrackerService,
-                         ContractService contractService, AuditService auditService) {
+                         ContractService contractService, AuditService auditService, AuditFactory auditFactory) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -61,11 +62,12 @@ public class SupplyService implements BookingEventHandler {
         this.contractTrackerService = contractTrackerService;
         this.contractService = contractService;
         this.auditService = auditService;
+        this.auditFactory = auditFactory;
     }
 
     public Optional<Supply> findOne(TenantContext context, String supplyId) {
         Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
-                .filter(s -> s.getGlobalParticipantId() == context.getGlobalParticipantId());
+                .filter(context);
         supplyOptional.ifPresent(supplyOutboundEnricher::enrich);
         return supplyOptional;
     }
@@ -148,60 +150,48 @@ public class SupplyService implements BookingEventHandler {
 
     @Override
     public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatched.getSupplyId())
-                .filter(supplyMatched.getTenantContext());
-        if (supplyOptional.isPresent()) {
-            Supply supply = supplyOptional.get();
-            if (supply.getBookings() == null) {
-                supply.setBookings(new ArrayList<>());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatched.getSupplyId())
+                    .filter(supplyMatched.getTenantContext());
+            if (supplyOptional.isPresent()) {
+                Supply supply = supplyOptional.get();
+                supply.onSupplyMatched(supplyMatched);
+                auditFactory.populate(supplyMatched.getTenantContext(), supply);
+                supplyDao.save(supply);
             }
-            List<SupplyBooking> bookings = supply.getBookings();
-            SupplyBooking supplyBooking = SupplyBooking.builder()
-                    .bookingRequestId(supplyMatched.getParentBookingRequestId())
-                    .supplyId(supplyMatched.getSupplyId())
-                    .fFReferenceNumber(supplyMatched.getFreightForwarderReference())
-                    .build();
-            bookings.removeIf(bookingToRemove -> Objects.equals(supplyBooking.getBookingRequestId(), bookingToRemove.getBookingRequestId()));
-            bookings.add(supplyBooking);
-            supplyDao.save(supply);
-        }
+            return supplyOptional;
+        });
     }
 
     @Override
     public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatchConfirmed.getSupplyId())
-                .filter(supplyMatchConfirmed.getTenantContext());
-        if (supplyOptional.isPresent()) {
-            Supply supply = supplyOptional.get();
-            if (supply.getBookings() == null) {
-                supply.setBookings(new ArrayList<>());
+        versionCheckFailedRetry.doWithRetry(() -> {
+            Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatchConfirmed.getSupplyId())
+                    .filter(supplyMatchConfirmed.getTenantContext());
+            if (supplyOptional.isPresent()) {
+                Supply supply = supplyOptional.get();
+                supply.onSupplyMatchConfirmed(supplyMatchConfirmed);
+                auditFactory.populate(supplyMatchConfirmed.getTenantContext(), supply);
+                supplyDao.save(supply);
             }
-            List<SupplyBooking> bookings = supply.getBookings();
-            SupplyBooking supplyBooking = SupplyBooking.builder()
-                    .bookingRequestId(supplyMatchConfirmed.getParentBookingRequestId())
-                    .supplyId(supplyMatchConfirmed.getSupplyId())
-                    .fFReferenceNumber(supplyMatchConfirmed.getFreightForwarderReference())
-                    .bookedTeu(supplyMatchConfirmed.getBookedTeuQuantity())
-                    .build();
-            bookings.removeIf(bookingToRemove -> Objects.equals(supplyBooking.getBookingRequestId(), bookingToRemove.getBookingRequestId()));
-            bookings.add(supplyBooking);
-            supplyDao.save(supply);
-        }
+            return supplyOptional;
+        });
+
     }
 
     @Override
     public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatchReleased.getSupplyId())
-                .filter(supplyMatchReleased.getTenantContext());
-        if (supplyOptional.isPresent()) {
-            Supply supply = supplyOptional.get();
-            List<SupplyBooking> bookings = supply.getBookings();
-            if (bookings != null) {
-                bookings.removeIf(bookingToRemove ->
-                        Objects.equals(supplyMatchReleased.getParentBookingRequestId(), bookingToRemove.getBookingRequestId()));
+        versionCheckFailedRetry.doWithRetry(() -> {
+            Optional<Supply> supplyOptional = supplyDao.findOne(supplyMatchReleased.getSupplyId())
+                    .filter(supplyMatchReleased.getTenantContext());
+            if (supplyOptional.isPresent()) {
+                Supply supply = supplyOptional.get();
+                supply.onSupplyMatchReleased(supplyMatchReleased);
+                auditFactory.populate(supplyMatchReleased.getTenantContext(), supply);
                 supplyDao.save(supply);
             }
-        }
+            return supplyOptional;
+        });
     }
 
     private void validateQuantity(Supply changedSupply, Supply supply) {

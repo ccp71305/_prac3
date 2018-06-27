@@ -2,12 +2,14 @@ package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
-import org.junit.Before;
-import org.junit.Test;
-
+import mockit.integration.junit4.JMockit;
 import static org.junit.Assert.assertEquals;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
+@RunWith(JMockit.class)
 public class OceanSchedulesLoaderConfigTest {
+
     private OceanSchedulesLoaderConfig config = new OceanSchedulesLoaderConfig();
 
     @Test
@@ -16,11 +18,12 @@ public class OceanSchedulesLoaderConfigTest {
         ElasticSearchConfig expectedValue = new ElasticSearchConfig();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetEsConfig() {
         String fieldName = "esConfig";
         ElasticSearchConfig expectedValue = new ElasticSearchConfig();
-        assertEquals(expectedValue, ModelHelper.get(config,fieldName, expectedValue));
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
 
     @Test
@@ -29,6 +32,7 @@ public class OceanSchedulesLoaderConfigTest {
         S3Config expectedValue = new S3Config();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetS3Config() {
         String fieldName = "s3Config";
@@ -42,6 +46,7 @@ public class OceanSchedulesLoaderConfigTest {
         BaseAWSConfig expectedValue = new BaseAWSConfig();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetAwsConfig() {
         String fieldName = "awsConfig";
@@ -55,6 +60,7 @@ public class OceanSchedulesLoaderConfigTest {
         SparkConfig expectedValue = new SparkConfig();
         assertEquals(expectedValue, ModelHelper.set(config, fieldName, expectedValue));
     }
+
     @Test
     public void testGetSparkConfig() {
         String fieldName = "sparkConfig";

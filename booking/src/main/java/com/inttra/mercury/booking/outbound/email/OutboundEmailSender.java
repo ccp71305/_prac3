@@ -344,7 +344,6 @@ public class OutboundEmailSender {
                 subjectLineGenerator.populateSubject(subjectVars);
             }
 
-
             // put all available value into current contract
             for (Map.Entry<String, Object> entry : subjectVars.entrySet()) {
                 if (!vars.containsKey(entry.getKey()) || vars.get(entry.getKey()) == null) {

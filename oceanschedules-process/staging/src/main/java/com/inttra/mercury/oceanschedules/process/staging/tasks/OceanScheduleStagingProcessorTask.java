@@ -7,38 +7,45 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
  */
 @Slf4j
 public class OceanScheduleStagingProcessorTask {
+
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final SQSClient sqsClient;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
     private final EventLogger eventLogger;
+    private final InformationLogger informationLogger;
+    private final static String SUCCESS = "success";
+    private final static String FAILURE = "failure";
 
     @Inject
     public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
                                              OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                             StagedPortPairProcessor stagedPortPairProcessor, EventLogger eventLogger) {
+                                             StagedPortPairProcessor stagedPortPairProcessor, EventLogger eventLogger,
+                                             InformationLogger informationLogger) {
+
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
+        this.informationLogger = informationLogger;
     }
 
     public void process(List<Message> messages) {
@@ -59,18 +66,23 @@ public class OceanScheduleStagingProcessorTask {
             rootWorkflowId = UUID.randomUUID().toString();
             initialMetaData = buildInitialMetaData(rootWorkflowId, metaData);
             startRunEvent = publishStartRunEvent(initialMetaData, message, runId);
+            informationLogger.addInfoLog(String.format("Start Event - Staging Published with RunID: %s", runId));
             publishStartWorkflowEvent(initialMetaData, message, workflowResult);
+            informationLogger.addInfoLog(String.format("Workflow Event - Staging Published with RootWorkflowID: %s", rootWorkflowId));
             messageId = getMessageId(metaData);
             scac = getScac(metaData, messageId);
+            informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
             stagedPortPairProcessor.process(scac);
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
-            log.error("Exception processing OS loader", ex);
+            informationLogger.addErrorLog(String.format("Exception processing OS loader", ex));
             throw new RejectedExecutionException(ex);
         } finally {
             if (metaData != null && startRunEvent != null) {
-                publishCloseRunEvent(initialMetaData, message, startRunEvent, result);
+                informationLogger.addInfoLog(String.format("Close Event - Staging Published with RunID: %s", runId));
+                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.getS3Config().getS3LogPath(), true);
+                publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key);
             }
         }
     }
@@ -104,7 +116,7 @@ public class OceanScheduleStagingProcessorTask {
 
     private String getScac(MetaData metaData, String messageId) {
         Projection projections = metaData.getProjections();
-        if (projections == null ) {
+        if (projections == null) {
             throw new NullPointerException("Projection is missing from meta data for message " + messageId);
         }
         String scac = projections.getScac();
@@ -117,7 +129,7 @@ public class OceanScheduleStagingProcessorTask {
     private void sendOsLoaderMessage(MetaData stagingMetaData) throws IOException {
         String content = OBJECT_MAPPER.writeValueAsString(stagingMetaData);
         sqsClient.sendMessage(oceanSchedulesLoaderConfig.getAwsConfig().getOsLoaderQueueUrl(), content);
-        log.info("Submitted message to OS Loader");
+        informationLogger.addInfoLog("Submitted message to OS Loader");
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
@@ -133,9 +145,15 @@ public class OceanScheduleStagingProcessorTask {
     private void publishCloseRunEvent(final MetaData metaData,
                                       final Message message,
                                       final Event startRunEvent,
-                                      final boolean result) {
-        final Map<String, String> tokens = ImmutableMap.<String, String>builder()
-                .build();
+                                      final boolean result,
+                                      final String key) {
+        String status;
+        if (result) {
+            status = SUCCESS;
+        } else {
+            status = FAILURE;
+        }
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("osStagingStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
