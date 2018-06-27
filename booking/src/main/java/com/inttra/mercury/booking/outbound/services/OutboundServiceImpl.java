@@ -217,9 +217,10 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
 
-        // send push notification.
-        Event pushNotificationEvent = eventLogger.logStartRunEvent(metaData);
-        Map<String, String> pushNotificationTokens = new HashMap<>();
+        // send notification(Push & NotifyMe).
+        List<String> filteredRecipients = new ArrayList<>();
+        Event notificationEvent = eventLogger.logStartRunEvent(metaData);
+        Map<String, String> notificationTokens = new HashMap<>();
         Contract latestCustomerContract = null;
 
         Set<String> pushNotificationEmailAddresses = transactionPartyList.stream()
@@ -227,8 +228,33 @@ public class OutboundServiceImpl implements OutboundService {
             .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
 
         // filter blacklisted email
-        List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
-        pushNotificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(filteredRecipients, ","));
+        filteredRecipients.addAll(blacklistEmailService.validate(pushNotificationEmailAddresses));
+        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+        // NotifyMe is triggered only for Web Carrier based Transaction
+        if(Channel.WEB.equals(channel) && booking.calcState().isCarrierStatus()) {
+            Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
+
+            // fetch latest notifyme flag for each email address in Request/Amend transactions
+            booking.getDetails().stream()
+                .map(BookingDetail::getPayload).filter(contract -> requestAmendStateList.contains(contract.getBookingStateValue()))
+                .map(contract -> (BookingRequestContract) contract)
+                .forEach(contract -> {
+                if(contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
+                    contract.getTransactionContact().getEmails()
+                        .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
+                }
+            });
+
+            Set<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
+                .filter(x -> x.getValue()).map(Map.Entry::getKey)
+                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
+
+            // filter blacklisted email
+            filteredRecipients.addAll(blacklistEmailService.validate(notifyMeEmailAddresses));
+            notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+        }
 
         // enrich it with 0 as the ownerid , No alias resolution
         inputContract = enrich(inputContract, enrichedAttributes, 0, false);
@@ -246,7 +272,7 @@ public class OutboundServiceImpl implements OutboundService {
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
             , channel, getEmailReferences(inputContract), booking.getDetails().size());
 
-        eventLogger.logCloseRunEvent(pushNotificationEvent, true, pushNotificationTokens);
+        eventLogger.logCloseRunEvent(notificationEvent, true, notificationTokens);
 
     }
 

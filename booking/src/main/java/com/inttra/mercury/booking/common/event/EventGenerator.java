@@ -47,6 +47,8 @@ public class EventGenerator {
     public static final String TOKEN_SUBSCRIPTION_EMAILS = "subscriptionEmails";
     
     public static final String TOKEN_PUSHNOTIFICATION_EMAILS = "pushNotificationEmails";
+
+    public static final String TOKEN_NOTIFYME_EMAILS = "notifyMeEmails";
     
     public static final String TOKEN_ERRORS = "tokenErrors";
     
