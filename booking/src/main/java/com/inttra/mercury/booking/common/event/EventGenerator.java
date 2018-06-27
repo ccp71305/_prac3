@@ -30,6 +30,9 @@ public class EventGenerator {
     public static final String TOKEN_BOOKING_ID = "bookingId";
     public static final String TOKEN_SHIPMENT_ID = "shipmentId";
     public static final String TOKEN_CARRIER_REF = "carrierReferenceNumber";
+    public static final String TOKEN_SHIPPER_REF = "shipperReferenceNumber";
+    public static final String TOKEN_FORWARDER_REF = "forwardersReferenceNumber";
+
     public static final String TOKEN_BOOKER_COMPANY_ID = "bookerId";
     public static final String TOKEN_BOOKER_NAME = "bookerName";
     public static final String TOKEN_SHIPPER_ID = "shipperId";
@@ -42,6 +45,8 @@ public class EventGenerator {
     public static final String TOKEN_SUBSCRIPTION = "subscription";
     public static final String TOKEN_SUBSCRIPTION_EDI = "subscriptionEdi";
     public static final String TOKEN_SUBSCRIPTION_EMAILS = "subscriptionEmails";
+    
+    public static final String TOKEN_PUSHNOTIFICATION_EMAILS = "pushNotificationEmails";
     
     public static final String TOKEN_ERRORS = "tokenErrors";
     

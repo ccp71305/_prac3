@@ -144,12 +144,19 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_REF, 
+                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
+        tokenAccumalator.put(EventGenerator.TOKEN_FORWARDER_REF, 
+                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getForwarderId());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getForwarderName());
+
         tokenAccumalator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumalator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
         
@@ -221,7 +228,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filter blacklisted email
         List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
-        pushNotificationTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+        pushNotificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(filteredRecipients, ","));
 
         outboundEmailSender.sendPushNotificationEmail(currentContract, getLatestCustomerContract(booking)
             ,filteredRecipients, channel, getEmailReferences(currentContract), booking.getDetails().size());
