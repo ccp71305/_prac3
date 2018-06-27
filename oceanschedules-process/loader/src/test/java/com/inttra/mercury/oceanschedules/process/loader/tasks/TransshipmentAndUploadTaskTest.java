@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
@@ -43,11 +44,14 @@ public class TransshipmentAndUploadTaskTest {
     @Mocked
     JavaSparkContext javaSparkContext;
 
+    @Mocked
+    private InformationLogger informationLogger;
+
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
 
     @Before
     public void setUp() throws Exception {
-        transshipmentAndUploadTask = new TransshipmentAndUploadTask(oceanSchedulesLoaderConfig, s3WorkspaceService, elasticsearchUtil);
+        transshipmentAndUploadTask = new TransshipmentAndUploadTask(oceanSchedulesLoaderConfig, s3WorkspaceService, elasticsearchUtil, informationLogger);
     }
 
     @Test

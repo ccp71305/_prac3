@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.loader.tasks;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
@@ -43,14 +44,17 @@ public class TransshipmentAndUploadTask {
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
     private final ElasticSearchUtil elasticsearchUtil;
+    private final InformationLogger informationLogger;
 
     @Inject
     public TransshipmentAndUploadTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-            S3WorkspaceService s3WorkspaceService,
-            ElasticSearchUtil elasticsearchUtil) {
+                                      S3WorkspaceService s3WorkspaceService,
+                                      ElasticSearchUtil elasticsearchUtil,
+                                      InformationLogger informationLogger) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
         this.elasticsearchUtil = elasticsearchUtil;
+        this.informationLogger = informationLogger;
     }
 
     /**
@@ -70,7 +74,7 @@ public class TransshipmentAndUploadTask {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             // TODO: Make this an event for event tracking api
-            log.info("OS Loader Processor - Started");
+            informationLogger.addInfoLog("OS Loader Processor - Started");
             final LocalDateTime processDateTime = LocalDateTime.now();
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
@@ -89,10 +93,10 @@ public class TransshipmentAndUploadTask {
             }
 
             // TODO: Make this an event for event tracking api
-            log.info("OS Loader Processor - Completed");
+            informationLogger.addInfoLog("OS Loader Processor - Completed");
         } catch (Exception e) {
             // TODO: Make this an event for event tracking api
-            log.info("OS Loader Processor - Failed");
+            informationLogger.addInfoLog("OS Loader Processor - Failed");
             throw e;
         }
     }
@@ -102,7 +106,7 @@ public class TransshipmentAndUploadTask {
         ObjectListing s3CarrierObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierFolder, null);
         if (s3CarrierObjects == null || s3CarrierObjects.getObjectSummaries().size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierFolder);
-            log.warn("Could not find files in S3 Path {}", s3Location);
+            informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
             return false;
         }
         return true;
@@ -114,10 +118,12 @@ public class TransshipmentAndUploadTask {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
 
                 Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
+                informationLogger.addInfoLog(String.format("Port Pairs being processed: %d", portPairs.count()));
                 createTransshipmentDataset(javaSparkContext, sparkSession);
 
                 // Get carrier ID from port pairs
                 String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
+                informationLogger.addInfoLog(String.format("Carrier ID: %s", carrierId));
 
                 // Get service transshipment port rows for the given carrier ID
                 Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
@@ -131,7 +137,7 @@ public class TransshipmentAndUploadTask {
                 } else {
                     esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
                 }
-
+                informationLogger.addInfoLog(String.format("Total Port Pairs being saved: %d", esUpload.count()));
                 JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
             }
         }
@@ -154,7 +160,7 @@ public class TransshipmentAndUploadTask {
 
         String sourceFolder = getLatestCarrierSubFolder(s3WorkspaceBucket, carrierCurrentFolder);
         sourceFolder = createSparkPath(s3WorkspaceBucket, sourceFolder);
-        log.info("Reading from {}", sourceFolder);
+        informationLogger.addInfoLog(String.format("Reading from %s", sourceFolder));
 
         return SparkUtil.createPortPairDataset(sparkSession, sourceFolder);
     }
