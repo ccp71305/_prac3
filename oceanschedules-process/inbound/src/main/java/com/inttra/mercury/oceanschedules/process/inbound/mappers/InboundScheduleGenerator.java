@@ -63,6 +63,7 @@ public class InboundScheduleGenerator {
                 informationLogger.addInfoLog(String.format("Canonical Schedules before validation: %d", canonicalSchedules.size()));
                 canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
                 canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
+                informationLogger.addInfoLog(String.format("Canonical Schedules after validation: %d", canonicalSchedules.size()));
                 if (!canonicalSchedules.isEmpty()) {
                     canonicalSchedules.forEach(enrichCanonicalSchedule());
                     return canonicalSchedules;
