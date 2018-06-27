@@ -13,7 +13,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
@@ -36,7 +36,7 @@ public class ContainerTrackingServiceTest {
 		Mockito.when(bookingService.getBookings(Mockito.eq(actor), Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking0, booking1));
 
 		ContainerTrackingEventDao containerTrackingEventDao = Mockito.mock(ContainerTrackingEventDao.class);
-		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
 		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
 		Optional<Booking> result = containerTrackingService.getBooking(actor, carrierId, carrierReferenceNumber);
@@ -58,7 +58,7 @@ public class ContainerTrackingServiceTest {
 		Mockito.when(bookingService.getBookings(Mockito.eq(actor), Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking0));
 
 		ContainerTrackingEventDao containerTrackingEventDao = Mockito.mock(ContainerTrackingEventDao.class);
-		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
 		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
 		Optional<Booking> result = containerTrackingService.getBooking(actor, carrierId, carrierReferenceNumber);
@@ -83,7 +83,7 @@ public class ContainerTrackingServiceTest {
 
 		ContainerTrackingEventDao containerTrackingEventDao = Mockito.mock(ContainerTrackingEventDao.class);
 
-		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByScacCode(Mockito.anyString())).thenReturn(Optional.empty());
 
 		Map<String, Optional<NetworkParticipant>> byScac = new HashMap<String, Optional<NetworkParticipant>>();
@@ -123,7 +123,7 @@ public class ContainerTrackingServiceTest {
 		NetworkParticipant carrier = Mockito.mock(NetworkParticipant.class);
 		Mockito.when(carrier.getInttraCompanyId()).thenReturn(carrierId);
 		
-		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByScacCode(Mockito.anyString())).thenReturn(Optional.of(carrier));
 
 		Map<String, Optional<NetworkParticipant>> byScac = new HashMap<String, Optional<NetworkParticipant>>();
@@ -184,7 +184,7 @@ public class ContainerTrackingServiceTest {
 		NetworkParticipant carrier = Mockito.mock(NetworkParticipant.class);
 		Mockito.when(carrier.getInttraCompanyId()).thenReturn(carrierId);
 		
-		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByScacCode(Mockito.anyString())).thenReturn(Optional.of(carrier));
 
 		Map<String, Optional<NetworkParticipant>> byScac = new HashMap<String, Optional<NetworkParticipant>>();

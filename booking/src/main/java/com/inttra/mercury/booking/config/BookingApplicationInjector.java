@@ -23,8 +23,6 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
@@ -106,8 +104,6 @@ public class BookingApplicationInjector extends AbstractModule {
         	bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
-        
-        bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         
         install(new ExternalWrapperModule());
     }

@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -17,7 +16,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
@@ -32,12 +31,12 @@ public class ContainerTrackingService {
 
 	private BookingService bookingService;
 	
-	private NetworkParticipantService networkParticipantService;
+	private NetworkParticipantServiceImpl networkParticipantService;
 
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
 			BookingService bookingService,
-			NetworkParticipantService networkParticipantService) {
+			NetworkParticipantServiceImpl networkParticipantService) {
 		this.containerTrackingEventDao = containerTrackingEventDao;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
