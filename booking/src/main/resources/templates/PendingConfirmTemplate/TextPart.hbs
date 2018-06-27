@@ -1064,7 +1064,9 @@ CHARGE ACKNOWLEDGEMENTS
 {{~#each Contract.acknowledgedCharges }}
    Charge Type:  {{ chargeType.description }}
    Charge Note:  {{ chargeNote }}
-{{/each ~}}
+{{else }}
+   Not Provided
+{{~/each ~}}
 
 {{!-- Clean line break --}}
 

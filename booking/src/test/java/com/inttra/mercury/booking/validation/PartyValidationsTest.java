@@ -74,17 +74,18 @@ public class PartyValidationsTest {
   }
 
     @Test
-    public void checkFreightCharges() {
+    public void checkCharges() {
         TransactionParty freightParty = TestSupport.getTestTransactionParty();
         freightParty.setPartyRole(PartyRole.FreightPayer.toString());
         Charge charge = Charge.builder().chargeType(ChargeType.AllCharges).paymentTerm(PaymentTermType.ThirdPartyToPay).build();
-        freightParty.setCharges(Arrays.asList(charge));
+        freightParty.setCharges(Arrays.asList(charge, charge));
         TransactionParty bookerPartyWithNoCharges = TransactionParty.builder().partyRole(PartyRole.Booker.toString()).build();
         bookingRequestContract.setParties(Arrays.asList(freightParty, bookerPartyWithNoCharges));
-        List<ValidationError> errors = validations.checkFreightPayerCharges(bookingRequestContract, validationContext);
+        List<ValidationError> errors = validations.checkForCharges(bookingRequestContract, validationContext);
         Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.size(), 3);
         Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_214002);
+        Assert.assertEquals(errors.get(2).getCode(), PartyValidations.ERROR_221039);
     }
 
   @Test

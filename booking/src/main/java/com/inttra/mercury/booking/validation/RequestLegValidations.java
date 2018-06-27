@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
@@ -280,7 +281,8 @@ public class RequestLegValidations {
                             if ( arrivalDate != null && departureDate != null && ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
                                 errors.add(ValidationError.builder(messages,ERROR_200108)
                                         .datevalue1(arrivalDateString)
-                                        .placeOfDischarge(arrivalLocation.getIdentifierValue() == null ? "" : arrivalLocation.getIdentifierValue())
+                                        .placeOfDischarge(Strings.nullToEmpty(arrivalLocation.getCity()))
+                                        .placeOfLoad(Strings.nullToEmpty(departureLocation.getCity()))
                                         .transportstage(stageType == null ? "" : stageType.getDescription())
                                         .datevalue2(departureDateString)
                                         .build());

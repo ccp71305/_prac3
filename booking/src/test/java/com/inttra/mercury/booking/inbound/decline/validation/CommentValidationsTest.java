@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.inbound.decline.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.Arrays;
@@ -26,7 +25,7 @@ public class CommentValidationsTest {
 
     @Test
     public void testCarrierCommentsExists() {
-        declineMessage.setCarrierComments(Arrays.asList(TestSupport.genRandomString("COMMENT1_"),
+        declineMessage.setGeneralComments(Arrays.asList(TestSupport.genRandomString("COMMENT1_"),
             TestSupport.genRandomString("COMMENT2_")));
         List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineMessage, context);
         Assert.assertNotNull(errorList);

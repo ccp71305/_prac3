@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -332,5 +333,17 @@ public class BookingRequestContract implements Contract {
     public List<Equipment> calcEquipment(){
         return new ArrayList<>(Optional.ofNullable(this.equipments)
                 .orElse(Collections.emptyList()));
+    }
+
+    /**
+     * used by email
+     */
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<Charge> getAllCharges() {
+        return parties.stream()
+            .map(party -> party.getCharges())
+            .flatMap(List::stream)
+            .collect(Collectors.toList());
     }
 }
