@@ -84,7 +84,7 @@ mailConfig:
   senderEmailAddress: no-reply@developer-gamma.inttra.com
 
 environmentConfig:
-  shipmentPortalURL: https://gamma.inttra.com
+  shipmentPortalURL: https://www.gamma.inttra.com
   cfastPortalURL: https://cfast-gamma.inttra.com
   osPortalURL: https://os-gamma.inttra.com
   bookingPortalURL: https://booking-gamma.inttra.com
