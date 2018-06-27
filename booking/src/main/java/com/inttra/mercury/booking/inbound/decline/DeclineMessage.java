@@ -67,10 +67,9 @@ public class DeclineMessage implements Contract {
     @JsonProperty
     private Contact transactionContact;
 
-    @JsonProperty("generalComments")
     @Valid
     @StringListPattern(max = 1024 , message = ERROR_999990)
-    private List<String> carrierComments = new ArrayList<>();
+    private List<String> generalComments = new ArrayList<>();
 
   @JsonIgnore
   @DynamoDBIgnore

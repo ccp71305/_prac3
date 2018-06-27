@@ -20,9 +20,9 @@ public class CommentValidations {
 
     public List<ValidationError> carrierCommentsMustExist(DeclineMessage declineMessage, ValidationContext context) {
         List<ValidationError> validationErrorList = new ArrayList<>();
-        if(declineMessage.getCarrierComments() == null ||
-            (declineMessage.getCarrierComments() != null && declineMessage.getCarrierComments().isEmpty()) ||
-            (declineMessage.getCarrierComments() != null && !declineMessage.getCarrierComments().stream().anyMatch(comment -> !Strings.isNullOrEmpty(comment)))) {
+        if(declineMessage.getGeneralComments() == null ||
+            (declineMessage.getGeneralComments() != null && declineMessage.getGeneralComments().isEmpty()) ||
+            (declineMessage.getGeneralComments() != null && !declineMessage.getGeneralComments().stream().anyMatch(comment -> !Strings.isNullOrEmpty(comment)))) {
             validationErrorList.add(ValidationError.builder(messages, ERROR_206800).build());
         }
         return validationErrorList;
