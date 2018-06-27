@@ -133,7 +133,7 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
                             if (!errors.isEmpty()) {
-                                throw new BookingValidationException(responseString, errors, null, null);
+                                throw new BookingValidationException(responseString, errors, carrierRequest, null);
                             }
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
