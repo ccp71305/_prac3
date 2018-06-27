@@ -84,7 +84,7 @@ mailConfig:
   senderEmailAddress: no-reply@developer-test.inttra.com
 
 environmentConfig:
-  shipmentPortalURL: https://test.inttra.com
+  shipmentPortalURL: https://www.test.inttra.com
   cfastPortalURL: https://cfast-test.inttra.com
   osPortalURL: https://os-test.inttra.com
   bookingPortalURL: https://booking-test.inttra.com
