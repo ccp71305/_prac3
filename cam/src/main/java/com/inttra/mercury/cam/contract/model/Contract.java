@@ -14,6 +14,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchReleased;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchReleased;
 import com.inttra.mercury.cam.core.converter.LocalDateTypeConverter;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
@@ -38,6 +43,7 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -56,7 +62,9 @@ import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @DynamoDBTable(tableName = TABLE_NAME)
-public class Contract implements TenantSpecific, Versioned, Auditable {
+public class Contract implements TenantSpecific, Versioned, Auditable,
+        OnAllocationMatchReleased, OnAllocationMatchConfirmed,
+        OnSupplyMatchReleased, OnSupplyMatchConfirmed {
     public static final String TABLE_NAME = "contract";
     public static final String CONTRACT_NUMBER_PATTERN = "[a-zA-Z0-9_. /-]{0,1024}";
 
@@ -248,8 +256,6 @@ public class Contract implements TenantSpecific, Versioned, Auditable {
         return true;
     }
 
-    @JsonIgnore
-    @DynamoDBIgnore
     public void onAllocationDeleted(Allocation allocation) {
         if (getBookings() != null) {
             getBookings().removeIf(booking ->
@@ -257,12 +263,57 @@ public class Contract implements TenantSpecific, Versioned, Auditable {
         }
     }
 
-    @JsonIgnore
-    @DynamoDBIgnore
     public void onSupplyDeleted(Supply supply) {
         if (getSupplyBookings() != null) {
             getSupplyBookings().removeIf(booking ->
                     Objects.equals(booking.getSupplyId(), supply.getUniqueId()));
+        }
+    }
+
+    @Override
+    public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
+        final AllocationBooking allocationBooking = AllocationBooking.builder()
+                .matchId(allocationMatchConfirmed.getUniqueMatchId())
+                .allocationId(allocationMatchConfirmed.getAllocationId())
+                .bookingRequestId(allocationMatchConfirmed.getParentBookingRequestId())
+                .bookedTeu(allocationMatchConfirmed.getBookedTeuQuantity())
+                .fFReferenceNumber(allocationMatchConfirmed.getFreightForwarderReference())
+                .build();
+
+        if (bookings == null) {
+            bookings = new ArrayList<>();
+        }
+        bookings.removeIf(oldBooking -> allocationMatchConfirmed.getUniqueMatchId().equals(oldBooking.getMatchId()));
+        bookings.add(allocationBooking);
+    }
+
+    @Override
+    public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+        if (bookings != null) {
+            bookings.removeIf(oldBooking -> allocationMatchReleased.getUniqueMatchId().equals(oldBooking.getMatchId()));
+        }
+    }
+
+    @Override
+    public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
+        final SupplyBooking supplyBooking = SupplyBooking.builder()
+                .supplyId(supplyMatchConfirmed.getSupplyId())
+                .bookingRequestId(supplyMatchConfirmed.getParentBookingRequestId())
+                .bookedTeu(supplyMatchConfirmed.getBookedTeuQuantity())
+                .fFReferenceNumber(supplyMatchConfirmed.getFreightForwarderReference())
+                .build();
+
+        if (supplyBookings == null) {
+            supplyBookings = new ArrayList<>();
+        }
+        supplyBookings.removeIf(oldBooking -> supplyMatchConfirmed.getParentBookingRequestId().equals(oldBooking.getBookingRequestId()));
+        supplyBookings.add(supplyBooking);
+    }
+
+    @Override
+    public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+        if (supplyBookings != null) {
+            supplyBookings.removeIf(oldBooking -> supplyMatchReleased.getParentBookingRequestId().equals(oldBooking.getBookingRequestId()));
         }
     }
 }

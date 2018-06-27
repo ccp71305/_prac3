@@ -41,9 +41,6 @@ public class AllocationServiceMatchingTest {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Mock
-    private AuditService auditService;
-
-    @Mock
     private SupplyDao supplyDao;
 
     @Mock
@@ -90,7 +87,7 @@ public class AllocationServiceMatchingTest {
 
         allocationService = new AllocationService(forecastService,
                 contractService, new ForecastToRichAllocationsMapper(supplyDao), null,
-                auditService, auditFactory, allocationDao, null, idFactory);
+                auditFactory, allocationDao, null, idFactory);
     }
 
     private AllocationSearchCriteria createSearchCriteria() {

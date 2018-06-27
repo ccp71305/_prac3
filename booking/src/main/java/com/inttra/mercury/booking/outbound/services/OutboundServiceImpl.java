@@ -144,13 +144,22 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_REF, 
+                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
+        tokenAccumalator.put(EventGenerator.TOKEN_FORWARDER_REF, 
+                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getForwarderId());
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getForwarderName());
 
+        tokenAccumalator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
+        tokenAccumalator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
+        
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
@@ -175,6 +184,7 @@ public class OutboundServiceImpl implements OutboundService {
                 for (Subscription subscription : subscriptionList) {
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData);
                     Map<String, String> subscriptionTokens = new HashMap<>();
+                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
 
@@ -198,8 +208,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                     // filterout blacklisted email
                     List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-
-                    subscriptionTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
 
                     outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract,
                         filteredRecipients, channel, emailReferences, booking.getDetails().size());
@@ -211,18 +220,31 @@ public class OutboundServiceImpl implements OutboundService {
         // send push notification.
         Event pushNotificationEvent = eventLogger.logStartRunEvent(metaData);
         Map<String, String> pushNotificationTokens = new HashMap<>();
+        Contract latestCustomerContract = null;
 
-        Contract currentContract = booking.getDetails().get(booking.getDetails().size() -1).getPayload();
         Set<String> pushNotificationEmailAddresses = transactionPartyList.stream()
             .map(TransactionParty::getPushNotificationEmailAddresses)
             .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).collect(Collectors.toSet());
 
         // filter blacklisted email
         List<String> filteredRecipients = blacklistEmailService.validate(pushNotificationEmailAddresses);
-        pushNotificationTokens.put(EventGenerator.TOKEN_EMAILS, StringUtils.join(filteredRecipients, ","));
+        pushNotificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(filteredRecipients, ","));
 
-        outboundEmailSender.sendPushNotificationEmail(currentContract, getLatestCustomerContract(booking)
-            ,filteredRecipients, channel, getEmailReferences(currentContract), booking.getDetails().size());
+        // enrich it with 0 as the ownerid , No alias resolution
+        inputContract = enrich(inputContract, enrichedAttributes, 0, false);
+
+        List<BookingDetail> latestCustomerBookingDetailList = booking.getDetails().stream()
+            .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
+
+        if(latestCustomerBookingDetailList != null && !latestCustomerBookingDetailList.isEmpty()) {
+            latestCustomerContract = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getPayload();
+            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getEnrichedAttributes();
+
+            latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false);
+        }
+
+        outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
+            , channel, getEmailReferences(inputContract), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(pushNotificationEvent, true, pushNotificationTokens);
 
@@ -403,7 +425,7 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, int networkParticipantId, boolean convertContainerCodes) {
+    private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, Integer networkParticipantId, boolean convertContainerCodes) {
         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
 
         // enrichment for party

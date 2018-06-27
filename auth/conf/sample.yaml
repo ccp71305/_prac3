@@ -81,7 +81,7 @@ partnerDetails:
   partnerURL: https://odex.co/sso/inttra.do
 
 environmentConfig:
-  shipmentPortalURL: https://alpha.inttra.com
+  shipmentPortalURL: https://www.alpha.inttra.com
   cfastPortalURL: https://cfast-alpha.inttra.com
   osPortalURL: https://os-alpha.inttra.com
   bookingPortalURL: https://booking-alpha.inttra.com

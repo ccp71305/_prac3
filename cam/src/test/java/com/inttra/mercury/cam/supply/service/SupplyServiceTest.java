@@ -1,11 +1,11 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -24,6 +24,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -57,10 +58,14 @@ public class SupplyServiceTest {
     @Mock
     private AuditService auditServiceMock;
 
+    @Mock
+    private AuditFactory auditFactory;
+
     private SupplyService supplyService;
 
     @Before
     public void before() {
+        given(tenantContext.test(any())).willReturn(true);
         supplyService = new SupplyService(
                 supplyDao,
                 networkParticipantServiceClient,
@@ -69,7 +74,7 @@ public class SupplyServiceTest {
                 new SupplyFactory(auditServiceMock),
                 supplyEnricher,
                 contractTrackerService,
-                contractService, auditServiceMock);
+                contractService, auditServiceMock, auditFactory);
     }
 
     @Test
