@@ -179,10 +179,14 @@ public enum BookingState {
     }
 
     private boolean active;
+
+    @Getter
     private boolean carrierStatus;
+
     private String contextCode;
 
     private String displayCode;
+
     @Getter
     private String emailSubject;
 

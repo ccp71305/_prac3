@@ -239,20 +239,11 @@
     <tr valign="top">
         <td>
             <strong>
-                {{#equals 'REQUEST' Contract.bookingStateValue }}
-                    CUSTOMER COMMENTS
-                {{else equals 'AMEND' Contract.bookingStateValue }}
-                    CUSTOMER COMMENTS
-                {{else equals 'CANCEL' Contract.bookingStateValue }}
-                    CUSTOMER COMMENTS
-                {{else equals 'CONFIRM' Contract.bookingStateValue }}
+                {{~#if Contract.bookingStateValue.carrierStatus }}
                     CARRIER COMMENTS
-                {{else equals 'PENDING' Contract.bookingStateValue }}
-                    CARRIER COMMENTS
-                {{else equals 'DECLINE' Contract.bookingStateValue }}
-                    CARRIER COMMENTS
-                {{/equals}}
-
+                {{~ else ~}}
+                    CUSTOMER COMMENTS
+                {{~/if~}}
             </strong>
         </td>
     </tr>
@@ -542,12 +533,49 @@
 
             {{> inline-reference label="CARGO CONTROL NUMBER" references=CanadianCargoControlNumber}}
 
+            {{#if Contract.bookingStateValue.carrierStatus ~}}
+            <strong>CARRIER RESPONSE DATE</strong><br/>
+            13-Apr-2018, 07:05 GMT
+
+            VGM CUT-OFF DATE
+            13-May-2018 07:05 GMT
+            SI DOCUMENT DUE DATE
+            01-May-2018 00:00 GMT
+
+            VESSEL RATE OF EXCHANGE
+            1.034 USD
+
+            FILING OF CARGO MANIFEST WITH CUSTOMS
+            Carrier does NOT File
+            Filer ID/SCAC: ÀÁÂ
+
+            --------------------
+            FIRST FOREIGN PLACE/PORT OF ACCEPTANCE
+            ELIZABETH, United StatesUnited StatesUnited StatesUnitedUnited States States AN70, (USEWR)
+
+            --------------------
+            FIRST US PORT VISITED
+            Cochin, INDIA AN70, (INCOK)
+
+            --------------------
+            LAST NON-US PORT VISITED
+            New York, United StatesUnited StatesUnited StatesUnitedUnited States States AN70, (USNYC)
+
+            --------------------
+            FINAL PORT FOR AMS DOCUMENTATION
+            Hong Kong, Hong Kong AN70, (HKHKG)
+
+            AMS Filing Due Date: 02-Jun-2018, 13:00 GMT
+
+            {{~else ~}}
+
             <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
             {{~#if Contract.creationDate.dateValue }}
                 <span class="data_nopad">{{ Contract.creationDate.formattedDate }}</span><br/>
             {{~ else }}
                 Not Provided<br>
             {{~/if ~}}<br/>
+        {{~/if }}
         </td>
     </tr>
     <tr valign="top">
