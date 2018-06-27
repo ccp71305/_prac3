@@ -47,10 +47,17 @@ public class SubscriptionsResource {
 
     @GET
     @Timed
+    @Path("/{moduleType}")
+    public List<Subscription> getModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findAllSubscriptions(moduleType);
+    }
+
+    @GET
+    @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public List<Subscription> getSubscription(
-        @PathParam("moduleType") @NotNull String module,
-        @PathParam("inttraCompanyId") @NotNull Integer inttraCompanyId) {
+    public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module, 
+                                              @PathParam("inttraCompanyId") Integer inttraCompanyId) {
         ModuleType moduleType = ModuleType.fromCode(module);
         return subscriptionsService.findSubscription(inttraCompanyId, moduleType);
     }
