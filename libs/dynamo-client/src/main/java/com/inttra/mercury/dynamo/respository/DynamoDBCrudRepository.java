@@ -1,5 +1,13 @@
 package com.inttra.mercury.dynamo.respository;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
@@ -11,15 +19,9 @@ import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException
 import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 @Slf4j
 public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implements CrudRepository<T, ID> {
@@ -106,11 +108,28 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     @Override
     public <S extends T> List<S> save(Iterable<S> entities) {
         final List<S> entityList = new ArrayList<>();
-        for (S entity : entities) {
-            entityList.add(entity);
-        }
+        
+        // need to add each element as it is processed, so as not to drain the
+        // iterator before it is passed to the dynamo mapper
+        
+        Iterator<S> wrapper = new Iterator<S>() {
+        	
+        	private Iterator<S> it = entities.iterator();
+        	
+        	@Override
+        	public boolean hasNext() {
+        		return it.hasNext();
+        	}
+        	
+        	@Override 
+        	public S next() {
+        		S s = it.next();
+        		entityList.add(s);
+        		return s;
+        	}
+        };
 
-        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(entities);
+        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(wrapper);
 
         if (!failedBatches.isEmpty()) {
             for (DynamoDBMapper.FailedBatch batch : failedBatches) {

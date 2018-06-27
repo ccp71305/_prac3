@@ -4,7 +4,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.inject.Inject;
 
@@ -100,21 +102,24 @@ public class ContainerTrackingService {
 	}
 	
 	public void addEvents(InttraPrincipal actor, List<ContainerTrackingEventMessage> payloads) {
+		addEvents(actor, payloads.stream());
+	}
 		
+	public void addEvents(InttraPrincipal actor, Stream<ContainerTrackingEventMessage> payloads) {
+
 		Audit audit = new Audit(actor);
 		
 		Map<String, Optional<NetworkParticipant>> byScac = new HashMap<String, Optional<NetworkParticipant>>();
 
 		Map<String, Optional<Booking>> byHashKey = new HashMap<String, Optional<Booking>>();
 		
-		for (ContainerTrackingEventMessage payload : payloads) {
-			ContainerTrackingEvent event = newContainerTrackingEvent(actor, audit, byScac, byHashKey, payload);
-			if (event != null) {
-				containerTrackingEventDao.save(event);
-			}
-		}
+		Iterable<ContainerTrackingEvent> iterable = () -> payloads
+				.map(x -> newContainerTrackingEvent(actor, audit, byScac, byHashKey, x))
+				.iterator(); 
 		
-		logger.info(String.format("Saved %d events", payloads.size()));
+		List<ContainerTrackingEvent> saved = containerTrackingEventDao.save(iterable);
+		
+		logger.info(String.format("Saved %d events", saved.size()));
 		
 	}
 	
