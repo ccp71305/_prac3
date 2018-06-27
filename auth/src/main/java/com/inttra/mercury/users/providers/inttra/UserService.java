@@ -77,6 +77,10 @@ public class UserService {
             user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
 
+        if (!(user.isLegacyUser())) {
+            setPreferredCompany(user);
+        }
+
         return user;
     }
 
