@@ -28,21 +28,19 @@ public class ObjectMapperUtil {
     public static final DateTimeFormatter DATE_TIME_WITH_MILLISEC_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN_WITH_MILLISEC);
 
     public static final String EMPTY_OBJ = "{}";
-    private static final ObjectMapper OBJECT_MAPPER;
+    private static final ObjectMapper OBJECT_MAPPER = getDefaultMapper();
 
     public static ObjectMapper getDefaultMapper() {
-        return OBJECT_MAPPER;
-    }
 
-    static {
-        OBJECT_MAPPER = new ObjectMapper()
+        ObjectMapper mapper = new ObjectMapper()
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
         // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so registering the formatter is required here
         JavaTimeModule javaTimeModule = new JavaTimeModule();
         javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DATE_TIME_WITH_MILLISEC_FORMATTER));
-        OBJECT_MAPPER.registerModule(javaTimeModule);
+        mapper.registerModule(javaTimeModule);
+        return mapper;
     }
 
     private static final ObjectWriter writer = OBJECT_MAPPER.writer();
