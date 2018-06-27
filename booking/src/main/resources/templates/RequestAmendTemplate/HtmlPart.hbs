@@ -812,11 +812,11 @@ PROHIBITED TRANSSHIPMENT PORT
         </td>
 
         <td>
-            <span class="data_nopad">Cargo Weight (Excluding Tare):&nbsp;{{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}</span><br/>
+            <span class="data_nopad">{{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}</span><br/>
         </td>
 
         <td>
-            <span class="data_nopad">Gross Volume:&nbsp;{{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}</span><br/>
+            <span class="data_nopad">{{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}</span><br/>
         </td>
     </tr>
     {{/each }}
