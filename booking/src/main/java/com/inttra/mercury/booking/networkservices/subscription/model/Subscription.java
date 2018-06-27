@@ -22,6 +22,7 @@ import static com.inttra.mercury.booking.networkservices.subscription.BookingSub
 @NoArgsConstructor
 @AllArgsConstructor
 public class Subscription {
+    private String hashKey;
     private Integer inttraCompanyId;
     private String moduleType;
     private List<Condition> conditions;
