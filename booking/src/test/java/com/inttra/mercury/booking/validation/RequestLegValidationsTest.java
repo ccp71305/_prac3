@@ -223,12 +223,14 @@ public class RequestLegValidationsTest {
       locationDate1.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation1 = new TransportLocation();
       transportLocation1.setLocationDates(Collections.singletonList(locationDate1));
+      transportLocation1.setCity("New york");
       LocationDate locationDate2 = new LocationDate();
       locationDate2.setType(LocationDateType.EstimatedArrivalDate);
       locationDate2.setDateValue("20180301");
       locationDate2.setDateFormat(DateFormat.CCYYMMDD);
       TransportLocation transportLocation2 = new TransportLocation();
       transportLocation2.setLocationDates(Collections.singletonList(locationDate2));
+      transportLocation2.setCity("Parisppany");
       Leg brLeg = new Leg();
       brLeg.setStartLocation(transportLocation1);
       brLeg.setEndLocation(transportLocation2);
