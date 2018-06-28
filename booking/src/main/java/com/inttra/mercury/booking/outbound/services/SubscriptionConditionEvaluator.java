@@ -53,7 +53,7 @@ public class SubscriptionConditionEvaluator {
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking, Function<List<Action>, Boolean> actionPredicate) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
         
-        if (subscriptionList == null) {
+        if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
         }
 
@@ -168,7 +168,7 @@ public class SubscriptionConditionEvaluator {
             if(contract != null && enrichedAttributes != null) {
                 Location mainCarriageStartLocation =  contract.calcTrasnportLegs().stream()
                     .filter(x -> TransportStageType.MainCarriage.equals(x.getStage()))
-                    .map(TransportLeg::getStartLocation).findFirst().orElse(null);
+                    .map(TransportLeg::getStartLocation).filter(Objects::nonNull).findFirst().orElse(null);
                 return enrichedAttributes.getLocationAdditionalInfoForLocation(mainCarriageStartLocation)
                     .map(LocationAdditionalInfo::getGeography).orElse(null);
             }
