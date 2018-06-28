@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Max;
 import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 public class PackageDetails {
     public static final String ERROR_999990 = "999990";
 
+    @Max(1)
     private Integer count;
 
     @Size(max = 17, message = ERROR_999990)
