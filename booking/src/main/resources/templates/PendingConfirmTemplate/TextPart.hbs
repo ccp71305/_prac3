@@ -539,7 +539,7 @@ LOCAL BOOKING NUMBER(S)
 
 {{~#each endLocation.locationDates }}
 
-      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{#equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
       {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
       {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
       {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
