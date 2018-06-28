@@ -18,13 +18,13 @@ import lombok.Getter;
 
 public enum BookingState {
 	
-    REQUEST(true, false, "requestBooking", "Requested", "Booking Request"),
-    PENDING(true, true, "confirmBooking", "Pending", "Your Booking in Pending Status"),
-    CONFIRM(true, true, "confirmBooking", "Confirmed", "Your Booking Confirmed"),
-    AMEND(true, false, "requestBooking", "Amended", "Booking Amended"),
-    DECLINE(false, true, "confirmBooking", "Declined", "Your Booking Declined"),
-    CANCEL(false, false, "requestBooking", "Cancelled", "Booking Cancelled"),
-    REPLACE(false, true, "confirmBooking", "Replaced", "Booking replaced");
+    REQUEST(true, false, "requestBooking", "Requested", "Booking Request", "Request"),
+    PENDING(true, true, "confirmBooking", "Pending", "Your Booking in Pending Status", "Pending"),
+    CONFIRM(true, true, "confirmBooking", "Confirmed", "Your Booking Confirmed", "Confirmation"),
+    AMEND(true, false, "requestBooking", "Amended", "Booking Amended", "Amendment"),
+    DECLINE(false, true, "confirmBooking", "Declined", "Your Booking Declined", "Decline"),
+    CANCEL(false, false, "requestBooking", "Cancelled", "Booking Cancelled", "Cancellation"),
+    REPLACE(false, true, "confirmBooking", "Replaced", "Booking replaced", "Replace");
 
 	public static final String ERROR_213001 = "213001";
 	
@@ -190,12 +190,16 @@ public enum BookingState {
     @Getter
     private String emailSubject;
 
-    BookingState(boolean active, boolean isCarrierStatus, String contextCode, String displayCode, String emailSubject) {
+    @Getter
+    private String emailTitle;
+
+    BookingState(boolean active, boolean isCarrierStatus, String contextCode, String displayCode, String emailSubject, String emailTitle) {
         this.active = active;
         this.carrierStatus = isCarrierStatus;
         this.contextCode = contextCode;
         this.displayCode = displayCode;
         this.emailSubject = emailSubject;
+        this.emailTitle = emailTitle;
     }
 
     /**

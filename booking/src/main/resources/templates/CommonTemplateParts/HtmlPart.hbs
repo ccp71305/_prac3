@@ -3,19 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>
-        Booking - {{#equals 'REQUEST' Contract.bookingStateValue ~}}
-                    Requested
-                  {{~else equals 'AMEND' Contract.bookingStateValue ~}}
-                    Amendment
-                  {{~else equals 'CONFIRM' Contract.bookingStateValue ~}}
-                    Confirmation
-                  {{~else equals 'PENDING' Contract.bookingStateValue ~}}
-                    Pending
-                  {{~else equals 'CANCEL' Contract.bookingStateValue ~}}
-                    Cancellation
-                  {{~else equals 'DECLINE' Contract.bookingStateValue ~}}
-                    Declined
-                  {{~/equals}}
+        Booking - {{ Contract.bookingStateValue.emailTitle }}
     </title>
     {{#*inline "inline-party" }}
         {{~#if input }}
@@ -228,19 +216,7 @@
     <tr>
         <td>
      <span class="h">
-         Booking - {{#equals 'REQUEST' Contract.bookingStateValue ~}}
-                    Requested
-                  {{~else equals 'AMEND' Contract.bookingStateValue ~}}
-                    Amendment
-                  {{~else equals 'CONFIRM' Contract.bookingStateValue ~}}
-                    Confirmation
-                  {{~else equals 'PENDING' Contract.bookingStateValue ~}}
-                    Pending
-                  {{~else equals 'CANCEL' Contract.bookingStateValue ~}}
-                    Cancellation
-                  {{~else equals 'DECLINE' Contract.bookingStateValue ~}}
-                    Declined
-                  {{~/equals}}
+         Booking - {{ Contract.bookingStateValue.emailTitle }}
      </span><br/>
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
@@ -248,19 +224,7 @@
             <span class="w">
      </span><br/><br/>
             <span class="t">
-            The following Booking {{#equals 'REQUEST' Contract.bookingStateValue ~}}
-                    Request
-                  {{~else equals 'AMEND' Contract.bookingStateValue ~}}
-                    Amendment
-                  {{~else equals 'CONFIRM' Contract.bookingStateValue ~}}
-                    Confirmation
-                  {{~else equals 'PENDING' Contract.bookingStateValue ~}}
-                    Pending
-                  {{~else equals 'CANCEL' Contract.bookingStateValue ~}}
-                    Cancellation
-                  {{~else equals 'DECLINE' Contract.bookingStateValue ~}}
-                    Decline
-                  {{~/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
+            The following Booking {{ Contract.bookingStateValue.emailTitle }} was processed by INTTRA on {{ProcessedTimeInGMT }}
      </span>
         </td>
     </tr>
