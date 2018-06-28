@@ -112,9 +112,9 @@ public class ContainerTrackingService {
 
 		Map<String, Optional<Booking>> byHashKey = new HashMap<String, Optional<Booking>>();
 		
-		Iterable<ContainerTrackingEvent> iterable = () -> payloads
+		List<ContainerTrackingEvent> iterable = payloads
 				.map(x -> newContainerTrackingEvent(actor, audit, byScac, byHashKey, x))
-				.iterator(); 
+				.collect(Collectors.toList());
 		
 		List<ContainerTrackingEvent> saved = containerTrackingEventDao.save(iterable);
 		

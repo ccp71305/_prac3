@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking;
 
-import com.inttra.mercury.booking.outbound.resources.OutboundResource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,11 +33,13 @@ import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
+import com.inttra.mercury.booking.outbound.resources.OutboundResource;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.containertracking.resources.ContainerTrackingResource;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -167,7 +168,8 @@ public class BookingApplication {
             		BookingResource.class, 
             		ConfigurationResource.class,
             		SearchResource.class,
-                    OutboundResource.class)) // Jersey Resources
+                    OutboundResource.class,
+                    ContainerTrackingResource.class)) // Jersey Resources
             .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
             .build();

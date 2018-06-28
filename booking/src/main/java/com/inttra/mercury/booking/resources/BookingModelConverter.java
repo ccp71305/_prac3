@@ -30,7 +30,7 @@ public class BookingModelConverter implements ModelConverter {
 
 	@Override
 	public Model resolve(Type type, ModelConverterContext context, Iterator<ModelConverter> chain) {
-		logger.info(type.getTypeName());
+		logger.debug(type.getTypeName());
 		if (type.getTypeName().equals(SearchResponse.class.getTypeName())) {
 			return SearchResponse.getModel(context);
 		} else if (type.getTypeName().equals(FieldSortSpec.class.getTypeName())) {

@@ -100,6 +100,33 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return entity;
     }
 
+    private static final class IteratorWrapper<S> implements Iterator<S> {
+
+    	private Iterator<S> it;
+    	
+    	private List<S> entityList = new ArrayList<S>();
+
+    	public IteratorWrapper(Iterator<S> it) {
+    		this.it = it;
+    	}
+
+    	@Override
+    	public boolean hasNext() {
+    		return it.hasNext();
+    	}
+
+    	@Override 
+    	public S next() {
+    		S s = it.next();
+    		entityList.add(s);
+    		return s;
+    	}
+    	
+    	public List<S> getEntityList() {
+    		return entityList;
+    	}
+    }
+    
     /**
      * Note:
      * - Save up to 400KB items at one time.
@@ -107,29 +134,14 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
      */
     @Override
     public <S extends T> List<S> save(Iterable<S> entities) {
-        final List<S> entityList = new ArrayList<>();
-        
+    	
         // need to add each element as it is processed, so as not to drain the
         // iterator before it is passed to the dynamo mapper
+        IteratorWrapper<S> wrapper = new IteratorWrapper<S>(entities.iterator());
         
-        Iterator<S> wrapper = new Iterator<S>() {
-        	
-        	private Iterator<S> it = entities.iterator();
-        	
-        	@Override
-        	public boolean hasNext() {
-        		return it.hasNext();
-        	}
-        	
-        	@Override 
-        	public S next() {
-        		S s = it.next();
-        		entityList.add(s);
-        		return s;
-        	}
-        };
-
-        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(wrapper);
+        Iterable<S> iterable = () -> wrapper;
+        
+        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(iterable);
 
         if (!failedBatches.isEmpty()) {
             for (DynamoDBMapper.FailedBatch batch : failedBatches) {
@@ -137,7 +149,7 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
                 log.error("Unable to save " + batch.getUnprocessedItems());
             }
         }
-        return entityList;
+        return wrapper.getEntityList();
     }
 
     @Override
