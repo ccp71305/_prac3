@@ -6,6 +6,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
@@ -17,7 +19,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.RejectedExecutionException;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -32,20 +33,23 @@ public class OceanScheduleStagingProcessorTask {
     private final StagedPortPairProcessor stagedPortPairProcessor;
     private final EventLogger eventLogger;
     private final InformationLogger informationLogger;
+    private final ExceptionEventHandler exceptionEventHandler;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
 
     @Inject
     public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
-                                             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                             StagedPortPairProcessor stagedPortPairProcessor, EventLogger eventLogger,
-                                             InformationLogger informationLogger) {
-
+            OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+            StagedPortPairProcessor stagedPortPairProcessor,
+            EventLogger eventLogger,
+            InformationLogger informationLogger,
+            ExceptionEventHandler exceptionEventHandler) {
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
         this.informationLogger = informationLogger;
+        this.exceptionEventHandler = exceptionEventHandler;
     }
 
     public void process(List<Message> messages) {
@@ -76,12 +80,13 @@ public class OceanScheduleStagingProcessorTask {
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format("Exception processing OS loader", ex));
-            throw new RejectedExecutionException(ex);
+            informationLogger.addErrorLog(String.format("Exception processing OS staging: %s", ex));
+            exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
         } finally {
             if (metaData != null && startRunEvent != null) {
                 informationLogger.addInfoLog(String.format("Close Event - Staging Published with RunID: %s", runId));
-                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.getS3Config().getS3LogPath(), true);
+                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.
+                        getS3Config().getS3LogPath(), true);
                 publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key);
             }
         }
@@ -143,10 +148,10 @@ public class OceanScheduleStagingProcessorTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-                                      final Message message,
-                                      final Event startRunEvent,
-                                      final boolean result,
-                                      final String key) {
+            final Message message,
+            final Event startRunEvent,
+            final boolean result,
+            final String key) {
         String status;
         if (result) {
             status = SUCCESS;

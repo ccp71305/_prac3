@@ -1,13 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.SdkClientException;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
-import com.amazonaws.services.sns.AmazonSNSClientBuilder;
-import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
@@ -104,13 +99,7 @@ public class StagedPortPairProcessorTest {
      * Test creation of new instance with injections
      */
     @Test
-    public void testNewInstanceWithInjection(
-            @Mocked ClientConfiguration clientConfiguration,
-            @Mocked AmazonS3 amazonS3,
-            @Mocked AmazonS3ClientBuilder amazonS3ClientBuilder,
-            @Mocked AmazonSQSClientBuilder amazonSQSClientBuilder,
-            @Mocked AmazonSNSClientBuilder amazonSNSClientBuilder
-    ) throws Exception {
+    public void testNewInstanceWithInjection() throws Exception {
         final Injector injector = Guice.createInjector(new OceanSchedulesStagingProcessorModule(oceanSchedulesLoaderConfig));
         StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
 
@@ -218,7 +207,6 @@ public class StagedPortPairProcessorTest {
         String processDate = "F";
         final AtomicInteger createDatasetFromSQLCount = new AtomicInteger();
 
-
         new MockUp<StagedPortPairProcessor>() {
             @Mock
             SparkConf createSparkConf(String scac) {
@@ -227,10 +215,10 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             Dataset<Row> createDatasetFromCarrierFiles(SparkSession sparkSession,
-                                                       String sourceBucket,
-                                                       String carrierSourceFolder,
-                                                       String destinationBucket,
-                                                       String carrierDestinationFolder) {
+                    String sourceBucket,
+                    String carrierSourceFolder,
+                    String destinationBucket,
+                    String carrierDestinationFolder) {
 
                 return dataset;
             }
@@ -243,18 +231,17 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             void createUsablePortPairDataset(SparkSession sparkSession,
-                                             Dataset<Row> maxDates,
-                                             Dataset<Row> portPairs) {
+                    Dataset<Row> maxDates,
+                    Dataset<Row> portPairs) {
             }
 
             @Mock
             void saveToS3(Dataset<Row> dataset,
-                          String destinationBucket,
-                          String destinationFolder,
-                          String processDate) {
+                    String destinationBucket,
+                    String destinationFolder,
+                    String processDate) {
             }
         };
-
 
         new MockUp<Dataset>() {
             @Mock
@@ -591,7 +578,6 @@ public class StagedPortPairProcessorTest {
             }
         }.getMockInstance();
 
-
         Dataset<Row> macDates = new MockUp<Dataset<Row>>() {
             @Mock
             long count() {
@@ -839,9 +825,9 @@ public class StagedPortPairProcessorTest {
     public void testConcatenateByS3PathDelimiterWithoutSlash() {
         String folder = "a";
         String filename = "b";
-        String expectedResult = folder
-                + S3WorkspaceService.S3_PATH_DELIMITER
-                + filename;
+        String expectedResult = folder +
+                S3WorkspaceService.S3_PATH_DELIMITER +
+                filename;
 
         String actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
                 "concatenateByS3PathDelimiter",
