@@ -3,7 +3,19 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>
-        Booking - {{#equals 'REQUEST' Contract.bookingStateValue ~}}Requested{{else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}}
+        Booking - {{#equals 'REQUEST' Contract.bookingStateValue ~}}
+                    Requested
+                  {{~else equals 'AMEND' Contract.bookingStateValue ~}}
+                    Amendment
+                  {{~else equals 'CONFIRM' Contract.bookingStateValue ~}}
+                    Confirmation
+                  {{~else equals 'PENDING' Contract.bookingStateValue ~}}
+                    Pending
+                  {{~else equals 'CANCEL' Contract.bookingStateValue ~}}
+                    Cancellation
+                  {{~else equals 'DECLINE' Contract.bookingStateValue ~}}
+                    Declined
+                  {{~/equals}}
     </title>
     {{#*inline "inline-party" }}
         {{~#if input }}
@@ -216,8 +228,19 @@
     <tr>
         <td>
      <span class="h">
-         Booking - {{#equals 'REQUEST' Contract.bookingStateValue }}Requested
-         {{~ else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}}
+         Booking - {{#equals 'REQUEST' Contract.bookingStateValue ~}}
+                    Requested
+                  {{~else equals 'AMEND' Contract.bookingStateValue ~}}
+                    Amendment
+                  {{~else equals 'CONFIRM' Contract.bookingStateValue ~}}
+                    Confirmation
+                  {{~else equals 'PENDING' Contract.bookingStateValue ~}}
+                    Pending
+                  {{~else equals 'CANCEL' Contract.bookingStateValue ~}}
+                    Cancellation
+                  {{~else equals 'DECLINE' Contract.bookingStateValue ~}}
+                    Declined
+                  {{~/equals}}
      </span><br/>
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
@@ -225,9 +248,19 @@
             <span class="w">
      </span><br/><br/>
             <span class="t">
-            The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request
-            {{~else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}}
-            was processed by INTTRA on {{ProcessedTimeInGMT }}
+            The following Booking {{#equals 'REQUEST' Contract.bookingStateValue ~}}
+                    Request
+                  {{~else equals 'AMEND' Contract.bookingStateValue ~}}
+                    Amendment
+                  {{~else equals 'CONFIRM' Contract.bookingStateValue ~}}
+                    Confirmation
+                  {{~else equals 'PENDING' Contract.bookingStateValue ~}}
+                    Pending
+                  {{~else equals 'CANCEL' Contract.bookingStateValue ~}}
+                    Cancellation
+                  {{~else equals 'DECLINE' Contract.bookingStateValue ~}}
+                    Decline
+                  {{~/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
      </span>
         </td>
     </tr>
@@ -447,9 +480,33 @@
 
             {{> inline-reference label="CONSIGNEE'S REFERENCE NUMBER(S)" references=ConsigneeReferenceNumber}}
 
+            {{#if Contract.bookingStateValue.carrierStatus ~}}
+            <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
+            {{#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber ~}}
+            <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}</span><br/>
+            {{ else ~}}
+            Not Provided<br/>
+            {{~/if }}
+            <br/>
+            {{ else ~}}
+
             {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
 
+            {{~/if}}
+
+            {{#if Contract.bookingStateValue.carrierStatus ~}}
+            <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
+            {{#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+            <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}</span><br/>
+            {{ else ~}}
+            Not Provided<br/>
+            {{/if }}
+            <br/>
+            {{ else ~}}
+
             {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}
+
+            {{~/if }}
 
             {{> inline-reference label="PURCHASE ORDER NUMBER(S)" references=PurchaseOrderNumber}}
 
@@ -696,9 +753,7 @@
             <br/>
             {{#if FirstMainCarriage }}
             <span class="data_nopad">
-                {{ FirstMainCarriage.carrierScac }}, {{ FirstMainCarriage.vesselName }},
-                {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }},
-                {{ FirstMainCarriage.lloydsCode }}, {{ FirstMainCarriage.conveyanceNumber }}
+                {{ FirstMainCarriage.carrierScac }},&nbsp;{{ FirstMainCarriage.vesselName }},&nbsp;{{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }},&nbsp;{{ FirstMainCarriage.lloydsCode }},&nbsp;{{ FirstMainCarriage.conveyanceNumber }}
             </span>
             {{~ else }}
                 Not Provided<br>
@@ -1227,6 +1282,27 @@ PROHIBITED TRANSSHIPMENT PORT
             </td>
         </tr>
         {{/each }}
+    {{/each}}
+    </tbody>
+</table>
+{{/isNotEmpty}}
+
+{{#isNotEmpty Contract.acknowledgedCharges }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+        <tr valign="top">
+            <td valign="top"><strong>CHARGE TYPE</strong></td>
+            <td valign="top"><strong>CHARGE NOTE</strong></td>
+        </tr>
+    {{#each Contract.acknowledgedCharges }}
+        <tr valign="top">
+            <td valign="top">
+                <strong>{{ chargeType.description }}: </strong>
+            </td>
+            <td valign="top">
+                <span class="data_nopad">{{ chargeNote }}</span>
+            </td>
+        </tr>
     {{/each}}
     </tbody>
 </table>

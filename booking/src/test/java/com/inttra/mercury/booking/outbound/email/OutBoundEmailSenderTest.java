@@ -206,6 +206,7 @@ public class OutBoundEmailSenderTest {
             "2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
@@ -214,7 +215,9 @@ public class OutBoundEmailSenderTest {
                 .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
                     "REV=2, CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, " +
                     "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+                .withBody(new Body()
+                    .withHtml(new Content().withData(expectedEmailHtmlContent))
+                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
@@ -228,11 +231,11 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testPushNotificationConfirmEmail() throws Exception {
         String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, INTTRA Reference Number=16282-161441519-358590514";
-        ConfirmPendingMessage confirmContract = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);;
+        ConfirmPendingMessage confirmContract = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
         testPushNotificationEmail("expected_confirm_email.txt"
-            , null,  expectedSubject
+            , "expected_confirm_email.html",  expectedSubject
             , confirmContract, null, emailReferences, 2);
     }
 
@@ -243,6 +246,7 @@ public class OutBoundEmailSenderTest {
             "2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_pending_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_pending_email.html");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
@@ -252,7 +256,9 @@ public class OutBoundEmailSenderTest {
                     "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
                     "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3, " +
                     "BPC=999999, POL=ADORD, POD=ADORD, VES=LNAME, VOY=Byd9hX, MT=DP, BP=PARTYNAME_6ne1E18nD"))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+                .withBody(new Body()
+                    .withHtml(new Content().withData(expectedEmailHtmlContent))
+                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
@@ -270,7 +276,7 @@ public class OutBoundEmailSenderTest {
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
         testPushNotificationEmail("expected_pending_email.txt"
-            , null,  expectedSubject
+            , "expected_pending_email.html",  expectedSubject
             , pendingContract, null, emailReferences, 2);
     }
 
