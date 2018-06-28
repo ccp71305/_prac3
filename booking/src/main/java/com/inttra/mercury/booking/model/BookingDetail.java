@@ -76,7 +76,6 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBIndexHashKey(globalSecondaryIndexName =CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
     private String carrierId;
 
-    //@DynamoDBIndexRangeKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX )
     @DynamoDBIndexRangeKey(globalSecondaryIndexNames = { CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX })
     private String carrierReferenceNumber;
 
