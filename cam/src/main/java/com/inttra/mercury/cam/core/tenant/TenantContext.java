@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.core.tenant;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +21,8 @@ import java.util.function.Predicate;
 @Builder
 @EqualsAndHashCode
 @ToString
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class TenantContext implements Predicate<TenantSpecific> {
     private final int globalParticipantId;
     private final Integer networkParticipantId;

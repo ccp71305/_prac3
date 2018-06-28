@@ -15,6 +15,8 @@ import java.security.Principal;
 @Singleton
 public class TenantContextFactory {
     public static final int SYSTEM_TENANT_ID = -1;
+    public static final String SYSTEM_NAME = "SYSTEM";
+
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
 
     @Inject
@@ -32,6 +34,7 @@ public class TenantContextFactory {
         TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
                 .globalParticipantId(globalParticipantId)
                 .networkParticipantId(inttraPrincipal.getNetworkParticipantId())
+                .loginName(inttraPrincipal.getName())
                 .companyId(inttraCompanyId)
                 .shipper(isShipper(participant));
 
@@ -60,8 +63,8 @@ public class TenantContextFactory {
             globalParticipantId = SYSTEM_TENANT_ID;
         }
         return TenantContext.builder()
-                .loginName("SYSTEM")
-                .firstName("SYSTEM")
+                .loginName(SYSTEM_NAME)
+                .firstName(SYSTEM_NAME)
                 .globalParticipantId(globalParticipantId)
                 .build();
     }

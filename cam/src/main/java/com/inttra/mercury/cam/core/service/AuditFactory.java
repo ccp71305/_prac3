@@ -4,6 +4,7 @@ import com.google.common.base.Joiner;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -43,6 +44,9 @@ public class AuditFactory {
         String firstName = context.getFirstName();
         String lastName = context.getSurName();
         if (isBlank(firstName) && isBlank(lastName)) {
+            if (isBlank(context.getLoginName())) {
+                return TenantContextFactory.SYSTEM_NAME;
+            }
             return context.getLoginName();
         } else {
             return Joiner.on(SPACE).skipNulls().join(firstName, lastName);
