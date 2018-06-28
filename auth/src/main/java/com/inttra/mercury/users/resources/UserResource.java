@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
@@ -24,8 +25,10 @@ import org.apache.commons.codec.binary.Base64;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -98,7 +101,9 @@ public class UserResource {
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public User addUser(User user) {
+    public User addUser(@Context SecurityContext securityContext, User user) {
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+
         userService.validateUserBeforeAdd(user);
         if (userService.checkLoginExists(user.getLoginName())) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
@@ -109,7 +114,15 @@ public class UserResource {
             newUser = userService.createInttraUser(user);
             oktaUserService.createUser(newUser);
             tokenService.invalidateActiveOTTForUser(newUser.getUserId());
-            sendActivationEmail(newUser);
+
+            if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
+                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().firstName(newUser.getFirstName())
+                        .middleName(newUser.getMiddleName()).surName(newUser.getSurName())
+                        .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
+                throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+            } else {
+                sendActivationEmail(newUser);
+            }
         } catch (WebApplicationException wae) {
             //TODO: delete user or not - depending on decision to share same identity across environments
             if (newUser != null) {
@@ -123,23 +136,23 @@ public class UserResource {
         return newUser;
     }
 
-    private void sendActivationEmail(User newUser) {
-        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
-        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
-        emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
-                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
-                userMgmtCommEmailAddress);
-    }
-
     @PUT
     @Timed
     @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public User updateUser(User user, @PathParam("userId") int userId) {
-        //ToDo: need to encrypt Client Secret
+    public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
+        User loggedInUser = (User) securityContext.getUserPrincipal();
         if (userId == user.getUserId()) {
-            return persistenceLayer.updateUser(userId, user);
+            User updatedUser = persistenceLayer.updateUser(userId, user);
+            if (userService.isOFACHit(updatedUser.getFirstName(), updatedUser.getMiddleName(), updatedUser.getSurName(), updatedUser.getUserId())) {
+                suspendUser(updatedUser);
+                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().firstName(updatedUser.getFirstName())
+                        .middleName(updatedUser.getMiddleName()).surName(updatedUser.getSurName())
+                        .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
+                throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+            } else {
+                return updatedUser;
+            }
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -247,5 +260,15 @@ public class UserResource {
         }
 
         return userList;
+    }
+
+
+    private void sendActivationEmail(User newUser) {
+        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
+        emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
+                userMgmtCommEmailAddress);
     }
 }

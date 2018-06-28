@@ -30,6 +30,7 @@ import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.*;
 
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.SecurityContext;
 
 import static org.mockito.Mockito.mock;
 
@@ -82,6 +83,8 @@ public class UserResourceTest {
 
     private static PasswordValidationService passwordValidator;
 
+    private static SecurityContext securityContext;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
@@ -119,6 +122,9 @@ public class UserResourceTest {
 
         templateEmailSender = mock(EmailSender.class);
 
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
+
         instance = new UserResource(applicationConfiguration, userDao, oktaUserService, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
                 templateEmailSender, ptuiUserService);
@@ -135,7 +141,7 @@ public class UserResourceTest {
 
         user.setRoles(userRoles);
 
-        expectedUserResult = instance.addUser(user);
+        expectedUserResult = instance.addUser(securityContext, user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
@@ -147,7 +153,7 @@ public class UserResourceTest {
         User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
         }
@@ -155,7 +161,7 @@ public class UserResourceTest {
         user.setLoginName("sdbsd");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(MISSING_COMPANY_ID_ERROR_MESSAGE));
@@ -164,7 +170,7 @@ public class UserResourceTest {
         user.setCompanyId(1000);
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -174,7 +180,7 @@ public class UserResourceTest {
         user.setEmailAddress("abc");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -184,7 +190,7 @@ public class UserResourceTest {
         user.setSecondaryEmailAddress("bhah");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -193,7 +199,7 @@ public class UserResourceTest {
         user.setSecondaryEmailAddress("a@b.com");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(USER_ALREADY_EXISTS_ERROR_MESSAGE));
@@ -204,7 +210,7 @@ public class UserResourceTest {
         user.getRoles().add("Wrong Role");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(ROLE_CREATION_FAILED_ERROR_MESSAGE));

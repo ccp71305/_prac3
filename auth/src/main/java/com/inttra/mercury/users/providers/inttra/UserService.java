@@ -101,7 +101,7 @@ public class UserService {
         return getUserEntitlementsAndRoles(user);
     }
 
-    public boolean checkOFACStatus(String firstName, String middleName, String surName, Integer userId) {
+    public boolean isOFACHit(String firstName, String middleName, String surName, Integer userId) {
         return accuityValidationService.checkFAC(firstName, middleName, surName, userId);
     }
 

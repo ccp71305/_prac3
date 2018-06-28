@@ -4,10 +4,12 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -30,6 +32,13 @@ public class UserDao {
         if (user != null) {
             Address address = mapper.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
+
+            List<UserOfacStatus> userOfacStatuses = mapper.getUserOfacStatusForUser(user.getUserId());
+            if (userOfacStatuses != null & userOfacStatuses.size() > 0) {
+                Comparator<UserOfacStatus> ofacComparator = Comparator.comparing(UserOfacStatus::getLastModifiedDateUtc);
+                UserOfacStatus lastestUserOfacStatus = userOfacStatuses.stream().max(ofacComparator).get();
+                user.setUserOfacStatus(lastestUserOfacStatus.getOfacStatus().toString());
+            }
         }
         return user;
     }
@@ -87,5 +96,22 @@ public class UserDao {
 
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return mapper.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public List<UserOfacStatus> getUserOfacStatus() {
+        return mapper.getUserOfacStatus();
+    }
+
+    public List<UserOfacStatus> getUserOfacStatusForUserId(Integer userId) {
+        return mapper.getUserOfacStatusForUser(userId);
+    }
+
+    public void addUserOfacStatus(UserOfacStatus userOfacStatus) {
+        mapper.insertOfacStatusForUser(userOfacStatus);
+    }
+
+    public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
+        userOfacStatus.setLastModifiedDateUtc(new Date());
+        mapper.updateOfacStatusForUser(userOfacStatus);
     }
 }
