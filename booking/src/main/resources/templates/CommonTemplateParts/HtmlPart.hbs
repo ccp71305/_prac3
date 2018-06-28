@@ -842,19 +842,36 @@
                 {{~#if conveyanceNumber }}
                    / Voyage Number:  {{ conveyanceNumber }}
                 {{~/if ~}}
+
                <br/>
                 {{~#if startLocation }}
-                   Start Location: {{startLocation.formattedLocation }}
-                   {{~#if startLocation.locationDate.dateValue }}
-                        / Estimated Departure Date: {{ startLocation.locationDate.formattedDate }}
-                   {{~/if ~}}
+                   Start Location: {{startLocation.formattedLocation ~}}
+                   {{#each startLocation.locationDates }}
+                        / {{#equals 'EarliestDepartureDate' type}}Earliest Departure Date
+                          {{~ else equals 'LatestDeliveryDate' type}}Latest Delivery Date
+                          {{~ else equals 'BLReleaseDate' type}}BL Release Date
+                          {{~ else equals 'EstimatedArrivalDate' type}}Estimated Arrival Date
+                          {{~ else equals 'AMSFilingDueDate' type}}Ams Filing Due Date
+                          {{~ else equals 'EstimatedDepartureDate' this.type}}Estimated Departure Date
+                          {{~ else equals 'ClosingDate' type}}Closing Date
+                          {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
+                          {{~/equals}}: {{ formattedDate }}
+                   {{~/each~}}
                 {{~/if ~}}
                <br/>
                 {{~#if endLocation }}
-                   End Location: {{endLocation.formattedLocation }}
-                   {{~#if endLocation.locationDate.dateValue }}
-                        / Estimated Arrival Date: {{ endLocation.locationDate.formattedDate }}
-                   {{~/if ~}}
+                   End Location: {{endLocation.formattedLocation ~}}
+                   {{#each endLocation.locationDates }}
+                        / {{#equals 'EarliestDepartureDate' type}}Earliest Departure Date
+                          {{~ else equals 'LatestDeliveryDate' type}}Latest Delivery Date
+                          {{~ else equals 'BLReleaseDate' type}}BL Release Date
+                          {{~ else equals 'EstimatedArrivalDate' type}}Estimated Arrival Date
+                          {{~ else equals 'AMSFilingDueDate' type}}Ams Filing Due Date
+                          {{~ else equals 'EstimatedDepartureDate' this.type}}Estimated Departure Date
+                          {{~ else equals 'ClosingDate' type}}Closing Date
+                          {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
+                          {{~/equals}}: {{ formattedDate }}
+                   {{~/each~}}
                 {{~/if }}
              </span>
         </td>
