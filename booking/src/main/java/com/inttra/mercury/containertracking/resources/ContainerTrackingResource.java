@@ -26,25 +26,25 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 
-@Path("/containertracking/")
+@Path("/tracking")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Container Tracking API")
 public class ContainerTrackingResource {
 
-    private static final MessageSupport messages = new MessageSupport("BookingResource");
+	private static final MessageSupport messages = new MessageSupport("BookingResource");
 
 	private ContainerTrackingService containerTrackingService;
-	
+
 	@Inject
 	public ContainerTrackingResource(ContainerTrackingService containerTrackingService) {
 		this.containerTrackingService = containerTrackingService;
 	}
-	
+
 	@GET
-	@Path("/booking/{inttraReferenceNumber}")
+	@Path("/{inttraReferenceNumber}")
 	@ApiOperation(value = "Fetch all containers and associated events for a given booking")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public List<Container> findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 		List<Container> containers = containerTrackingService.getContainers(actor, inttraReferenceNumber); 
@@ -60,9 +60,9 @@ public class ContainerTrackingResource {
 	}
 
 	@GET
-	@Path("/booking/{inttraReferenceNumber}/container/{equipmentId}")
+	@Path("/{inttraReferenceNumber}/{equipmentId}")
 	@ApiOperation(value = "Fetch a single container and associated events for a given booking")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public Container findByInttraReferenceNumberAndEquipmentId(@Context SecurityContext sc, 
 			@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
 			@NotNull @NotEmpty @PathParam("equipmentId") String equipmentId) throws Exception {
