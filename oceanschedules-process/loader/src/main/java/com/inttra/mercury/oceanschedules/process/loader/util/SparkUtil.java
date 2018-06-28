@@ -3,9 +3,7 @@ package com.inttra.mercury.oceanschedules.process.loader.util;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.base.Strings;
-import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
@@ -26,7 +24,6 @@ import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedul
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 import javax.ws.rs.ProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
