@@ -83,10 +83,8 @@ public class UserPasswordResourceTest {
     @BeforeClass
     public static void setUp() throws Exception {
         userDao = databaseRule.getInstance(UserDao.class);
-        oktaUserService = mock(OktaUserService.class);
 
-        userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService,
-                mock(PTUIUserService.class), mock(AccuityValidationService.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
+        oktaUserService = mock(OktaUserService.class);
         when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
@@ -102,13 +100,10 @@ public class UserPasswordResourceTest {
         when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
-        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
-                .build();
-        SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
-        EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
-        EmailSender templateEmailSender = new EmailSender(new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader));
+        EmailSender templateEmailSender = mock(EmailSender.class);
 
-        templateEmailSender = mock(EmailSender.class);
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(TokenService.class),
+                mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class));
 
         instance = new UserPasswordResource(applicationConfiguration, userDao, emailValidator, oktaUserService, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),

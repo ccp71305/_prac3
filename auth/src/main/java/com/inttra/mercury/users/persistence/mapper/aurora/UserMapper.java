@@ -125,6 +125,11 @@ public interface UserMapper {
     @ResultMap("UserOfacResult")
     List<UserOfacStatus> getUserOfacStatusForUser(Integer userId);
 
+    @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy " +
+            "from UserOfacStatus where id=#{id}")
+    @ResultMap("UserOfacResult")
+    UserOfacStatus getUserOfacStatusById(Integer id);
+
     @Insert("INSERT INTO Network.UserOfacStatus " +
             "(id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate, lastModifiedBy) " +
             "VALUES(null, #{userId}, #{firstName}, #{middleName}, #{surName}, #{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, CURRENT_TIMESTAMP, #{lastModifiedBy})")

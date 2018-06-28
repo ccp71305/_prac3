@@ -1,7 +1,6 @@
 package com.inttra.mercury.users.resources;
 
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
+import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -9,9 +8,6 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.*;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
-import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
@@ -73,7 +69,7 @@ public class UserResourceTest {
 
     private static User user;
 
-    private static ApplicationConfiguration applicationConfiguration;
+    private static AuthServiceConfig applicationConfiguration;
 
     private static OktaConfig oktaConfig;
 
@@ -97,9 +93,8 @@ public class UserResourceTest {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
         emailValidator = new EmailValidator();
+        tokenService = databaseRule.getInstance(TokenService.class);
 
-        userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService,
-                mock(PTUIUserService.class), mock(AccuityValidationService.class), emailValidator, mock(PasswordValidationService.class));
         when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
@@ -109,25 +104,21 @@ public class UserResourceTest {
 
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG", "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true", "/api/v1/authn/recovery/unlock", "/api/v1/users/loginName/credentials/change_password", "/api/v1/users/loginName", "/api/v1/users/loginName/lifecycle/suspend", "/api/v1/users/loginName/lifecycle/unsuspend", "/api/v1/users/loginName/lifecycle/activate?sendEmail=false");
 
-        applicationConfiguration = mock(ApplicationConfiguration.class);
+        applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
         when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
-        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
-                .build();
-        SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
-        EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
-        EmailSender templateEmailSender = new EmailSender(new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader));
-
-        templateEmailSender = mock(EmailSender.class);
+        EmailSender templateEmailSender = mock(EmailSender.class);
 
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
-        instance = new UserResource(applicationConfiguration, userDao, oktaUserService, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, ptuiUserService);
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), tokenService,
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator);
+
+        instance = new UserResource(userDao, oktaUserService, userService,
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
         ulaInstance = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
 

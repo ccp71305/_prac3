@@ -94,8 +94,9 @@ public class UserDaoTest {
     public void updateUserOfacStatus() {
         persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(100001).login("a@b.com").firstName("Test").middleName("The").surName("OFAC").ofacStatus(OfacStatusType.USER_DENIED).lastModifiedBy("10101").build());
         UserOfacStatus userOfacStatus = persistenceLayer.getUserOfacStatusForUserId(100001).get(0);
-        userOfacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
-        persistenceLayer.updateUserOfacStatus(userOfacStatus);
+        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+        ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
+        persistenceLayer.updateUserOfacStatus(ofacStatus);
         Assert.assertEquals(OfacStatusType.USER_APPROVED, persistenceLayer.getUserOfacStatusForUserId(100001).get(0).getOfacStatus());
     }
 }

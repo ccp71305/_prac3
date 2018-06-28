@@ -7,21 +7,15 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.users.model.UserCompany;
-import com.inttra.mercury.users.model.UserOfacStatus;
+import com.inttra.mercury.users.model.*;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
-import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import com.inttra.mercury.utils.email.EmailSender;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.binary.Base64;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
@@ -49,30 +43,17 @@ public class UserResource {
     private final UserService userService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
-    private final EmailSender emailSender;
-    private final String resetPasswordLink;
-    private final String resetPasswordLinkExpiryDays;
-    private final String userMgmtCommEmailAddress;
-    private final int resetTokenTTLSeconds;
     private final PTUIUserService ptuiUserService;
-    private final String cfastLandingPage;
 
     @Inject
-    public UserResource(ApplicationConfiguration applicationConfiguration,
-                        UserDao persistenceLayer, OktaUserService oktaUserService,
-                        UserService userService, EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
-                        PTUIUserService ptuiUserService) {
+    public UserResource(UserDao persistenceLayer, OktaUserService oktaUserService,
+                        UserService userService, EntitlementsService entitlementsService,
+                        TokenService tokenService, PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
         this.oktaUserService = oktaUserService;
         this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
-        this.emailSender = emailSender;
-        this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
-        this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
-        this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
-        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
-        this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.ptuiUserService = ptuiUserService;
     }
 
@@ -116,12 +97,12 @@ public class UserResource {
             tokenService.invalidateActiveOTTForUser(newUser.getUserId());
 
             if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
-                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().firstName(newUser.getFirstName())
-                        .middleName(newUser.getMiddleName()).surName(newUser.getSurName())
+                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
+                        .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
                         .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
                 throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
             } else {
-                sendActivationEmail(newUser);
+                userService.sendActivationEmail(newUser);
             }
         } catch (WebApplicationException wae) {
             //TODO: delete user or not - depending on decision to share same identity across environments
@@ -146,8 +127,8 @@ public class UserResource {
             User updatedUser = persistenceLayer.updateUser(userId, user);
             if (userService.isOFACHit(updatedUser.getFirstName(), updatedUser.getMiddleName(), updatedUser.getSurName(), updatedUser.getUserId())) {
                 suspendUser(updatedUser);
-                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().firstName(updatedUser.getFirstName())
-                        .middleName(updatedUser.getMiddleName()).surName(updatedUser.getSurName())
+                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(updatedUser.getUserId())
+                        .firstName(updatedUser.getFirstName()).middleName(updatedUser.getMiddleName()).surName(updatedUser.getSurName())
                         .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
                 throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
             } else {
@@ -174,7 +155,7 @@ public class UserResource {
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
             oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
             tokenService.invalidateToken(changePasswordRequest.getToken());
-            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+            userService.sendChangePwdConfEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -262,13 +243,11 @@ public class UserResource {
         return userList;
     }
 
-
-    private void sendActivationEmail(User newUser) {
-        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
-        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
-        emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
-                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
-                userMgmtCommEmailAddress);
+    @GET
+    @Timed
+    @Path("/ofac")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<UserOfacStatus> getUserOfacStatus() {
+        return persistenceLayer.getUserOfacStatus();
     }
 }

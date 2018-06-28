@@ -106,6 +106,10 @@ public class UserDao {
         return mapper.getUserOfacStatusForUser(userId);
     }
 
+    public UserOfacStatus getUserOfacStatusById(Integer id) {
+        return mapper.getUserOfacStatusById(id);
+    }
+
     public void addUserOfacStatus(UserOfacStatus userOfacStatus) {
         mapper.insertOfacStatusForUser(userOfacStatus);
     }

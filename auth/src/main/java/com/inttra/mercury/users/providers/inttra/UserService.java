@@ -3,7 +3,10 @@ package com.inttra.mercury.users.providers.inttra;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.UserCompany;
@@ -14,8 +17,10 @@ import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.WebApplicationException;
@@ -44,20 +49,37 @@ public class UserService {
     private final AccuityValidationService accuityValidationService;
     private final EmailValidator emailValidator;
     private final PTUIUserService ptuiUserService;
+    private final TokenService tokenService;
     private final PasswordValidationService passwordValidator;
+    private final EmailSender emailSender;
 
+    private final String resetPasswordLink;
+    private final String resetPasswordLinkExpiryDays;
+    private final String userMgmtCommEmailAddress;
+    private final int resetTokenTTLSeconds;
+    private final String cfastLandingPage;
 
     @Inject
-    public UserService(UserDao userDao, EntitlementsService entitlementsService, OktaUserService oktaUserService,
-                       PTUIUserService ptuiUserService, AccuityValidationService accuityValidationService,
+    public UserService(ApplicationConfiguration applicationConfiguration,
+                       UserDao userDao, EntitlementsService entitlementsService, OktaUserService oktaUserService,
+                       PTUIUserService ptuiUserService, TokenService tokenService,
+                       AccuityValidationService accuityValidationService, EmailSender emailSender,
                        EmailValidator emailValidator, PasswordValidationService passwordValidationService) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.oktaUserService = oktaUserService;
         this.accuityValidationService = accuityValidationService;
         this.emailValidator = emailValidator;
+        this.emailSender = emailSender;
         this.ptuiUserService = ptuiUserService;
+        this.tokenService = tokenService;
         this.passwordValidator = passwordValidationService;
+        this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
+        this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
+        this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
+        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
+        this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
+
     }
 
     public User getUserByLogin(String loginName) {
@@ -239,6 +261,19 @@ public class UserService {
         });
 
         return validationSuccess.get();
+    }
+
+    public void sendActivationEmail(User newUser) {
+        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
+        emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
+                userMgmtCommEmailAddress);
+    }
+
+    public void sendChangePwdConfEmail(User user) {
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }
 
 }
