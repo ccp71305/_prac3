@@ -21,7 +21,7 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 
 @Singleton
-@Path("/{userId}/ofac")
+@Path("/users/{userId}/ofac")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
