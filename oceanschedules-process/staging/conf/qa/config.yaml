@@ -29,3 +29,6 @@ sparkConfig:
   executorInstance: 1
   executorCores: 5
   outputPartitionCount: 10
+
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_qa_sqs_os_staging_dlq

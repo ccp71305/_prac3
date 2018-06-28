@@ -10,6 +10,9 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
@@ -19,13 +22,13 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
-
 import java.time.Clock;
 
 /**
  * Manage binding for injection
  */
 public class OceanSchedulesStagingProcessorModule extends AbstractModule {
+
     private final OceanSchedulesLoaderConfig configuration;
 
     public OceanSchedulesStagingProcessorModule(OceanSchedulesLoaderConfig config) {
@@ -44,6 +47,8 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
                 noRetriesConfig).build());
 
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
+        bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
+        bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
         bind(Clock.class).toInstance(Clock.systemUTC());
@@ -59,14 +64,14 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
     @Provides
     @Singleton
     public SQSListener sqsListener(final SQSClient sqsClient,
-                                   final OceanScheduleStagingProcessorTask processorTask) {
+            final OceanScheduleStagingProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
                 configuration.getAwsConfig().getWaitTimeSeconds(),
                 configuration.getAwsConfig().getMaxNumberOfMessages(),
                 configuration.getAwsConfig().getInQueueUrl(),
                 processorTask::process,
-                configuration.getAwsConfig().getExitOnEmptyQueue() );
+                configuration.getAwsConfig().getExitOnEmptyQueue());
     }
 
 }
