@@ -108,7 +108,6 @@ s3WorkspaceBucket: inttra-int-workspace
 s3StagingPath: os/staging
 s3LogPath: os/logs/inbound
 
-
 portPairSchedulesPerFileLimit: 500000
 
 eventHandlerConfig:
