@@ -39,7 +39,7 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: https://api-beta.inttra.com/auth
+    uri: https://api-beta.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientid}
     clientSecret: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientsecret}
@@ -55,7 +55,7 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com
   - name: country
     uri: https://api-beta.inttra.com/network/reference/country
-  - name: format-service
+  - name: format
     uri: https://api-beta.inttra.com/network/message/format
 
 metrics:
@@ -87,6 +87,7 @@ awsConfig:
 
 s3WorkspaceBucket: inttra2-qa-workspace
 s3StagingPath: os/staging
+s3LogPath: os/logs/inbound
 
 portPairSchedulesPerFileLimit: 500000
 
