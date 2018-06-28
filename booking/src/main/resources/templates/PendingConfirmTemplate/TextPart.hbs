@@ -503,7 +503,7 @@ LOCAL BOOKING NUMBER(S)
 
 {{~#each startLocation.locationDates }}
 
-      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{#equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
       {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
       {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
       {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
@@ -539,7 +539,7 @@ LOCAL BOOKING NUMBER(S)
 
 {{~#each endLocation.locationDates }}
 
-      {{#equals 'EarliestDepartureDate' this.type}}ESTIMATED DEPARTURE DATE
+      {{#equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
       {{~ else equals 'LatestDeliveryDate' this.type}}LATEST DELIVERY DATE
       {{~ else equals 'BLReleaseDate' this.type}}BL RELEASE DATE
       {{~ else equals 'EstimatedArrivalDate' this.type}}ESTIMATED ARRIVAL DATE
@@ -1062,9 +1062,12 @@ Not Provided
 
 CHARGE ACKNOWLEDGEMENTS
 {{~#each Contract.acknowledgedCharges }}
+{{~#if chargeType.description }}
    Charge Type:  {{ chargeType.description }}
-   Charge Note:  {{ chargeNote }}
-{{else }}
+{{/if ~}}
+{{~#if chargeNote }}   Charge Note:  {{ chargeNote }}
+{{/if ~}}
+{{~else }}
    Not Provided
 {{~/each ~}}
 
