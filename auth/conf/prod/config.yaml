@@ -91,6 +91,10 @@ environmentConfig:
   myAdminPortalURL: https://myadmin.inttra.com
   myAccountPortalURL: https://myaccount.inttra.com
 
+accuityConfig:
+  accuityURL: https://www.compliance-link.com/ComplianceLinkWS/services/FilterService
+  accuityClientId: c5105a9e-046f-4aa7-b636-02dd12b68117
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:

@@ -90,3 +90,7 @@ environmentConfig:
   bookingPortalURL: https://booking-beta.inttra.com
   myAdminPortalURL: https://myadmin-beta.inttra.com
   myAccountPortalURL: https://myaccount-beta.inttra.com
+
+accuityConfig:
+  accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
+  accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
