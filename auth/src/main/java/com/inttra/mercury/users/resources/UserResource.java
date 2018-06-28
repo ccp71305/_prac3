@@ -94,26 +94,24 @@ public class UserResource {
         try {
             newUser = userService.createInttraUser(user);
             oktaUserService.createUser(newUser);
-            tokenService.invalidateActiveOTTForUser(newUser.getUserId());
-
-            if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
-                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
-                        .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
-                        .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
-                throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-            } else {
-                userService.sendActivationEmail(newUser);
-            }
         } catch (WebApplicationException wae) {
-            //TODO: delete user or not - depending on decision to share same identity across environments
             if (newUser != null) {
                 persistenceLayer.deleteUser(newUser.getUserId());
             }
             throw wae;
+        } catch (IllegalArgumentException iae) {
+            throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }
 
-        log.info("User Created : " + newUser);
+        if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
+            persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
+                    .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
+                    .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
+            throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+        }
 
+        userService.sendActivationEmail(newUser);
+        log.info("User Created : " + newUser);
         return newUser;
     }
 

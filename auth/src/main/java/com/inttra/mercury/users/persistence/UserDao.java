@@ -20,7 +20,7 @@ public class UserDao {
 
     public User getUserById(int userId) {
         User user = mapper.getUserById(userId);
-        if (user != null) {
+        if (user != null && user.getNetworkParticipantId() != null) {
             Address address = mapper.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
         }
@@ -47,12 +47,20 @@ public class UserDao {
     public User addUser(User user) {
         mapper.addUser(user);
         User createdUser = getUserById(user.getUserId());
+
+        if (createdUser.getCompanyId() == null || createdUser.getCompanyId().equals(0)) {
+            mapper.deleteUser(createdUser.getUserId());
+            throw new IllegalArgumentException("Wrong Inttra Company Id");
+        }
+
         UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
         mapper.addUserCompany(userCompany);
         return createdUser;
     }
 
     public void deleteUser (int userId) {
+        mapper.deleteRoles(userId);
+        mapper.deleteUserCompanies(userId);
         mapper.deleteUser(userId);
     }
 

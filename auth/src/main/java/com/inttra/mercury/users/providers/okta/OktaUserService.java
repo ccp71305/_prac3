@@ -84,7 +84,7 @@ public class OktaUserService {
                     .buildAndCreate(client);
         } catch (ResourceException re) {
             log.error("User Creation Failed", re);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException("Error Message:" + re.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 

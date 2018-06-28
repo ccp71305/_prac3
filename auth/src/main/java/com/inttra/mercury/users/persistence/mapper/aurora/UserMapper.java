@@ -102,6 +102,9 @@ public interface UserMapper {
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
+    @Delete("Delete from UserCompany where userId = #{userId}")
+    void deleteUserCompanies(int userId);
+
     @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
             "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId}) " +
             "and migratedDate <= CURRENT_TIMESTAMP")
