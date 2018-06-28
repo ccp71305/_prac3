@@ -26,6 +26,7 @@ s3Config:
   s3DeltaPath: os/delta/
   s3ConfigBucket: inttra-config
   s3ServiceTranshipment: qa/oceanschedules-loader/service_transhipment.txt
+  s3LogPath: os/logs/loader
 
 sparkConfig:
   debugMaxToStringFields: 200

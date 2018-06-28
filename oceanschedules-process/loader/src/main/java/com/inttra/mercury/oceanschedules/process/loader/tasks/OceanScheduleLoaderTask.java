@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
@@ -28,14 +29,19 @@ public class OceanScheduleLoaderTask {
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final TransshipmentAndUploadTask transshipmentAndUploadTask;
     private final EventLogger eventLogger;
+    private final InformationLogger informationLogger;
+    private final static String SUCCESS = "success";
+    private final static String FAILURE = "failure";
 
     @Inject
     public OceanScheduleLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-            TransshipmentAndUploadTask transshipmentAndUploadTask,
-            EventLogger eventLogger) {
+                                   TransshipmentAndUploadTask transshipmentAndUploadTask,
+                                   EventLogger eventLogger,
+                                   InformationLogger informationLogger) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.transshipmentAndUploadTask = transshipmentAndUploadTask;
         this.eventLogger = eventLogger;
+        this.informationLogger = informationLogger;
     }
 
     public void process(List<Message> messages) {
@@ -49,19 +55,24 @@ public class OceanScheduleLoaderTask {
         try {
             message = getMessage(messages);
             metaData = getMetaData(message);
+            informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
             runId = UUID.randomUUID().toString();
             startRunEvent = publishStartRunEvent(metaData, message, runId);
+            informationLogger.addInfoLog(String.format("Start Event - Loader Published with RunID: %s", runId));
             messageId = getMessageId(metaData);
             scac = getScac(metaData, messageId);
+            informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
             transshipmentAndUploadTask.process(scac);
             result = true;
 
         } catch (Exception ex) {
-            log.error("Exception processing OS loader", ex);
+            informationLogger.addErrorLog(String.format("Exception processing OS loader", ex));
             throw new RejectedExecutionException(ex);
         } finally {
             if (metaData != null && startRunEvent != null) {
-                publishCloseRunEvent(metaData, message, startRunEvent, result);
+                informationLogger.addInfoLog(String.format("Close Event - Loader Published with RunID: %s", runId));
+                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.getS3Config().getS3LogPath(), true);
+                publishCloseRunEvent(metaData, message, startRunEvent, result, key);
             }
         }
     }
@@ -116,11 +127,17 @@ public class OceanScheduleLoaderTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-            final Message message,
-            final Event startRunEvent,
-            final boolean result) {
-        final Map<String, String> tokens = ImmutableMap.<String, String>builder()
-                .build();
+                                      final Message message,
+                                      final Event startRunEvent,
+                                      final boolean result,
+                                      final String key) {
+        String status;
+        if (result) {
+            status = SUCCESS;
+        } else {
+            status = FAILURE;
+        }
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("osLoaderStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,

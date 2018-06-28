@@ -43,6 +43,7 @@ import org.apache.spark.storage.StorageLevel;
 @Slf4j
 public class SparkUtil {
 
+
     private static final ObjectMapper MAPPER = ObjectMapperUtil.getDefaultMapper().setPropertyNamingStrategy(
             PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
 
