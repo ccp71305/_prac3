@@ -1062,9 +1062,12 @@ Not Provided
 
 CHARGE ACKNOWLEDGEMENTS
 {{~#each Contract.acknowledgedCharges }}
+{{~#if chargeType.description }}
    Charge Type:  {{ chargeType.description }}
-   Charge Note:  {{ chargeNote }}
-{{else }}
+{{/if ~}}
+{{~#if chargeNote }}   Charge Note:  {{ chargeNote }}
+{{/if ~}}
+{{~else }}
    Not Provided
 {{~/each ~}}
 
