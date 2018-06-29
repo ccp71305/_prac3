@@ -15,7 +15,10 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
+
+import static java.util.stream.Collectors.joining;
 
 @Slf4j
 @Value
@@ -112,6 +115,27 @@ public class HandlebarsEmailTemplate {
                 log.warn("Not able to format double", e);
             }
             return options.inverse();
+        }
+
+
+        public CharSequence ifExistAny(Options options) throws IOException {
+            for (Object obj : options.params) {
+                if (!Boolean.class.isAssignableFrom(obj.getClass()) && obj != null) {
+                    return options.fn();
+                } else {
+                    if ((Boolean) obj) {
+                        return options.fn();
+                    }
+                }
+            }
+            return options.inverse();
+        }
+
+        public CharSequence joinMultiString(String delimiter, Options options) throws IOException {
+            return Arrays.stream(options.params)
+                .filter(java.util.Objects::nonNull)
+                .map(Object::toString)
+                .collect(joining(delimiter));
         }
     }
 }

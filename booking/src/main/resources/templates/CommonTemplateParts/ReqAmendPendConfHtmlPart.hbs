@@ -717,11 +717,7 @@
             <br/>
 
             <span class="data_nopad">
-                {{~#if FirstMainCarriage.vesselName ~}}{{ FirstMainCarriage.vesselName ~}}{{/if ~}}
-                {{~#if FirstMainCarriage.carrierScac }}, {{ FirstMainCarriage.carrierScac }}{{/if ~}}
-                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}{{/if ~}}
-                {{~#if FirstMainCarriage.lloydsCode }}, {{ FirstMainCarriage.lloydsCode }}{{/if ~}}
-                {{~#if FirstMainCarriage.conveyanceNumber }}, {{ FirstMainCarriage.conveyanceNumber }}{{/if ~}}
+                {{~joinMultiString ',' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber ~}}
             </span><br/>
         </td>
 
