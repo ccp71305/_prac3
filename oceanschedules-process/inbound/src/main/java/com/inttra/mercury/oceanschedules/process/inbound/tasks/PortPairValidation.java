@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 
 import java.util.List;
@@ -10,10 +11,10 @@ import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortP
 
 public class PortPairValidation {
 
-    private final static Predicate<PortPairSchedule> portPairSchedulePredicate = buildPortPairScheduleValidator();
 
-    public static List<PortPairSchedule> validatePortPair(List<PortPairSchedule> portPairSchedules) {
+    public static List<PortPairSchedule> validatePortPair(List<PortPairSchedule> portPairSchedules, InformationLogger informationLogger) {
         if (portPairSchedules != null) {
+            Predicate<PortPairSchedule> portPairSchedulePredicate = buildPortPairScheduleValidator(informationLogger);
             portPairSchedules = filterPortPairSchedules(portPairSchedules, portPairSchedulePredicate);
             return portPairSchedules;
         }

@@ -35,8 +35,8 @@ public class CanonicalScheduleEnricherTest {
     @Before
     public void setUp() {
         edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
-        canonicalSchedulePredicate = buildCanonicalScheduleValidator();
-        portPredicate = buildPortValidator();
+        canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
+        portPredicate = buildPortValidator(informationLogger);
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {

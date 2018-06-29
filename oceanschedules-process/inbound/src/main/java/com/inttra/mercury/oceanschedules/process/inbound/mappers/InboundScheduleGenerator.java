@@ -32,8 +32,8 @@ public class InboundScheduleGenerator {
     private final CanonicalScheduleResolver canonicalScheduleResolver;
     private final EdifactMapper edifactMapper;
     private final AnsiMapper ansiMapper;
-    private final Predicate<CanonicalSchedule> canonicalSchedulePredicate = buildCanonicalScheduleValidator();
-    private final Predicate<Port> portPredicate = buildPortValidator();
+    private final Predicate<CanonicalSchedule> canonicalSchedulePredicate;
+    private final Predicate<Port> portPredicate;
     private final InformationLogger informationLogger;
     private final static String EDIFACT_FILE = "Processing Edifact file";
     private final static String ANSI_FILE = "Processing Ansi file";
@@ -47,6 +47,8 @@ public class InboundScheduleGenerator {
         this.edifactMapper = edifactMapper;
         this.ansiMapper = ansiMapper;
         this.informationLogger = informationLogger;
+        canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
+        portPredicate = buildPortValidator(informationLogger);
     }
 
     public List<CanonicalSchedule> getCanonicalObject(String responseString, String envelopeCode) throws IOException, IllegalAccessException, InvocationTargetException {
