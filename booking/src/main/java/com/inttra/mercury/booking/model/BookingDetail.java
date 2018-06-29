@@ -12,7 +12,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEpochDate;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -40,6 +39,8 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     public static final String BOOKER_ID_SHIPMENT_ID_INDEX = "bookerId_shipmentId";
 
     public static final String INTTRA_REFERENCE_NUMBER_INDEX = "INTTRA_REFERENCE_NUMBER_INDEX";
+    
+    public static final String CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX = "carrierScac_carrierReferenceNumber";
 
     @DynamoDBIgnore
     private String bookingId;
@@ -72,10 +73,10 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = BOOKER_ID_SHIPMENT_ID_INDEX)
     private String shipmentId;
 
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName =CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
     private String carrierId;
 
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX)
+    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = { CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX })
     private String carrierReferenceNumber;
 
     @DynamoDBAttribute
@@ -122,6 +123,10 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     @DynamoDBAttribute
     private EnrichedAttributes enrichedAttributes;
+    
+    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX)
+    private String carrierScac;
 
     public BookingDetail(String bookingId, String inttraReferenceNumber, Contract payload, Date expiresOn) {
         this.bookingId = bookingId;

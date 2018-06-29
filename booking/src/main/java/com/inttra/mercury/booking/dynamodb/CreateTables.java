@@ -2,7 +2,12 @@ package com.inttra.mercury.booking.dynamodb;
 
 import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,11 +15,17 @@ import org.slf4j.LoggerFactory;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
+import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
+import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
@@ -111,8 +122,56 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         	createTableReq.getGlobalSecondaryIndexes().forEach(x -> x.setProvisionedThroughput(provisionedThroughput));
         }
         
-        return TableUtils.createTableIfNotExists(client, createTableReq);
+        return TableUtils.createTableIfNotExists(client, createTableReq) || createGlobalSecondaryIndexesIfNotExists(client, mapper, clazz, createTableReq);
 
+    }
+    
+    private boolean createGlobalSecondaryIndexesIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, CreateTableRequest createTableReq) {
+
+    	boolean didUpdate = false;
+    	
+    	String tableName = createTableReq.getTableName();
+    	
+    	DescribeTableResult result = client.describeTable(tableName);
+    	
+    	Set<String> existing = Optional.ofNullable(result.getTable().getGlobalSecondaryIndexes())
+    			.orElse(Collections.emptyList())
+    			.stream()
+    			.map(y -> y.getIndexName())
+    			.collect(Collectors.toSet());
+    	
+    	Map<String, GlobalSecondaryIndex> configured = Optional.ofNullable(createTableReq.getGlobalSecondaryIndexes())
+    			.orElse(Collections.emptyList())
+    			.stream()
+    			.collect(Collectors.toMap(x -> x.getIndexName(), y -> y));
+    	
+    	for (Map.Entry<String, GlobalSecondaryIndex> me : configured.entrySet()) {
+    		
+    		String indexName = me.getKey();
+    		GlobalSecondaryIndex gsi = me.getValue();
+    		
+    		if (!existing.contains(indexName)) {
+    			
+    			CreateGlobalSecondaryIndexAction create = new CreateGlobalSecondaryIndexAction()
+    					.withIndexName(indexName)
+    					.withKeySchema(gsi.getKeySchema())
+    					.withProjection(gsi.getProjection())
+    					.withProvisionedThroughput(gsi.getProvisionedThroughput());
+    			
+    			UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+    					.withTableName(tableName)
+    					.withAttributeDefinitions(createTableReq.getAttributeDefinitions())
+    					.withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(create));
+    			
+    			client.updateTable(updateTableRequest);
+    			
+    			logger.info(String.format("Created global secondary index %s on table %s", me.getKey(), tableName));
+    			
+    			didUpdate = true;
+    		}
+    	}
+    	
+    	return didUpdate;
     }
 
 }
