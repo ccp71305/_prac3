@@ -13,18 +13,21 @@ import java.io.InputStream;
 import java.util.List;
 
 @Slf4j
-public class ExcelDailyReportPresenter implements ReportPresenter {
+public class ExcelDailyDailyReportPresenter implements DailyReportPresenter {
     private static final String DAILY_TEMPLATE = "com/inttra/mercury/cam/bookingnotices/report/templates/daily.xlsx";
     private static final String RECONCILED_SHEET_NAME = "Reconciled";
     private static final String EXCEPTIONS_SHEET_NAME = "Exceptions";
-    private static final String NO_DATA = "No Booking Notices submitted.";
+    private static final String NO_DATA = "No Booking Notices.";
+    private static final int START_ROW_INDEX = 1;
+
+    private final ExcelRowEnricher excelRowEnricher = new ExcelRowEnricher();
 
     @Override
-    public InputStream createReport(List<ReportItem> reportItems) {
+    public InputStream createReport(List<ReportItem> reconciledItems, List<ReportItem> exceptionItems) {
         InputStream excelInputStream = getClass().getClassLoader().getResourceAsStream(DAILY_TEMPLATE);
 
         try (Workbook workbook = new XSSFWorkbook(excelInputStream)) {
-            populateSheets(reportItems, workbook);
+            populateWorkbook(workbook, reconciledItems, exceptionItems);
             return createStream(workbook);
         } catch (IOException e) {
             log.error("Cannot compose excel report", e);
@@ -32,33 +35,26 @@ public class ExcelDailyReportPresenter implements ReportPresenter {
         }
     }
 
-    private void populateSheets(List<ReportItem> reportItems, Workbook workbook) {
-        Sheet reconciled = workbook.getSheet(RECONCILED_SHEET_NAME);
-        Sheet exceptions = workbook.getSheet(EXCEPTIONS_SHEET_NAME);
+    private void populateWorkbook(Workbook workbook, List<ReportItem> reconciledItems, List<ReportItem> exceptionItems) {
+        Sheet reconciledSheet = workbook.getSheet(RECONCILED_SHEET_NAME);
+        populateSheet(reconciledSheet, reconciledItems);
 
-        populateRows(reportItems, reconciled, ReportItem.ReportRecordType.RECONCILED);
-        populateRows(reportItems, exceptions, ReportItem.ReportRecordType.EXCEPTION);
+        Sheet exceptionsSheet = workbook.getSheet(EXCEPTIONS_SHEET_NAME);
+        populateSheet(exceptionsSheet, exceptionItems);
     }
 
-    private void populateRows(List<ReportItem> reportItems, Sheet sheet, ReportItem.ReportRecordType reportRecordType) {
-        int newRowIdx = 1;
+    private void populateSheet(Sheet sheet, List<ReportItem> reportItems) {
         if (reportItems.isEmpty()) {
-            sheet.createRow(newRowIdx)
+            sheet.createRow(START_ROW_INDEX)
                     .createCell(0)
                     .setCellValue(NO_DATA);
         } else {
+            int currentIndex = START_ROW_INDEX;
             for (ReportItem item : reportItems) {
-                if (item.getReportRecordType() == reportRecordType) {
-                    Row row = sheet.createRow(newRowIdx);
-                    populateCells(item, row);
-                }
-                newRowIdx++;
+                Row row = sheet.createRow(currentIndex++);
+                excelRowEnricher.enrichWithReportItem(row, item);
             }
         }
-    }
-
-    private void populateCells(ReportItem item, Row row) {
-        row.createCell(0).setCellValue(item.getStatus());
     }
 
     private InputStream createStream(Workbook workbook) throws IOException {

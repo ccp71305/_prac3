@@ -8,9 +8,13 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import java.io.InputStream;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -27,14 +31,52 @@ public class BookingNoticeReporter {
     }
 
     public InputStream createDailyReport(TenantContext tenantContext, LocalDateTime dateFrom) {
-        LocalDateTime dateTo = dateFrom.plusDays(ONE_DAY);
-        List<BookingNotice> bookingNotices = bookingNoticeService.findByDate(tenantContext, dateFrom, dateTo);
-        List<ReportItem> reportItems = bookingNotices.stream()
+        final List<BookingNotice> bookingNotices = getBookingNoticesForDailyReport(tenantContext, dateFrom);
+
+        final List<ReportItem> reportItems = bookingNotices.stream()
                 .map(bookingNoticeToReportItemMapper::toReportItem)
-                .sorted(comparing(ReportItem::getReceived))
                 .collect(toList());
 
-        ReportPresenter reportPresenter = new ExcelDailyReportPresenter();
-        return reportPresenter.createReport(reportItems);
+        final Map<String, List<ReportItem>> reportItemsByFFRef = reportItems.stream()
+                .collect(groupingBy(ReportItem::getFreightForwarderRef));
+
+        final List<ReportItem> reconciledReportItems = filterByRecordType(reportItemsByFFRef, ReportItem.ReportRecordType.RECONCILED);
+        final List<ReportItem> exceptionReportItems = filterByRecordType(reportItemsByFFRef, ReportItem.ReportRecordType.EXCEPTION);
+
+        DailyReportPresenter dailyReportPresenter = new ExcelDailyDailyReportPresenter();
+        return dailyReportPresenter.createReport(reconciledReportItems, exceptionReportItems);
+    }
+
+    private List<ReportItem> filterByRecordType(Map<String, List<ReportItem>> reportItemsByFFRef,
+                                                ReportItem.ReportRecordType reportRecordType) {
+        return reportItemsByFFRef.values().stream()
+                .filter(reportItemGroup -> filterByRecordTypePredicate(reportItemGroup, reportRecordType))
+                .flatMap(Collection::stream)
+                .sorted(comparing(ReportItem::getReceived))
+                .collect(toList());
+    }
+
+    private boolean filterByRecordTypePredicate(List<ReportItem> reportItems, ReportItem.ReportRecordType reportRecordType) {
+        boolean isReconciled = reportItems.stream()
+                .anyMatch(reportItem -> reportItem.getReportRecordType() == ReportItem.ReportRecordType.RECONCILED);
+        return (reportRecordType == ReportItem.ReportRecordType.RECONCILED) == isReconciled;
+    }
+
+    private List<BookingNotice> getBookingNoticesForDailyReport(TenantContext tenantContext, LocalDateTime dateFrom) {
+        LocalDateTime dateTo = dateFrom.plusDays(ONE_DAY);
+
+        final List<BookingNotice> bookingNoticesByDate = bookingNoticeService
+                .findByDate(tenantContext, dateFrom, dateTo);
+
+        final List<BookingNotice> relatedBookingNotices = bookingNoticesByDate.stream()
+                .filter(bookingNotice -> bookingNotice.getFreightForwarderReference() != null)
+                .map(bookingNotice -> bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference()))
+                .flatMap(Collection::stream)
+                .collect(toList());
+
+        return Stream.of(bookingNoticesByDate, relatedBookingNotices)
+                .flatMap(Collection::stream)
+                .distinct()
+                .collect(toList());
     }
 }

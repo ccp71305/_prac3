@@ -5,11 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.mappers.ContainerToRichContainerMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.bookingnotice.model.RichContainer;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Singleton
 public class BookingNoticeToReportItemMapper {
@@ -28,11 +24,8 @@ public class BookingNoticeToReportItemMapper {
         ReportItem reportItem = new ReportItem(bookingNotice);
         viewRecovery.recover(bookingNotice, () -> reportItem);
         if (bookingNotice.getContainers() != null) {
-            reportItem.setTotalTeu(containerCalculator.getTotalTeuQuantity(bookingNotice.getContainers()));
-            List<RichContainer> richContainers = bookingNotice.getContainers().stream()
-                    .map(containerToRichContainerMapper::toRich)
-                    .collect(Collectors.toList());
-            reportItem.setContainerList(richContainers);
+            reportItem.withContainers(bookingNotice.getContainers(),
+                    containerToRichContainerMapper, containerCalculator);
         }
         return reportItem;
     }

@@ -2,8 +2,11 @@ package com.inttra.mercury.cam.bookingnotice.report;
 
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventHandler;
+import com.inttra.mercury.cam.bookingnotice.mappers.ContainerToRichContainerMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.model.RichContainer;
+import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
@@ -11,6 +14,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 public class ReportItem implements BookingEventHandler {
@@ -19,22 +23,8 @@ public class ReportItem implements BookingEventHandler {
         EXCEPTION
     }
 
-    ReportItem(BookingNotice bookingNotice) {
-        this.bookingNotice = bookingNotice;
-
-        freightForwarderRef = bookingNotice.getFreightForwarderReference();
-        sailYearAndWeek = new YearAndWeek(bookingNotice.getCreatedDateTimeUTC());
-        sailDateUtc = bookingNotice.getCreatedDateTimeUTC();
-        received = bookingNotice.getSubmittedDateUtc();
-        status = bookingNotice.getState();
-    }
-
-    private final BookingNotice bookingNotice;
-
-    private ReportRecordType reportRecordType = ReportRecordType.RECONCILED;
-
+    private ReportRecordType reportRecordType = ReportRecordType.EXCEPTION;
     private String status;
-
     private int carrierId;
     private String carrierName;
     private String carrierScac;
@@ -50,12 +40,22 @@ public class ReportItem implements BookingEventHandler {
     private CustomerUnit consignee;
     private LocalDateTime received;
 
+    ReportItem(BookingNotice bookingNotice) {
+        freightForwarderRef = bookingNotice.getFreightForwarderReference();
+        sailYearAndWeek = new YearAndWeek(bookingNotice.getCreatedDateTimeUTC());
+        sailDateUtc = bookingNotice.getCreatedDateTimeUTC();
+        received = bookingNotice.getSubmittedDateUtc();
+        status = bookingNotice.getState();
+        if (bookingNotice.getCarrier() != null) {
+            carrierScac = bookingNotice.getCarrier().getScac();
+        }
+        contractNumber = bookingNotice.getContractNumber();
+    }
+
     @Override
     public void onRequestAccepted(BookingEvent.RequestAccepted requestAccepted) {
         carrierId = requestAccepted.getCarrierId();
         carrierName = requestAccepted.getCarrierName();
-        carrierScac = bookingNotice.getCarrier().getScac();
-        contractNumber = bookingNotice.getContractNumber();
         portOfLoad = requestAccepted.getPortOfLoad();
         portOfDischarge = requestAccepted.getPortOfDischarge();
         consignee = requestAccepted.getConsignee();
@@ -63,12 +63,21 @@ public class ReportItem implements BookingEventHandler {
     }
 
     @Override
-    public void onRequestRejected(BookingEvent.RequestRejected requestRejected) {
-        reportRecordType = ReportRecordType.EXCEPTION;
+    public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
+        reportRecordType = ReportRecordType.RECONCILED;
     }
 
     @Override
-    public void onNoSupplyMatched(BookingEvent.NoSupplyMatched noSupplyMatched) {
-        reportRecordType = ReportRecordType.EXCEPTION;
+    public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
+        reportRecordType = ReportRecordType.RECONCILED;
+    }
+
+    public void withContainers(List<Container> containers,
+                               ContainerToRichContainerMapper containerToRichContainerMapper,
+                               ContainerCalculator containerCalculator) {
+        totalTeu = containerCalculator.getTotalTeuQuantity(containers);
+        containerList = containers.stream()
+                .map(containerToRichContainerMapper::toRich)
+                .collect(Collectors.toList());
     }
 }
