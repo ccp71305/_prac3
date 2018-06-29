@@ -1,0 +1,209 @@
+{
+  "bookingState" : "BookingRequest",
+  "senderID" : "SENDERID_dZO3R1",
+  "payloadID" : "PAYLOADID_PjvE5i",
+  "messageDate" : {
+    "dateValue" : null,
+    "dateFormat" : null
+  },
+  "creationDate" : {
+    "dateValue" : null,
+    "dateFormat" : null
+  },
+  "inttraReference" : "INTTRAREFERENCE_0TWiWkrY9",
+  "carrierReferenceNumber" : "CARRIERREFERENCENUMBER_o9kpEj",
+  "shipmentId" : "SHIPMENTID_AnzLZ",
+  "transactionContact" : {
+    "name" : null,
+    "contactType" : null,
+    "phones" : [ ],
+    "faxes" : [ ],
+    "emails" : [ ]
+  },
+  "contractVersion" : "CONTRACTVERSION_AwA4H7ZBL",
+  "totalEquipmentCount" : 9332,
+  "totalPackageCount" : 1950,
+  "totalGrossWeight" : {
+    "weightType" : null,
+    "weightValue" : null
+  },
+  "totalGrossVolume" : {
+    "volumeType" : null,
+    "volumeValue" : null
+  },
+  "cargoHazardousIndicator" : null,
+  "cargoControlledEnvironmentIndicator" : null,
+  "cargoEnvironmentalPollutantIndicator" : null,
+  "cargoOutofGaugeIndicator" : null,
+  "moveType" : "DoorToDoor",
+  "serviceType" : "FCLLCL",
+  "complianceDetails" : {
+    "filer" : null,
+    "filerID" : null
+  },
+  "generalComments" : [ "_j4joh", "_9x2xa" ],
+  "customerChangeSummary" : [ "_qrvfD3KMb", "_EYR5Nwud" ],
+  "routingInstructions" : [ "_mYxHnGJ3", "_ufjJpj8j" ],
+  "transactionLocations" : [ {
+    "locationType" : null,
+    "identifierType" : null,
+    "identifierValue" : null,
+    "city" : null,
+    "subdivision" : null,
+    "country" : null,
+    "locationSystemLiteral" : null,
+    "locationDates" : null,
+    "locationResolvedAlias" : null
+  }, {
+    "locationType" : null,
+    "identifierType" : null,
+    "identifierValue" : null,
+    "city" : null,
+    "subdivision" : null,
+    "country" : null,
+    "locationSystemLiteral" : null,
+    "locationDates" : null,
+    "locationResolvedAlias" : null
+  } ],
+  "references" : [ {
+    "referenceType" : null,
+    "dateFormat" : null,
+    "issueDate" : null,
+    "expiryDate" : null,
+    "referenceValue" : null
+  }, {
+    "referenceType" : null,
+    "dateFormat" : null,
+    "issueDate" : null,
+    "expiryDate" : null,
+    "referenceValue" : null
+  } ],
+  "parties" : [ {
+    "partyRole" : null,
+    "partyINTTRACompanyId" : null,
+    "partyAlias" : null,
+    "partyName" : null,
+    "dunsNumber" : null,
+    "passThroughCode" : null,
+    "address" : null,
+    "contacts" : [ ],
+    "requestedDocuments" : [ ],
+    "charges" : [ ],
+    "partyResolvedAlias" : null
+  }, {
+    "partyRole" : null,
+    "partyINTTRACompanyId" : null,
+    "partyAlias" : null,
+    "partyName" : null,
+    "dunsNumber" : null,
+    "passThroughCode" : null,
+    "address" : null,
+    "contacts" : [ ],
+    "requestedDocuments" : [ ],
+    "charges" : [ ],
+    "partyResolvedAlias" : null
+  } ],
+  "transportLegs" : [ {
+    "sequenceNumber" : null,
+    "stage" : null,
+    "carrierScac" : null,
+    "mode" : null,
+    "means" : null,
+    "vesselName" : null,
+    "lloydsCode" : null,
+    "vesselFlagCountry" : null,
+    "serviceName" : null,
+    "conveyanceNumber" : null,
+    "startLocation" : null,
+    "endLocation" : null,
+    "meansDescription" : null,
+    "SequenceNumber" : null
+  }, {
+    "sequenceNumber" : null,
+    "stage" : null,
+    "carrierScac" : null,
+    "mode" : null,
+    "means" : null,
+    "vesselName" : null,
+    "lloydsCode" : null,
+    "vesselFlagCountry" : null,
+    "serviceName" : null,
+    "conveyanceNumber" : null,
+    "startLocation" : null,
+    "endLocation" : null,
+    "meansDescription" : null,
+    "SequenceNumber" : null
+  } ],
+  "cargoLines" : [ {
+    "lineNumber" : null,
+    "outerPackage" : {
+      "packageDetails" : {
+        "count" : null,
+        "typeCode" : null,
+        "typeValue" : null,
+        "typeDescription" : null,
+        "goodsDescription" : null,
+        "goodsClassificationType" : null,
+        "goodsClassificationValue" : null,
+        "goodsGrossWeight" : null,
+        "goodsGrossVolume" : null,
+        "goodsReferences" : [ ],
+        "marks" : [ ],
+        "outOfGaugeDetails" : null,
+        "splitGoodsDetailsList" : [ ]
+      }
+    }
+  }, {
+    "lineNumber" : null,
+    "outerPackage" : {
+      "packageDetails" : {
+        "count" : null,
+        "typeCode" : null,
+        "typeValue" : null,
+        "typeDescription" : null,
+        "goodsDescription" : null,
+        "goodsClassificationType" : null,
+        "goodsClassificationValue" : null,
+        "goodsGrossWeight" : null,
+        "goodsGrossVolume" : null,
+        "goodsReferences" : [ ],
+        "marks" : [ ],
+        "outOfGaugeDetails" : null,
+        "splitGoodsDetailsList" : [ ]
+      }
+    }
+  } ],
+  "equipments" : [ {
+    "count" : null,
+    "identifierIsActual" : false,
+    "identifierValue" : null,
+    "equipmentSizeCode" : null,
+    "supplierType" : null,
+    "serviceType" : null,
+    "fullIndicator" : null,
+    "netWeight" : null,
+    "netVolume" : null,
+    "references" : [ ],
+    "comments" : [ ],
+    "specialServices" : null,
+    "equipmentOutOfGaugeDetails" : null,
+    "haulage" : null
+  }, {
+    "count" : null,
+    "identifierIsActual" : false,
+    "identifierValue" : null,
+    "equipmentSizeCode" : null,
+    "supplierType" : null,
+    "serviceType" : null,
+    "fullIndicator" : null,
+    "netWeight" : null,
+    "netVolume" : null,
+    "references" : [ ],
+    "comments" : [ ],
+    "specialServices" : null,
+    "equipmentOutOfGaugeDetails" : null,
+    "haulage" : null
+  } ],
+  "perContainerReleaseFlag" : true,
+  "notifyMe" : true
+}

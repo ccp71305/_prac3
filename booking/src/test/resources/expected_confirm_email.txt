@@ -235,9 +235,9 @@ OUTER PACK 1 DETAILS:
    Canadian Cargo Control Number:  VALUE_MzCte4g
 
    OUT OF GAUGE CARGO DIMENSIONS
-      Cargo Length:  407.81579390505897 Meter
-      Cargo Width:  702.3248847225609 Meter
-      Cargo Height:  392.16500750027126 Meter
+      Cargo Length:  407.81579390505 Meter
+      Cargo Width:  702.3248847225 Meter
+      Cargo Height:  392.16500750027 Meter
 
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_T02PLIADP (OUTER PACK 1):
@@ -270,9 +270,9 @@ OUTER PACK 2 DETAILS:
    Unique Consignment Number:  VALUE_EhEWDrH, VALUE_Gzndnui
 
    OUT OF GAUGE CARGO DIMENSIONS
-      Cargo Length:  264.52645051055055 Feet
-      Cargo Width:  521.4986682994462 Feet
-      Cargo Height:  229.27648271054403 Meter
+      Cargo Length:  264.52645051055 Feet
+      Cargo Width:  521.4986682994 Feet
+      Cargo Height:  229.27648271054 Meter
 
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_XJI6H3PLD (OUTER PACK 2):
@@ -306,9 +306,9 @@ Container Number:  HLCU1234567 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  773.5853379704557 Meter
-      Excess Width:  36.594794484288265 Feet
-      Excess Height:  51.09701607560857 Feet
+      Excess Length:  773.5853379704 Meter
+      Excess Width:  36.594794484288 Feet
+      Excess Height:  51.097016075608 Feet
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
@@ -406,9 +406,9 @@ Container Number:  HLCU1234568 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  255.38335219987317 Meter
-      Excess Width:  670.7902913007747 Feet
-      Excess Height:  211.2424759244742 Feet
+      Excess Length:  255.38335219987 Meter
+      Excess Width:  670.79029130077 Feet
+      Excess Height:  211.24247592447 Feet
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
