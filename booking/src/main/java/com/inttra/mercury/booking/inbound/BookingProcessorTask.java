@@ -244,7 +244,6 @@ public class BookingProcessorTask {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS, true);
         SimpleModule simpleModule = new SimpleModule();
         simpleModule.setDeserializerModifier(new BeanDeserializerModifier() {
             @Override
