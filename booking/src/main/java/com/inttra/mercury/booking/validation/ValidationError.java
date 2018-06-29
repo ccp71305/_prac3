@@ -148,8 +148,8 @@ public class ValidationError<T> {
 		// default keys for standard annotations
 		case "{javax.validation.constraints.Size.message}":
 		case "{javax.validation.constraints.Min.message}":
-		case "com.inttra.mercury.booking.util.StringListPattern" :
-			case "com.inttra.mercury.booking.util.DoubleLengthValidator" :
+		case "com.inttra.mercury.booking.util.StringListPattern":
+		case "com.inttra.mercury.booking.util.DoubleLengthValidator":
 			return "999990";
 		case "{javax.validation.constraints.Max.message}":
 			return "777770";
