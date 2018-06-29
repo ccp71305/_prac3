@@ -6,6 +6,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
@@ -16,7 +18,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.RejectedExecutionException;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -28,6 +29,7 @@ public class OceanScheduleLoaderTask {
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final TransshipmentAndUploadTask transshipmentAndUploadTask;
+    private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
     private final InformationLogger informationLogger;
     private final static String SUCCESS = "success";
@@ -35,57 +37,51 @@ public class OceanScheduleLoaderTask {
 
     @Inject
     public OceanScheduleLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                   TransshipmentAndUploadTask transshipmentAndUploadTask,
-                                   EventLogger eventLogger,
-                                   InformationLogger informationLogger) {
+            TransshipmentAndUploadTask transshipmentAndUploadTask,
+            ExceptionEventHandler exceptionEventHandler,
+            EventLogger eventLogger,
+            InformationLogger informationLogger) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.transshipmentAndUploadTask = transshipmentAndUploadTask;
         this.eventLogger = eventLogger;
         this.informationLogger = informationLogger;
+        this.exceptionEventHandler = exceptionEventHandler;
     }
 
     public void process(List<Message> messages) {
-        String messageId = null;
-        String scac = null;
-        String runId = null;
-        Message message = null;
-        MetaData metaData = null;
-        Event startRunEvent = null;
-        boolean result = false;
-        try {
-            message = getMessage(messages);
-            metaData = getMetaData(message);
-            informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
-            runId = UUID.randomUUID().toString();
-            startRunEvent = publishStartRunEvent(metaData, message, runId);
-            informationLogger.addInfoLog(String.format("Start Event - Loader Published with RunID: %s", runId));
-            messageId = getMessageId(metaData);
-            scac = getScac(metaData, messageId);
-            informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
-            transshipmentAndUploadTask.process(scac);
-            result = true;
+        if (messages != null && !messages.isEmpty()) {
+            messages.forEach((message) -> {
+                String messageId;
+                String scac;
+                String runId = null;
+                MetaData metaData = null;
+                Event startRunEvent = null;
+                boolean result = false;
+                try {
+                    metaData = getMetaData(message);
+                    informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
+                    runId = UUID.randomUUID().toString();
+                    startRunEvent = publishStartRunEvent(metaData, message, runId);
+                    informationLogger.addInfoLog(String.format("Start Event - Loader Published with RunID: %s", runId));
+                    messageId = getMessageId(metaData);
+                    scac = getScac(metaData, messageId);
+                    informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
+                    transshipmentAndUploadTask.process(scac);
+                    result = true;
 
-        } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format("Exception processing OS loader", ex));
-            throw new RejectedExecutionException(ex);
-        } finally {
-            if (metaData != null && startRunEvent != null) {
-                informationLogger.addInfoLog(String.format("Close Event - Loader Published with RunID: %s", runId));
-                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.getS3Config().getS3LogPath(), true);
-                publishCloseRunEvent(metaData, message, startRunEvent, result, key);
-            }
+                } catch (Exception ex) {
+                    informationLogger.addErrorLog(String.format("Exception processing OS loader", ex));
+                    exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
+                } finally {
+                    if (metaData != null && startRunEvent != null) {
+                        informationLogger.addInfoLog(String.format("Close Event - Loader Published with RunID: %s", runId));
+                        String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.
+                                getS3Config().getS3LogPath(), true);
+                        publishCloseRunEvent(metaData, message, startRunEvent, result, key);
+                    }
+                }
+            });
         }
-    }
-
-    private Message getMessage(List<Message> messages) {
-        if (messages == null || messages.size() == 0) {
-            throw new NullPointerException("List of messages from SQS " + oceanSchedulesLoaderConfig.getAwsConfig().getInQueueUrl() + " is null or empty");
-        }
-        Message message = messages.get(0);
-        if (message == null) {
-            throw new NullPointerException("First message from SQS " + oceanSchedulesLoaderConfig.getAwsConfig().getInQueueUrl() + " is null ");
-        }
-        return message;
     }
 
     private MetaData getMetaData(Message message) throws IOException {
@@ -127,10 +123,10 @@ public class OceanScheduleLoaderTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-                                      final Message message,
-                                      final Event startRunEvent,
-                                      final boolean result,
-                                      final String key) {
+            final Message message,
+            final Event startRunEvent,
+            final boolean result,
+            final String key) {
         String status;
         if (result) {
             status = SUCCESS;

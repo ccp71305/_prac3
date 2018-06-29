@@ -41,3 +41,6 @@ sparkConfig:
   executorCores: 5
   outputPartitionCount: 10
   localTempDir: /app/tmp
+
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_qa_sqs_os_loader_dlq
