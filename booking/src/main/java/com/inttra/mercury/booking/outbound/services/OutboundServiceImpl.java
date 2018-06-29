@@ -265,6 +265,12 @@ public class OutboundServiceImpl implements OutboundService {
         // enrich it with 0 as the ownerid , No alias resolution
         inputContract = enrich(inputContract, enrichedAttributes, 0, false);
 
+        // remove carrierScac
+        inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
+            .forEach(transactionParty -> transactionParty.setPartyScac(null));
+
+
+
         List<BookingDetail> latestCustomerBookingDetailList = booking.getDetails().stream()
             .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
 
@@ -273,6 +279,9 @@ public class OutboundServiceImpl implements OutboundService {
             EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getEnrichedAttributes();
 
             latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false);
+            // remove carrierScac
+            latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
+                .forEach(transactionParty -> transactionParty.setPartyScac(null));
         }
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
