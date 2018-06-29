@@ -29,7 +29,7 @@ class SearchByUniqueIdBBTest {
         [
             {
                 "state": "Confirm",
-                "createdDateTimeUTC":"2018-04-18T03:00:00.000",
+                "createdDateTimeUTC":"2018-04-18T03:00:12.325",
                 "references": [
                     {
                         "type": "FFReferenceNumber",
@@ -55,7 +55,7 @@ class SearchByUniqueIdBBTest {
               "state": "Confirm",
               "source": "External",
               "trackingId": "0",
-              "createdDateTimeUTC": "2018-04-18T03:00:00.000",
+              "createdDateTimeUTC": "2018-04-18T03:00:12.325",
               "references": [
                 {
                   "type": "FFReferenceNumber",

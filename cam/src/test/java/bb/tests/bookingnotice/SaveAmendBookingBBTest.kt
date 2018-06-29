@@ -10,6 +10,7 @@ import bb.functions.SupplyFunctions
 import bb.functions.fromJson
 import bb.functions.shouldBe
 import bb.functions.toJson
+import com.inttra.mercury.cam.allocation.model.AllocationDetails
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.customer.model.Customer
@@ -62,7 +63,7 @@ class SaveAmendBookingBBTest {
                 "state": "Request",
                 "source": "External",
                 "trackingId": "2",
-                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                     "scac": "COSU"
                 },
@@ -327,7 +328,7 @@ class SaveAmendBookingBBTest {
                 "state": "Request",
                 "source": "External",
                 "trackingId": "2",
-                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                     "scac": "COSU"
                 },
@@ -590,6 +591,7 @@ class SaveAmendBookingBBTest {
 
         //then
         val allocations = AllocationFunctions.findByWeekRange(201819, 201819)
+        allocations.sortBy({ it.allocationId })
         allocations.toJson() shouldBe """
         [ {
               "allocationId" : "0",
@@ -681,7 +683,7 @@ class SaveAmendBookingBBTest {
         """
     }
 
-    private fun createBookingNoticeRequest(ffRef: String) : Array<BookingNotice> {
+    private fun createBookingNoticeRequest(ffRef: String): Array<BookingNotice> {
         return """
         [
             {
@@ -764,7 +766,7 @@ class SaveAmendBookingBBTest {
     }
 
 
-    private fun createSupplies(contract: Contract) : MultiSupply {
+    private fun createSupplies(contract: Contract): MultiSupply {
         return """
         {
             "details": {
@@ -793,7 +795,7 @@ class SaveAmendBookingBBTest {
         """.fromJson(MultiSupply::class.java)
     }
 
-    private fun createForecast(customer: Customer) : MultiForecast {
+    private fun createForecast(customer: Customer): MultiForecast {
         return """
         {
             "forecasts": [
@@ -821,7 +823,7 @@ class SaveAmendBookingBBTest {
         """.fromJson(MultiForecast::class.java)
     }
 
-    private fun createCustomer() : Customer {
+    private fun createCustomer(): Customer {
         return """
         {
             "address": {
@@ -838,7 +840,7 @@ class SaveAmendBookingBBTest {
         """.fromJson(Customer::class.java)
     }
 
-    private fun createContract() : Contract {
+    private fun createContract(): Contract {
         return """
         {
             "carrierParticipantId": 171,

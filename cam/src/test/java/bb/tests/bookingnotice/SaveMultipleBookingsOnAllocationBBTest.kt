@@ -231,7 +231,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "state": "Request",
                 "source": "External",
                 "trackingId": "1",
-                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                   "scac": "COSU"
                 },
@@ -439,7 +439,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "state": "Request",
                 "source": "External",
                 "trackingId": "1",
-                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                   "scac": "COSU"
                 },
@@ -647,7 +647,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "state": "Confirm",
                 "source": "External",
                 "trackingId": "1",
-                "createdDateTimeUTC": "2018-04-18T03:00:00.000",
+                "createdDateTimeUTC": "2018-04-18T03:00:00",
                 "references": [
                   {
                     "type": "FFReferenceNumber",
@@ -687,7 +687,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "state": "Confirm",
                 "source": "External",
                 "trackingId": "1",
-                "createdDateTimeUTC": "2018-04-18T03:00:00.000",
+                "createdDateTimeUTC": "2018-04-18T03:00:00",
                 "references": [
                   {
                     "type": "FFReferenceNumber",
