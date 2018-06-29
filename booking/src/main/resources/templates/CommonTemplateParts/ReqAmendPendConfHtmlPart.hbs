@@ -671,7 +671,7 @@
             <strong>MOVE TYPE</strong><br/>
             {{~#if Contract.moveType }}
                 <span class="data_nopad">{{ Contract.moveType.description }}</span>
-            {{~/if ~}}
+            {{~/if }}
         </td>
 
         <td>
@@ -681,14 +681,12 @@
             <br/>
             {{~ else }}
                 Not Provided<br>
-            {{~/if }}
-
-            <strong>ETD</strong><br/>
-            {{#if PlaceOfReceipt.locationDate.dateValue}}
-               <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDate }}</span><br/>
-            {{~ else }}
-                Not Provided<br/>
             {{~/if ~}}
+
+            {{#if PlaceOfReceipt.locationDate.dateValue}}
+            <strong>ETD</strong><br/>
+            <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDate }}</span><br/>
+            {{~/if }}
         </td>
 
         <td colspan="2">
@@ -698,14 +696,12 @@
             <br/>
             {{~ else }}
                 Not Provided<br>
-            {{~/if }}
-
-            <strong>ETA</strong><br/>
-            {{#if PlaceOfDelivery.locationDate.dateValue}}
-               <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDate }}</span><br/>
-            {{~ else }}
-                Not Provided<br/>
             {{~/if ~}}
+
+            {{#if PlaceOfDelivery.locationDate.dateValue}}
+            <strong>ETA</strong><br/>
+            <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDate }}</span><br/>
+            {{~/if }}
         </td>
     </tr>
 
