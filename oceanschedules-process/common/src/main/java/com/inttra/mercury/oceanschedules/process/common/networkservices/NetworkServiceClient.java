@@ -55,6 +55,7 @@ public class NetworkServiceClient {
             return response;
         } catch (WebApplicationException wae) {
             if (wae.getResponse().getStatus() == 404) {
+                log.debug("404 occurred while calling POST to following service: " + webTarget.getUri().toString(), wae);
                 return null;
             } else {
                 handleException(webTarget, wae, "POST");
@@ -75,6 +76,7 @@ public class NetworkServiceClient {
             return response;
         } catch (WebApplicationException wae) {
             if (wae.getResponse().getStatus() == 404) {
+                log.debug("404 occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
                 return null;
             } else {
                 handleException(webTarget, wae, "GET");
