@@ -38,7 +38,7 @@ public class AccuityValidationService {
         accuityClientId = authServiceConfig.getAccuityConfig().getAccuityClientId();
     }
 
-    public boolean checkFAC(String firstName, String middleName, String lastName, Integer stagingUserId) {
+    public boolean checkOFAC(String firstName, String middleName, String lastName, Integer stagingUserId) {
         try {
             String requestXml = createAccuityRequestXml(firstName, middleName, lastName, stagingUserId);
             FilterServiceSoap11BindingStub wsStub = new FilterServiceSoap11BindingStub(new URL(accuityUrl), null);

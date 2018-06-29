@@ -124,7 +124,7 @@ public class UserService {
     }
 
     public boolean isOFACHit(String firstName, String middleName, String surName, Integer userId) {
-        return accuityValidationService.checkFAC(firstName, middleName, surName, userId);
+        return accuityValidationService.checkOFAC(firstName, middleName, surName, userId);
     }
 
     private void setPreferredCompany(User user) {

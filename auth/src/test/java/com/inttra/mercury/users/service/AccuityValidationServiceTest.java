@@ -2,16 +2,10 @@ package com.inttra.mercury.users.service;
 
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.AccuityConfig;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
-import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -20,7 +14,6 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.Collections;
 
-import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -49,7 +42,7 @@ public class AccuityValidationServiceTest {
 
     @Test
     public void checkFAC() {
-        Assert.assertEquals(false, accuityValidationService.checkFAC("Osama", "Bin", "Laden", 100100));
-        Assert.assertEquals(false, accuityValidationService.checkFAC("Fidel", "Marvin", "Castro", 100101));
+        Assert.assertEquals(false, accuityValidationService.checkOFAC("Osama", "Bin", "Laden", 100100));
+        Assert.assertEquals(false, accuityValidationService.checkOFAC("Fidel", "Marvin", "Castro", 100101));
     }
 }
