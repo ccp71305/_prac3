@@ -18,17 +18,17 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
-import com.inttra.mercury.booking.common.event.EventLogger;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
@@ -46,6 +46,8 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.containertracking.model.Container;
+import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -67,14 +69,18 @@ public class BookingResource {
     private NetworkParticipantService participantService;
     
     private EventLogger eventLogger;
+    
+	private ContainerTrackingService containerTrackingService;
 
     @Inject
     public BookingResource(BookingService bookingService,
                            ValidationService validationService,
-                           NetworkParticipantServiceImpl networkParticipantService) {
+                           NetworkParticipantServiceImpl networkParticipantService,
+                           ContainerTrackingService containerTrackingService) {
         this.bookingService = bookingService;
         this.validationService = validationService;
         this.participantService = networkParticipantService;
+        this.containerTrackingService = containerTrackingService;
     }
 
     @Timed
@@ -374,5 +380,43 @@ public class BookingResource {
     		throw new IllegalArgumentException(String.format("Unknown BookingDisposition %s", bookingResult.getDisposition()));
     	}
     }
+
+	@GET
+	@Path("/{inttraReferenceNumber}/containers")
+	@ApiOperation(value = "Fetch all containers and associated events for a given booking")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public List<Container> findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
+		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+		List<Container> containers = containerTrackingService.getContainers(actor, inttraReferenceNumber); 
+		if (containers != null) {
+			return containers;
+		}
+		else {
+			throw new NotFoundException(
+					messages.resolveMessage(
+							"bookingNotFound",
+							MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
+		}
+	}
+
+	@GET
+	@Path("/{inttraReferenceNumber}/containers/{equipmentId}")
+	@ApiOperation(value = "Fetch a single container and associated events for a given booking")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public Container findByInttraReferenceNumberAndEquipmentId(@Context SecurityContext sc, 
+			@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
+			@NotNull @NotEmpty @PathParam("equipmentId") String equipmentId) throws Exception {
+		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+		Container container = containerTrackingService.getContainer(actor, inttraReferenceNumber, equipmentId);
+		if (container != null) {
+			return container;
+		}
+		else {
+			throw new NotFoundException(
+					messages.resolveMessage(
+							"bookingNotFound",
+							MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
+		}
+	}
 
 }

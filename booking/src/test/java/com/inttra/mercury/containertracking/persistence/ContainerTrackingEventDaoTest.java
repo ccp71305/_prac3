@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
+import com.inttra.mercury.util.CollectionSupport;
 
 public class ContainerTrackingEventDaoTest extends AbstractIntegrationTest {
 
@@ -118,12 +119,7 @@ public class ContainerTrackingEventDaoTest extends AbstractIntegrationTest {
 		ContainerTrackingEvent event6 = genRandomContainerTrackingEvent(now, 789L, carrierId, carrierReferenceNumber, inttraReferenceNumber, equipmentId1);
 		
 		ContainerTrackingEventDao dao = getInstance(ContainerTrackingEventDao.class);
-		dao.save(event0);
-		dao.save(event1);
-		dao.save(event2);
-		dao.save(event4);
-		dao.save(event5);
-		dao.save(event6);
+		dao.save(CollectionSupport.list(event0, event1, event2, event4, event5, event6));
 		
 		List<ContainerTrackingEvent> result0 = dao.findByInttraReferenceNumberAndEquipmentId(inttraReferenceNumber, equipmentId0);
 		
@@ -142,5 +138,5 @@ public class ContainerTrackingEventDaoTest extends AbstractIntegrationTest {
 		Assert.assertTrue(result1.contains(event6));
 
 	}
-
+	
 }
