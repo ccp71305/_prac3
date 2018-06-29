@@ -70,6 +70,7 @@ public class OutboundServiceImpl implements OutboundService {
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
+    static final String PARTYID_ROLE_FRMT = "%s_%s";
 
 
     @Inject
@@ -492,7 +493,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private List<TransactionParty> getAllHeaderParties(Booking booking) {
-        Map<PartyRole, TransactionParty> transactionPartyMap = new HashMap<>();
+        Map<String, TransactionParty> transactionPartyMap = new HashMap<>();
         for(int index = 0; index < booking.getDetails().size(); index++) {
             Contract contract = booking.getDetails().get(index).getPayload();
             EnrichedAttributes enrichedAttributes = booking.getDetails().get(index).getEnrichedAttributes();
@@ -509,18 +510,21 @@ public class OutboundServiceImpl implements OutboundService {
                 // set the contacts from source.
                 transactionParty.setContacts(party.getContacts());
 
+                String mapKey = String.format(PARTYID_ROLE_FRMT, Strings.nullToEmpty(transactionParty.getPartyId()),
+                    transactionParty.calcPartyRole().toString());
+
                 // For Carrier push notification, always get the latest TransactionParty from the carrier transaction
                 if(PartyRole.Carrier.equals(party.calcPartyRole()) && contract.getBookingStateValue().isCarrierStatus()) {
-                    transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                    transactionPartyMap.put(mapKey, transactionParty);
                 }
                 else {
-                    if(!transactionPartyMap.containsKey(party.calcPartyRole())) {
-                        transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                    if(!transactionPartyMap.containsKey(mapKey)) {
+                        transactionPartyMap.put(mapKey, transactionParty);
                     }
                     else {
                         // override the party if the latest party has notification email address.
-                        if(!party.getPushNotificationEmailAddresses().isEmpty()) {
-                            transactionPartyMap.put(party.calcPartyRole(), transactionParty);
+                        if(!transactionParty.getPushNotificationEmailAddresses().isEmpty()) {
+                            transactionPartyMap.put(mapKey, transactionParty);
                         }
                     }
                 }
