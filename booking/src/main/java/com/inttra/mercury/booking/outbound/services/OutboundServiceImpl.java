@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
@@ -40,6 +41,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -438,29 +440,30 @@ public class OutboundServiceImpl implements OutboundService {
             bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
     }
 
-    private EmailReferences getEmailReferences(Contract latestBookingDetail) {
+    private EmailReferences getEmailReferences(Contract contract) {
 
         // Add Shipment ID
-        String shipmentId = getReferenceValue(latestBookingDetail, ReferenceType.ShipmentID);
-        log.debug(String.format("EmailReference : ShipmentId : %s" ,shipmentId));
+        List<TransactionReference> referenceList = contract.calcTransactionReferences();
+        String shipmentId = getReferenceValue(referenceList, ReferenceType.ShipmentID);
+        log.debug(String.format("EmailReference : ShipmentId : %s" ,Strings.nullToEmpty(shipmentId)));
 
         // Add ShipperReferenceNumber
-        String shipperReferenceNumber = getReferenceValue(latestBookingDetail, ReferenceType.ShipperReferenceNumber);
-        log.debug(String.format("EmailReference : ShipperReferenceNumber : %s" ,shipperReferenceNumber));
+        String shipperReferenceNumber = getReferenceValue(referenceList, ReferenceType.ShipperReferenceNumber);
+        log.debug(String.format("EmailReference : ShipperReferenceNumber : %s" , Strings.nullToEmpty(shipperReferenceNumber)));
 
         // Add FrieghtForwarderRefNumber
-        String frieghtForwarderRefNumber = getReferenceValue(latestBookingDetail, ReferenceType.FreightForwarderRefNumber);
-        log.debug(String.format("EmailReference : FrieghtForwarderRefNumber : %s" ,frieghtForwarderRefNumber));
+        String frieghtForwarderRefNumber = getReferenceValue(referenceList, ReferenceType.FreightForwarderRefNumber);
+        log.debug(String.format("EmailReference : FrieghtForwarderRefNumber : %s" ,Strings.nullToEmpty(frieghtForwarderRefNumber)));
 
         return EmailReferences.builder().shipmentID(shipmentId).shipperReferenceNumber(shipperReferenceNumber)
             .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
     }
 
-    private String getReferenceValue(Contract contract, ReferenceType referenceType) {
-        if(contract != null){
-            return contract.calcTransactionReferences().stream()
-                    .filter(x -> referenceType.toString().equals(x.calcReferenceType()))
-                    .map(x -> x.getReferenceValue()).findFirst().orElse(null);
+    private String getReferenceValue(List<TransactionReference> referenceList, ReferenceType referenceType) {
+        if(referenceList != null){
+            return referenceList.stream()
+                .filter(x -> referenceType.toString().equals(x.calcReferenceType()) && !Strings.isNullOrEmpty(x.getReferenceValue()))
+                .filter(Objects::nonNull).map(x -> x.getReferenceValue()).findFirst().orElse(null);
         }
 
         return null;
