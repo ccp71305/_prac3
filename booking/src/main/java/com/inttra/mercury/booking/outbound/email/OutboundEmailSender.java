@@ -352,7 +352,7 @@ public class OutboundEmailSender {
             }
 
             if (currentContract.getCarrierReferenceNumber() != null) {
-                vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
+                vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
             } else {
                 vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
             }
