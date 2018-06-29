@@ -222,6 +222,19 @@ public class ValidationError<T> {
 			return null;
 		}
 	}
+
+	private String calcDoubleInvalidValue() {
+		if (constraintViolation != null) {
+			Object value = ((ConstraintViolationImpl) constraintViolation).getExpressionVariables().get("invalidValue");
+			if (value != null) {
+				return MessageSupport.FunctionMapperImpl.doubleToCleanString(value.toString());
+			} else {
+				return null;
+			}
+		} else {
+			return null;
+		}
+	}
 	
 	void calcMessageDefault(T contract, ValidationContext context) {
 		message =
@@ -295,7 +308,9 @@ public class ValidationError<T> {
 								"invalidFieldValue",
 								invalidFieldValue,
 								"invalidListValue",
-								 calcListInvalidValue()),
+								 calcListInvalidValue(),
+								"invalidDoubleValue",
+								calcDoubleInvalidValue()),
 						context.getLocale());
 	}
 

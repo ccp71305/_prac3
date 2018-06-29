@@ -36,7 +36,7 @@ public @interface DoubleLengthValidator {
 
         @Override
         public boolean isValid(Double value, ConstraintValidatorContext ctx) {
-            if (value != null) {
+            if (value != null && value.toString().contains("E")) {
                 String[] splitAtExponential = value.toString().split("E");
                 // Break exponential value into two double values and multiply to load into BigDecimal
                 //and hence converting to non-exponential format.

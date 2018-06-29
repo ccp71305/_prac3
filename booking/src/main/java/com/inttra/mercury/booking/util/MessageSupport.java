@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.util;
 
 import java.beans.FeatureDescriptor;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -153,6 +154,19 @@ public class MessageSupport {
     			return value;
     		}
     	}
+
+    	public static final String doubleToCleanString(String value) {
+            if (value != null && value.contains("E")) {
+                String[] splitAtExponential = value.split("E");
+                // Break exponential value into two double values and multiply to load into BigDecimal
+                //and hence converting to non-exponential format.
+                return BigDecimal.valueOf(Double.parseDouble(splitAtExponential[0]) *
+                        Math.pow(10,Double.parseDouble(splitAtExponential[1])))
+                        .toString();
+            } else {
+                return value;
+            }
+        }
 
         @Override
         public Method resolveFunction(String prefix, String localName) {
