@@ -2,7 +2,9 @@ package com.inttra.mercury.users.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -100,9 +102,45 @@ public interface UserMapper {
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
+    @Delete("Delete from UserCompany where userId = #{userId}")
+    void deleteUserCompanies(int userId);
+
     @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
             "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId}) " +
             "and migratedDate <= CURRENT_TIMESTAMP")
     List<String> getMigratedModulesForCompany(Integer inttraCompanyId);
 
+    @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy from UserOfacStatus")
+    @Results(id="UserOfacResult", value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "userId", property = "userId"),
+            @Result(column = "firstName", property = "firstName"),
+            @Result(column = "middleName", property = "middleName"),
+            @Result(column = "surName", property = "surName"),
+            @Result(column = "ofacStatus", property = "ofacStatus", javaType = OfacStatusType.class),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "lastModifiedDateUtc", property = "lastModifiedDateUtc")
+    })
+    List<UserOfacStatus> getUserOfacStatus();
+
+    @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy " +
+            "from UserOfacStatus where userId=#{userId}")
+    @ResultMap("UserOfacResult")
+    List<UserOfacStatus> getUserOfacStatusForUser(Integer userId);
+
+    @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy " +
+            "from UserOfacStatus where id=#{id}")
+    @ResultMap("UserOfacResult")
+    UserOfacStatus getUserOfacStatusById(Integer id);
+
+    @Insert("INSERT INTO Network.UserOfacStatus " +
+            "(id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate, lastModifiedBy) " +
+            "VALUES(null, #{userId}, #{firstName}, #{middleName}, #{surName}, #{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, CURRENT_TIMESTAMP, #{lastModifiedBy})")
+    void insertOfacStatusForUser(UserOfacStatus userOfacStatus);
+
+    @Update({"UPDATE Network.UserOfacStatus " +
+            "SET userId=#{userId}, firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, " +
+            "ofacStatus=#{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, lastModifiedDate=#{lastModifiedDateUtc}, lastModifiedBy=#{lastModifiedBy} " +
+            "WHERE id=#{id}"})
+    void updateOfacStatusForUser(UserOfacStatus userOfacStatus);
 }

@@ -1,18 +1,13 @@
 package com.inttra.mercury.users.resources;
 
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
-import com.inttra.mercury.auth.model.AuthRequest;
-import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.*;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
-import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
@@ -31,11 +26,11 @@ import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.*;
 
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.SecurityContext;
 
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.when;
@@ -51,6 +46,10 @@ public class UserResourceTest {
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
 
     private static UserResource instance;
+
+    private static UserLegalAgreementResource ulaInstance;
+
+    private static UserRolesResource urInstance;
 
     private static User expectedUserResult;
 
@@ -70,7 +69,7 @@ public class UserResourceTest {
 
     private static User user;
 
-    private static ApplicationConfiguration applicationConfiguration;
+    private static AuthServiceConfig applicationConfiguration;
 
     private static OktaConfig oktaConfig;
 
@@ -79,6 +78,8 @@ public class UserResourceTest {
     private  static PTUIUserService ptuiUserService;
 
     private static PasswordValidationService passwordValidator;
+
+    private static SecurityContext securityContext;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -91,34 +92,37 @@ public class UserResourceTest {
     public static void setUp() throws Exception {
         userDao = databaseRule.getInstance(UserDao.class);
         oktaUserService = mock(OktaUserService.class);
+        emailValidator = new EmailValidator();
+        tokenService = databaseRule.getInstance(TokenService.class);
 
-        userService = new UserService(userDao, mock(EntitlementsService.class), oktaUserService);
         when(oktaUserService.getUser("joecoder@dev.org")).thenReturn(User.builder().loginName("joecoder@dev.org").lastLogin(new Date()).userStatus("ACTIVE").build());
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
-        emailValidator = new EmailValidator();
         legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG", "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true", "/api/v1/authn/recovery/unlock", "/api/v1/users/loginName/credentials/change_password", "/api/v1/users/loginName", "/api/v1/users/loginName/lifecycle/suspend", "/api/v1/users/loginName/lifecycle/unsuspend", "/api/v1/users/loginName/lifecycle/activate?sendEmail=false");
 
-        applicationConfiguration = mock(ApplicationConfiguration.class);
+        applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
         when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
-        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
-                .build();
-        SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
-        EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
-        EmailSender templateEmailSender = new EmailSender(new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader));
+        EmailSender templateEmailSender = mock(EmailSender.class);
 
-        templateEmailSender = mock(EmailSender.class);
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
-        instance = new UserResource(applicationConfiguration, userDao, emailValidator, oktaUserService, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), tokenService,
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator);
+
+        instance = new UserResource(userDao, oktaUserService, userService,
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
+
+        ulaInstance = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
+
+        urInstance = new UserRolesResource(applicationConfiguration, userDao);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
@@ -128,7 +132,7 @@ public class UserResourceTest {
 
         user.setRoles(userRoles);
 
-        expectedUserResult = instance.addUser(user);
+        expectedUserResult = instance.addUser(securityContext, user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
@@ -140,7 +144,7 @@ public class UserResourceTest {
         User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
         }
@@ -148,7 +152,7 @@ public class UserResourceTest {
         user.setLoginName("sdbsd");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(MISSING_COMPANY_ID_ERROR_MESSAGE));
@@ -157,7 +161,7 @@ public class UserResourceTest {
         user.setCompanyId(1000);
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -167,7 +171,7 @@ public class UserResourceTest {
         user.setEmailAddress("abc");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -177,7 +181,7 @@ public class UserResourceTest {
         user.setSecondaryEmailAddress("bhah");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -186,7 +190,7 @@ public class UserResourceTest {
         user.setSecondaryEmailAddress("a@b.com");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(USER_ALREADY_EXISTS_ERROR_MESSAGE));
@@ -197,7 +201,7 @@ public class UserResourceTest {
         user.getRoles().add("Wrong Role");
 
         try {
-            instance.addUser(user);
+            instance.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(ROLE_CREATION_FAILED_ERROR_MESSAGE));
@@ -213,7 +217,7 @@ public class UserResourceTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = instance.getUserRoles(expectedUserResult.getUserId(), Integer.valueOf(1000));
+        List<UserRole> userRolesResult = urInstance.getUserRoles(expectedUserResult.getUserId(), Integer.valueOf(1000));
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));
@@ -222,57 +226,36 @@ public class UserResourceTest {
 
     @AfterClass
     public static void after() throws Exception {
-        instance.deleteUserRoles(expectedUserResult.getUserId());
+        urInstance.deleteUserRoles(expectedUserResult.getUserId());
     }
 
     @Test
     public void addUserLegalAgreement() {
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
-        UserLegalAgreement userLegalAgreement = instance.getUserLegalAgreement(expectedUserResult.getUserId());
+        ulaInstance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        UserLegalAgreement userLegalAgreement = ulaInstance.getUserLegalAgreement(expectedUserResult.getUserId());
         Assert.assertTrue(userLegalAgreement.getLastLegalAgreementId() == 1);
 //        Assert.assertTrue(userLegalAgreement.getLastLegalAgreementDate().before(new Date()));
 
-        instance.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
-        UserLegalAgreement userLegalAgreement1 = instance.getUserLegalAgreement(123456);
+        ulaInstance.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        UserLegalAgreement userLegalAgreement1 = ulaInstance.getUserLegalAgreement(123456);
         Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementId() == 1);
 //        Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementDate().before(new Date()));
     }
 
     @Test
     public void validateLatestUserLegalAgreement() {
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(7).build());
-        Assert.assertTrue(instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 7);
+        ulaInstance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(7).build());
+        Assert.assertTrue(ulaInstance.validateLatestUserLegalAgreement(expectedUserResult.getUserId()).getLastLegalAgreementId() == 7);
 
-        instance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(6).build());
+        ulaInstance.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(6).build());
         try {
-            instance.validateLatestUserLegalAgreement(expectedUserResult.getUserId());
+            ulaInstance.validateLatestUserLegalAgreement(expectedUserResult.getUserId());
             Assert.assertTrue(false);
         } catch (WebApplicationException we) {
             Assert.assertTrue(true);
         }
 
     }
-
-    @Test
-    public void testPasswordValidity() {
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("a1A").build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD").build())));
-        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcd1234").build())));
-        Assert.assertTrue(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234").build())));
-    }
-
-    private boolean checkPasswordValidationSuccess(List<PasswordValidation> passwordValidations){
-        AtomicBoolean validationSuccess = new AtomicBoolean(true);
-        passwordValidations.forEach(passwordValidation -> {
-            if (!passwordValidation.isValidationStatus()) {
-                validationSuccess.set(false);
-            }
-        });
-        return(validationSuccess.get());
-    }
-
 
     @Test
     public void listUsers() {

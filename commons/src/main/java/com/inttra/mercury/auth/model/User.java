@@ -57,6 +57,8 @@ public class User extends InttraPrincipal {
 
     private String userStatus;
 
+    private String userOfacStatus;
+
     private boolean legacyUser;
 
     //TODO: User Account Status, Password Status (Legacy User Activation Flow !?!?!
@@ -70,7 +72,7 @@ public class User extends InttraPrincipal {
                 String emailAddress, String secondaryEmailAddress, String taxId, String vatId,
                 Address address, String position, String department, String preferredLanguage,
                 Set<String> entitlements, Set<String> roles, int lastLegalAgreementId, Date lastLegalAgreementDate,
-                Date lastLogin, String userStatus, boolean legacyUser) {
+                Date lastLogin, String userStatus, String userOfacStatus, boolean legacyUser) {
         this.userId = userId;
         this.firstName = firstName;
         this.surName = surName;
@@ -96,6 +98,7 @@ public class User extends InttraPrincipal {
         this.lastLegalAgreementDate = lastLegalAgreementDate;
         this.lastLogin = lastLogin;
         this.userStatus = userStatus;
+        this.userOfacStatus = userOfacStatus;
     }
 
     /**

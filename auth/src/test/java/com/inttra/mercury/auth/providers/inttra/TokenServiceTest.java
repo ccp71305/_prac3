@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
@@ -28,6 +29,7 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailClient;
+import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import org.junit.*;
@@ -88,7 +90,6 @@ public class TokenServiceTest {
     public static void before() {
         ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
         UserDao userDao = databaseRule.getInstance(UserDao.class);
-        EntitlementsService entitlementsService = databaseRule.getInstance(EntitlementsService.class);
         ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = new EmailClient(applicationConfiguration);
@@ -99,7 +100,6 @@ public class TokenServiceTest {
         OktaUserService oktaUserService = mock(OktaUserService.class);
 
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
-        userService = new UserService(userDao, entitlementsService, oktaUserService);
         rolesDao = databaseRule.getInstance(RolesDao.class);
 
         entitlementsDao = mock(EntitlementsDao.class);
@@ -123,6 +123,9 @@ public class TokenServiceTest {
 
         jerseyClient = ClientBuilder.newClient();
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
+
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), tokenService,
+                mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator);
 
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService, emailValidator);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
