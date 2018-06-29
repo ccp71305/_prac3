@@ -286,6 +286,7 @@ public class OutBoundEmailSenderTest {
         EmailReferences emailReferences = new EmailReferences("1","2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_decline_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_decline_email.html");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
@@ -295,7 +296,9 @@ public class OutBoundEmailSenderTest {
                     "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
                     "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
                     "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", SubjectLineGenerator.MAX_SUBJECT_LENGTH)))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+                .withBody(new Body()
+                    .withHtml(new Content().withData(expectedEmailHtmlContent))
+                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -315,7 +318,7 @@ public class OutBoundEmailSenderTest {
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
         testPushNotificationEmail("expected_decline_email.txt"
-            , null,  expectedSubject
+            , "expected_decline_email.html",  expectedSubject
             , declineContract, latestCustomerContract, emailReferences, 2);
     }
 
@@ -325,6 +328,7 @@ public class OutBoundEmailSenderTest {
         EmailReferences emailReferences = new EmailReferences("1","2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_cancel_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_cancel_email.html");
         SendEmailRequest request = new SendEmailRequest()
             .withSource("no-reply@booking-alpha.inttra.com")
             .withDestination(new Destination()
@@ -334,7 +338,9 @@ public class OutBoundEmailSenderTest {
                     "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
                     "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
                     "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
-                .withBody(new Body().withText(new Content().withData(expectedEmailContent))));
+                .withBody(new Body()
+                    .withHtml(new Content().withData(expectedEmailHtmlContent))
+                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -354,7 +360,7 @@ public class OutBoundEmailSenderTest {
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
         testPushNotificationEmail("expected_cancel_email.txt"
-            , null,  expectedSubject, cancelContract, latestCustomerContract, emailReferences, 2);
+            , "expected_cancel_email.html",  expectedSubject, cancelContract, latestCustomerContract, emailReferences, 2);
     }
 
     @Test

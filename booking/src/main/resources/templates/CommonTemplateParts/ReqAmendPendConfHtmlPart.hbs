@@ -80,14 +80,15 @@
     {{/inline}}
 
     {{#*inline "inline-reference" }}
+        {{#if references ~}}
             <strong>
                 {{ label }} <br/>
             </strong>
-        {{~#if references }}
-            {{#each references }}
+
             <span class="data_nopad">
-                {{ referenceValue }}<br/>
+                {{#each references }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}<br/>
             </span>
+            {{#each references ~}}
             {{#if issueDate }}
             <span>Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}</span><br/>
             {{/if }}
@@ -95,9 +96,8 @@
             <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
             {{/if }}
             {{/each }}
-        {{~ else }}
-            Not Provided<br/>
-        {{~/if ~}}<br/>
+             <br/>
+        {{~/if ~}}
     {{/inline}}
 
     <style type="text/css">
@@ -445,13 +445,13 @@
             {{> inline-reference label="CONSIGNEE'S REFERENCE NUMBER(S)" references=ConsigneeReferenceNumber}}
 
             {{#if Contract.bookingStateValue.carrierStatus ~}}
-            <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
+
             {{#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber ~}}
+            <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
             <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}</span><br/>
-            {{ else ~}}
-            Not Provided<br/>
-            {{~/if }}
             <br/>
+            {{~/if ~}}
+
             {{ else ~}}
 
             {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
@@ -459,13 +459,13 @@
             {{~/if}}
 
             {{#if Contract.bookingStateValue.carrierStatus ~}}
-            <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
+
             {{#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+            <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
             <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}</span><br/>
-            {{ else ~}}
-            Not Provided<br/>
-            {{/if }}
             <br/>
+            {{/if ~}}
+
             {{ else ~}}
 
             {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}
@@ -700,7 +700,7 @@
                 Not Provided<br>
             {{~/if }}
 
-            <strong>ETD</strong><br/>
+            <strong>ETA</strong><br/>
             {{#if PlaceOfDelivery.locationDate.dateValue}}
                <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDate }}</span><br/>
             {{~ else }}
@@ -712,16 +712,21 @@
     <tr valign="top">
         <td>
             <strong>
-                CARRIER, VESSEL, COUNTRY, LLOYD'S CODE, VOYAGE
+                {{~#if FirstMainCarriage.vesselName ~}}VESSEL{{/if ~}}
+                {{~#if FirstMainCarriage.carrierScac }}, CARRIER{{/if ~}}
+                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, COUNTRY{{/if ~}}
+                {{~#if FirstMainCarriage.lloydsCode }}, LLOYD'S CODE{{/if ~}}
+                {{~#if FirstMainCarriage.conveyanceNumber }}, VOYAGE{{/if ~}}
             </strong>
             <br/>
-            {{#if FirstMainCarriage }}
+
             <span class="data_nopad">
-                {{ FirstMainCarriage.carrierScac }},&nbsp;{{ FirstMainCarriage.vesselName }},&nbsp;{{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }},&nbsp;{{ FirstMainCarriage.lloydsCode }},&nbsp;{{ FirstMainCarriage.conveyanceNumber }}
-            </span>
-            {{~ else }}
-                Not Provided<br>
-            {{/if}}<br/>
+                {{~#if FirstMainCarriage.vesselName ~}}{{ FirstMainCarriage.vesselName ~}}{{/if ~}}
+                {{~#if FirstMainCarriage.carrierScac }}, {{ FirstMainCarriage.carrierScac }}{{/if ~}}
+                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}{{/if ~}}
+                {{~#if FirstMainCarriage.lloydsCode }}, {{ FirstMainCarriage.lloydsCode }}{{/if ~}}
+                {{~#if FirstMainCarriage.conveyanceNumber }}, {{ FirstMainCarriage.conveyanceNumber }}{{/if ~}}
+            </span><br/>
         </td>
 
         <td>

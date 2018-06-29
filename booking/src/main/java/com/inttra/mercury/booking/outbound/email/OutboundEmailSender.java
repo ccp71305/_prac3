@@ -351,7 +351,11 @@ public class OutboundEmailSender {
                 }
             }
 
-            vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
+            if (currentContract.getCarrierReferenceNumber() != null) {
+                vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
+            } else {
+                vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
+            }
         }
     }
 }

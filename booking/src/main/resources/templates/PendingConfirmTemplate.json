@@ -3,7 +3,7 @@
   "Template": {
     "TemplateName": "PendingConfirmTemplate",
     "SubjectPart": "{{{ Subject }}}",
-    "HtmlPart": "{{> templates/CommonTemplateParts/HtmlPart}}",
+    "HtmlPart": "{{> templates/CommonTemplateParts/ReqAmendPendConfHtmlPart}}",
     "TextPart": "{{> templates/PendingConfirmTemplate/TextPart}}"
   }
 }
