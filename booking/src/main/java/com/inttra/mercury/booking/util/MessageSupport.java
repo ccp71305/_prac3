@@ -155,19 +155,6 @@ public class MessageSupport {
     		}
     	}
 
-    	public static final String doubleToCleanString(String value) {
-            if (value != null && value.contains("E")) {
-                String[] splitAtExponential = value.split("E");
-                // Break exponential value into two double values and multiply to load into BigDecimal
-                //and hence converting to non-exponential format.
-                return BigDecimal.valueOf(Double.parseDouble(splitAtExponential[0]) *
-                        Math.pow(10,Double.parseDouble(splitAtExponential[1])))
-                        .toString();
-            } else {
-                return value;
-            }
-        }
-
         @Override
         public Method resolveFunction(String prefix, String localName) {
             if (PREFIX.equals(prefix)) {
