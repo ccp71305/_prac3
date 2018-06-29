@@ -62,7 +62,7 @@ public class SparkUtil {
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         return new ElasticSearchOSRecord(
-                longToString(row.getAs("scheduleId")),
+                longToString(row.getAs("shortenedScheduleId")),
                 longToString(row.getAs("carrierId")),
                 null,
                 row.getAs("vesselName"),
@@ -436,7 +436,8 @@ public class SparkUtil {
     /**
      * Maps a dataset containing only Direct Port-Pairs to a JavaRDD object
      *
-     * @param directPortPair - Dataset containing direct port-pairs only
+     * @param directPortPair Dataset containing direct port-pairs only
+     *                       i.e. Port pairs from source files containing JSON representation of PortPairSchedule
      * @return JavaRDD object where the rows have ElasticSearchOSRecord type
      */
     public static JavaRDD<ElasticSearchOSRecord> mapDirectPortPairDatasetToJavaRDD(Dataset<Row> directPortPair) {
