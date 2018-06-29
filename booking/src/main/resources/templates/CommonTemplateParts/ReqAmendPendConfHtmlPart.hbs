@@ -80,11 +80,11 @@
     {{/inline}}
 
     {{#*inline "inline-reference" }}
+        {{#if references ~}}
             <strong>
                 {{ label }} <br/>
             </strong>
 
-            {{#if references }}
             <span class="data_nopad">
                 {{#each references }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}<br/>
             </span>
@@ -96,9 +96,8 @@
             <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
             {{/if }}
             {{/each }}
-        {{~ else }}
-            Not Provided<br/>
-        {{~/if ~}}<br/>
+             <br/>
+        {{~/if ~}}
     {{/inline}}
 
     <style type="text/css">
@@ -446,13 +445,13 @@
             {{> inline-reference label="CONSIGNEE'S REFERENCE NUMBER(S)" references=ConsigneeReferenceNumber}}
 
             {{#if Contract.bookingStateValue.carrierStatus ~}}
-            <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
+
             {{#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber ~}}
+            <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
             <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}</span><br/>
-            {{ else ~}}
-            Not Provided<br/>
-            {{~/if }}
             <br/>
+            {{~/if ~}}
+
             {{ else ~}}
 
             {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
@@ -460,13 +459,13 @@
             {{~/if}}
 
             {{#if Contract.bookingStateValue.carrierStatus ~}}
-            <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
+
             {{#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+            <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
             <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}</span><br/>
-            {{ else ~}}
-            Not Provided<br/>
-            {{/if }}
             <br/>
+            {{/if ~}}
+
             {{ else ~}}
 
             {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}

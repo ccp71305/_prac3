@@ -91,27 +91,6 @@
         {{/if}}
     {{/inline}}
 
-    {{#*inline "inline-reference" }}
-            <strong>
-                {{ label }} <br/>
-            </strong>
-        {{~#if references }}
-            {{#each references }}
-            <span class="data_nopad">
-                {{ referenceValue }}<br/>
-            </span>
-            {{#if issueDate }}
-            <span>Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}</span><br/>
-            {{/if }}
-            {{#if expiryDate }}
-            <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
-            {{/if }}
-            {{/each }}
-        {{~ else }}
-            Not Provided<br/>
-        {{~/if ~}}<br/>
-    {{/inline}}
-
     <style type="text/css">
         table.blBody {
             border-collapse: collapse;
