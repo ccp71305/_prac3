@@ -100,7 +100,6 @@ public class MessageSupport {
     public String resolveMessage(String key, ELContext context) {
         return resolveMessage(key, context, Locale.getDefault());
     }
-
     /**
      * Get a String from the ResourceBundle wrapped by this class and evaluate it as an EL expression.
      */
