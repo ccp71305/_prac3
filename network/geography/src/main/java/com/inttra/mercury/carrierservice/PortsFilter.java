@@ -59,7 +59,7 @@ public class PortsFilter {
         return servicePorts.stream()
                 .filter(servicePort -> servicePort.getContinent() == origin)
                 .filter(servicePort -> servicePort.getPortOrder() >= firstOrigin)
-                .filter(servicePort -> servicePort.getPortOrder() < lastDestination)
+                .filter(servicePort -> servicePort.getPortOrder() <= lastDestination)
                 .collect(toList());
     }
 
