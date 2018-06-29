@@ -233,6 +233,7 @@ public class OutboundServiceImpl implements OutboundService {
         // filter blacklisted email
         pushNotificationEmailAddresses = blacklistEmailService.validate(pushNotificationEmailAddresses);
         notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(pushNotificationEmailAddresses, ","));
+        log.debug(String.format("PushNotificationEmails: %s" , StringUtils.join(pushNotificationEmailAddresses, ",")));
 
         // Add to filtered list.
         filteredRecipients.addAll(pushNotificationEmailAddresses);
@@ -260,6 +261,7 @@ public class OutboundServiceImpl implements OutboundService {
             // filter blacklisted email
             notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
             notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
+            log.debug(String.format("NotifyMe emails: %s" , StringUtils.join(pushNotificationEmailAddresses, ",")));
             // Add to filtered list.
             filteredRecipients.addAll(notifyMeEmailAddresses);
         }
@@ -512,7 +514,7 @@ public class OutboundServiceImpl implements OutboundService {
                     transactionPartyMap.put(party.calcPartyRole(), transactionParty);
                 }
                 else {
-                    if(!transactionPartyMap.containsKey(party.getPartyRole())) {
+                    if(!transactionPartyMap.containsKey(party.calcPartyRole())) {
                         transactionPartyMap.put(party.calcPartyRole(), transactionParty);
                     }
                     else {
