@@ -712,16 +712,21 @@
     <tr valign="top">
         <td>
             <strong>
-                CARRIER, VESSEL, COUNTRY, LLOYD'S CODE, VOYAGE
+                {{~#if FirstMainCarriage.vesselName ~}}VESSEL{{/if ~}}
+                {{~#if FirstMainCarriage.carrierScac }}, CARRIER{{/if ~}}
+                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, COUNTRY{{/if ~}}
+                {{~#if FirstMainCarriage.lloydsCode }}, LLOYD'S CODE{{/if ~}}
+                {{~#if FirstMainCarriage.conveyanceNumber }}, VOYAGE{{/if ~}}
             </strong>
             <br/>
-            {{#if FirstMainCarriage }}
+
             <span class="data_nopad">
-                {{ FirstMainCarriage.carrierScac }},&nbsp;{{ FirstMainCarriage.vesselName }},&nbsp;{{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }},&nbsp;{{ FirstMainCarriage.lloydsCode }},&nbsp;{{ FirstMainCarriage.conveyanceNumber }}
-            </span>
-            {{~ else }}
-                Not Provided<br>
-            {{/if}}<br/>
+                {{~#if FirstMainCarriage.vesselName ~}}{{ FirstMainCarriage.vesselName ~}}{{/if ~}}
+                {{~#if FirstMainCarriage.carrierScac }}, {{ FirstMainCarriage.carrierScac }}{{/if ~}}
+                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}{{/if ~}}
+                {{~#if FirstMainCarriage.lloydsCode }}, {{ FirstMainCarriage.lloydsCode }}{{/if ~}}
+                {{~#if FirstMainCarriage.conveyanceNumber }}, {{ FirstMainCarriage.conveyanceNumber }}{{/if ~}}
+            </span><br/>
         </td>
 
         <td>
