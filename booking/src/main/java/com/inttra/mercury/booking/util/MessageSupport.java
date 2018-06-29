@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.util;
 
 import java.beans.FeatureDescriptor;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Locale;
@@ -101,7 +100,6 @@ public class MessageSupport {
     public String resolveMessage(String key, ELContext context) {
         return resolveMessage(key, context, Locale.getDefault());
     }
-
     /**
      * Get a String from the ResourceBundle wrapped by this class and evaluate it as an EL expression.
      */

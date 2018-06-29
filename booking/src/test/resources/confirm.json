@@ -369,15 +369,15 @@
         "outOfGaugeDetails": {
           "length": {
             "type": "Meter",
-            "value": 407.81579390505897
+            "value": 407.81579390505
           },
           "width": {
             "type": "Meter",
-            "value": 702.3248847225609
+            "value": 702.3248847225
           },
           "height": {
             "type": "Meter",
-            "value": 392.16500750027126
+            "value": 392.16500750027
           }
         },
         "splitGoodsDetailsList": [{
@@ -443,15 +443,15 @@
         "outOfGaugeDetails": {
           "length": {
             "type": "Feet",
-            "value": 264.52645051055055
+            "value": 264.52645051055
           },
           "width": {
             "type": "Feet",
-            "value": 521.4986682994462
+            "value": 521.4986682994
           },
           "height": {
             "type": "Meter",
-            "value": 229.27648271054403
+            "value": 229.27648271054
           }
         },
         "splitGoodsDetailsList": [{
@@ -524,15 +524,15 @@
     "equipmentOutOfGaugeDetails": {
       "length": {
         "type": "Meter",
-        "value": 773.5853379704557
+        "value": 773.5853379704
       },
       "width": {
         "type": "Feet",
-        "value": 36.594794484288265
+        "value": 36.594794484288
       },
       "height": {
         "type": "Feet",
-        "value": 51.09701607560857
+        "value": 51.097016075608
       }
     },
     "haulage": {
@@ -672,15 +672,15 @@
     "equipmentOutOfGaugeDetails": {
       "length": {
         "type": "Meter",
-        "value": 255.38335219987317
+        "value": 255.38335219987
       },
       "width": {
         "type": "Feet",
-        "value": 670.7902913007747
+        "value": 670.79029130077
       },
       "height": {
         "type": "Feet",
-        "value": 211.2424759244742
+        "value": 211.24247592447
       }
     },
     "haulage": {
