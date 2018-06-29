@@ -39,7 +39,6 @@ import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
-import com.inttra.mercury.containertracking.resources.ContainerTrackingResource;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -168,8 +167,7 @@ public class BookingApplication {
             		BookingResource.class, 
             		ConfigurationResource.class,
             		SearchResource.class,
-                    OutboundResource.class,
-                    ContainerTrackingResource.class)) // Jersey Resources
+                    OutboundResource.class)) // Jersey Resources
             .postSetupHook(BookingApplication::configureSwagger)
                 .postSetupHook(BookingApplication::startListener)
             .build();

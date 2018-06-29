@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingResourceTest {
@@ -48,7 +49,9 @@ public class BookingResourceTest {
 		Mockito.when(networkParticipantService.getByNetworkParticipantId(Mockito.eq(user.getNetworkParticipantId())))
 		.thenReturn(Optional.of(new NetworkParticipant(user.getNetworkParticipantId(), TestSupport.genRandomString("NP_"), String.valueOf(user.getCompanyId()), null)));
 		
-		BookingResource resource = new BookingResource(bookingService, validationService, networkParticipantService);
+		ContainerTrackingService containerTrackingService = Mockito.mock(ContainerTrackingService.class);
+		
+		BookingResource resource = new BookingResource(bookingService, validationService, networkParticipantService, containerTrackingService);
 		
 		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
 		Mockito.when(securityContext.getUserPrincipal()).thenReturn(user);
