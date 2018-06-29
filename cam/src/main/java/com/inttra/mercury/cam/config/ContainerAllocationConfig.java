@@ -34,4 +34,6 @@ public class ContainerAllocationConfig extends ApplicationConfiguration {
     private ElasticSearchConfig elasticSearchServiceConfig;
 
     private TestingPurposeConfig testingConfig;
+
+    private boolean swaggerEnabled;
 }

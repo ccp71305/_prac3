@@ -53,6 +53,7 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
 
 dynamoDBPrefix: inttra_int_cfast_
+swaggerEnabled: true
 
 elasticSearchServiceConfig:
   endpointUrl: https://search-inttra-int-cfast-fe7w3tbebh4ct7xnz4darbh3aa.us-east-1.es.amazonaws.com

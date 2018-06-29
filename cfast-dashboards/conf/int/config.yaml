@@ -44,6 +44,7 @@ serviceDefinitions:
 
 dynamoDBPrefix: inttra_int_cfast_
 reactorQueueSize: 1000
+swaggerEnabled: true
 
 securityResources:
   ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
