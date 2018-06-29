@@ -56,6 +56,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
         }
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
         for (EdifactSchedule edifactSchedule : edifactSchedules) {
+            informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s",edifactSchedule.getConveyanceReferenceNumber()));
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
             setCanonicalScheduleValues(edifactSchedule, canonicalSchedule);
             edifactCanonicalScheduleResolver.resolveEdifactCanonicalSchedule().accept(edifactSchedule, canonicalSchedule);

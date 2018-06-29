@@ -1,0 +1,183 @@
+package com.inttra.mercury.users.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.legalagreement.model.LegalAgreement;
+import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserLegalAgreement;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.providers.okta.OktaUserService;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.utils.email.EmailSender;
+import com.inttra.mercury.utils.email.EmailValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
+
+import javax.annotation.security.RolesAllowed;
+import javax.ws.rs.*;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
+
+/**
+ * Resource for User Management
+ */
+@Singleton
+@Path("/users/password")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class UserPasswordResource {
+    public static final String ONE_TIME_USE = "OneTimeUse";
+    public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+
+    private final UserDao persistenceLayer;
+    private final EmailValidator emailValidator;
+    private final OktaUserService oktaUserService;
+    private final UserService userService;
+    private final EntitlementsService entitlementsService;
+    private final TokenService tokenService;
+    private final EmailSender emailSender;
+    private final String resetPasswordLink;
+    private final String resetPasswordLinkExpiryDays;
+    private final String userMgmtCommEmailAddress;
+    private final int resetTokenTTLSeconds;
+    private final LegalAgreementDao legalAgreementDao;
+    private final PTUIUserService ptuiUserService;
+    private final PasswordValidationService passwordValidator;
+    private final String cfastLandingPage;
+
+    @Inject
+    public UserPasswordResource(ApplicationConfiguration applicationConfiguration,
+                        UserDao persistenceLayer, EmailValidator emailValidator, OktaUserService oktaUserService,
+                        UserService userService, EntitlementsService entitlementsService, TokenService tokenService, EmailSender emailSender,
+                        LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
+        this.persistenceLayer = persistenceLayer;
+        this.emailValidator = emailValidator;
+        this.oktaUserService = oktaUserService;
+        this.userService = userService;
+        this.entitlementsService = entitlementsService;
+        this.tokenService = tokenService;
+        this.emailSender = emailSender;
+        this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
+        this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
+        this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
+        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
+        this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
+        this.legalAgreementDao = legalAgreementDao;
+        this.ptuiUserService = ptuiUserService;
+        this.passwordValidator = passwordValidator;
+    }
+
+    @POST
+    @Timed
+    @Path("/reset")
+    public void resetPassword(User user){
+        String loginName = user.getLoginName();
+
+        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        try {
+            User oktaUser = oktaUserService.getUser(loginName);
+            User inttraUser = userService.getUserByLogin(loginName);
+
+            tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
+            Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
+
+            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
+            emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
+                    oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+                    userMgmtCommEmailAddress);
+        } catch (Exception e) {
+            log.error("Reset Password Failure for user: " + user.getLoginName(), e);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/change")
+    public void changePassword(ChangePasswordRequest changePasswordRequest){
+        User user = null;
+
+        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+                !(userService.validatePassword(changePasswordRequest.getNewPassword()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(changePasswordRequest.getOldPassword())) {
+            if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            } else {
+                Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+                user = persistenceLayer.getUserById(tokenObj.getUserId());
+
+                if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
+                    oktaUserService.changePassword(user.getLoginName(), changePasswordRequest.getNewPassword());
+                    tokenService.invalidateToken(changePasswordRequest.getToken());
+                } else {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+            }
+        } else {
+            if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())
+                    || (!(emailValidator.validate(changePasswordRequest.getLoginName())))) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            user = oktaUserService.getUser(changePasswordRequest.getLoginName());
+            oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
+        }
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+    }
+
+    @POST
+    @Timed
+    @Path("/set")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void setPassword(ChangePasswordRequest changePasswordRequest){
+
+        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
+                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
+                !(userService.validatePassword(changePasswordRequest.getNewPassword()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+
+        if (user.isLegacyUser()) {
+            ptuiUserService.setPassword(changePasswordRequest);
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/validate")
+    public List<PasswordValidation> validatePassword(AuthRequest authRequest) {
+        if (authRequest == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        return passwordValidator.validatePassword(authRequest.getPassword());
+    }
+
+}

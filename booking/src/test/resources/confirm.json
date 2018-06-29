@@ -177,7 +177,7 @@
   }, {
     "referenceType": "VehicleIdentificationNumber",
     "referenceValue" : "Number_12345_conf",
-    "dateFormat": "CCYYMMDDHHMM",
+    "dateFormat": "CCYYMMDD",
     "issueDate": "20180504",
     "expiryDate": "20181004"
   },
@@ -427,7 +427,7 @@
         },
         "goodsReferences": [{
           "type": "UniqueConsignmentNumber",
-          "dateFormat": "CCYYMMDDHHMM",
+          "dateFormat": "CCYYMMDD",
           "value": "VALUE_EhEWDrH",
           "issueDate": "20180504",
           "expiryDate": "20181004"

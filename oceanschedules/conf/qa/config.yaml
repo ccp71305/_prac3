@@ -98,7 +98,7 @@ serviceDiscovery:
       owner: inttra
       method: POST
       protocol: https
-      domain: search-inttra2-st-es-osng-xu5rbpwba43kkvqz7s2bqdy5cq.us-east-1.es.amazonaws.com
+      domain: search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
       port:
       baseUri: /oceanschedulesdata
       path: /_search

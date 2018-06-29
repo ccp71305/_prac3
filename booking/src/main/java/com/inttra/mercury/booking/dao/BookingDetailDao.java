@@ -1,17 +1,19 @@
 package com.inttra.mercury.booking.dao;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
-import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
@@ -55,6 +57,12 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
 
         List<BookingDetail> details = query(BookingDetail.BOOKER_ID_SHIPMENT_ID_INDEX, bookerId,
             shipmentId, "bookerId = :hashKeyValue and shipmentId = :sortKeyValue");
+        return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
+    }
+    
+    public List<BookingDetail> findByCarrierScacAndCarrierReferenceNumber(String carrierScac, String carrierReferenceNumber) {
+    	List<BookingDetail> details = query(BookingDetail.CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX, carrierScac, 
+    			carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 

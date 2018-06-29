@@ -31,7 +31,7 @@ public class OceanSchedulesLoaderSql {
                             " AND os.serviceName = all_srv_lp.serviceName " +
                             " AND os.destinationPortLocationId = all_srv_lp.loadPortLocationId", PORT_PAIR_VIEW, SERVICE_LOAD_PORT_VIEW)},
             {PORT_PAIRS_WITH_LEGS_VIEW,
-                    String.format("select null as leg1_SCHEDULE_ID, " +
+                    String.format("select lp.shortenedScheduleId as leg1_SCHEDULE_ID, " +
                             " lp.carrierId as leg1_CARRIER_ID, " +
                             " null as leg1_COMPANY_NAME, " +
                             " lp.vesselName as leg1_VESSEL_NAME, " +
@@ -46,7 +46,7 @@ public class OceanSchedulesLoaderSql {
                             " lp.destinationPortUnLocCode as leg1_DESTINATION_PORT_UN_CODE, " +
                             " lp.destinationPortArrivalDate as leg1_DESTINATION_ARRIVAL_DATE, " +
                             " lp.serviceName as leg1_SERVICE_NAME, " +
-                            " null as leg2_SCHEDULE_ID, " +
+                            " dp.shortenedScheduleId as leg2_SCHEDULE_ID, " +
                             " dp.carrierId as leg2_CARRIER_ID, " +
                             " null as leg2_COMPANY_NAME, " +
                             " dp.vesselName as leg2_VESSEL_NAME, " +
@@ -144,7 +144,7 @@ public class OceanSchedulesLoaderSql {
                             "   AND f.transshipmentPortUncode = ts_legs.leg2_LOAD_PORT_UN_CODE " +
                             ")", POTENTIAL_TS_VIEW, CARRIER_SERVICE_TS_PORT_VIEW)},
             {DIRECT_WITH_TS_VIEW,
-                    String.format("SELECT null as direct_SCHEDULE_ID, " +
+                    String.format("SELECT os.shortenedScheduleId as direct_SCHEDULE_ID, " +
                                     " os.carrierId as direct_CARRIER_ID, " +
                                     " null as direct_COMPANY_NAME, " +
                                     " os.vesselName as direct_VESSEL_NAME, " +

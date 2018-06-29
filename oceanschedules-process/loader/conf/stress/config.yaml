@@ -1,0 +1,43 @@
+awsConfig:
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_loader
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  exitOnEmptyQueue: true
+  snsTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_st_sns_event
+  componentName: os-loader
+
+esConfig:
+  endpointUrl: https://search-inttra2-st-es-osng-xu5rbpwba43kkvqz7s2bqdy5cq.us-east-1.es.amazonaws.com
+  region: us-east-1
+  # fields are set with default values
+  # uncomment and set to preferred value if needed
+  #esPort: 80
+  #numberOfShards: 3
+  #numberOfReplicas: 1
+  #esAliasName: oceanschedulesdata
+  #esIndexPrefix: oceanschedulesdata
+  #esResourceType: oceanschedules
+
+s3Config:
+  s3WorkspaceBucket: inttra2-st-workspace
+  s3StagingPath: os/staging/
+  s3CurrentPath: os/current/
+  s3LoaderPath: os/loader/
+  s3DeltaPath: os/delta/
+  s3ConfigBucket: inttra-config
+  s3ServiceTranshipment: stress/oceanschedules-loader/service_transhipment.txt
+  s3LogPath: os/logs/loader
+
+sparkConfig:
+  debugMaxToStringFields: 200
+  driverMaxResultSize: 5g
+  driverMemory: 10g
+  executorMemory: 45g
+  hadoopFsS3aAttemptsMaximum: 5
+  hadoopFsS3aFastUpload: true
+  hadoopValidateOutputSpecs: false
+  kryoserializerBuffer: 512k
+  executorInstance: 1
+  executorCores: 5
+  outputPartitionCount: 10
+  localTempDir: /app/tmp

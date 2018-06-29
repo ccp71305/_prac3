@@ -4,10 +4,12 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -18,7 +20,7 @@ public class UserDao {
 
     public User getUserById(int userId) {
         User user = mapper.getUserById(userId);
-        if (user != null) {
+        if (user != null && user.getNetworkParticipantId() != null) {
             Address address = mapper.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
         }
@@ -30,6 +32,13 @@ public class UserDao {
         if (user != null) {
             Address address = mapper.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
+
+            List<UserOfacStatus> userOfacStatuses = mapper.getUserOfacStatusForUser(user.getUserId());
+            if (userOfacStatuses != null & userOfacStatuses.size() > 0) {
+                Comparator<UserOfacStatus> ofacComparator = Comparator.comparing(UserOfacStatus::getLastModifiedDateUtc);
+                UserOfacStatus lastestUserOfacStatus = userOfacStatuses.stream().max(ofacComparator).get();
+                user.setUserOfacStatus(lastestUserOfacStatus.getOfacStatus().toString());
+            }
         }
         return user;
     }
@@ -38,12 +47,20 @@ public class UserDao {
     public User addUser(User user) {
         mapper.addUser(user);
         User createdUser = getUserById(user.getUserId());
+
+        if (createdUser.getCompanyId() == null || createdUser.getCompanyId().equals(0)) {
+            mapper.deleteUser(createdUser.getUserId());
+            throw new IllegalArgumentException("Wrong Inttra Company Id");
+        }
+
         UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
         mapper.addUserCompany(userCompany);
         return createdUser;
     }
 
     public void deleteUser (int userId) {
+        mapper.deleteRoles(userId);
+        mapper.deleteUserCompanies(userId);
         mapper.deleteUser(userId);
     }
 
@@ -87,5 +104,26 @@ public class UserDao {
 
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return mapper.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public List<UserOfacStatus> getUserOfacStatus() {
+        return mapper.getUserOfacStatus();
+    }
+
+    public List<UserOfacStatus> getUserOfacStatusForUserId(Integer userId) {
+        return mapper.getUserOfacStatusForUser(userId);
+    }
+
+    public UserOfacStatus getUserOfacStatusById(Integer id) {
+        return mapper.getUserOfacStatusById(id);
+    }
+
+    public void addUserOfacStatus(UserOfacStatus userOfacStatus) {
+        mapper.insertOfacStatusForUser(userOfacStatus);
+    }
+
+    public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
+        userOfacStatus.setLastModifiedDateUtc(new Date());
+        mapper.updateOfacStatusForUser(userOfacStatus);
     }
 }

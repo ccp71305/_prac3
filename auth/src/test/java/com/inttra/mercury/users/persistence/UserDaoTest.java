@@ -2,6 +2,8 @@ package com.inttra.mercury.users.persistence;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.users.model.OfacStatusType;
+import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
@@ -76,4 +78,25 @@ public class UserDaoTest {
     public void tearDown() throws Exception {
     }
 
+    @Test
+    public void getUserOfacStatus() {
+
+    }
+
+    @Test
+    public void addUserOfacStatus() {
+        persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(100000).login("a@b.com").firstName("Test").middleName("The").surName("OFAC").ofacStatus(OfacStatusType.USER_DENIED).lastModifiedBy("10101").build());
+        Assert.assertEquals("Test", persistenceLayer.getUserOfacStatusForUserId(100000).get(0).getFirstName());
+        Assert.assertTrue(persistenceLayer.getUserOfacStatus().size() > 0);
+    }
+
+    @Test
+    public void updateUserOfacStatus() {
+        persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(100001).login("a@b.com").firstName("Test").middleName("The").surName("OFAC").ofacStatus(OfacStatusType.USER_DENIED).lastModifiedBy("10101").build());
+        UserOfacStatus userOfacStatus = persistenceLayer.getUserOfacStatusForUserId(100001).get(0);
+        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+        ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
+        persistenceLayer.updateUserOfacStatus(ofacStatus);
+        Assert.assertEquals(OfacStatusType.USER_APPROVED, persistenceLayer.getUserOfacStatusForUserId(100001).get(0).getOfacStatus());
+    }
 }

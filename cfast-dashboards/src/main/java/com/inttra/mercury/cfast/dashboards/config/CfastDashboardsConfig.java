@@ -19,4 +19,6 @@ public class CfastDashboardsConfig extends ApplicationConfiguration {
     @Min(1)
     @NotNull
     private Integer reactorQueueSize;
+
+    private boolean swaggerEnabled;
 }

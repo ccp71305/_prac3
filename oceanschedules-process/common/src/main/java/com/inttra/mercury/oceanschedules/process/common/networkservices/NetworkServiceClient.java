@@ -51,10 +51,15 @@ public class NetworkServiceClient {
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
         try {
             T response = function.apply(preparedRequest);
-            log.info("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
+            log.debug("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
             return response;
         } catch (WebApplicationException wae) {
-            handleException(webTarget, wae, "POST");
+            if (wae.getResponse().getStatus() == 404) {
+                log.debug("404 occurred while calling POST to following service: " + webTarget.getUri().toString(), wae);
+                return null;
+            } else {
+                handleException(webTarget, wae, "POST");
+            }
             throw wae;
         }
     }
@@ -67,11 +72,16 @@ public class NetworkServiceClient {
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
         try {
             T response = function.apply(preparedRequest);
-            log.info("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
+            log.debug("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
             return response;
         } catch (WebApplicationException wae) {
-            handleException(webTarget, wae, "GET");
-            throw wae;
+            if (wae.getResponse().getStatus() == 404) {
+                log.debug("404 occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
+                return null;
+            } else {
+                handleException(webTarget, wae, "GET");
+                throw wae;
+            }
         }
     }
 

@@ -1,0 +1,32 @@
+awsConfig:
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_pr_sqs_os_staging
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  exitOnEmptyQueue: true
+  snsTopicArn: arn:aws:sns:us-east-1:081020446316:inttra2_pr_sns_event
+  componentName: os-staging
+  osLoaderQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_pr_sqs_os_loader
+
+s3Config:
+  s3WorkspaceBucket: inttra2-pr-workspace
+  s3StagingPath: os/staging/
+  s3CurrentPath: os/current/
+  s3LoaderPath: os/loader/
+  s3LoaderArchivePath: os/loader/archive/
+  s3DeltaPath: os/delta/
+  s3ConfigBucket: inttra-config
+  s3ServiceTranshipment: prod/oceanschedules-loader/service_transhipment.txt
+  s3LogPath: os/logs/staging
+
+sparkConfig:
+  debugMaxToStringFields: 200
+  driverMaxResultSize: 5g
+  driverMemory: 10g
+  executorMemory: 45g
+  hadoopFsS3aAttemptsMaximum: 5
+  hadoopFsS3aFastUpload: true
+  hadoopValidateOutputSpecs: false
+  kryoserializerBuffer: 512k
+  executorInstance: 1
+  executorCores: 5
+  outputPartitionCount: 10

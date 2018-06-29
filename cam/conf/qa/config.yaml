@@ -9,6 +9,7 @@ server:
   adminConnectors:
     - type: http
       port: 8081
+  detailedJsonProcessingExceptionMapper: true
 
 logging:
   level: DEBUG
@@ -83,6 +84,7 @@ bookingNoticePollerConfig:
 parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_qa_cfast_
+swaggerEnabled: true
 
 elasticSearchServiceConfig:
   endpointUrl: https://search-inttra2-qa-es-cfast-oz5acsroenp77oqw22mbf4c2mq.us-east-1.es.amazonaws.com

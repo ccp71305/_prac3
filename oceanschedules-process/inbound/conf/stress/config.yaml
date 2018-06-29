@@ -1,0 +1,97 @@
+server:
+  type: default
+  rootPath: /os-inbound-processor
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+securityResources:
+  oauthTokenValidationUri: https://www.gamma.inttra.comauth/validate
+  userInfoUri: https://www.gamma.inttra.comauth/validate-user
+  userPrincipalUri: https://www.gamma.inttra.comauth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://www.gamma.inttra.com
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://www.gamma.inttra.com
+  - name: network-participants
+    uri: https://www.gamma.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://www.gamma.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://www.gamma.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://www.gamma.inttra.com
+  - name: country
+    uri: https://www.gamma.inttra.com/network/reference/country
+  - name: format
+    uri: https://www.gamma.inttra.com/network/message/format
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - os-stress                      # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.stress.oceanschedules     # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+awsConfig:
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_inbound
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  exitOnEmptyQueue: false
+  snsTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_st_sns_event
+  componentName: os-inbound
+
+s3WorkspaceBucket: inttra2-st-workspace
+s3StagingPath: os/staging
+s3LogPath: os/logs/inbound
+
+portPairSchedulesPerFileLimit: 500000
+
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_inbound_dlq
