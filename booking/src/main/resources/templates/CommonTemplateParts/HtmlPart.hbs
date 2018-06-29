@@ -83,11 +83,12 @@
             <strong>
                 {{ label }} <br/>
             </strong>
-        {{~#if references }}
-            {{#each references }}
+
+            {{#if references }}
             <span class="data_nopad">
-                {{ referenceValue }}<br/>
+                {{#each references }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}<br/>
             </span>
+            {{#each references ~}}
             {{#if issueDate }}
             <span>Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}</span><br/>
             {{/if }}
