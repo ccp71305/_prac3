@@ -170,7 +170,7 @@ INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, por
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 1890, 222100, 'E', 2, 2);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 1964, 274446, 'E', 3, 4);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 1956, 274017, 'E', 4, 7);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 1999, 276750, 'E', 5, 24);
+INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 2015, 281316, 'E', 5, 24);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 2075, 307477, 'E', 6, 29);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 2075, 300224, 'E', 7, 31);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2122, 2075, 294560, 'E', 8, 32);
@@ -180,7 +180,7 @@ INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, por
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2075, 300224, 'W', 2, 2);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2075, 294560, 'W', 3, 3);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2075, 304214, 'W', 4, 6);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 1999, 276750, 'W', 5, 12);
+INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2015, 281316, 'W', 5, 12);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2015, 281241, 'W', 6, 14);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2075, 301839, 'W', 7, 22);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2123, 2075, 304539, 'W', 8, 24);
@@ -194,7 +194,7 @@ INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, por
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 1890, 221929, 'E', 2, 2);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 1890, 222100, 'E', 3, 5);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 1964, 274446, 'E', 4, 8);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 1999, 276750, 'E', 5, 26);
+INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 2015, 281316, 'E', 5, 26);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 2075, 304030, 'E', 6, 32);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 2075, 293296, 'E', 7, 35);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2124, 2075, 310878, 'E', 8, 37);
@@ -206,7 +206,7 @@ INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, por
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 2075, 310878, 'W', 3, 4);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 2075, 307477, 'W', 4, 5);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 2075, 294560, 'W', 5, 7);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 1999, 276750, 'W', 6, 11);
+INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 2015, 281316, 'W', 6, 11);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 1964, 274446, 'W', 7, 33);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 1890, 221998, 'W', 8, 35);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2125, 1890, 221929, 'W', 9, 37);
@@ -217,7 +217,7 @@ INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, por
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 1937, 262128, 'E', 3, 3);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 1890, 222516, 'E', 4, 4);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 1890, 222100, 'E', 5, 7);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 1999, 276750, 'E', 6, 26);
+INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 2015, 281316, 'E', 6, 26);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 2075, 307477, 'E', 7, 31);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 2075, 300224, 'E', 8, 33);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2126, 2075, 304214, 'E', 9, 36);
@@ -225,7 +225,7 @@ INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (2127, 'EC3: 
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 2075, 307477, 'W', 1, 0);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 2075, 300224, 'W', 2, 1);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 2075, 304214, 'W', 3, 5);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 1999, 276750, 'W', 4, 10);
+INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 2015, 281316, 'W', 4, 10);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 2015, 281241, 'W', 5, 12);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 1964, 274446, 'W', 6, 33);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2127, 2070, 290992, 'W', 7, 36);
