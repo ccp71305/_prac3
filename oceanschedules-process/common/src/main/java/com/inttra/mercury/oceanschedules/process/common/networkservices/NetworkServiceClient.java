@@ -23,6 +23,9 @@ public class NetworkServiceClient {
     private final AuthClient authClient;
     private final Client client;
 
+    //TODO: Consider making this configurable
+    private static final int retryLimit = 2;
+
     @Inject
     public NetworkServiceClient(Client client, AuthClient authClient) {
         this.client = client;
@@ -49,19 +52,24 @@ public class NetworkServiceClient {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(url, null);
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
-        try {
-            T response = function.apply(preparedRequest);
-            log.debug("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
-            return response;
-        } catch (WebApplicationException wae) {
-            if (wae.getResponse().getStatus() == 404) {
-                log.debug("404 occurred while calling POST to following service: " + webTarget.getUri().toString(), wae);
-                return null;
-            } else {
-                handleException(webTarget, wae, "POST");
+        int retry = 0;
+        while (retry < retryLimit) {
+            try {
+                T response = function.apply(preparedRequest);
+                log.debug("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
+                return response;
+            } catch (WebApplicationException wae) {
+                int returnStatus = handleException(webTarget, wae, "POST");
+                if (returnStatus == 404) {
+                    return null;
+                } else if (returnStatus == 401) {
+                    retry++;
+                } else {
+                    throw wae;
+                }
             }
-            throw wae;
         }
+        throw new WebApplicationException(String.format("Failed authorization after %d retries", retryLimit), 401);
     }
 
     private <T, P> T getInternal(final String path,
@@ -70,30 +78,40 @@ public class NetworkServiceClient {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(path, params);
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
-        try {
-            T response = function.apply(preparedRequest);
-            log.debug("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
-            return response;
-        } catch (WebApplicationException wae) {
-            if (wae.getResponse().getStatus() == 404) {
-                log.debug("404 occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
-                return null;
-            } else {
-                handleException(webTarget, wae, "GET");
-                throw wae;
+        int retry = 0;
+        while (retry < retryLimit) {
+            try {
+                T response = function.apply(preparedRequest);
+                log.debug("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
+                return response;
+            } catch (WebApplicationException wae) {
+                int returnStatus = handleException(webTarget, wae, "GET");
+                if (returnStatus == 404) {
+                    return null;
+                } else if (returnStatus == 401) {
+                    retry++;
+                } else {
+                    throw wae;
+                }
             }
         }
+        throw new WebApplicationException(String.format("Failed authorization after %d retries", retryLimit), 401);
     }
 
-    private void handleException(final WebTarget webTarget,
+    private int handleException(final WebTarget webTarget,
                                  final WebApplicationException wae,
                                  final String method) {
         final String url = webTarget.getUri().toString();
-        log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
-        if (wae.getResponse().getStatus() == 401) {
-            // Get new token on auth error.
+        int httpStatusCode = wae.getResponse().getStatus();
+        if (httpStatusCode == 401) {
+            log.debug("HTTP 401 Unauthorized was returned, Retrying {} with new token", url, wae);
             authClient.newToken();
+        } else if (httpStatusCode == 404) {
+            log.debug("404 occurred while calling GET to service: " + url, wae);
+        } else {
+            log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
         }
+        return httpStatusCode;
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
