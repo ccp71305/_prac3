@@ -19,6 +19,7 @@ import lombok.Data;
 public class User extends InttraPrincipal {
 
     private Integer userId;
+    private Integer legacyUserId;
 
     private String firstName;
     private String surName;
@@ -47,6 +48,7 @@ public class User extends InttraPrincipal {
     private String preferredLanguage;
     private Set<String> entitlements;
     private Set<String> roles;
+    private Set<String> legacyRoles;
     private int lastLegalAgreementId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")

@@ -65,6 +65,10 @@ public class UserDao {
         mapper.deleteUser(userId);
     }
 
+    public List<UserRole> getAllRoles() {
+        return mapper.getAllRoles();
+    }
+
     public List<UserRole> getUserRoles(int userId, Integer inttraCompanyId) {
         return mapper.getUserRoles(UserCompany.builder().userId(userId).inttraCompanyId(inttraCompanyId).build());
     }
@@ -140,4 +144,9 @@ public class UserDao {
 
         return users;
     }
+
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+        return mapper.getUserCompanyFunctions(inttraCompanyId);
+    }
+
 }

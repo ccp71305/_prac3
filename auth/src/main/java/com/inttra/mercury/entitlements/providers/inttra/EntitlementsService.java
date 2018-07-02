@@ -1,5 +1,6 @@
 package com.inttra.mercury.entitlements.providers.inttra;
 
+import com.google.common.base.Joiner;
 import com.google.inject.Inject;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
@@ -56,6 +57,12 @@ public class EntitlementsService {
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
         return entitlementsDao.getEntitlements(networkParticipantId);
+    }
+
+    public String getEntitlementsString(int networkParticipantId) {
+        List<Entitlement> entitlementsList = entitlementsDao.getEntitlements(networkParticipantId);
+        Set<String> entitlements = entitlementsList.stream().map(Entitlement::getModule).collect(Collectors.toSet());
+        return Joiner.on(" ").join(entitlements);
     }
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {
