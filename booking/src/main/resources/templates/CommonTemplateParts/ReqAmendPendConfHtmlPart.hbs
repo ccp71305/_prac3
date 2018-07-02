@@ -451,8 +451,9 @@
         <td colspan="2">
             <strong>ADDITIONAL BOOKING DETAILS</strong>
             <br/><br/>
-            {{~#if Contract.cargoHazardousIndicator }}
+            {{~#ifExistAny Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
             <strong>NATURE OF CARGO</strong><br/>
+            {{~#if Contract.cargoHazardousIndicator }}
                 <span class="data_nopad">
                    Booking Contains Hazardous Cargo
                 </span><br/>
@@ -472,6 +473,7 @@
                    Out of Gauge Cargo
                 </span><br/>
             {{~/if ~}}<br/>
+            {{~/ifExistAny }}
 
             <strong>CUSTOMER PREFERENCES</strong><br/>
             {{~#if Contract.perContainerReleaseFlag }}
