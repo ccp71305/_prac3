@@ -185,6 +185,7 @@ public enum BookingState {
 
     private String contextCode;
 
+    @Getter
     private String displayCode;
 
     @Getter

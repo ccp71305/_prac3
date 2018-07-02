@@ -96,7 +96,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>
-        Booking - {{ Contract.bookingStateValue.emailTitle }}
+        Booking - {{ Contract.bookingStateValue.displayCode }}
     </title>
     <style type="text/css">
         table.blBody {
@@ -209,11 +209,16 @@
     <tr>
         <td>
      <span class="h">
-         Booking - {{ Contract.bookingStateValue.emailTitle }}
+         Booking - {{ Contract.bookingStateValue.displayCode }}
      </span><br/>
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
      </span><br/>
+     {{~#if Contract.bookingStateValue.carrierStatus }}
+     <span class="w">
+        Carrier Response Type: <strong>{{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed - Accepted{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}</strong>
+     </span><br/><br/>
+     {{~/if }}
             <span class="w">
      </span><br/><br/>
             <span class="t">

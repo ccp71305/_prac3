@@ -123,9 +123,6 @@ Tariff Number:  {{#each FreightTariffNumber }}{{ referenceValue }}{{/each }}
 {{~#if ContractNumber }}
 Contract Number:  {{#each ContractNumber }}{{ referenceValue }}{{/each }}
 {{~/if ~}}
-{{~#if Contract.inttraReference }}
-INTTRA Reference Number:  {{ Contract.inttraReference }}
-{{~/if ~}}
 {{~#if Contract.carrierReferenceNumber}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~/if ~}}
