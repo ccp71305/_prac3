@@ -100,6 +100,11 @@ public class MessageSupport {
     public String resolveMessage(String key, ELContext context) {
         return resolveMessage(key, context, Locale.getDefault());
     }
+
+    public ValueExpression resolveMessage(String key) {
+        return expressionFactory.createValueExpression(key, String.class);
+        //resolveMessage(key, Locale.getDefault());
+    }
     /**
      * Get a String from the ResourceBundle wrapped by this class and evaluate it as an EL expression.
      */

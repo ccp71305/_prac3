@@ -299,7 +299,7 @@ public class ValidationError<T> {
 						context.getLocale());
 	}
 
-	String calcDefaultMessage() {
+	public String calcDefaultMessage() {
 	    return messages.resolveMessage(
             key,
             MessageSupport.newELContext(
@@ -358,4 +358,8 @@ public class ValidationError<T> {
 				"invalidFieldValue",
 				invalidFieldValue));
     }
+
+    public void setMessage(String message){
+		this.message = message;
+	}
 }
