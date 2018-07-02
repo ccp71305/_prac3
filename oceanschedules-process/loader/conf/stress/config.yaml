@@ -43,4 +43,4 @@ sparkConfig:
   localTempDir: /app/tmp
 
 eventHandlerConfig:
-  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_st_sqs_os_loader_dlq
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_loader_dlq
