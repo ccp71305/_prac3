@@ -1076,13 +1076,11 @@ CHARGE ACKNOWLEDGEMENTS
 {{~/each ~}}
 
 {{!-- Clean line break --}}
-
-{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
-
-{{!-- Clean line break --}}
-
 CARRIER TERMS AND CONDITIONS
 --------------------------------------------------
 {{#each Contract.carrierTermsAndConditions }}{{ this }}
 {{else }}Not Provided
 {{/each ~}}
+
+{{!-- Clean line break --}}
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

@@ -519,6 +519,10 @@ CHARGE ACKNOWLEDGEMENTS
    Charge Type:  Basic Freight
    Charge Note:  CHARGENOTE_gv2nJV4I
 
+CARRIER TERMS AND CONDITIONS
+--------------------------------------------------
+_mFOfgv
+_zQS7cB
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
@@ -547,12 +551,6 @@ INTTRA Support Center
 For further assistance, please go to:
 https://www.inttra.com/services/customer-service/
 
-
-CARRIER TERMS AND CONDITIONS
---------------------------------------------------
-_mFOfgv
-_zQS7cB
-
 To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
 
 INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
@@ -561,5 +559,5 @@ Legal Terms & Conditions| Privacy Policy
 ____________________________________________________________________
 
 Links for above listed text....
-Legal Terms & Conditions = https://www.inttra.com/legal/
-Privacy Policy = https://www.inttra.com/privacy/
+Legal Terms & Conditions = https://www.inttra.com/legal
+Privacy Policy = https://www.inttra.com/privacy

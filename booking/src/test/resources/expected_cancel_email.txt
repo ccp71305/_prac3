@@ -84,5 +84,5 @@ Legal Terms & Conditions| Privacy Policy
 ____________________________________________________________________
 
 Links for above listed text....
-Legal Terms & Conditions = https://www.inttra.com/legal/
-Privacy Policy = https://www.inttra.com/privacy/
+Legal Terms & Conditions = https://www.inttra.com/legal
+Privacy Policy = https://www.inttra.com/privacy
