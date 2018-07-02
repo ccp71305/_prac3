@@ -1,3 +1,7 @@
+{{> templates/CommonTemplateParts/HeaderPart ~}}
+
+{{!-- Clean line break --}}
+
 BOOKING {{#equals 'CONFIRM' Contract.bookingStateValue }}CONFIRMATION{{else equals 'PENDING' Contract.bookingStateValue }}PENDING{{/equals}}
 --------------------------------------------------
 The following Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmation{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
@@ -1072,13 +1076,11 @@ CHARGE ACKNOWLEDGEMENTS
 {{~/each ~}}
 
 {{!-- Clean line break --}}
-
-{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
-
-{{!-- Clean line break --}}
-
 CARRIER TERMS AND CONDITIONS
 --------------------------------------------------
 {{#each Contract.carrierTermsAndConditions }}{{ this }}
 {{else }}Not Provided
 {{/each ~}}
+
+{{!-- Clean line break --}}
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
