@@ -134,6 +134,10 @@ class BookingNoticeReportBBTest {
                     {
                         "containerISOCode": "22G0",
                         "count": 5
+                    },
+                     {
+                        "containerISOCode": "42G0",
+                        "count": 3
                     }
                 ],
                 "references": [

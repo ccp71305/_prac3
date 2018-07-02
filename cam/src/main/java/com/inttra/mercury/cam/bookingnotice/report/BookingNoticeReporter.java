@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import static java.util.Comparator.comparing;
@@ -69,8 +70,10 @@ public class BookingNoticeReporter {
                 .findByDate(tenantContext, dateFrom, dateTo);
 
         final List<BookingNotice> relatedBookingNotices = bookingNoticesByDate.stream()
-                .filter(bookingNotice -> bookingNotice.getFreightForwarderReference() != null)
-                .map(bookingNotice -> bookingNoticeService.findByFreightForwarderRef(tenantContext, bookingNotice.getFreightForwarderReference()))
+                .map(BookingNotice::getFreightForwarderReference)
+                .filter(Objects::nonNull)
+                .distinct()
+                .map(ffRef -> bookingNoticeService.findByFreightForwarderRef(tenantContext, ffRef))
                 .flatMap(Collection::stream)
                 .collect(toList());
 
