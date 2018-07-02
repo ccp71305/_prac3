@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
@@ -17,57 +18,132 @@ import java.util.function.Predicate;
  */
 public class CanonicalPredicates {
 
-    public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator() {
+    private static final String INTERCHANGE_DATE_MISSING = "Interchange Date missing";
+    private static final String ACTION_TYPE_MISSING = "Action Type missing";
+    private static final String INVALID_ACTION_TYPE = "Invalid Action Type: %s";
+    private static final String SCAC_CODE_MISSING = "Scac Code missing";
+    private static final String NETWORK_PARTICIPANT_ID_MISSING = "Network Participant Id missing";
+    private static final String CARRIER_ID_MISSING = "Carrier Id missing";
+    private static final String CONVEYANCE_REFERENCE_NUMBER_MISSING = "Conveyance Reference Number missing";
+    private static final String VOYAGE_NUMBER_MISSING = "Voyage Number missing";
+    private static final String ORIGIN_OR_DESTINATION_PORT_MISSING = "Origin or Destination Port missing";
+
+
+    public static Predicate<CanonicalSchedule> buildCanonicalScheduleValidator(InformationLogger informationLogger) {
         List<Predicate<CanonicalSchedule>> predicateList = new ArrayList<>();
-        predicateList.add(isInterchangeDatePresent());
-        predicateList.add(isActionTypePresent());
-        predicateList.add(isActionTypeValid());
-        predicateList.add(isScacCodePresent());
-        predicateList.add(isNetworkParticipantIdPresent());
-        predicateList.add(isCarrierIdPresent());
-        predicateList.add(isConveyanceReferenceNumberPresent());
-        predicateList.add(isVoyageNumberPresent());
-        predicateList.add(isOriginDeparturePortPresent());
+        predicateList.add(isInterchangeDatePresent(informationLogger));
+        predicateList.add(isActionTypePresent(informationLogger));
+        predicateList.add(isActionTypeValid(informationLogger));
+        predicateList.add(isScacCodePresent(informationLogger));
+        predicateList.add(isNetworkParticipantIdPresent(informationLogger));
+        predicateList.add(isCarrierIdPresent(informationLogger));
+        predicateList.add(isConveyanceReferenceNumberPresent(informationLogger));
+        predicateList.add(isVoyageNumberPresent(informationLogger));
+        predicateList.add(isOriginDestinationPortPresent(informationLogger));
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
-    private static Predicate<CanonicalSchedule> isInterchangeDatePresent() {
-        return p -> p.getInterchangeTimestamp() != null;
+    private static Predicate<CanonicalSchedule> isInterchangeDatePresent(InformationLogger informationLogger) {
+        return p -> {
+            if (p.getInterchangeTimestamp() != null) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(INTERCHANGE_DATE_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isActionTypePresent() {
-        return p -> !Strings.isNullOrEmpty(p.getActionType());
+    private static Predicate<CanonicalSchedule> isActionTypePresent(InformationLogger informationLogger) {
+        return p -> {
+            if (!Strings.isNullOrEmpty(p.getActionType())) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(ACTION_TYPE_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isActionTypeValid() {
-        return p -> testActionValid(p);
+    private static Predicate<CanonicalSchedule> isActionTypeValid(InformationLogger informationLogger) {
+        return p -> {
+            if (testActionValid(p)) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(String.format(INVALID_ACTION_TYPE, p.getActionType()));
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isScacCodePresent() {
-        return p -> !Strings.isNullOrEmpty(p.getScacCode());
+    private static Predicate<CanonicalSchedule> isScacCodePresent(InformationLogger informationLogger) {
+        return p -> {
+            if (!Strings.isNullOrEmpty(p.getScacCode())) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(SCAC_CODE_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isNetworkParticipantIdPresent() {
-        return p -> p.getNetworkParticipantId() != null;
+    private static Predicate<CanonicalSchedule> isNetworkParticipantIdPresent(InformationLogger informationLogger) {
+        return p -> {
+            if (p.getNetworkParticipantId() != null) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(NETWORK_PARTICIPANT_ID_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isCarrierIdPresent() {
-        return p -> p.getCarrierId() != null;
+    private static Predicate<CanonicalSchedule> isCarrierIdPresent(InformationLogger informationLogger) {
+        return p -> {
+            if (p.getCarrierId() != null) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(CARRIER_ID_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isConveyanceReferenceNumberPresent() {
-        return p -> !Strings.isNullOrEmpty(p.getConveyanceReferenceNumber());
+    private static Predicate<CanonicalSchedule> isConveyanceReferenceNumberPresent(InformationLogger informationLogger) {
+        return p -> {
+            if (!Strings.isNullOrEmpty(p.getConveyanceReferenceNumber())) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(CONVEYANCE_REFERENCE_NUMBER_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isVoyageNumberPresent() {
-        return p -> !Strings.isNullOrEmpty(p.getVoyageNumber()) || !Strings.isNullOrEmpty(p.getAlternateVoyageNumber());
+    private static Predicate<CanonicalSchedule> isVoyageNumberPresent(InformationLogger informationLogger) {
+        return p -> {
+            if (!Strings.isNullOrEmpty(p.getVoyageNumber()) || !Strings.isNullOrEmpty(p.getAlternateVoyageNumber())) {
+                return true;
+            } else {
+                informationLogger.addInfoLog(VOYAGE_NUMBER_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Predicate<CanonicalSchedule> isOriginDeparturePortPresent() {
-        return p -> isOriginDeparturePort(p);
+    private static Predicate<CanonicalSchedule> isOriginDestinationPortPresent(InformationLogger informationLogger) {
+        return p -> {
+            if(isOriginDestinationPort(p)) {
+                return true;
+            }
+            else {
+                informationLogger.addInfoLog(ORIGIN_OR_DESTINATION_PORT_MISSING);
+                return false;
+            }
+        };
     }
 
-    private static Boolean isOriginDeparturePort(CanonicalSchedule canonicalSchedule) {
+    private static Boolean isOriginDestinationPort(CanonicalSchedule canonicalSchedule) {
         List<Port> ports = canonicalSchedule.getPorts();
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;

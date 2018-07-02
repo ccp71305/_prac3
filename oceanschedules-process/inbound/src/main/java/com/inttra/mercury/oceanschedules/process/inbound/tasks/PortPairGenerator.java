@@ -45,7 +45,7 @@ public class PortPairGenerator {
         portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
         List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
         informationLogger.addInfoLog(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
-        portPairScheduleList = validatePortPair(portPairScheduleList);
+        portPairScheduleList = validatePortPair(portPairScheduleList, informationLogger);
         informationLogger.addInfoLog(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
         if (!portPairScheduleList.isEmpty()) {
             Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
