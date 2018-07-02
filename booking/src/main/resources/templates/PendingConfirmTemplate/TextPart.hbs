@@ -795,7 +795,7 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'ContainerReleaseNumber' @key }}
       Container Release Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
 {{~else equals 'LogicalContainerNumber' @key }}
-   Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+      Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
 {{~/equals ~}}
 {{~/each ~}}
 
