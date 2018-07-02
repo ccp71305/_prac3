@@ -2,18 +2,8 @@ package com.inttra.mercury.users.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.users.model.OfacStatusType;
-import com.inttra.mercury.users.model.UserCompany;
-import com.inttra.mercury.users.model.UserOfacStatus;
-import com.inttra.mercury.users.model.UserRole;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
-import org.apache.ibatis.annotations.Results;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
+import com.inttra.mercury.users.model.*;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -143,4 +133,7 @@ public interface UserMapper {
             "ofacStatus=#{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, lastModifiedDate=#{lastModifiedDateUtc}, lastModifiedBy=#{lastModifiedBy} " +
             "WHERE id=#{id}"})
     void updateOfacStatusForUser(UserOfacStatus userOfacStatus);
+
+    @SelectProvider(type = UserSearchSQLBuilder.class, method = "buildUserSearchQuery")
+    List<User> searchUsers(UserSearchRequest userSearchRequest);
 }

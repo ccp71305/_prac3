@@ -1,10 +1,14 @@
 package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserSearchRequest;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserSearchSQLBuilder;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.Date;
@@ -69,5 +73,8 @@ public interface PTUIUserMapper {
 
     @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
+
+    @SelectProvider(type = PTUIUserSearchSQLBuilder.class, method = "buildUserSearchQuery")
+    List<PTUIUserDetails> searchUsers(UserSearchRequest userSearchRequest);
 }
 

@@ -172,7 +172,38 @@ public class NetworkParticipantResourceTest {
 
         //when
         List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
-                .getParticipantsTree(securityContext, name);
+                .getParticipantsTree(securityContext, name, null);
+
+        // then
+        assertThat(participantsTree).isEmpty();
+        verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
+        String namePattern = name + "%";
+        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
+                null, null, null, null, globalParentId, false);
+    }
+
+    @Test
+    public void participantsTreeTestWithInttraCompanyId() {
+        //given
+        final int inttraCompanyId = 1000;
+        final int globalParentId = 2000;
+        final String name = "ABC";
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setGlobalParentId(globalParentId);
+        given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
+                .willReturn(Optional.of(networkParticipant));
+        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
+                null, null, null, globalParentId, true))
+                .willReturn(new ArrayList<>());
+        SecurityContext securityContext = mock(SecurityContext.class);
+        final User user = new User();
+        user.setCompanyId(inttraCompanyId);
+        given(securityContext.getUserPrincipal()).willReturn(user);
+
+        //when
+        List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
+                .getParticipantsTree(securityContext, name, 1000);
 
         // then
         assertThat(participantsTree).isEmpty();

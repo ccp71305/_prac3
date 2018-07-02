@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
 public class UserResource {
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    private static final int DAY_IN_MS = 1000 * 60 * 60 * 24;
 
     private final UserDao persistenceLayer;
     private final OktaUserService oktaUserService;
@@ -83,7 +85,7 @@ public class UserResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(@Context SecurityContext securityContext, User user) {
-        User loggedInUser = (User) securityContext.getUserPrincipal();
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         userService.validateUserBeforeAdd(user);
         if (userService.checkLoginExists(user.getLoginName())) {
@@ -106,7 +108,7 @@ public class UserResource {
         if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
             persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
                     .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
-                    .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
+                    .lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
             throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         }
 
@@ -176,7 +178,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/suspend")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+        @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(User user){
         User targetUser = userService.getUserByLogin(user.getLoginName());
 
@@ -212,33 +214,52 @@ public class UserResource {
     @Timed
     @Path("/list")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<User> listUsersForACompany(@QueryParam("inttraCompanyId") String inttraCompanyId) {
-        if (Strings.isNullOrEmpty(inttraCompanyId)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public List<User> listUsersForACompany(@QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("firstName") String firstName,
+                                           @QueryParam("surName") String surName,
+                                           @QueryParam("login") String login,
+                                           @QueryParam("emailAddress") String emailAddress,
+                                           @QueryParam("status") String status,
+                                           @QueryParam("daysSinceLogin") Integer daysSinceLogin) {
 
         //TODO: Need to get requirements for Legacy Users & Mashup of User profile from IAM
 
-        List<Integer> users = persistenceLayer.getUsersOfCompany(inttraCompanyId);
-        List<Integer> legacyUsers = ptuiUserService.listUsersOfCompany(inttraCompanyId);
+        UserSearchRequest userSearchRequest = UserSearchRequest.builder()
+                                                .companyId(inttraCompanyId)
+                                                .firstName(padWildcard(firstName))
+                                                .surName(padWildcard(surName))
+                                                .loginName(padWildcard(login))
+                                                .emailAddress(padWildcard(emailAddress))
+                                                .build();
 
-        if (users == null || users.size() == 0) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
+        List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
+        List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
 
-        List<User> userList = users.stream().map(persistenceLayer::getUserById).collect(Collectors.toList());
         for (User user : userList) {
             User oktaUser = oktaUserService.getUser(user.getLoginName());
             user.setLastLogin(oktaUser.getLastLogin());
             user.setUserStatus(oktaUser.getUserStatus());
         }
 
-        List<PTUIUserDetails> legacyUserList = legacyUsers.stream().map(ptuiUserService::getUserDetailsByUserId).collect(Collectors.toList());
-        for (PTUIUserDetails ptuiUserDetails : legacyUserList) {
-            userList.add(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails));
+        userList.addAll(legacyUserList);
+
+        if (!Strings.isNullOrEmpty(status)) {
+            userList = userList.stream().filter(user -> user.getUserStatus().equals(status)).collect(Collectors.toList());
+        }
+
+        if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
+            userList = userList.stream().filter(user -> user.getLastLogin().after(new Date(System.currentTimeMillis() - (daysSinceLogin * DAY_IN_MS)))).collect(Collectors.toList());
         }
 
         return userList;
+    }
+
+    private String padWildcard(String string) {
+        if (Strings.isNullOrEmpty(string)) {
+            return string;
+        } else {
+            return "%" + string + "%";
+        }
     }
 
     @GET

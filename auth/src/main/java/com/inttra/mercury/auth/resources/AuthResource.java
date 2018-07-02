@@ -20,7 +20,6 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
@@ -37,8 +36,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -55,7 +52,6 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AuthResource {
 
-    public static final String SUDO_CLIENT_TYPE = "SUDO_CLIENT";
     private static final String CLIENT_CREDENTIALS = "client_credentials";
     private static final String SESSION_KEY = "session_key";
     private static final String PASSWORD = "password";
@@ -63,10 +59,8 @@ public class AuthResource {
     private static final String USER_RESPONSE_TYPE_SIMPLE = "simple";
     private static final String ONE_TIME_USE = "OneTimeUse";
     public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
-    public static final String API_CHANNEL = "API";
-    public static final String CLIENT_PRINCIPAL_TYPE = "Client";
+
     public static final String WEB_CHANNEL = "WEB";
-    public static final String USER_PRINCIPAL_TYPE = "User";
     public static final String LEGACY_USER_PRINCIPAL_TYPE = "LegacyUser";
     public static final Integer INTTRA_COMPANY_ID = 1000;
 
@@ -79,14 +73,13 @@ public class AuthResource {
     private final UserService userService;
     private final PTUIUserService ptuiUserService;
     private final RolesDao rolesDao;
-    private final EmailValidator emailValidator;
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService,
                         PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator,
                         EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao,
-                        PTUIUserService ptuiUserService, EmailValidator emailValidator) {
+                        PTUIUserService ptuiUserService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
@@ -96,7 +89,6 @@ public class AuthResource {
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
         this.rolesDao = rolesDao;
         this.ptuiUserService = ptuiUserService;
-        this.emailValidator = emailValidator;
     }
 
     @GET
@@ -172,7 +164,7 @@ public class AuthResource {
 
         switch (token.getGrantType()) {
             case CLIENT_CREDENTIALS: {
-                return getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
+                return clientService.getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
             }
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
@@ -442,57 +434,11 @@ public class AuthResource {
         }
     }
 
-    private InttraPrincipal getInttraPrincipalForClient(String clientId, String sudoInttraCompanyId, String sudoModule) {
-        Client client = clientService.getClient(clientId);
-        client.setId(client.getClientId());
-        client.setChannel(API_CHANNEL);
-        client.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
-
-        if (!Strings.isNullOrEmpty(sudoInttraCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
-            if (client.getRoles().contains(SUDO_ADMIN_ROLE)) {
-                List<Entitlement> entitlementsForSUDOCompany = entitlementsService.getEntitlements(sudoInttraCompanyId);
-                if (entitlementsForSUDOCompany != null && entitlementsForSUDOCompany.stream().anyMatch(entitlement -> entitlement.getModule().equals(sudoModule))) {
-                    int networkParticipantId = entitlementsForSUDOCompany.get(0).getNetworkParticipantId();
-                    Set<String> rolesForModule = rolesDao.getRolesForModule(sudoModule);
-                    Client sudoClient = Client.builder().companyId(Integer.parseInt(sudoInttraCompanyId))
-                            .networkParticipantId(networkParticipantId)
-                            .clientType(SUDO_CLIENT_TYPE)
-                            .roles(rolesForModule)
-                            .build();
-                    sudoClient.setId(client.getClientId());
-                    sudoClient.setChannel(API_CHANNEL);
-                    sudoClient.setPrincipalType(CLIENT_PRINCIPAL_TYPE);
-                    return sudoClient;
-                } else {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
-            } else {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-        }
-
-        return client;
-    }
-
     private User getUserById(int userId) {
         try {
-            User user = userService.getUser(userId);
-            user.setId(user.getUserId().toString());
-            user.setChannel(WEB_CHANNEL);
-            user.setPrincipalType(USER_PRINCIPAL_TYPE);
-            return user;
+            return userService.getUser(userId);
         } catch (WebApplicationException wae) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-
-            if (ptuiUserDetails == null) {
-                throw new WebApplicationException(Response.Status.NOT_FOUND);
-            }
-
-            User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
-            user.setId(user.getUserId().toString());
-            user.setChannel(WEB_CHANNEL);
-            user.setPrincipalType(USER_PRINCIPAL_TYPE);
-            return user;
+            return ptuiUserService.getUserByUserId(userId);
         }
     }
 

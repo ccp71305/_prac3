@@ -77,7 +77,7 @@ public class NetworkParticipantService {
         if (!Strings.isNullOrEmpty(inttraCompanyId)) {
             Identifier<NetworkParticipantIdentifierType> identifier1 = new Identifier<>();
             identifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-            identifier1.setValue(inttraCompanyId);
+            identifier1.setValue("%" + inttraCompanyId + "%");
             identifiers.add(identifier1);
         }
 

@@ -196,4 +196,8 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM ParticipantModuleMigration " +
             "WHERE networkParticipantId = #{id}")
     int deleteParticipantModule(int id);
+
+    @Delete("DELETE FROM Connections " +
+            "WHERE sourceNetworkParticipantId = #{id}")
+    void deleteConnections(int id);
 }

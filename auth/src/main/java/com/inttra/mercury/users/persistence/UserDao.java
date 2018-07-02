@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -125,5 +126,18 @@ public class UserDao {
     public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
         userOfacStatus.setLastModifiedDateUtc(new Date());
         mapper.updateOfacStatusForUser(userOfacStatus);
+    }
+
+    public List<User> searchUsers(UserSearchRequest userSearchRequest) {
+        List<User> users = mapper.searchUsers(userSearchRequest);
+
+        users.forEach(user -> {
+            if (user != null && user.getNetworkParticipantId() != null) {
+                Address address = mapper.getAddress(user.getNetworkParticipantId());
+                user.setAddress(address);
+            }
+        });
+
+        return users;
     }
 }

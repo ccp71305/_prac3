@@ -43,6 +43,9 @@ public class UserService {
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
+    public static final String WEB_CHANNEL = "WEB";
+    public static final String USER_PRINCIPAL_TYPE = "User";
+
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
     private final OktaUserService oktaUserService;
@@ -120,6 +123,25 @@ public class UserService {
 
         setPreferredCompany(user);
         user.setLastLogin(oktaUser.getLastLogin());
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        return getUserEntitlementsAndRoles(user);
+    }
+
+    public User getUser(int userId) throws WebApplicationException {
+        User user = userDao.getUserById(userId);
+
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        User oktaUser = oktaUserService.getUser(user.getLoginName());
+        setPreferredCompany(user);
+        user.setLastLogin(oktaUser.getLastLogin());
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
         return getUserEntitlementsAndRoles(user);
     }
 
@@ -133,19 +155,6 @@ public class UserService {
 
         user.setCompanyId(preferredCompany.getInttraCompanyId());
         user.setNetworkParticipantId(preferredCompany.getNetworkParticipantId());
-    }
-
-    public User getUser(int userId) throws WebApplicationException {
-        User user = userDao.getUserById(userId);
-
-        if (user == null) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-
-        User oktaUser = oktaUserService.getUser(user.getLoginName());
-        setPreferredCompany(user);
-        user.setLastLogin(oktaUser.getLastLogin());
-        return getUserEntitlementsAndRoles(user);
     }
 
     private User getUserEntitlementsAndRoles(User user) {
