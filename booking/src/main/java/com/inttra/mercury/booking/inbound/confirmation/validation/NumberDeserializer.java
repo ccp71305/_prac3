@@ -54,10 +54,13 @@ public class NumberDeserializer extends StdDeserializer {
         }
 
         if (isError) {
-            errors.add(ValidationError.builder()
-                    .key(ERROR_444444)
-                    .message(String.format("Invalid %s %s provided.", _valueClass.getSimpleName(), input))
-                    .build());
+
+            ValidationError error = ValidationError.builder(messages, ERROR_444444)
+                    .invalidFieldName(_valueClass.getSimpleName())
+                    .invalidFieldValue(input)
+                    .build();
+            error.setMessage(error.calcDefaultMessage());
+            errors.add(error);
         }
 
         return parsedValue;
