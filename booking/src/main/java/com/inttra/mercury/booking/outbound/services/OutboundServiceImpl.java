@@ -272,7 +272,10 @@ public class OutboundServiceImpl implements OutboundService {
 
         // remove carrierScac
         inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-            .forEach(transactionParty -> transactionParty.setPartyScac(null));
+            .forEach(transactionParty -> {
+                transactionParty.setPartyScac(null);
+                transactionParty.setPartyResolvedAlias(null);
+            });
 
 
 
@@ -286,7 +289,10 @@ public class OutboundServiceImpl implements OutboundService {
             latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false);
             // remove carrierScac
             latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                .forEach(transactionParty -> transactionParty.setPartyScac(null));
+                .forEach(transactionParty -> {
+                    transactionParty.setPartyScac(null);
+                    transactionParty.setPartyResolvedAlias(null);
+                });
         }
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
