@@ -92,6 +92,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     }
 
     private CanonicalSchedule createCanonicalSchedule(AnsiSchedule ansiSchedule) {
+        informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s",ansiSchedule.getConveyanceReferenceNumber()));
         CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
         canonicalSchedule.setInterchangeTimestamp(convertInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp()));
         canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());

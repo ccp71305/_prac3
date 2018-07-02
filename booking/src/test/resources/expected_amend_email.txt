@@ -120,21 +120,21 @@ OUTER PACK 1 DETAILS:
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
-      Cargo Length:  863.6104689785201 Feet
-      Cargo Width:  545.7694034812208 Feet
-      Cargo Height:  348.7288698273936 Feet
+      Cargo Length:  863.61046897852 Feet
+      Cargo Width:  545.76940348122 Feet
+      Cargo Height:  348.72886982739 Feet
 
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_F7YV48WSZ (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  4601
-      Cargo Weight (Excluding Tare):  669.5268073524294 Pounds
+      Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.3454 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  3334
-      Cargo Weight (Excluding Tare):  752.2345275438463 Pounds
+      Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.3454 CubicFeet
 
 --------------------------------------------------
@@ -159,21 +159,21 @@ OUTER PACK 2 DETAILS:
       Expiry Date:  2019-10-28
 
    OUT OF GAUGE CARGO DIMENSIONS
-      Cargo Length:  232.3198989213573 Meter
-      Cargo Width:  251.21209229183629 Feet
-      Cargo Height:  334.1230978323838 Meter
+      Cargo Length:  232.31989892135 Meter
+      Cargo Width:  251.21209229183 Feet
+      Cargo Height:  334.12309783238 Meter
 
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_DVAGNI (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  1957
-      Cargo Weight (Excluding Tare):  273.43631493751195 Kilograms
+      Cargo Weight (Excluding Tare):  273.436 Kilograms
       Gross Volume:  216.3454 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
-      Cargo Weight (Excluding Tare):  772.7853445591506 Pounds
+      Cargo Weight (Excluding Tare):  772.785 Pounds
       Gross Volume:  506.3454 CubicFeet
 
 
@@ -188,7 +188,7 @@ Container Number:  20A0 (Actual)
    Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
 
    Number of Containers:  1
-   Net Weight:  17.913112586156576 Pounds
+   Net Weight:  17.9131125861565 Pounds
    Net Volume:  294.3454 CubicMeters
    Equipment Supplier:  Shipper Supplied
    Empty/Full:  Full
@@ -196,9 +196,9 @@ Container Number:  20A0 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  278.6471695821601 Feet
-      Excess Width:  579.2909363711426 Meter
-      Excess Height:  267.8947399774795 Meter
+      Excess Length:  278.64716958216 Feet
+      Excess Width:  579.29093637114 Meter
+      Excess Height:  267.89473997747 Meter
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES
@@ -301,7 +301,7 @@ Container Number:  20B0 (Actual)
    Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
 
    Number of Containers:  1
-   Net Weight:  477.28358673794344 Kilograms
+   Net Weight:  477.283 Kilograms
    Net Volume:  7.3454 CubicMeters
    Equipment Supplier:  Carrier Supplied
    Empty/Full:  Full
@@ -309,9 +309,9 @@ Container Number:  20B0 (Actual)
    Haulage Arrangement:  Merchant haulage at Origin, Carrier haulage at Destination (MC)
 
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
-      Excess Length:  6.789741123906845 Meter
-      Excess Width:  650.2739325307285 Feet
-      Excess Height:  229.548552589414 Feet
+      Excess Length:  6.7897411239068 Meter
+      Excess Width:  650.27393253072 Feet
+      Excess Height:  229.5485525894 Feet
 
    --------------------------------------------------
    ADDITIONAL CONTAINER PREFERENCES

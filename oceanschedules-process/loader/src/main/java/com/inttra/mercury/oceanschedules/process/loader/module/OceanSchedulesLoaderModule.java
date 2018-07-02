@@ -11,6 +11,9 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
@@ -48,6 +51,8 @@ public class OceanSchedulesLoaderModule extends AbstractModule {
 
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
         bind(MessageSender.class).to(SQSClient.class);
+        bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
+        bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(Listener.class).to(SQSListener.class);
         bind(Clock.class).toInstance(Clock.systemUTC());
 

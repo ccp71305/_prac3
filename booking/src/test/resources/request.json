@@ -22,7 +22,7 @@
   "totalPackageCount": 9280,
   "totalGrossWeight": {
     "weightType": "KGM",
-    "weightValue": 395.83365940362404
+    "weightValue": 395.83365940362
   },
   "totalGrossVolume": {
     "volumeType": "FTQ",
@@ -394,15 +394,15 @@
         "outOfGaugeDetails": {
           "length": {
             "type": "Feet",
-            "value": 863.6104689785201
+            "value": 863.61046897852
           },
           "width": {
             "type": "Feet",
-            "value": 545.7694034812208
+            "value": 545.76940348122
           },
           "height": {
             "type": "Feet",
-            "value": 348.7288698273936
+            "value": 348.72886982739
           }
         },
         "splitGoodsDetailsList": [{
@@ -468,15 +468,15 @@
         "outOfGaugeDetails": {
           "length": {
             "type": "Meter",
-            "value": 232.3198989213573
+            "value": 232.31989892135
           },
           "width": {
             "type": "Feet",
-            "value": 251.21209229183629
+            "value": 251.21209229183
           },
           "height": {
             "type": "Meter",
-            "value": 334.1230978323838
+            "value": 334.12309783238
           }
         },
         "splitGoodsDetailsList": [{
@@ -521,7 +521,7 @@
     "fullIndicator": true,
     "netWeight": {
       "weightType": "LBR",
-      "weightValue": 17.913112586156576
+      "weightValue": 17.9131125861565
     },
     "netVolume": {
       "volumeType": "MTQ",
@@ -549,15 +549,15 @@
     "equipmentOutOfGaugeDetails": {
       "length": {
         "type": "Feet",
-        "value": 278.6471695821601
+        "value": 278.64716958216
       },
       "width": {
         "type": "Meter",
-        "value": 579.2909363711426
+        "value": 579.29093637114
       },
       "height": {
         "type": "Meter",
-        "value": 267.8947399774795
+        "value": 267.89473997747
       }
     },
     "haulage": {
@@ -677,7 +677,7 @@
     "fullIndicator": true,
     "netWeight": {
       "weightType": "KGM",
-      "weightValue": 477.28358673794344
+      "weightValue": 477.283
     },
     "netVolume": {
       "volumeType": "MTQ",
@@ -705,15 +705,15 @@
     "equipmentOutOfGaugeDetails": {
       "length": {
         "type": "Meter",
-        "value": 6.789741123906845
+        "value": 6.7897411239068
       },
       "width": {
         "type": "Feet",
-        "value": 650.2739325307285
+        "value": 650.27393253072
       },
       "height": {
         "type": "Feet",
-        "value": 229.548552589414
+        "value": 229.5485525894
       }
     },
     "haulage": {

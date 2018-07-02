@@ -1,20 +1,27 @@
 package com.inttra.mercury.containertracking.service;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.persistence.ContainerTrackingEventDao;
@@ -225,5 +232,73 @@ public class ContainerTrackingServiceTest {
 		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload, booking);
 
 
+	}
+	
+	private ContainerTrackingEventMessage newContainerTrackingEventMessage(LocalDateTime now, 
+			String carrierReferenceNumber, 
+			String carrierScac, 
+			String equipmentId) {
+		return ContainerTrackingEventMessage.builder()
+				.carrierReferenceNumber(carrierReferenceNumber)
+				.carrierScac(carrierScac)
+				.conveyanceNumber(TestSupport.genRandomString("CONVEYANCE_NUMBER_"))
+				.equipmentId(equipmentId)
+				.equipmentTypeId("22G0")
+				.fullEmptyIndicator("E")
+				.sealNumber(TestSupport.genRandomString("SEAL_"))
+				.statusCode("XX")
+				.statusDate(new Date(now.plusDays(TestSupport.genRandomInt(10,30))))
+				.statusLocationCode(TestSupport.genRandomString("LOCATION_"))
+				.txSetHdrNumber(TestSupport.genRandomInt(99999999,999999999))
+				.vesselName(TestSupport.genRandomString("VESSEL_"))
+				.zip(TestSupport.genRandomString("TT_") + ".zip")
+				.build();
+	}
+	
+	@SuppressWarnings("unchecked")
+	@Test
+	public void testAddEvents() throws Exception {
+		
+		LocalDateTime now = LocalDateTime.now();
+		
+		InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+		
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+		
+		List<ContainerTrackingEventMessage> events0 = CollectionSupport.list(
+				newContainerTrackingEventMessage(now, carrierReferenceNumber, "0BEL", TestSupport.genRandomString("EQUIPMENT_")),
+				newContainerTrackingEventMessage(now, carrierReferenceNumber, "0BEL", TestSupport.genRandomString("EQUIPMENT_")),
+				newContainerTrackingEventMessage(now, carrierReferenceNumber, "0BEL", TestSupport.genRandomString("EQUIPMENT_")));
+		
+		ContainerTrackingEventDao containerTrackingEventDao = Mockito.mock(ContainerTrackingEventDao.class);
+		Mockito.when(containerTrackingEventDao.save(Mockito.any(Iterable.class))).thenAnswer(new Answer<List<ContainerTrackingEvent>>() {
+			@Override
+			public List<ContainerTrackingEvent> answer(InvocationOnMock invocation) throws Throwable {
+				return (List<ContainerTrackingEvent>)invocation.getArgument(0);
+			}
+			
+		});
+
+		Booking booking = Mockito.mock(Booking.class);
+		Mockito.when(booking.getExpiresOn()).thenReturn(new java.util.Date());
+		Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
+		Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+		
+		BookingService bookingService = Mockito.mock(BookingService.class);
+		Mockito.when(bookingService.getBookings(Mockito.eq(actor), Mockito.eq("888999"), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking));
+
+		NetworkParticipantServiceImpl networkParticipantServiceImpl = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantServiceImpl.getByScacCode(Mockito.eq("0BEL"))).thenReturn(Optional.of(NetworkParticipant.builder().scacCode("0BEL").inttraCompanyId("888999").build()));
+		
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantServiceImpl);
+		
+		containerTrackingService.addEvents(actor, events0);
+		
+		Mockito.verify(networkParticipantServiceImpl).getByScacCode("0BEL");
+		Mockito.verify(containerTrackingEventDao).save(Mockito.any(Iterable.class));
+		Mockito.verify(bookingService).getBookings(Mockito.eq(actor), Mockito.eq("888999"), Mockito.eq(carrierReferenceNumber));
+		
+		Mockito.verifyNoMoreInteractions(containerTrackingEventDao, bookingService, networkParticipantServiceImpl);
 	}
 }

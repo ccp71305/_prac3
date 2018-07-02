@@ -257,7 +257,6 @@ public class BookingProcessorTask {
             public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
                                                           BeanDescription beanDescription,
                                                           JsonDeserializer<?> deserializer) {
-                System.out.println(beanDescription.getBeanClass().toString());
                 if (beanDescription.getBeanClass() == Integer.class
                         || beanDescription.getBeanClass() == Double.class
                         || beanDescription.getBeanClass() == Long.class) {

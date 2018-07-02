@@ -23,7 +23,7 @@
   "totalPackageCount": 9280,
   "totalGrossWeight": {
     "weightType": "KGM",
-    "weightValue": 395.83365940362404
+    "weightValue": 395.83365940362
   },
   "totalGrossVolume": {
     "volumeType": "FTQ",
@@ -293,15 +293,15 @@
         "outOfGaugeDetails": {
           "length": {
             "type": "Feet",
-            "value": 863.6104689785201
+            "value": 863.61046897852
           },
           "width": {
             "type": "Feet",
-            "value": 545.7694034812208
+            "value": 545.76940348122
           },
           "height": {
             "type": "Feet",
-            "value": 348.7288698273936
+            "value": 348.72886982739
           }
         },
         "splitGoodsDetailsList": [{
@@ -309,7 +309,7 @@
           "packageCount": 4601,
           "grossWeight": {
             "weightType": "LBR",
-            "weightValue": 669.5268073524294
+            "weightValue": 669.526
           },
           "grossVolume": {
             "volumeType": "FTQ",
@@ -320,7 +320,7 @@
           "packageCount": 3334,
           "grossWeight": {
             "weightType": "LBR",
-            "weightValue": 752.2345275438463
+            "weightValue": 752.234
           },
           "grossVolume": {
             "volumeType": "FTQ",
@@ -367,15 +367,15 @@
         "outOfGaugeDetails": {
           "length": {
             "type": "Meter",
-            "value": 232.3198989213573
+            "value": 232.31989892135
           },
           "width": {
             "type": "Feet",
-            "value": 251.21209229183629
+            "value": 251.21209229183
           },
           "height": {
             "type": "Meter",
-            "value": 334.1230978323838
+            "value": 334.12309783238
           }
         },
         "splitGoodsDetailsList": [{
@@ -383,7 +383,7 @@
           "packageCount": 1957,
           "grossWeight": {
             "weightType": "KGM",
-            "weightValue": 273.43631493751195
+            "weightValue": 273.436
           },
           "grossVolume": {
             "volumeType": "MTQ",
@@ -394,7 +394,7 @@
           "packageCount": 4984,
           "grossWeight": {
             "weightType": "LBR",
-            "weightValue": 772.7853445591506
+            "weightValue": 772.785
           },
           "grossVolume": {
             "volumeType": "FTQ",
@@ -420,7 +420,7 @@
     "fullIndicator": true,
     "netWeight": {
       "weightType": "LBR",
-      "weightValue": 17.913112586156576
+      "weightValue": 17.9131125861565
     },
     "netVolume": {
       "volumeType": "MTQ",
@@ -448,15 +448,15 @@
     "equipmentOutOfGaugeDetails": {
       "length": {
         "type": "Feet",
-        "value": 278.6471695821601
+        "value": 278.64716958216
       },
       "width": {
         "type": "Meter",
-        "value": 579.2909363711426
+        "value": 579.29093637114
       },
       "height": {
         "type": "Meter",
-        "value": 267.8947399774795
+        "value": 267.89473997747
       }
     }
   }, {
@@ -473,7 +473,7 @@
     "fullIndicator": true,
     "netWeight": {
       "weightType": "KGM",
-      "weightValue": 477.28358673794344
+      "weightValue": 477.283
     },
     "netVolume": {
       "volumeType": "MTQ",
@@ -501,15 +501,15 @@
     "equipmentOutOfGaugeDetails": {
       "length": {
         "type": "Meter",
-        "value": 6.789741123906845
+        "value": 6.7897411239068
       },
       "width": {
         "type": "Feet",
-        "value": 650.2739325307285
+        "value": 650.27393253072
       },
       "height": {
         "type": "Feet",
-        "value": 229.548552589414
+        "value": 229.5485525894
       }
     }
   }

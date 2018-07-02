@@ -21,7 +21,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
 
 public class BookingDetailDaoTest extends AbstractIntegrationTest {
@@ -49,6 +48,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         String inttraReference = TestSupport.genRandomString("INTTRARef_");
         String bookingId = TestSupport.genRandomString("BOOKING_");
+        String carrierScac = TestSupport.genRandomString("SCAC_");
 
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -58,6 +58,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         BookingDetail detail0 = newBookingDetail(bookingId, inttraReference, BookingState.REQUEST, requestContract,
                Date.from(now.plusDays(400).toInstant()));
+        detail0.setCarrierScac(carrierScac);
         bookingDetailDao.save(detail0);
 
         List<BookingDetail> bds0 = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
@@ -70,6 +71,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         confirmPendingMessage.setInttraReference(inttraReference);
         confirmPendingMessage.setBookingState(BookingState.CONFIRM);
         BookingDetail detail1 = newBookingDetail(bookingId, inttraReference, BookingState.CONFIRM, confirmPendingMessage, detail0.getExpiresOn());
+        detail1.setCarrierScac(carrierScac);
         bookingDetailDao.save(detail1);
         List<BookingDetail> bds1 = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
         Assert.assertEquals(bds1.size(), 2);
@@ -78,7 +80,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
     }
 
     private List<BookingDetail> genRequestConfirm( String bookingId, String inttraReferenceNumber, String bookerId,
-                                                   String shipmentId, String carrierId, String carrierReferenceNumber) throws Exception {
+                                                   String shipmentId, String carrierId, String carrierReferenceNumber,
+                                                   String carrierScac) throws Exception {
 
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -95,6 +98,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         detail0.setCarrierId(carrierId);
         detail0.setBookerId(bookerId);
         detail0.setShipmentId(shipmentId);
+        detail0.setCarrierScac(carrierScac);
 
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
 
@@ -109,6 +113,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
                 confirmPendingMessage,  Date.from(now.plusDays(400).toInstant()));
         detail1.setCarrierId(carrierId);
         detail1.setCarrierReferenceNumber(carrierReferenceNumber);
+        detail1.setCarrierScac(carrierScac);
 
         return CollectionSupport.list(detail0, detail1);
 
@@ -130,9 +135,11 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
+        
+        String carrierScac = TestSupport.genRandomString("SCAC_");
 
         List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId,
-                shipmentId, carrierId, carrierReferenceNumber);
+                shipmentId, carrierId, carrierReferenceNumber, carrierScac);
         details.forEach(detail -> bookingDetailDao.save(detail));
 
         List<BookingDetail> found = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
@@ -155,6 +162,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
+        
+        String carrierScac = TestSupport.genRandomString("SCAC_");
 
         Set<String> bookingIds = CollectionSupport.set(TestSupport.genRandomString("BOOKING_"),
                 TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"));
@@ -162,7 +171,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         List<BookingDetail> all = new ArrayList<>();
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
-            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
@@ -192,7 +201,9 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
 
-        List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
+        String carrierScac = TestSupport.genRandomString("SCAC_");
+
+        List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
         details.forEach(detail -> bookingDetailDao.save(detail));
 
         List<BookingDetail> found = bookingDetailDao.findBySubmitterIdAndShipmentId(bookerId, shipmentId);
@@ -216,12 +227,14 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
 
+        String carrierScac = TestSupport.genRandomString("SCAC_");
+
         Set<String> bookingIds = CollectionSupport.set(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"));
 
         List<BookingDetail> all = new ArrayList<BookingDetail>();
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
-            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
@@ -245,12 +258,14 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
 
+        String carrierScac = TestSupport.genRandomString("SCAC_");
+
         Set<String> bookingIds = CollectionSupport.set(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"));
 
         List<BookingDetail> all = new ArrayList<>();
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
-            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber);
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
@@ -263,4 +278,37 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
     }
 
+    @Test(groups = {"integration"})
+    public void testFindByCarrierScacAndCarrierReferenceNumber() throws Exception {
+    	
+        BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+
+        String shipmentId = TestSupport.genRandomString("SCAC_");
+        
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
+        
+        String carrierScac = TestSupport.genRandomString("SCAC_");
+
+        Set<String> bookingIds = CollectionSupport.set(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"));
+
+        List<BookingDetail> all = new ArrayList<>();
+        for (String bookingId : bookingIds) {
+            String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+            List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
+            details.forEach(detail -> bookingDetailDao.save(detail));
+            all.addAll(details);
+        }
+        
+        List<BookingDetail> found = bookingDetailDao.findByCarrierScacAndCarrierReferenceNumber(carrierScac, carrierReferenceNumber);
+
+        Assert.assertNotNull(found);
+        Assert.assertEquals(found.size(), all.size());
+        Assert.assertTrue(found.containsAll(all));
+
+    }
+    
 }
