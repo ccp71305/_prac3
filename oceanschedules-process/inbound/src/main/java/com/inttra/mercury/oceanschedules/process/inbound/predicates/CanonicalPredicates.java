@@ -122,7 +122,7 @@ public class CanonicalPredicates {
 
     private static Predicate<CanonicalSchedule> isVoyageNumberPresent(InformationLogger informationLogger) {
         return p -> {
-            if (!Strings.isNullOrEmpty(p.getVoyageNumber()) || !Strings.isNullOrEmpty(p.getAlternateVoyageNumber())) {
+            if (!Strings.isNullOrEmpty(p.getVoyageNumber())) {
                 return true;
             } else {
                 informationLogger.addInfoLog(VOYAGE_NUMBER_MISSING);
