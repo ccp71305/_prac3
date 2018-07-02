@@ -32,4 +32,4 @@ sparkConfig:
   outputPartitionCount: 10
   
 eventHandlerConfig:
-  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_pr_sqs_os_staging_dlq
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_os_staging_dlq
