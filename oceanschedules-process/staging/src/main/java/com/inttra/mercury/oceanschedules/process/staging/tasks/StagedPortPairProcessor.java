@@ -162,8 +162,8 @@ public class StagedPortPairProcessor {
             final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(LocalDateTime.now());
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
-            final String loaderFolder = oceanSchedulesLoaderConfig.getS3Config().getS3LoaderPath();
-            final String loaderArchiveFolder = oceanSchedulesLoaderConfig.getS3Config().getS3LoaderArchivePath();
+            final String loaderFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingTempPath();
+            final String loaderArchiveFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingArchivePath();
             final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
 
             final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scac);
