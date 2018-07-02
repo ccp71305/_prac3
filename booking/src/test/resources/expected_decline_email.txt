@@ -47,7 +47,6 @@ MESSAGE CONTACT(S)
 CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
 Tariff Number:  FreightTariffNumber_12345_req
-INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
 Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 
 --------------------------------------------------
