@@ -451,8 +451,9 @@
         <td colspan="2">
             <strong>ADDITIONAL BOOKING DETAILS</strong>
             <br/><br/>
-            {{~#if Contract.cargoHazardousIndicator }}
+            {{~#ifExistAny Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
             <strong>NATURE OF CARGO</strong><br/>
+            {{~#if Contract.cargoHazardousIndicator }}
                 <span class="data_nopad">
                    Booking Contains Hazardous Cargo
                 </span><br/>
@@ -472,6 +473,9 @@
                    Out of Gauge Cargo
                 </span><br/>
             {{~/if ~}}<br/>
+            {{~/ifExistAny }}
+
+            {{~#ifExistAny Contract.perContainerReleaseFlag Contract.complianceDetails.filerID }}
 
             <strong>CUSTOMER PREFERENCES</strong><br/>
             {{~#if Contract.perContainerReleaseFlag }}
@@ -484,6 +488,7 @@
                     Customer to Perform AMS Filing<br/>
                 </span>
             {{~/if ~}}<br/>
+            {{~/ifExistAny}}
 
             {{~#if Contract.complianceDetails.filerID }}
                 <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong><br/>
@@ -672,7 +677,7 @@
     </tbody>
 </table>
 
-{{~#isNotEmpty Contract.transportLegs }}
+
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
     <tr valign="top">
@@ -754,7 +759,6 @@
     {{~/each ~}}
     </tbody>
 </table>
-{{~/isNotEmpty~}}
 
 
 {{~#if ProhibitedTransshipmentLocation }}
