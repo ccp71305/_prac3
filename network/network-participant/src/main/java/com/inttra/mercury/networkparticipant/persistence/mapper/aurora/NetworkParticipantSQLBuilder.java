@@ -45,7 +45,7 @@ public class NetworkParticipantSQLBuilder {
                 if (identifiers != null) {
                     for (Identifier<NetworkParticipantIdentifierType> identifier : identifiers) {
                         WHERE("exists (select 1 from Identifier i where type='"
-                                + identifier.getType() + "' and value='" + identifier.getValue()
+                                + identifier.getType() + "' and value like '" + identifier.getValue()
                                 + "' and i.networkParticipantId = n.Id)");
                     }
                 }

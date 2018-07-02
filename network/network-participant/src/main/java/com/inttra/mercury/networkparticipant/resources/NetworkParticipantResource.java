@@ -118,11 +118,19 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/branches")
-    public List<NetworkParticipant> getParticipantsTree(@Context SecurityContext securityContext, @QueryParam("name") String name) {
-        final User user = (User) securityContext.getUserPrincipal();
-        final Integer inttraCompanyId = Optional.ofNullable(user)
-                .map(User::getCompanyId)
-                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+    public List<NetworkParticipant> getParticipantsTree(@Context SecurityContext securityContext,
+                                                        @QueryParam("name") String name,
+                                                        @QueryParam("inttraCompanyId") Integer companyId) {
+        final Integer inttraCompanyId;
+
+        if (companyId != null && !companyId.equals(0)) {
+            inttraCompanyId = companyId;
+        } else {
+            final User user = (User) securityContext.getUserPrincipal();
+            inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+        }
 
         Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         final NetworkParticipant networkParticipant = participantOptional.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));

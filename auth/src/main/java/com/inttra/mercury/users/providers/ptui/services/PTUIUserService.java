@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
@@ -11,10 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.InputMismatchException;
-import java.util.List;
+import java.util.*;
 
 @Slf4j
 public class PTUIUserService {
@@ -23,6 +21,9 @@ public class PTUIUserService {
     public static final String LEGACY_USER_STATUS_SUSPENDED = "SUS";
     public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
     private final PTUIUserDao ptuiUserDao;
+
+    public static final String WEB_CHANNEL = "WEB";
+    public static final String USER_PRINCIPAL_TYPE = "User";
 
     @Inject
     public PTUIUserService(PTUIUserDao ptuiUserDao) {
@@ -35,6 +36,16 @@ public class PTUIUserService {
 
     public PTUIUserDetails getUserDetailsByUserId(int userId) {
         return ptuiUserDao.getUserDetailsForUserId(userId);
+    }
+
+    public User getUserByUserId(int userId) {
+        PTUIUserDetails ptuiUserDetails = getUserDetailsByUserId(userId);
+
+        if (ptuiUserDetails == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        return buildUserFromLegacyUser(ptuiUserDetails);
     }
 
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
@@ -73,6 +84,13 @@ public class PTUIUserService {
         return ptuiUserDao.listUsersOfCompany(inttraCompanyId);
     }
 
+    public List<User> searchUsers(UserSearchRequest userSearchRequest) {
+        List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.searchUsers(userSearchRequest);
+        List<User> userList = new ArrayList<>();
+        ptuiUserDetailsList.forEach(ptuiUserDetails -> userList.add(buildUserFromLegacyUser(ptuiUserDetails)));
+        return userList;
+    }
+
     public User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
@@ -90,6 +108,9 @@ public class PTUIUserService {
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
         inttraUser.setLegacyUser(true);
+        inttraUser.setId(inttraUser.getUserId().toString());
+        inttraUser.setChannel(WEB_CHANNEL);
+        inttraUser.setPrincipalType(USER_PRINCIPAL_TYPE);
         return inttraUser;
     }
 

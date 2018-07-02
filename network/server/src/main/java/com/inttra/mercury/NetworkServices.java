@@ -128,7 +128,6 @@ public class NetworkServices {
                 PackageTypeResource.class,
                 PartnershipResource.class,
                 HSCodeResource.class,
-                AuthResourceCopy.class,
                 BlacklistEmailResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
@@ -145,7 +144,6 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
-                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 

@@ -71,7 +71,7 @@ public class PTUIUserDetails {
 
     private String inttraCompanyId;
 
-    private int networkParticipantId;
+    private Integer networkParticipantId;
 
     private Address address;
 }

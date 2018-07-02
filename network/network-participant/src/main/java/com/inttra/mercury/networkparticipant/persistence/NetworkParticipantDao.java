@@ -47,7 +47,7 @@ public class NetworkParticipantDao {
                                                           boolean includeUnregistered) {
         final String WILDCARD = "%";
         if (!StringUtils.isNullOrEmpty(name)) {
-            name += WILDCARD;
+            name = WILDCARD + name + WILDCARD;
         }
 
         return mapper.search(globalId, name, status, identifiers, functions,
@@ -161,6 +161,7 @@ public class NetworkParticipantDao {
         mapper.deleteNetworkFunction(id);
         mapper.deleteContact(id);
         mapper.deleteParticipantModule(id);
+        mapper.deleteConnections(id);
         return mapper.delete(id);
     }
 }

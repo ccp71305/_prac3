@@ -2,7 +2,9 @@ package com.inttra.mercury.users.providers.ptui.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
@@ -68,5 +70,18 @@ public class PTUIUserDao {
 
     public void setPassword(ChangePasswordRequest changePasswordRequest) {
         mapper.setPassword(changePasswordRequest);
+    }
+
+    public List<PTUIUserDetails> searchUsers(UserSearchRequest userSearchRequest) {
+        List<PTUIUserDetails> users = mapper.searchUsers(userSearchRequest);
+
+        users.forEach(user -> {
+            if (user != null && user.getNetworkParticipantId() != null) {
+                Address address = mapper.getAddress(user.getNetworkParticipantId());
+                user.setAddress(address);
+            }
+        });
+
+        return users;
     }
 }
