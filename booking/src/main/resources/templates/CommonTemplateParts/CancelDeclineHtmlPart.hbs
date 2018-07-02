@@ -1,3 +1,74 @@
+{{~#*inline "inline-party" }}
+    {{~#if input }}
+        <span class="data_nopad">
+            {{~#if input.partyINTTRACompanyId }}
+               INTTRA ID: {{ input.partyINTTRACompanyId }}<br/>
+            {{~/if~}}
+            {{~#if input.passThroughCode }}
+               Company Pass Through Code:  {{ input.passThroughCode }}<br/>
+            {{~/if ~}}
+            {{~#if input.dunsNumber }}
+               Company DUNS Number:  {{ input.dunsNumber }}<br/>
+            {{~/if ~}}
+        </span>
+
+        {{~#if address }}
+        <span class="data_nopad">
+           {{~#if address.unstructuredAddress01 }}
+             {{ address.unstructuredAddress01 }}<br/>
+           {{~/if ~}}
+           {{~#if address.unstructuredAddress02 }}
+             {{ address.unstructuredAddress02 }}<br/>
+           {{~/if ~}}
+           {{~#if address.unstructuredAddress03 }}
+             {{ address.unstructuredAddress03 }}<br/>
+           {{~/if ~}}
+           {{~#if address.unstructuredAddress04 }}
+             {{ address.unstructuredAddress04 }}<br/>
+           {{~/if ~}}
+           {{~#if address.street01 }}
+             {{ address.street01 }}<br/>
+           {{~/if ~}}
+           {{~#if address.street02 }}
+             {{ address.street02 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.postalCode}}
+             Postal Code:  {{input.address.postalCode}}<br/>
+           {{~/if ~}}
+           {{~#if input.address.country.countryCodeValue}}
+             Country Code:  {{input.address.country.countryCodeValue}}<br/>
+           {{~/if ~}}
+           {{~#if input.address.country.countryName}}
+             Country Name:  {{input.address.country.countryName}}<br/>
+           {{~/if ~}}
+        </span>
+        {{~/if~}}
+        <br/>
+
+        {{~#isNotEmpty input.informationContacts }}
+            <strong>CONTACT</strong><br/>
+            {{~#each input.informationContacts }}
+                <span class="data_nopad">
+                    {{~#if name}}
+                      Name:  {{name}}<br/>
+                    {{~/if ~}}
+                    {{~#isNotEmpty emails }}
+                      Email Address:  {{join emails ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty phones }}
+                      Phone Number:  {{join phones ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty faxes }}
+                      Fax Number:  {{join faxes ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                </span>
+                <strong>--------------------<br/> </strong>
+            {{~/each~}}
+        {{~/isNotEmpty~}}
+    {{~else }}
+        Not Provided<br/>
+    {{~/if~}}
+{{~/inline~}}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -5,79 +76,6 @@
     <title>
         Booking - {{ Contract.bookingStateValue.emailTitle }}
     </title>
-    {{#*inline "inline-party" }}
-        {{~#if input }}
-            <span class="data_nopad">
-                {{#if input.partyINTTRACompanyId }}
-                   INTTRA ID: {{ input.partyINTTRACompanyId }}<br/>
-                {{/if}}
-                {{#if input.passThroughCode }}
-                   Company Pass Through Code:  {{ input.passThroughCode }}<br/>
-                {{/if }}
-                {{#if input.dunsNumber }}
-                   Company DUNS Number:  {{ input.dunsNumber }}<br/>
-                {{/if }}
-            </span>
-
-            {{~#if address ~}}
-            <span class="data_nopad">
-               {{~#if address.unstructuredAddress01 }}
-                 {{ address.unstructuredAddress01 }}<br/>
-               {{~/if ~}}
-               {{~#if address.unstructuredAddress02 }}
-                 {{ address.unstructuredAddress02 }}<br/>
-               {{~/if ~}}
-               {{~#if address.unstructuredAddress03 }}
-                 {{ address.unstructuredAddress03 }}<br/>
-               {{~/if ~}}
-               {{~#if address.unstructuredAddress04 }}
-                 {{ address.unstructuredAddress04 }}<br/>
-               {{~/if ~}}
-               {{~#if address.street01 }}
-                 {{ address.street01 }}<br/>
-               {{~/if ~}}
-               {{~#if address.street02 }}
-                 {{ address.street02 }}<br/>
-               {{~/if ~}}
-               {{~#if input.address.postalCode}}
-                 Postal Code:  {{input.address.postalCode}}<br/>
-               {{~/if ~}}
-               {{~#if input.address.country.countryCodeValue}}
-                 Country Code:  {{input.address.country.countryCodeValue}}<br/>
-               {{~/if ~}}
-               {{~#if input.address.country.countryName}}
-                 Country Name:  {{input.address.country.countryName}}<br/>
-               {{~/if ~}}
-            </span>
-            {{/if}}
-            <br/>
-            <strong>
-               CONTACT <br/>
-            </strong>
-            {{~#each input.informationContacts }}
-                <span class="data_nopad">
-                    {{#if name}}
-                      Name:  {{name}}<br/>
-                    {{/if ~}}
-                    {{#isNotEmpty emails }}
-                      Email Address:  {{join emails ", " }}<br/>
-                    {{/isNotEmpty ~}}
-                    {{#isNotEmpty phones }}
-                      Phone Number:  {{join phones ", " }}<br/>
-                    {{/isNotEmpty ~}}
-                    {{#isNotEmpty faxes }}
-                      Fax Number:  {{join faxes ", " }}<br/>
-                    {{/isNotEmpty ~}}
-                </span>
-                <strong>--------------------<br/> </strong>
-            {{else }}
-                Not Provided<br/>
-            {{/each}}
-
-        {{else }}
-            Not Provided<br/>
-        {{/if}}
-    {{/inline}}
 
     <style type="text/css">
         table.blBody {
@@ -179,13 +177,8 @@
             font-size: 10px;
             background-color: #f7f7f7;
         }
-
-
     </style>
-
-
 </head>
-
 
 <body>
 <table width="100%" border="0" cellpadding="0" cellspacing="0">
@@ -209,7 +202,7 @@
     </tr>
 </table>
 
-{{#isNotEmpty Contract.generalComments }}
+{{~#isNotEmpty Contract.generalComments }}
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
     <tr valign="top">
@@ -226,72 +219,62 @@
     <tr valign="top">
         <td>
         <span class="data_nopad">
-            {{#each Contract.generalComments }}
+            {{~#each Contract.generalComments }}
                 {{ this }}<br/>
-            {{/each }}
+            {{~/each ~}}
         </span>
         </td>
     </tr>
     </tbody>
 </table>
-{{/isNotEmpty}}
+{{~/isNotEmpty}}
 
 
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
-
     <tr valign="top">
         <td width="208" rowspan="3">
             <strong>BOOKER</strong><br/>
             {{> inline-party input=Booker }}
         </td>
-
         <td width="177">
             <strong>
                 Carrier/NVOCC/Booking Agent
             </strong><br/>
             {{> inline-party input=Carrier }}
         </td>
-
         <td>
-            <strong>
-                INTTRA REFERENCE NUMBER
-            </strong><br/>
-            {{#if Contract.inttraReference }}
+            <strong>INTTRA REFERENCE NUMBER</strong><br/>
+            {{~#if Contract.inttraReference }}
                 <span class="data_nopad">
                     {{ Contract.inttraReference}}
                 </span>
             {{~ else }}
                 Not Provided<br/>
-            {{/if}}
+            {{~/if~}}
         </td>
     </tr>
 
     <tr valign="top">
         <td>
-            <strong>
-                CARRIER BOOKING NUMBER
-            </strong><br/>
-            {{#if CarrierBookingNumber }}
+            <strong>CARRIER BOOKING NUMBER</strong><br/>
+            {{~#if CarrierBookingNumber }}
                 <span class="data_nopad">
                     {{ CarrierBookingNumber }}
                 </span>
             {{~ else }}
                 Not Provided<br/>
-            {{/if}}
+            {{~/if~}}
         </td>
-
         <td>
-            <strong>
-                CUSTOMER SHIPMENT ID
-            </strong><br/>
-            {{#if Contract.shipmentId }}
+            <strong>CUSTOMER SHIPMENT ID</strong><br/>
+            {{~#if Contract.shipmentId }}
                 <span class="data_nopad">
                     {{ Contract.shipmentId}}
                 </span>
             {{~ else }}
                 Not Provided<br/>
-            {{/if}}
+            {{~/if~}}
         </td>
     </tr>
 

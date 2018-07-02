@@ -120,11 +120,13 @@ public class HandlebarsEmailTemplate {
 
         public CharSequence ifExistAny(Options options) throws IOException {
             for (Object obj : options.params) {
-                if (!Boolean.class.isAssignableFrom(obj.getClass()) && obj != null) {
-                    return options.fn();
-                } else {
-                    if ((Boolean) obj) {
+                if (obj != null) {
+                    if (!Boolean.class.isAssignableFrom(obj.getClass())) {
                         return options.fn();
+                    } else {
+                        if ((Boolean) obj) {
+                            return options.fn();
+                        }
                     }
                 }
             }
