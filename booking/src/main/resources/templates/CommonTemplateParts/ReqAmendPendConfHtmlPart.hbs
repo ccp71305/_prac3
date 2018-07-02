@@ -475,6 +475,8 @@
             {{~/if ~}}<br/>
             {{~/ifExistAny }}
 
+            {{~#ifExistAny Contract.perContainerReleaseFlag Contract.complianceDetails.filerID }}
+
             <strong>CUSTOMER PREFERENCES</strong><br/>
             {{~#if Contract.perContainerReleaseFlag }}
                 <span class="data_nopad">
@@ -486,6 +488,7 @@
                     Customer to Perform AMS Filing<br/>
                 </span>
             {{~/if ~}}<br/>
+            {{~/ifExistAny}}
 
             {{~#if Contract.complianceDetails.filerID }}
                 <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong><br/>
