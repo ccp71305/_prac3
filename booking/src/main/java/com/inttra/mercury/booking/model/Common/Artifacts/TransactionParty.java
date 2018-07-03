@@ -9,18 +9,22 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.joining;
 
 @Data
 @DynamoDBDocument
@@ -228,6 +232,29 @@ public class TransactionParty implements Party {
         public String toString() {
             return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName=" + this.partyName + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
         }
+
+    }
+
+    /**
+     * Used by email
+     */
+    @JsonIgnore
+    @DynamoDBIgnore
+    public String getFormattedLocation() {
+        String location = null;
+        if (address != null) {
+            String country = null;
+            if (address.getCountry() != null) {
+                country = address.getCountry().getCountryCodeValue() != null ?
+                        address.getCountry().getCountryCodeValue()
+                        : address.getCountry().getCountryName();
+
+            }
+            location = Stream.of(address.getCity(), address.getState(), country)
+                .filter(Objects::nonNull)
+                .collect(joining(","));
+        }
+        return location;
 
     }
 }
