@@ -53,7 +53,7 @@ public class BookingNoticeSubmitterFunctionalTest extends TestDataContext {
     public void shouldRespondWithErrorForSingleRequest() throws Exception {
         execute("error_submit_single_booking_notice_request.json",
                 "error_submit_single_booking_notice_response.json",
-                400);
+                202);
     }
 
     @Test

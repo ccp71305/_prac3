@@ -3,19 +3,22 @@ package bb.functions
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeResponse
 import io.restassured.RestAssured
+import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object BookingNoticeFunctions {
 
-    fun save(bookingNotices: Array<BookingNotice>, sync: Boolean = true): BookingNoticeResponse {
-        return RestAssured.given()
+    fun save(bookingNotices: Array<BookingNotice>, sync: Boolean = true,
+             assertBlock: ValidatableResponse.() -> Unit = {}): BookingNoticeResponse {
+        val then = RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(bookingNotices)
                 .`when`()
                 .post("/cam/booking-notices?sync=$sync")
                 .then()
-                .extract().body().`as`(BookingNoticeResponse::class.java)
+        then.apply(assertBlock)
+        return then.extract().body().`as`(BookingNoticeResponse::class.java)
     }
 
     fun findById(uniqueId: String): BookingNotice {
@@ -30,7 +33,7 @@ object BookingNoticeFunctions {
         } else if (extract.statusCode() == 404) {
             throw NotFound404Exception()
         }
-        throw UnexpectedWebException();
+        throw UnexpectedWebException()
     }
 
     fun findByTrackingId(trackingId: String): Array<BookingNotice> {

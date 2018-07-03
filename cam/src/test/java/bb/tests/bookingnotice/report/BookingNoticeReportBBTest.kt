@@ -83,8 +83,8 @@ class BookingNoticeReportBBTest {
     @Test
     fun `should return exceptions`() {
         //given
-        val customer = CustomerFunctions.save(createCustomer())
-        val contract = ContractFunctions.save(createContract())
+        CustomerFunctions.save(createCustomer())
+        ContractFunctions.save(createContract())
 
         //given
         val response = BookingNoticeFunctions.save(createBookingNotices())
@@ -105,7 +105,7 @@ class BookingNoticeReportBBTest {
         assertThatWorkbook(workbook).isSameAs(expected)
     }
 
-    private fun createBookingNotices() : Array<BookingNotice> {
+    private fun createBookingNotices(): Array<BookingNotice> {
         return """
         [
             {
@@ -204,7 +204,7 @@ class BookingNoticeReportBBTest {
         """.fromJson(Array<BookingNotice>::class.java)
     }
 
-    private fun createForecast(customer: Customer) : MultiForecast {
+    private fun createForecast(customer: Customer): MultiForecast {
         return """
         {
             "forecasts": [
@@ -232,7 +232,7 @@ class BookingNoticeReportBBTest {
         """.fromJson(MultiForecast::class.java)
     }
 
-    private fun createContract() : Contract {
+    private fun createContract(): Contract {
         return """
         {
             "carrierParticipantId": 171,
@@ -251,7 +251,7 @@ class BookingNoticeReportBBTest {
         """.fromJson(Contract::class.java)
     }
 
-    private fun createSupply(contract: Contract) : MultiSupply {
+    private fun createSupply(contract: Contract): MultiSupply {
         return """
         {
             "details": {
@@ -274,7 +274,7 @@ class BookingNoticeReportBBTest {
         """.fromJson(MultiSupply::class.java)
     }
 
-    private fun createCustomer() : Customer {
+    private fun createCustomer(): Customer {
         return """
         {
             "address": {

@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import javax.ws.rs.core.HttpHeaders
+import javax.ws.rs.core.Response
 
 class ValidateBookingNoticeBBTest {
 
@@ -102,7 +103,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -163,7 +166,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -224,7 +229,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -285,7 +292,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -346,7 +355,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -407,7 +418,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -464,7 +477,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -525,7 +540,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -590,7 +607,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.OK.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
@@ -651,7 +670,9 @@ class ValidateBookingNoticeBBTest {
         """.fromJson(BookingNotice::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice))
+        val response = BookingNoticeFunctions.save(arrayOf(bookingNotice)) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """

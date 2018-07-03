@@ -9,6 +9,8 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
@@ -48,6 +50,11 @@ public class BookingNoticeResource {
     @POST
     @RolesAllowed({"BOOKING_NOTICE_ADD"})
     @Timed
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "Booking notices are valid"),
+            @ApiResponse(code = 202, message = "At least one of the booking notices is invalid"),
+            @ApiResponse(code = 413, message = "Request contains more than " + REQUEST_SIZE_LIMIT + " booking notices")
+    })
     public Response submitBookingNotices(@Context SecurityContext securityContext,
                                          List<BookingNotice> bookingNotices,
                                          @QueryParam("sync") boolean synchronously) {
@@ -68,7 +75,7 @@ public class BookingNoticeResource {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             log.info("Submitted invalid booking notices. " + e.getMessage());
-            return Response.status(Response.Status.BAD_REQUEST)
+            return Response.status(Response.Status.ACCEPTED)
                     .entity(responseHandler.createValidationErrorResponse(e))
                     .build();
         } catch (RequestLargeException e) {

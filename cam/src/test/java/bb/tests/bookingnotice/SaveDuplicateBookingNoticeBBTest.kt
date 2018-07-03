@@ -1,17 +1,17 @@
 package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
-import bb.functions.*
+import bb.functions.BookingNoticeFunctions
+import bb.functions.fromJson
+import bb.functions.shouldBe
+import bb.functions.toJson
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
-import com.inttra.mercury.cam.contract.model.Contract
-import com.inttra.mercury.cam.customer.model.Customer
-import com.inttra.mercury.cam.forecast.model.MultiForecast
-import com.inttra.mercury.cam.supply.model.MultiSupply
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import javax.ws.rs.core.Response
 
 class SaveDuplicateBookingNoticeBBTest {
 
@@ -27,7 +27,9 @@ class SaveDuplicateBookingNoticeBBTest {
     @Test
     fun `should accept duplicate booking notice after invalid one`() {
         //given
-        BookingNoticeFunctions.save(createInvalidBookingNotice())
+        BookingNoticeFunctions.save(createInvalidBookingNotice()) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //when
         val response = BookingNoticeFunctions.save(createBookingNotice())
@@ -49,7 +51,9 @@ class SaveDuplicateBookingNoticeBBTest {
         BookingNoticeFunctions.save(createBookingNotice())
 
         //when
-        val response = BookingNoticeFunctions.save(createBookingNotice())
+        val response = BookingNoticeFunctions.save(createBookingNotice()) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """

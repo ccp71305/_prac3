@@ -20,7 +20,6 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -67,11 +66,6 @@ public class BookingNoticeResourceTest {
     }
 
     @Test
-    public void shouldCreateResponseWithRequestEntityLargeCode() throws Exception {
-        //TODO
-    }
-
-    @Test
     public void shouldCreateResponseWithBadRequestCode() throws Exception {
         //given
         List<BookingNotice> bookingNotices = Stream.of(BookingNotice.builder().build()).collect(Collectors.toList());
@@ -82,8 +76,7 @@ public class BookingNoticeResourceTest {
         Response resp = bookingNoticeResource.submitBookingNotices(securityContext, bookingNotices, false);
 
         // then
-        assertThat(resp.getStatus()).isEqualTo(Response.Status.BAD_REQUEST.getStatusCode());
+        assertThat(resp.getStatus()).isEqualTo(Response.Status.ACCEPTED.getStatusCode());
 
     }
-
 }

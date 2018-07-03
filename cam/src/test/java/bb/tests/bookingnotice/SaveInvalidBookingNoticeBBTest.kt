@@ -11,6 +11,7 @@ import io.restassured.parsing.Parser
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import javax.ws.rs.core.Response
 
 class SaveInvalidBookingNoticeBBTest {
 
@@ -71,7 +72,9 @@ class SaveInvalidBookingNoticeBBTest {
             """.fromJson(Array<BookingNotice>::class.java)
 
         //when
-        val response = BookingNoticeFunctions.save(bookingNotices)
+        val response = BookingNoticeFunctions.save(bookingNotices) {
+            statusCode(Response.Status.ACCEPTED.statusCode)
+        }
 
         //then
         response.toJson() shouldBe """
