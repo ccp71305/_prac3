@@ -142,5 +142,12 @@ public class HandlebarsEmailTemplate {
                 .map(Object::toString)
                 .collect(joining(delimiter));
         }
+
+        public CharSequence concat(String label, Options options) throws IOException {
+            if (options.params[0] != null) {
+                return label + options.params[0];
+            }
+            return null;
+        }
     }
 }

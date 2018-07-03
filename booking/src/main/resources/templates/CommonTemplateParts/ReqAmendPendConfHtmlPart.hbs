@@ -659,7 +659,7 @@
                    Country: {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}<br/>
                 {{~/if ~}}
                 {{~#if FirstMainCarriage.lloydsCode }}
-                   LLOYD's Code: {{ FirstMainCarriage.lloydsCode }}<br/>
+                   Lloyd's Code: {{ FirstMainCarriage.lloydsCode }}<br/>
                 {{~/if ~}}
                 {{~#if FirstMainCarriage.conveyanceNumber }}
                    Voyage: {{ FirstMainCarriage.conveyanceNumber }}<br/>
@@ -717,33 +717,9 @@
                 {{ @index_1 }}
             </strong><br/>
             <span class="data_nopad">
-                {{~#if mode }}
-                   Transport Mode:  {{ mode.description }}
-                {{~/if ~}}
-                {{~#if means }}
-                   / Conveyance Type:  {{ means.description }}
-                {{~/if ~}}
-                {{~#if meansDescription }}
-                   / Conveyance Type Description:  {{ meansDescription }}
-                {{~/if ~}}
-                {{~#if carrierScac }}
-                   / Carrier:  {{ carrierScac }}
-                {{~/if ~}}
-               <br/>
-                {{~#if vesselName }}
-                   Vessel:  {{ vesselName }}
-                {{~/if ~}}
-                {{~#if vesselFlagCountry.countryCodeValue }}
-                   / Country:  {{ vesselFlagCountry.countryCodeValue }}
-                {{~/if ~}}
-                {{~#if lloydsCode }}
-                   / Lloyd's Code:  {{ lloydsCode }}
-                {{~/if ~}}
-                {{~#if conveyanceNumber }}
-                   / Voyage Number:  {{ conveyanceNumber }}
-                {{~/if ~}}
-               <br/>
-                {{~#if startLocation }}
+                {{~joinMultiString ' / ' (concat 'Transport Mode: ' mode.description) (concat 'Conveyance Type: '  means.description) (concat 'Conveyance Type Description: ' meansDescription) (concat 'Carrier: ' carrierScac)~}}<br/>
+                {{joinMultiString ' / ' (concat 'Vessel:  ' vesselName) (concat 'Country: '  vesselFlagCountry.countryCodeValue) (concat "Lloyd's Code: " lloydsCode) (concat 'Voyage Number: ' conveyanceNumber)~}}<br/>
+                {{#if startLocation }}
                    Start Location: {{startLocation.formattedLocation ~}}
                    {{#each startLocation.locationDates }}
                         / {{#equals 'EarliestDepartureDate' type}}Earliest Departure Date
@@ -756,8 +732,7 @@
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
                           {{~/equals}}: {{ formattedDate }}
                    {{~/each~}}
-                {{~/if ~}}
-               <br/>
+                {{~/if }}<br/>
                 {{~#if endLocation }}
                    End Location: {{endLocation.formattedLocation ~}}
                    {{#each endLocation.locationDates }}
@@ -771,7 +746,7 @@
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
                           {{~/equals}}: {{ formattedDate }}
                    {{~/each~}}
-                {{~/if ~}}
+                {{~/if }}
              </span>
         </td>
     </tr>
