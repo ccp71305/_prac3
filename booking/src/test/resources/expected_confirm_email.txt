@@ -9,7 +9,7 @@ The following Booking Confirmation was processed by INTTRA on Friday, Apr 20, 20
 --------------------------------------------------
 
 Booking Status:  Confirmed
-Carrier Response Type:  Confirmed - Accepted
+Carrier Response Type:  Confirmed - Conditional Accepted
 
 
 INTTRA Reference Number:  16282-161441519-358590514

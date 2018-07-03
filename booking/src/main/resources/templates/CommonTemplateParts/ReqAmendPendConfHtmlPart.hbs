@@ -1,8 +1,11 @@
-{{~#*inline "inline-party" }}
+{{~#*inline "inline-party" input }}
     {{~#if input }}
         <span class="data_nopad">
             {{~#if input.partyINTTRACompanyId }}
                INTTRA ID: {{ input.partyINTTRACompanyId }}<br/>
+            {{~/if~}}
+            {{~#if input.partyName }}
+               Company Name: {{ input.partyName }}<br/>
             {{~/if~}}
             {{~#if input.passThroughCode }}
                Company Pass Through Code:  {{ input.passThroughCode }}<br/>
@@ -70,7 +73,7 @@
     {{~/if~}}
 {{~/inline~}}
 
-{{~#*inline "inline-reference" }}
+{{~#*inline "inline-reference" references }}
     {{~#if references }}
         <strong>
             {{ label }} <br/>
@@ -214,9 +217,9 @@
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
      </span><br/>
-     {{~#if Contract.bookingStateValue.carrierStatus }}
+     {{~#if Contract.bookingResponseType }}
      <span class="w">
-        Carrier Response Type: <strong>{{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed - Accepted{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}</strong>
+        Carrier Response Type: <strong>{{ Contract.bookingResponseType.description }}</strong>
      </span><br/><br/>
      {{~/if }}
             <span class="w">
@@ -403,7 +406,6 @@
             {{> inline-reference label="BOOKING NUMBER" references=BookingNumber}}
             {{> inline-reference label="CONTAINER RELEASE NUMBER" references=ContainerReleaseNumber}}
             {{> inline-reference label="LOCAL BOOKING NUMBER" references=LocalBookingNumber}}
-            {{> inline-reference label="CONTRACT NUMBER" references=ContractNumber}}
             {{> inline-reference label="EXPORTERS REFERENCE NUMBER" references=ExportersReferenceNumber}}
             {{> inline-reference label="GOVEMENT ASSINGED IDENTIFIER" references=GovtAssignedIdentifier}}
             {{> inline-reference label="INVOICE NUMBER" references=InvoiceNumber}}
@@ -456,7 +458,7 @@
         <td colspan="2">
             <strong>ADDITIONAL BOOKING DETAILS</strong>
             <br/><br/>
-            {{~#ifExistAny Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
+            {{~#xif 'or' Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
             <strong>NATURE OF CARGO</strong><br/>
             {{~#if Contract.cargoHazardousIndicator }}
                 <span class="data_nopad">
@@ -478,9 +480,9 @@
                    Out of Gauge Cargo
                 </span><br/>
             {{~/if ~}}<br/>
-            {{~/ifExistAny }}
+            {{~/xif }}
 
-            {{~#ifExistAny Contract.perContainerReleaseFlag Contract.complianceDetails.filerID }}
+            {{~#xif 'or' Contract.perContainerReleaseFlag Contract.complianceDetails.filerID }}
 
             <strong>CUSTOMER PREFERENCES</strong><br/>
             {{~#if Contract.perContainerReleaseFlag }}
@@ -493,7 +495,7 @@
                     Customer to Perform AMS Filing<br/>
                 </span>
             {{~/if ~}}<br/>
-            {{~/ifExistAny}}
+            {{~/xif}}
 
             {{~#if Contract.complianceDetails.filerID }}
                 <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong><br/>
@@ -568,11 +570,11 @@
     <tr valign="top">
         <td>
             <strong>CONTRACT PARTY</strong><br/>
-            {{> inline-party input=ContactParty }}
+            {{> inline-party input=ContractParty }}
         </td>
         <td>
             <strong>NOTIFY PARTY DETAILS<br/></strong>
-            {{~#ifExistAny MainNotifyParty FirstAdditionalNotifyParty SecondAdditionalNotifyParty }}
+            {{~#xif 'or' MainNotifyParty FirstAdditionalNotifyParty SecondAdditionalNotifyParty }}
                 <br/>
                 {{~#if MainNotifyParty }}
                     <strong>MAIN NOTIFY PARTY<br/></strong>
@@ -591,7 +593,7 @@
                 {{~/if~}}
             {{~else }}
                  Not Provided<br/>
-            {{~/ifExistAny}}
+            {{~/xif}}
         </td>
         <td colspan="2">
             <strong>
@@ -640,42 +642,54 @@
     </tr>
     <tr valign="top">
         <td>
+        {{~#xif 'or' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber }}{{else}}
             <strong>
-                {{~#if FirstMainCarriage.vesselName ~}}VESSEL{{/if ~}}
-                {{~#if FirstMainCarriage.carrierScac }}, CARRIER{{/if ~}}
-                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, COUNTRY{{/if ~}}
-                {{~#if FirstMainCarriage.lloydsCode }}, LLOYD'S CODE{{/if ~}}
-                {{~#if FirstMainCarriage.conveyanceNumber }}, VOYAGE{{/if ~}}
+                VESSEL, VOYAGE
             </strong>
             <br/>
+        {{~/xif }}
             <span class="data_nopad">
-                {{~joinMultiString ', ' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber ~}}
+                {{~#if FirstMainCarriage.carrierScac }}
+                   Carrier: {{ FirstMainCarriage.carrierScac }}<br/>
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.vesselName }}
+                   Vessel Name: {{ FirstMainCarriage.vesselName }}<br/>
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}
+                   Country: {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}<br/>
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.lloydsCode }}
+                   Lloyd's Code: {{ FirstMainCarriage.lloydsCode }}<br/>
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.conveyanceNumber }}
+                   Voyage: {{ FirstMainCarriage.conveyanceNumber }}<br/>
+                {{~/if ~}}
             </span><br/>
         </td>
         <td>
             <strong>MAIN PORT OF LOAD</strong><br/>
-        {{~#if PlaceOfLoad }}
-            <span class="data_nopad">{{ PlaceOfLoad.formattedLocation }}</span><br/><br/>
+        {{~#if FirstMainCarriage.startLocation }}
+            <span class="data_nopad">{{ FirstMainCarriage.startLocation.formattedLocation }}</span><br/><br/>
         {{~ else }}
             Not Provided<br><br/>
         {{~/if~}}
 
-        {{~#if PlaceOfLoad.locationDate }}
+        {{~#if FirstMainCarriage.startLocation.locationDate }}
             <strong>SAIL DATE</strong><br/>
-            <span class="data_nopad">{{ PlaceOfLoad.locationDate.formattedDate}}</span><br/>
+            <span class="data_nopad">{{ FirstMainCarriage.startLocation.locationDate.formattedDate}}</span><br/>
         {{~/if~}}
         </td>
         <td colspan="2">
             <strong>MAIN PORT OF DISCHARGE</strong><br/>
-        {{~#if PlaceOfDischarge }}
-            <span class="data_nopad">{{ PlaceOfDischarge.formattedLocation }}</span><br/><br/>
+        {{~#if FirstMainCarriage.endLocation }}
+            <span class="data_nopad">{{ FirstMainCarriage.endLocation.formattedLocation }}</span><br/><br/>
         {{~ else }}
             Not Provided<br><br/>
         {{~/if~}}
 
-        {{~#if PlaceOfDischarge.locationDate }}
+        {{~#if FirstMainCarriage.endLocation.locationDate }}
             <strong>ESTIMATED ARRIVAL DATE</strong><br/>
-            <span class="data_nopad">{{ PlaceOfDischarge.locationDate.formattedDate}}</span><br/>
+            <span class="data_nopad">{{ FirstMainCarriage.endLocation.locationDate.formattedDate}}</span><br/>
         {{~/if~}}<br/>
         </td>
     </tr>
@@ -703,33 +717,9 @@
                 {{ @index_1 }}
             </strong><br/>
             <span class="data_nopad">
-                {{~#if mode }}
-                   Transport Mode:  {{ mode.description }}
-                {{~/if ~}}
-                {{~#if means }}
-                   / Conveyance Type:  {{ means.description }}
-                {{~/if ~}}
-                {{~#if meansDescription }}
-                   / Conveyance Type Description:  {{ meansDescription }}
-                {{~/if ~}}
-                {{~#if carrierScac }}
-                   / Carrier:  {{ carrierScac }}
-                {{~/if ~}}
-               <br/>
-                {{~#if vesselName }}
-                   Vessel:  {{ vesselName }}
-                {{~/if ~}}
-                {{~#if vesselFlagCountry.countryCodeValue }}
-                   / Country:  {{ vesselFlagCountry.countryCodeValue }}
-                {{~/if ~}}
-                {{~#if lloydsCode }}
-                   / Lloyd's Code:  {{ lloydsCode }}
-                {{~/if ~}}
-                {{~#if conveyanceNumber }}
-                   / Voyage Number:  {{ conveyanceNumber }}
-                {{~/if ~}}
-               <br/>
-                {{~#if startLocation }}
+                {{~joinMultiString ' / ' (concat 'Transport Mode: ' mode.description) (concat 'Conveyance Type: '  means.description) (concat 'Conveyance Type Description: ' meansDescription) (concat 'Carrier: ' carrierScac)~}}<br/>
+                {{joinMultiString ' / ' (concat 'Vessel:  ' vesselName) (concat 'Country: '  vesselFlagCountry.countryCodeValue) (concat "Lloyd's Code: " lloydsCode) (concat 'Voyage Number: ' conveyanceNumber)~}}<br/>
+                {{#if startLocation }}
                    Start Location: {{startLocation.formattedLocation ~}}
                    {{#each startLocation.locationDates }}
                         / {{#equals 'EarliestDepartureDate' type}}Earliest Departure Date
@@ -742,8 +732,7 @@
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
                           {{~/equals}}: {{ formattedDate }}
                    {{~/each~}}
-                {{~/if ~}}
-               <br/>
+                {{~/if }}<br/>
                 {{~#if endLocation }}
                    End Location: {{endLocation.formattedLocation ~}}
                    {{#each endLocation.locationDates }}
@@ -757,7 +746,7 @@
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
                           {{~/equals}}: {{ formattedDate }}
                    {{~/each~}}
-                {{~/if ~}}
+                {{~/if }}
              </span>
         </td>
     </tr>
