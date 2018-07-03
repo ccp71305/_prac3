@@ -458,7 +458,7 @@
         <td colspan="2">
             <strong>ADDITIONAL BOOKING DETAILS</strong>
             <br/><br/>
-            {{~#ifExistAny Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
+            {{~#xif 'or' Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
             <strong>NATURE OF CARGO</strong><br/>
             {{~#if Contract.cargoHazardousIndicator }}
                 <span class="data_nopad">
@@ -480,9 +480,9 @@
                    Out of Gauge Cargo
                 </span><br/>
             {{~/if ~}}<br/>
-            {{~/ifExistAny }}
+            {{~/xif }}
 
-            {{~#ifExistAny Contract.perContainerReleaseFlag Contract.complianceDetails.filerID }}
+            {{~#xif 'or' Contract.perContainerReleaseFlag Contract.complianceDetails.filerID }}
 
             <strong>CUSTOMER PREFERENCES</strong><br/>
             {{~#if Contract.perContainerReleaseFlag }}
@@ -495,7 +495,7 @@
                     Customer to Perform AMS Filing<br/>
                 </span>
             {{~/if ~}}<br/>
-            {{~/ifExistAny}}
+            {{~/xif}}
 
             {{~#if Contract.complianceDetails.filerID }}
                 <strong>FILING OF CARGO MANIFEST WITH CUSTOMS</strong><br/>
@@ -574,7 +574,7 @@
         </td>
         <td>
             <strong>NOTIFY PARTY DETAILS<br/></strong>
-            {{~#ifExistAny MainNotifyParty FirstAdditionalNotifyParty SecondAdditionalNotifyParty }}
+            {{~#xif 'or' MainNotifyParty FirstAdditionalNotifyParty SecondAdditionalNotifyParty }}
                 <br/>
                 {{~#if MainNotifyParty }}
                     <strong>MAIN NOTIFY PARTY<br/></strong>
@@ -593,7 +593,7 @@
                 {{~/if~}}
             {{~else }}
                  Not Provided<br/>
-            {{~/ifExistAny}}
+            {{~/xif}}
         </td>
         <td colspan="2">
             <strong>
@@ -642,16 +642,28 @@
     </tr>
     <tr valign="top">
         <td>
+        {{~#xif 'or' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber }}{{else}}
             <strong>
-                {{~#if FirstMainCarriage.vesselName }}VESSEL{{/if ~}}
-                {{~#if FirstMainCarriage.carrierScac }}, CARRIER{{/if ~}}
-                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}, COUNTRY{{/if ~}}
-                {{~#if FirstMainCarriage.lloydsCode }}, LLOYD'S CODE{{/if ~}}
-                {{~#if FirstMainCarriage.conveyanceNumber }}, VOYAGE{{/if ~}}
+                VESSEL, VOYAGE
             </strong>
             <br/>
+        {{~/xif }}
             <span class="data_nopad">
-                {{~joinMultiString ', ' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber ~}}
+                {{~#if FirstMainCarriage.carrierScac }}
+                   Carrier: {{ FirstMainCarriage.carrierScac }}
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.vesselName }}
+                   Vessel Name: {{ FirstMainCarriage.vesselName }}
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}
+                   Country: {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.lloydsCode }}
+                   LLOYD's Code: {{ FirstMainCarriage.lloydsCode }}
+                {{~/if ~}}
+                {{~#if FirstMainCarriage.conveyanceNumber }}
+                   Voyage: {{ FirstMainCarriage.conveyanceNumber }}
+                {{~/if ~}}
             </span><br/>
         </td>
         <td>

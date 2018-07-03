@@ -118,17 +118,20 @@ public class HandlebarsEmailTemplate {
         }
 
 
-        public CharSequence ifExistAny(Options options) throws IOException {
-            for (Object obj : options.params) {
-                if (obj != null) {
-                    if (Boolean.class.isAssignableFrom(obj.getClass())) {
-                        if ((Boolean) obj) {
+        public CharSequence xif(String operator, Options options) throws IOException {
+            if ("or".equals(operator)) {
+                for (Object obj : options.params) {
+                    if (obj != null) {
+                        if (Boolean.class.isAssignableFrom(obj.getClass())) {
+                            if ((Boolean) obj) {
+                                return options.fn();
+                            }
+                        } else {
                             return options.fn();
                         }
-                    } else {
-                        return options.fn();
                     }
                 }
+                return options.inverse();
             }
             return options.inverse();
         }
