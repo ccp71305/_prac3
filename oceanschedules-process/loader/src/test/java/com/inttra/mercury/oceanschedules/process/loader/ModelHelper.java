@@ -16,9 +16,9 @@ public class ModelHelper {
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     public static ServicesTransshipmentPort createServicesTransshipmentPort(String carrierId,
-            String leg1Service,
-            String leg2Service,
-            String unLocCode) {
+                                                                            String leg1Service,
+                                                                            String leg2Service,
+                                                                            String unLocCode) {
         ServicesTransshipmentPort servicesTransshipmentPort = new ServicesTransshipmentPort();
         servicesTransshipmentPort.setCarrierId(carrierId);
         servicesTransshipmentPort.setLeg1ServiceName(leg1Service);
@@ -29,22 +29,22 @@ public class ModelHelper {
 
     public static ElasticSearchOSRecord createElasticSearchOSRecord(String stringValue, List< Map<String, Object>> legs) {
         ElasticSearchOSRecord elasticSearchOSRecord = new ElasticSearchOSRecord();
-        elasticSearchOSRecord.setSchedule_id(stringValue);
-        elasticSearchOSRecord.setCarrier_id(stringValue);
-        elasticSearchOSRecord.setCompany_name(stringValue);
-        elasticSearchOSRecord.setVessel_name(stringValue);
-        elasticSearchOSRecord.setVoyage_number(stringValue);
-        elasticSearchOSRecord.setLloyds_number(stringValue);
-        elasticSearchOSRecord.setLoad_port_id(stringValue);
-        elasticSearchOSRecord.setLoad_port_description(stringValue);
-        elasticSearchOSRecord.setLoad_port_un_code(stringValue);
-        elasticSearchOSRecord.setLoad_departure_date(stringValue);
-        elasticSearchOSRecord.setDestination_port_id(stringValue);
-        elasticSearchOSRecord.setDestination_port_description(stringValue);
-        elasticSearchOSRecord.setDestination_port_un_code(stringValue);
-        elasticSearchOSRecord.setDestination_arrival_date(stringValue);
-        elasticSearchOSRecord.setService_name(stringValue);
-        elasticSearchOSRecord.setLegs(legs);
+        elasticSearchOSRecord.setSCHEDULE_ID(stringValue);
+        elasticSearchOSRecord.setCARRIER_ID(stringValue);
+        elasticSearchOSRecord.setCOMPANY_NAME(stringValue);
+        elasticSearchOSRecord.setVESSEL_NAME(stringValue);
+        elasticSearchOSRecord.setVOYAGE_NUMBER(stringValue);
+        elasticSearchOSRecord.setLLOYDS_NUMBER(stringValue);
+        elasticSearchOSRecord.setLOAD_PORT_ID(stringValue);
+        elasticSearchOSRecord.setLOAD_PORT_DESCRIPTION(stringValue);
+        elasticSearchOSRecord.setLOAD_PORT_UN_CODE(stringValue);
+        elasticSearchOSRecord.setLOAD_DEPARTURE_DATE(stringValue);
+        elasticSearchOSRecord.setDESTINATION_PORT_ID(stringValue);
+        elasticSearchOSRecord.setDESTINATION_PORT_DESCRIPTION(stringValue);
+        elasticSearchOSRecord.setDESTINATION_PORT_UN_CODE(stringValue);
+        elasticSearchOSRecord.setDESTINATION_ARRIVAL_DATE(stringValue);
+        elasticSearchOSRecord.setSERVICE_NAME(stringValue);
+        elasticSearchOSRecord.setLEGS(legs);
         return elasticSearchOSRecord;
     }
 
