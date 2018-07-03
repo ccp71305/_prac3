@@ -105,11 +105,13 @@ public class HandlebarsEmailTemplate {
 
         public CharSequence formatDouble(String format, Options options) throws IOException {
             try {
-                Object obj1 = options.param(0);
-                if (obj1 != null && obj1 instanceof Double) {
-                    Double val = (Double) obj1;
+                Object value = options.param(0);
+                if (value != null && Double.class.isAssignableFrom(value.getClass())) {
+                    Double val = (Double) value;
                     NumberFormat formatter = new DecimalFormat(format);
                     return formatter.format(val);
+                } else {
+                    return value.toString();
                 }
             } catch (Exception e) {
                 log.warn("Not able to format double", e);
