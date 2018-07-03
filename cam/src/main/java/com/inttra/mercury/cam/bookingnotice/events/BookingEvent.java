@@ -10,6 +10,8 @@ import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.SupplyMatchPredicate;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.model.ContractUnit;
 import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -324,6 +326,7 @@ public interface BookingEvent extends TenantSpecific {
         private YearAndWeek yearAndWeek;
         private CustomerUnit consignor;
         private CustomerUnit consignee;
+        private ContractUnit contract;
 
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;

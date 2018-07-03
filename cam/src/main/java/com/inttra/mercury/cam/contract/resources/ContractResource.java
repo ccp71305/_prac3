@@ -13,6 +13,8 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.resources.HttpStatus;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
@@ -44,10 +46,12 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Contract API")
 public class ContractResource {
+    private final TenantContextFactory tenantContextFactory;
     private final ContractService contractService;
 
     @Inject
-    public ContractResource(ContractService contractService) {
+    public ContractResource(TenantContextFactory tenantContextFactory, ContractService contractService) {
+        this.tenantContextFactory = tenantContextFactory;
         this.contractService = contractService;
     }
 
@@ -55,9 +59,13 @@ public class ContractResource {
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext,
                                  @QueryParam("fetchAssociation") Optional<Boolean> optionalFetchAssociation) {
-        final User user = (User) securityContext.getUserPrincipal();
-        final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
-        return contractService.getAllContracts(user.getCompanyId(), fetchAssociation);
+        try {
+            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+            final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
+            return contractService.getAllContracts(tenantContext, fetchAssociation);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
+        }
     }
 
     @GET

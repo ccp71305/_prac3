@@ -21,6 +21,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
@@ -348,19 +349,11 @@ public class ContractServiceTest {
     }
 
     @Test
-    public void getAllContracts_shouldReturnEmptyList_whenNPClientNotFound() {
-        // when
-        final List<Contract> result = contractService.getAllContracts(NON_EXISTING_INTTRA_COMPANY_ID, true);
-
-        // then
-        verifyZeroInteractions(contractDao);
-        assertThat(result).isNotNull().isEmpty();
-    }
-
-    @Test
     public void getAllContracts_shouldFetchRepositoryByGlobalParticipantId() {
         // when
-        contractService.getAllContracts(EXISTING_INTTRA_COMPANY_ID, true);
+        contractService.getAllContracts(TenantContext.builder()
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build(), true);
 
         // then
         verify(contractDao).findByGlobalParticipantId(eq(GLOBAL_PARTICIPANT_ID));

@@ -276,6 +276,13 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "name": "John The Consignor",
                       "alias": "CONSIGN1"
                     },
+                    "contract": {
+                        "uniqueId": "119|CONTRACT100|17600|17975",
+                        "carrierParticipantId": 171,
+                        "contractNumber": "CONTRACT100",
+                        "effectiveFrom": "2018-03-10",
+                        "effectiveUntil": "2019-03-20"
+                    },
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {

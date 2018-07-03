@@ -133,14 +133,8 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         contractDao.delete(contractId);
     }
 
-    public List<Contract> getAllContracts(final Integer inttraCompanyId, final boolean fetchAssociation) {
-        final Integer globalParticipantId;
-        try {
-            globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
-            return Collections.emptyList();
-        }
-        List<Contract> contracts = contractDao.findByGlobalParticipantId(globalParticipantId);
+    public List<Contract> getAllContracts(TenantContext tenantContext, boolean fetchAssociation) {
+        List<Contract> contracts = contractDao.findByGlobalParticipantId(tenantContext.getGlobalParticipantId());
         if (fetchAssociation) {
             contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
         }

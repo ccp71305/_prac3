@@ -94,9 +94,12 @@ class SaveInvalidBookingNoticeBBTest {
                     "freightForwarderReference" : " ",
                     "message" : "Invalid port of discharge AAAAA"
                 }, {
-                    "freightForwarderReference":" ",
-                    "message":"Invalid Consignor customer alias (CONSIGN1)"
-                } ]
+                    "freightForwarderReference" : " ",
+                    "message" : "Invalid Consignor customer alias (CONSIGN1)"
+                }, {
+                    "freightForwarderReference" : " ",
+                    "message" : "Invalid contract number CONTRACT100"
+                }]
         }
         """
     }

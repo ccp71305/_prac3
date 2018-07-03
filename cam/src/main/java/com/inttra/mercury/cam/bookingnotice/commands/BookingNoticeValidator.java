@@ -14,6 +14,9 @@ import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.Party;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
+import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.model.ContractUnit;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -39,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.bookingnotice.model.PartyType.Consignee;
@@ -56,6 +60,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private final CustomerService customerService;
     private final Clock clock;
     private final CachingContainerTypeService cachingContainerTypeService;
+    private final ContractService contractService;
 
     public interface BookingErrorMessages {
         String CARRIER_NOTCONNECTED = "cfast.error.bookingnotice.carrier.notconnected";
@@ -74,13 +79,15 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String CONTAINER_CODE_INVALID = "cfast.error.bookingnotice.containercode.invalid";
         String CONTAINER_CODE_BLANK = "cfast.error.bookingnotice.containercode.blank";
         String CONTAINERS_BLANK = "cfast.error.bookingnotice.containers.blank";
+        String CONTRACT_BLANK = "cfast.error.bookingnotice.contract.blank";
+        String CONTRACT_INVALID = "cfast.error.bookingnotice.contract.invalid";
     }
 
     @Inject
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
                                   GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient,
                                   ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock,
-                                  CachingContainerTypeService cachingContainerTypeService) {
+                                  CachingContainerTypeService cachingContainerTypeService, ContractService contractService) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
@@ -90,6 +97,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         this.customerService = customerService;
         this.clock = clock;
         this.cachingContainerTypeService = cachingContainerTypeService;
+        this.contractService = contractService;
     }
 
     @Override
@@ -145,6 +153,9 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
 
         final Customers customers = validateParties(errors, tenantContext, bookingNoticeRequest.getParties());
 
+        String contractNumber = bookingNoticeRequest.getContractNumber();
+        Optional<Contract> contract = validateContract(tenantContext, errors, carrier.orElse(null), contractNumber);
+
         if (errors.isEmpty() && carrier.isPresent()
                 && portOfLoad.isPresent() && portOfDischarge.isPresent()
                 && yearAndWeek.isPresent()) {
@@ -160,6 +171,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .yearAndWeek(yearAndWeek.get())
                     .consignor(customers.getConsignor().map(CustomerUnit::of).orElse(null))
                     .consignee(customers.getConsignee().map(CustomerUnit::of).orElse(null))
+                    .contract(contract.map(ContractUnit::from).orElse(null))
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(requestAccepted);
@@ -179,6 +191,23 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         }
     }
 
+    private Optional<Contract> validateContract(TenantContext tenantContext, List<ErrorString> errors, NetworkParticipant carrier, String contractNumber) {
+        if (isNotBlank(contractNumber)) {
+            List<Contract> allContracts = contractService.getAllContracts(tenantContext, false);
+            Optional<Contract> optionalContract = allContracts.stream()
+                    .filter(contract -> carrier == null || Objects.equals(carrier.getId(), contract.getCarrierParticipantId()))
+                    .filter(contract -> contract.getContractNumber().equalsIgnoreCase(contractNumber))
+                    .findFirst();
+            if (!optionalContract.isPresent()) {
+                errors.add(ErrorString.wrap(BookingErrorMessages.CONTRACT_INVALID, contractNumber));
+            }
+            return optionalContract;
+        } else {
+            errors.add(ErrorString.wrap(BookingErrorMessages.CONTRACT_BLANK));
+        }
+        return Optional.empty();
+    }
+
     private Customers validateParties(List<ErrorString> errors, TenantContext tenantContext, List<Party> partiesNullable) {
         final List<Party> parties = Optional.ofNullable(partiesNullable).orElse(Collections.emptyList());
 
@@ -186,7 +215,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                 .filter(r -> Shipper.getCode().equals(r.getPartyType()))
                 .findAny();
 
-        final Optional<Party> consigneeParty =  parties.stream()
+        final Optional<Party> consigneeParty = parties.stream()
                 .filter(r -> Consignee.getCode().equals(r.getPartyType()))
                 .findAny();
 

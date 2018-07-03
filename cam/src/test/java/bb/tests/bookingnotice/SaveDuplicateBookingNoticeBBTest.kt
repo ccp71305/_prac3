@@ -2,10 +2,12 @@ package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
 import bb.functions.BookingNoticeFunctions
+import bb.functions.ContractFunctions
 import bb.functions.fromJson
 import bb.functions.shouldBe
 import bb.functions.toJson
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
+import com.inttra.mercury.cam.contract.model.Contract
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.junit.Before
@@ -27,6 +29,7 @@ class SaveDuplicateBookingNoticeBBTest {
     @Test
     fun `should accept duplicate booking notice after invalid one`() {
         //given
+        ContractFunctions.save(createContract())
         BookingNoticeFunctions.save(createInvalidBookingNotice()) {
             statusCode(Response.Status.ACCEPTED.statusCode)
         }
@@ -46,6 +49,7 @@ class SaveDuplicateBookingNoticeBBTest {
     @Test
     fun `should return error on duplicate booking notice`() {
         //given
+        ContractFunctions.save(createContract())
         BookingNoticeFunctions.save(createBookingNotice())
         BookingNoticeFunctions.save(createBookingNotice())
         BookingNoticeFunctions.save(createBookingNotice())
@@ -68,7 +72,7 @@ class SaveDuplicateBookingNoticeBBTest {
             """
     }
 
-    private fun createInvalidBookingNotice() : Array<BookingNotice> {
+    private fun createInvalidBookingNotice(): Array<BookingNotice> {
         return """
             [
                 {
@@ -110,7 +114,7 @@ class SaveDuplicateBookingNoticeBBTest {
             """.fromJson(Array<BookingNotice>::class.java)
     }
 
-    private fun createBookingNotice() : Array<BookingNotice> {
+    private fun createBookingNotice(): Array<BookingNotice> {
         return """
         [
             {
@@ -150,5 +154,25 @@ class SaveDuplicateBookingNoticeBBTest {
             }
         ]
         """.fromJson(Array<BookingNotice>::class.java)
+    }
+
+
+    private fun createContract(): Contract {
+        return """
+        {
+            "carrierParticipantId": 171,
+            "contractNumber": "CONTRACT100",
+            "effectiveFrom": "2018-03-10",
+            "effectiveUntil": "2019-03-20",
+            "mqcType": "CONTRACT",
+            "contractLevelMqcs": "21",
+            "commitments": [
+                {
+                    "rateType": "FAK",
+                    "accounts": []
+                }
+            ]
+        }
+        """.fromJson(Contract::class.java)
     }
 }
