@@ -25,6 +25,8 @@ public class TemplateEngine {
     private static Template menuItemsResponseTemplate;
     private static Template moduleItemsResponseTemplate;
 
+    private static Template legacyRolesTemplate;
+
 
     public TemplateEngine() {
         try {
@@ -40,6 +42,8 @@ public class TemplateEngine {
             headerItemsResponseTemplate = cfg.getTemplate("menus/headerItemsResponse.json");
             menuItemsResponseTemplate = cfg.getTemplate("menus/menuItemsResponse.json");
             moduleItemsResponseTemplate = cfg.getTemplate("menus/moduleItemsResponse.json");
+
+            legacyRolesTemplate = cfg.getTemplate("roles/legacyRoles.json");
         } catch (IOException e) {
             log.error("Failed Freemarker Initialization", e);
             e.printStackTrace();
@@ -73,6 +77,12 @@ public class TemplateEngine {
     public String prepareModuleItemsResponseTemplate(EnvironmentConfig urls) throws IOException, TemplateException {
         Writer writer = new StringWriter();
         moduleItemsResponseTemplate.process(urls, writer);
+        return writer.toString();
+    }
+
+    public String prepareLegacyRolesTemplate() throws IOException, TemplateException {
+        Writer writer = new StringWriter();
+        legacyRolesTemplate.process(null, writer);
         return writer.toString();
     }
 }

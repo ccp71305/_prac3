@@ -14,7 +14,6 @@ import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
-import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -38,7 +37,13 @@ import java.util.stream.Collectors;
 public class UserResource {
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String CARRIER_ROLES_CATEGORY = "CARRIER";
     private static final int DAY_IN_MS = 1000 * 60 * 60 * 24;
+    public static final int INTTRA_COMPANY_ID = 1000;
+    public static final String INTTRA_ROLES_CATEGORY = "INTTRA";
+    public static final String COMPANY_CARRIER_FUNCTION = "CARRIER_VO";
+    public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
+    public static final String OTHER_ROLES_CATEGORY = "OTHER";
 
     private final UserDao persistenceLayer;
     private final OktaUserService oktaUserService;
@@ -178,7 +183,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/suspend")
-        @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(User user){
         User targetUser = userService.getUserByLogin(user.getLoginName());
 
@@ -268,5 +273,40 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<UserOfacStatus> getUserOfacStatus() {
         return persistenceLayer.getUserOfacStatus();
+    }
+
+    @GET
+    @Timed
+    @Path("/roles")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<UserRole> listUserRoles(@Context SecurityContext securityContext, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+
+        if(inttraCompanyId == null || inttraCompanyId.equals(0)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        final User loggedInUser = (User) securityContext.getUserPrincipal();
+        final String entitlementsForCompany = entitlementsService.getEntitlementsString(inttraCompanyId);
+        final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(inttraCompanyId);
+
+        List<UserRole> allRoles = persistenceLayer.getAllRoles();
+        allRoles = allRoles.stream().filter(userRole -> (!entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
+
+        List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
+        allRoles.addAll(legacyRoles);
+
+        if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
+            allRoles = allRoles.stream().filter(userRole -> (userRole.getCategory().equals(INTTRA_ROLES_CATEGORY) || userRole.getCategory().equals(OTHER_ROLES_CATEGORY))).collect(Collectors.toList());
+        }
+
+        if (!inttraCompanyId.equals(INTTRA_COMPANY_ID)) {
+            if (userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
+                allRoles = allRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
+            } else {
+                allRoles = allRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
+            }
+        }
+
+        return allRoles;
     }
 }

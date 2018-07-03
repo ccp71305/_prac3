@@ -136,4 +136,10 @@ public interface UserMapper {
 
     @SelectProvider(type = UserSearchSQLBuilder.class, method = "buildUserSearchQuery")
     List<User> searchUsers(UserSearchRequest userSearchRequest);
+
+    @Select("SELECT role, module, description, role as name, 'new' as type, category from Role")
+    List<UserRole> getAllRoles();
+
+    @Select("select functionCode from NetworkFunction where networkParticipantId = (select networkParticipantId from Identifier where value=#{inttraCompanyId} and type='inttraCompanyId')")
+    List<String> getUserCompanyFunctions(Integer inttraCompanyId);
 }

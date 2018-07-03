@@ -261,4 +261,9 @@ public class UserResourceTest {
     public void listUsers() {
         Assert.assertTrue(instance.listUsersForACompany(1000, null, null, null, null, null, null).size() > 0);
     }
+
+    @Test
+    public void listUserRoles() {
+        System.out.println(instance.listUserRoles(securityContext, 1000));
+    }
 }

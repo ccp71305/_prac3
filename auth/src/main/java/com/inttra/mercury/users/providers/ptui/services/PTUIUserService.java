@@ -1,17 +1,24 @@
 package com.inttra.mercury.users.providers.ptui.services;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
+import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.io.IOException;
 import java.util.*;
 
 @Slf4j
@@ -21,13 +28,15 @@ public class PTUIUserService {
     public static final String LEGACY_USER_STATUS_SUSPENDED = "SUS";
     public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
     private final PTUIUserDao ptuiUserDao;
+    private final TemplateEngine templateEngine;
 
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
 
     @Inject
-    public PTUIUserService(PTUIUserDao ptuiUserDao) {
+    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine) {
         this.ptuiUserDao = ptuiUserDao;
+        this.templateEngine = templateEngine;
     }
 
     public PTUIUserDetails getUserDetailsByLogin(String loginName) {
@@ -164,5 +173,15 @@ public class PTUIUserService {
 
     public void setPassword(ChangePasswordRequest changePasswordRequest) {
         ptuiUserDao.setPassword(changePasswordRequest);
+    }
+
+    public List<UserRole> getLegacyRoles() {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            String legacyRolesString = templateEngine.prepareLegacyRolesTemplate();
+            return objectMapper.readValue(legacyRolesString, new TypeReference<List<UserRole>>(){});
+        } catch (IOException | TemplateException e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 }

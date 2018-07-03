@@ -1,16 +1,15 @@
 package com.inttra.mercury.auth.model;
 
-import java.util.Date;
-import java.util.Set;
-
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.util.CollectionSupport;
-
 import lombok.Builder;
 import lombok.Data;
+
+import java.util.Date;
+import java.util.Set;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -19,6 +18,7 @@ import lombok.Data;
 public class User extends InttraPrincipal {
 
     private Integer userId;
+    private Integer legacyUserId;
 
     private String firstName;
     private String surName;
@@ -47,6 +47,7 @@ public class User extends InttraPrincipal {
     private String preferredLanguage;
     private Set<String> entitlements;
     private Set<String> roles;
+    private Set<String> legacyRoles;
     private int lastLegalAgreementId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -61,19 +62,15 @@ public class User extends InttraPrincipal {
 
     private boolean legacyUser;
 
-    //TODO: User Account Status, Password Status (Legacy User Activation Flow !?!?!
-
-    public User() {
-    }
-
-    public User(Integer userId, String firstName, String surName, String middleName, String companyName,
-                Integer networkParticipantId, Integer companyId, String loginName,
-                String primaryPhone, String mobilePhone, String fax,
-                String emailAddress, String secondaryEmailAddress, String taxId, String vatId,
-                Address address, String position, String department, String preferredLanguage,
-                Set<String> entitlements, Set<String> roles, int lastLegalAgreementId, Date lastLegalAgreementDate,
+    public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
+                String companyName, Integer networkParticipantId, Integer companyId, String loginName,
+                String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
+                String taxId, String vatId, Address address, String position, String department,
+                String preferredLanguage, Set<String> entitlements, Set<String> roles, Set<String> legacyRoles,
+                int lastLegalAgreementId, Date lastLegalAgreementDate,
                 Date lastLogin, String userStatus, String userOfacStatus, boolean legacyUser) {
         this.userId = userId;
+        this.legacyUserId = legacyUserId;
         this.firstName = firstName;
         this.surName = surName;
         this.middleName = middleName;
@@ -83,6 +80,7 @@ public class User extends InttraPrincipal {
         this.loginName = loginName;
         this.primaryPhone = primaryPhone;
         this.mobilePhone = mobilePhone;
+        this.fax = fax;
         this.emailAddress = emailAddress;
         this.secondaryEmailAddress = secondaryEmailAddress;
         this.taxId = taxId;
@@ -93,13 +91,18 @@ public class User extends InttraPrincipal {
         this.preferredLanguage = preferredLanguage;
         this.entitlements = entitlements;
         this.roles = roles;
+        this.legacyRoles = legacyRoles;
         this.lastLegalAgreementId = lastLegalAgreementId;
-        this.legacyUser = legacyUser;
         this.lastLegalAgreementDate = lastLegalAgreementDate;
         this.lastLogin = lastLogin;
         this.userStatus = userStatus;
         this.userOfacStatus = userOfacStatus;
+        this.legacyUser = legacyUser;
     }
+
+    public User() {
+    }
+
 
     /**
      * Returns the name of this principal.
