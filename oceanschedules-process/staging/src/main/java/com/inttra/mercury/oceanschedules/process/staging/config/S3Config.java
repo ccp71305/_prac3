@@ -24,11 +24,11 @@ public class S3Config {
 
     @NotNull
     @Size(min = 1)
-    private String s3LoaderPath;
+    private String s3StagingTempPath;
 
     @NotNull
     @Size(min = 1)
-    private String s3LoaderArchivePath;
+    private String s3StagingArchivePath;
 
     @NotNull
     @Size(min = 1)

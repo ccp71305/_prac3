@@ -11,8 +11,8 @@ s3Config:
   s3WorkspaceBucket: inttra2-qa-workspace
   s3StagingPath: os/staging/
   s3CurrentPath: os/current/
-  s3LoaderPath: os/loader/
-  s3LoaderArchivePath: os/loader/archive/
+  s3StagingTempPath: os/staging/temp/
+  s3StagingArchivePath: os/staging/archive/
   s3DeltaPath: os/delta/
   s3ConfigBucket: inttra-config
   s3ServiceTranshipment: qa/oceanschedules-loader/service_transhipment.txt
