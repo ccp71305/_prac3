@@ -49,7 +49,7 @@ public class ApplicationConfiguration extends Configuration {
         return serviceDefinitions;
     }
 
-    public void setServiceDefinitions(List<ServiceDefinition> serviceDefinitions) {
+    public void setServiceDefinitions(final List<ServiceDefinition> serviceDefinitions) {
         this.serviceDefinitions = serviceDefinitions;
     }
 
