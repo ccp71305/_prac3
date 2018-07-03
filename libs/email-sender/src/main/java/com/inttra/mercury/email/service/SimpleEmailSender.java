@@ -6,6 +6,7 @@ import com.amazonaws.services.simpleemail.model.Content;
 import com.amazonaws.services.simpleemail.model.Destination;
 import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.email.model.EmailContent;
@@ -49,11 +50,12 @@ public class SimpleEmailSender {
         try {
             String messageId = amazonSimpleEmailService.sendEmail(request).getMessageId();
             log.info("Sent email to {} from {} with id {}", content.getToEmail(), content.getSource(), messageId);
-            return EmailSendResult.builder().messageId(messageId).build();
+            return EmailSendResult.builder().messageId(messageId).emailAddress(content.getToEmail()).build();
         } catch (RuntimeException e) {
             // TODO : error handling
             log.error("Unable to send email: ", e);
-            throw e;
+            return EmailSendResult.builder().emailAddress(Strings.nullToEmpty(content.getToEmail()))
+                .exception(e).build();
         }
     }
 
