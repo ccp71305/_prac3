@@ -54,7 +54,6 @@ public class AuthService {
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
-                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
                 .build();
 
         server.run(args);
