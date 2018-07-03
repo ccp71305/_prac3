@@ -148,7 +148,10 @@ public class ValidationService {
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
         plan.execute(bookingRequestContract, context);
 
-        bookingAuthorizer.checkAccess(context, bookingRequestContract);
+        if(context.getBooker() != null && context.getCarrier() != null) {
+            bookingAuthorizer.checkAccess(context, bookingRequestContract);
+        }
+
         return context;
     }
 
@@ -176,7 +179,10 @@ public class ValidationService {
         ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
         plan.execute(cancelMessage, context);
 
-        bookingAuthorizer.checkAccess(context, cancelMessage);
+        if(context.getBooker() != null && context.getCarrier() != null) {
+            bookingAuthorizer.checkAccess(context, cancelMessage);
+        }
+
         return context;
     }
 

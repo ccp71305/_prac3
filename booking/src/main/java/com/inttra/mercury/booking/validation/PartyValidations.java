@@ -237,8 +237,7 @@ public class PartyValidations {
   // Rule - 221033 -- Booker  mandatory check
   public List<ValidationError> checkBookerExists(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-    List<TransactionParty> parties = contract.getTransactionParties();
-    if (parties.stream().noneMatch(f -> f.calcPartyRole() == Booker)) {
+    if(context.getBooker() == null) {
       errors.add(ValidationError.builder(messages, ERROR_221033).build());
     }
     return errors;
@@ -247,9 +246,7 @@ public class PartyValidations {
   // Rule - 221032 - carrier mandatory check
   public List<ValidationError> checkCarrierExists(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
-
-    List<TransactionParty> parties = contract.getTransactionParties();
-    if (parties.stream().noneMatch(f -> f.calcPartyRole() == Carrier)) {
+    if(context.getCarrier() == null) {
       errors.add(ValidationError.builder(messages, ERROR_221032).build());
     }
     return errors;
