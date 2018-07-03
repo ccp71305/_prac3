@@ -212,7 +212,7 @@ public class ValidationPlanFactory {
 
 	void addCarrierRules(List<ValidationRule<BookingRequestContract>> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
-		if (carrier.getPartyId()!=null) {
+		if (carrier != null && carrier.getPartyId()!=null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
 			if (carrierRules != null) {
 				Map<String, CarrierRule> activatedRules = new HashMap<String, CarrierRule>();
