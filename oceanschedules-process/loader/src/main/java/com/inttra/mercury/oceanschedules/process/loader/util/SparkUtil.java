@@ -44,7 +44,7 @@ import org.apache.spark.storage.StorageLevel;
 public class SparkUtil {
 
 
-    private static final ObjectMapper MAPPER = ObjectMapperUtil.getDefaultMapper().setPropertyNamingStrategy(
+    private static final ObjectMapper MAPPER = new ObjectMapper().setPropertyNamingStrategy(
             PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
 
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
@@ -71,11 +71,11 @@ public class SparkUtil {
                 longToString(row.getAs("loadPortLocationId")),
                 null,
                 row.getAs("loadPortUnLocCode"),
-                row.getAs("loadPortDepartureDate"),
+                row.getAs("loadPortDepartureDate") + ".0",
                 longToString(row.getAs("destinationPortLocationId")),
                 null,
                 row.getAs("destinationPortUnLocCode"),
-                row.getAs("destinationPortArrivalDate"),
+                row.getAs("destinationPortArrivalDate") + ".0",
                 row.getAs("serviceName"),
                 null);
     };
@@ -126,11 +126,11 @@ public class SparkUtil {
                 longToString(row.getAs("direct_LOAD_PORT_ID")),
                 row.getAs("direct_LOAD_PORT_DESCRIPTION"),
                 row.getAs("direct_LOAD_PORT_UN_CODE"),
-                row.getAs("direct_LOAD_DEPARTURE_DATE"),
+                row.getAs("direct_LOAD_DEPARTURE_DATE") + ".0",
                 longToString(row.getAs("direct_DESTINATION_PORT_ID")),
                 row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
                 row.getAs("direct_DESTINATION_PORT_UN_CODE"),
-                row.getAs("direct_DESTINATION_ARRIVAL_DATE"),
+                row.getAs("direct_DESTINATION_ARRIVAL_DATE") + ".0",
                 row.getAs("direct_SERVICE_NAME"),
                 null);
 
@@ -145,11 +145,11 @@ public class SparkUtil {
                     longToString(row.getAs("leg1_LOAD_PORT_ID")),
                     row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
                     row.getAs("leg1_LOAD_PORT_UN_CODE"),
-                    row.getAs("leg1_LOAD_DEPARTURE_DATE"),
+                    row.getAs("leg1_LOAD_DEPARTURE_DATE")+ ".0",
                     longToString(row.getAs("leg1_DESTINATION_PORT_ID")),
                     row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
                     row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
-                    row.getAs("leg1_DESTINATION_ARRIVAL_DATE"),
+                    row.getAs("leg1_DESTINATION_ARRIVAL_DATE")+ ".0",
                     row.getAs("leg1_SERVICE_NAME"),
                     null);
             Map<String, Object> leg1Map = MAPPER.convertValue(leg1, Map.class);
@@ -167,11 +167,11 @@ public class SparkUtil {
                     longToString(row.getAs("leg2_LOAD_PORT_ID")),
                     row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
                     row.getAs("leg2_LOAD_PORT_UN_CODE"),
-                    row.getAs("leg2_LOAD_DEPARTURE_DATE"),
+                    row.getAs("leg2_LOAD_DEPARTURE_DATE")+ ".0",
                     longToString(row.getAs("leg2_DESTINATION_PORT_ID")),
                     row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
                     row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
-                    row.getAs("leg2_DESTINATION_ARRIVAL_DATE"),
+                    row.getAs("leg2_DESTINATION_ARRIVAL_DATE")+ ".0",
                     row.getAs("leg2_SERVICE_NAME"),
                     null);
             Map<String, Object> leg2Map = MAPPER.convertValue(leg2, Map.class);
@@ -179,7 +179,7 @@ public class SparkUtil {
             leg2Map.put("sequence", 2);
             legs.add(leg2Map);
         }
-        rec.setLegs(legs);
+        rec.setLEGS(legs);
         return rec;
     };
 
@@ -218,10 +218,10 @@ public class SparkUtil {
      * @return - Configured SparkConf object
      */
     public static SparkConf createSparkConf(String appName,
-            String currentElasticSearchIndexName,
-            SparkConfig sparkConfig,
-            ElasticSearchConfig esConfig,
-            Class[] registeredClasses) {
+                                            String currentElasticSearchIndexName,
+                                            SparkConfig sparkConfig,
+                                            ElasticSearchConfig esConfig,
+                                            Class[] registeredClasses) {
 
         SparkConf conf = new SparkConf()
                 .setAppName(appName)
