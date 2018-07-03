@@ -42,22 +42,5 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
         log.info("Process Started");
-
-        /*Spark Code*/
-        Dataset<Row> udlBookingDataFrame = spark.read().option("delimiter", "|").csv();
-        Dataset<Row> truncatedUdlBookingDataFrame = udlBookingDataFrame.select(col("_c0"), col("_c1"), col("_c11"),
-                col("_c13"), col("_c18"), col("_c27"),
-                col("_c33"), col("_c41"), col("_c52"),
-                col("_c59"), col("_c60"), col("_c67"),
-                col("_c131"));
-        Dataset<Row> finalUdlBookingDataFrame = truncatedUdlBookingDataFrame.toDF("udl_booking_id", "original_booking_id", "version_date",
-                "source_created_date", "status_desc", "booking_type",
-                "carrier_reference", "move_type_desc", "plor_geo",
-                "plor_etd", "plod_geo", "plod_eta",
-                "carrier_company_id");
-
-        finalUdlBookingDataFrame.persist();
-        finalUdlBookingDataFrame.createOrReplaceTempView("udl_booking");
-        finalUdlBookingDataFrame.show(1);
     }
 }
