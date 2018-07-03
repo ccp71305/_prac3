@@ -654,28 +654,28 @@
         </td>
         <td>
             <strong>MAIN PORT OF LOAD</strong><br/>
-        {{~#if PlaceOfLoad }}
-            <span class="data_nopad">{{ PlaceOfLoad.formattedLocation }}</span><br/><br/>
+        {{~#if FirstMainCarriage.startLocation }}
+            <span class="data_nopad">{{ FirstMainCarriage.startLocation.formattedLocation }}</span><br/><br/>
         {{~ else }}
             Not Provided<br><br/>
         {{~/if~}}
 
-        {{~#if PlaceOfLoad.locationDate }}
+        {{~#if FirstMainCarriage.startLocation.locationDate }}
             <strong>SAIL DATE</strong><br/>
-            <span class="data_nopad">{{ PlaceOfLoad.locationDate.formattedDate}}</span><br/>
+            <span class="data_nopad">{{ FirstMainCarriage.startLocation.locationDate.formattedDate}}</span><br/>
         {{~/if~}}
         </td>
         <td colspan="2">
             <strong>MAIN PORT OF DISCHARGE</strong><br/>
-        {{~#if PlaceOfDischarge }}
-            <span class="data_nopad">{{ PlaceOfDischarge.formattedLocation }}</span><br/><br/>
+        {{~#if FirstMainCarriage.endLocation }}
+            <span class="data_nopad">{{ FirstMainCarriage.endLocation.formattedLocation }}</span><br/><br/>
         {{~ else }}
             Not Provided<br><br/>
         {{~/if~}}
 
-        {{~#if PlaceOfDischarge.locationDate }}
+        {{~#if FirstMainCarriage.endLocation.locationDate }}
             <strong>ESTIMATED ARRIVAL DATE</strong><br/>
-            <span class="data_nopad">{{ PlaceOfDischarge.locationDate.formattedDate}}</span><br/>
+            <span class="data_nopad">{{ FirstMainCarriage.endLocation.locationDate.formattedDate}}</span><br/>
         {{~/if~}}<br/>
         </td>
     </tr>
