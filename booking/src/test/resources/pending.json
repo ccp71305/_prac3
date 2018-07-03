@@ -11,7 +11,7 @@
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
-  "bookingResponseType": "ConditionallyAccepted",
+  "bookingResponseType": "Pending",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
   "siDueDate": {
     "dateValue": "20180126",

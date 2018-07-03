@@ -214,9 +214,9 @@
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
      </span><br/>
-     {{~#if Contract.bookingStateValue.carrierStatus }}
+     {{~#if Contract.bookingResponseType }}
      <span class="w">
-        Carrier Response Type: <strong>{{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed - Accepted{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}</strong>
+        Carrier Response Type: <strong>{{ Contract.bookingResponseType.description }}</strong>
      </span><br/><br/>
      {{~/if }}
             <span class="w">
