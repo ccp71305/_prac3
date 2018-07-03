@@ -2,7 +2,11 @@ package com.inttra.mercury.oceanschedules.process.osInitialLoad;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.common.base.Strings;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
+import com.inttra.mercury.oceanschedules.process.osInitialLoad.module.OceanSchedulesInitialLoadModule;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
@@ -16,9 +20,13 @@ public class OceanSchedulesInitialLoadApplication {
     private static OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig;
 
     public static void main(String[] args) {
+        if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
+            throw new IllegalArgumentException("Must provide at most one configuration file");
+        }
         try {
             oceanSchedulesInitialLoadConfig = loadConfig(args[0]);
-            OceanSchedulesInitialLoadProcess oceanSchedulesInitialLoadProcess = new OceanSchedulesInitialLoadProcess(oceanSchedulesInitialLoadConfig);
+            final Injector injector = Guice.createInjector(new OceanSchedulesInitialLoadModule(oceanSchedulesInitialLoadConfig));
+            OceanSchedulesInitialLoadProcess oceanSchedulesInitialLoadProcess = injector.getInstance(OceanSchedulesInitialLoadProcess.class);
             oceanSchedulesInitialLoadProcess.loadOsData();
         } catch (Exception e) {
             log.error("PROCESS FAILED", e);

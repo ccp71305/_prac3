@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.osInitialLoad;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
@@ -18,6 +19,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     private SparkConf sparkConf;
     private OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig;
 
+    @Inject
     public OceanSchedulesInitialLoadProcess(OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig) {
         this.oceanSchedulesInitialLoadConfig = oceanSchedulesInitialLoadConfig;
 

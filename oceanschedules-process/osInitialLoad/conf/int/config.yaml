@@ -2,7 +2,6 @@ s3Config:
   s3Bucket: oceanschedules-data
   s3File: carrierschedule.tar.gz
 
-
 sparkConfig:
   executorInstances: 35
   executorCores: 5
