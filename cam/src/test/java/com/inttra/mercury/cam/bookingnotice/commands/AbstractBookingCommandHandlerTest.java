@@ -6,7 +6,7 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
-import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import org.junit.Test;
 
@@ -48,6 +48,6 @@ public class AbstractBookingCommandHandlerTest {
                 .tenantContext(TENANT_CONTEXT)
                 .bookingNoticeId(BOOKING_NOTICE_ID)
                 .build()))
-                .isInstanceOf(WithVersionCheckFailedRetry.RetryOnVersionCheckFailedException.class);
+                .isInstanceOf(WithEventualConsistencyRetry.EventualConsistencyRetryerException.class);
     }
 }

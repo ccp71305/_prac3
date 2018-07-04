@@ -17,7 +17,7 @@ import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
-import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -50,7 +50,7 @@ public class AllocationService implements OnAllocationMatchConfirmed, OnAllocati
     private final AllocationDao allocationDao;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final IdFactory idFactory;
-    private final WithVersionCheckFailedRetry<Optional<Allocation>> versionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
+    private final WithEventualConsistencyRetry<Optional<Allocation>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public AllocationService(ForecastService forecastService,

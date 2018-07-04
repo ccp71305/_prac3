@@ -1,8 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice.persistence;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.converter.LocalDateTimeConverters;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 
@@ -63,7 +65,11 @@ public class BookingNoticeService {
 
     public BookingNotice save(TenantContext tenantContext, BookingNotice bookingNotice) {
         prepare(tenantContext, bookingNotice);
-        return bookingNoticeDao.save(bookingNotice);
+        try {
+            return bookingNoticeDao.save(bookingNotice);
+        } catch (ConditionalCheckFailedException e) {
+            throw new StaleDataException("Booking notice has been modified in the meantime.");
+        }
     }
 
     public List<BookingNotice> saveAll(TenantContext tenantContext, List<BookingNotice> bookingNotices) {

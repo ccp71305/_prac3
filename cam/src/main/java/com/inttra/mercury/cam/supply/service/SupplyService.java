@@ -14,7 +14,7 @@ import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
-import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
@@ -41,7 +41,7 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
     private final Enricher<Supply> supplyOutboundEnricher;
     private final AuditService auditService;
     private final AuditFactory auditFactory;
-    private final WithVersionCheckFailedRetry<Optional<Supply>> versionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
+    private final WithEventualConsistencyRetry<Optional<Supply>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
