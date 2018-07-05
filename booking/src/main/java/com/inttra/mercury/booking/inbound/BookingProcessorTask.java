@@ -105,7 +105,7 @@ public class BookingProcessorTask {
                     switch (contextCode) {
                         case RAC:
                             errors = new ArrayList<>();
-                            BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
+                            BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
                             if (!errors.isEmpty()) {
                                 throw new BookingValidationException(responseString, errors, customerRequest, null);
                             }
