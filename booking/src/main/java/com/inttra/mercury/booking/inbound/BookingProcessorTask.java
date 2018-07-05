@@ -104,11 +104,7 @@ public class BookingProcessorTask {
                     List<ValidationError> errors;
                     switch (contextCode) {
                         case RAC:
-                            errors = new ArrayList<>();
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
-                            if (!errors.isEmpty()) {
-                                throw new BookingValidationException(responseString, errors, null, null);
-                            }
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
                                 return true;
@@ -266,6 +262,9 @@ public class BookingProcessorTask {
             }
         });
         mapper.registerModule(simpleModule);
+        if (responseString == null) {
+            return null;
+        }
         JsonParser parser = factory.createParser(responseString);
         return mapper.readValue(parser, contractType);
     }
