@@ -240,7 +240,7 @@ public class OutboundServiceImpl implements OutboundService {
         filteredRecipients.addAll(pushNotificationEmailAddresses);
 
 
-        // NotifyMe is triggered only for Web Carrier based Transaction
+        // NotifyMe is triggered only for Carrier based Transaction
         if(booking.calcState().isCarrierStatus()) {
             Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
 
