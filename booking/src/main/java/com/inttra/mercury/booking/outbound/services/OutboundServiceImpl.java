@@ -241,7 +241,7 @@ public class OutboundServiceImpl implements OutboundService {
 
 
         // NotifyMe is triggered only for Web Carrier based Transaction
-        if(Channel.WEB.equals(channel) && booking.calcState().isCarrierStatus()) {
+        if(booking.calcState().isCarrierStatus()) {
             Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
 
             // fetch latest notifyme flag for each email address in Request/Amend transactions
