@@ -32,6 +32,7 @@ public class EquipmentValidations {
     private static final String ERROR_200800 = "200800";
     private static final String ERROR_200801 = "200801";
     private static final String ERROR_200663 = "200663";
+    private static final String ERROR_215285 = "215285";
 
     private static final Set<String> validHaulagePartyRoleSet =
             new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp.toString(),
@@ -113,6 +114,10 @@ public class EquipmentValidations {
                         }
                     }
 
+                    if (haulageParty != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
+                        checkPartyIdentifierExists(haulageParty, errors);
+                    }
+
                     // Haulage Date Validations
                     errors.addAll(haulagePoint.checkHaulageDate(validHaulageDateSet,
                             haulagePoint,
@@ -129,5 +134,22 @@ public class EquipmentValidations {
 
     private String getEquipmentSizeCodeValue(Equipment equipment){
         return equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "";
+    }
+
+    // check party identifiers exists and party name exists
+    private  void checkPartyIdentifierExists(TransactionParty haulageParty, List<ValidationError> errors) {
+
+        if ((haulageParty.getPartyAlias() == null || haulageParty.getPartyAlias().isEmpty())
+                && (haulageParty.getPartyINTTRACompanyId() == null
+                || haulageParty.getPartyINTTRACompanyId().isEmpty())
+                && (haulageParty.getDunsNumber() == null || haulageParty.getDunsNumber().isEmpty())
+                && (haulageParty.getPassThroughCode() == null
+                || haulageParty.getPassThroughCode().isEmpty())
+                && (haulageParty.getPartyName() == null || haulageParty.getPartyName().isEmpty())) {
+
+            errors.add(ValidationError.builder(messages, ERROR_215285)
+                    .partyRole(haulageParty.calcPartyRole().getDescription())
+                    .build());
+        }
     }
 }

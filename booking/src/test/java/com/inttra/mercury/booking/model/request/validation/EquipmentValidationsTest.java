@@ -20,6 +20,8 @@ import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -208,6 +210,25 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("221092")).collect(Collectors.toList());
 
+        Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void checkHaulagePartyIdentifierExists() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.EmptyPickUp.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("215285")).collect(Collectors.toList());
         Assert.assertEquals(1, errors.size());
     }
 
