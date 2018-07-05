@@ -371,7 +371,11 @@
             </strong><br/>
             {{~#if Contract.carrierReferenceNumber }}
                 <span class="data_nopad">
-                    {{ Contract.carrierReferenceNumber}}
+                    {{ Contract.carrierReferenceNumber }}
+                </span>
+            {{~ else if CarrierBookingNumber }}
+                <span class="data_nopad">
+                    {{ CarrierBookingNumber }}
                 </span>
             {{~ else }}
                 Not Provided<br/>
@@ -439,11 +443,15 @@
         </td>
         <td>
             <strong>BOOKING OFFICE</strong><br/>
-            {{~#if BookingOffice }}
-                <span class="data_nopad">{{ BookingOffice.formattedLocation }} </span><br/>
+            {{#if BookingOffice }}
+                {{~#if Contract.bookingStateValue.carrierStatus }}
+                    {{> inline-party input=BookingOffice }}
+                {{ else }}
+                    <span class="data_nopad">{{ BookingOffice.formattedLocation }}</span><br/>
+                {{/if}}
             {{~ else }}
                 Not Provided<br/>
-            {{~/if ~}}
+            {{~/if }}
         </td>
     </tr>
     <tr valign="top">
@@ -642,18 +650,13 @@
     </tr>
     <tr valign="top">
         <td>
-        {{~#xif 'or' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber }}{{else}}
-            <strong>
-                VESSEL, VOYAGE
-            </strong>
-            <br/>
-        {{~/xif }}
+        {{~#xif 'or' FirstMainCarriage.vesselName FirstMainCarriage.carrierScac FirstMainCarriage.vesselFlagCountry.countryCodeValue FirstMainCarriage.lloydsCode FirstMainCarriage.conveyanceNumber }}
             <span class="data_nopad">
                 {{~#if FirstMainCarriage.carrierScac }}
                    Carrier: {{ FirstMainCarriage.carrierScac }}<br/>
                 {{~/if ~}}
                 {{~#if FirstMainCarriage.vesselName }}
-                   Vessel Name: {{ FirstMainCarriage.vesselName }}<br/>
+                   Vessel: {{ FirstMainCarriage.vesselName }}<br/>
                 {{~/if ~}}
                 {{~#if FirstMainCarriage.vesselFlagCountry.countryCodeValue }}
                    Country: {{ FirstMainCarriage.vesselFlagCountry.countryCodeValue }}<br/>
@@ -664,7 +667,13 @@
                 {{~#if FirstMainCarriage.conveyanceNumber }}
                    Voyage: {{ FirstMainCarriage.conveyanceNumber }}<br/>
                 {{~/if ~}}
-            </span><br/>
+                <br/>
+            </span>
+        {{else}}
+            <strong>VESSEL, VOYAGE</strong><br/>
+            Not Provided
+            <br/>
+        {{~/xif }}
         </td>
         <td>
             <strong>MAIN PORT OF LOAD</strong><br/>
@@ -696,7 +705,7 @@
     </tbody>
 </table>
 
-
+{{~#isNotEmpty Contract.transportLegs }}
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
     <tr valign="top">
@@ -714,11 +723,11 @@
                 {{#equals 'PreCarriage' stage }}PRE CARRIAGE:
                 {{~ else equals 'MainCarriage' stage }}MAIN CARRIAGE:
                 {{~ else equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
-                {{ @index_1 }}
+                {{ sequenceNumber }}
             </strong><br/>
             <span class="data_nopad">
-                {{~joinMultiString ' / ' (concat 'Transport Mode: ' mode.description) (concat 'Conveyance Type: '  means.description) (concat 'Conveyance Type Description: ' meansDescription) (concat 'Carrier: ' carrierScac)~}}<br/>
-                {{joinMultiString ' / ' (concat 'Vessel:  ' vesselName) (concat 'Country: '  vesselFlagCountry.countryCodeValue) (concat "Lloyd's Code: " lloydsCode) (concat 'Voyage Number: ' conveyanceNumber)~}}<br/>
+                {{~joinMultiString ' / ' (concat 'Transport Mode: ' mode.description) (concat 'Conveyance Type: '  means.description) (concat 'Conveyance Type Description: ' meansDescription) (concat 'Carrier SCAC: ' carrierScac)~}}<br/>
+                {{joinMultiString ' / ' (concat 'Vessel:  ' vesselName) (concat 'Country: '  vesselFlagCountry.countryCodeValue) (concat "Lloyd's Code: " lloydsCode) (concat 'Voyage: ' conveyanceNumber)~}}<br/>
                 {{#if startLocation }}
                    Start Location: {{startLocation.formattedLocation ~}}
                    {{#each startLocation.locationDates }}
@@ -753,18 +762,8 @@
     {{~/each ~}}
     </tbody>
 </table>
+{{~/isNotEmpty~}}
 
-
-{{~#if ProhibitedTransshipmentLocation }}
---------------------------------------------------
-PROHIBITED TRANSSHIPMENT PORT
-   UNLOC:  {{#equals 'UNLOC' ProhibitedTransshipmentLocation.identifierType}}{{ProhibitedTransshipmentLocation.identifierValue}}{{/equals}}
-   Name:  {{ProhibitedTransshipmentLocation.city}}
-   Country Code:  {{ProhibitedTransshipmentLocation.country.countryCodeValue}}
-{{~#if ProhibitedTransshipmentLocation.subdivision}}
-   Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
-{{~/if ~}}
-{{~/if ~}}
 
 {{~#if ShowTransshipmentDetails }}
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
@@ -801,6 +800,54 @@ PROHIBITED TRANSSHIPMENT PORT
     </tbody>
 </table>
 {{~/if~}}
+
+{{~#isNotEmpty Contract.carrierHazardousSummary}}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td>
+            <strong>
+                CARRIER HAZARDOUS SUMMARY
+            </strong>
+        </td>
+    </tr>
+    <tr valign="top">
+        <td>
+        <span class="data_nopad">
+            {{~#each Contract.carrierHazardousSummary }}
+                {{ this }}<br/>
+            {{~/each ~}}
+        </span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+{{~/isNotEmpty ~}}
+
+
+{{~#isNotEmpty Contract.carrierCommoditySummary}}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td>
+            <strong>
+                CARRIER CARGO SUMMARY
+            </strong>
+        </td>
+    </tr>
+    <tr valign="top">
+        <td>
+        <span class="data_nopad">
+            {{~#each Contract.carrierCommoditySummary }}
+                {{ this }}<br/>
+            {{~/each ~}}
+        </span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+{{else }}
 
 {{~#isNotEmpty Contract.cargoLines }}
 <table width="100%" border="0" cellpadding="2" cellspacing="0" class="blBody">
@@ -875,8 +922,8 @@ PROHIBITED TRANSSHIPMENT PORT
     </tr>
     {{~/each ~}}
 </table>
-{{~/isNotEmpty~}}
-
+{{~/isNotEmpty ~}}
+{{~/isNotEmpty ~}}
 
 {{~#isNotEmpty Contract.equipments }}
 <table width="100%" border="0" cellpadding="2" cellspacing="0" class="blBody">
@@ -941,8 +988,8 @@ PROHIBITED TRANSSHIPMENT PORT
                 </span><br/>
             {{~/if~}}
             <br/><br/>
-            {{~#if specialServices }}
             <strong>ADDITIONAL CONTAINER PREFERENCES</strong><br/>
+            {{~#if specialServices }}
                 <span class="data_nopad">
                 {{~#equals 'AboveDeck' specialServices.stowage }}
                       Above Deck<br/>
@@ -971,6 +1018,8 @@ PROHIBITED TRANSSHIPMENT PORT
                       Equipment Substituted<br/>
                 {{~/if ~}}
                 </span>
+            {{else }}
+                Not Provided<br/>
             {{~/if ~}}
             <br/>
 
@@ -1130,7 +1179,7 @@ PROHIBITED TRANSSHIPMENT PORT
     <tbody>
         <tr valign="top">
             <td valign="top"><strong>CHARGE TYPE</strong></td>
-            <td valign="top"><strong>ARRANGEMENT</strong></td>
+            <td valign="top"><strong>PAYMENT TERM</strong></td>
             <td valign="top"><strong>FREIGHT PAYER</strong></td>
             <td valign="top"><strong>PAYMENT LOCATION</strong></td>
         </tr>
