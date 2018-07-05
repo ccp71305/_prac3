@@ -234,27 +234,4 @@ public class TransactionParty implements Party {
         }
 
     }
-
-    /**
-     * Used by email
-     */
-    @JsonIgnore
-    @DynamoDBIgnore
-    public String getFormattedLocation() {
-        String location = null;
-        if (address != null) {
-            String country = null;
-            if (address.getCountry() != null) {
-                country = address.getCountry().getCountryCodeValue() != null ?
-                        address.getCountry().getCountryCodeValue()
-                        : address.getCountry().getCountryName();
-
-            }
-            location = Stream.of(address.getCity(), address.getState(), country)
-                .filter(Objects::nonNull)
-                .collect(joining(","));
-        }
-        return location;
-
-    }
 }
