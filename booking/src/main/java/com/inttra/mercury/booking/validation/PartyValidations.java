@@ -67,7 +67,6 @@ public class PartyValidations {
   public static final String ERROR_215053 = "215053";
   public static final String ERROR_224099 = "224099";
   public static final String ERROR_224101 = "224101";
-  public static final String ERROR_215285 = "215285";
   public static final String ERROR_214002 = "214002";
   public static final String ERROR_221039 = "221039";
 
@@ -395,17 +394,9 @@ public class PartyValidations {
             || transactionParty.getPassThroughCode().isEmpty())
         && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
 
-      if (!haulagePartyTypeContains(transactionParty.getPartyRole())) {
         errors.add(ValidationError.builder(messages, ERROR_215066)
                 .partyRole(transactionParty.calcPartyRole().getDescription())
                 .build());
-      }
-
-      if (haulagePartyTypeContains(transactionParty.getPartyRole())) {
-        errors.add(ValidationError.builder(messages, ERROR_215285)
-                .partyRole(transactionParty.calcPartyRole().getDescription())
-                .build());
-      }
     }
 
     return errors;
@@ -685,15 +676,5 @@ public class PartyValidations {
               }
           }
       }
-  }
-
-  private static boolean haulagePartyTypeContains(String partyRole) {
-
-    for (BRHaulagePartyType c : BRHaulagePartyType.values()) {
-      if (c.name().equals(partyRole)) {
-        return true;
-      }
-    }
-    return false;
   }
 }
