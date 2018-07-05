@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsProcessor;
 import com.inttra.mercury.cam.bookingnotice.events.ValidationView;
+import com.inttra.mercury.cam.core.ExceptionLoggedRunnable;
 
 import java.util.concurrent.Executor;
 
@@ -24,7 +25,7 @@ public class AcceptedBookingsSubmitter {
     }
 
     void submitAsync(ValidationView validationView) {
-        asyncExecutor.execute(() -> handleEvents(validationView));
+        asyncExecutor.execute(new ExceptionLoggedRunnable(() -> handleEvents(validationView)));
     }
 
     private void handleEvents(ValidationView validationView) {
