@@ -107,7 +107,7 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
                             if (!errors.isEmpty()) {
-                                throw new BookingValidationException(responseString, errors, null, null);
+                                throw new BookingValidationException(responseString, errors, customerRequest, null);
                             }
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {

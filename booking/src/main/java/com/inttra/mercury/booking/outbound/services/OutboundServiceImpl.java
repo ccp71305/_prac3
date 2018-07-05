@@ -49,8 +49,11 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
+
+import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.omg.CORBA.Environment;
 
 @Singleton
 @Slf4j
@@ -310,6 +313,9 @@ public class OutboundServiceImpl implements OutboundService {
         if (inputContract == null || enrichedAttributes == null) {
             //TODO
             processAlert();
+            // convert to internal exception for now, In case of BookingProcessor errors - enrichedAttributes is null
+            InternalException internalException = new InternalException(Json.toJsonString(errors));
+            processInternalError(inputContract, internalException, metaData);
             return;
         }
         
