@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -e
+set -o pipefail
+
+# external $ReleaseNumber, $BuildNumber $M2_HOME
+
+if [[ -z $ReleaseNumber || -z $BuildNumber ]]; then
+  echo "Please set env ReleaseNumber and BuildNumber"
+  exit 1
+fi
+
+app=bounceback-email
+app_dir=lambda/bounceback-email
+
+
+src_dir=$(pwd)
+rel_name=${app}-${ReleaseNumber}.${BuildNumber}
+
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+
+# maven compile and package
+jar_s3_key=inttra-deployment/lambda/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
+
+# create release jar.gz
+cd ${app_dir}/target
+mv ${app}-1.0.0-deployment_package.zip /app/${rel_name}.zip
+
