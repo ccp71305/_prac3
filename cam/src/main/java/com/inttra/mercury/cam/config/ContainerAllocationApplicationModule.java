@@ -24,6 +24,8 @@ import com.inttra.mercury.cam.GuiceServletModule;
 import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
+import com.inttra.mercury.cam.bookingnotice.report.ReportPresenterFactory;
+import com.inttra.mercury.cam.bookingnotice.report.excel.ExcelReportPresenterFactory;
 import com.inttra.mercury.cam.core.CompactIntegerIdFactory;
 import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.RandomIdFactory;
@@ -51,7 +53,6 @@ import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.LOCK_TABL
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.MAX_RECORDS;
 import static com.inttra.mercury.cam.config.CustomerStreamWorkerConfig.WORKER_ID;
 import static org.apache.commons.lang.StringUtils.isBlank;
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class ContainerAllocationApplicationModule extends AbstractModule {
 
@@ -105,6 +106,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(ExecutorService.class).toInstance(executorService);
         bind(Clock.class).toInstance(initClock());
         bind(IdFactory.class).to(getIdFactory());
+        bind(ReportPresenterFactory.class).to(ExcelReportPresenterFactory.class);
 
         BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
         if (bookingNoticePollerConfig != null) {

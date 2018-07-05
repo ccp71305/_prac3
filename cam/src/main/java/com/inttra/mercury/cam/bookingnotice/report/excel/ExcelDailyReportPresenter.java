@@ -1,5 +1,7 @@
-package com.inttra.mercury.cam.bookingnotice.report;
+package com.inttra.mercury.cam.bookingnotice.report.excel;
 
+import com.inttra.mercury.cam.bookingnotice.report.DailyReportPresenter;
+import com.inttra.mercury.cam.bookingnotice.report.ReportItem;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -13,12 +15,13 @@ import java.io.InputStream;
 import java.util.List;
 
 @Slf4j
-public class ExcelDailyDailyReportPresenter implements DailyReportPresenter {
+public class ExcelDailyReportPresenter implements DailyReportPresenter {
     private static final String DAILY_TEMPLATE = "com/inttra/mercury/cam/bookingnotices/report/templates/daily.xlsx";
     private static final String RECONCILED_SHEET_NAME = "Reconciled";
     private static final String EXCEPTIONS_SHEET_NAME = "Exceptions";
     private static final String NO_DATA = "No Booking Notices.";
-    private static final int START_ROW_INDEX = 1;
+    private static final int HEADER_ROW_INDEX = 0;
+    private static final int START_ROW_INDEX = HEADER_ROW_INDEX + 1;
 
     private final ExcelRowEnricher excelRowEnricher = new ExcelRowEnricher();
 
@@ -45,15 +48,21 @@ public class ExcelDailyDailyReportPresenter implements DailyReportPresenter {
 
     private void populateSheet(Sheet sheet, List<ReportItem> reportItems) {
         if (reportItems.isEmpty()) {
-            sheet.createRow(START_ROW_INDEX)
-                    .createCell(0)
-                    .setCellValue(NO_DATA);
+            sheet.createRow(START_ROW_INDEX).createCell(0).setCellValue(NO_DATA);
         } else {
             int currentIndex = START_ROW_INDEX;
             for (ReportItem item : reportItems) {
                 Row row = sheet.createRow(currentIndex++);
                 excelRowEnricher.enrichWithReportItem(row, item);
             }
+            resizeColumnsToFitContent(sheet);
+        }
+    }
+
+    private void resizeColumnsToFitContent(Sheet sheet) {
+        short lastColumnIndex = sheet.getRow(HEADER_ROW_INDEX).getLastCellNum();
+        for (int columnIndex = 0; columnIndex <= lastColumnIndex; columnIndex++) {
+            sheet.autoSizeColumn(columnIndex);
         }
     }
 

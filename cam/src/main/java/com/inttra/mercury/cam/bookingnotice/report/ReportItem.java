@@ -40,7 +40,7 @@ public class ReportItem implements BookingEventHandler {
     private CustomerUnit consignee;
     private LocalDateTime received;
 
-    ReportItem(BookingNotice bookingNotice) {
+    public ReportItem(BookingNotice bookingNotice) {
         freightForwarderRef = bookingNotice.getFreightForwarderReference();
         sailYearAndWeek = new YearAndWeek(bookingNotice.getCreatedDateTimeUTC());
         sailDateUtc = bookingNotice.getCreatedDateTimeUTC();
@@ -73,8 +73,8 @@ public class ReportItem implements BookingEventHandler {
     }
 
     public void withContainers(List<Container> containers,
-                               ContainerToRichContainerMapper containerToRichContainerMapper,
-                               ContainerCalculator containerCalculator) {
+                        ContainerToRichContainerMapper containerToRichContainerMapper,
+                        ContainerCalculator containerCalculator) {
         totalTeu = containerCalculator.getTotalTeuQuantity(containers);
         containerList = containers.stream()
                 .map(containerToRichContainerMapper::toRich)
