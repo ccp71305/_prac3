@@ -313,9 +313,11 @@ public class OutboundServiceImpl implements OutboundService {
         if (inputContract == null || enrichedAttributes == null) {
             //TODO
             processAlert();
-            // convert to internal exception for now, In case of BookingProcessor errors - enrichedAttributes is null
-            InternalException internalException = new InternalException(Json.toJsonString(errors));
-            processInternalError(inputContract, internalException, metaData);
+            if (inputContract != null && enrichedAttributes == null) {
+                // convert to internal exception for now, In case of BookingProcessor errors - enrichedAttributes is null
+                InternalException internalException = new InternalException(Json.toJsonString(errors));
+                processInternalError(inputContract, internalException, metaData);
+            }
             return;
         }
         

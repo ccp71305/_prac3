@@ -266,6 +266,9 @@ public class BookingProcessorTask {
             }
         });
         mapper.registerModule(simpleModule);
+        if (responseString == null) {
+            return null;
+        }
         JsonParser parser = factory.createParser(responseString);
         return mapper.readValue(parser, contractType);
     }
