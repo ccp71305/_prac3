@@ -88,7 +88,7 @@ public class BookerValidations {
 
         if(contract.getBookingStateValue().isCarrierStatus() && context.getBooking() != null) {
             BookingDetail latestCustomerBookingDetail = context.getBooking().getLatestCustomerBookingDetail();
-            if(latestCustomerBookingDetail != null) {
+            if(latestCustomerBookingDetail != null && context.getBooker() != null) {
                 if(!context.getBooker().getPartyId().equals(latestCustomerBookingDetail.getBookerId())) {
                     errorList.add(ValidationError.builder(messages, ERROR_206809)
                         .identifierValue(Strings.nullToEmpty(context.getBooker().getPartyName())).build());
