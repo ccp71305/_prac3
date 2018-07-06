@@ -1,4 +1,4 @@
-{{~#*inline "inline-party" }}
+{{~#*inline "inline-party" input }}
     {{~#if input }}
         <span class="data_nopad">
             {{~#if input.partyINTTRACompanyId }}
@@ -12,25 +12,25 @@
             {{~/if ~}}
         </span>
 
-        {{~#if address }}
+        {{~#if input.address }}
         <span class="data_nopad">
-           {{~#if address.unstructuredAddress01 }}
-             {{ address.unstructuredAddress01 }}<br/>
+           {{~#if input.address.unstructuredAddress01 }}
+             {{ input.address.unstructuredAddress01 }}<br/>
            {{~/if ~}}
-           {{~#if address.unstructuredAddress02 }}
-             {{ address.unstructuredAddress02 }}<br/>
+           {{~#if input.address.unstructuredAddress02 }}
+             {{ input.address.unstructuredAddress02 }}<br/>
            {{~/if ~}}
-           {{~#if address.unstructuredAddress03 }}
-             {{ address.unstructuredAddress03 }}<br/>
+           {{~#if input.address.unstructuredAddress03 }}
+             {{ input.address.unstructuredAddress03 }}<br/>
            {{~/if ~}}
-           {{~#if address.unstructuredAddress04 }}
-             {{ address.unstructuredAddress04 }}<br/>
+           {{~#if input.address.unstructuredAddress04 }}
+             {{ input.address.unstructuredAddress04 }}<br/>
            {{~/if ~}}
-           {{~#if address.street01 }}
-             {{ address.street01 }}<br/>
+           {{~#if input.address.street01 }}
+             {{ input.address.street01 }}<br/>
            {{~/if ~}}
-           {{~#if address.street02 }}
-             {{ address.street02 }}<br/>
+           {{~#if input.address.street02 }}
+             {{ input.address.street02 }}<br/>
            {{~/if ~}}
            {{~#if input.address.postalCode}}
              Postal Code:  {{input.address.postalCode}}<br/>

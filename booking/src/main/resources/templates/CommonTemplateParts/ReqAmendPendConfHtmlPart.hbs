@@ -15,25 +15,25 @@
             {{~/if ~}}
         </span>
 
-        {{~#if address }}
+        {{~#if input.address }}
         <span class="data_nopad">
-           {{~#if address.unstructuredAddress01 }}
-             {{ address.unstructuredAddress01 }}<br/>
+           {{~#if input.address.unstructuredAddress01 }}
+             {{ input.address.unstructuredAddress01 }}<br/>
            {{~/if ~}}
-           {{~#if address.unstructuredAddress02 }}
-             {{ address.unstructuredAddress02 }}<br/>
+           {{~#if input.address.unstructuredAddress02 }}
+             {{ input.address.unstructuredAddress02 }}<br/>
            {{~/if ~}}
-           {{~#if address.unstructuredAddress03 }}
-             {{ address.unstructuredAddress03 }}<br/>
+           {{~#if input.address.unstructuredAddress03 }}
+             {{ input.address.unstructuredAddress03 }}<br/>
            {{~/if ~}}
-           {{~#if address.unstructuredAddress04 }}
-             {{ address.unstructuredAddress04 }}<br/>
+           {{~#if input.address.unstructuredAddress04 }}
+             {{ input.address.unstructuredAddress04 }}<br/>
            {{~/if ~}}
-           {{~#if address.street01 }}
-             {{ address.street01 }}<br/>
+           {{~#if input.address.street01 }}
+             {{ input.address.street01 }}<br/>
            {{~/if ~}}
-           {{~#if address.street02 }}
-             {{ address.street02 }}<br/>
+           {{~#if input.address.street02 }}
+             {{ input.address.street02 }}<br/>
            {{~/if ~}}
            {{~#if input.address.postalCode}}
              Postal Code:  {{input.address.postalCode}}<br/>
@@ -316,9 +316,7 @@
         <tr valign="top">
             <td>
                 <span class="data_nopad">
-                {{~#each Contract.pendingReason }}
-                   {{ this.description }}
-                {{~/each ~}}
+                     {{~#each Contract.pendingReason }}{{#if @last}}{{ description }}{{else }}{{ description }}, {{/if}}{{/each }}<br/>
                 </span>
                 <br/>
                 <br/>
@@ -1023,8 +1021,8 @@
             {{~/if ~}}
             <br/>
 
-            {{~#isNotEmpty splittedEquipmentReference }}
             <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
+            {{~#isNotEmpty splittedEquipmentReference }}
             <span class="data_nopad">
             {{~#each splittedEquipmentReference }}
                 {{~#equals 'CustomerLoadReference' @key }}
@@ -1044,6 +1042,8 @@
                 {{~/equals ~}}
             {{~/each ~}}
             </span><br/>
+            {{~else }}
+                Not Provided<br/>
             {{~/isNotEmpty~}}
 
             {{~#isNotEmpty comments}}
