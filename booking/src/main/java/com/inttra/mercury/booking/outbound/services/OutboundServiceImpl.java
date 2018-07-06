@@ -308,17 +308,20 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
 
         publishErrorsToTracking(inputContract, metaData, errors);
-        if (inputContract == null || enrichedAttributes == null) {
+        if (inputContract == null) {
             //TODO
             processAlert();
-            if (inputContract != null && enrichedAttributes == null) {
-                // convert to internal exception for now, In case of BookingProcessor errors - enrichedAttributes is null
-                InternalException internalException = new InternalException(Json.toJsonString(errors));
-                processInternalError(inputContract, internalException, metaData);
-            }
             return;
         }
-        
+
+        if (enrichedAttributes == null) {
+            Contact transactionContact = inputContract.getTransactionContact();
+            if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+                // when enriched Attributes are not available, generate email based on incoming contract
+                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, getFormat(metaData), getIntegrationProfileById(metaData));
+            }
+        }
+
         TransactionParty party = null;
         if (inputContract.getBookingStateValue().isCarrierStatus()) {
             party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier)
