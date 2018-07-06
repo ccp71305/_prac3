@@ -91,6 +91,15 @@ environmentConfig:
   myAdminPortalURL: https://myadmin-alpha.inttra.com
   myAccountPortalURL: https://myaccount-alpha.inttra.com
 
+ptuiConfig:
+  createUserURL: https://www.alpha.inttra.com/portal/delphi/user/create
+  updateUserURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
+  getRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
+  adminUserId: qaadmin
+  adminPassword: password
+  networkAuthURL: https://api-alpha.inttra.com/auth
+
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a

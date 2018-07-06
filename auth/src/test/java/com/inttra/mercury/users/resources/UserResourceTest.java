@@ -31,6 +31,7 @@ import javax.ws.rs.core.SecurityContext;
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.when;
@@ -264,6 +265,39 @@ public class UserResourceTest {
 
     @Test
     public void listUserRoles() {
-        System.out.println(instance.listUserRoles(securityContext, 1000));
+        AtomicBoolean inttraResult = new AtomicBoolean(true);
+        List<UserRole> inttraRoles = instance.listUserRoles(securityContext, 1000);
+        inttraRoles.forEach(userRole -> {
+            if (userRole.getType().equals("legacy")) {
+                if (!userRole.getCategory().equals("INTTRA")) {
+                    inttraResult.set(false);
+                }
+            }});
+
+        Assert.assertTrue(inttraResult.get());
+
+        AtomicBoolean companyResult = new AtomicBoolean(true);
+        List<UserRole> companyRoles = instance.listUserRoles(securityContext, 834286);
+
+        companyRoles.forEach(userRole -> {
+            if (userRole.getType().equals("legacy")) {
+                if (!userRole.getCategory().equals("CUSTOMER")) {
+                    companyResult.set(false);
+                }
+            }});
+
+        Assert.assertTrue(companyResult.get());
+
+        AtomicBoolean carrierResult = new AtomicBoolean(true);
+        List<UserRole> carrierRoles = instance.listUserRoles(securityContext, 800000);
+
+        carrierRoles.forEach(userRole -> {
+            if (userRole.getType().equals("legacy")) {
+                if (!userRole.getCategory().equals("CARRIER")) {
+                    carrierResult.set(false);
+                }
+            }});
+
+        Assert.assertTrue(carrierResult.get());
     }
 }

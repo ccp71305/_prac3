@@ -184,4 +184,5 @@ public class PTUIUserService {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
+
 }
