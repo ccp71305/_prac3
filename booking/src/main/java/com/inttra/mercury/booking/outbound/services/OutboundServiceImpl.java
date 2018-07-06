@@ -108,7 +108,7 @@ public class OutboundServiceImpl implements OutboundService {
                 process(booking, metaData);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
-                BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
                         new InternalException("Error in Outbound Service", ex), null);
@@ -128,7 +128,7 @@ public class OutboundServiceImpl implements OutboundService {
                 eventLogger.logCloseWorkflowEvent(metaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
-                BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
                         new InternalException("Error in Outbound Service", ex), metaData);
@@ -140,7 +140,7 @@ public class OutboundServiceImpl implements OutboundService {
     void process(Booking booking, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData);
 
-        BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
+        BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
 
         Map<String, String> tokenAccumalator = new HashMap<>();
@@ -171,7 +171,7 @@ public class OutboundServiceImpl implements OutboundService {
         // get subscriptions
         List<TransactionParty> transactionPartyList = getAllHeaderParties(booking);
         Set<Integer> inttraCompanyIdList = transactionPartyList.stream().filter(party -> StringUtils.isNumeric(party.getPartyId()))
-                .map(party -> Integer.valueOf(party.getPartyId())).collect(Collectors.toSet());
+            .map(party -> Integer.valueOf(party.getPartyId())).collect(Collectors.toSet());
 
         eventLogger.logCloseRunEvent(event, true, tokenAccumalator);
 
@@ -215,7 +215,7 @@ public class OutboundServiceImpl implements OutboundService {
                     subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
 
                     outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract,
-                            filteredRecipients, channel, emailReferences, booking.getDetails().size());
+                        filteredRecipients, channel, emailReferences, booking.getDetails().size());
                     eventLogger.logCloseRunEvent(subscriptionEvent, true, subscriptionTokens);
                 }
             }
@@ -228,42 +228,42 @@ public class OutboundServiceImpl implements OutboundService {
         Contract latestCustomerContract = null;
 
         List<String> pushNotificationEmailAddresses = transactionPartyList.stream()
-                .map(TransactionParty::getPushNotificationEmailAddresses)
-                .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
-                .distinct().collect(Collectors.toList());
+            .map(TransactionParty::getPushNotificationEmailAddresses)
+            .flatMap(List::stream).filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress))
+            .distinct().collect(Collectors.toList());
 
         // filter blacklisted email
         pushNotificationEmailAddresses = blacklistEmailService.validate(pushNotificationEmailAddresses);
         notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(pushNotificationEmailAddresses, ","));
-        log.debug(String.format("PushNotificationEmails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
+        log.debug(String.format("PushNotificationEmails: %s" , StringUtils.join(pushNotificationEmailAddresses, ",")));
 
         // Add to filtered list.
         filteredRecipients.addAll(pushNotificationEmailAddresses);
 
 
         // NotifyMe is triggered only for Carrier based Transaction
-        if (booking.calcState().isCarrierStatus()) {
+        if(booking.calcState().isCarrierStatus()) {
             Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
 
             // fetch latest notifyme flag for each email address in Request/Amend transactions
             booking.getDetails().stream()
-                    .map(BookingDetail::getPayload).filter(contract -> requestAmendStateList.contains(contract.getBookingStateValue()))
-                    .map(contract -> (BookingRequestContract) contract)
-                    .forEach(contract -> {
-                        if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
-                            contract.getTransactionContact().getEmails()
-                                    .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
-                        }
-                    });
+                .map(BookingDetail::getPayload).filter(contract -> requestAmendStateList.contains(contract.getBookingStateValue()))
+                .map(contract -> (BookingRequestContract) contract)
+                .forEach(contract -> {
+                if(contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
+                    contract.getTransactionContact().getEmails()
+                        .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
+                }
+            });
 
             List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
-                    .filter(x -> x.getValue()).map(Map.Entry::getKey)
-                    .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
+                .filter(x -> x.getValue()).map(Map.Entry::getKey)
+                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
 
             // filter blacklisted email
             notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
             notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
-            log.debug(String.format("NotifyMe emails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
+            log.debug(String.format("NotifyMe emails: %s" , StringUtils.join(pushNotificationEmailAddresses, ",")));
             // Add to filtered list.
             filteredRecipients.addAll(notifyMeEmailAddresses);
         }
@@ -273,30 +273,31 @@ public class OutboundServiceImpl implements OutboundService {
 
         // remove carrierScac
         inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                .forEach(transactionParty -> {
-                    transactionParty.setPartyScac(null);
-                    transactionParty.setPartyResolvedAlias(null);
-                });
+            .forEach(transactionParty -> {
+                transactionParty.setPartyScac(null);
+                transactionParty.setPartyResolvedAlias(null);
+            });
+
 
 
         List<BookingDetail> latestCustomerBookingDetailList = booking.getDetails().stream()
-                .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
+            .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
 
-        if (latestCustomerBookingDetailList != null && !latestCustomerBookingDetailList.isEmpty()) {
-            latestCustomerContract = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() - 1).getPayload();
-            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() - 1).getEnrichedAttributes();
+        if(latestCustomerBookingDetailList != null && !latestCustomerBookingDetailList.isEmpty()) {
+            latestCustomerContract = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getPayload();
+            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getEnrichedAttributes();
 
             latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false);
             // remove carrierScac
             latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                    .forEach(transactionParty -> {
-                        transactionParty.setPartyScac(null);
-                        transactionParty.setPartyResolvedAlias(null);
-                    });
+                .forEach(transactionParty -> {
+                    transactionParty.setPartyScac(null);
+                    transactionParty.setPartyResolvedAlias(null);
+                });
         }
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
-                , channel, getEmailReferences(inputContract), booking.getDetails().size());
+            , channel, getEmailReferences(inputContract), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(notificationEvent, true, notificationTokens);
 
@@ -351,18 +352,18 @@ public class OutboundServiceImpl implements OutboundService {
                     }
                 }
             }
-        }
-        //send email to transaction contact.
-        Contact transactionContact = inputContract.getTransactionContact();
-        if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+            //send email to transaction contact.
+            Contact transactionContact = inputContract.getTransactionContact();
+            if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
 
-            if (party != null) {
-                Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
-                Contract enrichedContract = enrich(inputContract, enrichedAttributes,
-                        ownerNetworkParticipantId, false);
-                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
-            } else {
-                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                if (party != null) {
+                    Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
+                    Contract enrichedContract = enrich(inputContract, enrichedAttributes,
+                            ownerNetworkParticipantId, false);
+                    outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                } else {
+                    outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                }
             }
         }
     }
