@@ -114,7 +114,7 @@ public class CanonicalPredicates {
             if (!Strings.isNullOrEmpty(p.getConveyanceReferenceNumber())) {
                 return true;
             } else {
-                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), CONVEYANCE_REFERENCE_NUMBER_MISSING));
+                informationLogger.addErrorLog(CONVEYANCE_REFERENCE_NUMBER_MISSING);
                 return false;
             }
         };
