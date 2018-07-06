@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -112,5 +115,62 @@ public class BookerValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), BookerValidations.ERROR_200065);
+    }
+
+    @Test
+    public void testBookerParty() {
+        TransactionParty contractbookerParty1 = TransactionParty.builder().partyINTTRACompanyId("888999")
+            .partyRole(PartyRole.Booker.toString()).partyName("ABC").build();
+
+        String customerVersionBookerPartyID = "888999";
+
+        BookingDetail bookingDetail = new BookingDetail();
+        bookingDetail.setBookerId(customerVersionBookerPartyID);
+        Booking booking = Mockito.mock(Booking.class);
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+
+        Mockito.when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        Mockito.when(context.getBooking()).thenReturn(booking);
+        Mockito.when(context.getBooker()).thenReturn(contractbookerParty1);
+
+
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.PENDING);
+
+        BookerValidations bookerValidations = new BookerValidations(bookingLocator);
+        List<ValidationError> errorList = bookerValidations.checkForBookerParty(confirmPendingMessage, context);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 0);
+
+    }
+
+    @Test
+    public void testBookerParty_Negative() {
+        TransactionParty contractbookerParty1 = TransactionParty.builder().partyINTTRACompanyId("888999")
+            .partyRole(PartyRole.Booker.toString()).partyName("ABC").build();
+
+        String customerVersionBookerPartyID = "999999";
+
+        BookingDetail bookingDetail = new BookingDetail();
+        bookingDetail.setBookerId(customerVersionBookerPartyID);
+        Booking booking = Mockito.mock(Booking.class);
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+
+        Mockito.when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        Mockito.when(context.getBooking()).thenReturn(booking);
+        Mockito.when(context.getBooker()).thenReturn(contractbookerParty1);
+
+
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.PENDING);
+
+        BookerValidations bookerValidations = new BookerValidations(bookingLocator);
+        List<ValidationError> errorList = bookerValidations.checkForBookerParty(confirmPendingMessage, context);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals(errorList.get(0).getKey(), "206809");
+
     }
 }
