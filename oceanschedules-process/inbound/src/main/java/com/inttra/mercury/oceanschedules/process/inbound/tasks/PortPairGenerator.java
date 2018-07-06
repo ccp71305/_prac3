@@ -42,6 +42,7 @@ public class PortPairGenerator {
 
     public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
         Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
+        informationLogger.addInfoLog(String.format("Creating Port Pairs From Schedules"));
         portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
         List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
         informationLogger.addInfoLog(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
@@ -89,6 +90,9 @@ public class PortPairGenerator {
                     setOriginPortPairScheduleValues(origin, portPairScheduleClone);
                     setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
                     setScheduleId(portPairScheduleClone);
+                    if (portPairSchedules.contains(portPairScheduleClone)) {
+                        informationLogger.addErrorLog(String.format("Overwriting existing Port Pair %s", portPairScheduleClone.toString()));
+                    }
                     portPairSchedules.add(portPairScheduleClone);
                 });
             });
@@ -132,6 +136,9 @@ public class PortPairGenerator {
             String scacCode = canonicalSchedule.getScacCode();
             String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
             String key = scacCode + "_" + conveyanceReferenceNumber;
+            if (portPairSchedules.containsKey(key)) {
+                informationLogger.addWarnLog(String.format("Overwriting existing Conveyance Reference Number %s", key));
+            }
             portPairSchedules.put(key, getPortPairs(canonicalSchedule));
         }
         return portPairSchedules;

@@ -48,7 +48,7 @@ public class CanonicalPredicates {
             if (p.getInterchangeTimestamp() != null) {
                 return true;
             } else {
-                informationLogger.addInfoLog(INTERCHANGE_DATE_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), INTERCHANGE_DATE_MISSING));
                 return false;
             }
         };
@@ -59,7 +59,7 @@ public class CanonicalPredicates {
             if (!Strings.isNullOrEmpty(p.getActionType())) {
                 return true;
             } else {
-                informationLogger.addInfoLog(ACTION_TYPE_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), ACTION_TYPE_MISSING));
                 return false;
             }
         };
@@ -70,7 +70,7 @@ public class CanonicalPredicates {
             if (testActionValid(p)) {
                 return true;
             } else {
-                informationLogger.addInfoLog(String.format(INVALID_ACTION_TYPE, p.getActionType()));
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), String.format(INVALID_ACTION_TYPE, p.getActionType())));
                 return false;
             }
         };
@@ -81,7 +81,7 @@ public class CanonicalPredicates {
             if (!Strings.isNullOrEmpty(p.getScacCode())) {
                 return true;
             } else {
-                informationLogger.addInfoLog(SCAC_CODE_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), SCAC_CODE_MISSING));
                 return false;
             }
         };
@@ -92,7 +92,7 @@ public class CanonicalPredicates {
             if (p.getNetworkParticipantId() != null) {
                 return true;
             } else {
-                informationLogger.addInfoLog(NETWORK_PARTICIPANT_ID_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), NETWORK_PARTICIPANT_ID_MISSING));
                 return false;
             }
         };
@@ -103,7 +103,7 @@ public class CanonicalPredicates {
             if (p.getCarrierId() != null) {
                 return true;
             } else {
-                informationLogger.addInfoLog(CARRIER_ID_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), CARRIER_ID_MISSING));
                 return false;
             }
         };
@@ -114,7 +114,7 @@ public class CanonicalPredicates {
             if (!Strings.isNullOrEmpty(p.getConveyanceReferenceNumber())) {
                 return true;
             } else {
-                informationLogger.addInfoLog(CONVEYANCE_REFERENCE_NUMBER_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), CONVEYANCE_REFERENCE_NUMBER_MISSING));
                 return false;
             }
         };
@@ -125,7 +125,7 @@ public class CanonicalPredicates {
             if (!Strings.isNullOrEmpty(p.getVoyageNumber())) {
                 return true;
             } else {
-                informationLogger.addInfoLog(VOYAGE_NUMBER_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), VOYAGE_NUMBER_MISSING));
                 return false;
             }
         };
@@ -137,7 +137,7 @@ public class CanonicalPredicates {
                 return true;
             }
             else {
-                informationLogger.addInfoLog(ORIGIN_OR_DESTINATION_PORT_MISSING);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), ORIGIN_OR_DESTINATION_PORT_MISSING));
                 return false;
             }
         };
