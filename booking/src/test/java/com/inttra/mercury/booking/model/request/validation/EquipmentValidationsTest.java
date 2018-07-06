@@ -168,7 +168,7 @@ public class EquipmentValidationsTest {
     @Test
     public void haulageDate400Days() {
         HaulageDate haulageDate = new HaulageDate();
-        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setHaulageDateType(HaulageDateType.RequestedEmptyPickUpDate.toString());
         haulageDate.setDateFormat(DateFormat.CCYYMMDD);
         haulageDate.setDateValue("20160101");
 
@@ -193,7 +193,7 @@ public class EquipmentValidationsTest {
     @Test
     public void haulageEmptyPickUpDateNeedsEmptyPickUpParty() {
         HaulageDate haulageDate = new HaulageDate();
-        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setHaulageDateType(HaulageDateType.RequestedEmptyPickUpDate.toString());
         Equipment equipment = TestSupport.getTestEquipment();
         EquipmentHaulage haulage =
                 EquipmentHaulage
