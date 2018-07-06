@@ -120,19 +120,23 @@ public class StagedPortPairProcessor {
             "  and dupnum2 = 1 )";
     private static final String FINAL_INVALID_PORT_PAIRS_VIEW = "finalInvalidPortPairs";
 
-    private static final String SQL_DUPLICATE_VOYAGE = " select * " +
+    private static final String SQL_DUPLICATE_VOYAGE =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where voynum > 1";
 
-    private static final String SQL_DUPLICATE_ARRIVAL_DATE = " select * " +
+    private static final String SQL_DUPLICATE_ARRIVAL_DATE =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where arrnum > 1";
 
-    private static final String SQL_DUPLICATE_DEPARTURE_DATE = " select * " +
+    private static final String SQL_DUPLICATE_DEPARTURE_DATE =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where depnum > 1";
 
-    private static final String SQL_DUPLICATE_PORT_PAIR = " select * " +
+    private static final String SQL_DUPLICATE_PORT_PAIR =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where dupnum2 > 1";
 
@@ -496,26 +500,21 @@ public class StagedPortPairProcessor {
     }
 
     private void logInvalidPortPairs(SparkSession sparkSession) {
-        Dataset<Row> dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_VOYAGE);
+        Dataset<Row> dataset = sparkSession.sql(SQL_DUPLICATE_VOYAGE);
         informationLogger.addInfoLog("Count of port pairs with duplicate voyages = " + dataset.count());
         informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + dataset);
 
-        dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_ARRIVAL_DATE);
+        dataset = sparkSession.sql(SQL_DUPLICATE_ARRIVAL_DATE);
         informationLogger.addInfoLog("Count of port pairs with duplicate arrival dates = " + dataset.count());
         informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + dataset);
 
-        dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_DEPARTURE_DATE);
+        dataset = sparkSession.sql(SQL_DUPLICATE_DEPARTURE_DATE);
         informationLogger.addInfoLog("Count of port pairs with duplicate departure dates = " + dataset.count());
         informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + dataset);
 
-        dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_PORT_PAIR);
+        dataset = sparkSession.sql(SQL_DUPLICATE_PORT_PAIR);
         informationLogger.addInfoLog("Count of duplicate Port pairs = " + dataset.count());
         informationLogger.addInfoLog("Port pairs with duplicate port pairs -\n" + dataset);
-    }
-
-    private Dataset<Row> extractColumnFilteredDataset(SparkSession sparkSession, String sql) {
-        return sparkSession.sql(sql).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber", "loadPortUnLocCode",
-                "destinationPortUnLocCode");
     }
 
 }
