@@ -319,7 +319,6 @@ public class OutboundServiceImpl implements OutboundService {
         IntegrationProfile profile = getIntegrationProfileById(metaData);
 
         if (enrichedAttributes != null) {
-
             if (inputContract.getBookingStateValue().isCarrierStatus()) {
                 party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier)
                         .orElseThrow(() -> new InternalException("Expected Carrier Party in EnrichedAttributes during outbound error processing."));
@@ -327,7 +326,22 @@ public class OutboundServiceImpl implements OutboundService {
                 party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker)
                         .orElseThrow(() -> new InternalException("Expected Booker Party in EnrichedAttributes during outbound error processing"));
             }
+        }
 
+        //send email to transaction contact.
+        Contact transactionContact = inputContract.getTransactionContact();
+        if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+            if (party != null) {
+                Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
+                Contract enrichedContract = enrich(inputContract, enrichedAttributes,
+                        ownerNetworkParticipantId, false);
+                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+            } else {
+                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+            }
+        }
+        
+        if (party != null) {
             // get subscriptions
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(Integer.valueOf(party.getPartyINTTRACompanyId()));
             log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
@@ -353,19 +367,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        //send email to transaction contact.
-        Contact transactionContact = inputContract.getTransactionContact();
-        if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
 
-            if (party != null) {
-                Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
-                Contract enrichedContract = enrich(inputContract, enrichedAttributes,
-                        ownerNetworkParticipantId, false);
-                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
-            } else {
-                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
-            }
-        }
     }
 
     @Override
