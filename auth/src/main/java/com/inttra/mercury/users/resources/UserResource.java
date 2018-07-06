@@ -41,7 +41,7 @@ public class UserResource {
     private static final int DAY_IN_MS = 1000 * 60 * 60 * 24;
     public static final int INTTRA_COMPANY_ID = 1000;
     public static final String INTTRA_ROLES_CATEGORY = "INTTRA";
-    public static final String COMPANY_CARRIER_FUNCTION = "CARRIER_VO";
+    public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
     public static final String OTHER_ROLES_CATEGORY = "OTHER";
 
@@ -279,34 +279,45 @@ public class UserResource {
     @Timed
     @Path("/roles")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<UserRole> listUserRoles(@Context SecurityContext securityContext, @QueryParam("inttraCompanyId") Integer inttraCompanyId) {
-
-        if(inttraCompanyId == null || inttraCompanyId.equals(0)) {
+    public List<UserRole> listUserRoles(@Context SecurityContext securityContext, @QueryParam("inttraCompanyId") Integer userCompanyId) {
+        if(userCompanyId == null || userCompanyId.equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         final User loggedInUser = (User) securityContext.getUserPrincipal();
-        final String entitlementsForCompany = entitlementsService.getEntitlementsString(inttraCompanyId);
-        final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(inttraCompanyId);
+        final String entitlementsForCompany = entitlementsService.getEntitlementsString(userCompanyId);
+        final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
-        List<UserRole> allRoles = persistenceLayer.getAllRoles();
-        allRoles = allRoles.stream().filter(userRole -> (!entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
+        List<UserRole> userRoles = persistenceLayer.getAllRoles();
+        userRoles = userRoles.stream().filter(userRole -> (!entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
 
-        List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
-        allRoles.addAll(legacyRoles);
-
-        if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
-            allRoles = allRoles.stream().filter(userRole -> (userRole.getCategory().equals(INTTRA_ROLES_CATEGORY) || userRole.getCategory().equals(OTHER_ROLES_CATEGORY))).collect(Collectors.toList());
+        if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
+            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
         }
 
-        if (!inttraCompanyId.equals(INTTRA_COMPANY_ID)) {
+        if (!userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
+            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
+        }
+
+        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
+
+        userRoles.addAll(legacyUserRoles);
+        return userRoles;
+    }
+
+    private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
+        List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
+        if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
+            legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
+        } else {
             if (userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-                allRoles = allRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
+                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
             } else {
-                allRoles = allRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
+                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
             }
         }
 
-        return allRoles;
+        return legacyRoles;
     }
+
 }

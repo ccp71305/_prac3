@@ -1,0 +1,134 @@
+package com.inttra.mercury.users.providers.ptui.services;
+
+import com.google.gson.Gson;
+import com.google.inject.Inject;
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.resources.AuthResource;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.providers.ptui.model.*;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+public class PTUIUserMgmtService {
+
+    private AuthServiceConfig authServiceConfig;
+    private Client jerseyClient;
+    private String accessToken;
+    private Integer adminUserId;
+    private Integer adminCompanyId;
+
+    public static final String PTUI_CREATE_USER_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/user/create";
+    public static final String PTUI_UPDATE_USER_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}";
+    public static final String PTUI_GET_ROLE_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}";
+    public static final String PTUI_UPDATE_ROLE_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}";
+
+    public static final String AUTH_SERVICE_URL = "https://api-alpha.inttra.com/auth";
+    public static final String PTUI_ADMIN_USER = "qaadmin";
+    public static final String PTUI_ADMIN_SECRET = "password";
+
+
+    @Inject
+    public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient) {
+        this.authServiceConfig = authServiceConfig;
+        this.jerseyClient = jerseyClient;
+
+        Token token = authenticateAdminUser();
+        this.accessToken = token.getAccessToken();
+        this.adminUserId = token.getUserId();
+        this.adminCompanyId = 1000;
+
+    }
+
+    private Token authenticateAdminUser(){
+        Invocation.Builder invocationBuilder = jerseyClient.target(AUTH_SERVICE_URL).request();
+        String request = "{\"grant_type\": \"password\", \"username\": \"" + PTUI_ADMIN_USER + "\", \"password\": \"" + PTUI_ADMIN_SECRET + "\"}";
+        Entity requestEntity = Entity.entity(request, MediaType.APPLICATION_JSON);
+        Response response = invocationBuilder.accept(MediaType.APPLICATION_JSON).post(requestEntity);
+        if (!(response.getStatus() == 200)) {
+            throw new WebApplicationException(response.getStatus());
+        }
+        return response.readEntity(Token.class);
+    }
+
+    public User createUser(User user) {
+        List<PTUIRole> ptuiRoles = new ArrayList<>();
+        user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
+
+        ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
+
+        PTUIRequest ptuiRequest = PTUIRequest
+                .builder().userCreateRequest(
+                        UserCreateRequest.builder()
+                                .loggedInUserId(String.valueOf(adminUserId)).loggedInCompanyId(String.valueOf(adminCompanyId))
+                                .user(PTUIUser.builder()
+                                        .companyId(String.valueOf(user.getCompanyId())).companyName(user.getCompanyName())
+                                        .loginName(user.getLoginName()).roles(ptuiRoles).userAccountStatus("1")
+                                        .contactDetails(contactDetails)
+                                        .build())
+                                .build())
+                .build();
+
+        Gson gson = new Gson();
+
+        Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_CREATE_USER_SERVICE_URL).request();
+        Entity requestEntity = Entity.entity(gson.toJson(ptuiRequest), MediaType.APPLICATION_JSON);
+        Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(MediaType.APPLICATION_JSON).put(requestEntity);
+
+        if (!(response.getStatus() == 200)) {
+            throw new WebApplicationException(response.getStatus());
+        }
+
+        PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
+        return User.builder().legacyUserId(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId()).build();
+    }
+
+    public List<UserRole> getUserRoles(Integer userId){
+
+        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(userId));
+        Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
+        Response response = invocationBuilder.cookie("TOKEN", accessToken).get();
+
+        System.out.println(response);
+
+        if (response.getStatus() == 200) {
+            PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
+            List<UserRole> userRoles = new ArrayList<>();
+             ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
+                userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
+
+            return userRoles;
+        } else {
+            throw new WebApplicationException(response.getStatus());
+        }
+    }
+
+    public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {
+        List<PTUIRole> ptuiRoles = new ArrayList<>();
+        roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
+        UserRoleResponse userRoleResponse = UserRoleResponse.builder().userId(userId).companyId(companyId).newRoles(ptuiRoles).build();
+
+        Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_UPDATE_ROLE_SERVICE_URL).request();
+        Entity requestEntity = Entity.entity(userRoleResponse, MediaType.APPLICATION_JSON);
+
+        Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
+
+        if (!(response.getStatus() == 200)) {
+            throw new WebApplicationException(response.getStatus());
+        }
+
+        System.out.println(response);
+    }
+
+}
