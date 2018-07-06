@@ -352,18 +352,18 @@ public class OutboundServiceImpl implements OutboundService {
                     }
                 }
             }
-            //send email to transaction contact.
-            Contact transactionContact = inputContract.getTransactionContact();
-            if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+        }
+        //send email to transaction contact.
+        Contact transactionContact = inputContract.getTransactionContact();
+        if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
 
-                if (party != null) {
-                    Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
-                    Contract enrichedContract = enrich(inputContract, enrichedAttributes,
-                            ownerNetworkParticipantId, false);
-                    outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
-                } else {
-                    outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
-                }
+            if (party != null) {
+                Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
+                Contract enrichedContract = enrich(inputContract, enrichedAttributes,
+                        ownerNetworkParticipantId, false);
+                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+            } else {
+                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
             }
         }
     }
