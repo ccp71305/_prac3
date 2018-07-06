@@ -1,6 +1,7 @@
 package com.inttra.mercury.users.providers.ptui.services;
 
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.config.MailConfig;
@@ -32,12 +33,13 @@ public class PTUIUserMgmtServiceTest {
         AuthServiceConfig applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        when(applicationConfiguration.getPtuiConfig()).thenReturn(PTUIConfig.builder().createUserURL("").updateUserURL("").getRolesURL("").updateRolesURL("").adminUserId("").adminPassword("").networkAuthURL("").build());
 
         SecurityContext securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
         Client client = ClientBuilder.newClient();
-        instance = new PTUIUserMgmtService(applicationConfiguration, client);
+       // instance = new PTUIUserMgmtService(applicationConfiguration, client);
     }
 
     @Test
