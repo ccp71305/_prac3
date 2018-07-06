@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
@@ -30,10 +32,16 @@ public class PortPairGeneratorTest {
     @Mocked
     private InformationLogger informationLogger;
 
+    @Mocked
+    private S3WorkspaceService s3WorkspaceService;
+
+    @Mocked
+    private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
+
     @Before
     public void setUp() {
         edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
-        portPairGenerator = new PortPairGenerator(informationLogger);
+        portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {

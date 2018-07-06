@@ -102,10 +102,7 @@ public class ScheduleProcessorTask {
                     informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
-                    if (canonicalSchedules != null) {
-                        Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                        portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
-                    }
+                    portPairGenerator.createPortPairs(canonicalSchedules);
                     informationLogger.addInfoLog(String.format("Successfully processed file: %s", fileName));
                     result = true;
                 } catch (Exception ex) {

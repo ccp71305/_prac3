@@ -45,7 +45,7 @@ public class PortPairPersisterTest {
     @Before
     public void setUp() {
         edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
-        portPairGenerator = new PortPairGenerator(informationLogger);
+        portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
 
         s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
             @Mock
