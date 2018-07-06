@@ -79,7 +79,9 @@ public class ScheduleProcessorTask {
      */
     public void process(List<Message> messages) {
         if (!messages.isEmpty()) {
+            log.debug("Processing {} messages", messages.size());
             for (Message message : messages) {
+                log.debug("Processing message ID : {}", message.getMessageId());
                 MetaData metaData = null;
                 String runId = null;
                 Event startRunEvent = null;
