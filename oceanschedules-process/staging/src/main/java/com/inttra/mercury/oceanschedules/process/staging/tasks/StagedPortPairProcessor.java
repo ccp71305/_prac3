@@ -296,7 +296,7 @@ public class StagedPortPairProcessor {
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.
                 getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
-        conf.registerKryoClasses(new Class[]{SparkPortPairSchedule.class});
+        conf.registerKryoClasses(new Class[]{PortPairSchedule.class});
         return conf;
     }
 
