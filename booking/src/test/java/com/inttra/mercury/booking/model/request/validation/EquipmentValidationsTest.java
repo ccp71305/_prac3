@@ -148,7 +148,7 @@ public class EquipmentValidationsTest {
         equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
                 .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         party = TestSupport.getTestTransactionParty();
-        party.setRole(PartyRole.ShipFromDoor);
+        party.setRole(PartyRole.ShipFrom);
         haulagePoint = HaulagePoint.builder().haulageParty(party)
                 .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
                         new HaulageDate("201805181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();

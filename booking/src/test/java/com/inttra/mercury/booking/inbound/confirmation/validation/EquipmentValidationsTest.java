@@ -317,7 +317,7 @@ public class EquipmentValidationsTest {
         equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
             .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         party = TestSupport.getTestTransactionParty();
-        party.setRole(PartyRole.ShipFromDoor);
+        party.setRole(PartyRole.ShipFrom);
         haulagePoint = HaulagePoint.builder().haulageParty(party)
             .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
                 new HaulageDate("201805181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
@@ -375,13 +375,13 @@ public class EquipmentValidationsTest {
     @Test
     public void testCheckForHaulageDate_224145() {
         String errorText = "Date Type Earliest Drop Off Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        checkForHaulageDate_PartyType(HaulageDateType.EarliestDropOffDate, PartyRole.ShipFromDoor, "224145", errorText);
+        checkForHaulageDate_PartyType(HaulageDateType.EarliestDropOffDate, PartyRole.ShipFrom, "224145", errorText);
     }
 
     @Test
     public void testCheckForHaulageDate_224147() {
         String errorText = "Date Type Closing Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        checkForHaulageDate_PartyType(HaulageDateType.ClosingDate, PartyRole.ShipFromDoor, "224147", errorText);
+        checkForHaulageDate_PartyType(HaulageDateType.ClosingDate, PartyRole.ShipFrom, "224147", errorText);
     }
 
     private void checkForHaulageDate_PartyType(HaulageDateType haulageDateType, PartyRole partyRole, String errorKey, String errorText) {

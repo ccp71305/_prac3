@@ -665,7 +665,7 @@
             "emails": ["_8SOKN", "_TDHhY1b"]
           }
           ],
-          "role": "ShipToDoor"
+          "role": "ShipTo"
         },
         "dates": [{
           "dateValue": "20180126000000",
@@ -710,7 +710,7 @@
             "emails": ["_BQlV26", "_wJ3j0R3"]
           }
           ],
-          "role": "ShipFromDoor"
+          "role": "ShipFrom"
         },
         "dates": [{
           "dateValue": "20180126000000",

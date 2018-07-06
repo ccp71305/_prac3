@@ -3,8 +3,8 @@ package com.inttra.mercury.booking.inbound.confirmation.types;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 public enum BCHaulagePartyType {
-    ShipFromDoor(PartyRole.ShipFromDoor),
-    ShipToDoor(PartyRole.ShipToDoor),
+    ShipFrom(PartyRole.ShipFrom),
+    ShipTo(PartyRole.ShipTo),
     IntermediateStopOff(PartyRole.IntermediateStopOff),
     EmptyPickUp(PartyRole.EmptyPickUp),
     FullDropOFF(PartyRole.FullDropOFF);
