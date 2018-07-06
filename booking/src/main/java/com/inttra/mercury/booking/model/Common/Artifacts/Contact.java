@@ -25,12 +25,13 @@ import javax.validation.constraints.Size;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Contact {
     public static final String ERROR_999990 = "999990";
+    private static final String ERROR_666660 = "666660";
 
-    @NotNull
+    @NotNull(message = ERROR_666660)
     @Size(max = 35, message = ERROR_999990)
     private String name;
 
-    @NotNull
+    @NotNull(message = ERROR_666660)
     private ContactType contactType;
 
     @StringListPattern(max = 512 , message = ERROR_999990)

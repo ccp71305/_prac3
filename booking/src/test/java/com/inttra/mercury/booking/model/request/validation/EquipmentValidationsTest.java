@@ -148,7 +148,7 @@ public class EquipmentValidationsTest {
         equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
                 .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         party = TestSupport.getTestTransactionParty();
-        party.setRole(PartyRole.ShipFromDoor);
+        party.setRole(PartyRole.ShipFrom);
         haulagePoint = HaulagePoint.builder().haulageParty(party)
                 .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
                         new HaulageDate("201805181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
@@ -168,7 +168,7 @@ public class EquipmentValidationsTest {
     @Test
     public void haulageDate400Days() {
         HaulageDate haulageDate = new HaulageDate();
-        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setHaulageDateType(HaulageDateType.RequestedEmptyPickUpDate.toString());
         haulageDate.setDateFormat(DateFormat.CCYYMMDD);
         haulageDate.setDateValue("20160101");
 
@@ -193,7 +193,7 @@ public class EquipmentValidationsTest {
     @Test
     public void haulageEmptyPickUpDateNeedsEmptyPickUpParty() {
         HaulageDate haulageDate = new HaulageDate();
-        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setHaulageDateType(HaulageDateType.RequestedEmptyPickUpDate.toString());
         Equipment equipment = TestSupport.getTestEquipment();
         EquipmentHaulage haulage =
                 EquipmentHaulage

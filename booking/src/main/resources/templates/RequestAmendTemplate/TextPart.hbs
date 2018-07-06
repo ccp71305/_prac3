@@ -648,9 +648,9 @@ Container Number:  {{#if identifierValue ~}}
 {{~#each haulage.points }}
 
    --------------------------------------------------
-{{~#equals 'ShipFromDoor' haulageParty.partyRole }}
+{{~#equals 'ShipFrom' haulageParty.partyRole }}
    SHIP FROM{{/equals ~}}
-{{~#equals 'ShipToDoor' haulageParty.partyRole }}
+{{~#equals 'ShipTo' haulageParty.partyRole }}
    SHIP TO{{/equals ~}}
 {{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
    INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
@@ -713,8 +713,8 @@ Container Number:  {{#if identifierValue ~}}
 
 {{!-- Clean line break --}}
 
-      {{#equals 'ShipFromDoor' haulageParty.partyRole }}SHIP FROM CONTACT
-      {{~else equals 'ShipToDoor' haulageParty.partyRole }}SHIP TO CONTACT
+      {{#equals 'ShipFrom' haulageParty.partyRole }}SHIP FROM CONTACT
+      {{~else equals 'ShipTo' haulageParty.partyRole }}SHIP TO CONTACT
       {{~else equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT
       {{~else equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT
       {{~/equals ~}}
@@ -778,8 +778,8 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'Requestor' partyRole }}REQUESTOR
 {{~else equals 'Exporter' partyRole }}EXPORTER
 {{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE
-{{~else equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR
-{{~else equals 'ShipToDoor' partyRole }}SHIP TO DOOR
+{{~else equals 'ShipFrom' partyRole }}SHIP FROM DOOR
+{{~else equals 'ShipTo' partyRole }}SHIP TO DOOR
 {{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY
 {{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY
 {{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF
@@ -869,8 +869,8 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT
 {{~else equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT
 {{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT
-{{~else equals 'ShipFromDoor' partyRole }}SHIP FROM DOOR INFORMATION CONTACT
-{{~else equals 'ShipToDoor' partyRole }}SHIP TO DOOR INFORMATION CONTACT
+{{~else equals 'ShipFrom' partyRole }}SHIP FROM DOOR INFORMATION CONTACT
+{{~else equals 'ShipTo' partyRole }}SHIP TO DOOR INFORMATION CONTACT
 {{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT
 {{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT
 {{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT

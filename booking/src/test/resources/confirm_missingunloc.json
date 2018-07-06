@@ -219,7 +219,7 @@
               "unstructuredAddress03": "ROYAL OAK WAY SOUTH",
               "unstructuredAddress04": "DAVENTRY NN11 8NT"
             },
-            "role": "ShipFromDoor"
+            "role": "ShipFrom"
           },
             "dates": [
               {"dateValue": "201804151448",

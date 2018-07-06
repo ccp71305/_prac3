@@ -1058,9 +1058,9 @@
             {{~#each haulage.points }}
                 --------------------<br/>
                 <strong>
-                    {{~#equals 'ShipFromDoor' haulageParty.partyRole }}
+                    {{~#equals 'ShipFrom' haulageParty.partyRole }}
                        SHIP FROM{{/equals ~}}
-                    {{~#equals 'ShipToDoor' haulageParty.partyRole }}
+                    {{~#equals 'ShipTo' haulageParty.partyRole }}
                        SHIP TO{{/equals ~}}
                     {{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
                        INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}

@@ -191,12 +191,12 @@ public class EquipmentValidations {
 
         //ERROR:215289 Date type Empty Positioning Date at Ship From Location may only be provided for party type Ship From.
         haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EmptyPositioningDate,
-            Arrays.asList(PartyRole.ShipFromDoor), ERROR_215289 ));
+            Arrays.asList(PartyRole.ShipFrom), ERROR_215289 ));
 
         // ERROR:215291 Date type Full Pick Up Date, may only be provided for party type
         // Ship From or party type Intermediate Export Stop Off location.
         haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.FullPickUpDateTime,
-            Arrays.asList(PartyRole.ShipFromDoor, PartyRole.IntermediateStopOff), ERROR_215291));
+            Arrays.asList(PartyRole.ShipFrom, PartyRole.IntermediateStopOff), ERROR_215291));
 
         //ERROR:224139 Date type Stop Off Positioning Date may only be provided for Party Type Intermediate Export Stop Off Point Party.
         haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.StopOffPositioningDate,
@@ -204,7 +204,7 @@ public class EquipmentValidations {
 
         //ERROR:224141 Date Type Estimated Door Delivery Date, may only be provided for Party Type Ship To.
         haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EstimatedDoorDeliveryDate,
-            Arrays.asList(PartyRole.ShipToDoor), ERROR_224141));
+            Arrays.asList(PartyRole.ShipTo), ERROR_224141));
 
         //ERROR:224143 Date Type Empty Pick Up Date may only be provided for Party Type Empty Pick Up Location Party.
         haulageDateValidationParamsList.add(new HaulageDateValidationParams(HaulageDateType.EmptyPickupDate,
