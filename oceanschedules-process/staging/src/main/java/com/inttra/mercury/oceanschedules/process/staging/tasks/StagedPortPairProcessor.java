@@ -486,18 +486,32 @@ public class StagedPortPairProcessor {
         }
     }
 
+    private void logDifferenceRows(Dataset<Row> dataset1, Dataset<Row> dataset2, String tag) {
+        if (dataset1 != null && dataset2 != null) {
+            //carrier id, conveyance reference number, vessel name, voyage number, load port UN Code, destination port UN Code
+            Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber",
+                    "loadPortUnLocCode", "destinationPortUnLocCode");
+            informationLogger.addInfoLog(tag + " -\n" + filteredRows);
+        }
+    }
+
     private void logInvalidPortPairs(SparkSession sparkSession) {
-        Dataset<Row> dataset = sparkSession.sql(SQL_DUPLICATE_VOYAGE);
+        Dataset<Row> dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_VOYAGE);
         informationLogger.addInfoLog("Port pairs with duplicate voyages = " + dataset.count());
 
-        dataset = sparkSession.sql(SQL_DUPLICATE_ARRIVAL_DATE);
+        dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_ARRIVAL_DATE);
         informationLogger.addInfoLog("Port pairs with duplicate arrival dates = " + dataset.count());
 
-        dataset = sparkSession.sql(SQL_DUPLICATE_DEPARTURE_DATE);
+        dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_DEPARTURE_DATE);
         informationLogger.addInfoLog("Port pairs with duplicate departure dates = " + dataset.count());
 
-        dataset = sparkSession.sql(SQL_DUPLICATE_PORT_PAIR);
+        dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_PORT_PAIR);
         informationLogger.addInfoLog("Duplicate Port pairs = " + dataset.count());
+    }
+
+    private Dataset<Row> extractColumnFilteredDataset(SparkSession sparkSession, String sql) {
+        return sparkSession.sql(sql).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber", "loadPortUnLocCode",
+                "destinationPortUnLocCode");
     }
 
 }
