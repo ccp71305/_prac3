@@ -316,9 +316,7 @@
         <tr valign="top">
             <td>
                 <span class="data_nopad">
-                {{~#each Contract.pendingReason }}
-                   {{ this.description }}
-                {{~/each ~}}
+                     {{~#each Contract.pendingReason }}{{#if @last}}{{ description }}{{else }}{{ description }}, {{/if}}{{/each }}<br/>
                 </span>
                 <br/>
                 <br/>
@@ -1023,8 +1021,8 @@
             {{~/if ~}}
             <br/>
 
-            {{~#isNotEmpty splittedEquipmentReference }}
             <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
+            {{~#isNotEmpty splittedEquipmentReference }}
             <span class="data_nopad">
             {{~#each splittedEquipmentReference }}
                 {{~#equals 'CustomerLoadReference' @key }}
@@ -1044,6 +1042,8 @@
                 {{~/equals ~}}
             {{~/each ~}}
             </span><br/>
+            {{~else }}
+                Not Provided<br/>
             {{~/isNotEmpty~}}
 
             {{~#isNotEmpty comments}}
