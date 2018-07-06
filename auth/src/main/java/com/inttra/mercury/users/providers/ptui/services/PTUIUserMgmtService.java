@@ -28,14 +28,14 @@ public class PTUIUserMgmtService {
     private Integer adminUserId;
     private Integer adminCompanyId;
 
-    public static final String PTUI_CREATE_USER_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/user/create";
-    public static final String PTUI_UPDATE_USER_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}";
-    public static final String PTUI_GET_ROLE_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}";
-    public static final String PTUI_UPDATE_ROLE_SERVICE_URL = "https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}";
+    public final String PTUI_CREATE_USER_SERVICE_URL;
+    public final String PTUI_UPDATE_USER_SERVICE_URL;
+    public final String PTUI_GET_ROLE_SERVICE_URL;
+    public final String PTUI_UPDATE_ROLE_SERVICE_URL;
 
-    public static final String AUTH_SERVICE_URL = "https://api-alpha.inttra.com/auth";
-    public static final String PTUI_ADMIN_USER = "qaadmin";
-    public static final String PTUI_ADMIN_SECRET = "password";
+    public final String AUTH_SERVICE_URL;
+    public final String PTUI_ADMIN_USER;
+    public final String PTUI_ADMIN_SECRET;
 
 
     @Inject
@@ -43,14 +43,19 @@ public class PTUIUserMgmtService {
         this.authServiceConfig = authServiceConfig;
         this.jerseyClient = jerseyClient;
 
-        Token token = authenticateAdminUser();
-        this.accessToken = token.getAccessToken();
-        this.adminUserId = token.getUserId();
-        this.adminCompanyId = 1000;
+        this.PTUI_CREATE_USER_SERVICE_URL = authServiceConfig.getPtuiConfig().getCreateUserURL();
+        this.PTUI_UPDATE_USER_SERVICE_URL = authServiceConfig.getPtuiConfig().getUpdateUserURL();
+        this.PTUI_GET_ROLE_SERVICE_URL = authServiceConfig.getPtuiConfig().getGetRolesURL();
+        this.PTUI_UPDATE_ROLE_SERVICE_URL = authServiceConfig.getPtuiConfig().getUpdateRolesURL();
 
+        this.AUTH_SERVICE_URL = authServiceConfig.getPtuiConfig().getNetworkAuthURL();
+        this.PTUI_ADMIN_USER = authServiceConfig.getPtuiConfig().getAdminUserId();
+        this.PTUI_ADMIN_SECRET = authServiceConfig.getPtuiConfig().getAdminPassword();
+
+        authenticateAdminUser();
     }
 
-    private Token authenticateAdminUser(){
+    private void authenticateAdminUser(){
         Invocation.Builder invocationBuilder = jerseyClient.target(AUTH_SERVICE_URL).request();
         String request = "{\"grant_type\": \"password\", \"username\": \"" + PTUI_ADMIN_USER + "\", \"password\": \"" + PTUI_ADMIN_SECRET + "\"}";
         Entity requestEntity = Entity.entity(request, MediaType.APPLICATION_JSON);
@@ -58,7 +63,10 @@ public class PTUIUserMgmtService {
         if (!(response.getStatus() == 200)) {
             throw new WebApplicationException(response.getStatus());
         }
-        return response.readEntity(Token.class);
+        Token token = response.readEntity(Token.class);
+        this.accessToken = token.getAccessToken();
+        this.adminUserId = token.getUserId();
+        this.adminCompanyId = 1000;
     }
 
     public User createUser(User user) {
