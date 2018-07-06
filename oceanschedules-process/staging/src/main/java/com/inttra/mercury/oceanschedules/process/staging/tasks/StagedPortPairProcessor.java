@@ -120,19 +120,19 @@ public class StagedPortPairProcessor {
             "  and dupnum2 = 1 )";
     private static final String FINAL_INVALID_PORT_PAIRS_VIEW = "finalInvalidPortPairs";
 
-    private static final String SQL_DUPLICATE_VOYAGE = " select count(*) " +
+    private static final String SQL_DUPLICATE_VOYAGE = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where voynum > 1";
 
-    private static final String SQL_DUPLICATE_ARRIVAL_DATE = " select count(*) " +
+    private static final String SQL_DUPLICATE_ARRIVAL_DATE = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where arrnum > 1";
 
-    private static final String SQL_DUPLICATE_DEPARTURE_DATE = " select count(*) " +
+    private static final String SQL_DUPLICATE_DEPARTURE_DATE = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where depnum > 1";
 
-    private static final String SQL_DUPLICATE_PORT_PAIR = " select count(*) " +
+    private static final String SQL_DUPLICATE_PORT_PAIR = " select * " +
             " from " + CATEGORIZED_PORTS_VIEW +
             " where dupnum2 > 1";
 
@@ -497,16 +497,20 @@ public class StagedPortPairProcessor {
 
     private void logInvalidPortPairs(SparkSession sparkSession) {
         Dataset<Row> dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_VOYAGE);
-        informationLogger.addInfoLog("Port pairs with duplicate voyages = " + dataset.count());
+        informationLogger.addInfoLog("Count of port pairs with duplicate voyages = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + dataset);
 
         dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_ARRIVAL_DATE);
-        informationLogger.addInfoLog("Port pairs with duplicate arrival dates = " + dataset.count());
+        informationLogger.addInfoLog("Count of port pairs with duplicate arrival dates = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + dataset);
 
         dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_DEPARTURE_DATE);
-        informationLogger.addInfoLog("Port pairs with duplicate departure dates = " + dataset.count());
+        informationLogger.addInfoLog("Count of port pairs with duplicate departure dates = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + dataset);
 
         dataset = extractColumnFilteredDataset(sparkSession, SQL_DUPLICATE_PORT_PAIR);
-        informationLogger.addInfoLog("Duplicate Port pairs = " + dataset.count());
+        informationLogger.addInfoLog("Count of duplicate Port pairs = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate port pairs -\n" + dataset);
     }
 
     private Dataset<Row> extractColumnFilteredDataset(SparkSession sparkSession, String sql) {
