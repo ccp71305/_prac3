@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
 import com.fasterxml.jackson.core.JsonFactory;
@@ -104,7 +105,8 @@ public class BookingProcessorTask {
                     List<ValidationError> errors;
                     switch (contextCode) {
                         case RAC:
-                            BookingRequestContract customerRequest = convertFromJson(responseString, BookingRequestContract.class);
+                            errors = new ArrayList<>();
+                            BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
                                 return true;
@@ -235,7 +237,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    private <T> T customDeserialize(Class<T> contractType, String responseString, List<ValidationError> errors) throws IOException {
+    private <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();
@@ -262,10 +264,7 @@ public class BookingProcessorTask {
             }
         });
         mapper.registerModule(simpleModule);
-        if (responseString == null) {
-            return null;
-        }
-        JsonParser parser = factory.createParser(responseString);
+        JsonParser parser = factory.createParser(receivedMessage);
         return mapper.readValue(parser, contractType);
     }
 

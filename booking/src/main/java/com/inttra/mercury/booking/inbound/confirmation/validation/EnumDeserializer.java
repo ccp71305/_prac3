@@ -32,7 +32,7 @@ public class EnumDeserializer extends StdDeserializer {
             Class<Enum> clazz = (Class<Enum>) _valueClass;
             Enum[] values = clazz.getEnumConstants();
             for (Enum v : values) {
-                if (input != null && input.equals(v.toString())) {
+                if (input != null && input.equals(v.name())) {
                     return v;
                 }
             }
