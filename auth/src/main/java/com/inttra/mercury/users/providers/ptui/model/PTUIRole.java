@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PTUIRole {
-    String id;
-    String name;
-    String description;
+    private String id;
+    private String name;
+    private String description;
 }

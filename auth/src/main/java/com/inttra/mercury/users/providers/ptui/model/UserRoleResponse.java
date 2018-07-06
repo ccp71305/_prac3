@@ -18,12 +18,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserRoleResponse {
-    List<PTUIRole> existingRoles;
-    List<PTUIRole> possibleRoles;
-    List<PTUIRole> newRoles;
-    Integer userId;
-    Integer companyId;
-    Integer loggedInUserId;
-    Integer loggedInCompanyId;
-    Boolean isPrivileged;
+    private List<PTUIRole> existingRoles;
+    private List<PTUIRole> possibleRoles;
+    private List<PTUIRole> newRoles;
+    private Integer userId;
+    private Integer companyId;
+    private Integer loggedInUserId;
+    private Integer loggedInCompanyId;
+    private Boolean isPrivileged;
 }

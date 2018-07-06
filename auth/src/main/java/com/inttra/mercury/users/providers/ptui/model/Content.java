@@ -16,6 +16,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Content {
-    UserRoleResponse userRoleResponse;
-    UserEditResponse userEditViewResponse;
+    private UserRoleResponse userRoleResponse;
+    private UserEditResponse userEditViewResponse;
 }

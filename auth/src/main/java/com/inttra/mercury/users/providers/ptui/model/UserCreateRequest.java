@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserCreateRequest {
-    PTUIUser user;
-    String loggedInUserId;
-    String loggedInCompanyId;
+    private PTUIUser user;
+    private String loggedInUserId;
+    private String loggedInCompanyId;
 }

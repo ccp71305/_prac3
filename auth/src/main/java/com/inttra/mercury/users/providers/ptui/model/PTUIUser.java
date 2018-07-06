@@ -18,11 +18,11 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PTUIUser {
-    Integer userId;
-    String loginName;
-    String companyName;
-    String companyId;
-    String userAccountStatus;
-    ContactDetails contactDetails;
-    List<PTUIRole> roles;
+    private Integer userId;
+    private String loginName;
+    private String companyName;
+    private String companyId;
+    private String userAccountStatus;
+    private ContactDetails contactDetails;
+    private List<PTUIRole> roles;
 }

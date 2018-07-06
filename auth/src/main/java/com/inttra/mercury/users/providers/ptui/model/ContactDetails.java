@@ -16,12 +16,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ContactDetails {
-    String firstName;
-    String middleName;
-    String surName;
-    String primaryPhone;
-    String mobilePhone;
-    String fax;
-    String emailAddress;
-    String alternatePhone;
+    private String firstName;
+    private String middleName;
+    private String surName;
+    private String primaryPhone;
+    private String mobilePhone;
+    private String fax;
+    private String emailAddress;
+    private String alternatePhone;
 }

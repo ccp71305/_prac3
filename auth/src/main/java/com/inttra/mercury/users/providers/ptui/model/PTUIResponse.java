@@ -17,9 +17,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PTUIResponse {
-    String status;
-    String errorcode;
-    String errordescription;
-    Content content;
-    String exceptions;
+    private String status;
+    private String errorcode;
+    private String errordescription;
+    private Content content;
+    private String exceptions;
 }

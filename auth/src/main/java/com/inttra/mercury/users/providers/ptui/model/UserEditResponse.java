@@ -16,5 +16,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserEditResponse {
-    PTUIUser user;
+    private PTUIUser user;
 }
