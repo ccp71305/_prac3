@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -639,5 +640,15 @@ public class Booking {
 		.filter(x -> x != null)
 		.collect(Collectors.toSet());
 	}
+
+	public BookingDetail getLatestCustomerBookingDetail() {
+	    final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
+	    List<BookingDetail> bookingDetailList = details.stream().filter(detail -> requestAmendStateList.contains(detail.getState()))
+            .collect(Collectors.toList());
+	    if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
+	        return bookingDetailList.get(bookingDetailList.size() - 1);
+        }
+        return null;
+    }
 
 }

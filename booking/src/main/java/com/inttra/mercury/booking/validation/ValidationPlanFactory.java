@@ -196,6 +196,7 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingEquipmentValidations::checkForHaulageDate);
 		rules.add(confirmPendingEquipmentValidations::checkReferenceLength);
 		rules.add(confirmPendingHeaderValidations::checkResponseType);
+		rules.add(bookerValidations::checkForBookerParty);
 
         return new ValidationPlan(rules);
     }
