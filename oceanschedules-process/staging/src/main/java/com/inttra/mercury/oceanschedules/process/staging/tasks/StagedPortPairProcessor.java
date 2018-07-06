@@ -247,14 +247,18 @@ public class StagedPortPairProcessor {
                 // Get port pairs with valid location ID (not null)
                 Dataset<Row> validLocations = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid location filter: %d", validLocations.count()));
+                portPairs.unpersist();
+                maxDates.unpersist();
 
                 // Get port pairs within valid date range
                 Dataset<Row> validDateRange = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES, VALID_DATES_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid date range filter: %d", validDateRange.count()));
+                validLocations.unpersist();
 
                 // Get port pairs that do not have the same origin and destination
                 Dataset<Row> validOriginDeparture = createDatasetFromSQL(sparkSession, SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid origin destination filter: %d", validOriginDeparture.count()));
+                validDateRange.unpersist();
 
                 createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
 
@@ -262,6 +266,7 @@ public class StagedPortPairProcessor {
                 long countOfValidPortPair = valid_pp.count();
                 informationLogger.addInfoLog(String.format("Found %d valid port pairs", countOfValidPortPair));
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
+                valid_pp.unpersist();
 
                 Dataset<Row> invalid_pp = createDatasetFromSQL(sparkSession, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
                 long countOfInvalidPortPair = invalid_pp.count();
