@@ -12,7 +12,6 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairPersister;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;
 import java.util.List;
@@ -46,9 +45,6 @@ public class ScheduleProcessTaskTest {
 
     @Mocked
     private FormatServiceImpl formatServiceImpl;
-
-    @Mocked
-    private PortPairPersister portPairPersister;
 
     @Mocked
     private EventLogger eventLogger;
@@ -89,13 +85,6 @@ public class ScheduleProcessTaskTest {
 
     @Before
     public void setUp() throws IOException {
-
-        portPairPersister = (new MockUp<PortPairPersister>() {
-            @Mock
-            public boolean savePortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode) {
-                return true;
-            }
-        }).getMockInstance();
 
         informationLogger = (new MockUp<InformationLogger>() {
             @Mock
@@ -164,7 +153,6 @@ public class ScheduleProcessTaskTest {
                 inboundScheduleGenerator,
                 portPairGenerator,
                 formatServiceImpl,
-                portPairPersister,
                 eventLogger,
                 config,
                 informationLogger);

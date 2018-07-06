@@ -40,7 +40,6 @@ public class ScheduleProcessorTask {
     private final InboundScheduleGenerator inboundScheduleGenerator;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
-    private final PortPairPersister portPairPersister;
     private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
     private final S3WorkspaceService s3WorkspaceService;
@@ -54,7 +53,6 @@ public class ScheduleProcessorTask {
                                  InboundScheduleGenerator inboundScheduleGenerator,
                                  PortPairGenerator portPairGenerator,
                                  FormatServiceImpl formatServiceImpl,
-                                 PortPairPersister portPairPersister,
                                  EventLogger eventLogger,
                                  OceanSchedulesInboundProcessorConfiguration config,
                                  InformationLogger informationLogger) {
@@ -63,7 +61,6 @@ public class ScheduleProcessorTask {
         this.inboundScheduleGenerator = inboundScheduleGenerator;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
-        this.portPairPersister = portPairPersister;
         this.eventLogger = eventLogger;
         this.config = config;
         this.informationLogger = informationLogger;
