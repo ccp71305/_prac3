@@ -495,26 +495,32 @@ public class StagedPortPairProcessor {
             //carrier id, conveyance reference number, vessel name, voyage number, load port UN Code, destination port UN Code
             Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber",
                     "loadPortUnLocCode", "destinationPortUnLocCode");
-            informationLogger.addInfoLog(tag + " -\n" + filteredRows);
+            informationLogger.addInfoLog(tag + " -\n" + convertDatasetToString(filteredRows));
         }
     }
 
     private void logInvalidPortPairs(SparkSession sparkSession) {
         Dataset<Row> dataset = sparkSession.sql(SQL_DUPLICATE_VOYAGE);
         informationLogger.addInfoLog("Count of port pairs with duplicate voyages = " + dataset.count());
-        informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + dataset);
+        informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + convertDatasetToString(dataset));
 
         dataset = sparkSession.sql(SQL_DUPLICATE_ARRIVAL_DATE);
         informationLogger.addInfoLog("Count of port pairs with duplicate arrival dates = " + dataset.count());
-        informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + dataset);
+        informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + convertDatasetToString(dataset));
 
         dataset = sparkSession.sql(SQL_DUPLICATE_DEPARTURE_DATE);
         informationLogger.addInfoLog("Count of port pairs with duplicate departure dates = " + dataset.count());
-        informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + dataset);
+        informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + convertDatasetToString(dataset));
 
         dataset = sparkSession.sql(SQL_DUPLICATE_PORT_PAIR);
         informationLogger.addInfoLog("Count of duplicate Port pairs = " + dataset.count());
-        informationLogger.addInfoLog("Port pairs with duplicate port pairs -\n" + dataset);
+        informationLogger.addInfoLog("Port pairs with duplicate port pairs -\n" + convertDatasetToString(dataset));
     }
 
+    private List<String> convertDatasetToString(Dataset<Row> dataset) {
+        if (dataset != null) {
+            return dataset.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
+        }
+        return Collections.emptyList();
+    }
 }
