@@ -252,7 +252,7 @@ public class StagedPortPairProcessorTest {
         Deencapsulation.invoke(stagedPortPairProcessor,
                 "validateAndSavePortPairs",
                 sourceBucket, s3CarrierSourceFolder, destinationBucket, s3CarrierDestinationFolder, scacCode, processDate);
-        assertTrue(createDatasetFromSQLCount.get() == 7);
+        assertTrue(createDatasetFromSQLCount.get() == 6);
     }
 
     /**

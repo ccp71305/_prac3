@@ -8,7 +8,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
@@ -119,6 +118,27 @@ public class StagedPortPairProcessor {
             "  and depnum = 1 " +
             "  and dupnum2 = 1 )";
     private static final String FINAL_INVALID_PORT_PAIRS_VIEW = "finalInvalidPortPairs";
+
+    private static final String SQL_DUPLICATE_VOYAGE =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
+            " from " + CATEGORIZED_PORTS_VIEW +
+            " where voynum > 1";
+
+    private static final String SQL_DUPLICATE_ARRIVAL_DATE =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
+            " from " + CATEGORIZED_PORTS_VIEW +
+            " where arrnum > 1";
+
+    private static final String SQL_DUPLICATE_DEPARTURE_DATE =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
+            " from " + CATEGORIZED_PORTS_VIEW +
+            " where depnum > 1";
+
+    private static final String SQL_DUPLICATE_PORT_PAIR =
+            " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
+            " from " + CATEGORIZED_PORTS_VIEW +
+            " where dupnum2 > 1";
+
     private static final StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairSchedule.class).schema().fields();
 
     private static final MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
@@ -242,35 +262,43 @@ public class StagedPortPairProcessor {
                 Dataset<Row> maxDates = createDatasetFromSQL(sparkSession, SQL_GET_MAX_REPROCESS_DATE, MAX_DATES_VIEW);
 
                 // Get port pairs to be used in this process.
-                createUsablePortPairDataset(sparkSession, maxDates, portPairs);
+                Dataset<Row> usablePortPairs = createUsablePortPairDataset(sparkSession, maxDates, portPairs);
+                portPairs.unpersist();
+                maxDates.unpersist();
 
                 // Get port pairs with valid location ID (not null)
                 Dataset<Row> validLocations = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid location filter: %d", validLocations.count()));
-                portPairs.unpersist();
-                maxDates.unpersist();
+                logDifferenceCount(usablePortPairs, validLocations, "Count of filtered out port pairs with invalid locations");
+                logDifferenceRows(usablePortPairs, validLocations, "Filtered out port pairs with invalid locations");
 
                 // Get port pairs within valid date range
                 Dataset<Row> validDateRange = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES, VALID_DATES_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid date range filter: %d", validDateRange.count()));
+                logDifferenceCount(validLocations, validDateRange, "Count of filtered out port pairs with invalid date range <= 90");
+                logDifferenceRows(validLocations, validDateRange, "Filtered out port pairs with invalid date range <= 90");
                 validLocations.unpersist();
 
                 // Get port pairs that do not have the same origin and destination
                 Dataset<Row> validOriginDeparture = createDatasetFromSQL(sparkSession, SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid origin destination filter: %d", validOriginDeparture.count()));
+                logDifferenceCount(validDateRange, validOriginDeparture, "Count of filtered out port pairs with matching locations");
+                logDifferenceRows(validDateRange, validOriginDeparture, "Filtered out port pairs with matching locations");
                 validDateRange.unpersist();
 
-                createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
+                //change of structure
+                Dataset<Row> appliedBusinessRules = createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
 
                 Dataset<Row> valid_pp = createDatasetFromSQL(sparkSession, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
+                logDifferenceCount(appliedBusinessRules, valid_pp, "Count of filtered out invalid port pairs");
+
+                //make queries to print why each port pair failed
+                logInvalidPortPairs(sparkSession);
+
                 long countOfValidPortPair = valid_pp.count();
                 informationLogger.addInfoLog(String.format("Found %d valid port pairs", countOfValidPortPair));
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
                 valid_pp.unpersist();
-
-                Dataset<Row> invalid_pp = createDatasetFromSQL(sparkSession, SQL_GET_INVALID_PORT_PAIRS, FINAL_INVALID_PORT_PAIRS_VIEW);
-                long countOfInvalidPortPair = invalid_pp.count();
-                informationLogger.addInfoLog(String.format("Found %d invalid port pairs", countOfInvalidPortPair));
             }
         }
     }
@@ -370,7 +398,7 @@ public class StagedPortPairProcessor {
         return dataset;
     }
 
-    private void createUsablePortPairDataset(SparkSession sparkSession,
+    private Dataset<Row> createUsablePortPairDataset(SparkSession sparkSession,
             Dataset<Row> maxDates,
             Dataset<Row> portPairs) {
         if (maxDates.count() > 0) {
@@ -380,10 +408,12 @@ public class StagedPortPairProcessor {
             dataset.persist(STORAGE_LEVEL);
             dataset.show(1);
             informationLogger.addInfoLog(String.format("Final usable port pair count: %d", dataset.count()));
+            return dataset;
         } else {
             informationLogger.addInfoLog("Using all port pairs");
             portPairs.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
             informationLogger.addInfoLog(String.format("Final usable port pair count: %d", portPairs.count()));
+            return portPairs;
         }
     }
 
@@ -450,4 +480,43 @@ public class StagedPortPairProcessor {
         return path;
     }
 
+    private void logDifferenceCount(Dataset<Row> dataset1, Dataset<Row> dataset2, String tag) {
+        if (dataset1 != null && dataset2 != null) {
+            informationLogger.addInfoLog(tag + " = " + Math.abs(dataset1.count() - dataset2.count()));
+        }
+    }
+
+    private void logDifferenceRows(Dataset<Row> dataset1, Dataset<Row> dataset2, String tag) {
+        if (dataset1 != null && dataset2 != null) {
+            //carrier id, conveyance reference number, vessel name, voyage number, load port UN Code, destination port UN Code
+            Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber",
+                    "loadPortUnLocCode", "destinationPortUnLocCode");
+            informationLogger.addInfoLog(tag + " -\n" + convertDatasetToString(filteredRows));
+        }
+    }
+
+    private void logInvalidPortPairs(SparkSession sparkSession) {
+        Dataset<Row> dataset = sparkSession.sql(SQL_DUPLICATE_VOYAGE);
+        informationLogger.addInfoLog("Count of port pairs with duplicate voyages = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + convertDatasetToString(dataset));
+
+        dataset = sparkSession.sql(SQL_DUPLICATE_ARRIVAL_DATE);
+        informationLogger.addInfoLog("Count of port pairs with duplicate arrival dates = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + convertDatasetToString(dataset));
+
+        dataset = sparkSession.sql(SQL_DUPLICATE_DEPARTURE_DATE);
+        informationLogger.addInfoLog("Count of port pairs with duplicate departure dates = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + convertDatasetToString(dataset));
+
+        dataset = sparkSession.sql(SQL_DUPLICATE_PORT_PAIR);
+        informationLogger.addInfoLog("Count of duplicate Port pairs = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate port pairs -\n" + convertDatasetToString(dataset));
+    }
+
+    private List<String> convertDatasetToString(Dataset<Row> dataset) {
+        if (dataset != null) {
+            return dataset.map(row -> row.mkString(), Encoders.STRING()).collectAsList();
+        }
+        return Collections.emptyList();
+    }
 }
