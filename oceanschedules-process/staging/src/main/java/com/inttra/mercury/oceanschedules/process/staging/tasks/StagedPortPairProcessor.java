@@ -298,6 +298,7 @@ public class StagedPortPairProcessor {
                 long countOfValidPortPair = valid_pp.count();
                 informationLogger.addInfoLog(String.format("Found %d valid port pairs", countOfValidPortPair));
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
+                valid_pp.unpersist();
             }
         }
     }
