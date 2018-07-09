@@ -515,21 +515,21 @@
             {{~#if Contract.creationDate }}
             <strong>CARRIER RESPONSE DATE</strong><br/>
             <span class="data_nopad">
-            Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}<br/><br/>
+            {{ Contract.creationDate.formattedDateWithTime }}<br/><br/>
             </span>
             {{~/if ~}}
 
             {{~#if Contract.vgmDueDate }}
             <strong>VGM CUT-OFF DATE</strong><br/>
             <span class="data_nopad">
-            VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}<br/><br/>
+            {{ Contract.vgmDueDate.formattedDateWithTime }}<br/><br/>
             </span>
             {{~/if ~}}
 
             {{~#if Contract.siDueDate }}
             <strong>SI DOCUMENT DUE DATE</strong><br/>
             <span class="data_nopad">
-            SI Document Due Date:  {{ Contract.siDueDate.formattedDate }}<br/><br/>
+            {{ Contract.siDueDate.formattedDate }}<br/><br/>
             </span>
             {{~/if ~}}
 
