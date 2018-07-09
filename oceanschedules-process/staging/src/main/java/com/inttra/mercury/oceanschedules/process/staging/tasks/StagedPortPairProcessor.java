@@ -291,6 +291,9 @@ public class StagedPortPairProcessor {
         conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
         conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorInstance());
         conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorCores());
+        if (!Strings.isNullOrEmpty(oceanSchedulesLoaderConfig.getSparkConfig().getTempDir())) {
+            conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getTempDir());
+        }
 
         // Non yaml configurable
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.
