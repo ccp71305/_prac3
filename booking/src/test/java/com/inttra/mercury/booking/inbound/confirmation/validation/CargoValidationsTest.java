@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
@@ -94,5 +95,30 @@ public class CargoValidationsTest {
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 3);
+    }
+
+    @Test
+    public void testCheckForPackageCount() {
+        List<ValidationError> errors =  new ArrayList<>();
+        PackageDetails packageDetails = PackageDetails.builder().typeValue(TestSupport.genRandomString("CODEVAL_"))
+            .typeDescription(TestSupport.genRandomString("DESC_")).build();
+        cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(1, errors.size());
+        Assert.assertEquals(errors.get(0).getKey(), "221110");
+
+        errors =  new ArrayList<>();
+        packageDetails = PackageDetails.builder().count(10).build();
+        cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(1, errors.size());
+        Assert.assertEquals(errors.get(0).getKey(), "221111");
+
+        errors =  new ArrayList<>();
+        packageDetails = PackageDetails.builder().typeValue(TestSupport.genRandomString("CODEVAL_"))
+            .typeDescription(TestSupport.genRandomString("DESC_")).count(10).build();
+        cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(0, errors.size());
     }
 }

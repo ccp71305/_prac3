@@ -189,6 +189,7 @@ MAIN CARRIAGE:
 OUTER PACK 1 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
+   Number of Packages:  1
    Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_DVKJcnoK4
 
@@ -224,6 +225,7 @@ OUTER PACK 1 DETAILS:
 OUTER PACK 2 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
+   Number of Packages:  1
    Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_2Qdwm3FYs
 

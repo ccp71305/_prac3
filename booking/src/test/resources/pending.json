@@ -279,7 +279,7 @@
     "lineNumber": 3927,
     "outerPackage": {
       "packageDetails": {
-        "count": null,
+        "count": 1,
         "typeCode": "ShortName",
         "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
@@ -353,7 +353,7 @@
     "lineNumber": 3862,
     "outerPackage": {
       "packageDetails": {
-        "count": null,
+        "count": 1,
         "typeCode": "ShortName",
         "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
