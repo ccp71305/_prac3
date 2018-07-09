@@ -52,7 +52,7 @@ public class CargoValidations {
     }
 
     public void checkForCargoPackageCount(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors ) {
-        if(!Strings.isNullOrEmpty(packageDetails.getTypeValue()) || !Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+        if (!Strings.isNullOrEmpty(packageDetails.getTypeValue()) || !Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
             if(packageDetails.getCount() == null || packageDetails.getCount() == 0) {
                 errors.add(ValidationError.builder(cargoMessages, ERROR_221110).actualLength(loopIndex).build());
             }
