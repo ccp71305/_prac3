@@ -298,7 +298,6 @@ public class StagedPortPairProcessor {
 
                 //make queries to print why each port pair failed
                 logInvalidPortPairs(sparkSession);
-                logDifferenceRows(appliedBusinessRules, valid_pp, "Filtered out invalid port pairs");
 
                 long countOfValidPortPair = valid_pp.count();
                 informationLogger.addInfoLog(String.format("Found %d valid port pairs", countOfValidPortPair));
