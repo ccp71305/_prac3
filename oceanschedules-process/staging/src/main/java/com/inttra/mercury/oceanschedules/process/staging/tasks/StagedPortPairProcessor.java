@@ -8,7 +8,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
@@ -264,31 +263,28 @@ public class StagedPortPairProcessor {
 
                 // Get port pairs to be used in this process.
                 Dataset<Row> usablePortPairs = createUsablePortPairDataset(sparkSession, maxDates, portPairs);
+                portPairs.unpersist();
+                maxDates.unpersist();
 
                 // Get port pairs with valid location ID (not null)
                 Dataset<Row> validLocations = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid location filter: %d", validLocations.count()));
-                logDifferenceCount(maxDates, validLocations, "Filtered out port pairs with invalid locations");
-                portPairs.unpersist();
-                maxDates.unpersist();
                 logDifferenceCount(usablePortPairs, validLocations, "Count of filtered out port pairs with invalid locations");
                 logDifferenceRows(usablePortPairs, validLocations, "Filtered out port pairs with invalid locations");
 
                 // Get port pairs within valid date range
                 Dataset<Row> validDateRange = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES, VALID_DATES_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid date range filter: %d", validDateRange.count()));
-                logDifferenceCount(validLocations, validDateRange, "Filtered out port pairs with invalid date range");
-                validLocations.unpersist();
                 logDifferenceCount(validLocations, validDateRange, "Count of filtered out port pairs with invalid date range <= 90");
                 logDifferenceRows(validLocations, validDateRange, "Filtered out port pairs with invalid date range <= 90");
+                validLocations.unpersist();
 
                 // Get port pairs that do not have the same origin and destination
                 Dataset<Row> validOriginDeparture = createDatasetFromSQL(sparkSession, SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
                 informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid origin destination filter: %d", validOriginDeparture.count()));
-                validDateRange.unpersist();
-                logDifferenceCount(validOriginDeparture, validDateRange, "Filtered out port pairs with matching locations");
                 logDifferenceCount(validDateRange, validOriginDeparture, "Count of filtered out port pairs with matching locations");
                 logDifferenceRows(validDateRange, validOriginDeparture, "Filtered out port pairs with matching locations");
+                validDateRange.unpersist();
 
                 //change of structure
                 Dataset<Row> appliedBusinessRules = createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
