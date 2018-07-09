@@ -53,4 +53,6 @@ public class SparkConfig {
     @NotNull
     @Min(1)
     private Integer outputPartitionCount;
+
+    private String tempDir;
 }
