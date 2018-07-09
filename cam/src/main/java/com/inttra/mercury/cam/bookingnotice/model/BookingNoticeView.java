@@ -48,6 +48,21 @@ public class BookingNoticeView implements BookingEventHandler {
     }
 
     @Override
+    public void onAmendRejected(BookingEvent.AmendRejected amendRejected) {
+        valid = false;
+    }
+
+    @Override
+    public void onConfirmRejected(BookingEvent.ConfirmRejected confirmRejected) {
+        valid = false;
+    }
+
+    @Override
+    public void onCancelRejected(BookingEvent.CancelRejected cancelRejected) {
+        valid = false;
+    }
+
+    @Override
     public void onExternallyConfirmed(BookingEvent.ExternallyConfirmed confirmed) {
         this.externallyConfirmed = true;
     }

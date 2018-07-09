@@ -38,4 +38,34 @@ public class ValidationView implements BookingEventHandler {
             responseErrors.add(error);
         }
     }
+
+    @Override
+    public void onAmendRejected(BookingEvent.AmendRejected amendRejected) {
+        for (String reason : amendRejected.getReasons()) {
+            final BookingNoticeError error = BookingNoticeError.builder()
+                    .message(reason)
+                    .build();
+            responseErrors.add(error);
+        }
+    }
+
+    @Override
+    public void onCancelRejected(BookingEvent.CancelRejected cancelRejected) {
+        for (String reason : cancelRejected.getReasons()) {
+            final BookingNoticeError error = BookingNoticeError.builder()
+                    .message(reason)
+                    .build();
+            responseErrors.add(error);
+        }
+    }
+
+    @Override
+    public void onConfirmRejected(BookingEvent.ConfirmRejected confirmRejected) {
+        for (String reason : confirmRejected.getReasons()) {
+            final BookingNoticeError error = BookingNoticeError.builder()
+                    .message(reason)
+                    .build();
+            responseErrors.add(error);
+        }
+    }
 }

@@ -1,8 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -14,11 +16,15 @@ import java.util.List;
 import java.util.Optional;
 
 public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingProcessingRule {
+    private final ViewRecovery viewRecovery;
     private final ContainerCalculator containerCalculator;
     private final Clock clock;
 
     @Inject
-    public ExternalConfirmAmendBookingProcessingRule(ContainerCalculator containerCalculator, Clock clock) {
+    public ExternalConfirmAmendBookingProcessingRule(ViewRecovery viewRecovery,
+                                                     ContainerCalculator containerCalculator,
+                                                     Clock clock) {
+        this.viewRecovery = viewRecovery;
         this.containerCalculator = containerCalculator;
         this.clock = clock;
     }
@@ -35,6 +41,7 @@ public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingPr
             Optional<BookingNotice> amend = bookingNotices.stream()
                     .filter(BookingState::isExternalSource)
                     .filter(BookingState::isAmend)
+                    .filter(bookingNotice -> viewRecovery.recover(bookingNotice, BookingNoticeView::new).isValid())
                     .filter(bookingNoticeAmend -> (bookingNoticeAmend.getCreatedDateTimeUTC().isBefore(bookingNoticeConfirm.getCreatedDateTimeUTC()) ||
                             bookingNoticeAmend.getCreatedDateTimeUTC().isEqual(bookingNoticeConfirm.getCreatedDateTimeUTC())))
                     .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
