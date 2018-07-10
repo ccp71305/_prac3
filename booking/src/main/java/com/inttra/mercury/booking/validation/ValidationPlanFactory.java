@@ -198,6 +198,7 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingHeaderValidations::checkResponseType);
 		rules.add(bookerValidations::checkForBookerParty);
 		rules.add(confirmPendingEquipmentValidations::checkForNumberOfContainers);
+		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
 
         return new ValidationPlan(rules);
     }
