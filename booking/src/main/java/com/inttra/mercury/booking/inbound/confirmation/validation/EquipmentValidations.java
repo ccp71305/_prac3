@@ -52,6 +52,7 @@ public class EquipmentValidations {
     private static final String ERROR_224145 = "224145";
     private static final String ERROR_224147 = "224147";
     private static final String ERROR_999990 = "999990";
+    private static final String ERROR_206763 = "206763";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -171,6 +172,20 @@ public class EquipmentValidations {
                 .build());
         }
         return Collections.emptyList();
+    }
+
+    public List<ValidationError> checkForNumberOfContainers(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+        List<ValidationError> errorList = new ArrayList<>();
+        for (int index = 0; index < confirmPendingMessage.calcEquipment().size(); index++) {
+            Equipment equipment = confirmPendingMessage.calcEquipment().get(index);
+            if (equipment != null && !Strings.isNullOrEmpty(equipment.getIdentifierValue()) && equipment.getCount() != 1) {
+                errorList.add(ValidationError.builder(messages, ERROR_206763).invalidFieldValue(String.valueOf(equipment.getCount()))
+                    .actualLength(index + 1).equipmentSizeCodeType(Optional.ofNullable(equipment)
+                        .map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue)
+                        .orElse("")).identifierValue(equipment.getIdentifierValue()).build());
+            }
+        }
+        return errorList;
     }
 
     @Data
