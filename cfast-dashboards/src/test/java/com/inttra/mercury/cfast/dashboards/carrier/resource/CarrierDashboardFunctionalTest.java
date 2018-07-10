@@ -12,7 +12,10 @@ import com.inttra.mercury.cfast.ddbmodel.Audit;
 import com.inttra.mercury.cfast.ddbmodel.Contract;
 import com.inttra.mercury.cfast.ddbmodel.Forecast;
 import com.inttra.mercury.cfast.ddbmodel.MqcType;
+import com.inttra.mercury.cfast.ddbmodel.RateType;
+import com.inttra.mercury.cfast.ddbmodel.Seaport;
 import com.inttra.mercury.cfast.ddbmodel.Supply;
+import com.inttra.mercury.cfast.ddbmodel.SupplyBy;
 import com.inttra.mercury.cfast.ddbmodel.SupplyDetails;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
@@ -126,7 +129,7 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
         //given
         final Contract contract = createContract(100);
         final Supply supply1 = createSupply(100, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract.getUniqueId());
-        final Supply supply2 = createSupply(200, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract.getUniqueId());
+        final Supply supply2 = createSupply(200, CARRIER_ID, SERVICE_ID, TRADE_LANE, contract.getUniqueId(), 22);
         processData(contract, supply1, supply2);
 
         //when
@@ -217,7 +220,10 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
                 .contractId(supply.getDetails().getContractId())
                 .tradeLane(supply.getDetails().getTradeLane())
                 .qty(supply.getTeuQuantity())
+                .yearAndWeek(supply.getYearAndWeek())
+                .rateType(supply.getRateType())
                 .version(supply.getVersion())
+                .portOfLoad(supply.getPort() != null ? supply.getPort().getLocationId() : LightSupply.NO_PORT)
                 .build();
     }
 
@@ -251,19 +257,26 @@ public class CarrierDashboardFunctionalTest extends TestFixture {
     }
 
     private Supply createSupply(int quantity, int carrierId, int serviceId, String tradeLane, String contractId) {
+        return createSupply(quantity, carrierId, serviceId, tradeLane, contractId, LightSupply.NO_PORT);
+    }
+
+    private Supply createSupply(int quantity, int carrierId, int serviceId, String tradeLane, String contractId, int portOfLoad) {
         return Supply.builder()
                 .uniqueId(UUID.randomUUID().toString())
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .yearAndWeek(YEAR_AND_WEEK)
+                .rateType(RateType.FAK)
                 .teuQuantity(quantity)
                 .details(SupplyDetails.builder()
                         .tradeLane(tradeLane)
                         .contractId(contractId)
                         .carrierParticipantId(carrierId)
+                        .supplyBy(portOfLoad != LightSupply.NO_PORT ? SupplyBy.PORT : SupplyBy.SERVICE)
                         .serviceId(serviceId).build())
                 .audit(Audit.builder()
                         .createdDateUtc(AUDIT_TIME)
                         .lastModifiedDateUtc(AUDIT_TIME).build())
+                .port(portOfLoad != LightSupply.NO_PORT ? Seaport.builder().locationId(portOfLoad).build() : null)
                 .version(0)
                 .build();
     }
