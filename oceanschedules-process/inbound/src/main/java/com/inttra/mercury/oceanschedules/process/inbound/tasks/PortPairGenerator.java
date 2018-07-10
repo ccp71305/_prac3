@@ -141,16 +141,14 @@ public class PortPairGenerator {
         for (Port origin : loadPorts) {
             if (origin.getDepartureDate() != null) {
                 for (Port destination : destinationPorts) {
-                    if (destination.getArrivalDate() != null && destination.getArrivalDate().isAfter(origin.getDepartureDate())) {
-                        PortPairSchedule portPairScheduleClone = SerializationUtils.clone(portPairSchedule);
-                        setOriginPortPairScheduleValues(origin, portPairScheduleClone);
-                        setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
-                        setScheduleId(portPairScheduleClone);
-                        if (portPairSchedules.contains(portPairScheduleClone)) {
-                            informationLogger.addErrorLog(String.format("Overwriting existing Port Pair %s", portPairScheduleClone.toString()));
-                        }
-                        portPairSchedules.add(portPairScheduleClone);
+                    PortPairSchedule portPairScheduleClone = SerializationUtils.clone(portPairSchedule);
+                    setOriginPortPairScheduleValues(origin, portPairScheduleClone);
+                    setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
+                    setScheduleId(portPairScheduleClone);
+                    if (portPairSchedules.contains(portPairScheduleClone)) {
+                        informationLogger.addErrorLog(String.format("Overwriting existing Port Pair %s", portPairScheduleClone.toString()));
                     }
+                    portPairSchedules.add(portPairScheduleClone);
                 }
             }
         }
