@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -108,7 +109,8 @@ public class ScheduleProcessorTask {
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
+                        String logPath = getLogPath(metaData, config.getS3LogPath());
+                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
                 }
@@ -170,4 +172,11 @@ public class ScheduleProcessorTask {
         );
     }
 
+    private String getLogPath(MetaData metaData, String logPath){
+        Projection projection = metaData.getProjections();
+        if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
+            return logPath;
+        }
+        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getEdiId();
+    }
 }

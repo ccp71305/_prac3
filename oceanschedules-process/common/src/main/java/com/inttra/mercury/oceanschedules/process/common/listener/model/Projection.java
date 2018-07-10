@@ -13,4 +13,7 @@ public class Projection {
 
     private String formatId;
     private String scac;
+    private String ediId;
+    private String documentControlNumber;
+    private String interchangeControlReferenceNumber;
 }
