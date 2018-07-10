@@ -2,8 +2,6 @@ package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.common.base.Charsets;
@@ -23,16 +21,13 @@ import org.apache.commons.lang3.SerializationUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairValidation.validatePortPair;
 
@@ -76,9 +71,9 @@ public class PortPairGenerator {
                     canonicalSchedulesMap
                             .forEach((key, canonicalSchedule) -> {
                                 try {
-                                    Set<PortPairSchedule> portPairSet = getPortPairs(canonicalSchedule);
-                                    portPairs.addAll(portPairSet);
-                                    informationLogger.addInfoLog(String.format("Added %d port pairs for schedule %s", portPairSet.size(), key));
+                                    List<PortPairSchedule> portPairList = getPortPairs(canonicalSchedule);
+                                    portPairs.addAll(portPairList);
+                                    informationLogger.addInfoLog(String.format("Added %d port pairs for schedule %s", portPairList.size(), key));
                                 } catch (Exception e) {
                                     log.error("Could not create port pairs for schedule {}", key, e);
                                 }
@@ -126,52 +121,26 @@ public class PortPairGenerator {
         }
     }
 
-    public Map<String, List<PortPairSchedule>> createPortPairByScacCode(List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
-        Map<String, Set<PortPairSchedule>> portPairSchedules = new HashMap<>();
-        informationLogger.addInfoLog(String.format("Creating Port Pairs From Schedules"));
-        portPairSchedules = createPortPairMap(portPairSchedules, canonicalSchedules);
-        List<PortPairSchedule> portPairScheduleList = portPairSchedules.values().stream().flatMap(x -> x.stream()).collect(Collectors.toList());
-        informationLogger.addInfoLog(String.format("Port Pair Schedules before validation: %d", portPairScheduleList.size()));
-        portPairScheduleList = validatePortPair(portPairScheduleList, informationLogger);
-        informationLogger.addInfoLog(String.format("Port Pair Schedules after validation: %d", portPairScheduleList.size()));
-        if (!portPairScheduleList.isEmpty()) {
-            Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = new HashMap<>();
-            portPairSchedulesByScacCode = createPortPairByScacCode(portPairSchedulesByScacCode, portPairScheduleList);
-            if (!portPairSchedulesByScacCode.isEmpty()) {
-                return portPairSchedulesByScacCode;
-            }
-        }
-        return null;
+    private List<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
+        List<Port> loadPorts = new ArrayList<>();
+        List<Port> destinationPorts = new ArrayList<>();
+        getCanonicalPortsByType(canonicalSchedule, loadPorts, destinationPorts);
+
+        List<PortPairSchedule> portPairSchedules = new ArrayList<>(buildPortPairSchedules(canonicalSchedule, loadPorts, destinationPorts));
+        portPairSchedules = validatePortPair(portPairSchedules, informationLogger);
+        return  portPairSchedules;
     }
 
-    private Set<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
-        PortPairSchedule portPairSchedule = new PortPairSchedule();
+    private Set<PortPairSchedule> buildPortPairSchedules(CanonicalSchedule schedule,
+                                                         List<Port> loadPorts,
+                                                         List<Port> destinationPorts) throws IllegalAccessException, InvocationTargetException {
         //Copies all properties with same name from Canonical Schedule to Port Pair Schedule
-        BeanUtils.copyProperties(portPairSchedule, canonicalSchedule);
+        PortPairSchedule portPairSchedule = new PortPairSchedule();
+        BeanUtils.copyProperties(portPairSchedule, schedule);
         Set<PortPairSchedule> portPairSchedules = new HashSet<>();
-        Multimap<Port, Port> originDeparturePermutations = HashMultimap.create();
-        Set<Port> portsSet = new LinkedHashSet<>(canonicalSchedule.getPorts());
-        List<Port> ports = new ArrayList<>(portsSet);
-        for (int i = 0; i < ports.size(); i++) {
-            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()) ||
-                    (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(ports.get(i).getPortType()))) {
-                for (int c = i + 1; c < ports.size(); c++) {
-                    if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()) ||
-                            (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ports.get(c).getPortType()))) {
-                        originDeparturePermutations.put(ports.get(i), ports.get(c));
-                    }
-                }
-            }
-        }
-        buildPortPairSchedules(originDeparturePermutations, portPairSchedules, portPairSchedule);
-        return portPairSchedules;
-    }
-
-    private void buildPortPairSchedules(Multimap<Port, Port> originDeparturePermutations, Set<PortPairSchedule> portPairSchedules, PortPairSchedule portPairSchedule) {
-        if (originDeparturePermutations != null) {
-            originDeparturePermutations.keySet().forEach((Port origin) -> {
-                Collection<Port> destinationValues = originDeparturePermutations.get(origin);
-                destinationValues.forEach((Port destination) -> {
+        for (Port origin : loadPorts) {
+            if (origin.getDepartureDate() != null) {
+                for (Port destination : destinationPorts) {
                     PortPairSchedule portPairScheduleClone = SerializationUtils.clone(portPairSchedule);
                     setOriginPortPairScheduleValues(origin, portPairScheduleClone);
                     setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
@@ -180,9 +149,10 @@ public class PortPairGenerator {
                         informationLogger.addErrorLog(String.format("Overwriting existing Port Pair %s", portPairScheduleClone.toString()));
                     }
                     portPairSchedules.add(portPairScheduleClone);
-                });
-            });
+                }
+            }
         }
+        return portPairSchedules;
     }
 
     private void setScheduleId(PortPairSchedule portPairScheduleClone) {
@@ -216,29 +186,21 @@ public class PortPairGenerator {
         portPairScheduleClone.setDestinationPortActualArrivalIndicator(destination.getActualArrivalIndicator());
     }
 
-    private Map<String, Set<PortPairSchedule>> createPortPairMap(Map<String, Set<PortPairSchedule>> portPairSchedules,
-                                                                 List<CanonicalSchedule> canonicalSchedules) throws IllegalAccessException, InvocationTargetException {
-        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
-            String scacCode = canonicalSchedule.getScacCode();
-            String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
-            String key = scacCode + "_" + conveyanceReferenceNumber;
-            if (portPairSchedules.containsKey(key)) {
-                informationLogger.addWarnLog(String.format("Overwriting existing Conveyance Reference Number %s", key));
-            }
-            portPairSchedules.put(key, getPortPairs(canonicalSchedule));
+    private void getCanonicalPortsByType(CanonicalSchedule schedule,
+                                         List<Port> loadPorts,
+                                         List<Port> destinationPorts) {
+        if (schedule == null || loadPorts == null || destinationPorts == null) {
+            return;
         }
-        return portPairSchedules;
-    }
-
-    private Map<String, List<PortPairSchedule>> createPortPairByScacCode(Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode,
-                                                                         List<PortPairSchedule> portPairScheduleList) {
-        for (PortPairSchedule portPairSchedule : portPairScheduleList) {
-            String scacCode = portPairSchedule.getScacCode();
-            if (portPairSchedulesByScacCode.get(scacCode) == null) {
-                portPairSchedulesByScacCode.put(scacCode, new ArrayList<>());
+        schedule.getPorts().forEach( port -> {
+            String portType = port.getPortType();
+            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(portType) ||
+                    CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(portType)) {
+                loadPorts.add(port);
+            } else if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(portType) ||
+                    CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(portType)) {
+                destinationPorts.add(port);
             }
-            portPairSchedulesByScacCode.get(scacCode).add(portPairSchedule);
-        }
-        return portPairSchedulesByScacCode;
+        });
     }
 }
