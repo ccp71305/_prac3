@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -16,6 +17,8 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -53,6 +56,7 @@ public class EquipmentValidations {
     private static final String ERROR_224147 = "224147";
     private static final String ERROR_999990 = "999990";
     private static final String ERROR_206763 = "206763";
+    private static final String ERROR_206590 = "206590";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -119,6 +123,16 @@ public class EquipmentValidations {
             }
         }
         return  validationErrorList;
+    }
+
+    public List<ValidationError> checkForHaulageArrangementcode(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+        List<ValidationError> validationErrorList = new ArrayList<>();
+        Set<String> haulageArrangementCodeSet = confirmPendingMessage.calcEquipment().stream().map(x -> {
+            return Optional.ofNullable(x.getHaulage()).map(EquipmentHaulage::getArrangement).orElse("");}).collect(Collectors.toSet());
+        if(haulageArrangementCodeSet.size() > 1) {
+            validationErrorList.add(ValidationError.builder(messages, ERROR_206590).build());
+        }
+        return validationErrorList;
     }
 
     public List<ValidationError> checkForHaulageDate(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {

@@ -209,6 +209,65 @@ public class EquipmentValidationsTest {
     }
 
     @Test
+    public void testCheckForHaulageArrangeCode(){
+
+        Equipment equipment1 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .arrangement("ABC")
+                .build()).build();
+        Equipment equipment2 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .arrangement("ABCD")
+                .build()).build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
+        rules.add(equipmentValidations::checkForHaulageArrangementcode);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        String errorText = "Equipment Haulage Arrangement Code must be same for all Equipment Groups.";
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assert.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
+    }
+
+    @Test
+    public void testCheckForHaulageArrangeCode_MissingArrangemendcode(){
+
+        Equipment equipment1 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .arrangement("ABC")
+                .build()).build();
+        Equipment equipment2 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .build()).build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
+        rules.add(equipmentValidations::checkForHaulageArrangementcode);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        String errorText = "Equipment Haulage Arrangement Code must be same for all Equipment Groups.";
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assert.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
+    }
+
+    @Test
+    public void testCheckForHaulageArrangeCode_NoArrangemendcode(){
+
+        Equipment equipment1 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .build()).build();
+        Equipment equipment2 = Equipment.builder().build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
+        rules.add(equipmentValidations::checkForHaulageArrangementcode);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(0, validationContext.getValidationErrors().size());
+    }
+
+
+    @Test
     public void testCheckForContainerNetWeight_InvalidWeight() {
         Equipment equipment;
         EquipmentSizeCode equipmentSizeCode;
