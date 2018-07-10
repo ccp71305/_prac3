@@ -182,24 +182,24 @@ public class StagedPortPairProcessor {
             final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(LocalDateTime.now());
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
-            final String loaderFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingTempPath();
-            final String loaderArchiveFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingArchivePath();
+            final String stagingTempFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingTempPath();
+            final String stagingArchiveFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingArchivePath();
             final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
 
             final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scac);
-            final String carrierLoaderFolder = concatenateByS3PathDelimiter(loaderFolder, scac);
-            final String carrierLoaderArchiveFolder = concatenateByS3PathDelimiter(loaderArchiveFolder, scac);
+            final String carrierStagingTempFolder = concatenateByS3PathDelimiter(stagingTempFolder, scac);
+            final String carrierStagingArchiveFolder = concatenateByS3PathDelimiter(stagingArchiveFolder, scac);
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
-            if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierLoaderFolder)) {
+            if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierStagingTempFolder)) {
                 informationLogger.addInfoLog("OS Stage File Processor - No files to process - Completed Successfully");
                 return;
             }
 
-            validateAndSavePortPairs(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
-            informationLogger.addInfoLog("OS Stage Files saved to S3 successfully");
-            moveLoaderFilesToArchive(s3WorkspaceBucket, carrierLoaderFolder, s3WorkspaceBucket, carrierLoaderArchiveFolder);
-            informationLogger.addInfoLog("OS Stage Files moved to archive successfully");
+            validateAndSavePortPairs(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
+
+            moveLoaderFilesToArchive(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierStagingArchiveFolder);
+
             informationLogger.addInfoLog("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
             informationLogger.addWarnLog("OS Stage File Processor - Failed");
@@ -210,7 +210,7 @@ public class StagedPortPairProcessor {
     private boolean moveStagingFilesToLoader(String sourceBucket,
             String carrierStagingFolder,
             String destinationBucket,
-            String carrierLoaderFolder) {
+            String carrierStagingTempFolder) {
         ObjectListing s3CarrierStagingObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierStagingFolder, null);
         if (s3CarrierStagingObjects == null || s3CarrierStagingObjects.getObjectSummaries().size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierStagingFolder);
@@ -218,33 +218,35 @@ public class StagedPortPairProcessor {
             return false;
         }
 
+        informationLogger.addInfoLog(String.format("Moving files from %s to %s", carrierStagingFolder, carrierStagingTempFolder));
         List<S3ObjectSummary> objectSummaries = s3CarrierStagingObjects.getObjectSummaries();
         for (S3ObjectSummary objectSummary : objectSummaries) {
-            String destinationKey = objectSummary.getKey().replace(carrierStagingFolder, carrierLoaderFolder);
+            String destinationKey = objectSummary.getKey().replace(carrierStagingFolder, carrierStagingTempFolder);
             s3WorkspaceService.copyObject(objectSummary.getBucketName(), objectSummary.getKey(), destinationBucket, destinationKey);
             s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
         }
-        informationLogger.addInfoLog(String.format("Moved files from %s to S3 Path %s", carrierStagingFolder, carrierLoaderFolder));
+        informationLogger.addInfoLog("Move completed");
         return true;
     }
 
     private void moveLoaderFilesToArchive(String sourceBucket,
-            String carrierLoaderFolder,
+            String carrierStagingTempFolder,
             String destinationBucket,
-            String carrierLoaderArchiveFolder) throws IOException {
-        ObjectListing s3CarrierLoaderObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierLoaderFolder, null);
+            String carrierStagingArchiveFolder) throws IOException {
+        ObjectListing s3CarrierLoaderObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierStagingTempFolder, null);
         if (s3CarrierLoaderObjects == null || s3CarrierLoaderObjects.getObjectSummaries().size() == 0) {
-            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierLoaderFolder);
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierStagingTempFolder);
             throw new IOException(String.format("Could not find loader files in S3 Path %s", s3Location));
         }
 
+        informationLogger.addInfoLog(String.format("Moving files from %s to %s", carrierStagingTempFolder, carrierStagingArchiveFolder));
         List<S3ObjectSummary> objectSummaries = s3CarrierLoaderObjects.getObjectSummaries();
         for (S3ObjectSummary objectSummary : objectSummaries) {
-            String destinationKey = objectSummary.getKey().replace(carrierLoaderFolder, carrierLoaderArchiveFolder);
+            String destinationKey = objectSummary.getKey().replace(carrierStagingTempFolder, carrierStagingArchiveFolder);
             s3WorkspaceService.copyObject(objectSummary.getBucketName(), objectSummary.getKey(), destinationBucket, destinationKey);
             s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
         }
-        informationLogger.addInfoLog(String.format("Moved files from %s to S3 Path %s", carrierLoaderFolder, carrierLoaderArchiveFolder));
+        informationLogger.addInfoLog("Move completed");
     }
 
     private void validateAndSavePortPairs(String sourceBucket,
@@ -268,27 +270,27 @@ public class StagedPortPairProcessor {
 
                 // Get port pairs with valid location ID (not null)
                 Dataset<Row> validLocations = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_LOCATIONS, VALID_LOCATIONS_VIEW);
-                informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid location filter: %d", validLocations.count()));
-                logDifferenceCount(usablePortPairs, validLocations, "Count of filtered out port pairs with invalid locations");
-                //logDifferenceRows(usablePortPairs, validLocations, "Filtered out port pairs with invalid locations");
+                informationLogger.addInfoLog(String.format("Valid Port Pairs after removing invalid locations: %d", validLocations.count()));
+                logDifferenceCount(usablePortPairs, validLocations, "Count of port pairs with invalid locations");
+                logDifferenceRows(usablePortPairs, validLocations, "Port pairs with invalid locations");
 
                 // Get port pairs within valid date range
                 Dataset<Row> validDateRange = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES, VALID_DATES_VIEW);
-                informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid date range filter: %d", validDateRange.count()));
-                logDifferenceCount(validLocations, validDateRange, "Count of filtered out port pairs with invalid date range <= 90");
-                //logDifferenceRows(validLocations, validDateRange, "Filtered out port pairs with invalid date range <= 90");
+                informationLogger.addInfoLog(String.format("Valid Port Pairs after removing invalid date ranges: %d", validDateRange.count()));
+                logDifferenceCount(validLocations, validDateRange, "Count of port pairs with invalid date range (transit time > 90)");
+                logDifferenceRows(validLocations, validDateRange, "Port pairs with invalid date range (transit time > 90)");
 
                 // Get port pairs that do not have the same origin and destination
                 Dataset<Row> validOriginDeparture = createDatasetFromSQL(sparkSession, SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
-                informationLogger.addInfoLog(String.format("Valid Port Pairs after invalid origin destination filter: %d", validOriginDeparture.count()));
-                logDifferenceCount(validDateRange, validOriginDeparture, "Count of filtered out port pairs with matching locations");
-                //logDifferenceRows(validDateRange, validOriginDeparture, "Filtered out port pairs with matching locations");
+                informationLogger.addInfoLog(String.format("Valid Port Pairs after removing matching origin and destination locations: %d", validOriginDeparture.count()));
+                logDifferenceCount(validDateRange, validOriginDeparture, "Count of port pairs with matching origin and destination locations");
+                logDifferenceRows(validDateRange, validOriginDeparture, "Port pairs with matching origin and destination locations");
 
                 //change of structure
                 Dataset<Row> appliedBusinessRules = createDatasetFromSQL(sparkSession, SQL_APPLY_BUSINESS_RULES, CATEGORIZED_PORTS_VIEW);
 
                 Dataset<Row> valid_pp = createDatasetFromSQL(sparkSession, SQL_GET_VALID_PORT_PAIRS, FINAL_VALID_PORT_PAIRS_VIEW);
-                logDifferenceCount(appliedBusinessRules, valid_pp, "Count of filtered out invalid port pairs");
+                logDifferenceCount(appliedBusinessRules, valid_pp, "Count of port pairs failing business rules validations");
 
                 //make queries to print why each port pair failed
                 logInvalidPortPairs(sparkSession);
@@ -296,6 +298,8 @@ public class StagedPortPairProcessor {
                 long countOfValidPortPair = valid_pp.count();
                 informationLogger.addInfoLog(String.format("Found %d valid port pairs", countOfValidPortPair));
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
+
+                informationLogger.addInfoLog("OS Stage Files saved to S3 successfully");
             }
         }
     }
@@ -344,6 +348,9 @@ public class StagedPortPairProcessor {
         String newInboundPortPairFolder = createSparkPath(sourceBucket, carrierSourceFolder);
         Dataset<Row> dataset = sparkSession.read().json(newInboundPortPairFolder);
         informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", dataset.count(), newInboundPortPairFolder));
+        if (log.isDebugEnabled()) {
+            dataset.printSchema();
+        }
 
         dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
 
@@ -381,6 +388,9 @@ public class StagedPortPairProcessor {
             informationLogger.addInfoLog(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
             Dataset<Row> previousDataset = sparkSession.read().json(previouslyProcessedPortPairFolder);
             informationLogger.addInfoLog(String.format("Port pair count from previous files: %s", previousDataset.count()));
+            if (log.isDebugEnabled()) {
+                previousDataset.printSchema();
+            }
 
             return stagingDataset.union(previousDataset);
         }
@@ -488,26 +498,28 @@ public class StagedPortPairProcessor {
             //carrier id, conveyance reference number, vessel name, voyage number, load port UN Code, destination port UN Code
             Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber",
                     "loadPortUnLocCode", "destinationPortUnLocCode");
-            informationLogger.addInfoLog(tag + " -\n" + convertDatasetToString(filteredRows));
+            if (filteredRows.count() < 1000) {
+                informationLogger.addInfoLog(tag + " -\n" + convertDatasetToString(filteredRows));
+            }
         }
     }
 
     private void logInvalidPortPairs(SparkSession sparkSession) {
         Dataset<Row> dataset = sparkSession.sql(SQL_DUPLICATE_VOYAGE);
-        informationLogger.addInfoLog("Count of port pairs with duplicate voyages = " + dataset.count());
-        //informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + convertDatasetToString(dataset));
+        informationLogger.addInfoLog("Count of invalid port pairs with duplicate voyages = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate voyages -\n" + convertDatasetToString(dataset));
 
         dataset = sparkSession.sql(SQL_DUPLICATE_ARRIVAL_DATE);
-        informationLogger.addInfoLog("Count of port pairs with duplicate arrival dates = " + dataset.count());
-        //informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + convertDatasetToString(dataset));
+        informationLogger.addInfoLog("Count of invalid port pairs with duplicate arrival dates = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate arrival dates -\n" + convertDatasetToString(dataset));
 
         dataset = sparkSession.sql(SQL_DUPLICATE_DEPARTURE_DATE);
-        informationLogger.addInfoLog("Count of port pairs with duplicate departure dates = " + dataset.count());
-        //informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + convertDatasetToString(dataset));
+        informationLogger.addInfoLog("Count of invalid port pairs with duplicate departure dates = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicate departure dates -\n" + convertDatasetToString(dataset));
 
         dataset = sparkSession.sql(SQL_DUPLICATE_PORT_PAIR);
-        informationLogger.addInfoLog("Count of duplicate Port pairs = " + dataset.count());
-        //informationLogger.addInfoLog("Port pairs with duplicate port pairs -\n" + convertDatasetToString(dataset));
+        informationLogger.addInfoLog("Count of duplicate port pairs = " + dataset.count());
+        informationLogger.addInfoLog("Port pairs with duplicates -\n" + convertDatasetToString(dataset));
     }
 
     private List<String> convertDatasetToString(Dataset<Row> dataset) {
