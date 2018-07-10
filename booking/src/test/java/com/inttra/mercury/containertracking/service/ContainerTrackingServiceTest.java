@@ -166,6 +166,10 @@ public class ContainerTrackingServiceTest {
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
 		String equipmentId = TestSupport.genRandomString("EQUIPMENT_");
+		String equipmentTypeId = TestSupport.genRandomString("22G0_");
+		Date latestStatusDate = new Date(LocalDateTime.now());
+		String statusLocationCode = TestSupport.genRandomString("LOC_");
+		String sealNumber = TestSupport.genRandomString("SEAL_");
 		long txSetHdrNumber = System.currentTimeMillis();
 		String zip = TestSupport.genRandomString("ZIP_");
 		java.util.Date expiresOn = new java.util.Date();
@@ -176,6 +180,10 @@ public class ContainerTrackingServiceTest {
 		Mockito.when(payload.getEquipmentId()).thenReturn(equipmentId);
 		Mockito.when(payload.getTxSetHdrNumber()).thenReturn(txSetHdrNumber);
 		Mockito.when(payload.getZip()).thenReturn(zip);
+		Mockito.when(payload.getEquipmentTypeId()).thenReturn(equipmentTypeId);
+		Mockito.when(payload.getStatusDate()).thenReturn(latestStatusDate);
+		Mockito.when(payload.getStatusLocationCode()).thenReturn(statusLocationCode);
+		Mockito.when(payload.getSealNumber()).thenReturn(sealNumber);
 
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
@@ -211,6 +219,10 @@ public class ContainerTrackingServiceTest {
 		Assert.assertEquals(event.getHashKey(), hashKey);
 		Assert.assertEquals(event.getSortKey(), sortKey);
 		Assert.assertEquals(event.getInttraReferenceNumber(), inttraReferenceNumber);
+		Assert.assertEquals(event.getEquipmentTypeId(), equipmentTypeId);
+		Assert.assertEquals(event.getLatestStatusDate(), latestStatusDate);
+		Assert.assertEquals(event.getStatusLocationCode(), statusLocationCode);
+		Assert.assertEquals(event.getSealNumber(), sealNumber);
 		Assert.assertNotNull(event.getAudit());
 		Assert.assertEquals(event.getExpiresOn(), new java.util.Date((expiresOn.getTime() / 1000) * 1000));
 		Assert.assertEquals(byScac.get(scac), Optional.of(carrier));
@@ -219,6 +231,10 @@ public class ContainerTrackingServiceTest {
 		Mockito.verify(payload).getCarrierScac();
 		Mockito.verify(payload, Mockito.times(2)).getCarrierReferenceNumber();
 		Mockito.verify(payload).getEquipmentId();
+		Mockito.verify(payload).getEquipmentTypeId();
+		Mockito.verify(payload).getStatusDate();
+		Mockito.verify(payload).getStatusLocationCode();
+		Mockito.verify(payload).getSealNumber();
 		Mockito.verify(payload).getTxSetHdrNumber();
 		Mockito.verify(payload).getZip();
 		

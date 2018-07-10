@@ -1,6 +1,7 @@
 package com.inttra.mercury.containertracking.model;
 
 import java.util.Date;
+import java.util.List;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
@@ -44,6 +45,14 @@ public class ContainerTrackingEvent implements Expires, DynamoHashAndSortKey<Str
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_AND_EQUIPMENT_ID_INDEX)
 	private String equipmentId;
 
+    private String equipmentTypeId;
+
+    private com.inttra.mercury.booking.model.Common.Artifacts.Date latestStatusDate;
+
+    private String statusLocationCode;
+
+    private String sealNumber;
+
     @DynamoDBVersionAttribute
     private Integer version;
 
@@ -62,6 +71,10 @@ public class ContainerTrackingEvent implements Expires, DynamoHashAndSortKey<Str
     	this.inttraReferenceNumber = inttraReferenceNumber;
     	this.carrierReferenceNumber = payload.getCarrierReferenceNumber();
     	this.equipmentId = payload.getEquipmentId();
+    	this.equipmentTypeId = payload.getEquipmentTypeId();
+    	this.latestStatusDate = payload.getStatusDate();
+    	this.statusLocationCode = payload.getStatusLocationCode();
+    	this.sealNumber = payload.getSealNumber();
     	this.payload = payload;
     	setExpiresOn(expiresOn);
     	this.hashKey = calcHashKey(carrierId, carrierReferenceNumber);
