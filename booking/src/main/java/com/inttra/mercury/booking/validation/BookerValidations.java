@@ -91,7 +91,7 @@ public class BookerValidations {
             if(latestCustomerBookingDetail != null && context.getBooker() != null) {
                 if(!context.getBooker().getPartyId().equals(latestCustomerBookingDetail.getBookerId())) {
                     errorList.add(ValidationError.builder(messages, ERROR_206809)
-                        .identifierValue(Strings.nullToEmpty(context.getBooker().getPartyName())).build());
+                        .identifierValue(Strings.nullToEmpty(latestCustomerBookingDetail.getBookerName())).build());
                 }
             }
         }
