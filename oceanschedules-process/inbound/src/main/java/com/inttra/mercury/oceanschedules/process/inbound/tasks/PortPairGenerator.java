@@ -2,8 +2,6 @@ package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.common.base.Charsets;
@@ -23,17 +21,13 @@ import org.apache.commons.lang3.SerializationUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairValidation.validatePortPair;
 
@@ -77,9 +71,9 @@ public class PortPairGenerator {
                     canonicalSchedulesMap
                             .forEach((key, canonicalSchedule) -> {
                                 try {
-                                    Set<PortPairSchedule> portPairSet = getPortPairs(canonicalSchedule);
-                                    portPairs.addAll(portPairSet);
-                                    informationLogger.addInfoLog(String.format("Added %d port pairs for schedule %s", portPairSet.size(), key));
+                                    List<PortPairSchedule> portPairList = getPortPairs(canonicalSchedule);
+                                    portPairs.addAll(portPairList);
+                                    informationLogger.addInfoLog(String.format("Added %d port pairs for schedule %s", portPairList.size(), key));
                                 } catch (Exception e) {
                                     log.error("Could not create port pairs for schedule {}", key, e);
                                 }
@@ -133,6 +127,7 @@ public class PortPairGenerator {
         getCanonicalPortsByType(canonicalSchedule, loadPorts, destinationPorts);
 
         List<PortPairSchedule> portPairSchedules = new ArrayList<>(buildPortPairSchedules(canonicalSchedule, loadPorts, destinationPorts));
+        portPairSchedules = validatePortPair(portPairSchedules, informationLogger);
         return  portPairSchedules;
     }
 

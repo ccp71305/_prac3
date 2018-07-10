@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -19,6 +20,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -32,7 +34,6 @@ public class PortPairGeneratorTest {
     private PortPairGenerator portPairGenerator;
     private String responseString;
     private EdifactMapper edifactMapper;
-    private Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode;
 
     @Mocked
     private InformationLogger informationLogger;
@@ -107,8 +108,7 @@ public class PortPairGeneratorTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        //portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules size to be 1", 1, portPairSchedulesByScacCode.values().size());
+        portPairGenerator.createPortPairs(canonicalScheduleList);
     }
 
     @Test
@@ -157,8 +157,11 @@ public class PortPairGeneratorTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.clear();
-        //portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules to be Null", portPairSchedulesByScacCode);
+        portPairGenerator.createPortPairs(canonicalScheduleList);
+        new Verifications() {{
+            informationLogger.addWarnLog("There are no schedules to process");
+        }};
+
     }
 
     @Test
@@ -215,8 +218,15 @@ public class PortPairGeneratorTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        //portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
+        List<PortPairSchedule> portPairSchedules = new ArrayList<>();
+        for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
+            portPairSchedules.addAll(Deencapsulation.invoke(
+                    portPairGenerator,
+                    "getPortPairs",
+                    new Class<?>[] { CanonicalSchedule.class },
+                    canonicalSchedule));
+        }
+        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedules.size());
     }
 
     @Test
@@ -319,112 +329,15 @@ public class PortPairGeneratorTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        //portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, portPairSchedulesByScacCode.values().iterator().next().size());
-    }
-
-    @Test
-    public void testGetDuplicateSchedulesPortPairs() throws Exception{
-        responseString = "{\n" +
-                "\"schedules\": [{\n" +
-                "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
-                "\"documentDate\": {\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"137\",\n" +
-                "\"dateValue\": \"201801040255\"\n" +
-                "},\n" +
-                "\"scacCode\": \"CMDU\",\n" +
-                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
-                "\"vesselOwner\": \"CMDU\",\n" +
-                "\"lloydsNumber\": \"9235103\",\n" +
-                "\"vesselName\": \"ANL WAHROONGA\",\n" +
-                "\"voyageNumbers\": [{\n" +
-                "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"129AJS\"\n" +
-                "}],\n" +
-                "\"serviceName\": [\"A3CANL\"],\n" +
-                "\"ports\": [{\n" +
-                "\"portType\": \"9\",\n" +
-                "\"unLocCode\": \"CNNGB\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"20180106200000\"\n" +
-                "}]\n" +
-                "},\n" +
-                "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULST\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"20180207000000\"\n" +
-                "}]\n" +
-                "},\n" +
-                "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULSTA\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"20180207000000\"\n" +
-                "}]\n" +
-                "}]\n" +
-                "},\n" +
-                "{\n" +
-                "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
-                "\"documentDate\": {\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"137\",\n" +
-                "\"dateValue\": \"201801040255\"\n" +
-                "},\n" +
-                "\"scacCode\": \"CMDU\",\n" +
-                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
-                "\"vesselOwner\": \"CMDU\",\n" +
-                "\"lloydsNumber\": \"9235103\",\n" +
-                "\"vesselName\": \"ANL WAHROONGA\",\n" +
-                "\"voyageNumbers\": [{\n" +
-                "\"voyageType\": \"VON\",\n" +
-                "\"voyageValue\": \"129AJS\"\n" +
-                "}],\n" +
-                "\"serviceName\": [\"A3CANL\"],\n" +
-                "\"ports\": [{\n" +
-                "\"portType\": \"9\",\n" +
-                "\"unLocCode\": \"CNNGB\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"133\",\n" +
-                "\"dateValue\": \"20180106200000\"\n" +
-                "}]\n" +
-                "},\n" +
-                "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULST\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"20180207000000\"\n" +
-                "}]\n" +
-                "},\n" +
-                "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULSTB\",\n" +
-                "\"name\": \"LAUNCESTON\",\n" +
-                "\"dates\": [{\n" +
-                "\"dateFormatId\": \"203\",\n" +
-                "\"dateType\": \"132\",\n" +
-                "\"dateValue\": \"20180207000000\"\n" +
-                "}]\n" +
-                "}]\n" +
-                "}]\n" +
-                "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        //portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedulesByScacCode.values().iterator().next().size());
+        List<PortPairSchedule> portPairSchedules = new ArrayList<>();
+        for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
+            portPairSchedules.addAll(Deencapsulation.invoke(
+                    portPairGenerator,
+                    "getPortPairs",
+                    new Class<?>[] { CanonicalSchedule.class },
+                    canonicalSchedule));
+        }
+        Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, portPairSchedules.size());
     }
 
     @Test
@@ -481,17 +394,19 @@ public class PortPairGeneratorTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        //portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Set<String> hashSet = new HashSet<>();
-        portPairSchedulesByScacCode.entrySet().forEach(entry -> {
-            List<PortPairSchedule> portPairSchedules = entry.getValue();
-            for(PortPairSchedule portPairSchedule: portPairSchedules){
-                hashSet.add(portPairSchedule.getHashString());
-            }
-        });
-        Assert.assertEquals("Expect Hashset size to be 2", 2, hashSet.size());
-    }
+        List<PortPairSchedule> portPairSchedules = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
 
+        Set<String> hashSet = new HashSet<>();
+        for (PortPairSchedule portPairSchedule : portPairSchedules) {
+            hashSet.add(portPairSchedule.getHashString());
+        }
+        Assert.assertEquals("Expect Hashset size to be 2", 2, hashSet.size());
+
+    }
 
     @Test
     public void testRemoveDuplicates() throws Exception {
@@ -597,6 +512,7 @@ public class PortPairGeneratorTest {
         Map<String, Map<String, CanonicalSchedule>> result = Deencapsulation.invoke(
                 portPairGenerator,
                 "removeDuplicateSchedule",
+                new Class<?>[] { List.class },
                 canonicalScheduleList);
         Assert.assertEquals("Expect only 1 SCAC code", 1, result.keySet().size());
         Assert.assertEquals("Expect only 1 Port Pair per SCAC code", 1, result.get("CMDU").keySet().size());
@@ -706,6 +622,7 @@ public class PortPairGeneratorTest {
         Map<String, Map<String, CanonicalSchedule>> result = Deencapsulation.invoke(
                 portPairGenerator,
                 "removeDuplicateSchedule",
+                new Class<?>[] { List.class },
                 canonicalScheduleList);
         Assert.assertEquals("Expect 2 SCAC code", 2, result.keySet().size());
         Assert.assertEquals("Expect only 1 Port Pair per CMDU code", 1, result.get("CMDU").keySet().size());
@@ -722,15 +639,256 @@ public class PortPairGeneratorTest {
         String destinationPrefix = "destinationPrefix";
         LocalDate localDate = LocalDate.now();
 
-        Map<String, Map<String, CanonicalSchedule>> result = Deencapsulation.invoke(
+        Deencapsulation.invoke(
                 portPairGenerator,
                 "writeToS3",
+                new Class<?>[] { List.class, String.class, LocalDate.class, String.class, String.class },
                 portPairSchedules, scacCode, localDate, bucketName, destinationPrefix);
 
         new Verifications() {{
             informationLogger.addInfoLog(anyString);
             mapper.writeValueAsString(portPairSchedules);
-            s3WorkspaceService.putObject(anyString, anyString, anyString);
+            s3WorkspaceService.putObject(bucketName, anyString, anyString);
         }};
     }
+
+
+    @Test
+    public void testBuildPortPairSchedules() throws Exception {
+        System.out.println("testBuildPortPairSchedules");
+        responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULSTA\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "},\n" +
+                "{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULSTB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        CanonicalSchedule schedule = canonicalScheduleList.get(0);
+        List<Port> loadPorts = new ArrayList<>();
+        List<Port> destinationPorts  = new ArrayList<>();
+        schedule.getPorts().forEach( port -> {
+            String portType = port.getPortType();
+            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(portType) ||
+                    CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(portType)) {
+                loadPorts.add(port);
+            } else if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(portType) ||
+                    CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(portType)) {
+                destinationPorts.add(port);
+            }
+        });
+
+
+        Set<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "buildPortPairSchedules",
+                new Class<?>[] { CanonicalSchedule.class, List.class, List.class },
+                schedule, loadPorts, destinationPorts);
+        Assert.assertEquals(2, result.size());
+    }
+
+    @Test
+    public void testGetCanonicalPortsByType() throws Exception {
+        System.out.println("testGetCanonicalPortsByType");
+        responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULSTA\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "},\n" +
+                "{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULSTB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}]\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        CanonicalSchedule schedule = canonicalScheduleList.get(0);
+        List<Port> loadPorts = new ArrayList<>();
+        List<Port> destinationPorts  = new ArrayList<>();
+        Deencapsulation.invoke(
+                portPairGenerator,
+                "getCanonicalPortsByType",
+                new Class<?>[] { CanonicalSchedule.class, List.class, List.class },
+                schedule, loadPorts, destinationPorts);
+
+        Assert.assertEquals(1, loadPorts.size());
+        Assert.assertEquals(2, destinationPorts.size());
+    }
+
 }
