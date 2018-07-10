@@ -231,6 +231,10 @@ public class ContainerTrackingServiceTest {
 		Mockito.verify(payload).getCarrierScac();
 		Mockito.verify(payload, Mockito.times(2)).getCarrierReferenceNumber();
 		Mockito.verify(payload).getEquipmentId();
+		Mockito.verify(payload).getEquipmentTypeId();
+		Mockito.verify(payload).getStatusDate();
+		Mockito.verify(payload).getStatusLocationCode();
+		Mockito.verify(payload).getSealNumber();
 		Mockito.verify(payload).getTxSetHdrNumber();
 		Mockito.verify(payload).getZip();
 		
