@@ -184,7 +184,8 @@ public class SubscriptionConditionEvaluator {
             EnrichedAttributes enrichedAttributes = filteredBookingDetails.get(filteredBookingDetails.size() -1).getEnrichedAttributes();
             if(enrichedAttributes != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
                 return enrichedAttributes.getTransactionLocationInfoList().stream().filter(locationAdditionalInfo ->
-                locationType.equals(locationAdditionalInfo.getLocationType())).map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
+                locationType.equals(locationAdditionalInfo.getLocationType())).filter(Objects::nonNull).map(LocationAdditionalInfo::getGeography).filter(Objects::nonNull)
+                    .findFirst().orElse(null);
             }
         }
         return null;
