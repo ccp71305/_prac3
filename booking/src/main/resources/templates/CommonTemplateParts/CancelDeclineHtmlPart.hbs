@@ -280,12 +280,21 @@
 
     <tr valign="top">
         <td colspan="2">
+        {{~#if Contract.bookingStateValue.carrierStatus }}
+            <strong>CARRIER RESPONSE DATE</strong><br/>
+            {{~#if Contract.creationDate.dateValue }}
+                <span class="data_nopad">{{ Contract.creationDate.formattedDateWithTime }}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if ~}}<br/>
+        {{~ else }}
             <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
             {{~#if Contract.creationDate.dateValue }}
                 <span class="data_nopad">{{ Contract.creationDate.formattedDate }}</span><br/>
             {{~ else }}
                 Not Provided<br>
             {{~/if ~}}<br/>
+        {{~/if }}
         </td>
     </tr>
     </tbody>

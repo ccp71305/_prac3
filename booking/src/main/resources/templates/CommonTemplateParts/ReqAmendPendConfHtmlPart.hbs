@@ -4,15 +4,15 @@
             {{~#if input.partyINTTRACompanyId }}
                INTTRA ID: {{ input.partyINTTRACompanyId }}<br/>
             {{~/if~}}
-            {{~#if input.partyName }}
-               Company Name: {{ input.partyName }}<br/>
-            {{~/if~}}
             {{~#if input.passThroughCode }}
                Company Pass Through Code:  {{ input.passThroughCode }}<br/>
             {{~/if ~}}
             {{~#if input.dunsNumber }}
                Company DUNS Number:  {{ input.dunsNumber }}<br/>
             {{~/if ~}}
+            {{~#if input.partyName }}
+               {{ input.partyName }}<br/>
+            {{~/if~}}
         </span>
 
         {{~#if input.address }}
@@ -72,6 +72,7 @@
         Not Provided<br/>
     {{~/if~}}
 {{~/inline~}}
+
 
 {{~#*inline "inline-reference" references }}
     {{~#if references }}
@@ -518,21 +519,21 @@
             {{~#if Contract.creationDate }}
             <strong>CARRIER RESPONSE DATE</strong><br/>
             <span class="data_nopad">
-            Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}<br/><br/>
+            {{ Contract.creationDate.formattedDateWithTime }}<br/><br/>
             </span>
             {{~/if ~}}
 
             {{~#if Contract.vgmDueDate }}
             <strong>VGM CUT-OFF DATE</strong><br/>
             <span class="data_nopad">
-            VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}<br/><br/>
+            {{ Contract.vgmDueDate.formattedDateWithTime }}<br/><br/>
             </span>
             {{~/if ~}}
 
             {{~#if Contract.siDueDate }}
             <strong>SI DOCUMENT DUE DATE</strong><br/>
             <span class="data_nopad">
-            SI Document Due Date:  {{ Contract.siDueDate.formattedDate }}<br/><br/>
+            {{ Contract.siDueDate.formattedDate }}<br/><br/>
             </span>
             {{~/if ~}}
 
@@ -923,6 +924,7 @@
 {{~/isNotEmpty ~}}
 {{~/isNotEmpty ~}}
 
+
 {{~#isNotEmpty Contract.equipments }}
 <table width="100%" border="0" cellpadding="2" cellspacing="0" class="blBody">
     <tr valign="top">
@@ -1040,123 +1042,123 @@
                 {{~else equals 'LogicalContainerNumber' @key }}
                     Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~/equals ~}}
-            {{~/each ~}}
+            {{~/each }}
             </span><br/>
             {{~else }}
                 Not Provided<br/>
-            {{~/isNotEmpty~}}
+            {{~/isNotEmpty}}<br/>
 
-            {{~#isNotEmpty comments}}
-                <strong>CONTAINER COMMENTS</strong><br/>
-                <span class="data_nopad">
-                {{~#each comments }}
-                    {{ this }}<br/>
-                {{~/each ~}}
-                </span><br/>
-            {{~/isNotEmpty~}}
-
-            {{~#each haulage.points }}
-                --------------------<br/>
-                <strong>
-                    {{~#equals 'ShipFrom' haulageParty.partyRole }}
-                       SHIP FROM{{/equals ~}}
-                    {{~#equals 'ShipTo' haulageParty.partyRole }}
-                       SHIP TO{{/equals ~}}
-                    {{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
-                       INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
-                    {{~#equals 'EmptyPickUp' haulageParty.partyRole }}
-                       EMPTY CONTAINER PICK-UP LOCATION
-                    {{~/equals ~}}
-                </strong><br/>
-
-                <span class="data_nopad">
-                    {{~#if haulageParty.passThroughCode }}
-                        Company Pass Thru Code:  {{ haulageParty.passThroughCode }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.unstructuredAddress01 }}
-                        {{ haulageParty.address.unstructuredAddress01 }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.unstructuredAddress02 }}
-                        {{ haulageParty.address.unstructuredAddress02 }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.unstructuredAddress03 }}
-                        {{ haulageParty.address.unstructuredAddress03 }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.unstructuredAddress04 }}
-                        {{ haulageParty.address.unstructuredAddress04 }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.street01 }}
-                        {{ haulageParty.address.street01 }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.street02 }}
-                        {{ haulageParty.address.street02 }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.city }}
-                        City:  {{ haulageParty.address.city }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.state }}
-                        State:  {{ haulageParty.address.state }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.postalCode }}
-                        Postal Code:  {{ haulageParty.address.postalCode }}<br/>
-                    {{~/if ~}}
-                    {{~#if haulageParty.address.country.countryCodeValue }}
-                        Country Code:  {{ haulageParty.address.country.countryCodeValue }}<br/>
-                    {{~else if haulageParty.address.country.countryName }}
-                        Country Name:  {{ haulageParty.address.country.countryName }}<br/>
-                    {{~/if ~}}
-                </span><br/>
-
-                {{~#isNotEmpty haulageParty.contacts}}
-                <strong>CONTACT</strong><br/>
-                <span class="data_nopad">
-                    {{~#each haulageParty.contacts }}
-                        {{~#if name}}
-                             Name:&nbsp;{{ name }}<br/>
-                        {{~/if ~}}
-                        {{~#isNotEmpty emails }}
-                             Email Address:  {{join emails ", " }}<br/>
-                        {{~/isNotEmpty ~}}
-                        {{~#isNotEmpty phones }}
-                             Phone Number:  {{join phones ", " }}<br/>
-                        {{~/isNotEmpty ~}}
-                        {{~#isNotEmpty faxes }}
-                             Fax Number:  {{join faxes ", " }}<br/>
-                        {{~/isNotEmpty ~}}
-                    {{~/each ~}}
-                </span><br/>
-                {{~/isNotEmpty ~}}
-
-                {{~#each dates }}
-                    <strong>
-                    {{~#equals 'RequestedDoorDeliveryDate' haulageDateType }}
-                        REQUESTED DOOR DELIVERY DATE
-                    {{~else equals 'EmptyPositioningDate' haulageDateType }}
-                        EMPTY CONTAINER REQUESTED POSITIONING DATE
-                    {{~else equals 'FullPickUpDateTime' haulageDateType }}
-                        FULL CONTAINER REQUESTED PICK-UP DATE
-                    {{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}
-                        REQUESTED POSITION STOP-OFF DATE
-                    {{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}
-                        EMPTY CONTAINER REQUESTED PICK-UP DATE
-                    {{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}
-                        ESTIMATED DOOR DELIVERY DATE
-                    {{~else equals 'EarliestDropOffDate' haulageDateType }}
-                        EARLIEST DROP-OFF DATE
-                    {{~else equals 'ClosingDate' haulageDateType }}
-                        CLOSING DATE
-                    {{~else equals 'EmptyPickupDate' haulageDateType }}
-                        EMPTY PICK-UP DATE
-                    {{~else equals 'StopOffPositioningDate' haulageDateType }}
-                        STOP-OFF POSITIONING DATE
-                    {{~/equals }}
-                    </strong>
-                    <br/>
-                    <span class="data_nopad">
-                        {{ formattedDateWithTime }}
-                    </span><br/><br/>
-                {{~/each ~}}
+        {{#isNotEmpty comments}}
+            <strong>CONTAINER COMMENTS</strong><br/>
+            <span class="data_nopad">
+            {{~#each comments }}
+                {{ this }}<br/>
             {{~/each ~}}
+            </span><br/>
+        {{~/isNotEmpty}}
+
+        {{#each haulage.points }}
+            --------------------<br/>
+            <strong>
+                {{~#equals 'ShipFrom' haulageParty.partyRole ~}}
+                   SHIP FROM
+                {{~ else equals 'ShipTo' haulageParty.partyRole ~}}
+                   SHIP TO
+                {{~ else equals 'IntermediateStopOff' haulageParty.partyRole ~}}
+                   INTERMEDIATE EXPORT STOP OFF LOCATION
+                {{~ else equals 'EmptyPickUp' haulageParty.partyRole ~}}
+                   EMPTY CONTAINER PICK-UP LOCATION
+                {{~/equals ~}}
+            </strong><br/>
+
+            <span class="data_nopad">
+                {{~#if haulageParty.passThroughCode }}
+                    Company Pass Thru Code:  {{ haulageParty.passThroughCode }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.unstructuredAddress01 }}
+                    {{ haulageParty.address.unstructuredAddress01 }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.unstructuredAddress02 }}
+                    {{ haulageParty.address.unstructuredAddress02 }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.unstructuredAddress03 }}
+                    {{ haulageParty.address.unstructuredAddress03 }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.unstructuredAddress04 }}
+                    {{ haulageParty.address.unstructuredAddress04 }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.street01 }}
+                    {{ haulageParty.address.street01 }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.street02 }}
+                    {{ haulageParty.address.street02 }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.city }}
+                    City:  {{ haulageParty.address.city }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.state }}
+                    State:  {{ haulageParty.address.state }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.postalCode }}
+                    Postal Code:  {{ haulageParty.address.postalCode }}<br/>
+                {{~/if ~}}
+                {{~#if haulageParty.address.country.countryCodeValue }}
+                    Country Code:  {{ haulageParty.address.country.countryCodeValue }}<br/>
+                {{~else if haulageParty.address.country.countryName }}
+                    Country Name:  {{ haulageParty.address.country.countryName }}<br/>
+                {{~/if ~}}
+            </span><br/>
+
+            {{~#isNotEmpty haulageParty.contacts}}
+            <strong>CONTACT</strong><br/>
+            <span class="data_nopad">
+                {{~#each haulageParty.contacts }}
+                    {{~#if name}}
+                         Name:&nbsp;{{ name }}<br/>
+                    {{~/if ~}}
+                    {{~#isNotEmpty emails }}
+                         Email Address:  {{join emails ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty phones }}
+                         Phone Number:  {{join phones ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty faxes }}
+                         Fax Number:  {{join faxes ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                {{~/each ~}}
+            </span><br/>
+            {{~/isNotEmpty ~}}
+
+            {{~#each dates }}
+                <strong>
+                {{~#equals 'RequestedDoorDeliveryDate' haulageDateType }}
+                    REQUESTED DOOR DELIVERY DATE
+                {{~else equals 'EmptyPositioningDate' haulageDateType }}
+                    EMPTY CONTAINER REQUESTED POSITIONING DATE
+                {{~else equals 'FullPickUpDateTime' haulageDateType }}
+                    FULL CONTAINER REQUESTED PICK-UP DATE
+                {{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}
+                    REQUESTED POSITION STOP-OFF DATE
+                {{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}
+                    EMPTY CONTAINER REQUESTED PICK-UP DATE
+                {{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}
+                    ESTIMATED DOOR DELIVERY DATE
+                {{~else equals 'EarliestDropOffDate' haulageDateType }}
+                    EARLIEST DROP-OFF DATE
+                {{~else equals 'ClosingDate' haulageDateType }}
+                    CLOSING DATE
+                {{~else equals 'EmptyPickupDate' haulageDateType }}
+                    EMPTY PICK-UP DATE
+                {{~else equals 'StopOffPositioningDate' haulageDateType }}
+                    STOP-OFF POSITIONING DATE
+                {{~/equals }}
+                </strong>
+                <br/>
+                <span class="data_nopad">
+                    {{ formattedDateWithTime }}
+                </span><br/><br/>
+            {{~/each ~}}
+        {{~/each }}
             </td>
             <td>
                 <span class="data_nopad">
