@@ -19,6 +19,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
@@ -36,16 +38,20 @@ public class ContainerTrackingService {
 	private NetworkParticipantServiceImpl networkParticipantService;
 	
 	private GeographyService geographyService;
+	
+	private ReferenceDataService referenceDataService;
 
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
 			BookingService bookingService,
 			NetworkParticipantServiceImpl networkParticipantService,
-			GeographyService geographyService) {
+			GeographyService geographyService,
+			ReferenceDataService referenceDataService) {
 		this.containerTrackingEventDao = containerTrackingEventDao;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
 		this.geographyService = geographyService;
+		this.referenceDataService = referenceDataService;
 	}
 
 	/**
@@ -55,15 +61,24 @@ public class ContainerTrackingService {
 		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
 		if (events != null && !events.isEmpty()) {
 			Map<String, Optional<Geography>> statusLocations = new HashMap<String, Optional<Geography>>();
+			Map<String, Optional<ContainerType>> containerTypes = new HashMap<String, Optional<ContainerType>>();
 			return events
 					.stream()
 					.map(x -> updateStatusLocation(statusLocations, x))
+					.map(x -> updateContainerType(containerTypes, x))
 					.collect(Collectors.groupingBy(ContainerTrackingEvent::getEquipmentId))
 					.values().stream().map(Container::new).collect(Collectors.toList());
 		}
 		else {
 			return null;
 		}
+	}
+	
+	private ContainerTrackingEvent updateContainerType(Map<String, Optional<ContainerType>> containerTypes, ContainerTrackingEvent containerTrackingEvent) {
+		String equipmentTypeId = containerTrackingEvent.getPayload().getEquipmentTypeId();
+		Optional<ContainerType> containerType = containerTypes.computeIfAbsent(equipmentTypeId, referenceDataService::getContainerGroupType);
+		containerType.ifPresent(x -> containerTrackingEvent.getPayload().setEquipmentType(x));
+		return containerTrackingEvent;
 	}
 	
 	private ContainerTrackingEvent updateStatusLocation(Map<String, Optional<Geography>> statusLocations, ContainerTrackingEvent containerTrackingEvent) {

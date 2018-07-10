@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
@@ -33,4 +34,5 @@ public class ContainerTrackingEventMessage {
 	private String fullEmptyIndicator;
 	private String zip;
 	private Geography statusLocation;
+	private ContainerType equipmentType;
 }

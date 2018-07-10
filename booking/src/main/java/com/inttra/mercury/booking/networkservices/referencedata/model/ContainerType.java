@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.networkservices.referencedata.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.booking.networkservices.Status;
 import java.util.Date;
@@ -12,6 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@DynamoDBDocument
 public class ContainerType {
 
     private int id;
