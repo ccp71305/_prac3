@@ -1,11 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
-import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -14,9 +15,9 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundSchedule
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+
+import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -24,6 +25,8 @@ import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import static org.junit.Assert.assertEquals;
 
 @RunWith(JMockit.class)
 public class ScheduleProcessTaskTest {
@@ -212,5 +215,23 @@ public class ScheduleProcessTaskTest {
 
         format.setEnvelopeCode("ANSI");
         scheduleProcessorTask.process(Lists.newArrayList(message));
+    }
+
+    /**
+     * Test getLogPath
+     *
+     */
+    @Test
+    public void testGetLogPath() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+
+        String logPath = "os/logs/inbound";
+        MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
+        String expectedPath = logPath + "/CA2000";
+
+        String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
+                "getLogPath",
+                metaData, logPath);
+        assertEquals(expectedPath, actualPath);
     }
 }

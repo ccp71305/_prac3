@@ -138,7 +138,7 @@ public class StagedPortPairProcessorTest {
      */
     @Test(expected = SdkClientException.class)
     public void testMoveStagingFilesToLoaderCopyError(@Mocked ObjectListing objectListing,
-            @Mocked S3ObjectSummary objectSummary) {
+                                                      @Mocked S3ObjectSummary objectSummary) {
         String sourceBucket = "in_bucket";
         String carrierStagingFolder = "stage_folder/scac";
         String destinationBucket = "out-bucket";
@@ -170,7 +170,7 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testMoveStagingFilesToLoaderValid(@Mocked ObjectListing objectListing,
-            @Mocked S3ObjectSummary objectSummary) {
+                                                  @Mocked S3ObjectSummary objectSummary) {
         String sourceBucket = "in_bucket";
         String carrierStagingFolder = "stage_folder/scac";
         String destinationBucket = "out-bucket";
@@ -203,7 +203,7 @@ public class StagedPortPairProcessorTest {
      */
     @Test
     public void testValidateAndSavePortPairsValid(@Mocked JavaSparkContext javaSparkContext,
-            @Mocked SparkContext sparkContext) {
+                                                  @Mocked SparkContext sparkContext) {
         String sourceBucket = "A";
         String s3CarrierSourceFolder = "B";
         String destinationBucket = "C";
@@ -220,10 +220,10 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             Dataset<Row> createDatasetFromCarrierFiles(SparkSession sparkSession,
-                    String sourceBucket,
-                    String carrierSourceFolder,
-                    String destinationBucket,
-                    String carrierDestinationFolder) {
+                                                       String sourceBucket,
+                                                       String carrierSourceFolder,
+                                                       String destinationBucket,
+                                                       String carrierDestinationFolder) {
 
                 return dataset;
             }
@@ -236,15 +236,15 @@ public class StagedPortPairProcessorTest {
 
             @Mock
             void createUsablePortPairDataset(SparkSession sparkSession,
-                    Dataset<Row> maxDates,
-                    Dataset<Row> portPairs) {
+                                             Dataset<Row> maxDates,
+                                             Dataset<Row> portPairs) {
             }
 
             @Mock
             void saveToS3(Dataset<Row> dataset,
-                    String destinationBucket,
-                    String destinationFolder,
-                    String processDate) {
+                          String destinationBucket,
+                          String destinationFolder,
+                          String processDate) {
             }
         };
 

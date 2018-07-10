@@ -37,6 +37,8 @@ logging:
       level: INFO
     "com.codahale.metrics":
       level: INFO
+    "org.apache.commons.beanutils":
+      level: WARN
 
   appenders:
     - type: console
