@@ -777,7 +777,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         				.carrierReferenceNumber(booking.getCarrierReferenceNumber())
         				.carrierScac(booking.calcEnrichedParty(PartyRole.Carrier).getPartyScac())
         				.sealNumber(TestSupport.genRandomString("SEAL_"))
-        				.statusLocationCode(TestSupport.genRandomString(""))
+        				.statusLocationCode(booking.calcPlaceOfReceipt().getIdentifierValue())
         				.statusDate(new Date(LocalDateTime.now()))
         				.conveyanceNumber(booking.calcMainCarriageConveyanceNumber())
         				.vesselName(booking.calcMainCarriageVesselName())

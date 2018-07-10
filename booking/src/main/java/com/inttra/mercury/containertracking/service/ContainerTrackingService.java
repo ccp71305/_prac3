@@ -16,6 +16,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.containertracking.model.Container;
@@ -32,14 +34,18 @@ public class ContainerTrackingService {
 	private BookingService bookingService;
 	
 	private NetworkParticipantServiceImpl networkParticipantService;
+	
+	private GeographyService geographyService;
 
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
 			BookingService bookingService,
-			NetworkParticipantServiceImpl networkParticipantService) {
+			NetworkParticipantServiceImpl networkParticipantService,
+			GeographyService geographyService) {
 		this.containerTrackingEventDao = containerTrackingEventDao;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
+		this.geographyService = geographyService;
 	}
 
 	/**
@@ -48,14 +54,23 @@ public class ContainerTrackingService {
 	public List<Container> getContainers(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
 		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
 		if (events != null && !events.isEmpty()) {
+			Map<String, Optional<Geography>> statusLocations = new HashMap<String, Optional<Geography>>();
 			return events
 					.stream()
+					.map(x -> updateStatusLocation(statusLocations, x))
 					.collect(Collectors.groupingBy(ContainerTrackingEvent::getEquipmentId))
 					.values().stream().map(Container::new).collect(Collectors.toList());
 		}
 		else {
 			return null;
 		}
+	}
+	
+	private ContainerTrackingEvent updateStatusLocation(Map<String, Optional<Geography>> statusLocations, ContainerTrackingEvent containerTrackingEvent) {
+		String statusLocationCode = containerTrackingEvent.getPayload().getStatusLocationCode();
+		Optional<Geography> statusLocation = statusLocations.computeIfAbsent(statusLocationCode, geographyService::getByLocationCode);
+		statusLocation.ifPresent(x -> containerTrackingEvent.getPayload().setStatusLocation(x));
+		return containerTrackingEvent;
 	}
 	
 	/**
