@@ -51,9 +51,9 @@ public class NetworkServiceClient {
     private <T> T postInternal(final String url, final Function<Invocation.Builder, T> function) {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(url, null);
-        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
         int retry = 0;
         while (retry < retryLimit) {
+            final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
             try {
                 T response = function.apply(preparedRequest);
                 log.debug("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
@@ -77,9 +77,9 @@ public class NetworkServiceClient {
                                  final Function<Invocation.Builder, T> function) {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(path, params);
-        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
         int retry = 0;
         while (retry < retryLimit) {
+            final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
             try {
                 T response = function.apply(preparedRequest);
                 log.debug("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
