@@ -201,10 +201,10 @@ public class EquipmentValidationsTest {
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
 
         Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(1,validationContext.getValidationErrors().size());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
         String errorText = "Number of Containers '2' must equal 1 if Equipment Number is provided. Equipment Loop: 1; Equipment Size/Type: 22B0; Equipment Number: HLCU7645231";
         Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
-        Assert.assertEquals("206763",validationContext.getValidationErrors().get(0).getKey());
+        Assert.assertEquals("206763", validationContext.getValidationErrors().get(0).getKey());
 
     }
 
