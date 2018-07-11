@@ -128,8 +128,9 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         log.info("Port Pair Schedule Java RDD Created");
 
         Dataset<Row> finalPortPairSchedule = spark.createDataFrame(portPairScheduleJavaRDD, PortPairScheduleInitialLoad.class);
-        finalPortPairSchedule.persist();
-        finalPortPairSchedule.show(1);
+        Dataset<Row> modifiedPortPairSchedule = finalPortPairSchedule.na().fill("");
+        modifiedPortPairSchedule.persist();
+        modifiedPortPairSchedule.show(1);
         log.info("Port Pair Schedule DataFrame Created");
 
         for (String carrier : carrierIdList) {
@@ -143,7 +144,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
                     String s3Path = S3Prefix + oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputBucket() + "/" +
                             oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputPath() + "/" + scacCode + "/" + LocalDate.now() + "/";
                     log.info("S3 Path: " + s3Path);
-                    Dataset<Row> portPairByCarrierId = finalPortPairSchedule.filter("carrierId = " + carrier);
+                    Dataset<Row> portPairByCarrierId = modifiedPortPairSchedule.filter("carrierId = " + carrier);
                     portPairByCarrierId.show(1);
                     Dataset<Row> repartitionedPortPairByCarrierId = portPairByCarrierId.repartition(10);
                     repartitionedPortPairByCarrierId.write().format("json").save(s3Path);
