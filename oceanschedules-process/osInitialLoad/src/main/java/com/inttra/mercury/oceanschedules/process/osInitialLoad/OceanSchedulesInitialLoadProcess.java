@@ -10,6 +10,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
+import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.models.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.models.PortPairScheduleInitialLoad;
@@ -45,7 +47,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     private final static String CARRIER_VO = "Carrier_VO";
     private final static String CARRIER_ID = "carrierId";
     private final static String SCAC_CODE = "scacCode";
-    private final static String S3Prefix = "s3://";
+    private final static String S3Prefix = "s3a://";
     private final static String FILE_DELIMITER = ";";
 
     @Inject
@@ -56,13 +58,19 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.geographyService = geographyService;
 
-        sparkConf = new SparkConf().setAppName("OsInitialLoad").setMaster("yarn");
+        sparkConf = new SparkConf().setAppName("OsInitialLoad").setMaster("local[*]");
         sparkConf.set("spark.executor.instances", oceanSchedulesInitialLoadConfig.getSparkConfig().getExecutorInstances());
         sparkConf.set("spark.executor.cores", oceanSchedulesInitialLoadConfig.getSparkConfig().getExecutorCores());
         sparkConf.set("spark.executor.memory", oceanSchedulesInitialLoadConfig.getSparkConfig().getExecutorMemory());
         sparkConf.set("spark.driver.memory", oceanSchedulesInitialLoadConfig.getSparkConfig().getDriverMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesInitialLoadConfig.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesInitialLoadConfig.getSparkConfig().getDynamicAllocation());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.
+                getDefaultValue());
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), "true");
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), "false");
+        sparkConf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), "/app01");
+        sparkConf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), "5");
     }
 
     public void loadOsData() {
