@@ -19,35 +19,25 @@ public class Container {
 	private String carrierId;
 	private String carrierReferenceNumber;
 	private String inttraReferenceNumber;
+	private String equipmentId;
+	private String equipmentTypeId;
+	private ContainerType equipmentType;
+	private String sealNumber;
+	private String latestStatusLocationCode;
+	private Geography latestStatusLocation;
+	private Date latestStatusDate;
 	
 	public Container(Booking booking, List<ContainerTrackingEventMessage> events) {
 		this.events = events;
 		this.carrierId = booking.calcCarrier().getPartyId();
 		this.carrierReferenceNumber = booking.calcCarrierReferenceNumber();
 		this.inttraReferenceNumber = booking.getInttraReferenceNumber();
-	}
-	
-	public String getEquipmentId() {
-		return CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
-	}
-	
-	public ContainerType getEquipmentType() {
-		return CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentType);
-	}
-	
-	public String getSealNumber() {
-		return CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getSealNumber);
-	}
-	
-	public String getLatestStatusLocationCode() {
-		return CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocationCode);
-	}
-	
-	public Geography getLatestStatusLocation() {
-		return CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocation);
-	}
-	
-	public Date getLatestStatusDate() {
-		return CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusDate);
+		this.equipmentId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
+		this.equipmentTypeId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentTypeId);
+		this.equipmentType = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentType);
+		this.sealNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getSealNumber);
+		this.latestStatusLocationCode = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocationCode);
+		this.latestStatusLocation = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocation);
+		this.latestStatusDate = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusDate);
 	}
 }
