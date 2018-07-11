@@ -5,7 +5,6 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.module.OceanSchedulesInitialLoadModule;
 import lombok.extern.slf4j.Slf4j;
