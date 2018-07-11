@@ -650,5 +650,9 @@ public class Booking {
         }
         return null;
     }
+	
+	public String calcCarrierReferenceNumber() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
+	}
 
 }
