@@ -1,7 +1,6 @@
 package com.inttra.mercury.containertracking.model;
 
 import java.util.Date;
-import java.util.List;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;

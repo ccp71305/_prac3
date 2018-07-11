@@ -779,7 +779,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         				.sealNumber(TestSupport.genRandomString("SEAL_"))
         				.statusLocationCode(booking.calcPlaceOfReceipt().getIdentifierValue())
         				.statusDate(new Date(LocalDateTime.now()))
-        				.conveyanceNumber(booking.calcMainCarriageConveyanceNumber())
+        				.conveyanceNumber(booking.calcMainCarriageConveyanceNumber() != null ? booking.calcMainCarriageConveyanceNumber() : TestSupport.genRandomString("VOYAGE_"))
         				.vesselName(booking.calcMainCarriageVesselName())
         				.txSetHdrNumber(System.currentTimeMillis())
         				.zip(TestSupport.genRandomString("ZIP_"))
