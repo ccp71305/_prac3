@@ -15,8 +15,8 @@ public enum ChargePartyRoleType {
     SecondAdditionalNotifyParty(PartyRole.SecondAdditionalNotifyParty),
     Exporter(PartyRole.Exporter),
     UltimateConsignee(PartyRole.UltimateConsignee),
-    ShipFromDoor(PartyRole.ShipFromDoor),
-    ShipToDoor(PartyRole.ShipToDoor),
+    ShipFrom(PartyRole.ShipFrom),
+    ShipTo(PartyRole.ShipTo),
     ShipAgentParty(PartyRole.ShipAgentParty);
 
     private PartyRole masterPartyRole;

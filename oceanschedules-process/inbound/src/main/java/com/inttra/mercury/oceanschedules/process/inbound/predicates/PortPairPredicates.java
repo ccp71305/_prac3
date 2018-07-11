@@ -29,7 +29,7 @@ public class PortPairPredicates {
             if (p.getLoadPortLocationId().intValue() != p.getDestinationPortLocationId().intValue()) {
                 return true;
             } else {
-                informationLogger.addInfoLog(ORIGIN_DESTINATION_PORT_EQUAL);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), ORIGIN_DESTINATION_PORT_EQUAL));
                 return false;
             }
         };
@@ -40,7 +40,7 @@ public class PortPairPredicates {
             if (testDate(p)) {
                 return true;
             } else {
-                informationLogger.addInfoLog(DATE_RANGE_GREATER_THAN_90_DAYS);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), DATE_RANGE_GREATER_THAN_90_DAYS));
                 return false;
             }
         };
@@ -51,7 +51,7 @@ public class PortPairPredicates {
             if (compareDate(p)) {
                 return true;
             } else {
-                informationLogger.addInfoLog(ARRIVAL_DATE_BEFORE_DEPARTURE_DATE);
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), ARRIVAL_DATE_BEFORE_DEPARTURE_DATE));
                 return false;
             }
         };

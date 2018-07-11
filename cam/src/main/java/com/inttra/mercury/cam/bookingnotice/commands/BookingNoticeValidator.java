@@ -119,22 +119,84 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             return validateRequest(command.getTenantContext(), bookingNotice);
         }
         if (BookingState.isConfirm(bookingNotice)) {
+            return validateConfirm(command.getTenantContext(), bookingNotice);
+        }
+        if (BookingState.isTerminatingState(bookingNotice)) {
+            return validateCancel(command.getTenantContext(), bookingNotice);
+        }
+        if (BookingState.isAmend(bookingNotice)) {
+            return validateAmend(command.getTenantContext(), bookingNotice);
+        }
+        return Collections.emptyList();
+    }
+
+    private List<BookingEvent> validateAmend(TenantContext tenantContext, BookingNotice bookingNoticeAmend) {
+        List<ErrorString> errors = new ArrayList<>();
+
+        validateCreatedDate(errors, bookingNoticeAmend.getCreatedDateTimeUTC());
+
+        if (errors.isEmpty()) {
+            BookingEvent.AmendAccepted amendAccepted = BookingEvent.AmendAccepted.builder()
+                    .tenantContext(tenantContext)
+                    .sourceBookingNoticeId(bookingNoticeAmend.getUniqueId())
+                    .created(LocalDateTime.now(clock))
+                    .build();
+            return Collections.singletonList(amendAccepted);
+        } else {
+            BookingEvent.AmendRejected amendRejected = BookingEvent.AmendRejected.builder()
+                    .tenantContext(tenantContext)
+                    .sourceBookingNoticeId(bookingNoticeAmend.getUniqueId())
+                    .created(LocalDateTime.now(clock))
+                    .reasons(formatErrors(tenantContext, errors))
+                    .build();
+            return Collections.singletonList(amendRejected);
+        }
+    }
+
+    private List<BookingEvent> validateConfirm(TenantContext tenantContext, BookingNotice bookingNoticeConfirm) {
+        List<ErrorString> errors = new ArrayList<>();
+
+        validateCreatedDate(errors, bookingNoticeConfirm.getCreatedDateTimeUTC());
+
+        if (errors.isEmpty()) {
             BookingEvent.ConfirmAccepted confirmAccepted = BookingEvent.ConfirmAccepted.builder()
-                    .tenantContext(command.getTenantContext())
-                    .sourceBookingNoticeId(bookingNotice.getUniqueId())
+                    .tenantContext(tenantContext)
+                    .sourceBookingNoticeId(bookingNoticeConfirm.getUniqueId())
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(confirmAccepted);
+        } else {
+            BookingEvent.ConfirmRejected confirmRejected = BookingEvent.ConfirmRejected.builder()
+                    .tenantContext(tenantContext)
+                    .sourceBookingNoticeId(bookingNoticeConfirm.getUniqueId())
+                    .created(LocalDateTime.now(clock))
+                    .reasons(formatErrors(tenantContext, errors))
+                    .build();
+            return Collections.singletonList(confirmRejected);
         }
-        if (BookingState.isTerminatingState(bookingNotice)) {
+    }
+
+    private List<BookingEvent> validateCancel(TenantContext tenantContext, BookingNotice bookingNoticeCancel) {
+        List<ErrorString> errors = new ArrayList<>();
+
+        validateCreatedDate(errors, bookingNoticeCancel.getCreatedDateTimeUTC());
+
+        if (errors.isEmpty()) {
             BookingEvent.CancelAccepted cancelAccepted = BookingEvent.CancelAccepted.builder()
-                    .tenantContext(command.getTenantContext())
-                    .sourceBookingNoticeId(bookingNotice.getUniqueId())
+                    .tenantContext(tenantContext)
+                    .sourceBookingNoticeId(bookingNoticeCancel.getUniqueId())
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(cancelAccepted);
+        } else {
+            BookingEvent.CancelRejected cancelRejected = BookingEvent.CancelRejected.builder()
+                    .tenantContext(tenantContext)
+                    .sourceBookingNoticeId(bookingNoticeCancel.getUniqueId())
+                    .created(LocalDateTime.now(clock))
+                    .reasons(formatErrors(tenantContext, errors))
+                    .build();
+            return Collections.singletonList(cancelRejected);
         }
-        return Collections.emptyList();
     }
 
     private List<BookingEvent> validateRequest(TenantContext tenantContext, BookingNotice bookingNoticeRequest) {
@@ -176,19 +238,22 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .build();
             return Collections.singletonList(requestAccepted);
         } else {
-            List<String> reasons = errors.stream()
-                    .map(errorString -> errorMessagesService.formatError(tenantContext, errorString))
-                    .collect(toList());
             BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
                     .tenantContext(tenantContext)
                     .parentBookingRequestId(bookingNoticeRequest.getUniqueId())
                     .sourceBookingNoticeId(bookingNoticeRequest.getUniqueId())
                     .freightForwarderReference(freightForwarderReference)
-                    .reasons(reasons)
+                    .reasons(formatErrors(tenantContext, errors))
                     .created(LocalDateTime.now(clock))
                     .build();
             return Collections.singletonList(requestRejected);
         }
+    }
+
+    private List<String> formatErrors(TenantContext tenantContext, List<ErrorString> errors) {
+        return errors.stream()
+                .map(errorString -> errorMessagesService.formatError(tenantContext, errorString))
+                .collect(toList());
     }
 
     private Optional<Contract> validateContract(TenantContext tenantContext, List<ErrorString> errors, NetworkParticipant carrier, String contractNumber) {

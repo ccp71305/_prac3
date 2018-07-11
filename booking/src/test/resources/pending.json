@@ -11,7 +11,7 @@
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
-  "bookingResponseType": "ConditionallyAccepted",
+  "bookingResponseType": "Pending",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
   "siDueDate": {
     "dateValue": "20180126",
@@ -279,7 +279,7 @@
     "lineNumber": 3927,
     "outerPackage": {
       "packageDetails": {
-        "count": null,
+        "count": 1,
         "typeCode": "ShortName",
         "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
@@ -353,7 +353,7 @@
     "lineNumber": 3862,
     "outerPackage": {
       "packageDetails": {
-        "count": null,
+        "count": 1,
         "typeCode": "ShortName",
         "typeValue": "Aerosol",
         "typeDescription": "TYPEVALUE_Sy12345",
@@ -665,7 +665,7 @@
             "emails": ["_8SOKN", "_TDHhY1b"]
           }
           ],
-          "role": "ShipToDoor"
+          "role": "ShipTo"
         },
         "dates": [{
           "dateValue": "20180126000000",
@@ -710,7 +710,7 @@
             "emails": ["_BQlV26", "_wJ3j0R3"]
           }
           ],
-          "role": "ShipFromDoor"
+          "role": "ShipFrom"
         },
         "dates": [{
           "dateValue": "20180126000000",

@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -40,7 +41,6 @@ public class ScheduleProcessorTask {
     private final InboundScheduleGenerator inboundScheduleGenerator;
     private final PortPairGenerator portPairGenerator;
     private final FormatServiceImpl formatServiceImpl;
-    private final PortPairPersister portPairPersister;
     private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
     private final S3WorkspaceService s3WorkspaceService;
@@ -54,7 +54,6 @@ public class ScheduleProcessorTask {
                                  InboundScheduleGenerator inboundScheduleGenerator,
                                  PortPairGenerator portPairGenerator,
                                  FormatServiceImpl formatServiceImpl,
-                                 PortPairPersister portPairPersister,
                                  EventLogger eventLogger,
                                  OceanSchedulesInboundProcessorConfiguration config,
                                  InformationLogger informationLogger) {
@@ -63,7 +62,6 @@ public class ScheduleProcessorTask {
         this.inboundScheduleGenerator = inboundScheduleGenerator;
         this.portPairGenerator = portPairGenerator;
         this.formatServiceImpl = formatServiceImpl;
-        this.portPairPersister = portPairPersister;
         this.eventLogger = eventLogger;
         this.config = config;
         this.informationLogger = informationLogger;
@@ -79,7 +77,9 @@ public class ScheduleProcessorTask {
      */
     public void process(List<Message> messages) {
         if (!messages.isEmpty()) {
+            log.debug("Processing {} messages", messages.size());
             for (Message message : messages) {
+                log.debug("Processing message ID : {}", message.getMessageId());
                 MetaData metaData = null;
                 String runId = null;
                 Event startRunEvent = null;
@@ -100,10 +100,7 @@ public class ScheduleProcessorTask {
                     informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
-                    if (canonicalSchedules != null) {
-                        Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalSchedules);
-                        portPairPersister.savePortPairByScacCode(portPairSchedulesByScacCode);
-                    }
+                    portPairGenerator.createPortPairs(canonicalSchedules);
                     informationLogger.addInfoLog(String.format("Successfully processed file: %s", fileName));
                     result = true;
                 } catch (Exception ex) {
@@ -112,7 +109,8 @@ public class ScheduleProcessorTask {
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
+                        String logPath = getLogPath(metaData, config.getS3LogPath());
+                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
                 }
@@ -174,4 +172,11 @@ public class ScheduleProcessorTask {
         );
     }
 
+    private String getLogPath(MetaData metaData, String logPath){
+        Projection projection = metaData.getProjections();
+        if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
+            return logPath;
+        }
+        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getEdiId();
+    }
 }

@@ -10,7 +10,6 @@ import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.SupplyMatchPredicate;
-import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractUnit;
 import com.inttra.mercury.cam.core.converter.JacksonConvertedJson;
 import com.inttra.mercury.cam.core.model.ContainerType;
@@ -50,6 +49,10 @@ import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
         @JsonSubTypes.Type(value = BookingEvent.NoSupplyMatched.class, name = "NoSupplyMatched"),
         @JsonSubTypes.Type(value = BookingEvent.AllocationMatchPredicateResolved.class, name = "AllocationMatchPredicateResolved"),
         @JsonSubTypes.Type(value = BookingEvent.SupplyMatchPredicateResolved.class, name = "SupplyMatchPredicateResolved"),
+        @JsonSubTypes.Type(value = BookingEvent.ConfirmRejected.class, name = "ConfirmRejected"),
+        @JsonSubTypes.Type(value = BookingEvent.CancelRejected.class, name = "CancelRejected"),
+        @JsonSubTypes.Type(value = BookingEvent.AmendAccepted.class, name = "AmendAccepted"),
+        @JsonSubTypes.Type(value = BookingEvent.AmendRejected.class, name = "AmendRejected"),
 })
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -356,6 +359,47 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    class AmendAccepted implements BookingEvent {
+        private TenantContext tenantContext;
+        private String sourceBookingNoticeId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+
+        @JsonIgnore
+        @Override
+        public String getParentBookingRequestId() {
+            throw new NotSupportedException();
+        }
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onAmendAccepted(this);
+        }
+    }
+
+    @Data
+    @Builder
+    class AmendRejected implements BookingEvent {
+        private TenantContext tenantContext;
+        private String sourceBookingNoticeId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+        private List<String> reasons;
+
+        @JsonIgnore
+        @Override
+        public String getParentBookingRequestId() {
+            throw new NotSupportedException();
+        }
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onAmendRejected(this);
+        }
+    }
+
+    @Data
+    @Builder
     class ConfirmAccepted implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -376,6 +420,27 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    class ConfirmRejected implements BookingEvent {
+        private TenantContext tenantContext;
+        private String sourceBookingNoticeId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+        private List<String> reasons;
+
+        @JsonIgnore
+        @Override
+        public String getParentBookingRequestId() {
+            throw new NotSupportedException();
+        }
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onConfirmRejected(this);
+        }
+    }
+
+    @Data
+    @Builder
     class CancelAccepted implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -391,6 +456,27 @@ public interface BookingEvent extends TenantSpecific {
         @Override
         public void visit(BookingEventHandler handler) {
             handler.onCancelAccepted(this);
+        }
+    }
+
+    @Data
+    @Builder
+    class CancelRejected implements BookingEvent {
+        private TenantContext tenantContext;
+        private String sourceBookingNoticeId;
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
+        private LocalDateTime created;
+        private List<String> reasons;
+
+        @JsonIgnore
+        @Override
+        public String getParentBookingRequestId() {
+            throw new NotSupportedException();
+        }
+
+        @Override
+        public void visit(BookingEventHandler handler) {
+            handler.onCancelRejected(this);
         }
     }
 

@@ -41,7 +41,19 @@ public interface BookingEventHandler extends OnAllocationMatched, OnAllocationMa
     default void onConfirmAccepted(BookingEvent.ConfirmAccepted confirmAccepted) {
     }
 
+    default void onConfirmRejected(BookingEvent.ConfirmRejected confirmRejected) {
+    }
+
     default void onCancelAccepted(BookingEvent.CancelAccepted cancelAccepted) {
+    }
+
+    default void onCancelRejected(BookingEvent.CancelRejected cancelRejected) {
+    }
+
+    default void onAmendAccepted(BookingEvent.AmendAccepted amendAccepted) {
+    }
+
+    default void onAmendRejected(BookingEvent.AmendRejected amendRejected) {
     }
 
     default void onNoAllocationMatched(BookingEvent.NoAllocationsMatched noAllocationsMatched) {

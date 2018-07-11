@@ -94,8 +94,10 @@ public class SQSListener implements Listener {
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages);
+            logger.debug("Deleting processed messages");
             // Always delete all messages in list
             for (Message message: messages) {
+                logger.debug("Deleting message ID: {}", message.getMessageId());
                 sqs.deleteMessage(queueUrl, message.getReceiptHandle());
             }
         } else if (exitOnEmptyQueue) {

@@ -8,7 +8,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 
 @Singleton
-public class BookingNoticeToReportItemMapper {
+class BookingNoticeToReportItemMapper {
     private final ViewRecovery viewRecovery;
     private final ContainerToRichContainerMapper containerToRichContainerMapper;
     private final ContainerCalculator containerCalculator;

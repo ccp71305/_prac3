@@ -183,6 +183,91 @@ public class EquipmentValidationsTest {
     }
 
     @Test
+    public void testCheckForNumberOfContainer() {
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+        List<Equipment> equipmentList = new ArrayList<>();
+        equipmentSizeCode = new EquipmentSizeCode();
+        equipmentSizeCode.setSizeCodeType(EquipmentSizeCodeType.ISO.toString());
+        equipmentSizeCode.setSizeCodeValue("22B0");
+        equipment = new Equipment();
+        equipment.setEquipmentSizeCode(equipmentSizeCode);
+        equipment.setIdentifierValue("HLCU7645231");
+        equipment.setCount(2);
+        equipmentList.add(equipment);
+
+        confirmPendingMessage.setEquipments(equipmentList);
+        rules.add(equipmentValidations::checkForNumberOfContainers);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        String errorText = "Number of Containers '2' must equal 1 if Equipment Number is provided. Equipment Loop: 1; Equipment Size/Type: 22B0; Equipment Number: HLCU7645231";
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assert.assertEquals("206763", validationContext.getValidationErrors().get(0).getKey());
+
+    }
+
+    @Test
+    public void testCheckForHaulageArrangeCode(){
+
+        Equipment equipment1 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .arrangement("ABC")
+                .build()).build();
+        Equipment equipment2 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .arrangement("ABCD")
+                .build()).build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
+        rules.add(equipmentValidations::checkForHaulageArrangementcode);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        String errorText = "Equipment Haulage Arrangement Code must be same for all Equipment Groups.";
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assert.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
+    }
+
+    @Test
+    public void testCheckForHaulageArrangeCode_MissingArrangemendcode(){
+
+        Equipment equipment1 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .arrangement("ABC")
+                .build()).build();
+        Equipment equipment2 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .build()).build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
+        rules.add(equipmentValidations::checkForHaulageArrangementcode);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        String errorText = "Equipment Haulage Arrangement Code must be same for all Equipment Groups.";
+        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assert.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
+    }
+
+    @Test
+    public void testCheckForHaulageArrangeCode_NoArrangemendcode(){
+
+        Equipment equipment1 = Equipment.builder()
+            .haulage(EquipmentHaulage.builder()
+                .build()).build();
+        Equipment equipment2 = Equipment.builder().build();
+
+        confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
+        rules.add(equipmentValidations::checkForHaulageArrangementcode);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertEquals(0, validationContext.getValidationErrors().size());
+    }
+
+
+    @Test
     public void testCheckForContainerNetWeight_InvalidWeight() {
         Equipment equipment;
         EquipmentSizeCode equipmentSizeCode;
@@ -317,7 +402,7 @@ public class EquipmentValidationsTest {
         equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
             .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         party = TestSupport.getTestTransactionParty();
-        party.setRole(PartyRole.ShipFromDoor);
+        party.setRole(PartyRole.ShipFrom);
         haulagePoint = HaulagePoint.builder().haulageParty(party)
             .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
                 new HaulageDate("201805181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
@@ -375,13 +460,13 @@ public class EquipmentValidationsTest {
     @Test
     public void testCheckForHaulageDate_224145() {
         String errorText = "Date Type Earliest Drop Off Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        checkForHaulageDate_PartyType(HaulageDateType.EarliestDropOffDate, PartyRole.ShipFromDoor, "224145", errorText);
+        checkForHaulageDate_PartyType(HaulageDateType.EarliestDropOffDate, PartyRole.ShipFrom, "224145", errorText);
     }
 
     @Test
     public void testCheckForHaulageDate_224147() {
         String errorText = "Date Type Closing Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        checkForHaulageDate_PartyType(HaulageDateType.ClosingDate, PartyRole.ShipFromDoor, "224147", errorText);
+        checkForHaulageDate_PartyType(HaulageDateType.ClosingDate, PartyRole.ShipFrom, "224147", errorText);
     }
 
     private void checkForHaulageDate_PartyType(HaulageDateType haulageDateType, PartyRole partyRole, String errorKey, String errorText) {

@@ -1,7 +1,12 @@
 package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
-import bb.functions.*
+import bb.functions.BookingNoticeFunctions
+import bb.functions.ContractFunctions
+import bb.functions.SupplyFunctions
+import bb.functions.fromJson
+import bb.functions.shouldBe
+import bb.functions.toJson
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.supply.model.MultiSupply
@@ -67,7 +72,7 @@ class RemoveBookedSupplyBBTest {
         """
 
         //when
-        SupplyFunctions.deleteById(supply)
+        SupplyFunctions.deleteById(supply.uniqueId)
 
         //then
         val contractsAfterDelete = ContractFunctions.findAll()

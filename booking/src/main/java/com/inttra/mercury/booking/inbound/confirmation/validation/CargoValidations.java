@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -20,6 +21,8 @@ public class CargoValidations {
     private static final String ERROR_215094 = "215094";
     private static final String ERROR_215079 = "215079";
     private static final String ERROR_999990 = "999990";
+    private static final String ERROR_221110 = "221110";
+    private static final String ERROR_221111 = "221111";
 
     private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
@@ -41,10 +44,24 @@ public class CargoValidations {
                     checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
                     checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
                     checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails(), errors);
+                    checkForCargoPackageCount(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
                 }
             }
         }
         return errors;
+    }
+
+    public void checkForCargoPackageCount(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors ) {
+        if (!Strings.isNullOrEmpty(packageDetails.getTypeValue()) || !Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+            if(packageDetails.getCount() == null || packageDetails.getCount() == 0) {
+                errors.add(ValidationError.builder(cargoMessages, ERROR_221110).actualLength(loopIndex).build());
+            }
+        }
+        if(packageDetails.getCount() != null && packageDetails.getCount() > 0) {
+            if(Strings.isNullOrEmpty(packageDetails.getTypeValue()) && Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                errors.add(ValidationError.builder(cargoMessages, ERROR_221111).actualLength(loopIndex).build());
+            }
+        }
     }
 
     public List<ValidationError> checkGrossWeight(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors) {

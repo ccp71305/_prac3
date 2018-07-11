@@ -73,6 +73,7 @@ public class SQSClient implements MessageSender {
 
     @ExternalCall(maxAttempts = 3, isRecoverable = false)
     public void deleteMessage(String queueUrl, String messageReceiptHandle) {
+        log.debug("Deleting {} from SQS {}", messageReceiptHandle, queueUrl);
         amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
     }
 

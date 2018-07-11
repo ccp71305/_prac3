@@ -27,7 +27,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
-import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -55,7 +55,7 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
     private final ContractTrackerService contractTrackerService;
     private final CustomerService customerService;
     private final ContractsSortComparator sortingComparator;
-    private final WithVersionCheckFailedRetry<Optional<Contract>> versionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
+    private final WithEventualConsistencyRetry<Optional<Contract>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public ContractService(final ContractDao contractDao,

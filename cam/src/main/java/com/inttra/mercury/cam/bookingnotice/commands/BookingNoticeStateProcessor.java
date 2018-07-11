@@ -6,7 +6,8 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeFinder;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingProcessingService;
-import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +27,7 @@ public class BookingNoticeStateProcessor {
     private final BookingNoticeFinder bookingNoticeFinder;
     private final BookingNoticeService bookingNoticeService;
     private final BookingEventsAttacher bookingEventsAttacher;
-    private WithVersionCheckFailedRetry<List<BookingEvent>> withVersionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
+    private WithEventualConsistencyRetry<List<BookingEvent>> withEventualConsistencyRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public BookingNoticeStateProcessor(BookingProcessingService bookingProcessingService,
@@ -39,15 +40,16 @@ public class BookingNoticeStateProcessor {
 
     public List<BookingEvent> handle(BookingCommand.ProcessState command) {
         final TenantContext tenantContext = command.getTenantContext();
-        return withVersionCheckFailedRetry.doWithRetry(() -> {
+        return withEventualConsistencyRetry.doWithRetry(() -> {
             Optional<BookingNotice> byId = bookingNoticeService.findById(tenantContext, command.getBookingNoticeId());
             if (byId.isPresent()) {
                 Optional<BookingEvent> stateChangeEvent = createStateChangeEvent(tenantContext, byId.get());
                 if (stateChangeEvent.isPresent()) {
                     return singletonList(stateChangeEvent.get());
                 }
+                return Collections.emptyList();
             }
-            return Collections.emptyList();
+            throw new StaleDataException("Booking notice has not been loaded eventually.");
         });
     }
 

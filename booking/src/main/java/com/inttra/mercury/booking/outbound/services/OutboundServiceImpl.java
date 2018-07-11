@@ -49,6 +49,7 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -138,18 +139,18 @@ public class OutboundServiceImpl implements OutboundService {
 
     void process(Booking booking, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData);
-        
+
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
-        
+
         Map<String, String> tokenAccumalator = new HashMap<>();
         tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
         tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
         tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_REF, 
+        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_REF,
                 StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
-        tokenAccumalator.put(EventGenerator.TOKEN_FORWARDER_REF, 
+        tokenAccumalator.put(EventGenerator.TOKEN_FORWARDER_REF,
                 StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
         tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
@@ -162,7 +163,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         tokenAccumalator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumalator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
-        
+
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
@@ -195,8 +196,8 @@ public class OutboundServiceImpl implements OutboundService {
 
                     List<Action> ediActions = subscription.getEDIActions();
                     List<Action> emailActions = subscription.getEmailActions();
-                    
-                    
+
+
                     // send to transformer
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
                             metaData, subscriptionEvent, subscriptionTokens);
@@ -240,8 +241,8 @@ public class OutboundServiceImpl implements OutboundService {
         filteredRecipients.addAll(pushNotificationEmailAddresses);
 
 
-        // NotifyMe is triggered only for Web Carrier based Transaction
-        if(Channel.WEB.equals(channel) && booking.calcState().isCarrierStatus()) {
+        // NotifyMe is triggered only for Carrier based Transaction
+        if(booking.calcState().isCarrierStatus()) {
             Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
 
             // fetch latest notifyme flag for each email address in Request/Amend transactions
@@ -307,59 +308,66 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
 
         publishErrorsToTracking(inputContract, metaData, errors);
-        if (inputContract == null || enrichedAttributes == null) {
+        if (inputContract == null) {
             //TODO
             processAlert();
             return;
         }
-        
-        TransactionParty party = null;
-        if (inputContract.getBookingStateValue().isCarrierStatus()) {
-            party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier)
-                    .orElseThrow(() -> new InternalException("Expected Carrier Party in EnrichedAttributes during outbound error processing."));
-        } else {
-            party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker)
-                    .orElseThrow(() -> new InternalException("Expected Booker Party in EnrichedAttributes during outbound error processing"));
-        }
 
-        // get subscriptions
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(Integer.valueOf(party.getPartyINTTRACompanyId()));
-        log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
+        TransactionParty party = null;
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        
-        //send email to transaction contact.
-        Contact contact = inputContract.getTransactionContact();
-        if (contact != null && !CollectionUtils.isNullOrEmpty(contact.getEmails())) {
-            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
 
-            Contract enrichedContract = enrich(inputContract, enrichedAttributes,
-                    ownerNetworkParticipantId, false);
-            
-            outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, contact.getEmails(), metaData, format, profile);
+        if (enrichedAttributes != null) {
+            if (inputContract.getBookingStateValue().isCarrierStatus()) {
+                party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier)
+                        .orElseThrow(() -> new InternalException("Expected Carrier Party in EnrichedAttributes during outbound error processing."));
+            } else {
+                party = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker)
+                        .orElseThrow(() -> new InternalException("Expected Booker Party in EnrichedAttributes during outbound error processing"));
+            }
         }
 
-        //Send Emails.
-        if (subscriptionList != null) {
-            for (Subscription subscription : subscriptionList) {
-                List<Action> actions = subscription.getErrorEmailActions();
-                Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+        //send email to transaction contact.
+        Contact transactionContact = inputContract.getTransactionContact();
+        if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+            if (party != null) {
+                Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
+                Contract enrichedContract = enrich(inputContract, enrichedAttributes,
+                        ownerNetworkParticipantId, false);
+                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+            } else {
+                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+            }
+        }
+        
+        if (party != null) {
+            // get subscriptions
+            List<Subscription> subscriptionList = subscriptionService.getSubscriptions(Integer.valueOf(party.getPartyINTTRACompanyId()));
+            log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
+            //Send Emails.
+            if (subscriptionList != null) {
+                for (Subscription subscription : subscriptionList) {
+                    List<Action> actions = subscription.getErrorEmailActions();
+                    Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
 
-                if (actions != null && !actions.isEmpty()) {
-                    Contract enrichedContract = null;
-                    try {
-                        enrichedContract = enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-                    } catch (Exception e) {
-                        // eat it. sending errors on a bad contract so enrichment might fail.
-                        enrichedContract = inputContract;
+                    if (actions != null && !actions.isEmpty()) {
+                        Contract enrichedContract = null;
+                        try {
+                            enrichedContract = enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                        } catch (Exception e) {
+                            // eat it. sending errors on a bad contract so enrichment might fail.
+                            enrichedContract = inputContract;
+                        }
+                        List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
+                        // filterout blacklisted email
+                        List<String> filteredRecipients = blacklistEmailService.validate(emails);
+                        outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
                     }
-                    List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-                    // filterout blacklisted email
-                    List<String> filteredRecipients = blacklistEmailService.validate(emails);
-                    outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
                 }
             }
         }
+
     }
 
     @Override

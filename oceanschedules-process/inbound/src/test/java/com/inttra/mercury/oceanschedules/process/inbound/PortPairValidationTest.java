@@ -2,6 +2,8 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
@@ -9,6 +11,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonic
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import java.util.List;
 import java.util.Map;
+
+import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -27,10 +31,16 @@ public class PortPairValidationTest {
     @Mocked
     private InformationLogger informationLogger;
 
+    @Mocked
+    private S3WorkspaceService s3WorkspaceService;
+
+    @Mocked
+    private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
+
     @Before
     public void setUp() {
         edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
-        portPairGenerator = new PortPairGenerator(informationLogger);
+        portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {
@@ -91,8 +101,12 @@ public class PortPairValidationTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 1", 1, portPairSchedulesByScacCode.values().size());
+        List<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
+        Assert.assertEquals("Expect Port Pair Schedules List size to be 1", 1, result.size());
     }
 
     @Test
@@ -141,8 +155,12 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.get(0).getPorts().get(0).setLocationId(1);
-        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
+        List<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
+        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
     }
 
     @Test
@@ -190,8 +208,12 @@ public class PortPairValidationTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
+        List<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
+        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
     }
 
     @Test
@@ -239,8 +261,12 @@ public class PortPairValidationTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
+        List<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
+        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
     }
 
     @Test
@@ -288,8 +314,12 @@ public class PortPairValidationTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertNull("Expect Port Pair Schedules List to be Null", portPairSchedulesByScacCode);
+        List<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
+        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
     }
 
     @Test
@@ -337,7 +367,11 @@ public class PortPairValidationTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        portPairSchedulesByScacCode = portPairGenerator.createPortPairByScacCode(canonicalScheduleList);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 1", 1, portPairSchedulesByScacCode.values().size());
+        List<PortPairSchedule> result = Deencapsulation.invoke(
+                portPairGenerator,
+                "getPortPairs",
+                new Class<?>[] { CanonicalSchedule.class },
+                canonicalScheduleList.get(0));
+        Assert.assertEquals("Expect Port Pair Schedules List to be 1", 1, result.size());
     }
 }

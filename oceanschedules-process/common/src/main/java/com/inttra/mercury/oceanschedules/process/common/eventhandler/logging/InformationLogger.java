@@ -1,17 +1,15 @@
 package com.inttra.mercury.oceanschedules.process.common.eventhandler.logging;
 
 import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Maintains a list of "messages" which can be persisted to S3
@@ -20,6 +18,7 @@ import java.util.UUID;
 @Slf4j
 @Singleton
 public class InformationLogger {
+
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
 
@@ -42,11 +41,11 @@ public class InformationLogger {
     /**
      * Save list of messages as a JSON formatted file to S3
      *
-     * @param bucket    - S3 bucket name
-     * @param folder    - S3 prefix
+     * @param bucket - S3 bucket name
+     * @param folder - S3 prefix
      * @param clearList - Indicator to clear list after persisting
-     *                  True means to clear list
-     *                  False means to maintain list as is
+     * True means to clear list
+     * False means to maintain list as is
      * @return String - Filename of persisted S3 object (format: folder/yyyy-MM-dd/UUUID.json )
      */
     public String saveToS3(String bucket, String folder, boolean clearList) {

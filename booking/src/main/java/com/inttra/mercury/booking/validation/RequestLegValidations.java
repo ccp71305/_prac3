@@ -160,8 +160,16 @@ public class RequestLegValidations {
                                 if (!isError && !locationType.equals(LocationType.PlaceOfDischarge)) {
                                     isError = true;
                                 }
-                                if (!isError && locationType.equals(LocationType.PlaceOfDischarge) && locationIdentifierValue == null) {
-                                    isError = true;
+                                if (!isError && locationType.equals(LocationType.PlaceOfDischarge)) {
+                                    if (location.getIdentifierType() != null && locationIdentifierValue == null) {
+                                        isError = true;
+                                    }
+                                    // if non of unloc code and city is provided
+                                    if (location.getIdentifierType() == null && locationIdentifierValue == null) {
+                                        if (location.getCity() == null) {
+                                            isError = true;
+                                        }
+                                    }
                                 }
                                 if (isError) {
                                     errors.add(ValidationError.builder(messages, ERROR_200117)

@@ -19,9 +19,10 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.persistence.ContainerTrackingEventDao;
@@ -45,7 +46,11 @@ public class ContainerTrackingServiceTest {
 		ContainerTrackingEventDao containerTrackingEventDao = Mockito.mock(ContainerTrackingEventDao.class);
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
-		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService, geographyService, referenceDataService);
 		Optional<Booking> result = containerTrackingService.getBooking(actor, carrierId, carrierReferenceNumber);
 		
 		Assert.assertNotNull(result);
@@ -66,8 +71,12 @@ public class ContainerTrackingServiceTest {
 
 		ContainerTrackingEventDao containerTrackingEventDao = Mockito.mock(ContainerTrackingEventDao.class);
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
 
-		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService, geographyService, referenceDataService);
 		Optional<Booking> result = containerTrackingService.getBooking(actor, carrierId, carrierReferenceNumber);
 		
 		Assert.assertNotNull(result);
@@ -97,7 +106,11 @@ public class ContainerTrackingServiceTest {
 		
 		Map<String, Optional<Booking>> byHashKey = Mockito.mock(Map.class);
 
-		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService, geographyService, referenceDataService);
 		ContainerTrackingEvent event = containerTrackingService.newContainerTrackingEvent(actor, new Audit(actor), byScac, byHashKey, payload);
 		
 		Assert.assertNull(event);
@@ -107,7 +120,7 @@ public class ContainerTrackingServiceTest {
 		
 		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(scac));
 
-		Mockito.verifyNoMoreInteractions(byHashKey, networkParticipantService, containerTrackingEventDao, bookingService, payload);
+		Mockito.verifyNoMoreInteractions(byHashKey, networkParticipantService, containerTrackingEventDao, bookingService, payload, geographyService, referenceDataService);
 	}
 	
 	@Test
@@ -137,7 +150,11 @@ public class ContainerTrackingServiceTest {
 		
 		Map<String, Optional<Booking>> byHashKey = new HashMap<String, Optional<Booking>>();
 
-		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService, geographyService, referenceDataService);
 		ContainerTrackingEvent event = containerTrackingService.newContainerTrackingEvent(actor, new Audit(actor), byScac, byHashKey, payload);
 		
 		Assert.assertNull(event);
@@ -151,7 +168,7 @@ public class ContainerTrackingServiceTest {
 
 		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(scac));
 		
-		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload);
+		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload, geographyService, referenceDataService);
 
 
 	}
@@ -166,6 +183,10 @@ public class ContainerTrackingServiceTest {
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
 		String equipmentId = TestSupport.genRandomString("EQUIPMENT_");
+		String equipmentTypeId = TestSupport.genRandomString("22G0_");
+		Date latestStatusDate = new Date(LocalDateTime.now());
+		String statusLocationCode = TestSupport.genRandomString("LOC_");
+		String sealNumber = TestSupport.genRandomString("SEAL_");
 		long txSetHdrNumber = System.currentTimeMillis();
 		String zip = TestSupport.genRandomString("ZIP_");
 		java.util.Date expiresOn = new java.util.Date();
@@ -176,6 +197,10 @@ public class ContainerTrackingServiceTest {
 		Mockito.when(payload.getEquipmentId()).thenReturn(equipmentId);
 		Mockito.when(payload.getTxSetHdrNumber()).thenReturn(txSetHdrNumber);
 		Mockito.when(payload.getZip()).thenReturn(zip);
+		Mockito.when(payload.getEquipmentTypeId()).thenReturn(equipmentTypeId);
+		Mockito.when(payload.getStatusDate()).thenReturn(latestStatusDate);
+		Mockito.when(payload.getStatusLocationCode()).thenReturn(statusLocationCode);
+		Mockito.when(payload.getSealNumber()).thenReturn(sealNumber);
 
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
@@ -198,7 +223,11 @@ public class ContainerTrackingServiceTest {
 		
 		Map<String, Optional<Booking>> byHashKey = new HashMap<String, Optional<Booking>>();
 
-		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService, geographyService, referenceDataService);
 		ContainerTrackingEvent event = containerTrackingService.newContainerTrackingEvent(actor, new Audit(actor), byScac, byHashKey, payload);
 
 		String hashKey = ContainerTrackingEvent.calcHashKey(carrierId, carrierReferenceNumber);
@@ -211,6 +240,10 @@ public class ContainerTrackingServiceTest {
 		Assert.assertEquals(event.getHashKey(), hashKey);
 		Assert.assertEquals(event.getSortKey(), sortKey);
 		Assert.assertEquals(event.getInttraReferenceNumber(), inttraReferenceNumber);
+		Assert.assertEquals(event.getEquipmentTypeId(), equipmentTypeId);
+		Assert.assertEquals(event.getLatestStatusDate(), latestStatusDate);
+		Assert.assertEquals(event.getStatusLocationCode(), statusLocationCode);
+		Assert.assertEquals(event.getSealNumber(), sealNumber);
 		Assert.assertNotNull(event.getAudit());
 		Assert.assertEquals(event.getExpiresOn(), new java.util.Date((expiresOn.getTime() / 1000) * 1000));
 		Assert.assertEquals(byScac.get(scac), Optional.of(carrier));
@@ -219,6 +252,10 @@ public class ContainerTrackingServiceTest {
 		Mockito.verify(payload).getCarrierScac();
 		Mockito.verify(payload, Mockito.times(2)).getCarrierReferenceNumber();
 		Mockito.verify(payload).getEquipmentId();
+		Mockito.verify(payload).getEquipmentTypeId();
+		Mockito.verify(payload).getStatusDate();
+		Mockito.verify(payload).getStatusLocationCode();
+		Mockito.verify(payload).getSealNumber();
 		Mockito.verify(payload).getTxSetHdrNumber();
 		Mockito.verify(payload).getZip();
 		
@@ -229,7 +266,7 @@ public class ContainerTrackingServiceTest {
 		
 		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(scac));
 		
-		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload, booking);
+		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload, booking, geographyService, referenceDataService);
 
 
 	}
@@ -291,7 +328,11 @@ public class ContainerTrackingServiceTest {
 		NetworkParticipantServiceImpl networkParticipantServiceImpl = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantServiceImpl.getByScacCode(Mockito.eq("0BEL"))).thenReturn(Optional.of(NetworkParticipant.builder().scacCode("0BEL").inttraCompanyId("888999").build()));
 		
-		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantServiceImpl);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantServiceImpl, geographyService, referenceDataService);
 		
 		containerTrackingService.addEvents(actor, events0);
 		
@@ -299,6 +340,6 @@ public class ContainerTrackingServiceTest {
 		Mockito.verify(containerTrackingEventDao).save(Mockito.any(Iterable.class));
 		Mockito.verify(bookingService).getBookings(Mockito.eq(actor), Mockito.eq("888999"), Mockito.eq(carrierReferenceNumber));
 		
-		Mockito.verifyNoMoreInteractions(containerTrackingEventDao, bookingService, networkParticipantServiceImpl);
+		Mockito.verifyNoMoreInteractions(containerTrackingEventDao, bookingService, networkParticipantServiceImpl, geographyService, referenceDataService);
 	}
 }

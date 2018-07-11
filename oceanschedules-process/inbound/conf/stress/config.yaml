@@ -26,9 +26,9 @@ logging:
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 securityResources:
-  oauthTokenValidationUri: https://www.gamma.inttra.comauth/validate
-  userInfoUri: https://www.gamma.inttra.comauth/validate-user
-  userPrincipalUri: https://www.gamma.inttra.comauth/principal
+  oauthTokenValidationUri: https://api-gamma.inttra.comauth/validate
+  userInfoUri: https://api-gamma.inttra.comauth/validate-user
+  userPrincipalUri: https://api-gamma.inttra.comauth/principal
 
 jerseyClient:
   minThreads: 32
@@ -41,24 +41,24 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: https://www.gamma.inttra.com
+    uri: https://api-gamma.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientid}
     clientSecret: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://www.gamma.inttra.com
+    uri: https://api-gamma.inttra.com
   - name: network-participants
-    uri: https://www.gamma.inttra.com/network/reference/participants
+    uri: https://api-gamma.inttra.com/network/reference/participants
   - name: geography
-    uri: https://www.gamma.inttra.com/network/reference/geography
+    uri: https://api-gamma.inttra.com/network/reference/geography
   - name: geography-alias
-    uri: https://www.gamma.inttra.com/network/geography/aliases
+    uri: https://api-gamma.inttra.com/network/geography/aliases
   - name: alias
-    uri: https://www.gamma.inttra.com
+    uri: https://api-gamma.inttra.com
   - name: country
-    uri: https://www.gamma.inttra.com/network/reference/country
+    uri: https://api-gamma.inttra.com/network/reference/country
   - name: format
-    uri: https://www.gamma.inttra.com/network/message/format
+    uri: https://api-gamma.inttra.com/network/message/format
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -91,7 +91,7 @@ s3WorkspaceBucket: inttra2-st-workspace
 s3StagingPath: os/staging
 s3LogPath: os/logs/inbound
 
-portPairSchedulesPerFileLimit: 500000
+portPairSchedulesPerFileLimit: 100000
 
 eventHandlerConfig:
   errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_inbound_dlq

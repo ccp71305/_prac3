@@ -5,9 +5,9 @@ import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
-import com.inttra.mercury.cam.core.service.WithVersionCheckFailedRetry;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,7 +15,7 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> im
     private final BookingNoticeService bookingNoticeService;
     private final ViewRecovery viewRecovery;
     private final BookingEventsAttacher bookingEventsAttacher;
-    private final WithVersionCheckFailedRetry<List<BookingEvent>> withVersionCheckFailedRetry = new WithVersionCheckFailedRetry<>();
+    private final WithEventualConsistencyRetry<List<BookingEvent>> withEventualConsistencyRetry = new WithEventualConsistencyRetry<>();
 
 
     AbstractBookingCommandHandler(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher) {
@@ -25,7 +25,7 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> im
     }
 
     public List<BookingEvent> handle(T command) {
-        return withVersionCheckFailedRetry.doWithRetry(() -> {
+        return withEventualConsistencyRetry.doWithRetry(() -> {
             Optional<BookingNotice> optionalBookingNotice = bookingNoticeService.findById(command.getTenantContext(), command.getBookingNoticeId());
             if (optionalBookingNotice.isPresent()) {
                 BookingNotice bookingNotice = optionalBookingNotice.get();
@@ -34,7 +34,7 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> im
                 bookingEventsAttacher.attach(bookingNotice, bookingEvents);
                 return bookingEvents;
             }
-            return Collections.emptyList();
+            throw new StaleDataException("Booking notice has not been loaded eventually.");
         });
     }
 

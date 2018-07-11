@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.bookingnotice.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.cam.bookingnotice.report.BookingNoticeReporter;
+import com.inttra.mercury.cam.bookingnotice.report.BookingNoticeReportService;
 import com.inttra.mercury.cam.core.converter.LocalDateTimeConverters;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -33,14 +33,14 @@ import java.time.format.DateTimeParseException;
 @Slf4j
 @Api(value = "Booking Notice Report API")
 public class BookingNoticeReportResource {
-    public static final String FILE_NAME_FOR_DATE = "dd_mm_yyyy";
+    private static final String FILE_NAME_FOR_DATE = "dd_mm_yyyy";
     private final TenantContextFactory tenantContextFactory;
-    private final BookingNoticeReporter bookingNoticeReporter;
+    private final BookingNoticeReportService bookingNoticeReportService;
 
     @Inject
-    public BookingNoticeReportResource(TenantContextFactory tenantContextFactory, BookingNoticeReporter bookingNoticeReporter) {
+    public BookingNoticeReportResource(TenantContextFactory tenantContextFactory, BookingNoticeReportService bookingNoticeReportService) {
         this.tenantContextFactory = tenantContextFactory;
-        this.bookingNoticeReporter = bookingNoticeReporter;
+        this.bookingNoticeReportService = bookingNoticeReportService;
     }
 
     @GET
@@ -53,7 +53,7 @@ public class BookingNoticeReportResource {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
             LocalDateTime dateFrom = LocalDateTime.parse(from, LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
 
-            InputStream fileStream = bookingNoticeReporter.createDailyReport(tenantContext, dateFrom);
+            InputStream fileStream = bookingNoticeReportService.createDailyReport(tenantContext, dateFrom);
             String fileName = DateTimeFormatter.ofPattern(FILE_NAME_FOR_DATE).format(dateFrom);
 
             return Response.ok(fileStream, MediaType.APPLICATION_OCTET_STREAM)

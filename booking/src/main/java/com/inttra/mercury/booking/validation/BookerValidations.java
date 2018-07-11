@@ -1,7 +1,12 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.ConditionTarget;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,6 +22,7 @@ public class BookerValidations {
 
 	static final String ERROR_200069 = "200069";
 	static final String ERROR_200065 = "200065";
+	static final String ERROR_206809 = "206809";
 	
     private static final MessageSupport messages = new MessageSupport("BookerValidations");
 
@@ -75,5 +81,21 @@ public class BookerValidations {
         }
 
         return errors;
+    }
+
+    public List<ValidationError> checkForBookerParty(Contract contract, ValidationContext context) {
+        List<ValidationError> errorList = new ArrayList<>();
+
+        if(contract.getBookingStateValue().isCarrierStatus() && context.getBooking() != null) {
+            BookingDetail latestCustomerBookingDetail = context.getBooking().getLatestCustomerBookingDetail();
+            if(latestCustomerBookingDetail != null && context.getBooker() != null) {
+                if(!context.getBooker().getPartyId().equals(latestCustomerBookingDetail.getBookerId())) {
+                    errorList.add(ValidationError.builder(messages, ERROR_206809)
+                        .identifierValue(Strings.nullToEmpty(latestCustomerBookingDetail.getBookerName())).build());
+                }
+            }
+        }
+
+        return errorList;
     }
 }

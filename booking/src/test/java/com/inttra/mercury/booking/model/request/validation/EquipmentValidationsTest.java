@@ -20,6 +20,8 @@ import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -146,7 +148,7 @@ public class EquipmentValidationsTest {
         equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
                 .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
         party = TestSupport.getTestTransactionParty();
-        party.setRole(PartyRole.ShipFromDoor);
+        party.setRole(PartyRole.ShipFrom);
         haulagePoint = HaulagePoint.builder().haulageParty(party)
                 .dates(Arrays.asList(new HaulageDate("20180518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
                         new HaulageDate("201805181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
@@ -166,7 +168,7 @@ public class EquipmentValidationsTest {
     @Test
     public void haulageDate400Days() {
         HaulageDate haulageDate = new HaulageDate();
-        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setHaulageDateType(HaulageDateType.RequestedEmptyPickUpDate.toString());
         haulageDate.setDateFormat(DateFormat.CCYYMMDD);
         haulageDate.setDateValue("20160101");
 
@@ -191,7 +193,7 @@ public class EquipmentValidationsTest {
     @Test
     public void haulageEmptyPickUpDateNeedsEmptyPickUpParty() {
         HaulageDate haulageDate = new HaulageDate();
-        haulageDate.setHaulageDateType(HaulageDateType.EmptyPickupDate.toString());
+        haulageDate.setHaulageDateType(HaulageDateType.RequestedEmptyPickUpDate.toString());
         Equipment equipment = TestSupport.getTestEquipment();
         EquipmentHaulage haulage =
                 EquipmentHaulage
@@ -208,6 +210,25 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("221092")).collect(Collectors.toList());
 
+        Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void checkHaulagePartyIdentifierExists() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        EquipmentHaulage haulage =
+                EquipmentHaulage
+                        .builder()
+                        .points(Collections.singletonList(HaulagePoint
+                                .builder()
+                                .haulageParty(TransactionParty.builder().partyRole(PartyRole.EmptyPickUp.toString()).build())
+                                .build()))
+                        .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("215285")).collect(Collectors.toList());
         Assert.assertEquals(1, errors.size());
     }
 

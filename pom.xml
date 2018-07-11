@@ -17,6 +17,7 @@
         <module>libs/embedded-mysql</module>
         <module>db-migration</module>
         <module>auth</module>
+		<module>lambda/bounceback-email</module>
         <module>network/blacklist-email</module>
         <module>network/network-participant</module>
         <module>network/geography</module>

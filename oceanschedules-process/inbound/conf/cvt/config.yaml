@@ -89,7 +89,7 @@ s3WorkspaceBucket: inttra2-cv-workspace
 s3StagingPath: os/staging
 s3LogPath: os/logs/inbound
 
-portPairSchedulesPerFileLimit: 500000
+portPairSchedulesPerFileLimit: 100000
 
 eventHandlerConfig:
   errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_inbound_dlq

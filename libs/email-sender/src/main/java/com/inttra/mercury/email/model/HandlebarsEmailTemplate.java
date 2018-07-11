@@ -16,7 +16,9 @@ import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.stream.Collectors.joining;
 
@@ -82,9 +84,12 @@ public class HandlebarsEmailTemplate {
         }
 
         public CharSequence isNotEmpty(Object obj, Options options) throws IOException {
-            if (obj != null && obj instanceof List) {
-                List list = (List) obj;
-                return !list.isEmpty() ? options.fn() : options.inverse();
+            if (obj != null && obj instanceof Collection) {
+                Collection collection = (Collection) obj;
+                return !collection.isEmpty() ? options.fn() : options.inverse();
+            } else if (obj != null && obj instanceof Map) {
+                Map map = (Map) obj;
+                return !map.isEmpty() ? options.fn() : options.inverse();
             } else {
                 return options.inverse();
             }
@@ -105,11 +110,13 @@ public class HandlebarsEmailTemplate {
 
         public CharSequence formatDouble(String format, Options options) throws IOException {
             try {
-                Object obj1 = options.param(0);
-                if (obj1 != null && obj1 instanceof Double) {
-                    Double val = (Double) obj1;
+                Object value = options.param(0);
+                if (value != null && Double.class.isAssignableFrom(value.getClass())) {
+                    Double val = (Double) value;
                     NumberFormat formatter = new DecimalFormat(format);
                     return formatter.format(val);
+                } else {
+                    return value.toString();
                 }
             } catch (Exception e) {
                 log.warn("Not able to format double", e);
@@ -118,17 +125,20 @@ public class HandlebarsEmailTemplate {
         }
 
 
-        public CharSequence ifExistAny(Options options) throws IOException {
-            for (Object obj : options.params) {
-                if (obj != null) {
-                    if (Boolean.class.isAssignableFrom(obj.getClass())) {
-                        if ((Boolean) obj) {
+        public CharSequence xif(String operator, Options options) throws IOException {
+            if ("or".equals(operator)) {
+                for (Object obj : options.params) {
+                    if (obj != null) {
+                        if (Boolean.class.isAssignableFrom(obj.getClass())) {
+                            if ((Boolean) obj) {
+                                return options.fn();
+                            }
+                        } else {
                             return options.fn();
                         }
-                    } else {
-                        return options.fn();
                     }
                 }
+                return options.inverse();
             }
             return options.inverse();
         }
@@ -138,6 +148,13 @@ public class HandlebarsEmailTemplate {
                 .filter(java.util.Objects::nonNull)
                 .map(Object::toString)
                 .collect(joining(delimiter));
+        }
+
+        public CharSequence concat(String label, Options options) throws IOException {
+            if (options.params[0] != null) {
+                return label + options.params[0];
+            }
+            return null;
         }
     }
 }

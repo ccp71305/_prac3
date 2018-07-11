@@ -39,178 +39,178 @@ public class ElasticSearchOSRecordTest {
 
     @Test
     public void getSchedule_id() {
-        assertEquals(stringValue, elasticSearchOSRecord.getSchedule_id());
+        assertEquals(stringValue, elasticSearchOSRecord.getSCHEDULE_ID());
     }
 
     @Test
     public void getCarrier_id() {
-        assertEquals(stringValue, elasticSearchOSRecord.getCarrier_id());
+        assertEquals(stringValue, elasticSearchOSRecord.getCARRIER_ID());
     }
 
     @Test
     public void getCompany_name() {
-        assertEquals(stringValue, elasticSearchOSRecord.getCompany_name());
+        assertEquals(stringValue, elasticSearchOSRecord.getCOMPANY_NAME());
     }
 
     @Test
     public void getVessel_name() {
-        assertEquals(stringValue, elasticSearchOSRecord.getVessel_name());
+        assertEquals(stringValue, elasticSearchOSRecord.getVESSEL_NAME());
     }
 
     @Test
     public void getVoyage_number() {
-        assertEquals(stringValue, elasticSearchOSRecord.getVoyage_number());
+        assertEquals(stringValue, elasticSearchOSRecord.getVOYAGE_NUMBER());
     }
 
     @Test
     public void getLloyds_number() {
-        assertEquals(stringValue, elasticSearchOSRecord.getLloyds_number());
+        assertEquals(stringValue, elasticSearchOSRecord.getLLOYDS_NUMBER());
     }
 
     @Test
     public void getLoad_port_id() {
-        assertEquals(stringValue, elasticSearchOSRecord.getLoad_port_id());
+        assertEquals(stringValue, elasticSearchOSRecord.getLOAD_PORT_ID());
     }
 
     @Test
     public void getLoad_port_description() {
-        assertEquals(stringValue, elasticSearchOSRecord.getLoad_port_description());
+        assertEquals(stringValue, elasticSearchOSRecord.getLOAD_PORT_DESCRIPTION());
     }
 
     @Test
     public void getLoad_port_un_code() {
-        assertEquals(stringValue, elasticSearchOSRecord.getLoad_port_un_code());
+        assertEquals(stringValue, elasticSearchOSRecord.getLOAD_PORT_UN_CODE());
     }
 
     @Test
     public void getLoad_departure_date() {
-        assertEquals(stringValue, elasticSearchOSRecord.getLoad_departure_date());
+        assertEquals(stringValue, elasticSearchOSRecord.getLOAD_DEPARTURE_DATE());
     }
 
     @Test
     public void getDestination_port_id() {
-        assertEquals(stringValue, elasticSearchOSRecord.getDestination_port_id());
+        assertEquals(stringValue, elasticSearchOSRecord.getDESTINATION_PORT_ID());
     }
 
     @Test
     public void getDestination_port_description() {
-        assertEquals(stringValue, elasticSearchOSRecord.getDestination_port_description());
+        assertEquals(stringValue, elasticSearchOSRecord.getDESTINATION_PORT_DESCRIPTION());
     }
 
     @Test
     public void getDestination_port_un_code() {
-        assertEquals(stringValue, elasticSearchOSRecord.getDestination_port_un_code());
+        assertEquals(stringValue, elasticSearchOSRecord.getDESTINATION_PORT_UN_CODE());
     }
 
     @Test
     public void getDestination_arrival_date() {
-        assertEquals(stringValue, elasticSearchOSRecord.getDestination_arrival_date());
+        assertEquals(stringValue, elasticSearchOSRecord.getDESTINATION_ARRIVAL_DATE());
     }
 
     @Test
     public void getService_name() {
-        assertEquals(stringValue, elasticSearchOSRecord.getService_name());
+        assertEquals(stringValue, elasticSearchOSRecord.getSERVICE_NAME());
     }
 
     @Test
     public void getLegs() {
-        assertEquals(legs, elasticSearchOSRecord.getLegs());
+        assertEquals(legs, elasticSearchOSRecord.getLEGS());
     }
 
     @Test
     public void setSchedule_id() {
-        elasticSearchOSRecord.setSchedule_id(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getSchedule_id());
+        elasticSearchOSRecord.setSCHEDULE_ID(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getSCHEDULE_ID());
     }
 
     @Test
     public void setCarrier_id() {
-        elasticSearchOSRecord.setCarrier_id(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getCarrier_id());
+        elasticSearchOSRecord.setCARRIER_ID(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getCARRIER_ID());
     }
 
     @Test
     public void setCompany_name() {
-        elasticSearchOSRecord.setCompany_name(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getCompany_name());
+        elasticSearchOSRecord.setCOMPANY_NAME(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getCOMPANY_NAME());
     }
 
     @Test
     public void setVessel_name() {
-        elasticSearchOSRecord.setVessel_name(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getVessel_name());
+        elasticSearchOSRecord.setVESSEL_NAME(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getVESSEL_NAME());
     }
 
     @Test
     public void setVoyage_number() {
-        elasticSearchOSRecord.setVoyage_number(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getVoyage_number());
+        elasticSearchOSRecord.setVOYAGE_NUMBER(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getVOYAGE_NUMBER());
     }
 
     @Test
     public void setLloyds_number() {
-        elasticSearchOSRecord.setLloyds_number(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getLloyds_number());
+        elasticSearchOSRecord.setLLOYDS_NUMBER(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getLLOYDS_NUMBER());
     }
 
     @Test
     public void setLoad_port_id() {
-        elasticSearchOSRecord.setLoad_port_id(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getLoad_port_id());
+        elasticSearchOSRecord.setLOAD_PORT_ID(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getLOAD_PORT_ID());
     }
 
     @Test
     public void setLoad_port_description() {
-        elasticSearchOSRecord.setLoad_port_description(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getLoad_port_description());
+        elasticSearchOSRecord.setLOAD_PORT_DESCRIPTION(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getLOAD_PORT_DESCRIPTION());
     }
 
     @Test
     public void setLoad_port_un_code() {
-        elasticSearchOSRecord.setLoad_port_un_code(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getLoad_port_un_code());
+        elasticSearchOSRecord.setLOAD_PORT_UN_CODE(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getLOAD_PORT_UN_CODE());
     }
 
     @Test
     public void setLoad_departure_date() {
-        elasticSearchOSRecord.setLoad_departure_date(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getLoad_departure_date());
+        elasticSearchOSRecord.setLOAD_DEPARTURE_DATE(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getLOAD_DEPARTURE_DATE());
     }
 
     @Test
     public void setDestination_port_id() {
-        elasticSearchOSRecord.setDestination_port_id(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getDestination_port_id());
+        elasticSearchOSRecord.setDESTINATION_PORT_ID(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getDESTINATION_PORT_ID());
     }
 
     @Test
     public void setDestination_port_description() {
-        elasticSearchOSRecord.setDestination_port_description(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getDestination_port_description());
+        elasticSearchOSRecord.setDESTINATION_PORT_DESCRIPTION(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getDESTINATION_PORT_DESCRIPTION());
     }
 
     @Test
     public void setDestination_port_un_code() {
-        elasticSearchOSRecord.setDestination_port_un_code(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getDestination_port_un_code());
+        elasticSearchOSRecord.setDESTINATION_PORT_UN_CODE(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getDESTINATION_PORT_UN_CODE());
     }
 
     @Test
     public void setDestination_arrival_date() {
-        elasticSearchOSRecord.setDestination_arrival_date(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getDestination_arrival_date());
+        elasticSearchOSRecord.setDESTINATION_ARRIVAL_DATE(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getDESTINATION_ARRIVAL_DATE());
     }
 
     @Test
     public void setService_name() {
-        elasticSearchOSRecord.setService_name(stringValue2);
-        assertEquals(stringValue2, elasticSearchOSRecord.getService_name());
+        elasticSearchOSRecord.setSERVICE_NAME(stringValue2);
+        assertEquals(stringValue2, elasticSearchOSRecord.getSERVICE_NAME());
     }
 
     @Test
     public void setLegs() {
-        elasticSearchOSRecord.setLegs(legs2);
-        assertEquals(legs2, elasticSearchOSRecord.getLegs());
+        elasticSearchOSRecord.setLEGS(legs2);
+        assertEquals(legs2, elasticSearchOSRecord.getLEGS());
     }
 
     /**
@@ -235,7 +235,7 @@ public class ElasticSearchOSRecordTest {
                 stringValue2,
                 stringValue2,
                 legs2);
-        assertEquals(stringValue2, elasticSearchOSRecord2.getService_name());
-        assertEquals(legs2, elasticSearchOSRecord2.getLegs());
+        assertEquals(stringValue2, elasticSearchOSRecord2.getSERVICE_NAME());
+        assertEquals(legs2, elasticSearchOSRecord2.getLEGS());
     }
 }

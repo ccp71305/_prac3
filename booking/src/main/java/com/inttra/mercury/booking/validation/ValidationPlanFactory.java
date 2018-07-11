@@ -196,6 +196,9 @@ public class ValidationPlanFactory {
         rules.add(confirmPendingEquipmentValidations::checkForHaulageDate);
 		rules.add(confirmPendingEquipmentValidations::checkReferenceLength);
 		rules.add(confirmPendingHeaderValidations::checkResponseType);
+		rules.add(bookerValidations::checkForBookerParty);
+		rules.add(confirmPendingEquipmentValidations::checkForNumberOfContainers);
+		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
 
         return new ValidationPlan(rules);
     }
@@ -206,13 +209,13 @@ public class ValidationPlanFactory {
 		rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(declineCommentValidations::carrierCommentsMustExist);
         rules.add(declineHeaderValidations::checkForMessageDate);
-
+        rules.add(bookerValidations::checkForBookerParty);
 		return new ValidationPlan(rules);
 	}
 
 	void addCarrierRules(List<ValidationRule<BookingRequestContract>> rules, ValidationContext context) {
 		Party carrier = context.getCarrier();
-		if (carrier.getPartyId()!=null) {
+		if (carrier != null && carrier.getPartyId()!=null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
 			if (carrierRules != null) {
 				Map<String, CarrierRule> activatedRules = new HashMap<String, CarrierRule>();

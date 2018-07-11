@@ -67,23 +67,6 @@ securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
-  resetPasswordUri: https://login-beta.inttra.com/reset-password
-  resetPasswordLinkExpiryDays: 7
-  userMgmtCommEmailAddress: no-reply@login-beta.inttra.com
-
-oktaConfig:
-  oktaUrl: https://dev-291263.oktapreview.com
-  oktaAccessToken: 00WUNAGn3N0ZoIwBGz3w-vYTTihaZbblv4yLDqnjiX
-  oktaResetPwdURL: /api/v1/users/loginName/lifecycle/reset_password?sendEmail=true
-  oktaSuspendUserURL: /api/v1/users/loginName/lifecycle/suspend
-  oktaUnsuspendUserURL: /api/v1/users/loginName/lifecycle/unsuspend
-  oktaChangePwdURL: /api/v1/users/loginName/credentials/change_password
-  oktaSetPwdURL: /api/v1/users/loginName
-  oktaUnlockUserURL: /api/v1/authn/recovery/unlock
-  oktaActivateUserURL: /api/v1/users/loginName/lifecycle/activate?sendEmail=false
-
-mailConfig:
-  senderEmailAddress: no-reply@developer-beta.inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/

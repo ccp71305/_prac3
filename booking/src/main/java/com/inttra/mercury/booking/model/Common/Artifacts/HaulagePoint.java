@@ -107,7 +107,7 @@ public class HaulagePoint {
                     }
 
                     if (finalPartyRole != null && !finalPartyRole.equals(PartyRole.EmptyPickUp)
-                            && haulageDateType.equals(HaulageDateType.EmptyPickupDate)) {
+                            && haulageDateType.equals(HaulageDateType.RequestedEmptyPickUpDate)) {
                         errors.add(ValidationError.builder(messages, ERROR_221092)
                                 .locationDateType(haulageDateType.getDescription())
                                 .datevalue(haulageDateValue == null ? "" : haulageDateValue)
