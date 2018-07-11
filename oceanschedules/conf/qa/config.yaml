@@ -35,11 +35,13 @@ logging:
   level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
-      level: INFO
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"

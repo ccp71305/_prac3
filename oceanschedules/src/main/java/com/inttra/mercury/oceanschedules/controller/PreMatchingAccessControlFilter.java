@@ -54,7 +54,7 @@ public class PreMatchingAccessControlFilter implements ContainerRequestFilter {
 
         ClientJsonWebTokenRTO clientJwt = (ClientJsonWebTokenRTO) requestContext.getProperty(RequestContextProperty.CLIENT_JWT.getProperty());
         UserJsonWebTokenRTO userJwt = (UserJsonWebTokenRTO) requestContext.getProperty(RequestContextProperty.USER_JWT.getProperty());
-        log.info("PreMatchingAccessControlFilter -> uri request -> {0}", requestContext.getUriInfo().getPath());
+        log.debug("PreMatchingAccessControlFilter -> uri request -> {0}", requestContext.getUriInfo().getPath());
         String requestUri = requestContext.getUriInfo().getPath();
 
         if (Resources.SCHEDULE_RESOURCE.getUri().equals(requestUri)) {
@@ -66,10 +66,10 @@ public class PreMatchingAccessControlFilter implements ContainerRequestFilter {
             }
             //allow method invocation
             if (null != clientJwt) {
-                log.info("PreMatchingAccessControlFilter -> client jwt -> {0}", clientJwt.toString());
+                log.debug("PreMatchingAccessControlFilter -> client jwt -> {0}", clientJwt.toString());
             }
             if (null != userJwt) {
-                log.info("PreMatchingAccessControlFilter -> user jwt -> {0}", userJwt.toString());
+                log.debug("PreMatchingAccessControlFilter -> user jwt -> {0}", userJwt.toString());
             }
         } else if (Resources.SWAGGER_API_DOCS.getUri().equals(requestUri)) {
             //allow open api
