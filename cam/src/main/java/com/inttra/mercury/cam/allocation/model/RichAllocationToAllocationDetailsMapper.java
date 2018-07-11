@@ -14,7 +14,6 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
@@ -45,6 +44,7 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
         SupplyBy supplyBy = supply.getDetails().getSupplyBy();
 
         final String containerType = forecast.getDetails().getContainerType();
+        String customerKey = forecast.getDetails().getCustomerKey();
         AllocationDetails allocationDetails = AllocationDetails.builder()
                 .allocationId(allocation.getAllocationId())
                 .supplyId(supply.getUniqueId())
@@ -57,7 +57,8 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .rateType(supply.getRateType())
                 .containerType(containerType)
                 .containerTypeDescription(forecast.getDetails().getContainerTypeDescription())
-                .customerKey(forecast.getDetails().getCustomerKey())
+                .customerKey(customerKey)
+                .customerAlias(forecast.getDetails().getCustomerAlias())
                 .customerName(forecast.getDetails().getCustomerName())
                 .portOfLoad(supplyBy == SupplyBy.PORT ? supply.getPort() : forecast.getDetails().getPortOfLoad())
                 .portOfDischarge(forecast.getDetails().getPortOfDischarge())
@@ -65,17 +66,28 @@ public class RichAllocationToAllocationDetailsMapper implements Function<RichAll
                 .carrierName(supply.getDetails().getCarrierName())
                 .contractNumber(supply.getDetails().getContractNumber())
                 .tradeLane(supply.getDetails().getTradeLane())
+                .carrierServiceId(supply.getDetails().getServiceId())
                 .carrierServiceName(supply.getDetails().getServiceName())
                 .audit(allocation.getAudit())
                 .build();
 
-        Optional<Customer> customerOptional = customerCache.getUnchecked(forecast.getDetails().getCustomerKey());
-        customerOptional.ifPresent(customer -> {
-            allocationDetails.setCustomerKey(customer.getCustomerKey());
-            allocationDetails.setCustomerName(customer.getName());
-            allocationDetails.setCustomerAlias(customer.getAlias());
-        });
+        enrichWithCustomerData(customerKey, allocationDetails);
         return allocationDetails;
+    }
+
+    private void enrichWithCustomerData(String customerKey, AllocationDetails allocationDetails) {
+        if (allocationDetails.getCustomerAlias() == null || allocationDetails.getCustomerName() == null) {
+            Optional<Customer> customerOptional = customerCache.getUnchecked(customerKey);
+            if (customerOptional.isPresent()) {
+                Customer customer = customerOptional.get();
+                if (allocationDetails.getCustomerName() == null) {
+                    allocationDetails.setCustomerName(customer.getName());
+                }
+                if (allocationDetails.getCustomerAlias() == null) {
+                    allocationDetails.setCustomerAlias(customer.getAlias());
+                }
+            }
+        }
     }
 
     private Optional<Integer> calculateContainerQuantity(int allocatedQty, String containerCode) {

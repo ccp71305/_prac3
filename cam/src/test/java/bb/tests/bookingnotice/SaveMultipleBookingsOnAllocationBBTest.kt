@@ -775,6 +775,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
                 "carrierName": "COSCO",
                 "contractNumber": "CONTRACT100",
                 "tradeLane": "AS-AS",
+                "carrierServiceId": 1827,
                 "carrierServiceName": "AWE1",
                 "audit": {
                   "createdBy": "dev test",

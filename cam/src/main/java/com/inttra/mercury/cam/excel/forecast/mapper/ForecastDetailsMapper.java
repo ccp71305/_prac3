@@ -52,13 +52,13 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
 
     @Override
     public Result<ForecastDetails> map(ExcelRow row, ExcelRow headers, User user) {
-        Result<String> customerParticipantKeyResult = getCustomerParticipantKey(row, user);
+        Result<Customer> customerResult = getCustomerParticipantKey(row, user);
         Result<Seaport> portOfLoadResult = getPoL(row);
         Result<Seaport> portOfDischargeResult = getPoD(row);
         Result<List<AllocationPreference>> allocationPreferencesResult = allocationPreferenceListMapper.map(row, headers, user);
         Result<String> containerType = getContainerType(row);
 
-        List<Result<?>> mappingResults = asList(customerParticipantKeyResult, portOfLoadResult, portOfDischargeResult, allocationPreferencesResult, containerType);
+        List<Result<?>> mappingResults = asList(customerResult, portOfLoadResult, portOfDischargeResult, allocationPreferencesResult, containerType);
 
         boolean failuresPresent = mappingResults.stream().anyMatch(Result::isFailure);
 
@@ -69,7 +69,8 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         }
 
         ForecastDetails details = new ForecastDetails();
-        details.setCustomerKey(customerParticipantKeyResult.get());
+        details.setCustomerKey(customerResult.get().getCustomerKey());
+        details.setCustomerAlias(customerResult.get().getAlias());
         details.setPortOfLoad(portOfLoadResult.get());
         details.setPortOfDischarge(portOfDischargeResult.get());
         details.setAllocationPreferences(allocationPreferencesResult.get());
@@ -137,7 +138,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         return result;
     }
 
-    private Result<String> getCustomerParticipantKey(ExcelRow row, User user) {
+    private Result<Customer> getCustomerParticipantKey(ExcelRow row, User user) {
         String customerAlias = row.getColumnValue(ExcelColumn.CUSTOMER_ALIAS);
         if (isBlank(customerAlias)) {
             return Result.failure(wrap(ErrorMessages.CUSTOMER_ALIAS_IS_REQUIRED));
@@ -147,7 +148,7 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
             Optional<Customer> customerOptional = customerService.getByAlias(customerAlias);
             if (customerOptional.isPresent()) {
                 Customer customer = customerOptional.get();
-                return Result.success(customer.getCustomerKey());
+                return Result.success(customer);
             }
         } catch (Exception e) {
             log.error(e.getMessage(), e);

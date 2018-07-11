@@ -56,6 +56,8 @@ public class AllocationDetails {
 
     private String tradeLane;
 
+    private Integer carrierServiceId;
+
     private String carrierServiceName;
 
     private Audit audit;
