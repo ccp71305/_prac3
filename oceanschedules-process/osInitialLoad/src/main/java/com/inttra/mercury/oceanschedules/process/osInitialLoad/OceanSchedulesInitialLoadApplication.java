@@ -5,6 +5,7 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.module.OceanSchedulesInitialLoadModule;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,7 @@ public class OceanSchedulesInitialLoadApplication {
         }
         try {
             oceanSchedulesInitialLoadConfig = loadConfig(args[0]);
+            setAuthClientIdAndAuthClientSecret(oceanSchedulesInitialLoadConfig);
             final Injector injector = Guice.createInjector(new OceanSchedulesInitialLoadModule(oceanSchedulesInitialLoadConfig));
             OceanSchedulesInitialLoadProcess oceanSchedulesInitialLoadProcess = injector.getInstance(OceanSchedulesInitialLoadProcess.class);
             oceanSchedulesInitialLoadProcess.loadOsData();
@@ -43,6 +45,14 @@ public class OceanSchedulesInitialLoadApplication {
         } else {
             throw new FileNotFoundException("Could not find file :" + configPath);
         }
+    }
+
+    private static void setAuthClientIdAndAuthClientSecret(OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig) {
+        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+        String authClientId = parameterStoreLookup.lookup(oceanSchedulesInitialLoadConfig.getServiceDefinitions().get(0).getClientId());
+        String authClientSecret = parameterStoreLookup.lookup(oceanSchedulesInitialLoadConfig.getServiceDefinitions().get(0).getClientSecret());
+        oceanSchedulesInitialLoadConfig.getServiceDefinitions().get(0).setClientId(authClientId);
+        oceanSchedulesInitialLoadConfig.getServiceDefinitions().get(0).setClientSecret(authClientSecret);
     }
 
 }

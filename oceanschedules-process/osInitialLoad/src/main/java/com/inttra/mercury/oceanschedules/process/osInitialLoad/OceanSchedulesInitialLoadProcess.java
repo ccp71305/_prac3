@@ -46,6 +46,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     private final static String CARRIER_ID = "carrierId";
     private final static String SCAC_CODE = "scacCode";
     private final static String S3Prefix = "s3://";
+    private final static String FILE_DELIMITER = ";";
 
     @Inject
     public OceanSchedulesInitialLoadProcess(OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig,
@@ -74,7 +75,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         loadNetworkParticipants();
 
 
-        Dataset<Row> oceanSchedulesData = spark.read().option("delimiter", ";").csv(S3Prefix + fileName);
+        Dataset<Row> oceanSchedulesData = spark.read().option("delimiter", FILE_DELIMITER).csv(S3Prefix + fileName);
         oceanSchedulesData.persist();
         oceanSchedulesData.show(1);
         log.info("OceanSchedules File Read");
@@ -124,7 +125,6 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         JavaRDD<Row> javaRDD = oceanSchedulesData.javaRDD();
         log.info("Starting Map");
         JavaRDD<PortPairScheduleInitialLoad> portPairScheduleJavaRDD = javaRDD.map(fileToPortPairSchedule);
-        log.info(portPairScheduleJavaRDD.take(10).toString());
         log.info("Port Pair Schedule Java RDD Created");
 
         Dataset<Row> finalPortPairSchedule = spark.createDataFrame(portPairScheduleJavaRDD, PortPairScheduleInitialLoad.class);
@@ -146,7 +146,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
                     Dataset<Row> portPairByCarrierId = finalPortPairSchedule.filter("carrierId = " + carrier);
                     portPairByCarrierId.show(1);
                     Dataset<Row> repartitionedPortPairByCarrierId = portPairByCarrierId.repartition(10);
-                    repartitionedPortPairByCarrierId.write().option("treatEmptyValuesAsNulls", "true").option("nullValue", "").format("json").save(s3Path);
+                    repartitionedPortPairByCarrierId.write().format("json").save(s3Path);
                     log.info("File Written for carrier: " + carrier);
                 });
             }
