@@ -1,12 +1,9 @@
 package com.inttra.mercury.containertracking.athena;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.Properties;
-import java.util.Scanner;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,18 +27,24 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
                        BookingConfig bookingConfig) throws Exception {
 		
-		ContainerTrackingConfig containerEventsConfig = bookingConfig.getContainerEventsConfig();
+		ContainerTrackingConfig containerTrackingConfig = bookingConfig.getContainerEventsConfig();
 		
-		String ddl = String.format(getResourceAsString("athena/container_events.sql"),
-				containerEventsConfig.getS3Bucket(),
-				containerEventsConfig.getEnvironment());
+		run(containerTrackingConfig);
+		
+	}
+	
+	public void run(ContainerTrackingConfig containerTrackingConfig) throws Exception {
+		
+		String ddl = String.format(AthenaSupport.getResourceAsString("athena/create_tables.sql"),
+				containerTrackingConfig.getTablesBucket(),
+				containerTrackingConfig.getEnvironment());
 		
 		Class.forName("com.simba.athena.jdbc.Driver");
 		
 		Properties info = new Properties();
 		info.put("AwsCredentialsProviderClass", "com.simba.athena.amazonaws.auth.DefaultAWSCredentialsProviderChain");
 		
-		try (Connection c = DriverManager.getConnection(String.format("jdbc:awsathena://AwsRegion=%s;S3OutputLocation=s3://%s", AthenaSupport.calcRegion(containerEventsConfig), containerEventsConfig.getS3Bucket()), info)) {
+		try (Connection c = DriverManager.getConnection(String.format("jdbc:awsathena://AwsRegion=%s;S3OutputLocation=s3://%s", AthenaSupport.calcRegion(containerTrackingConfig), containerTrackingConfig.getQueryResultsBucket()), info)) {
 			String[] statements = ddl.split(";");
 			for (String statement : statements) {
 				if (!"".equals(statement.trim())) {
@@ -55,12 +58,4 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
 	}
 	
-	@SuppressWarnings("resource")
-	private String getResourceAsString(String resource) throws IOException {
-		try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource); 
-				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
-			return scanner.hasNext() ? scanner.next() : "";
-		}
-	}
-
 }

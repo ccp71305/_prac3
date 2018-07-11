@@ -34,7 +34,7 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
 		Properties info = new Properties();
 		info.put("AwsCredentialsProviderClass", "com.simba.athena.amazonaws.auth.DefaultAWSCredentialsProviderChain");
 		
-		try (Connection c = DriverManager.getConnection(String.format("jdbc:awsathena://AwsRegion=%s;S3OutputLocation=s3://%s", AthenaSupport.calcRegion(containerEventsConfig), containerEventsConfig.getS3Bucket()), info); Statement s = c.createStatement()) {
+		try (Connection c = DriverManager.getConnection(String.format("jdbc:awsathena://AwsRegion=%s;S3OutputLocation=s3://%s", AthenaSupport.calcRegion(containerEventsConfig), containerEventsConfig.getTablesBucket()), info); Statement s = c.createStatement()) {
 			String statement = String.format("drop database %s cascade", containerEventsConfig.getEnvironment());
 			s.execute(statement);
 			logger.info(statement);
