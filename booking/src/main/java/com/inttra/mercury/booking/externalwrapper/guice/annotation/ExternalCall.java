@@ -31,7 +31,7 @@ public @interface ExternalCall {
     /**
      * @return exceptions eligible for retry
      */
-    Class<? extends Throwable>[] retryableException() default {};
+    Class<? extends Throwable>[] retryableException() default {NotAuthorizedException.class};
 
     /**
      * @return number of attempts before giving up
