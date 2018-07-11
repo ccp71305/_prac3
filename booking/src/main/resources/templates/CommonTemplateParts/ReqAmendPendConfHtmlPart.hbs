@@ -897,7 +897,7 @@
                        {{~/if ~}}
                        {{~/each ~}}
                     {{~else equals 'CanadianCargoControlNumber' @key }}
-                       Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                       Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                     {{~else equals 'UniqueConsignmentNumber' @key }}
                        Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                     {{~/equals ~}}
@@ -989,8 +989,8 @@
                 </span><br/>
             {{~/if~}}
             <br/><br/>
-            <strong>ADDITIONAL CONTAINER PREFERENCES</strong><br/>
             {{~#if specialServices }}
+                <strong>ADDITIONAL CONTAINER PREFERENCES</strong><br/>
                 <span class="data_nopad">
                 {{~#equals 'AboveDeck' specialServices.stowage }}
                       Above Deck<br/>
@@ -1024,8 +1024,8 @@
             {{~/if ~}}
             <br/>
 
-            <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
             {{~#isNotEmpty splittedEquipmentReference }}
+            <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
             <span class="data_nopad">
             {{~#each splittedEquipmentReference }}
                 {{~#equals 'CustomerLoadReference' @key }}
@@ -1035,7 +1035,7 @@
                 {{~else equals 'PurchaseOrderNumber' @key }}
                       Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'CanadianCargoControlNumber' @key }}
-                      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                      Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'UniqueConsignmentNumber' @key }}
                       Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'ContainerReleaseNumber' @key }}
