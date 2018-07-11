@@ -47,6 +47,14 @@ public class PTUIUserService {
         return ptuiUserDao.getUserDetailsForUserId(userId);
     }
 
+    public Integer getLegacyUserId(Integer userId, Integer inttraCompanyId) {
+        return ptuiUserDao.getLegacyUserId(userId, inttraCompanyId);
+    }
+
+    public PTUIUserDetails getLegacyUser(Integer userId, Integer inttraCompanyId) {
+        return ptuiUserDao.getLegacyUser(userId, inttraCompanyId);
+    }
+
     public User getUserByUserId(int userId) {
         PTUIUserDetails ptuiUserDetails = getUserDetailsByUserId(userId);
 
@@ -103,6 +111,7 @@ public class PTUIUserService {
     public User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .legacyUserId(ptuiUserDetails.getUserId())
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
                 .companyName(ptuiUserDetails.getCompanyName())
                 .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())

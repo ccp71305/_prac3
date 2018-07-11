@@ -259,14 +259,6 @@ public class UserResource {
         return userList;
     }
 
-    private String padWildcard(String string) {
-        if (Strings.isNullOrEmpty(string)) {
-            return string;
-        } else {
-            return "%" + string + "%";
-        }
-    }
-
     @GET
     @Timed
     @Path("/ofac")
@@ -284,12 +276,11 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        final User loggedInUser = (User) securityContext.getUserPrincipal();
         final String entitlementsForCompany = entitlementsService.getEntitlementsString(userCompanyId);
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
         List<UserRole> userRoles = persistenceLayer.getAllRoles();
-        userRoles = userRoles.stream().filter(userRole -> (!entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
+        userRoles = userRoles.stream().filter(userRole -> (entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
 
         if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
@@ -320,4 +311,11 @@ public class UserResource {
         return legacyRoles;
     }
 
+    private String padWildcard(String string) {
+        if (Strings.isNullOrEmpty(string)) {
+            return string;
+        } else {
+            return "%" + string + "%";
+        }
+    }
 }

@@ -4,15 +4,12 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserOfacStatus;
-import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -58,7 +55,7 @@ public class UserOfacResource {
         ofacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
         ofacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(ofacStatus);
-        userService.sendActivationEmail(userService.getUser(userId));
+        userService.sendActivationEmail(userService.getUserById(userId));
     }
 
     @POST
@@ -84,6 +81,6 @@ public class UserOfacResource {
         userOfacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
         userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
-        userService.sendActivationEmail(userService.getUser(userId));
+        userService.sendActivationEmail(userService.getUserById(userId));
     }
 }

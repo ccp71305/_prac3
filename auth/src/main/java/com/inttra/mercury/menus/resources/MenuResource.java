@@ -4,13 +4,14 @@ import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Joiner;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
-import com.inttra.mercury.menus.model.MenuEnvironmentConfig;
+import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
@@ -21,8 +22,11 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.awt.*;
 import java.io.IOException;
 import java.util.*;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Singleton
 @Path("/menus")
@@ -30,15 +34,8 @@ import java.util.*;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class MenuResource {
-
-    public static final String LEGACY_BOOKING_MENU_NAME = "booking";
-    public static final String NEW_BOOKING_MENU_NAME = "bookingNew";
-    private List<Menu> menuItemsResponse;
-    private List<Menu> headerItemsResponse;
     private List<Menu> moduleItemsResponse;
-
     private final String COMMON_MODULE_ENTITLEMENTS = " Administration Profile Shipment Shop";
-    private final String BOOKING_MODULE_ENTITLEMENT = "Booking";
 
     private EnvironmentConfig environmentConfig;
 
@@ -55,8 +52,6 @@ public class MenuResource {
             this.userService = userService;
 
             ObjectMapper objectMapper = new ObjectMapper();
-            String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(environmentConfig);
-            menuItemsResponse = objectMapper.readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
             moduleItemsResponse = objectMapper.readValue(moduleItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | TemplateException e) {
@@ -68,27 +63,21 @@ public class MenuResource {
     @Timed
     @Path("/menu-items")
     public List<Menu> getMenuItems(@Context SecurityContext securityContext) {
-        User loggedInUser = (User) securityContext.getUserPrincipal();
-        String entitlements = Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS;
+        try {
+            User loggedInUser = (User) securityContext.getUserPrincipal();
+            String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
+                    .environmentConfig(environmentConfig)
+                    .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
+                    .migratedModules(Joiner.on(" ").join(userService.getMigratedModulesForCompany(loggedInUser.getCompanyId())))
+                    .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
+                    .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
+                    .build());
 
-        List<String> migratedModules = userService.getMigratedModulesForCompany(loggedInUser.getCompanyId());
-
-        List<Menu> filteredMenuItems = new ArrayList<>();
-        final String bookingMenuToFilter;
-
-        if (entitlements.contains(BOOKING_MODULE_ENTITLEMENT) && migratedModules.contains(BOOKING_MODULE_ENTITLEMENT)) {
-            bookingMenuToFilter = LEGACY_BOOKING_MENU_NAME;
-        } else {
-            bookingMenuToFilter = NEW_BOOKING_MENU_NAME;
+            return new ObjectMapper().readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
+        } catch (IOException | TemplateException e) {
+            log.error("Menu template Processing Failure", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
-
-        menuItemsResponse.forEach(menu -> {
-            if (!(menu.getItemName().equals(bookingMenuToFilter))) {
-                filteredMenuItems.add(menu);
-            }
-        });
-
-        return filteredMenuItems;
     }
 
     @GET
@@ -97,19 +86,21 @@ public class MenuResource {
     public List<Menu> getHeaderItems(@Context SecurityContext securityContext) {
         User loggedInUser = (User) securityContext.getUserPrincipal();
 
-        MenuEnvironmentConfig menuEnvironmentConfig = MenuEnvironmentConfig.builder()
+        MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
                 .userName(loggedInUser.getFirstName() + " " + loggedInUser.getSurName())
                 .environmentConfig(environmentConfig)
+                .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
+                .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                 .build();
 
         if (loggedInUser.getAddress() != null) {
-            menuEnvironmentConfig.setCompanyLocation(loggedInUser.getAddress().getCity() + " " + loggedInUser.getAddress().getCountry());
+            menuConfig.setCompanyLocation(loggedInUser.getAddress().getCity() + " " + loggedInUser.getAddress().getCountry());
         }
 
         try {
-            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(menuEnvironmentConfig);
+            String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(menuConfig);
             ObjectMapper objectMapper = new ObjectMapper();
             return objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | TemplateException  e) {

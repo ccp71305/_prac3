@@ -8,7 +8,7 @@ public class PTUIUserSearchSQLBuilder {
 
     public String buildUserSearchQuery(UserSearchRequest userSearchRequest) {
         return new SQL() {
-            { SELECT("LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
+            { SELECT("LU.USER_ID as userId, LU.NEW_USER_ID, LU.MIGRATED, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
                 "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.EXPIRATION_DATE as expirationDate, " +
                         "LU.CREATION_DATE as creationDate, LU.LAST_ACCESS as lastAccess, LU.LOGIN_FAILURE as loginFailure, " +
                         "LU.FIRST_FAILURE firstFailure, LU.LAST_LEGAL_AGREEMENT_ID as lastLegalAgreementId, LU.LAST_LEGAL_AGREEMENT_DATE as lastLegalAgreementDate, " +

@@ -10,7 +10,7 @@ package com.accuity.facfilter.webservice;
 public interface FilterService extends javax.xml.rpc.Service {
     String getFilterServiceHttpSoap11EndpointAddress();
 
-    com.accuity.facfilter.webservice.FilterServicePortType getFilterServiceHttpSoap11Endpoint() throws javax.xml.rpc.ServiceException;
+    FilterServicePortType getFilterServiceHttpSoap11Endpoint() throws javax.xml.rpc.ServiceException;
 
-    com.accuity.facfilter.webservice.FilterServicePortType getFilterServiceHttpSoap11Endpoint(java.net.URL portAddress) throws javax.xml.rpc.ServiceException;
+    FilterServicePortType getFilterServiceHttpSoap11Endpoint(java.net.URL portAddress) throws javax.xml.rpc.ServiceException;
 }

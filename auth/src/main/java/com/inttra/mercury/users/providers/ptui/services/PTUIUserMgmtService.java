@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.providers.ptui.services;
 
+import com.google.common.base.Strings;
 import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.AuthServiceConfig;
@@ -51,8 +52,6 @@ public class PTUIUserMgmtService {
         this.AUTH_SERVICE_URL = authServiceConfig.getPtuiConfig().getNetworkAuthURL();
         this.PTUI_ADMIN_USER = authServiceConfig.getPtuiConfig().getAdminUserId();
         this.PTUI_ADMIN_SECRET = authServiceConfig.getPtuiConfig().getAdminPassword();
-
-        authenticateAdminUser();
     }
 
     private void authenticateAdminUser(){
@@ -70,6 +69,10 @@ public class PTUIUserMgmtService {
     }
 
     public User createUser(User user) {
+        if (Strings.isNullOrEmpty(accessToken)) {
+            authenticateAdminUser();
+        }
+
         List<PTUIRole> ptuiRoles = new ArrayList<>();
         user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
 
@@ -94,6 +97,11 @@ public class PTUIUserMgmtService {
         Entity requestEntity = Entity.entity(gson.toJson(ptuiRequest), MediaType.APPLICATION_JSON);
         Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(MediaType.APPLICATION_JSON).put(requestEntity);
 
+        if (response.getStatus() == 511) {
+            authenticateAdminUser();
+            createUser(user);
+        }
+
         if (!(response.getStatus() == 200)) {
             throw new WebApplicationException(response.getStatus());
         }
@@ -102,13 +110,15 @@ public class PTUIUserMgmtService {
         return User.builder().legacyUserId(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId()).build();
     }
 
-    public List<UserRole> getUserRoles(Integer userId){
+    public List<UserRole> getUserRoles(Integer userId) {
+
+        if (Strings.isNullOrEmpty(accessToken)) {
+            authenticateAdminUser();
+        }
 
         String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(userId));
         Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
         Response response = invocationBuilder.cookie("TOKEN", accessToken).get();
-
-        System.out.println(response);
 
         if (response.getStatus() == 200) {
             PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
@@ -117,12 +127,20 @@ public class PTUIUserMgmtService {
                 userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
 
             return userRoles;
+        } else if (response.getStatus() == 511) {
+            authenticateAdminUser();
+            return getUserRoles(userId);
         } else {
             throw new WebApplicationException(response.getStatus());
         }
     }
 
     public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {
+
+        if (Strings.isNullOrEmpty(accessToken)) {
+            authenticateAdminUser();
+        }
+
         List<PTUIRole> ptuiRoles = new ArrayList<>();
         roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
         UserRoleResponse userRoleResponse = UserRoleResponse.builder().userId(userId).companyId(companyId).newRoles(ptuiRoles).build();
@@ -132,11 +150,14 @@ public class PTUIUserMgmtService {
 
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
 
+        if (response.getStatus() == 511) {
+            authenticateAdminUser();
+            updateUserRoles(userId, companyId, roles);
+        }
+
         if (!(response.getStatus() == 200)) {
             throw new WebApplicationException(response.getStatus());
         }
-
-        System.out.println(response);
     }
 
 }

@@ -38,7 +38,7 @@ public class FilterServiceLocator extends org.apache.axis.client.Service impleme
         FilterServiceHttpSoap11EndpointWSDDServiceName = name;
     }
 
-    public com.accuity.facfilter.webservice.FilterServicePortType getFilterServiceHttpSoap11Endpoint() throws javax.xml.rpc.ServiceException {
+    public FilterServicePortType getFilterServiceHttpSoap11Endpoint() throws javax.xml.rpc.ServiceException {
         java.net.URL endpoint;
         try {
             endpoint = new java.net.URL(FilterServiceHttpSoap11Endpoint_address);
@@ -48,9 +48,9 @@ public class FilterServiceLocator extends org.apache.axis.client.Service impleme
         return getFilterServiceHttpSoap11Endpoint(endpoint);
     }
 
-    public com.accuity.facfilter.webservice.FilterServicePortType getFilterServiceHttpSoap11Endpoint(java.net.URL portAddress) throws javax.xml.rpc.ServiceException {
+    public FilterServicePortType getFilterServiceHttpSoap11Endpoint(java.net.URL portAddress) throws javax.xml.rpc.ServiceException {
         try {
-            com.accuity.facfilter.webservice.FilterServiceSoap11BindingStub _stub = new com.accuity.facfilter.webservice.FilterServiceSoap11BindingStub(portAddress, this);
+            FilterServiceSoap11BindingStub _stub = new FilterServiceSoap11BindingStub(portAddress, this);
             _stub.setPortName(getFilterServiceHttpSoap11EndpointWSDDServiceName());
             return _stub;
         } catch (org.apache.axis.AxisFault e) {
@@ -69,8 +69,8 @@ public class FilterServiceLocator extends org.apache.axis.client.Service impleme
      */
     public java.rmi.Remote getPort(Class serviceEndpointInterface) throws javax.xml.rpc.ServiceException {
         try {
-            if (com.accuity.facfilter.webservice.FilterServicePortType.class.isAssignableFrom(serviceEndpointInterface)) {
-                com.accuity.facfilter.webservice.FilterServiceSoap11BindingStub _stub = new com.accuity.facfilter.webservice.FilterServiceSoap11BindingStub(new java.net.URL(FilterServiceHttpSoap11Endpoint_address), this);
+            if (FilterServicePortType.class.isAssignableFrom(serviceEndpointInterface)) {
+                FilterServiceSoap11BindingStub _stub = new FilterServiceSoap11BindingStub(new java.net.URL(FilterServiceHttpSoap11Endpoint_address), this);
                 _stub.setPortName(getFilterServiceHttpSoap11EndpointWSDDServiceName());
                 return _stub;
             }

@@ -16,7 +16,7 @@ import java.util.List;
 
 public interface PTUIUserMapper {
 
-    @Select("SELECT LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
+    String SELECT_LEGACY_USER = "SELECT LU.USER_ID as userId, LU.NEW_USER_ID, LU.MIGRATED, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.EXPIRATION_DATE as expirationDate, " +
             "LU.CREATION_DATE as creationDate, LU.LAST_ACCESS as lastAccess, LU.LOGIN_FAILURE as loginFailure, " +
             "LU.FIRST_FAILURE firstFailure, LU.LAST_LEGAL_AGREEMENT_ID as lastLegalAgreementId, LU.LAST_LEGAL_AGREEMENT_DATE as lastLegalAgreementDate, " +
@@ -25,22 +25,19 @@ public interface PTUIUserMapper {
             "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
             "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
-            "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId " +
-            "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+            "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
+
+    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     PTUIUserDetails getUserDetailsByLogin(String loginName);
 
-    @Select("SELECT LU.USER_ID as userId, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
-            "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.EXPIRATION_DATE as expirationDate, " +
-            "LU.CREATION_DATE as creationDate, LU.LAST_ACCESS as lastAccess, LU.LOGIN_FAILURE as loginFailure, " +
-            "LU.FIRST_FAILURE firstFailure, LU.LAST_LEGAL_AGREEMENT_ID as lastLegalAgreementId, LU.LAST_LEGAL_AGREEMENT_DATE as lastLegalAgreementDate, " +
-            "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.MIDDLE_NAME as middleName, np.name as companyName, LU.EMAIL_ADDRESS as emailAddress, " +
-            "LU.PRIMARY_PHONE as primaryPhone, LU.MOBILE_PHONE as mobilePhone, LU.FAX as fax, LU.`POSITION` as position, " +
-            "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
-            "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
-            "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
-            "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId " +
-            "where LU.USER_ID = #{userId}")
+    @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
     PTUIUserDetails getUserDetailsById(int userId);
+
+    @Select(SELECT_LEGACY_USER + "where LU.NEW_USER_ID = #{userId} and LU.COMPANY_ID = #{companyId}")
+    PTUIUserDetails getMigratedUser(User user);
+
+    @Select("SELECT LU.USER_ID from Network.LEGACY_USERS LU " + "where LU.NEW_USER_ID = #{userId} and LU.COMPANY_ID = #{companyId}")
+    Integer getLegacyUserId(User user);
 
     @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
             "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
