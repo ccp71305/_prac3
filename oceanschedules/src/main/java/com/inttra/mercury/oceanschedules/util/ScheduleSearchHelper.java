@@ -207,7 +207,7 @@ public class ScheduleSearchHelper {
             return parameterClass.cast(queryParams.get(key));
         } catch (ClassCastException e) {
             log.error("Invalid cast. Expecting {} but found {}", parameterClass.getName(),
-                    queryParams.get(key).getClass().getName());
+                    queryParams.get(key).getClass().getName(), e);
             return null;
         }
     }
