@@ -1,7 +1,5 @@
 package com.inttra.mercury.containertracking.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -13,7 +11,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@DynamoDBDocument
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -22,7 +19,6 @@ public class ContainerTrackingEventMessage {
 	private long txSetHdrNumber;
 	private String carrierScac;
 	private String statusCode;
-	@DynamoDBAttribute
 	private Date statusDate;
 	private String statusLocationCode;
 	private String equipmentId;

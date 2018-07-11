@@ -25,30 +25,8 @@ public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerT
             );
 	}
 	
-	public List<ContainerTrackingEvent> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) {
-		return query(ContainerTrackingEvent.calcHashKey(carrierId, carrierReferenceNumber), "hashKey = :hashKeyValue");
-	}
-	
-	public List<ContainerTrackingEvent> findByInttraReferenceNumber(String inttraReferenceNumber) {
-		return query(ContainerTrackingEvent.INTTRA_REFERENCE_NUMBER_AND_EQUIPMENT_ID_INDEX, 
-				inttraReferenceNumber, 
-				null, 
-				"inttraReferenceNumber = :hashKeyValue")
-				.stream()
-				.map(x -> query(x.getHashKey(), x.getSortKey(), "hashKey = :hashKeyValue and sortKey = :sortKeyValue"))
-				.flatMap(List::stream)
-				.collect(Collectors.toList());
-	}
-	
-	public List<ContainerTrackingEvent> findByInttraReferenceNumberAndEquipmentId(String inttraReferenceNumber, String equipmentId) {
-		return query(ContainerTrackingEvent.INTTRA_REFERENCE_NUMBER_AND_EQUIPMENT_ID_INDEX, 
-				inttraReferenceNumber, 
-				equipmentId, 
-				"inttraReferenceNumber = :hashKeyValue and equipmentId = :sortKeyValue")
-				.stream()
-				.map(x -> query(x.getHashKey(), x.getSortKey(), "hashKey = :hashKeyValue and sortKey = :sortKeyValue"))
-				.flatMap(List::stream)
-				.collect(Collectors.toList());
+	public List<ContainerTrackingEvent> findByCarrierScacAndCarrierReferenceNumber(String carrierScac, String carrierReferenceNumber) {
+		return query(ContainerTrackingEvent.calcHashKey(carrierScac, carrierReferenceNumber), "hashKey = :hashKeyValue");
 	}
 
 }

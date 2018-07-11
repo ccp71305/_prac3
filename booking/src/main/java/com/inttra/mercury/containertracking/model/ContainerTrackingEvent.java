@@ -11,7 +11,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
-import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.model.DateToEpochSecond;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
@@ -26,7 +25,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBStream(StreamViewType.NEW_IMAGE)
 public class ContainerTrackingEvent implements Expires, DynamoHashAndSortKey<String, String> {
 
-	public static final String INTTRA_REFERENCE_NUMBER_AND_EQUIPMENT_ID_INDEX = "inttraReferenceNumber_equipmentId";
+	public static final String CARRIER_SCAC_AND_CARRIER_REFERENCE_NUMBER_INDEX = "carrierScac_carrierReferenceNumber";
 	
 	@DynamoDBHashKey
     private String hashKey;
@@ -34,49 +33,34 @@ public class ContainerTrackingEvent implements Expires, DynamoHashAndSortKey<Str
 	@DynamoDBRangeKey
 	private String sortKey;
 	
-	private String carrierId;
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_SCAC_AND_CARRIER_REFERENCE_NUMBER_INDEX)
+	private String carrierScac;
 	
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = CARRIER_SCAC_AND_CARRIER_REFERENCE_NUMBER_INDEX)
 	private String carrierReferenceNumber;
 	
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_AND_EQUIPMENT_ID_INDEX)
-	private String inttraReferenceNumber;
-
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_AND_EQUIPMENT_ID_INDEX)
-	private String equipmentId;
-
-    private String equipmentTypeId;
-
-    private com.inttra.mercury.booking.model.Common.Artifacts.Date latestStatusDate;
-
-    private String statusLocationCode;
-
-    private String sealNumber;
-
     @DynamoDBVersionAttribute
     private Integer version;
 
-    @DynamoDBAttribute
-    private Audit audit;
-    
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
 
     @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = ContainerTrackingEventMessageConverter.class)
     private ContainerTrackingEventMessage payload;
     
-    public ContainerTrackingEvent(String carrierId, String inttraReferenceNumber, ContainerTrackingEventMessage payload, Date expiresOn) {
-    	this.carrierId = carrierId;
-    	this.inttraReferenceNumber = inttraReferenceNumber;
+    public ContainerTrackingEvent(ContainerTrackingEventMessage payload, Date expiresOn) {
+    	this.carrierScac = payload.getCarrierScac();
     	this.carrierReferenceNumber = payload.getCarrierReferenceNumber();
-    	this.equipmentId = payload.getEquipmentId();
-    	this.equipmentTypeId = payload.getEquipmentTypeId();
-    	this.latestStatusDate = payload.getStatusDate();
-    	this.statusLocationCode = payload.getStatusLocationCode();
-    	this.sealNumber = payload.getSealNumber();
+//    	this.equipmentId = payload.getEquipmentId();
+//    	this.equipmentTypeId = payload.getEquipmentTypeId();
+//    	this.latestStatusDate = payload.getStatusDate();
+//    	this.statusLocationCode = payload.getStatusLocationCode();
+//    	this.sealNumber = payload.getSealNumber();
     	this.payload = payload;
     	setExpiresOn(expiresOn);
-    	this.hashKey = calcHashKey(carrierId, carrierReferenceNumber);
+    	this.hashKey = calcHashKey(carrierScac, carrierReferenceNumber);
     	this.sortKey = calcSortKey(payload.getZip(), payload.getTxSetHdrNumber());
     }
     
@@ -85,8 +69,8 @@ public class ContainerTrackingEvent implements Expires, DynamoHashAndSortKey<Str
         this.expiresOn = new Date((expiresOn.getTime() / 1000) * 1000);
     }
     
-    public static final String calcHashKey(String carrierId, String carrierReferenceNumber) {
-    	return String.format("%s_%s", carrierId, carrierReferenceNumber);
+    public static final String calcHashKey(String carrierScac, String carrierReferenceNumber) {
+    	return String.format("%s_%s", carrierScac, carrierReferenceNumber);
     }
     
     public static final String calcSortKey(String zip, long txSetHdrNumber) {

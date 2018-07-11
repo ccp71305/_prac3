@@ -128,12 +128,12 @@ public class ContainerTrackingServiceTest {
 		
 		User actor = TestSupport.genRandomUser(888999, "BOOKING_ADMIN");
 		
-		String scac = TestSupport.genRandomString("SCAC_");
+		String carrierScac = TestSupport.genRandomString("SCAC_");
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		
 		ContainerTrackingEventMessage payload = Mockito.mock(ContainerTrackingEventMessage.class);
-		Mockito.when(payload.getCarrierScac()).thenReturn(scac);
+		Mockito.when(payload.getCarrierScac()).thenReturn(carrierScac);
 		Mockito.when(payload.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 
 		BookingService bookingService = Mockito.mock(BookingService.class);
@@ -158,15 +158,15 @@ public class ContainerTrackingServiceTest {
 		ContainerTrackingEvent event = containerTrackingService.newContainerTrackingEvent(actor, new Audit(actor), byScac, byHashKey, payload);
 		
 		Assert.assertNull(event);
-		Assert.assertEquals(byScac.get(scac), Optional.of(carrier));
-		Assert.assertEquals(byHashKey.get(ContainerTrackingEvent.calcHashKey(carrierId, carrierReferenceNumber)), Optional.empty());
+		Assert.assertEquals(byScac.get(carrierScac), Optional.of(carrier));
+		Assert.assertEquals(byHashKey.get(ContainerTrackingEvent.calcHashKey(carrierScac, carrierReferenceNumber)), Optional.empty());
 		
 		Mockito.verify(payload).getCarrierScac();
 		Mockito.verify(payload).getCarrierReferenceNumber();
 		
 		Mockito.verify(bookingService).getBookings(Mockito.eq(actor), Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
 
-		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(scac));
+		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(carrierScac));
 		
 		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload, geographyService, referenceDataService);
 
@@ -178,7 +178,7 @@ public class ContainerTrackingServiceTest {
 		
 		User actor = TestSupport.genRandomUser(888999, "BOOKING_ADMIN");
 		
-		String scac = TestSupport.genRandomString("SCAC_");
+		String carrierScac = TestSupport.genRandomString("SCAC_");
 		String carrierId = TestSupport.genRandomString("CARRIER_");
 		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
@@ -192,7 +192,7 @@ public class ContainerTrackingServiceTest {
 		java.util.Date expiresOn = new java.util.Date();
 		
 		ContainerTrackingEventMessage payload = Mockito.mock(ContainerTrackingEventMessage.class);
-		Mockito.when(payload.getCarrierScac()).thenReturn(scac);
+		Mockito.when(payload.getCarrierScac()).thenReturn(carrierScac);
 		Mockito.when(payload.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 		Mockito.when(payload.getEquipmentId()).thenReturn(equipmentId);
 		Mockito.when(payload.getTxSetHdrNumber()).thenReturn(txSetHdrNumber);
@@ -230,41 +230,27 @@ public class ContainerTrackingServiceTest {
 		ContainerTrackingService containerTrackingService = new ContainerTrackingService(containerTrackingEventDao, bookingService, networkParticipantService, geographyService, referenceDataService);
 		ContainerTrackingEvent event = containerTrackingService.newContainerTrackingEvent(actor, new Audit(actor), byScac, byHashKey, payload);
 
-		String hashKey = ContainerTrackingEvent.calcHashKey(carrierId, carrierReferenceNumber);
+		String hashKey = ContainerTrackingEvent.calcHashKey(carrierScac, carrierReferenceNumber);
 		String sortKey = ContainerTrackingEvent.calcSortKey(zip, txSetHdrNumber);
 		
 		Assert.assertNotNull(event);
-		Assert.assertEquals(event.getCarrierId(), carrierId);
 		Assert.assertEquals(event.getCarrierReferenceNumber(), carrierReferenceNumber);
-		Assert.assertEquals(event.getEquipmentId(), equipmentId);
 		Assert.assertEquals(event.getHashKey(), hashKey);
 		Assert.assertEquals(event.getSortKey(), sortKey);
-		Assert.assertEquals(event.getInttraReferenceNumber(), inttraReferenceNumber);
-		Assert.assertEquals(event.getEquipmentTypeId(), equipmentTypeId);
-		Assert.assertEquals(event.getLatestStatusDate(), latestStatusDate);
-		Assert.assertEquals(event.getStatusLocationCode(), statusLocationCode);
-		Assert.assertEquals(event.getSealNumber(), sealNumber);
-		Assert.assertNotNull(event.getAudit());
 		Assert.assertEquals(event.getExpiresOn(), new java.util.Date((expiresOn.getTime() / 1000) * 1000));
-		Assert.assertEquals(byScac.get(scac), Optional.of(carrier));
+		Assert.assertEquals(byScac.get(carrierScac), Optional.of(carrier));
 		Assert.assertEquals(byHashKey.get(hashKey), Optional.of(booking));
 		
-		Mockito.verify(payload).getCarrierScac();
-		Mockito.verify(payload, Mockito.times(2)).getCarrierReferenceNumber();
-		Mockito.verify(payload).getEquipmentId();
-		Mockito.verify(payload).getEquipmentTypeId();
-		Mockito.verify(payload).getStatusDate();
-		Mockito.verify(payload).getStatusLocationCode();
-		Mockito.verify(payload).getSealNumber();
+		Mockito.verify(payload, Mockito.atLeastOnce()).getCarrierScac();
+		Mockito.verify(payload, Mockito.atLeastOnce()).getCarrierReferenceNumber();
 		Mockito.verify(payload).getTxSetHdrNumber();
 		Mockito.verify(payload).getZip();
 		
 		Mockito.verify(bookingService).getBookings(Mockito.eq(actor), Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
 
-		Mockito.verify(booking).getInttraReferenceNumber();
 		Mockito.verify(booking).getExpiresOn();
 		
-		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(scac));
+		Mockito.verify(networkParticipantService).getByScacCode(Mockito.eq(carrierScac));
 		
 		Mockito.verifyNoMoreInteractions(networkParticipantService, containerTrackingEventDao, bookingService, payload, booking, geographyService, referenceDataService);
 
