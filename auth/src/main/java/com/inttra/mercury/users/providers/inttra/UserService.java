@@ -165,7 +165,7 @@ public class UserService {
             user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         }
 
-        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId(), user.getCompanyId());
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
@@ -280,11 +280,15 @@ public class UserService {
         emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }
 
-    public Set<String> getConsolidatedRoles(User user) {
-        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId(), user.getCompanyId());
+    public List<UserRole> getConsolidatedRoleObjects(User user) {
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
         List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(user.getLegacyUserId());
         userRoles.addAll(legacyRoles);
-        return userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet());
+        return userRoles;
+    }
+
+    public Set<String> getConsolidatedRoles(User user) {
+        return getConsolidatedRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
     }
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){

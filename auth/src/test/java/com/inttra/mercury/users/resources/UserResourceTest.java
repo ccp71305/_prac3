@@ -124,8 +124,6 @@ public class UserResourceTest {
 
         ulaInstance = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
 
-        urInstance = new UserRolesResource(applicationConfiguration, userDao);
-
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
 
@@ -139,6 +137,11 @@ public class UserResourceTest {
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
+
+        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+
+        urInstance = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService);
     }
 
     @Test
@@ -219,16 +222,11 @@ public class UserResourceTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = urInstance.getUserRoles(expectedUserResult.getUserId(), Integer.valueOf(1000));
+        List<UserRole> userRolesResult = urInstance.getUserRoles(expectedUserResult.getUserId());
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));
         }
-    }
-
-    @AfterClass
-    public static void after() throws Exception {
-        urInstance.deleteUserRoles(expectedUserResult.getUserId());
     }
 
     @Test
@@ -300,5 +298,10 @@ public class UserResourceTest {
             }});
 
         Assert.assertTrue(carrierResult.get());
+    }
+
+    @AfterClass
+    public static void after() throws Exception {
+        urInstance.deleteUserRoles(expectedUserResult.getUserId());
     }
 }

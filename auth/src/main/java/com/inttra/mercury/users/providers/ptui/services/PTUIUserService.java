@@ -29,14 +29,16 @@ public class PTUIUserService {
     public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
     private final PTUIUserDao ptuiUserDao;
     private final TemplateEngine templateEngine;
+    private final MD5Util md5Util;
 
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
 
     @Inject
-    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine) {
+    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine, MD5Util md5Util) {
         this.ptuiUserDao = ptuiUserDao;
         this.templateEngine = templateEngine;
+        this.md5Util = md5Util;
     }
 
     public PTUIUserDetails getUserDetailsByLogin(String loginName) {
@@ -95,10 +97,6 @@ public class PTUIUserService {
 
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
         ptuiUserDao.updateUserLegalAgreement(ptuiUserDetails);
-    }
-
-    public List<Integer> listUsersOfCompany(String inttraCompanyId) {
-        return ptuiUserDao.listUsersOfCompany(inttraCompanyId);
     }
 
     public List<User> searchUsers(UserSearchRequest userSearchRequest) {
@@ -181,6 +179,11 @@ public class PTUIUserService {
     }
 
     public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(md5Util.generateDigest(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
         ptuiUserDao.setPassword(changePasswordRequest);
     }
 

@@ -77,7 +77,7 @@ public class UserResource {
                 user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
             }
 
-            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId(), user.getCompanyId());
+            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
             if (userRoles != null) {
                 user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
             }
@@ -158,7 +158,12 @@ public class UserResource {
         User user = persistenceLayer.getUserById(tokenObj.getUserId());
 
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+            if (user.isLegacyUser()) {
+                ptuiUserService.setPassword(changePasswordRequest);
+                ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
+            } else {
+                oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+            }
             tokenService.invalidateToken(changePasswordRequest.getToken());
             userService.sendChangePwdConfEmail(user);
         } else {
