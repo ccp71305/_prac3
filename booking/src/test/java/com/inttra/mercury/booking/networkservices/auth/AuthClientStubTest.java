@@ -5,7 +5,10 @@ import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.config.ServiceDefinition;
+import java.util.Date;
+import java.util.UUID;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import org.junit.Rule;
@@ -33,7 +36,8 @@ public class AuthClientStubTest {
         wireMockServer.start();
         httpPort = wireMockServer.port();
         httpsPort = wireMockServer.httpsPort();
-        WireMock.configureFor("localhost", 8089);
+        WireMock.configureFor("localhost", httpPort);
+
     }
 
     @AfterTest
@@ -46,14 +50,68 @@ public class AuthClientStubTest {
     @Test
     public void testAuth() throws Exception {
 
-        stubFor(get(urlEqualTo("/auth"))
-            .withHeader("Content-Type", equalTo("application/json"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "text/xml")
-                .withBody("<response>Some content</response>")));
+        Token responseToken = Token.builder()
+            .accessToken(UUID.randomUUID().toString())
+            .clientId("booking_app")
+            .grantType("client_credentials")
+            .tokenExpiryType("InactivityTimeout")
+            .scope("OBO_ADMIN CONNECTION_EDIT NETWORK_ADMIN ContainerAllocationManagement Network Shipment Booking OceanSchedule")
+            .tokenGeneratedUtc(new Date())
+            .tokenLastAccessUtc(new Date())
+            .tokenTtl(3600)
+            .tokenType("Bearer")
+            .build();
 
-        String endPoint = "https://api-alpha.inttra.com/auth";
+    stubFor(
+        get(urlEqualTo("/auth"))
+            .withHeader("grant_type", equalTo("client_credentials"))
+            .withHeader("client_id", equalTo("booking_app"))
+            .withHeader("client_secret", equalTo("UltraSecretKey"))
+            .willReturn(
+                aResponse()
+                    .withStatus(200)
+                    .withHeader("Content-Type", "application/json")
+                    .withBody(Json.toJsonString(responseToken))));
+
+        String endPoint = "http://localhost:"+httpPort+ "/auth";
+        Client client = ClientBuilder.newClient();
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
+        serviceDefinition.setName("auth");
+        serviceDefinition.setUri(endPoint);
+        serviceDefinition.setClientId("booking_app");
+        serviceDefinition.setClientSecret("UltraSecretKey");
+
+        AuthClient authClient = new AuthClient(client, serviceDefinition);
+        authClient.newToken();
+        Token token = authClient.getToken();
+        System.out.println(token);
+    }
+
+
+    @Test
+    public void testAuth_401() throws Exception {
+
+    String responseMsg =
+        "{\n"
+            + "    \"uuid\": \"27a7d2e3-f3e4-4ce9-baf7-43153bfe4457\",\n"
+            + "    \"errorCode\": 0,\n"
+            + "    \"errorMessages\": [\n"
+            + "        \"HTTP 401 Unauthorized\"\n"
+            + "    ]\n"
+            + "}";
+
+        stubFor(
+            get(urlEqualTo("/auth"))
+                .withHeader("grant_type", equalTo("client_credentials"))
+                .withHeader("client_id", equalTo("booking_app"))
+                .withHeader("client_secret", equalTo("UltraSecretKey"))
+                .willReturn(
+                    aResponse()
+                        .withStatus(401)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(responseMsg)));
+
+        String endPoint = "http://localhost:"+httpPort+ "/auth";
         Client client = ClientBuilder.newClient();
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setName("auth");
