@@ -197,4 +197,14 @@ public class PTUIUserService {
         }
     }
 
+    public List<User> getLegacyUsersForNetworkUser(Integer userId) {
+        List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getLegacyUsersForNetworkUser(userId);
+        List<User> legacyUsers = new ArrayList<>();
+
+        if (ptuiUserDetailsList != null && ptuiUserDetailsList.size() > 0) {
+            ptuiUserDetailsList.forEach(ptuiUserDetails -> legacyUsers.add(buildUserFromLegacyUser(ptuiUserDetails)));
+        }
+        return legacyUsers;
+    }
+
 }

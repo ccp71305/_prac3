@@ -93,4 +93,7 @@ public class PTUIUserDao {
         return users;
     }
 
+    public List<PTUIUserDetails> getLegacyUsersForNetworkUser(Integer userId) {
+        return mapper.getLegacyUsersForNetworkUser(userId);
+    }
 }

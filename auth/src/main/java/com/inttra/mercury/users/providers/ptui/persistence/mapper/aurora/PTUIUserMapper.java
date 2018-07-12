@@ -36,6 +36,9 @@ public interface PTUIUserMapper {
     @Select(SELECT_LEGACY_USER + "where LU.NEW_USER_ID = #{userId} and LU.COMPANY_ID = #{companyId}")
     PTUIUserDetails getMigratedUser(User user);
 
+    @Select(SELECT_LEGACY_USER + "where LU.NEW_USER_ID = #{userId}")
+    List<PTUIUserDetails> getLegacyUsersForNetworkUser(Integer userId);
+
     @Select("SELECT LU.USER_ID from Network.LEGACY_USERS LU " + "where LU.NEW_USER_ID = #{userId} and LU.COMPANY_ID = #{companyId}")
     Integer getLegacyUserId(User user);
 
