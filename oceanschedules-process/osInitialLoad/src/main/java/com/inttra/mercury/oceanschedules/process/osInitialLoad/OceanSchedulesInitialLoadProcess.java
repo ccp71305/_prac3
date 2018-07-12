@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.models.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.models.PortPairScheduleInitialLoad;
@@ -40,6 +41,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     private OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig;
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private GeographyService geographyService;
+    private S3WorkspaceService s3WorkspaceService;
     private final static Map<String, NetworkParticipant> networkParticipantByCarrierId = new HashMap<>();
     private final static Map<String, Integer> unLocCodeToLocationIdMap = new HashMap<>();
     private final static String CARRIER_VO = "Carrier_VO";
@@ -51,10 +53,12 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     @Inject
     public OceanSchedulesInitialLoadProcess(OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig,
                                             NetworkParticipantServiceImpl networkParticipantServiceImpl,
-                                            GeographyService geographyService) {
+                                            GeographyService geographyService,
+                                            S3WorkspaceService s3WorkspaceService) {
         this.oceanSchedulesInitialLoadConfig = oceanSchedulesInitialLoadConfig;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.geographyService = geographyService;
+        this.s3WorkspaceService = s3WorkspaceService;
 
         sparkConf = new SparkConf().setAppName("OsInitialLoad").setMaster("yarn");
         sparkConf.set("spark.executor.instances", oceanSchedulesInitialLoadConfig.getSparkConfig().getExecutorInstances());
@@ -142,14 +146,16 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
                         .findFirst().ifPresent((identifier) -> {
                     String scacCode = identifier.getValue();
                     log.info("Scac Code " + scacCode);
-                    String s3Path = S3Prefix + oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputBucket() + "/" +
-                            oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputPath() + "/" + scacCode + "/" + LocalDate.now() + "/";
+                    String outputBucketName = oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputBucket();
+                    String outputFileName = oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputPath() + "/" + scacCode + "/" + LocalDate.now() + "/";
+                    String s3Path = S3Prefix + outputBucketName + "/" + outputFileName;
                     log.info("S3 Path: " + s3Path);
                     Dataset<Row> portPairByCarrierId = modifiedPortPairSchedule.filter("carrierId = " + carrier);
                     portPairByCarrierId.show(1);
                     Dataset<Row> repartitionedPortPairByCarrierId = portPairByCarrierId.repartition(10);
                     repartitionedPortPairByCarrierId.write().format("json").save(s3Path);
                     log.info("File Written for carrier: " + carrier);
+                    s3WorkspaceService.deleteObject(outputBucketName, outputFileName + "_SUCCESS");
                 });
             }
         }
