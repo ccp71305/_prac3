@@ -14,6 +14,7 @@ public class PortPairPredicates {
 
     private static final String ORIGIN_DESTINATION_PORT_EQUAL = "Origin Destination Port equal";
     private static final String DATE_RANGE_GREATER_THAN_90_DAYS = "Date Range greater than 90 days";
+    private static final String DATE_RANGE_LESS_THAN_6_HOURS = "Transit time Is less than 6 hours";
     private static final String ARRIVAL_DATE_BEFORE_DEPARTURE_DATE = "Arrival Date before Departure Date";
 
     public static Predicate<PortPairSchedule> buildPortPairScheduleValidator(InformationLogger informationLogger) {
@@ -21,6 +22,7 @@ public class PortPairPredicates {
         predicateList.add(isOriginDestinationPortEqual(informationLogger));
         predicateList.add(isOriginDestinationDateValid(informationLogger));
         predicateList.add(isOriginDepartureDateBeforeDestinationArrivalDate(informationLogger));
+        predicateList.add(isTransitTimeValid(informationLogger));
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
@@ -48,10 +50,21 @@ public class PortPairPredicates {
 
     private static Predicate<PortPairSchedule> isOriginDepartureDateBeforeDestinationArrivalDate(InformationLogger informationLogger) {
         return p -> {
-            if (compareDate(p)) {
+            if (isArrivalAfterDeparture(p)) {
                 return true;
             } else {
                 informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), ARRIVAL_DATE_BEFORE_DEPARTURE_DATE));
+                return false;
+            }
+        };
+    }
+
+    private static Predicate<PortPairSchedule> isTransitTimeValid(InformationLogger informationLogger) {
+        return p -> {
+            if (compareDate(p)) {
+                return true;
+            } else {
+                informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), DATE_RANGE_LESS_THAN_6_HOURS));
                 return false;
             }
         };
@@ -77,5 +90,11 @@ public class PortPairPredicates {
             return true;
         }
         return false;
+    }
+
+    private static boolean isArrivalAfterDeparture(PortPairSchedule portPairSchedule) {
+        LocalDateTime loadPortDepartureDate = portPairSchedule.getLoadPortDepartureDate().truncatedTo(ChronoUnit.HOURS);
+        LocalDateTime destinationPortArrivalDate = portPairSchedule.getDestinationPortArrivalDate().truncatedTo(ChronoUnit.HOURS);
+        return destinationPortArrivalDate.isAfter(loadPortDepartureDate);
     }
 }
