@@ -247,6 +247,10 @@ public class UserService {
     }
 
     public boolean checkLoginExists(String loginName) {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         if (userDao.getUserbyLogin(loginName) != null || oktaUserService.checkUserExists(loginName)) {
             return true;
         } else {

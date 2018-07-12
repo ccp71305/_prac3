@@ -113,7 +113,7 @@ public class UserResource {
         if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
             persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
                     .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
-                    .lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
+                    .ofacStatus(OfacStatusType.USER_DENIED).lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
             throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         }
 
@@ -141,6 +141,16 @@ public class UserResource {
             }
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/validate")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void validateLogin(@QueryParam("login") String loginName){
+        if (userService.checkLoginExists(loginName)) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.CONFLICT);
         }
     }
 
@@ -258,7 +268,13 @@ public class UserResource {
         }
 
         if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
-            userList = userList.stream().filter(user -> user.getLastLogin().after(new Date(System.currentTimeMillis() - (daysSinceLogin * DAY_IN_MS)))).collect(Collectors.toList());
+            userList = userList.stream().filter(user -> {
+                if (user.getLastLogin() != null) {
+                    return user.getLastLogin().after(new Date(System.currentTimeMillis() - (daysSinceLogin * DAY_IN_MS)));
+                } else {
+                    return false;
+                }
+            }).collect(Collectors.toList());
         }
 
         return userList;

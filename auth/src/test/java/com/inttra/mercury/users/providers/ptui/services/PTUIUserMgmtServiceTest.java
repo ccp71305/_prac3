@@ -31,7 +31,7 @@ public class PTUIUserMgmtServiceTest {
     @BeforeClass
     public static void setUp() throws Exception {
         AuthServiceConfig applicationConfiguration = mock(AuthServiceConfig.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getPtuiConfig()).thenReturn(PTUIConfig.builder().createUserURL("https://www.alpha.inttra.com/portal/delphi/user/create")
                 .updateUserURL("https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}")

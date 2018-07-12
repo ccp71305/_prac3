@@ -62,8 +62,8 @@ public class UserOfacResource {
     @Timed
     @Path("/recheck")
     public void recheckOfac(@Context SecurityContext securityContext,
-                             @PathParam("userId") Integer userId,
-                             UserOfacStatus userOfacStatus) {
+                            @PathParam("userId") Integer userId,
+                            UserOfacStatus userOfacStatus) {
         User loggedInUser = (User) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -79,6 +79,25 @@ public class UserOfacResource {
         }
 
         userOfacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
+        userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
+        persistenceLayer.updateUserOfacStatus(userOfacStatus);
+        userService.sendActivationEmail(userService.getUserById(userId));
+    }
+
+    @POST
+    @Timed
+    @Path("/reject")
+    public void rejectUser(@Context SecurityContext securityContext,
+                            @PathParam("userId") Integer userId,
+                            UserOfacStatus userOfacStatus) {
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+
+        if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
         userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
         userService.sendActivationEmail(userService.getUserById(userId));
