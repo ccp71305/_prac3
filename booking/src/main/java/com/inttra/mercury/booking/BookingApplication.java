@@ -39,6 +39,7 @@ import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.containertracking.athena.ImportEvents;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -155,6 +156,7 @@ public class BookingApplication {
             .command(new RebuildIndex())
             .command(new com.inttra.mercury.containertracking.athena.CreateTables())
             .command(new com.inttra.mercury.containertracking.athena.DeleteTables())
+            .command(new ImportEvents())
             // .tasks() // Custom Tasks.
             // .bundle(Assets) // Include Asset Bundle
     		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
