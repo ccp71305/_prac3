@@ -101,8 +101,12 @@ public class PTUIUserMgmtService {
         if (response.getStatus() == 200) {
             PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
             List<UserRole> userRoles = new ArrayList<>();
-             ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
-                userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
+
+            if (ptuiResponse.getContent().getUserRoleResponse() != null &&
+                    ptuiResponse.getContent().getUserRoleResponse().getExistingRoles() != null) {
+                ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
+                        userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
+            }
 
             return userRoles;
         } else {

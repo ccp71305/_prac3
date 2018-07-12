@@ -3,6 +3,7 @@ package com.inttra.mercury.menus.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Joiner;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -70,7 +71,7 @@ public class MenuResource {
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .build());
 
-            return new ObjectMapper().readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
+            return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | TemplateException e) {
             log.error("Menu template Processing Failure", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
