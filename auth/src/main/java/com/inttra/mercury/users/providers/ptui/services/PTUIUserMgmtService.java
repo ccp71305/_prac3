@@ -35,6 +35,7 @@ public class PTUIUserMgmtService {
     public final String PTUI_UPDATE_ROLE_SERVICE_URL;
 
     public final String AUTH_SERVICE_URL;
+    public final String AUTH_SERVICE_VALIDATE_URL;
     public final String PTUI_ADMIN_USER;
     public final String PTUI_ADMIN_SECRET;
 
@@ -50,28 +51,13 @@ public class PTUIUserMgmtService {
         this.PTUI_UPDATE_ROLE_SERVICE_URL = authServiceConfig.getPtuiConfig().getUpdateRolesURL();
 
         this.AUTH_SERVICE_URL = authServiceConfig.getPtuiConfig().getNetworkAuthURL();
+        this.AUTH_SERVICE_VALIDATE_URL = AUTH_SERVICE_URL + "/validate";
         this.PTUI_ADMIN_USER = authServiceConfig.getPtuiConfig().getAdminUserId();
         this.PTUI_ADMIN_SECRET = authServiceConfig.getPtuiConfig().getAdminPassword();
     }
 
-    private void authenticateAdminUser(){
-        Invocation.Builder invocationBuilder = jerseyClient.target(AUTH_SERVICE_URL).request();
-        String request = "{\"grant_type\": \"password\", \"username\": \"" + PTUI_ADMIN_USER + "\", \"password\": \"" + PTUI_ADMIN_SECRET + "\"}";
-        Entity requestEntity = Entity.entity(request, MediaType.APPLICATION_JSON);
-        Response response = invocationBuilder.accept(MediaType.APPLICATION_JSON).post(requestEntity);
-        if (!(response.getStatus() == 200)) {
-            throw new WebApplicationException(response.getStatus());
-        }
-        Token token = response.readEntity(Token.class);
-        this.accessToken = token.getAccessToken();
-        this.adminUserId = token.getUserId();
-        this.adminCompanyId = 1000;
-    }
-
     public User createUser(User user) {
-        if (Strings.isNullOrEmpty(accessToken)) {
-            authenticateAdminUser();
-        }
+        validateToken();
 
         List<PTUIRole> ptuiRoles = new ArrayList<>();
         user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
@@ -97,11 +83,6 @@ public class PTUIUserMgmtService {
         Entity requestEntity = Entity.entity(gson.toJson(ptuiRequest), MediaType.APPLICATION_JSON);
         Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(MediaType.APPLICATION_JSON).put(requestEntity);
 
-        if (response.getStatus() == 511) {
-            authenticateAdminUser();
-            createUser(user);
-        }
-
         if (!(response.getStatus() == 200)) {
             throw new WebApplicationException(response.getStatus());
         }
@@ -111,10 +92,7 @@ public class PTUIUserMgmtService {
     }
 
     public List<UserRole> getUserRoles(Integer userId) {
-
-        if (Strings.isNullOrEmpty(accessToken)) {
-            authenticateAdminUser();
-        }
+        validateToken();
 
         String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(userId));
         Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
@@ -127,19 +105,15 @@ public class PTUIUserMgmtService {
                 userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
 
             return userRoles;
-        } else if (response.getStatus() == 511) {
-            authenticateAdminUser();
-            return getUserRoles(userId);
         } else {
+            log.error("Legacy Roles Access Error", response.getStatus());
+            System.out.println(response);
             throw new WebApplicationException(response.getStatus());
         }
     }
 
     public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {
-
-        if (Strings.isNullOrEmpty(accessToken)) {
-            authenticateAdminUser();
-        }
+        validateToken();
 
         List<PTUIRole> ptuiRoles = new ArrayList<>();
         roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
@@ -150,11 +124,49 @@ public class PTUIUserMgmtService {
 
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
 
-        if (response.getStatus() == 511) {
+        if (!(response.getStatus() == 200)) {
+            throw new WebApplicationException(response.getStatus());
+        }
+    }
+
+    private void validateToken() {
+        if (Strings.isNullOrEmpty(accessToken)) {
             authenticateAdminUser();
-            updateUserRoles(userId, companyId, roles);
         }
 
+        try {
+            validateAdminUser();
+        } catch (WebApplicationException wae) {
+            if (wae.getResponse().getStatus() == 401) {
+                authenticateAdminUser();
+            } else {
+                log.error("Token Generation Error", wae);
+                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            }
+        }
+    }
+
+    private void authenticateAdminUser(){
+        Invocation.Builder invocationBuilder = jerseyClient.target(AUTH_SERVICE_URL).request();
+        String request = "{\"grant_type\": \"password\", \"username\": \"" + PTUI_ADMIN_USER + "\", \"password\": \"" + PTUI_ADMIN_SECRET + "\"}";
+        Entity requestEntity = Entity.entity(request, MediaType.APPLICATION_JSON);
+        Response response = invocationBuilder.accept(MediaType.APPLICATION_JSON).post(requestEntity);
+        if (!(response.getStatus() == 200)) {
+            throw new WebApplicationException(response.getStatus());
+        }
+        Token token = response.readEntity(Token.class);
+        this.accessToken = token.getAccessToken();
+        this.adminUserId = token.getUserId();
+        this.adminCompanyId = 1000;
+    }
+
+    private void validateAdminUser(){
+        Invocation.Builder invocationBuilder = jerseyClient.target(AUTH_SERVICE_VALIDATE_URL).request();
+        Response response = invocationBuilder
+                .accept(MediaType.APPLICATION_JSON)
+                .header("Authorization", accessToken)
+                .header("rootPath", "network")
+                .get();
         if (!(response.getStatus() == 200)) {
             throw new WebApplicationException(response.getStatus());
         }
