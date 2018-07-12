@@ -34,6 +34,14 @@ public class PTUIUserDao {
         return ptuiUserDetails;
     }
 
+    public PTUIUserDetails getLegacyUser(Integer userId, Integer inttraCompanyId) {
+        return mapper.getMigratedUser(User.builder().userId(userId).companyId(inttraCompanyId).build());
+    }
+
+    public Integer getLegacyUserId(Integer userId, Integer inttraCompanyId) {
+        return mapper.getLegacyUserId(User.builder().userId(userId).companyId(inttraCompanyId).build());
+    }
+
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
         ptuiUserDetails.setLastLegalAgreementDate(new Date());
         mapper.updatePTUIUserLegalAgreement(ptuiUserDetails);
@@ -83,5 +91,9 @@ public class PTUIUserDao {
         });
 
         return users;
+    }
+
+    public List<PTUIUserDetails> getLegacyUsersForNetworkUser(Integer userId) {
+        return mapper.getLegacyUsersForNetworkUser(userId);
     }
 }

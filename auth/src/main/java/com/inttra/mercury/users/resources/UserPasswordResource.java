@@ -90,23 +90,15 @@ public class UserPasswordResource {
     @POST
     @Timed
     @Path("/reset")
-    public void resetPassword(User user){
-        String loginName = user.getLoginName();
-
-        if (Strings.isNullOrEmpty(loginName) || (!(emailValidator.validate(user.getLoginName())))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public void resetPassword(User userReq){
+        User user = userService.getUserByLogin(userReq.getLoginName());
 
         try {
-            User oktaUser = oktaUserService.getUser(loginName);
-            User inttraUser = userService.getUserByLogin(loginName);
-
-            tokenService.invalidateActiveOTTForUser(inttraUser.getUserId());
-            Token token = tokenService.generateOneTimeToken(inttraUser, resetTokenTTLSeconds);
-
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
+            Token token = tokenService.generateOneTimeToken(user, resetTokenTTLSeconds);
             String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
-            emailSender.sendResetPwdEmail(oktaUser.getFirstName(), oktaUser.getSurName(), oktaUser.getLoginName(),
-                    oktaUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+            emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
+                    user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
                     userMgmtCommEmailAddress);
         } catch (Exception e) {
             log.error("Reset Password Failure for user: " + user.getLoginName(), e);
@@ -117,7 +109,7 @@ public class UserPasswordResource {
     @Timed
     @Path("/change")
     public void changePassword(ChangePasswordRequest changePasswordRequest){
-        User user = null;
+        User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
 
         if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
                 !(userService.validatePassword(changePasswordRequest.getNewPassword()))) {
@@ -129,22 +121,24 @@ public class UserPasswordResource {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             } else {
                 Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
-                user = persistenceLayer.getUserById(tokenObj.getUserId());
-
                 if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                    oktaUserService.changePassword(user.getLoginName(), changePasswordRequest.getNewPassword());
+                    if (user.isLegacyUser()) {
+                        ptuiUserService.setPassword(changePasswordRequest);
+                    } else {
+                        oktaUserService.changePassword(user.getLoginName(), changePasswordRequest.getNewPassword());
+                    }
                     tokenService.invalidateToken(changePasswordRequest.getToken());
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
             }
         } else {
-            if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())
-                    || (!(emailValidator.validate(changePasswordRequest.getLoginName())))) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            if (user.isLegacyUser()) {
+                ptuiUserService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
+                ptuiUserService.setPassword(changePasswordRequest);
+            } else {
+                oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
             }
-            user = oktaUserService.getUser(changePasswordRequest.getLoginName());
-            oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
         }
         emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }

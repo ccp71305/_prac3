@@ -2,7 +2,7 @@ package com.inttra.mercury.utils.templateengine;
 
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.menus.model.MenuEnvironmentConfig;
+import com.inttra.mercury.menus.model.MenuConfig;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.util.Map;
 
 @Slf4j
 public class TemplateEngine {
@@ -39,9 +38,9 @@ public class TemplateEngine {
             customerCommEmailTemplate = cfg.getTemplate("ClientIdSecretMailBody.ftl");
             clientResetPwdTemplate = cfg.getTemplate("ClientResetPwdMailBody.ftl");
 
-            headerItemsResponseTemplate = cfg.getTemplate("menus/headerItemsResponse.json");
-            menuItemsResponseTemplate = cfg.getTemplate("menus/menuItemsResponse.json");
+            headerItemsResponseTemplate = cfg.getTemplate("menus/headerItemsResponse.ftl");
             moduleItemsResponseTemplate = cfg.getTemplate("menus/moduleItemsResponse.json");
+            menuItemsResponseTemplate = cfg.getTemplate("menus/menuItemsResponse.ftl");
 
             legacyRolesTemplate = cfg.getTemplate("roles/legacyRoles.json");
         } catch (IOException e) {
@@ -62,15 +61,15 @@ public class TemplateEngine {
         return writer.toString();
     }
 
-    public String prepareheaderItemsResponseTemplate(MenuEnvironmentConfig urls) throws IOException, TemplateException {
+    public String prepareheaderItemsResponseTemplate(MenuConfig cfg) throws IOException, TemplateException {
         Writer writer = new StringWriter();
-        headerItemsResponseTemplate.process(urls, writer);
+        headerItemsResponseTemplate.process(cfg, writer);
         return writer.toString();
     }
 
-    public String prepareMenuItemsResponseTemplate(EnvironmentConfig urls) throws IOException, TemplateException {
+    public String prepareMenuItemsResponseTemplate(MenuConfig cfg) throws IOException, TemplateException {
         Writer writer = new StringWriter();
-        menuItemsResponseTemplate.process(urls, writer);
+        menuItemsResponseTemplate.process(cfg, writer);
         return writer.toString();
     }
 

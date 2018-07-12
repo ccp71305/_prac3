@@ -67,7 +67,7 @@ public class UserDaoTest {
 
     @Test
     public void getUserRoles() throws Exception {
-        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId(), 1000);
+        List<UserRole> userRolesResult = persistenceLayer.getUserRoles(expectedUserResult.getUserId());
         assertEquals(userRoles.size(), userRolesResult.size());
         for (UserRole role : userRolesResult) {
             assertTrue(userRoles.contains(role.getRole()));

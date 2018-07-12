@@ -14,11 +14,13 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
@@ -68,14 +70,20 @@ public class MenuResourceTest {
         EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com").bookingPortalURL("https://booking.inttra.com").cfastPortalURL("https://cfast.inttra.com").myAccountPortalURL("https://myaccount.inttra.com").myAdminPortalURL("https://myadmin.inttra.com").osPortalURL("https://os.inttra.com").build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
+        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+
+        when(ptuiUserMgmtService.getUserRoles(new Integer(100000))).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+
         UserDao userDao = databaseRule.getInstance(UserDao.class);
-        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(TokenService.class),
-                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
+        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class),
+                oktaUserService, mock(PTUIUserService.class), ptuiUserMgmtService , mock(TokenService.class),
+                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class),
+                mock(PasswordValidationService.class));
 
         menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService);
 
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000).companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
     }
 
     @Test
