@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
-import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,7 +35,7 @@ public class BookingNoticeFinder {
                         new HashSet<>(Collections.singletonList(bookingNotice)),
                         EnumSet.allOf(IdentifierType.class));
 
-        return new ArrayList<>(relatedBookingNotices);
+        return filterOutInvalidBookingNotices(new ArrayList<>(relatedBookingNotices));
     }
 
     public Optional<BookingNotice> findRelatedBookingNoticeRequest(TenantContext tenantContext, BookingNotice bookingNotice) {

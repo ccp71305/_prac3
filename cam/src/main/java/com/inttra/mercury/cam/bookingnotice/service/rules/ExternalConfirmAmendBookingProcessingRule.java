@@ -34,6 +34,7 @@ public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingPr
         Optional<BookingNotice> bookingNoticeConfirmOpt = bookingNotices.stream()
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)
+                .filter(bookingNotice -> viewRecovery.recover(bookingNotice, BookingNoticeView::new).isValid())
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
 
         if (bookingNoticeConfirmOpt.isPresent()) {

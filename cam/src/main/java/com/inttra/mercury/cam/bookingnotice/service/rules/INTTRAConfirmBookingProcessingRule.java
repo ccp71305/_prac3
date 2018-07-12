@@ -1,8 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice.service.rules;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
@@ -18,11 +20,13 @@ import java.util.Optional;
 @Slf4j
 public class INTTRAConfirmBookingProcessingRule extends AbstractBookingProcessingRule {
     private final ContainerCalculator containerCalculator;
+    private final ViewRecovery viewRecovery;
     private final Clock clock;
 
     @Inject
-    public INTTRAConfirmBookingProcessingRule(ContainerCalculator containerCalculator, Clock clock) {
+    public INTTRAConfirmBookingProcessingRule(ContainerCalculator containerCalculator, ViewRecovery viewRecovery, Clock clock) {
         this.containerCalculator = containerCalculator;
+        this.viewRecovery = viewRecovery;
         this.clock = clock;
     }
 
@@ -30,6 +34,7 @@ public class INTTRAConfirmBookingProcessingRule extends AbstractBookingProcessin
         Optional<BookingNotice> latestConfirm = bookingNotices.stream()
                 .filter(BookingState::isINTTRASource)
                 .filter(BookingState::isConfirm)
+                .filter(bookingNotice -> viewRecovery.recover(bookingNotice, BookingNoticeView::new).isValid())
                 .max(Comparator.comparing(BookingNotice::getCreatedDateTimeUTC));
         if (latestConfirm.isPresent()) {
             BookingNotice inttraConfirm = latestConfirm.get();
