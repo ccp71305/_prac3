@@ -97,7 +97,7 @@
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/search#/search/{ts}
     </#if>
-      }</#if>
+</#if>
 <#if roles?contains("800151") || roles?contains("800153")>
       - itemName: eVgm
         itemLabel: eVGM
