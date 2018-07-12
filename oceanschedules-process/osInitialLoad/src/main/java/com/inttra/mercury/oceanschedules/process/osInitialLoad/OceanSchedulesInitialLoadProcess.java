@@ -1,9 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.osInitialLoad;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Charsets;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantQuery;
@@ -23,11 +25,13 @@ import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.Function;
+import org.apache.spark.api.java.function.MapPartitionsFunction;
 import org.apache.spark.broadcast.Broadcast;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.types.StructField;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -49,6 +53,21 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     private final static String SCAC_CODE = "scacCode";
     private final static String S3Prefix = "s3://";
     private final static String FILE_DELIMITER = ";";
+    private static final StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairScheduleInitialLoad.class).schema().fields();
+
+    private static final MapPartitionsFunction<Row, String> mapPartitionToPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
+        List<String> text = new ArrayList<>();
+        ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
+        while (rows.hasNext()) {
+            Row row = rows.next();
+            Map<String, Object> portPairMap = new HashMap<>();
+            for (StructField field : PORT_PAIR_STRUCT_FIELDS) {
+                portPairMap.put(field.name(), row.getAs(field.name()));
+            }
+            text.add(mapper.writeValueAsString(portPairMap));
+        }
+        return text.iterator();
+    };
 
     @Inject
     public OceanSchedulesInitialLoadProcess(OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig,
@@ -133,9 +152,8 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         log.info("Port Pair Schedule Java RDD Created");
 
         Dataset<Row> finalPortPairSchedule = spark.createDataFrame(portPairScheduleJavaRDD, PortPairScheduleInitialLoad.class);
-        Dataset<Row> modifiedPortPairSchedule = finalPortPairSchedule.na().fill("");
-        modifiedPortPairSchedule.persist();
-        modifiedPortPairSchedule.show(1);
+        finalPortPairSchedule.persist();
+        finalPortPairSchedule.show(1);
         log.info("Port Pair Schedule DataFrame Created");
 
         for (String carrier : carrierIdList) {
@@ -150,10 +168,11 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
                     String outputFileName = oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputPath() + "/" + scacCode + "/" + LocalDate.now() + "/";
                     String s3Path = S3Prefix + outputBucketName + "/" + outputFileName;
                     log.info("S3 Path: " + s3Path);
-                    Dataset<Row> portPairByCarrierId = modifiedPortPairSchedule.filter("carrierId = " + carrier);
+                    Dataset<Row> portPairByCarrierId = finalPortPairSchedule.filter("carrierId = " + carrier);
                     portPairByCarrierId.show(1);
-                    Dataset<Row> repartitionedPortPairByCarrierId = portPairByCarrierId.repartition(10);
-                    repartitionedPortPairByCarrierId.write().format("json").save(s3Path);
+                    Dataset stringPortPairByCarrierId = portPairByCarrierId.mapPartitions(mapPartitionToPortPairSchedule, Encoders.STRING());
+                    JavaRDD outputRdd = stringPortPairByCarrierId.javaRDD().repartition(10);
+                    outputRdd.saveAsTextFile(s3Path);
                     log.info("File Written for carrier: " + carrier);
                     s3WorkspaceService.deleteObject(outputBucketName, outputFileName + "_SUCCESS");
                 });
