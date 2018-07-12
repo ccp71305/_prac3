@@ -55,6 +55,7 @@ public class CanonicalScheduleResolver {
                     });
                 } catch (Exception e) {
                     log.error("Error retrieving Network Participant from network services", e);
+                    throw e;
                 }
             }
         };
@@ -79,6 +80,7 @@ public class CanonicalScheduleResolver {
                     });
                 } catch (Exception e) {
                     log.error("Error retrieving Geography from network services", e);
+                    throw e;
                 }
             }
         };
