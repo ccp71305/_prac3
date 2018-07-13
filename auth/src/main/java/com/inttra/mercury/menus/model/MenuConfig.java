@@ -10,10 +10,14 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MenuEnvironmentConfig {
+public class MenuConfig {
     private String userName;
     private String companyName;
     private String companyLocation;
     private String inttraCompanyId;
     private EnvironmentConfig environmentConfig;
+    private String roles;
+    private String migratedModules;
+    private String entitlements;
+    private String companyFunction;
 }

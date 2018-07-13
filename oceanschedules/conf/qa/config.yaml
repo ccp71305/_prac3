@@ -32,7 +32,7 @@ apiBehavior:
   restClientRetryCount: 1
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
       level: ERROR

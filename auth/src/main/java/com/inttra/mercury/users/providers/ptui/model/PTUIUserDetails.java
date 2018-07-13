@@ -21,6 +21,10 @@ public class PTUIUserDetails {
 
     private int userId;
 
+    private int newUserId;
+
+    private Boolean migrated;
+
     private String pwStatus;
 
     private String loginName;

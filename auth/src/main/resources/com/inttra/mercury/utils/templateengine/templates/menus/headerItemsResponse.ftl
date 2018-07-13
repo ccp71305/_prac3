@@ -1,4 +1,5 @@
 [
+  <#if roles?contains("3003")>
   {
     "itemName": "administration",
     "itemLabel": "Administration",
@@ -51,17 +52,17 @@
           {
             "itemName": "carrierConnections",
             "itemLabel": "Carrier Connections",
-            "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/reports/workspace#/create"
+            "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/carrierConnections/{ts}"
           },
           {
             "itemName": "newCarrierConnections",
             "itemLabel": "New Carrier Connections",
-            "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/reports/workspace#/workspace/myReports"
+            "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/carrierConnFromDashBoard?searchType=newCarrierConnection&hashValues=/adminAccount/companyAccount/carrierConnections/{ts}"
           },
           {
             "itemName": "partnerConnections",
             "itemLabel": "Partner Connections",
-            "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/reports/workspace#/workspace/myTemplates"
+            "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/partnerConnections/{ts}"
           }
         ]
       },
@@ -76,7 +77,7 @@
         "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/tools"
       }
     ]
-  },
+  },</#if>
   {
     "itemName": "profile",
     "itemLabel": "${(userName)!}",
@@ -107,6 +108,22 @@
         "itemName": "logout",
         "itemLabel": "Logout",
         "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/portal/login?logout=true"
+      }
+    ]
+  },
+  {
+    "itemName": "support",
+    "itemLabel": "Support",
+    "childItems": [
+      {
+        "itemName": "liveChat",
+        "itemLabel": "LiveChat",
+        "itemLinkUrl": "http://inttra.force.com/liveagent"
+      },
+      {
+        "itemName": "customerService",
+        "itemLabel": "Customer Service Center",
+        "itemLinkUrl": "https://na8.salesforce.com/home/home.jsp"
       }
     ]
   }

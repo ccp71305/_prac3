@@ -212,9 +212,10 @@
     </tr>
     <tr>
         <td>
+    <span class="w">
+          INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.<br/>
+     </span><br/>
      <span class="h">
-         INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.<br/>
-         <br/>
          Booking - {{ Contract.bookingStateValue.displayCode }}
      </span><br/>
             <span class="w">
@@ -896,7 +897,7 @@
                        {{~/if ~}}
                        {{~/each ~}}
                     {{~else equals 'CanadianCargoControlNumber' @key }}
-                       Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                       Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                     {{~else equals 'UniqueConsignmentNumber' @key }}
                        Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                     {{~/equals ~}}
@@ -988,8 +989,8 @@
                 </span><br/>
             {{~/if~}}
             <br/><br/>
-            <strong>ADDITIONAL CONTAINER PREFERENCES</strong><br/>
             {{~#if specialServices }}
+                <strong>ADDITIONAL CONTAINER PREFERENCES</strong><br/>
                 <span class="data_nopad">
                 {{~#equals 'AboveDeck' specialServices.stowage }}
                       Above Deck<br/>
@@ -1023,8 +1024,8 @@
             {{~/if ~}}
             <br/>
 
-            <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
             {{~#isNotEmpty splittedEquipmentReference }}
+            <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
             <span class="data_nopad">
             {{~#each splittedEquipmentReference }}
                 {{~#equals 'CustomerLoadReference' @key }}
@@ -1034,7 +1035,7 @@
                 {{~else equals 'PurchaseOrderNumber' @key }}
                       Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'CanadianCargoControlNumber' @key }}
-                      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
+                      Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'UniqueConsignmentNumber' @key }}
                       Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'ContainerReleaseNumber' @key }}
@@ -1253,8 +1254,8 @@
             To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.<br/>
             <br/>
             INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA<br/>
-            Legal Terms & Conditions at &nbsp; &nbsp;<a href="http://www.inttra.com/legal.">www.inttra.com/legal</a> &nbsp;.<br/>
-            Privacy Policy at &nbsp; &nbsp;<a href="http://www.inttra.com/legal.">www.inttra.com/privacy</a> &nbsp;.
+            Legal Terms & Conditions at <a href="http://www.inttra.com/legal.">www.inttra.com/legal</a>.<br/>
+            Privacy Policy at <a href="http://www.inttra.com/legal.">www.inttra.com/privacy</a>.
         </td>
     </tr>
 </table>

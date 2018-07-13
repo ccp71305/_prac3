@@ -22,6 +22,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundSchedule
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.exception.ExceptionUtils;
 
 import java.io.IOException;
 import java.util.List;
@@ -104,7 +105,7 @@ public class ScheduleProcessorTask {
                     informationLogger.addInfoLog(String.format("Successfully processed file: %s", fileName));
                     result = true;
                 } catch (Exception ex) {
-                    informationLogger.addErrorLog(String.format("Failed processed file: %s", fileName));
+                    informationLogger.addErrorLog(String.format("Failed processed file:%s, due to error \n%s", fileName, ExceptionUtils.getStackTrace(ex)));
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {

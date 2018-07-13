@@ -1,0 +1,139 @@
+server:
+  type: default
+  rootPath: /booking
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: ERROR
+  loggers:
+    "com.inttra.mercury":
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+securityResources:
+  ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra2/prod/booking/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
+  - name: network-participants
+    uri: https://api.inttra.com/network/reference/participants
+  - name: participants-alias
+    uri: https://api.inttra.com/network/participants/aliases
+  - name: connections
+    uri: https://api.inttra.com/network/connections
+  - name: geography
+    uri: https://api.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api.inttra.com
+  - name: country
+    uri: https://api.inttra.com/network/reference/country
+  - name: subscription
+    uri: https://api.inttra.com/network/subscription
+  - name: reference-data-packagetype
+    uri: https://api.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api.inttra.com/network/containertype
+  - name: format-service
+    uri: https://api.inttra.com/network/message/format
+  - name: integration-profile
+    uri: https://api.inttra.com/network/participant/integrationProfile
+  - name: blacklist-email
+    uri: https://api.inttra.com/network/blacklist-email
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - booking-prod                      # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.prod.booking          # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+dynamoDbConfig:
+  # set these only when running the local Dynamo emulator
+  #regionEndpoint: http://localhost:8000
+  #signingRegion: us-west-2
+
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra2_prod_booking
+
+  # set this to enable encryption at rest
+  sseEnabled: true
+
+elasticsearchConfig:
+  endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com
+  numberOfShards: 3
+  numberOfReplicas: 1
+
+  # set this to explicity specify a signing region when running in AWS
+  region: us-east-1
+  # set these only when running Elasticsearch locally
+  #username: elastic
+  #password: changeme
+
+  # uncommment this to enable indexing
+  indexingEnabled: true
+
+appianWayConfig:
+  s3WorkSpaceLocation: inttra2-pr-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_transformer_inbound
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_bk_inbound
+  snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+
+emailSenderConfig:
+  sourceEmail: no-reply@booking.inttra.com
+  internalEmails:
+    - appianway+bkdev@inttra.com
+    - erroredi@sm.inttraworks.com
+
+containerEventsConfig:
+  # S3 bucket where data files live
+  s3Bucket: inttra2-pr-s3-booking-container-events
+  # uncomment to explictly name region
+  #region: us-west-2
+  # will be used as the Athena DB name
+  environment: inttra2_pr_booking

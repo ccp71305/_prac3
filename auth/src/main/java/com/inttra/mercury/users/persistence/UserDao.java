@@ -69,8 +69,8 @@ public class UserDao {
         return mapper.getAllRoles();
     }
 
-    public List<UserRole> getUserRoles(int userId, Integer inttraCompanyId) {
-        return mapper.getUserRoles(UserCompany.builder().userId(userId).inttraCompanyId(inttraCompanyId).build());
+    public List<UserRole> getUserRoles(int userId) {
+        return mapper.getUserRoles(UserCompany.builder().userId(userId).build());
     }
 
     public void addUserRole(UserRole userRole) {
