@@ -84,7 +84,8 @@
     "childItems": [
       {
         "itemName": "companyName",
-        "itemLabel": "${(companyName)!}"
+        "itemLabel": "${(companyName)!}",
+        "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile"
       },
       {
         "itemName": "companyLocation",

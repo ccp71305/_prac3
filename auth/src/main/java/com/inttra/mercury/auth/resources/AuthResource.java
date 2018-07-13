@@ -179,6 +179,8 @@ public class AuthResource {
                             user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
                         }
                     }
+
+                    return user;
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
                     case AdminSudo: {

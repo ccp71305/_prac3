@@ -119,7 +119,7 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/search
     </#if>
 </#if>
-<#if roles?contains("3004")>
+<#if roles?contains("3004") || roles?contains("3008") || roles?contains("3002") || roles?contains("3001")>
   - itemName: track
     itemLabel: Track
     childItems: 
