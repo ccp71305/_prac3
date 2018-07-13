@@ -1017,10 +1017,8 @@
                 {{~/if ~}}
                 {{~#if specialServices.equipmentSubstituted}}
                       Equipment Substituted<br/>
-                {{~/if ~}}
+                {{~/if }}
                 </span>
-            {{else }}
-                Not Provided<br/>
             {{~/if ~}}
             <br/>
 
@@ -1045,8 +1043,6 @@
                 {{~/equals ~}}
             {{~/each }}
             </span><br/>
-            {{~else }}
-                Not Provided<br/>
             {{~/isNotEmpty}}<br/>
 
         {{#isNotEmpty comments}}
