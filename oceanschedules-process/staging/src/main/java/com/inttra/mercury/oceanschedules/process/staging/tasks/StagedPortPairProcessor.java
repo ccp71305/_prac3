@@ -8,6 +8,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
@@ -31,6 +32,7 @@ import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructField;
+import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
 /**
@@ -140,6 +142,7 @@ public class StagedPortPairProcessor {
             " from " + CATEGORIZED_PORTS_VIEW +
             " where dupnum2 > 1";
 
+    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
     private static final StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairSchedule.class).schema().fields();
 
     private static final MapPartitionsFunction<Row, String> mapPartitionToSparkPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
@@ -340,7 +343,7 @@ public class StagedPortPairProcessor {
             String carrierDestinationFolder) {
 
         String newInboundPortPairFolder = createSparkPath(sourceBucket, carrierSourceFolder);
-        Dataset<Row> dataset = sparkSession.read().json(newInboundPortPairFolder);
+        Dataset<Row> dataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(newInboundPortPairFolder);
         informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", dataset.count(), newInboundPortPairFolder));
         if (log.isDebugEnabled()) {
             dataset.printSchema();
@@ -380,7 +383,7 @@ public class StagedPortPairProcessor {
         if (previouslyProcessedPortPairFolder != null) {
             previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
             informationLogger.addInfoLog(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
-            Dataset<Row> previousDataset = sparkSession.read().json(previouslyProcessedPortPairFolder);
+            Dataset<Row> previousDataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(previouslyProcessedPortPairFolder);
             informationLogger.addInfoLog(String.format("Port pair count from previous files: %s", previousDataset.count()));
             if (log.isDebugEnabled()) {
                 previousDataset.printSchema();
