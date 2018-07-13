@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
 import java.util.List;
@@ -85,8 +86,9 @@ public class OceanScheduleStagingProcessorTask {
         } finally {
             if (metaData != null && startRunEvent != null) {
                 informationLogger.addInfoLog(String.format("Close Event - Staging Published with RunID: %s", runId));
-                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.
-                        getS3Config().getS3LogPath(), true);
+                String logPath = getLogPath(scac, oceanSchedulesLoaderConfig.getS3Config().getS3LogPath());
+
+                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), logPath, true);
                 publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key);
             }
         }
@@ -189,5 +191,12 @@ public class OceanScheduleStagingProcessorTask {
                 null,
                 stagingMetaData.getProjections()
         );
+    }
+
+    private String getLogPath(String scac, String logPath){
+        if (Strings.isNullOrEmpty(scac)) {
+            return logPath;
+        }
+        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + scac;
     }
 }

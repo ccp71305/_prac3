@@ -32,13 +32,13 @@ public class SparkPortPairScheduleTest {
     }
 
     @Test
-    public void getScheduleId() {
-        assertEquals(sparkPortPairSchedule.getScheduleId(), longValue);
+    public void getHashString() {
+        assertEquals(sparkPortPairSchedule.getHashString(), stringValue);
     }
 
     @Test
     public void getShortenedScheduleId() {
-        assertEquals(sparkPortPairSchedule.getShortenedScheduleId(), stringValue);
+        assertEquals(sparkPortPairSchedule.getShortenedScheduleId(), longValue);
     }
 
     @Test
@@ -226,7 +226,7 @@ public class SparkPortPairScheduleTest {
      */
     @Test
     public void arrayListSerializedTest() throws Exception {
-        String expectedResult = "[{\"scheduleId\":null,\"shortenedScheduleId\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
+        String expectedResult = "[{\"shortenedScheduleId\":null,\"hashString\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
         String interchangeTimestamp = LocalDateTime.of(2018, 1, 4, 2, 55, 0).format(formatter);
         String documentTimestamp = LocalDateTime.of(2018, 1, 4, 2, 55, 0).format(formatter);
         String loadPortDepartureDate = LocalDateTime.of(2018, 1, 6, 20, 0, 0).format(formatter);
@@ -307,7 +307,7 @@ public class SparkPortPairScheduleTest {
                 "A",
                 Boolean.FALSE);
         assertEquals("A", sparkPortPairSchedule.getActionType());
-        assertEquals(Long.valueOf(0), sparkPortPairSchedule.getScheduleId());
+        assertEquals(Long.valueOf(0), sparkPortPairSchedule.getShortenedScheduleId());
 
     }
 
@@ -342,9 +342,9 @@ public class SparkPortPairScheduleTest {
         sparkPortPairSchedule.setLoadPortUnLocCode(stringValue);
         sparkPortPairSchedule.setNetworkParticipantId(intValue);
         sparkPortPairSchedule.setScacCode(stringValue);
-        sparkPortPairSchedule.setScheduleId(longValue);
+        sparkPortPairSchedule.setHashString(stringValue);
         sparkPortPairSchedule.setServiceName(stringValue);
-        sparkPortPairSchedule.setShortenedScheduleId(stringValue);
+        sparkPortPairSchedule.setShortenedScheduleId(longValue);
         sparkPortPairSchedule.setVesselName(stringValue);
         sparkPortPairSchedule.setVesselOwner(stringValue);
         sparkPortPairSchedule.setVoyageNumber(stringValue);
