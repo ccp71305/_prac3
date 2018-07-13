@@ -28,4 +28,8 @@ public class PartnershipDao {
             partnershipMapper.addParticipantPartnership(partnership);
         });
     }
+
+    public void deleteParticipantPartnerships(Partnership partnership) {
+        partnershipMapper.deleteParticipantPartnership(partnership);
+    }
 }

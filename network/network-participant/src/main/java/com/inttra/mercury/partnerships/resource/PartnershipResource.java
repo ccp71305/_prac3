@@ -47,8 +47,20 @@ public class PartnershipResource {
         }
 
         List<Integer> partnershipParticipants = partnerships.stream().map(Partnership::getTargetNetworkParticipantId).collect(Collectors.toList());
-        System.out.println(partnershipParticipants);
         return networkParticipantService.getNetworkParticipants(partnershipParticipants);
+    }
+
+    @GET
+    @Timed
+    @Path("/{sourceParticipantId}")
+    public List<Partnership> getPartnerships(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
+        List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
+
+        if (partnerships == null || partnerships.size()==0) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+
+        return partnerships;
     }
 
     @POST
@@ -59,6 +71,18 @@ public class PartnershipResource {
         } catch (PersistenceException pe) {
             throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
         }
+    }
+
+    @DELETE
+    @Timed
+    public void deleteParticipantPartnership(Partnership partnership) {
+        if (partnership == null ||
+                partnership.getSourceNetworkParticipantId() == null || partnership.getSourceNetworkParticipantId().equals(0) ||
+                partnership.getTargetNetworkParticipantId() == null || partnership.getTargetNetworkParticipantId().equals(0)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        partnershipDao.deleteParticipantPartnerships(partnership);
     }
 
 }

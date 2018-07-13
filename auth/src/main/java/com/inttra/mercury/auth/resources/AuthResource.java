@@ -168,7 +168,17 @@ public class AuthResource {
             }
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    return userService.getUserById(token.getUserId());
+                    User user = userService.getUserById(token.getUserId());
+
+                    if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
+                            && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
+                        if (entitlementList != null && entitlementList.size() > 0) {
+                            user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                            user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
+                            user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+                        }
+                    }
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
                     case AdminSudo: {
