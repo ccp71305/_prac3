@@ -169,7 +169,6 @@ public class AuthResource {
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
                     User user = userService.getUserById(token.getUserId());
-
                     if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
                             && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
                         List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
@@ -179,7 +178,6 @@ public class AuthResource {
                             user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
                         }
                     }
-
                     return user;
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
