@@ -10,6 +10,7 @@ import com.inttra.mercury.partnerships.persistence.PartnershipDao;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -53,6 +54,7 @@ public class PartnershipResource {
     @GET
     @Timed
     @Path("/{sourceParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public List<Partnership> getPartnerships(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
         List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
 
@@ -65,6 +67,7 @@ public class PartnershipResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void addParticipantPartnerships(List<Partnership> partnerships) {
         try {
             partnershipDao.addParticipantPartnerships(partnerships);
@@ -75,6 +78,7 @@ public class PartnershipResource {
 
     @DELETE
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteParticipantPartnership(Partnership partnership) {
         if (partnership == null ||
                 partnership.getSourceNetworkParticipantId() == null || partnership.getSourceNetworkParticipantId().equals(0) ||
