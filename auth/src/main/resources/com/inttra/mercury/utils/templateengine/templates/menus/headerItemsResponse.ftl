@@ -101,11 +101,6 @@
         "itemLinkUrl": "${environmentConfig.myAccountPortalURL}"
       },
       {
-        "itemName": "changePassword",
-        "itemLabel": "Change Password",
-        "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/myAccount/changePassword"
-      },
-      {
         "itemName": "logout",
         "itemLabel": "Logout",
         "itemLinkUrl": "${environmentConfig.shipmentPortalURL}/portal/login?logout=true"
