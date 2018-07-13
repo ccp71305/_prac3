@@ -36,6 +36,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UserService {
 
+    public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
+
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
@@ -63,6 +65,7 @@ public class UserService {
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
     private final String cfastLandingPage;
+    private final String shipLandingPage;
 
     @Inject
     public UserService(ApplicationConfiguration applicationConfiguration,
@@ -84,6 +87,7 @@ public class UserService {
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
         this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
+        this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
 
     }
@@ -196,6 +200,8 @@ public class UserService {
                         newUser.getRoles().add(role);
                     });
                 }
+
+                newUser.setEntitlements(entitlementsService.getEntitlementModules(String.valueOf(newUser.getCompanyId())));
             } catch (PersistenceException pe) {
                 log.error("Persistence Error in Role Creation", pe);
                 throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
@@ -247,6 +253,10 @@ public class UserService {
     }
 
     public boolean checkLoginExists(String loginName) {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         if (userDao.getUserbyLogin(loginName) != null || oktaUserService.checkUserExists(loginName)) {
             return true;
         } else {
@@ -269,8 +279,15 @@ public class UserService {
 
     public void sendActivationEmail(User newUser) {
         Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+
+        String landingPage = shipLandingPage;
+        if (newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+            landingPage = cfastLandingPage;
+        }
+
         String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(cfastLandingPage.getBytes());
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
                 userMgmtCommEmailAddress);

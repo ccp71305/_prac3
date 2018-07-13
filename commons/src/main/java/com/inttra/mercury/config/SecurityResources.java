@@ -25,4 +25,6 @@ public class SecurityResources {
 
     private String cfastLandingPage;
 
+    private String shipLandingPage;
+
 }

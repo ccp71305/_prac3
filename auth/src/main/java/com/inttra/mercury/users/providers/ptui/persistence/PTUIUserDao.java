@@ -18,7 +18,7 @@ public class PTUIUserDao {
 
     public PTUIUserDetails getUserDetailsForLoginName(String loginName) {
         PTUIUserDetails ptuiUserDetails = mapper.getUserDetailsByLogin(loginName);
-        if (ptuiUserDetails != null) {
+        if (ptuiUserDetails != null && ptuiUserDetails.getNetworkParticipantId() != null) {
             Address address = mapper.getAddress(ptuiUserDetails.getNetworkParticipantId());
             ptuiUserDetails.setAddress(address);
         }
@@ -27,7 +27,7 @@ public class PTUIUserDao {
 
     public PTUIUserDetails getUserDetailsForUserId(int userId) {
         PTUIUserDetails ptuiUserDetails = mapper.getUserDetailsById(userId);
-        if (ptuiUserDetails != null) {
+        if (ptuiUserDetails != null && ptuiUserDetails.getNetworkParticipantId() != null) {
             Address address = mapper.getAddress(ptuiUserDetails.getNetworkParticipantId());
             ptuiUserDetails.setAddress(address);
         }
