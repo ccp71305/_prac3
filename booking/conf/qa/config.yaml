@@ -140,8 +140,9 @@ emailSenderConfig:
 
 containerEventsConfig:
   # S3 bucket where data files live
-  tablesBucket: inttra2-qa-s3-booking-container-events
+  tablesBucket: inttra2-qa-s3-booking-container-tracking-tables
   # uncomment to explictly name region
   #region: us-west-2
   # will be used as the Athena DB name
   environment: inttra2_qa_booking
+  queryResultsBucket: inttra2-qa-s3-booking-container-tracking-query-results

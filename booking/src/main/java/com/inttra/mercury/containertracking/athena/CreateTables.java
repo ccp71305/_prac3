@@ -35,7 +35,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 	
 	public void run(ContainerTrackingConfig containerTrackingConfig) throws Exception {
 		
-		String ddl = String.format(AthenaSupport.getResourceAsString("athena/create_tables.sql"),
+		String ddl = String.format(AthenaSupport.getResourceAsString("containertracking/athena/create_tables.sql"),
 				containerTrackingConfig.getTablesBucket(),
 				containerTrackingConfig.getEnvironment());
 		
