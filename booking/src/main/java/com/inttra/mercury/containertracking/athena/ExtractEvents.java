@@ -48,12 +48,16 @@ public class ExtractEvents extends ConfiguredCommand<BookingConfig> {
 
 		AmazonAthena client = AthenaSupport.newClient(containerTrackingConfig);
 
-		String sql = String.format(AthenaSupport.getResourceAsString("athena/extract_events.sql"), 
+		String sql = String.format(AthenaSupport.getResourceAsString("containertracking/athena/extract_events.sql"), 
 				containerTrackingConfig.getEnvironment(), zip);
 
 		QueryExecutionContext queryExecutionContext = new QueryExecutionContext().withDatabase(containerTrackingConfig.getEnvironment());
 
-		ResultConfiguration resultConfiguration = new ResultConfiguration().withOutputLocation(String.format("s3://%s/%s/", containerTrackingConfig.getQueryResultsBucket(), zip));	
+		String outputLocation = String.format("s3://%s/%s/", containerTrackingConfig.getQueryResultsBucket(), zip);
+
+		logger.info(String.format("Output location is %s", outputLocation));
+
+		ResultConfiguration resultConfiguration = new ResultConfiguration().withOutputLocation(outputLocation);	
 
 		StartQueryExecutionRequest startQueryExecutionRequest = new StartQueryExecutionRequest()
 				.withQueryString(sql)
