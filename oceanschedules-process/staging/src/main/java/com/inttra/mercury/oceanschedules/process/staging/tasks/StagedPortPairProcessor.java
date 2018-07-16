@@ -505,7 +505,7 @@ public class StagedPortPairProcessor {
 
         // wait for all objects to be moved up to 30 seconds
         int loopLimit = 30;
-        int loops = 9;
+        int loops = 0;
         while (( s3WorkspaceService.getS3Objects(destinationBucket, destinationFolder).size() != expectedDestinationObjectCount) &&
                 (loops++ < loopLimit)) {
             try {
