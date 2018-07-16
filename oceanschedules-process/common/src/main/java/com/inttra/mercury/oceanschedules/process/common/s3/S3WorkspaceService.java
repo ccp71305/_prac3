@@ -147,6 +147,9 @@ public class S3WorkspaceService implements WorkspaceService {
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<String> listSubFolders(String bucket, String folder) {
         folder = addPrefixDelimiter(folder);
+        // set a limit for the number of loops to avoid
+        // potentially looping through a bucket with millions of rows
+        // Ideally, inbound files should not exceed 100,000 files
         int loopLimit = 100;
         Set<String> paths = new HashSet<>();
         try {
@@ -181,6 +184,9 @@ public class S3WorkspaceService implements WorkspaceService {
      */
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
+        // set a limit for the number of loops to avoid
+        // potentially looping through a bucket with millions of rows
+        // Ideally, inbound files should not exceed 100,000 files
         int loopLimit = 100;
         List<S3ObjectSummary> summaries = new ArrayList<>();
         try {
