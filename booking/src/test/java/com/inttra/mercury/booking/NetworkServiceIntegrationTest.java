@@ -103,6 +103,8 @@ public class NetworkServiceIntegrationTest {
                     serviceDefinition.setUri(serviceDefinition.getUri().replaceAll(networkServiceRegex, wiremockServiceUrl));
                 }
             });
+
+            config.getDynamoDbConfig().setSigningRegion("us-west-1");
         }
 
         File tmp = File.createTempFile("config", ".yaml");
