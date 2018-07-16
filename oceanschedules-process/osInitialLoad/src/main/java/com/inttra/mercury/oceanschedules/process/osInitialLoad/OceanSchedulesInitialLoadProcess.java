@@ -104,6 +104,7 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
             String key = row.getAs(OSRecordFieldIndex.CARRIER_ID.getIndex()).toString();
             sparkPortPairSchedule.setScacCode(resolveScacCode(key, networkParticipantBroadcast));
             sparkPortPairSchedule.setNetworkParticipantId(resolveNetworkParticipantId(key, networkParticipantBroadcast));
+            sparkPortPairSchedule.setCompanyName(resolveCompanyName(key, networkParticipantBroadcast));
             sparkPortPairSchedule.setConveyanceReferenceNumber(row.getAs(OSRecordFieldIndex.CONVEYANCE_REFERENCE_NUMBER.getIndex()));
             sparkPortPairSchedule.setLloydsNumber(row.getAs(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()));
             sparkPortPairSchedule.setVesselName(row.getAs(OSRecordFieldIndex.VESSEL_NAME.getIndex()));
@@ -116,12 +117,14 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
             sparkPortPairSchedule.setLoadPortUnLocCode(row.getAs(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()));
             String loadPortUnLocCode = row.getAs(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex());
             sparkPortPairSchedule.setLoadPortLocationId(resolveLoadPortLocationId(loadPortUnLocCode, geographyBroadcast));
+            sparkPortPairSchedule.setLoadPortName(row.getAs(OSRecordFieldIndex.LOAD_PORT_DESCRIPTION.getIndex()));
             sparkPortPairSchedule.setLoadPortDepartureDate(row.getAs(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()));
             sparkPortPairSchedule.setLoadPortActualDepartureIndicator(!(row.getString(OSRecordFieldIndex.LOAD_DEPARTURE_ACTUAL.getIndex()).equals("0")));
             sparkPortPairSchedule.setLoadPortActualArrivalIndicator(false);
             sparkPortPairSchedule.setDestinationPortUnLocCode(row.getAs(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()));
             String destinationPortUnLocCode = row.getAs(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex());
             sparkPortPairSchedule.setDestinationPortLocationId(resolveDestinationPortLocationId(destinationPortUnLocCode, geographyBroadcast));
+            sparkPortPairSchedule.setDestinationPortName(row.getAs(OSRecordFieldIndex.DESTINATION_PORT_DESCRIPTION.getIndex()));
             sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()));
             sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(!(row.getString(OSRecordFieldIndex.DESTINATION_ARRIVAL_ACTUAL.getIndex()).equals("0")));
             sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(false);
@@ -194,6 +197,12 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         return null;
     }
 
+    private static String resolveCompanyName(String key, Broadcast<Map<String, NetworkParticipant>> networkParticipantBroadcast) {
+        if (networkParticipantBroadcast.value().containsKey(key)) {
+            return networkParticipantBroadcast.value().get(key).getName();
+        }
+        return null;
+    }
 
     private static String resolveLoadPortType(String loadPortType) {
         if (loadPortType.equalsIgnoreCase(EdifactPortType.PORT_OF_LOADING.getAttribute())) {
