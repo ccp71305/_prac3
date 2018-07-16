@@ -16,11 +16,4 @@ public interface PartnershipMapper {
             "WHERE sourceParticipantId = #{sourceParticipantId}")
     List<Partnership> select(Integer sourceParticipantId);
 
-    @Insert("INSERT INTO Network.ParticipantPartnerships " +
-            "(sourceParticipantId, targetParticipantId, lastModifiedDate, lastModifiedBy) " +
-            "VALUES(#{sourceNetworkParticipantId}, #{targetNetworkParticipantId}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
-    void addParticipantPartnership(Partnership partnerships);
-
-    @Delete("DELETE from Network.ParticipantPartnerships where sourceParticipantId = #{sourceNetworkParticipantId} and targetParticipantId = #{targetNetworkParticipantId}")
-    void deleteParticipantPartnership(Partnership partnership);
 }

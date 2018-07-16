@@ -51,42 +51,4 @@ public class PartnershipResource {
         return networkParticipantService.getNetworkParticipants(partnershipParticipants);
     }
 
-    @GET
-    @Timed
-    @Path("/{sourceParticipantId}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public List<Partnership> getPartnerships(@PathParam("sourceParticipantId") Integer sourceParticipantId) {
-        List<Partnership> partnerships = partnershipDao.getPartnerships(sourceParticipantId);
-
-        if (partnerships == null || partnerships.size()==0) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-
-        return partnerships;
-    }
-
-    @POST
-    @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void addParticipantPartnerships(List<Partnership> partnerships) {
-        try {
-            partnershipDao.addParticipantPartnerships(partnerships);
-        } catch (PersistenceException pe) {
-            throw new WebApplicationException(pe.getMessage(), Response.Status.BAD_REQUEST);
-        }
-    }
-
-    @DELETE
-    @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void deleteParticipantPartnership(Partnership partnership) {
-        if (partnership == null ||
-                partnership.getSourceNetworkParticipantId() == null || partnership.getSourceNetworkParticipantId().equals(0) ||
-                partnership.getTargetNetworkParticipantId() == null || partnership.getTargetNetworkParticipantId().equals(0)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-
-        partnershipDao.deleteParticipantPartnerships(partnership);
-    }
-
 }
