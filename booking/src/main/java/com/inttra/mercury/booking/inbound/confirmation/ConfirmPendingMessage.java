@@ -334,6 +334,7 @@ public class ConfirmPendingMessage implements Contract {
     	.partyINTTRACompanyId(requestParty.getPartyINTTRACompanyId())
     	.partyAlias(requestParty.getPartyAlias())
     	.partyName1(requestParty.getPartyName1())
+        .partyName2(requestParty.getPartyName2())
     	.dunsNumber(requestParty.getDunsNumber())
     	.passThroughCode(requestParty.getPassThroughCode())
     	.address(requestParty.getAddress())
