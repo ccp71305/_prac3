@@ -14,12 +14,16 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -141,7 +145,7 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param pathDelimiter If provided, limits results to common prefixes
      */
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
-    public ObjectListing getObjectListing (String bucket, String folder, String pathDelimiter) {
+    public ObjectListing getObjectListing2 (String bucket, String folder, String pathDelimiter) {
         try {
             ListObjectsRequest listObjectRequest;
             if (pathDelimiter != null) {
@@ -172,8 +176,30 @@ public class S3WorkspaceService implements WorkspaceService {
      */
     public List<String> listSubFolders(String bucket, String folder) {
         folder = addPrefixDelimiter(folder);
-        final ObjectListing objectListing = getObjectListing(bucket, folder, S3_PATH_DELIMITER);
-        return objectListing.getCommonPrefixes();
+        int loopLimit = 100;
+        Set<String> paths = new HashSet<>();
+        try {
+            ListObjectsRequest listObjectRequest = new ListObjectsRequest()
+                    .withBucketName(bucket)
+                    .withPrefix(folder)
+                    .withDelimiter(S3_PATH_DELIMITER);
+            ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
+            paths.addAll(objectListing.getCommonPrefixes());
+            int loops = 0;
+            while (objectListing.isTruncated()) {
+                objectListing = s3Client.listNextBatchOfObjects(objectListing);
+                paths.addAll(objectListing.getCommonPrefixes());
+                if (++loops >= loopLimit && objectListing.isTruncated()) {
+                    throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", (loops * loopLimit)));
+                }
+            }
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
+            }
+            throw e;
+        }
+        return new ArrayList<>(paths);
     }
 
     /**
@@ -183,8 +209,29 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param folder S3 prefix name
      */
     public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
-        final ObjectListing objectListing = getObjectListing(bucket, folder, null);
-        return objectListing.getObjectSummaries();
+        int loopLimit = 100;
+        List<S3ObjectSummary> summaries = new ArrayList<>();
+        try {
+            ListObjectsRequest listObjectRequest = new ListObjectsRequest()
+                    .withBucketName(bucket)
+                    .withPrefix(folder);
+            ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
+            summaries.addAll(objectListing.getObjectSummaries());
+            int loops = 0;
+            while (objectListing.isTruncated()) {
+                objectListing = s3Client.listNextBatchOfObjects(objectListing);
+                summaries.addAll(objectListing.getObjectSummaries());
+                if (++loops >= loopLimit && objectListing.isTruncated()) {
+                    throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", (loops * loopLimit)));
+                }
+            }
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
+            }
+            throw e;
+        }
+        return summaries;
     }
 
     private String addPrefixDelimiter(String prefix) {

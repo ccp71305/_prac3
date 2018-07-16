@@ -195,62 +195,20 @@ public class StagedPortPairProcessor {
             final String carrierStagingArchiveFolder = concatenateByS3PathDelimiter(stagingArchiveFolder, scac);
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
-            if (!moveStagingFilesToLoader(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierStagingTempFolder)) {
+            if (!moveFiles(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierStagingTempFolder)) {
                 informationLogger.addInfoLog("OS Stage File Processor - No files to process - Completed Successfully");
                 return;
             }
 
             validateAndSavePortPairs(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
 
-            moveLoaderFilesToArchive(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierStagingArchiveFolder);
+            moveFiles(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierStagingArchiveFolder);
 
             informationLogger.addInfoLog("OS Stage File Processor - Completed Successfully");
         } catch (Exception e) {
             informationLogger.addWarnLog("OS Stage File Processor - Failed");
             throw e;
         }
-    }
-
-    private boolean moveStagingFilesToLoader(String sourceBucket,
-            String carrierStagingFolder,
-            String destinationBucket,
-            String carrierStagingTempFolder) {
-        ObjectListing s3CarrierStagingObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierStagingFolder, null);
-        if (s3CarrierStagingObjects == null || s3CarrierStagingObjects.getObjectSummaries().size() == 0) {
-            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierStagingFolder);
-            informationLogger.addWarnLog(String.format("Could not find staging files in S3 Path %s", s3Location));
-            return false;
-        }
-
-        informationLogger.addInfoLog(String.format("Moving files from %s to %s", carrierStagingFolder, carrierStagingTempFolder));
-        List<S3ObjectSummary> objectSummaries = s3CarrierStagingObjects.getObjectSummaries();
-        for (S3ObjectSummary objectSummary : objectSummaries) {
-            String destinationKey = objectSummary.getKey().replace(carrierStagingFolder, carrierStagingTempFolder);
-            s3WorkspaceService.copyObject(objectSummary.getBucketName(), objectSummary.getKey(), destinationBucket, destinationKey);
-            s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
-        }
-        informationLogger.addInfoLog("Move completed");
-        return true;
-    }
-
-    private void moveLoaderFilesToArchive(String sourceBucket,
-            String carrierStagingTempFolder,
-            String destinationBucket,
-            String carrierStagingArchiveFolder) throws IOException {
-        ObjectListing s3CarrierLoaderObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierStagingTempFolder, null);
-        if (s3CarrierLoaderObjects == null || s3CarrierLoaderObjects.getObjectSummaries().size() == 0) {
-            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierStagingTempFolder);
-            throw new IOException(String.format("Could not find loader files in S3 Path %s", s3Location));
-        }
-
-        informationLogger.addInfoLog(String.format("Moving files from %s to %s", carrierStagingTempFolder, carrierStagingArchiveFolder));
-        List<S3ObjectSummary> objectSummaries = s3CarrierLoaderObjects.getObjectSummaries();
-        for (S3ObjectSummary objectSummary : objectSummaries) {
-            String destinationKey = objectSummary.getKey().replace(carrierStagingTempFolder, carrierStagingArchiveFolder);
-            s3WorkspaceService.copyObject(objectSummary.getBucketName(), objectSummary.getKey(), destinationBucket, destinationKey);
-            s3WorkspaceService.deleteObject(objectSummary.getBucketName(), objectSummary.getKey());
-        }
-        informationLogger.addInfoLog("Move completed");
     }
 
     private void validateAndSavePortPairs(String sourceBucket,
@@ -522,5 +480,42 @@ public class StagedPortPairProcessor {
             }
         }
         return Collections.emptyList();
+    }
+
+    //TODO: Refactor so that there is no need to move objects.
+    //TODO: Requires bigger change when creating Spark datasets
+    private boolean moveFiles(String sourceBucket,
+                              String sourceFolder,
+                              String destinationBucket,
+                              String destinationFolder) {
+        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, sourceFolder);
+        if (s3Objects.size() == 0) {
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, sourceFolder);
+            informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
+            return false;
+        }
+        int expectedDestinationObjectCount = s3WorkspaceService.getS3Objects(destinationBucket, destinationFolder).size() + s3Objects.size();
+
+        informationLogger.addInfoLog(String.format("Moving %d files from %s to %s", s3Objects.size(), sourceFolder, destinationFolder));
+        s3Objects.parallelStream().forEach( summary -> {
+            String destinationKey = summary.getKey().replace(sourceFolder, destinationFolder);
+            s3WorkspaceService.copyObject(summary.getBucketName(), summary.getKey(), destinationBucket, destinationKey);
+            s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey());
+        });
+
+        // wait for all objects to be moved up to 30 seconds
+        int loopLimit = 30;
+        int loops = 9;
+        while (( s3WorkspaceService.getS3Objects(destinationBucket, destinationFolder).size() != expectedDestinationObjectCount) &&
+                (loops++ < loopLimit)) {
+            try {
+                Thread.sleep(1000);
+            } catch(InterruptedException e) {
+                //do nothing with this thread exception
+            }
+        }
+
+        informationLogger.addInfoLog("Move completed");
+        return true;
     }
 }
