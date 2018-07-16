@@ -4,30 +4,24 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import java.util.Arrays;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import org.omg.CORBA.Environment;
-
-import static java.util.stream.Collectors.joining;
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @DynamoDBDocument
@@ -88,7 +82,7 @@ public class TransactionParty implements Party {
     @Override
     @DynamoDBIgnore
     public String getPartyName() {
-        return String.join(" ", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        return String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
     }
 
     public static TransactionPartyBuilder builder() {
