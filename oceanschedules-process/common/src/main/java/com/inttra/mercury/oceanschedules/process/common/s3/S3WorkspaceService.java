@@ -144,6 +144,7 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param bucket Source bucket
      * @param folder S3 prefix name
      */
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<String> listSubFolders(String bucket, String folder) {
         folder = addPrefixDelimiter(folder);
         int loopLimit = 100;
@@ -178,6 +179,7 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param bucket Source bucket
      * @param folder S3 prefix name
      */
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
         int loopLimit = 100;
         List<S3ObjectSummary> summaries = new ArrayList<>();
