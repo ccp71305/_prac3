@@ -147,10 +147,10 @@ public class S3WorkspaceService implements WorkspaceService {
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<String> listSubFolders(String bucket, String folder) {
         folder = addPrefixDelimiter(folder);
-        // set a limit for the number of loops to avoid
-        // potentially looping through a bucket with millions of rows
+        // set a limit for the number of objects to be returned
+        // Avoids the potential of looping through a bucket with millions of objects
         // Ideally, inbound files should not exceed 100,000 files
-        int loopLimit = 100;
+        int objectLimit = 100000;
         Set<String> paths = new HashSet<>();
         try {
             ListObjectsRequest listObjectRequest = new ListObjectsRequest()
@@ -159,13 +159,12 @@ public class S3WorkspaceService implements WorkspaceService {
                     .withDelimiter(S3_PATH_DELIMITER);
             ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
             paths.addAll(objectListing.getCommonPrefixes());
-            int loops = 0;
-            while (objectListing.isTruncated()) {
+            while (objectListing.isTruncated() && paths.size() < objectLimit) {
                 objectListing = s3Client.listNextBatchOfObjects(objectListing);
                 paths.addAll(objectListing.getCommonPrefixes());
-                if (++loops >= loopLimit && objectListing.isTruncated()) {
-                    throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", (loops * loopLimit)));
-                }
+            }
+            if (paths.size() >= objectLimit) {
+                throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", paths.size()));
             }
         } catch (SdkClientException e) {
             if (!AWSUtil.isRetryable(e)) {
@@ -184,10 +183,10 @@ public class S3WorkspaceService implements WorkspaceService {
      */
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
-        // set a limit for the number of loops to avoid
-        // potentially looping through a bucket with millions of rows
+        // set a limit for the number of objects to be returned
+        // Avoids the potential of looping through a bucket with millions of objects
         // Ideally, inbound files should not exceed 100,000 files
-        int loopLimit = 100;
+        int objectLimit = 100000;
         List<S3ObjectSummary> summaries = new ArrayList<>();
         try {
             ListObjectsRequest listObjectRequest = new ListObjectsRequest()
@@ -195,13 +194,12 @@ public class S3WorkspaceService implements WorkspaceService {
                     .withPrefix(folder);
             ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
             summaries.addAll(objectListing.getObjectSummaries());
-            int loops = 0;
-            while (objectListing.isTruncated()) {
+            while (objectListing.isTruncated() && summaries.size() < objectLimit) {
                 objectListing = s3Client.listNextBatchOfObjects(objectListing);
                 summaries.addAll(objectListing.getObjectSummaries());
-                if (++loops >= loopLimit && objectListing.isTruncated()) {
-                    throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", (loops * loopLimit)));
-                }
+            }
+            if (summaries.size() >= objectLimit) {
+                throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", summaries.size()));
             }
         } catch (SdkClientException e) {
             if (!AWSUtil.isRetryable(e)) {
