@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.providers.ptui.model.CompanyAddress;
 import com.inttra.mercury.auth.providers.ptui.model.ResponseContent;
+import com.inttra.mercury.auth.providers.ptui.model.UserAccess;
 import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -38,7 +39,9 @@ public class PtuiAuthenticator {
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
 
-        if (!"Success".equals(authServiceResponse.getStatus())) {
+        System.out.println(authServiceResponse);
+
+        if (!"SUCCESS".equals(authServiceResponse.getStatus())) {
             log.debug(authServiceResponse.toString());
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -51,17 +54,17 @@ public class PtuiAuthenticator {
 
     private User mapUserInfo(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
-        UserDetails userDetails = authServiceResponse.getUserDetails();
+        UserDetails userDetails = authServiceResponse.getContent().getUserInfo();
+        UserAccess userAccess = authServiceResponse.getContent().getUserAccess();
+
+        Set<String> roles = null;
+        if (userAccess != null) {
+            roles = new HashSet<>(userAccess.getUserRoles());
+        }
+        roles.add("NETWORK_USER");
+        roles.add("OCEANSCHEDULE_USER");
 
         if (userDetails != null) {
-            Set<String> roles = null;
-            if (userDetails.getUserAccess() != null) {
-                roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
-            }
-
-            roles.add("NETWORK_USER");
-            roles.add("OCEANSCHEDULE_USER");
-
             Address address = null;
             if (null != userDetails.getCompanyAddress()) {
                 CompanyAddress companyAddress = userDetails.getCompanyAddress();
@@ -76,7 +79,7 @@ public class PtuiAuthenticator {
             }
 
             return User.builder()
-                  .userId(authServiceResponse.getUserDetails().getUserId())
+                  .userId(authServiceResponse.getContent().getUserInfo().getUserId())
                   .loginName(userDetails.getLoginName())
                   .firstName(userDetails.getFirstName())
                   .surName(userDetails.getSurName())
@@ -96,6 +99,7 @@ public class PtuiAuthenticator {
         Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
         Invocation.Builder invocationBuilder = jerseyClient.target(ptuiAuthenticationUri).request();
         Response response = invocationBuilder.post(requestEntity);
+        System.out.println(response);
         return response.readEntity(ResponseContent.class);
     }
 }

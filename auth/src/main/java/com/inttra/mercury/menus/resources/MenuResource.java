@@ -99,8 +99,7 @@ public class MenuResource {
 
         try {
             String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(menuConfig);
-            ObjectMapper objectMapper = new ObjectMapper();
-            return objectMapper.readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
+            return new ObjectMapper(new YAMLFactory()).readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
         } catch (IOException | TemplateException  e) {
             log.error("Header template Processing Failure", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
