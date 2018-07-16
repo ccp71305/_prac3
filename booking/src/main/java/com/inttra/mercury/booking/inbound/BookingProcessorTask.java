@@ -125,6 +125,7 @@ public class BookingProcessorTask {
                                     applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
                                     break;
                                 case CANCEL:
+                                    errors.clear();
                                     CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
                                     if (!errors.isEmpty()) {
                                         throw new BookingValidationException(responseString, errors, cancelMessage, null);
@@ -161,6 +162,7 @@ public class BookingProcessorTask {
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
                                         break;
                                     case DECLINE:
+                                        errors.clear();
                                         DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
                                         if (!errors.isEmpty()) {
                                             throw new BookingValidationException(responseString, errors, declineMessage, null);
