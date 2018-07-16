@@ -12,6 +12,7 @@ sparkConfig:
   driverMaxResultSize: 5g
   dynamicAllocation: false
 
+
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
