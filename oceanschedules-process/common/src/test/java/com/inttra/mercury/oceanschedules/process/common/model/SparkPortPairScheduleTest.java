@@ -77,6 +77,11 @@ public class SparkPortPairScheduleTest {
     }
 
     @Test
+    public void getCompanyName() {
+        assertEquals(sparkPortPairSchedule.getCompanyName(), stringValue);
+    }
+
+    @Test
     public void getVesselOwner() {
         assertEquals(sparkPortPairSchedule.getVesselOwner(), stringValue);
     }
@@ -240,6 +245,7 @@ public class SparkPortPairScheduleTest {
         sparkPortPairSchedule.setScacCode("CMDU");
         sparkPortPairSchedule.setNetworkParticipantId(124);
         sparkPortPairSchedule.setCarrierId(6);
+        sparkPortPairSchedule.setCompanyName("CMA CGM Group");
         sparkPortPairSchedule.setConveyanceReferenceNumber("NGBLST129AJS");
         sparkPortPairSchedule.setVesselOwner("CMDU");
         sparkPortPairSchedule.setLloydsNumber("9235103");
@@ -292,6 +298,7 @@ public class SparkPortPairScheduleTest {
                 "A",
                 "A",
                 "A",
+                "A",
                 0,
                 "A",
                 "A",
@@ -321,6 +328,7 @@ public class SparkPortPairScheduleTest {
         sparkPortPairSchedule.setAlternateVoyageNumber(stringValue);
         sparkPortPairSchedule.setCarrierId(intValue);
         sparkPortPairSchedule.setConveyanceReferenceNumber(stringValue);
+        sparkPortPairSchedule.setCompanyName(stringValue);
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
         sparkPortPairSchedule.setDestinationPortArrivalDate(dateValueAsString);

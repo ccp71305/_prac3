@@ -71,6 +71,11 @@ public class PortPairScheduleTest {
     }
 
     @Test
+    public void getCompanyName() {
+        assertEquals(portPairSchedule.getCompanyName(), stringValue);
+    }
+
+    @Test
     public void getConveyanceReferenceNumber() {
         assertEquals(portPairSchedule.getConveyanceReferenceNumber(), stringValue);
     }
@@ -235,6 +240,7 @@ public class PortPairScheduleTest {
         portPairSchedule.setScacCode("CMDU");
         portPairSchedule.setNetworkParticipantId(124);
         portPairSchedule.setCarrierId(6);
+        portPairSchedule.setCompanyName("CMA CGM Group");
         portPairSchedule.setConveyanceReferenceNumber("NGBLST129AJS");
         portPairSchedule.setVesselOwner("CMDU");
         portPairSchedule.setLloydsNumber("9235103");
@@ -272,6 +278,7 @@ public class PortPairScheduleTest {
         portPairSchedule.setActionType(stringValue);
         portPairSchedule.setAlternateVoyageNumber(stringValue);
         portPairSchedule.setCarrierId(intValue);
+        portPairSchedule.setCompanyName(stringValue);
         portPairSchedule.setConveyanceReferenceNumber(stringValue);
         portPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
         portPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
