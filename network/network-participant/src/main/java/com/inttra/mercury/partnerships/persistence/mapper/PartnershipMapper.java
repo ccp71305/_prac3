@@ -1,9 +1,10 @@
 package com.inttra.mercury.partnerships.persistence.mapper;
 
 import com.inttra.mercury.partnerships.model.Partnership;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
 
-import javax.ws.rs.DELETE;
 import java.util.List;
 
 public interface PartnershipMapper {
