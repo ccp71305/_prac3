@@ -9,7 +9,6 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNSRecord;
 import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.util.CollectionSupport;
-import com.inttra.mercury.util.JsonSupport;
 
 public class S3ArchiveHandlerTest {
 
@@ -32,7 +31,7 @@ public class S3ArchiveHandlerTest {
 		handler.handle(snsEvent);
 		
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), 
-				Mockito.eq("INTTRARef_IH7xF/BOOKING_1naHIlb/m_1527854883983_REQUEST"), 
+				Mockito.eq("2018/07/16/6974193263888830465/BOOKING_1naHIlb_m_1527854883983_REQUEST"), 
 				Mockito.anyString());
 		
 		Mockito.verifyNoMoreInteractions(s3);
