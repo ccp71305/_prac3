@@ -321,11 +321,6 @@ public class BookingResource {
         });
 
         party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
-        if (participant.getContact() != null) {
-            List<Contact> allContacts = party.getContacts();
-            allContacts.addAll(Collections.singletonList(participant.getContact()));
-            party.setContacts(allContacts);
-        }
         party.setPartyName(participant.getName1());
         if (participant.getAddress() != null && !participant.getAddress().isEmpty()) {
             com.inttra.mercury.booking.networkservices.participant.model.Address participantAddress = participant.getAddress().get(0);
