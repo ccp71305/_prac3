@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
@@ -81,7 +82,7 @@ public class OceanScheduleStagingProcessorTask {
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format("Exception processing OS staging due to exception: %s", ex.getMessage()));
+            informationLogger.addErrorLog(String.format("Exception processing OS staging due to exception: %s", ExceptionUtils.getStackTrace(ex)));
             exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
         } finally {
             if (metaData != null && startRunEvent != null) {
