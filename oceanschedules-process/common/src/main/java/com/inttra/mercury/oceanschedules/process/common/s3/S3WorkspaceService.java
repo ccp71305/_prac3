@@ -138,36 +138,6 @@ public class S3WorkspaceService implements WorkspaceService {
     }
 
     /**
-     * Get an S3 Object Listing for given bucket and "folder" (S3 prefix)
-     *
-     * @param bucket Source bucket
-     * @param folder S3 prefix name
-     * @param pathDelimiter If provided, limits results to common prefixes
-     */
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
-    public ObjectListing getObjectListing2 (String bucket, String folder, String pathDelimiter) {
-        try {
-            ListObjectsRequest listObjectRequest;
-            if (pathDelimiter != null) {
-                listObjectRequest = new ListObjectsRequest()
-                        .withBucketName(bucket)
-                        .withPrefix(folder)
-                        .withDelimiter(pathDelimiter);
-            } else {
-                listObjectRequest = new ListObjectsRequest()
-                        .withBucketName(bucket)
-                        .withPrefix(folder);
-            }
-            return s3Client.listObjects(listObjectRequest);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
-            }
-            throw e;
-        }
-    }
-
-    /**
      * List "sub folders" (common prefixes) within an S3 folder
      * Assumes "/" will be used as path separator
      *
