@@ -174,7 +174,7 @@
     },
     {
       "partyRole": "Forwarder",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {
       "partyRole": "MessageRecipient",
@@ -191,7 +191,7 @@
     {
       "partyRole": "MainNotifyParty",
       "partyINTTRACompanyId": "909093",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     }
   ],
   "transportLegs": [
@@ -263,7 +263,7 @@
           {
             "haulageParty": {
               "partyINTTRACompanyId": "909093",
-              "partyName": "FORD MOTOR CO UK",
+              "partyName1": "FORD MOTOR CO UK",
               "address": {
                 "unstructuredAddress01": "ROOM 18/307 V/C AFS7A",
                 "unstructuredAddress02": "ROYAL OAK WAY SOUTH",
@@ -286,7 +286,7 @@
           },
           {
             "haulageParty": {
-              "partyName": "SOUTHAMPTON CONTAINER TERMINAL LTD",
+              "partyName1": "SOUTHAMPTON CONTAINER TERMINAL LTD",
               "passThroughCode": "255869",
               "address": {
                 "unstructuredAddress01": "204-207 BERTH",
@@ -298,7 +298,7 @@
           },
           {
             "haulageParty": {
-              "partyName": "CENTRAL CONTAINER SERVICES LTD",
+              "partyName1": "CENTRAL CONTAINER SERVICES LTD",
               "passThroughCode": "658481",
               "address": {
                 "unstructuredAddress01": "WEST BROMWICH STREET",

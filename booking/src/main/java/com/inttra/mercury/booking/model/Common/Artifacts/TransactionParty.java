@@ -86,19 +86,9 @@ public class TransactionParty implements Party {
 
     @JsonIgnore
     @Override
+    @DynamoDBIgnore
     public String getPartyName() {
-        return String.join(" ", Arrays.asList(Strings.nullToEmpty(partyName1), Strings.nullToEmpty(partyName2)));
-    }
-
-    @JsonIgnore
-    public void setPartyNameABC(String partyName) {
-        String[] partyNames = partyName.split("[\\r\\n]+");
-        if(partyNames != null && partyNames.length >= 1) {
-            partyName1 = partyNames[0];
-        }
-        if(partyNames != null && partyNames.length >= 2) {
-            partyName2 = partyNames[1];
-        }
+        return String.join(" ", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
     }
 
     public static TransactionPartyBuilder builder() {

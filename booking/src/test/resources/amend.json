@@ -114,7 +114,7 @@
     "role": "Carrier",
     "partyINTTRACompanyId": "888999",
 
-    "partyName": "QATest-Booking-Carrier2",
+    "partyName1": "QATest-Booking-Carrier2",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
@@ -163,7 +163,7 @@
     "role": "Booker",
     "partyINTTRACompanyId": "999999",
 
-    "partyName": "QATest-Booking-Booker1",
+    "partyName1": "QATest-Booking-Booker1",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
@@ -212,7 +212,7 @@
     "role": "Shipper",
     "partyINTTRACompanyId": "999999",
 
-    "partyName": "QATest-Booking-Shipper",
+    "partyName1": "QATest-Booking-Shipper",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
@@ -502,7 +502,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_Ktcq5N",
           "partyAlias": "PARTYALIAS_gkiTtmm",
-          "partyName": "PARTYNAME_4IrvOi8",
+          "partyName1": "PARTYNAME_4IrvOi8",
           "dunsNumber": "DUNSNUMBER_eWIJr4x",
           "passThroughCode": "PASSTHROUGHCODE_NgZSK",
           "address": {
@@ -551,7 +551,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_oKEjl",
           "partyAlias": "PARTYALIAS_jVYjmsQZ6",
-          "partyName": "PARTYNAME_YcXlO",
+          "partyName1": "PARTYNAME_YcXlO",
           "dunsNumber": "DUNSNUMBER_YO15Ch",
           "passThroughCode": "PASSTHROUGHCODE_AfWHYpWal",
           "address": {
@@ -658,7 +658,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_gaYPPGke",
           "partyAlias": "PARTYALIAS_RKK4fb",
-          "partyName": "PARTYNAME_E84XkXW",
+          "partyName1": "PARTYNAME_E84XkXW",
           "dunsNumber": "DUNSNUMBER_nijUx",
           "passThroughCode": "PASSTHROUGHCODE_9up5u",
           "address": {
@@ -707,7 +707,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_z5dm36Ou",
           "partyAlias": "PARTYALIAS_X4LogFy",
-          "partyName": "PARTYNAME_3vl7fXvCO",
+          "partyName1": "PARTYNAME_3vl7fXvCO",
           "dunsNumber": "DUNSNUMBER_EpTJRYKQq",
           "passThroughCode": "PASSTHROUGHCODE_iaIEj4",
           "address": {
