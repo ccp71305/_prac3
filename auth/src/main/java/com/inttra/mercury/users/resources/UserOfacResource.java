@@ -52,7 +52,7 @@ public class UserOfacResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        ofacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+        ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
         ofacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(ofacStatus);
         userService.sendActivationEmail(userService.getUserById(userId));
@@ -72,7 +72,7 @@ public class UserOfacResource {
         }
 
         if (userService.isOFACHit(userOfacStatus.getFirstName(), userOfacStatus.getMiddleName(), userOfacStatus.getSurName(), userOfacStatus.getUserId())) {
-            persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(userId)
+            persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(userId).ofacStatus(OfacStatusType.USER_REJECTED)
                     .firstName(userOfacStatus.getFirstName()).middleName(userOfacStatus.getMiddleName()).surName(userOfacStatus.getSurName())
                     .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
             throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
@@ -86,7 +86,7 @@ public class UserOfacResource {
 
     @POST
     @Timed
-    @Path("/reject")
+    @Path("/deny")
     public void rejectUser(@Context SecurityContext securityContext,
                             @PathParam("userId") Integer userId,
                             UserOfacStatus userOfacStatus) {
@@ -97,7 +97,7 @@ public class UserOfacResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
+        userOfacStatus.setOfacStatus(OfacStatusType.USER_DENIED);
         userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
         userService.sendActivationEmail(userService.getUserById(userId));

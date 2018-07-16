@@ -163,6 +163,8 @@ public class NetworkParticipantDao {
         mapper.deleteParticipantModule(id);
         mapper.deleteConnections(id);
         mapper.deleteEntitlements(id);
+        mapper.deleteSourcePartnerships(id);
+        mapper.deleteTargetPartnerships(id);
         return mapper.delete(id);
     }
 }

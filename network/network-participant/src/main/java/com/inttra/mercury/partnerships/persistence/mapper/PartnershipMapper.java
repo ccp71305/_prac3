@@ -16,4 +16,5 @@ public interface PartnershipMapper {
     @Select("select pp.sourceParticipantId, pp.targetParticipantId from ParticipantPartnerships pp " +
             "WHERE sourceParticipantId = #{sourceParticipantId}")
     List<Partnership> select(Integer sourceParticipantId);
+
 }

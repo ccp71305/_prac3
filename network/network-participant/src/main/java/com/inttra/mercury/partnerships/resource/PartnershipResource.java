@@ -8,7 +8,9 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.partnerships.model.Partnership;
 import com.inttra.mercury.partnerships.persistence.PartnershipDao;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -46,7 +48,6 @@ public class PartnershipResource {
         }
 
         List<Integer> partnershipParticipants = partnerships.stream().map(Partnership::getTargetNetworkParticipantId).collect(Collectors.toList());
-        System.out.println(partnershipParticipants);
         return networkParticipantService.getNetworkParticipants(partnershipParticipants);
     }
 

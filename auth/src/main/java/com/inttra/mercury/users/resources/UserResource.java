@@ -113,7 +113,7 @@ public class UserResource {
         if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
             persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
                     .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
-                    .ofacStatus(OfacStatusType.USER_DENIED).lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
+                    .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
             throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         }
 
