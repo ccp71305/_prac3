@@ -4,11 +4,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import java.util.Arrays;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,6 +25,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.omg.CORBA.Environment;
 
 import static java.util.stream.Collectors.joining;
 
@@ -46,7 +49,11 @@ public class TransactionParty implements Party {
 
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
-    private String partyName;
+    private String partyName1;
+
+    @Size(max = 35, message = ERROR_999990)
+    @JsonProperty
+    private String partyName2;
 
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
@@ -76,6 +83,23 @@ public class TransactionParty implements Party {
     
     @JsonIgnore
     private String partyScac;
+
+    @JsonIgnore
+    @Override
+    public String getPartyName() {
+        return String.join(" ", Arrays.asList(Strings.nullToEmpty(partyName1), Strings.nullToEmpty(partyName2)));
+    }
+
+    @JsonIgnore
+    public void setPartyNameABC(String partyName) {
+        String[] partyNames = partyName.split("[\\r\\n]+");
+        if(partyNames != null && partyNames.length >= 1) {
+            partyName1 = partyNames[0];
+        }
+        if(partyNames != null && partyNames.length >= 2) {
+            partyName2 = partyNames[1];
+        }
+    }
 
     public static TransactionPartyBuilder builder() {
         return new TransactionPartyBuilder();
@@ -152,7 +176,8 @@ public class TransactionParty implements Party {
         protected String partyRole;
         protected String partyINTTRACompanyId;
         protected String partyAlias;
-        protected String partyName;
+        protected String partyName1;
+        protected String partyName2;
         protected String dunsNumber;
         protected String passThroughCode;
         protected Address address;
@@ -180,8 +205,13 @@ public class TransactionParty implements Party {
             return this;
         }
 
-        public TransactionParty.TransactionPartyBuilder partyName(String partyName) {
-            this.partyName = partyName;
+        public TransactionParty.TransactionPartyBuilder partyName1(String partyName1) {
+            this.partyName1 = partyName1;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyName2(String partyName2) {
+            this.partyName2 = partyName2;
             return this;
         }
 
@@ -226,11 +256,11 @@ public class TransactionParty implements Party {
         }
 
         public TransactionParty build() {
-            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac);
+            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName1, partyName2, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac);
         }
 
         public String toString() {
-            return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName=" + this.partyName + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
+            return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName1=" + this.partyName1 + ", partyName2=" + this.partyName2 + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
         }
 
     }

@@ -34,7 +34,7 @@ public class PartyValidationsTest {
         List<TransactionParty> pcTransactionParties = new ArrayList<>();
         TransactionParty shipper = new TransactionParty();
         shipper.setRole(PartyRole.Shipper);
-        shipper.setPartyName("TestBooker2");
+        shipper.setPartyName1("TestBooker2");
         pcTransactionParties.add(shipper);
         confirmPendingMessage.setParties(pcTransactionParties);
         List<ValidationError> errors =
@@ -62,7 +62,7 @@ public class PartyValidationsTest {
         List<TransactionParty> pcTransactionParties = new ArrayList<>();
         TransactionParty booker = new TransactionParty();
         booker.setRole(Booker);
-        booker.setPartyName("Booooo");
+        booker.setPartyName1("Booooo");
         pcTransactionParties.add(booker);
         confirmPendingMessage.setParties(pcTransactionParties);
         List<ValidationError> errors =

@@ -48,7 +48,7 @@ public class PartyEnrichmentTest {
       TransactionParty carrierPartyWithMorethanIdentifier = TransactionParty.builder()
           .partyRole(PartyRole.Carrier.toString())
           .partyINTTRACompanyId(carrierId)
-          .partyName(TestSupport.genRandomString("PARTYNAME_")).build();
+          .partyName1(TestSupport.genRandomString("PARTYNAME_")).build();
 
 
       contract.getTransactionParties().add(bookerPartyWithOnlyIdentifier);
