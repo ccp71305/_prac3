@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -40,6 +41,10 @@ public class ContainerTrackingService {
 	private GeographyService geographyService;
 	
 	private ReferenceDataService referenceDataService;
+	
+	private static final ResourceBundle statusCodes = ResourceBundle.getBundle("containertracking/i18n/StatusCode");
+	
+	private static final ResourceBundle fullEmptyIndicatorCodes = ResourceBundle.getBundle("containertracking/i18n/FullEmptyIndicatorCode");
 
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
@@ -69,6 +74,7 @@ public class ContainerTrackingService {
 						.map(x -> x.getPayload())
 						.map(x -> updateStatusLocation(statusLocations, x))
 						.map(x -> updateContainerType(containerTypes, x))
+						.map(x -> updateCodes(x))
 						.collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId))
 						.values()
 						.stream()
@@ -92,6 +98,31 @@ public class ContainerTrackingService {
 		return containerTrackingEventMessage;
 	}
 	
+	private ContainerTrackingEventMessage updateCodes(ContainerTrackingEventMessage containerTrackingEventMessage) {
+		
+		String statusCode = containerTrackingEventMessage.getStatusCode();
+		if (statusCode != null) {
+			if (statusCodes.containsKey(statusCode)) {
+				containerTrackingEventMessage.setStatusDescription(statusCodes.getString(statusCode));
+			}
+			else {
+				containerTrackingEventMessage.setStatusDescription(fullEmptyIndicatorCodes.getString("UNKNOWN"));
+			}
+		}
+		
+		String fullEmptyIndicatorCode = containerTrackingEventMessage.getFullEmptyIndicatorCode();
+		if (fullEmptyIndicatorCode != null) {
+			if (fullEmptyIndicatorCodes.containsKey(fullEmptyIndicatorCode)) {
+				containerTrackingEventMessage.setFullEmptyIndicatorDescription(fullEmptyIndicatorCodes.getString(containerTrackingEventMessage.getFullEmptyIndicatorCode()));
+			}
+			else {
+				containerTrackingEventMessage.setFullEmptyIndicatorDescription(fullEmptyIndicatorCodes.getString("UNKNOWN"));
+			}
+		}
+		
+		return containerTrackingEventMessage;
+	}
+	
 	/**
 	 * Get all of the containers associated with a equipment identifier and booking, or null if no containers are found.
 	 */
@@ -103,7 +134,7 @@ public class ContainerTrackingService {
 		return null;
 	}
 	
-	public ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
+	ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
 			Map<String, Optional<NetworkParticipant>> byScac,
 			Map<String, Optional<Booking>> byHashKey, ContainerTrackingEventMessage payload) {
 
