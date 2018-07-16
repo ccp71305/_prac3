@@ -25,6 +25,7 @@ import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
@@ -96,18 +97,17 @@ public class UserPasswordResourceTest {
         oktaConfig = new OktaConfig("https://dev-931225-admin.oktapreview.com", "00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG", "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true", "/api/v1/authn/recovery/unlock", "/api/v1/users/loginName/credentials/change_password", "/api/v1/users/loginName", "/api/v1/users/loginName/lifecycle/suspend", "/api/v1/users/loginName/lifecycle/unsuspend", "/api/v1/users/loginName/lifecycle/activate?sendEmail=false");
 
         applicationConfiguration = mock(ApplicationConfiguration.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", "", ""));
         when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         EmailSender templateEmailSender = mock(EmailSender.class);
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(TokenService.class),
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), mock(TokenService.class),
                 mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class));
 
-        instance = new UserPasswordResource(applicationConfiguration, userDao, emailValidator, oktaUserService, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class),
-                templateEmailSender, legalAgreementDao, ptuiUserService, passwordValidator);
+        instance = new UserPasswordResource(applicationConfiguration, oktaUserService, userService,
+                databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);
     }
 
     @Test

@@ -31,6 +31,7 @@ public class TerminatingStateBookingProcessingRule extends AbstractBookingProces
         if (!view.isTerminated() && view.isValid()) {
             Optional<BookingNotice> terminatingStateOptional = bookingNotices.stream()
                     .filter(BookingState::isTerminatingState)
+                    .filter(bookingNotice -> viewRecovery.recover(bookingNotice, BookingNoticeView::new).isValid())
                     .findFirst();
 
             if (terminatingStateOptional.isPresent()) {

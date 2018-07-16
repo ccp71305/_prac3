@@ -31,7 +31,7 @@ public class ElasticSearchScheduleTranslatorFunction extends ScheduleTranslatorF
                 }
             }
         }
-        log.info("extractPayloadResults() -> no resolved schedules found in results");
+        log.debug("extractPayloadResults() -> no resolved schedules found in results");
         return null;
     }
 

@@ -68,6 +68,7 @@ securityResources:
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: no-reply@login.inttra.com
   cfastLandingPage: https://cfast.inttra.com/#!/dashboard
+  shipLandingPage: https://www.ship.inttra.com/portal/v1#/myINTTRA
 
 oktaConfig:
   oktaUrl: https://inttra.okta.com

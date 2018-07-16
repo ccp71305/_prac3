@@ -38,11 +38,11 @@ public class OceanSchedulesLoaderSql {
                             " lp.voyageNumber as leg1_VOYAGE_NUMBER, " +
                             " lp.lloydsNumber as leg1_LLOYDS_NUMBER, " +
                             " lp.loadPortLocationId as leg1_LOAD_PORT_ID, " +
-                            " null as leg1_LOAD_PORT_DESCRIPTION, " +
+                            " lp.loadPortName as leg1_LOAD_PORT_DESCRIPTION, " +
                             " lp.loadPortUnLocCode as leg1_LOAD_PORT_UN_CODE, " +
                             " lp.loadPortDepartureDate as leg1_LOAD_DEPARTURE_DATE, " +
                             " lp.destinationPortLocationId as leg1_DESTINATION_PORT_ID, " +
-                            " null as leg1_DESTINATION_PORT_DESCRIPTION, " +
+                            " lp.destinationPortName as leg1_DESTINATION_PORT_DESCRIPTION, " +
                             " lp.destinationPortUnLocCode as leg1_DESTINATION_PORT_UN_CODE, " +
                             " lp.destinationPortArrivalDate as leg1_DESTINATION_ARRIVAL_DATE, " +
                             " lp.serviceName as leg1_SERVICE_NAME, " +
@@ -53,11 +53,11 @@ public class OceanSchedulesLoaderSql {
                             " dp.voyageNumber as leg2_VOYAGE_NUMBER, " +
                             " dp.lloydsNumber as leg2_LLOYDS_NUMBER, " +
                             " dp.loadPortLocationId as leg2_LOAD_PORT_ID, " +
-                            " null as leg2_LOAD_PORT_DESCRIPTION, " +
+                            " dp.loadPortName as leg2_LOAD_PORT_DESCRIPTION, " +
                             " dp.loadPortUnLocCode as leg2_LOAD_PORT_UN_CODE, " +
                             " dp.loadPortDepartureDate as leg2_LOAD_DEPARTURE_DATE, " +
                             " dp.destinationPortLocationId as leg2_DESTINATION_PORT_ID, " +
-                            " null as leg2_DESTINATION_PORT_DESCRIPTION, " +
+                            " dp.destinationPortName as leg2_DESTINATION_PORT_DESCRIPTION, " +
                             " dp.destinationPortUnLocCode as leg2_DESTINATION_PORT_UN_CODE, " +
                             " dp.destinationPortArrivalDate as leg2_DESTINATION_ARRIVAL_DATE, " +
                             " dp.serviceName as leg2_SERVICE_NAME " +

@@ -3,7 +3,7 @@
   "Template": {
     "TemplateName": "DeclineTemplate",
     "SubjectPart": "{{{ Subject }}}",
-    "HtmlPart": "{{> templates/CommonTemplateParts/CancelDeclineHtmlPart}}",
+    "HtmlPart": "{{> templates/CommonTemplateParts/DeclineHtmlPart}}",
     "TextPart": "{{> templates/DeclineTemplate/TextPart }}"
   }
 }

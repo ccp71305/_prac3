@@ -77,7 +77,7 @@ public class UserResource {
                 user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
             }
 
-            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId(), user.getCompanyId());
+            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
             if (userRoles != null) {
                 user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
             }
@@ -113,7 +113,7 @@ public class UserResource {
         if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
             persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
                     .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
-                    .lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
+                    .ofacStatus(OfacStatusType.USER_DENIED).lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
             throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         }
 
@@ -144,6 +144,16 @@ public class UserResource {
         }
     }
 
+    @GET
+    @Timed
+    @Path("/validate")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void validateLogin(@QueryParam("login") String loginName){
+        if (userService.checkLoginExists(loginName)) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+    }
+
     @POST
     @Timed
     @Path("/activate")
@@ -158,7 +168,12 @@ public class UserResource {
         User user = persistenceLayer.getUserById(tokenObj.getUserId());
 
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+            if (user.isLegacyUser()) {
+                ptuiUserService.setPassword(changePasswordRequest);
+                ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
+            } else {
+                oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+            }
             tokenService.invalidateToken(changePasswordRequest.getToken());
             userService.sendChangePwdConfEmail(user);
         } else {
@@ -253,18 +268,16 @@ public class UserResource {
         }
 
         if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
-            userList = userList.stream().filter(user -> user.getLastLogin().after(new Date(System.currentTimeMillis() - (daysSinceLogin * DAY_IN_MS)))).collect(Collectors.toList());
+            userList = userList.stream().filter(user -> {
+                if (user.getLastLogin() != null) {
+                    return user.getLastLogin().after(new Date(System.currentTimeMillis() - (daysSinceLogin * DAY_IN_MS)));
+                } else {
+                    return false;
+                }
+            }).collect(Collectors.toList());
         }
 
         return userList;
-    }
-
-    private String padWildcard(String string) {
-        if (Strings.isNullOrEmpty(string)) {
-            return string;
-        } else {
-            return "%" + string + "%";
-        }
     }
 
     @GET
@@ -284,12 +297,11 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        final User loggedInUser = (User) securityContext.getUserPrincipal();
         final String entitlementsForCompany = entitlementsService.getEntitlementsString(userCompanyId);
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
         List<UserRole> userRoles = persistenceLayer.getAllRoles();
-        userRoles = userRoles.stream().filter(userRole -> (!entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
+        userRoles = userRoles.stream().filter(userRole -> (entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
 
         if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
@@ -320,4 +332,11 @@ public class UserResource {
         return legacyRoles;
     }
 
+    private String padWildcard(String string) {
+        if (Strings.isNullOrEmpty(string)) {
+            return string;
+        } else {
+            return "%" + string + "%";
+        }
+    }
 }

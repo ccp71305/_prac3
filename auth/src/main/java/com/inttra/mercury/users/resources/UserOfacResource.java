@@ -4,15 +4,12 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserOfacStatus;
-import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -58,15 +55,15 @@ public class UserOfacResource {
         ofacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
         ofacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(ofacStatus);
-        userService.sendActivationEmail(userService.getUser(userId));
+        userService.sendActivationEmail(userService.getUserById(userId));
     }
 
     @POST
     @Timed
     @Path("/recheck")
     public void recheckOfac(@Context SecurityContext securityContext,
-                             @PathParam("userId") Integer userId,
-                             UserOfacStatus userOfacStatus) {
+                            @PathParam("userId") Integer userId,
+                            UserOfacStatus userOfacStatus) {
         User loggedInUser = (User) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -84,6 +81,25 @@ public class UserOfacResource {
         userOfacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
         userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
-        userService.sendActivationEmail(userService.getUser(userId));
+        userService.sendActivationEmail(userService.getUserById(userId));
+    }
+
+    @POST
+    @Timed
+    @Path("/reject")
+    public void rejectUser(@Context SecurityContext securityContext,
+                            @PathParam("userId") Integer userId,
+                            UserOfacStatus userOfacStatus) {
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+
+        if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
+        userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
+        persistenceLayer.updateUserOfacStatus(userOfacStatus);
+        userService.sendActivationEmail(userService.getUserById(userId));
     }
 }

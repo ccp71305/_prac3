@@ -29,14 +29,16 @@ public class PTUIUserService {
     public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
     private final PTUIUserDao ptuiUserDao;
     private final TemplateEngine templateEngine;
+    private final MD5Util md5Util;
 
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
 
     @Inject
-    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine) {
+    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine, MD5Util md5Util) {
         this.ptuiUserDao = ptuiUserDao;
         this.templateEngine = templateEngine;
+        this.md5Util = md5Util;
     }
 
     public PTUIUserDetails getUserDetailsByLogin(String loginName) {
@@ -45,6 +47,14 @@ public class PTUIUserService {
 
     public PTUIUserDetails getUserDetailsByUserId(int userId) {
         return ptuiUserDao.getUserDetailsForUserId(userId);
+    }
+
+    public Integer getLegacyUserId(Integer userId, Integer inttraCompanyId) {
+        return ptuiUserDao.getLegacyUserId(userId, inttraCompanyId);
+    }
+
+    public PTUIUserDetails getLegacyUser(Integer userId, Integer inttraCompanyId) {
+        return ptuiUserDao.getLegacyUser(userId, inttraCompanyId);
     }
 
     public User getUserByUserId(int userId) {
@@ -89,10 +99,6 @@ public class PTUIUserService {
         ptuiUserDao.updateUserLegalAgreement(ptuiUserDetails);
     }
 
-    public List<Integer> listUsersOfCompany(String inttraCompanyId) {
-        return ptuiUserDao.listUsersOfCompany(inttraCompanyId);
-    }
-
     public List<User> searchUsers(UserSearchRequest userSearchRequest) {
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.searchUsers(userSearchRequest);
         List<User> userList = new ArrayList<>();
@@ -103,6 +109,7 @@ public class PTUIUserService {
     public User buildUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .legacyUserId(ptuiUserDetails.getUserId())
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
                 .companyName(ptuiUserDetails.getCompanyName())
                 .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
@@ -172,6 +179,11 @@ public class PTUIUserService {
     }
 
     public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(md5Util.generateDigest(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
         ptuiUserDao.setPassword(changePasswordRequest);
     }
 
@@ -183,6 +195,16 @@ public class PTUIUserService {
         } catch (IOException | TemplateException e) {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    public List<User> getLegacyUsersForNetworkUser(Integer userId) {
+        List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getLegacyUsersForNetworkUser(userId);
+        List<User> legacyUsers = new ArrayList<>();
+
+        if (ptuiUserDetailsList != null && ptuiUserDetailsList.size() > 0) {
+            ptuiUserDetailsList.forEach(ptuiUserDetails -> legacyUsers.add(buildUserFromLegacyUser(ptuiUserDetails)));
+        }
+        return legacyUsers;
     }
 
 }

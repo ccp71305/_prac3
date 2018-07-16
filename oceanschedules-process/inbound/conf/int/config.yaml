@@ -37,6 +37,8 @@ logging:
       level: INFO
     "com.codahale.metrics":
       level: INFO
+    "com.inttra.mercury.filters":
+      level: WARN
     "org.apache.commons.beanutils":
       level: WARN
 

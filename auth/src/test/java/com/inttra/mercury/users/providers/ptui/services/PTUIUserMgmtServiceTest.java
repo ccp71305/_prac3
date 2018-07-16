@@ -31,15 +31,21 @@ public class PTUIUserMgmtServiceTest {
     @BeforeClass
     public static void setUp() throws Exception {
         AuthServiceConfig applicationConfiguration = mock(AuthServiceConfig.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
-        when(applicationConfiguration.getPtuiConfig()).thenReturn(PTUIConfig.builder().createUserURL("").updateUserURL("").getRolesURL("").updateRolesURL("").adminUserId("").adminPassword("").networkAuthURL("").build());
+        when(applicationConfiguration.getPtuiConfig()).thenReturn(PTUIConfig.builder().createUserURL("https://www.alpha.inttra.com/portal/delphi/user/create")
+                .updateUserURL("https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}")
+                .getRolesURL("https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}")
+                .updateRolesURL("https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}")
+                .adminUserId("qaadmin")
+                .adminPassword("password")
+                .networkAuthURL("http://develop.inttra.com/auth").build());
 
         SecurityContext securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
         Client client = ClientBuilder.newClient();
-       // instance = new PTUIUserMgmtService(applicationConfiguration, client);
+       //instance = new PTUIUserMgmtService(applicationConfiguration, client);
     }
 
     @Test
@@ -52,8 +58,8 @@ public class PTUIUserMgmtServiceTest {
                 .legacyRoles(new HashSet<>(Arrays.asList("3009", "3030", "800149", "3024"))).build();
 
         User user1 = instance.createUser(user);
+        List<UserRole> userRoleList = instance.getUserRoles(800676);
 
-        List<UserRole> userRoleList = instance.getUserRoles(956188);
         System.out.println(userRoleList);
   //      instance.updateUserRoles(802287, 1000, userRoleList);*/
     }

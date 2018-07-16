@@ -33,6 +33,7 @@ public class ExternalConfirmRequestBookingProcessingRule extends AbstractBooking
         Optional<BookingNotice> confirm = relatedBookingNotices.stream()
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)
+                .filter(bookingNotice -> viewRecovery.recover(bookingNotice, BookingNoticeView::new).isValid())
                 .findFirst();
 
         if (confirm.isPresent()) {

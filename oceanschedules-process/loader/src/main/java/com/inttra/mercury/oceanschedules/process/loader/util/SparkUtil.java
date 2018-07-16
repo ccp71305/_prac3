@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.loader.util;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.base.Strings;
-import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
@@ -24,6 +24,7 @@ import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedul
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.ws.rs.ProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
@@ -35,6 +36,7 @@ import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
 /**
@@ -49,31 +51,24 @@ public class SparkUtil {
 
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
 
-    // SPARK Maps
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
-
-    private static final String longToString(Long l) {
-        if (l == null) {
-            return null;
-        }
-        return Long.toString(l);
-    }
+    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
     private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         return new ElasticSearchOSRecord(
-                longToString(row.getAs("shortenedScheduleId")),
-                longToString(row.getAs("carrierId")),
+                Objects.toString(row.getAs("shortenedScheduleId")),
+                Objects.toString(row.getAs("carrierId")),
                 null,
                 row.getAs("vesselName"),
                 row.getAs("voyageNumber"),
                 row.getAs("lloydsNumber"),
-                longToString(row.getAs("loadPortLocationId")),
-                null,
+                Objects.toString(row.getAs("loadPortLocationId")),
+                row.getAs("loadPortName"),
                 row.getAs("loadPortUnLocCode"),
                 row.getAs("loadPortDepartureDate") + ".0",
-                longToString(row.getAs("destinationPortLocationId")),
-                null,
+                Objects.toString(row.getAs("destinationPortLocationId")),
+                row.getAs("destinationPortName"),
                 row.getAs("destinationPortUnLocCode"),
                 row.getAs("destinationPortArrivalDate") + ".0",
                 row.getAs("serviceName"),
@@ -117,36 +112,36 @@ public class SparkUtil {
     private static final MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
         List<Map<String, Object>> legs = new ArrayList<>();
         ElasticSearchOSRecord rec = new ElasticSearchOSRecord(
-                longToString(row.getAs("direct_SCHEDULE_ID")),
-                longToString(row.getAs("direct_CARRIER_ID")),
+                Objects.toString(row.getAs("direct_SCHEDULE_ID")),
+                Objects.toString(row.getAs("direct_CARRIER_ID")),
                 row.getAs("direct_COMPANY_NAME"),
                 row.getAs("direct_VESSEL_NAME"),
                 row.getAs("direct_VOYAGE_NUMBER"),
                 row.getAs("direct_LLOYDS_NUMBER"),
-                longToString(row.getAs("direct_LOAD_PORT_ID")),
+                Objects.toString(row.getAs("direct_LOAD_PORT_ID")),
                 row.getAs("direct_LOAD_PORT_DESCRIPTION"),
                 row.getAs("direct_LOAD_PORT_UN_CODE"),
                 row.getAs("direct_LOAD_DEPARTURE_DATE") + ".0",
-                longToString(row.getAs("direct_DESTINATION_PORT_ID")),
+                Objects.toString(row.getAs("direct_DESTINATION_PORT_ID")),
                 row.getAs("direct_DESTINATION_PORT_DESCRIPTION"),
                 row.getAs("direct_DESTINATION_PORT_UN_CODE"),
                 row.getAs("direct_DESTINATION_ARRIVAL_DATE") + ".0",
                 row.getAs("direct_SERVICE_NAME"),
                 null);
 
-        if (!Strings.isNullOrEmpty(row.<String>getAs("leg1_LOAD_PORT_ID"))) {
+        if (!Strings.isNullOrEmpty(Objects.toString(row.getAs("leg1_LOAD_PORT_ID")))) {
             ElasticSearchOSRecord leg1 = new ElasticSearchOSRecord(
-                    longToString(row.getAs("leg1_SCHEDULE_ID")),
-                    longToString(row.getAs("leg1_CARRIER_ID")),
+                    Objects.toString(row.getAs("leg1_SCHEDULE_ID")),
+                    Objects.toString(row.getAs("leg1_CARRIER_ID")),
                     row.getAs("leg1_COMPANY_NAME"),
                     row.getAs("leg1_VESSEL_NAME"),
                     row.getAs("leg1_VOYAGE_NUMBER"),
                     row.getAs("leg1_LLOYDS_NUMBER"),
-                    longToString(row.getAs("leg1_LOAD_PORT_ID")),
+                    Objects.toString(row.getAs("leg1_LOAD_PORT_ID")),
                     row.getAs("leg1_LOAD_PORT_DESCRIPTION"),
                     row.getAs("leg1_LOAD_PORT_UN_CODE"),
                     row.getAs("leg1_LOAD_DEPARTURE_DATE")+ ".0",
-                    longToString(row.getAs("leg1_DESTINATION_PORT_ID")),
+                    Objects.toString(row.getAs("leg1_DESTINATION_PORT_ID")),
                     row.getAs("leg1_DESTINATION_PORT_DESCRIPTION"),
                     row.getAs("leg1_DESTINATION_PORT_UN_CODE"),
                     row.getAs("leg1_DESTINATION_ARRIVAL_DATE")+ ".0",
@@ -158,17 +153,17 @@ public class SparkUtil {
             legs.add(leg1Map);
 
             ElasticSearchOSRecord leg2 = new ElasticSearchOSRecord(
-                    longToString(row.getAs("leg2_SCHEDULE_ID")),
-                    longToString(row.getAs("leg2_CARRIER_ID")),
+                    Objects.toString(row.getAs("leg2_SCHEDULE_ID")),
+                    Objects.toString(row.getAs("leg2_CARRIER_ID")),
                     row.getAs("leg2_COMPANY_NAME"),
                     row.getAs("leg2_VESSEL_NAME"),
                     row.getAs("leg2_VOYAGE_NUMBER"),
                     row.getAs("leg2_LLOYDS_NUMBER"),
-                    longToString(row.getAs("leg2_LOAD_PORT_ID")),
+                    Objects.toString(row.getAs("leg2_LOAD_PORT_ID")),
                     row.getAs("leg2_LOAD_PORT_DESCRIPTION"),
                     row.getAs("leg2_LOAD_PORT_UN_CODE"),
                     row.getAs("leg2_LOAD_DEPARTURE_DATE")+ ".0",
-                    longToString(row.getAs("leg2_DESTINATION_PORT_ID")),
+                    Objects.toString(row.getAs("leg2_DESTINATION_PORT_ID")),
                     row.getAs("leg2_DESTINATION_PORT_DESCRIPTION"),
                     row.getAs("leg2_DESTINATION_PORT_UN_CODE"),
                     row.getAs("leg2_DESTINATION_ARRIVAL_DATE")+ ".0",
@@ -271,7 +266,7 @@ public class SparkUtil {
      * @return Dataset containing port pairs
      */
     public static Dataset<Row> createPortPairDataset(SparkSession sparkSession, String sourceFolder) {
-        Dataset<Row> dataset = sparkSession.read().json(sourceFolder);
+        Dataset<Row> dataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(sourceFolder);
         persistDataset(dataset, PORT_PAIR_VIEW);
         return dataset;
     }
