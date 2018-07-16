@@ -11,9 +11,7 @@ sparkConfig:
   driverMemory: 10g
   driverMaxResultSize: 5g
   dynamicAllocation: false
-  autoBroadcastJoinThreshold: -1
-  networkTimeout: 10000001
-  heartbeatInterval: 10000000
+
 
 serviceDefinitions:
   - name: auth

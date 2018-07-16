@@ -26,7 +26,7 @@ public class OceanSchedulesInitialLoadApplication {
         }
         try {
             oceanSchedulesInitialLoadConfig = loadConfig(args[0]);
-            //setAuthClientIdAndAuthClientSecret(oceanSchedulesInitialLoadConfig);
+            setAuthClientIdAndAuthClientSecret(oceanSchedulesInitialLoadConfig);
             final Injector injector = Guice.createInjector(new OceanSchedulesInitialLoadModule(oceanSchedulesInitialLoadConfig));
             OceanSchedulesInitialLoadProcess oceanSchedulesInitialLoadProcess = injector.getInstance(OceanSchedulesInitialLoadProcess.class);
             oceanSchedulesInitialLoadProcess.loadOsData();

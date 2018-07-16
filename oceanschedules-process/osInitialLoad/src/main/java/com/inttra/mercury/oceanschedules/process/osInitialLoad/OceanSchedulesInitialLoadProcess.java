@@ -1,11 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.osInitialLoad;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Charsets;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
@@ -16,7 +14,6 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.models.OSRecordFieldIndex;
-import com.inttra.mercury.oceanschedules.process.osInitialLoad.models.PortPairScheduleInitialLoad;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.util.EdifactPortType;
@@ -26,13 +23,11 @@ import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.Function;
-import org.apache.spark.api.java.function.MapPartitionsFunction;
 import org.apache.spark.broadcast.Broadcast;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
-import org.apache.spark.sql.types.StructField;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -72,9 +67,6 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         sparkConf.set("spark.driver.memory", oceanSchedulesInitialLoadConfig.getSparkConfig().getDriverMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesInitialLoadConfig.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesInitialLoadConfig.getSparkConfig().getDynamicAllocation());
-        sparkConf.set("spark.sql.autoBroadcastJoinThreshold", oceanSchedulesInitialLoadConfig.getSparkConfig().getAutoBroadcastJoinThreshold());
-        sparkConf.set("spark.network.timeout", oceanSchedulesInitialLoadConfig.getSparkConfig().getNetworkTimeout());
-        sparkConf.set("spark.executor.heartbeatInterval", oceanSchedulesInitialLoadConfig.getSparkConfig().getHeartbeatInterval());
 
     }
 
@@ -162,7 +154,6 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
                     log.info("S3 Path: " + s3Path);
                     Dataset<Row> portPairByCarrierId = modifiedPortPairSchedule.filter("carrierId = " + carrier);
                     portPairByCarrierId.show(1);
-                    //Dataset stringPortPairByCarrierId = portPairByCarrierId.mapPartitions(mapPartitionToPortPairSchedule, Encoders.STRING());
                     Dataset<Row> repartitionedPortPairByCarrierId = portPairByCarrierId.repartition(10);
                     repartitionedPortPairByCarrierId.write().format("json").save(s3Path);
                     log.info("File Written for carrier: " + carrier);
