@@ -6,6 +6,7 @@ import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantQuery;
@@ -53,21 +54,6 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
     private final static String SCAC_CODE = "scacCode";
     private final static String S3Prefix = "s3://";
     private final static String FILE_DELIMITER = ";";
-    private static final StructField[] PORT_PAIR_STRUCT_FIELDS = Encoders.bean(PortPairScheduleInitialLoad.class).schema().fields();
-
-    private static final MapPartitionsFunction<Row, String> mapPartitionToPortPairSchedule = (MapPartitionsFunction<Row, String>) rows -> {
-        List<String> text = new ArrayList<>();
-        ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
-        while (rows.hasNext()) {
-            Row row = rows.next();
-            Map<String, Object> portPairMap = new HashMap<>();
-            for (StructField field : PORT_PAIR_STRUCT_FIELDS) {
-                portPairMap.put(field.name(), row.getAs(field.name()));
-            }
-            text.add(mapper.writeValueAsString(portPairMap));
-        }
-        return text.iterator();
-    };
 
     @Inject
     public OceanSchedulesInitialLoadProcess(OceanSchedulesInitialLoadConfig oceanSchedulesInitialLoadConfig,
@@ -86,6 +72,9 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         sparkConf.set("spark.driver.memory", oceanSchedulesInitialLoadConfig.getSparkConfig().getDriverMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesInitialLoadConfig.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesInitialLoadConfig.getSparkConfig().getDynamicAllocation());
+        sparkConf.set("spark.sql.autoBroadcastJoinThreshold", oceanSchedulesInitialLoadConfig.getSparkConfig().getAutoBroadcastJoinThreshold());
+        sparkConf.set("spark.network.timeout", oceanSchedulesInitialLoadConfig.getSparkConfig().getNetworkTimeout());
+        sparkConf.set("spark.executor.heartbeatInterval", oceanSchedulesInitialLoadConfig.getSparkConfig().getHeartbeatInterval());
 
     }
 
@@ -114,46 +103,49 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         Broadcast<Map<String, NetworkParticipant>> networkParticipantBroadcast = jsc.broadcast(networkParticipantByCarrierId);
         Broadcast<Map<String, Integer>> geographyBroadcast = jsc.broadcast(unLocCodeToLocationIdMap);
 
-        Function fileToPortPairSchedule = (Function<Row, PortPairScheduleInitialLoad>) row -> {
-            PortPairScheduleInitialLoad portPairScheduleInitialLoad = new PortPairScheduleInitialLoad();
-            portPairScheduleInitialLoad.setInterchangeTimestamp(row.getAs(OSRecordFieldIndex.LAST_UPDATED.getIndex()));
-            portPairScheduleInitialLoad.setActionType(ActionType.ORIGINAL.getAttribute());
-            portPairScheduleInitialLoad.setDocumentTimestamp(row.getAs(OSRecordFieldIndex.LAST_UPDATED.getIndex()));
-            portPairScheduleInitialLoad.setCarrierId(Integer.parseInt(row.getAs(OSRecordFieldIndex.CARRIER_ID.getIndex())));
+        Function fileToPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
+            SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+            sparkPortPairSchedule.setInterchangeTimestamp(row.getAs(OSRecordFieldIndex.LAST_UPDATED.getIndex()));
+            sparkPortPairSchedule.setActionType(ActionType.ORIGINAL.getAttribute());
+            sparkPortPairSchedule.setDocumentTimestamp(row.getAs(OSRecordFieldIndex.LAST_UPDATED.getIndex()));
+            sparkPortPairSchedule.setCarrierId(Integer.parseInt(row.getAs(OSRecordFieldIndex.CARRIER_ID.getIndex())));
             String key = row.getAs(OSRecordFieldIndex.CARRIER_ID.getIndex()).toString();
-            portPairScheduleInitialLoad.setScacCode(resolveScacCode(key, networkParticipantBroadcast));
-            portPairScheduleInitialLoad.setNetworkParticipantId(resolveNetworkParticipantId(key, networkParticipantBroadcast));
-            portPairScheduleInitialLoad.setConveyanceReferenceNumber(row.getAs(OSRecordFieldIndex.CONVEYANCE_REFERENCE_NUMBER.getIndex()));
-            portPairScheduleInitialLoad.setLloydsNumber(row.getAs(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()));
-            portPairScheduleInitialLoad.setVesselName(row.getAs(OSRecordFieldIndex.VESSEL_NAME.getIndex()));
-            portPairScheduleInitialLoad.setVoyageNumber(row.getAs(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()));
-            portPairScheduleInitialLoad.setServiceName(row.getAs(OSRecordFieldIndex.SERVICE_NAME.getIndex()));
+            sparkPortPairSchedule.setScacCode(resolveScacCode(key, networkParticipantBroadcast));
+            sparkPortPairSchedule.setNetworkParticipantId(resolveNetworkParticipantId(key, networkParticipantBroadcast));
+            sparkPortPairSchedule.setConveyanceReferenceNumber(row.getAs(OSRecordFieldIndex.CONVEYANCE_REFERENCE_NUMBER.getIndex()));
+            sparkPortPairSchedule.setLloydsNumber(row.getAs(OSRecordFieldIndex.LLOYDS_NUMBER.getIndex()));
+            sparkPortPairSchedule.setVesselName(row.getAs(OSRecordFieldIndex.VESSEL_NAME.getIndex()));
+            sparkPortPairSchedule.setVoyageNumber(row.getAs(OSRecordFieldIndex.VOYAGE_NUMBER.getIndex()));
+            sparkPortPairSchedule.setServiceName(row.getAs(OSRecordFieldIndex.SERVICE_NAME.getIndex()));
             String loadPortType = row.getAs(OSRecordFieldIndex.LOAD_ACTION_ID.getIndex());
             String destinationPortType = row.getAs(OSRecordFieldIndex.DESTINATION_ACTION_ID.getIndex());
-            portPairScheduleInitialLoad.setLoadPortType(resolveLoadPortType(loadPortType));
-            portPairScheduleInitialLoad.setDestinationPortType(resolveDestinationPortType(destinationPortType));
-            portPairScheduleInitialLoad.setLoadPortUnLocCode(row.getAs(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()));
+            sparkPortPairSchedule.setLoadPortType(resolveLoadPortType(loadPortType));
+            sparkPortPairSchedule.setDestinationPortType(resolveDestinationPortType(destinationPortType));
+            sparkPortPairSchedule.setLoadPortUnLocCode(row.getAs(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex()));
             String loadPortUnLocCode = row.getAs(OSRecordFieldIndex.LOAD_PORT_UN_CODE.getIndex());
-            portPairScheduleInitialLoad.setLoadPortLocationId(resolveLoadPortLocationId(loadPortUnLocCode, geographyBroadcast));
-            portPairScheduleInitialLoad.setLoadPortDepartureDate(row.getAs(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()));
-            portPairScheduleInitialLoad.setLoadPortActualDepartureIndicator(!(row.getString(OSRecordFieldIndex.LOAD_DEPARTURE_ACTUAL.getIndex()).equals("0")));
-            portPairScheduleInitialLoad.setDestinationPortUnLocCode(row.getAs(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()));
+            sparkPortPairSchedule.setLoadPortLocationId(resolveLoadPortLocationId(loadPortUnLocCode, geographyBroadcast));
+            sparkPortPairSchedule.setLoadPortDepartureDate(row.getAs(OSRecordFieldIndex.LOAD_DEPARTURE_DATE.getIndex()));
+            sparkPortPairSchedule.setLoadPortActualDepartureIndicator(!(row.getString(OSRecordFieldIndex.LOAD_DEPARTURE_ACTUAL.getIndex()).equals("0")));
+            sparkPortPairSchedule.setLoadPortActualArrivalIndicator(false);
+            sparkPortPairSchedule.setDestinationPortUnLocCode(row.getAs(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex()));
             String destinationPortUnLocCode = row.getAs(OSRecordFieldIndex.DESTINATION_PORT_UN_CODE.getIndex());
-            portPairScheduleInitialLoad.setDestinationPortLocationId(resolveDestinationPortLocationId(destinationPortUnLocCode, geographyBroadcast));
-            portPairScheduleInitialLoad.setDestinationPortArrivalDate(row.getAs(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()));
-            portPairScheduleInitialLoad.setDestinationPortActualArrivalIndicator(!(row.getString(OSRecordFieldIndex.DESTINATION_ARRIVAL_ACTUAL.getIndex()).equals("0")));
-            resolveScheduleId(portPairScheduleInitialLoad);
-            return portPairScheduleInitialLoad;
+            sparkPortPairSchedule.setDestinationPortLocationId(resolveDestinationPortLocationId(destinationPortUnLocCode, geographyBroadcast));
+            sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs(OSRecordFieldIndex.DESTINATION_ARRIVAL_DATE.getIndex()));
+            sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(!(row.getString(OSRecordFieldIndex.DESTINATION_ARRIVAL_ACTUAL.getIndex()).equals("0")));
+            sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(false);
+            resolveScheduleId(sparkPortPairSchedule);
+            return sparkPortPairSchedule;
         };
 
         JavaRDD<Row> javaRDD = oceanSchedulesData.javaRDD();
         log.info("Starting Map");
-        JavaRDD<PortPairScheduleInitialLoad> portPairScheduleJavaRDD = javaRDD.map(fileToPortPairSchedule);
+        JavaRDD<SparkPortPairSchedule> portPairScheduleJavaRDD = javaRDD.map(fileToPortPairSchedule);
         log.info("Port Pair Schedule Java RDD Created");
 
-        Dataset<Row> finalPortPairSchedule = spark.createDataFrame(portPairScheduleJavaRDD, PortPairScheduleInitialLoad.class);
-        finalPortPairSchedule.persist();
-        finalPortPairSchedule.show(1);
+        Dataset<Row> finalPortPairSchedule = spark.createDataFrame(portPairScheduleJavaRDD, SparkPortPairSchedule.class);
+        Dataset<Row> modifiedPortPairSchedule = finalPortPairSchedule.na().fill("");
+        modifiedPortPairSchedule.persist();
+        modifiedPortPairSchedule.show(1);
         log.info("Port Pair Schedule DataFrame Created");
 
         for (String carrier : carrierIdList) {
@@ -168,11 +160,11 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
                     String outputFileName = oceanSchedulesInitialLoadConfig.getS3Config().getS3OutputPath() + "/" + scacCode + "/" + LocalDate.now() + "/";
                     String s3Path = S3Prefix + outputBucketName + "/" + outputFileName;
                     log.info("S3 Path: " + s3Path);
-                    Dataset<Row> portPairByCarrierId = finalPortPairSchedule.filter("carrierId = " + carrier);
+                    Dataset<Row> portPairByCarrierId = modifiedPortPairSchedule.filter("carrierId = " + carrier);
                     portPairByCarrierId.show(1);
-                    Dataset stringPortPairByCarrierId = portPairByCarrierId.mapPartitions(mapPartitionToPortPairSchedule, Encoders.STRING());
-                    JavaRDD outputRdd = stringPortPairByCarrierId.javaRDD().repartition(10);
-                    outputRdd.saveAsTextFile(s3Path);
+                    //Dataset stringPortPairByCarrierId = portPairByCarrierId.mapPartitions(mapPartitionToPortPairSchedule, Encoders.STRING());
+                    Dataset<Row> repartitionedPortPairByCarrierId = portPairByCarrierId.repartition(10);
+                    repartitionedPortPairByCarrierId.write().format("json").save(s3Path);
                     log.info("File Written for carrier: " + carrier);
                     s3WorkspaceService.deleteObject(outputBucketName, outputFileName + "_SUCCESS");
                 });
@@ -266,13 +258,13 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
         return new HashSet<>(unLocCodeList);
     }
 
-    private static void resolveScheduleId(PortPairScheduleInitialLoad portPairScheduleInitialLoad) {
-        String hashString = portPairScheduleInitialLoad.getCarrierId() + portPairScheduleInitialLoad.getVesselName() +
-                portPairScheduleInitialLoad.getVoyageNumber() + portPairScheduleInitialLoad.getLoadPortLocationId() +
-                portPairScheduleInitialLoad.getDestinationPortLocationId();
+    private static void resolveScheduleId(SparkPortPairSchedule sparkPortPairSchedule) {
+        String hashString = sparkPortPairSchedule.getCarrierId() + sparkPortPairSchedule.getVesselName() +
+                sparkPortPairSchedule.getVoyageNumber() + sparkPortPairSchedule.getLoadPortLocationId() +
+                sparkPortPairSchedule.getDestinationPortLocationId();
         HashCode md5 = Hashing.md5().hashString(hashString, Charsets.UTF_8);
-        portPairScheduleInitialLoad.setShortenedScheduleId(md5.asLong() >>> 1);
-        portPairScheduleInitialLoad.setHashString(md5.toString());
+        sparkPortPairSchedule.setShortenedScheduleId(md5.asLong() >>> 1);
+        sparkPortPairSchedule.setHashString(md5.toString());
     }
 
 }
