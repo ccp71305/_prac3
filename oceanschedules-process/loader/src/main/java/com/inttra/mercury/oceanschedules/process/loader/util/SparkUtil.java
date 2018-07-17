@@ -59,7 +59,7 @@ public class SparkUtil {
         return new ElasticSearchOSRecord(
                 Objects.toString(row.getAs("shortenedScheduleId")),
                 Objects.toString(row.getAs("carrierId")),
-                null,
+                Objects.toString(row.getAs("companyName")),
                 row.getAs("vesselName"),
                 row.getAs("voyageNumber"),
                 row.getAs("lloydsNumber"),

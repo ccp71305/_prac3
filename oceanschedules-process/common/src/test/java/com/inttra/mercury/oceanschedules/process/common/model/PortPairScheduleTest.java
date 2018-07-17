@@ -71,6 +71,11 @@ public class PortPairScheduleTest {
     }
 
     @Test
+    public void getCompanyName() {
+        assertEquals(portPairSchedule.getCompanyName(), stringValue);
+    }
+
+    @Test
     public void getConveyanceReferenceNumber() {
         assertEquals(portPairSchedule.getConveyanceReferenceNumber(), stringValue);
     }
@@ -225,7 +230,7 @@ public class PortPairScheduleTest {
      */
     @Test
     public void arrayListSerializedTest() throws Exception {
-        String expectedResult = "[{\"shortenedScheduleId\":null,\"hashString\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
+        String expectedResult = "[{\"shortenedScheduleId\":null,\"hashString\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"companyName\":\"CMA CGM Group\",\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
 
         List<PortPairSchedule> portPairList = new ArrayList<>();
         portPairSchedule = new PortPairSchedule();
@@ -235,6 +240,7 @@ public class PortPairScheduleTest {
         portPairSchedule.setScacCode("CMDU");
         portPairSchedule.setNetworkParticipantId(124);
         portPairSchedule.setCarrierId(6);
+        portPairSchedule.setCompanyName("CMA CGM Group");
         portPairSchedule.setConveyanceReferenceNumber("NGBLST129AJS");
         portPairSchedule.setVesselOwner("CMDU");
         portPairSchedule.setLloydsNumber("9235103");
@@ -272,6 +278,7 @@ public class PortPairScheduleTest {
         portPairSchedule.setActionType(stringValue);
         portPairSchedule.setAlternateVoyageNumber(stringValue);
         portPairSchedule.setCarrierId(intValue);
+        portPairSchedule.setCompanyName(stringValue);
         portPairSchedule.setConveyanceReferenceNumber(stringValue);
         portPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
         portPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
