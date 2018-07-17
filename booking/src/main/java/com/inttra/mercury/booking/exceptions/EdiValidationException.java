@@ -31,6 +31,9 @@ public class EdiValidationException extends IllegalArgumentException {
     private static final String CODE = "code";
     private static final String VALUE = "value";
     private static final String INTTRA_ID = "1000";
+    private static final String BOOKING_STATE = "bookingState";
+    private static final String COMPANY_ID = "partyINTTRACompanyId";
+    private static final String COMPANY_ALIAS = "partyAlias";
 
     private String annotations;
     private String contextCode;
@@ -88,8 +91,8 @@ public class EdiValidationException extends IllegalArgumentException {
     }
 
     private TransactionParty buildTransactionParty() {
-        String inttraCompanyId = this.errors.getFirst("partyINTTRACompanyId");
-        String partyAlias = this.errors.getFirst("partyAlias");
+        String inttraCompanyId = this.errors.getFirst(COMPANY_ID);
+        String partyAlias = this.errors.getFirst(COMPANY_ALIAS);
 
         if (StringUtils.isBlank(inttraCompanyId) && StringUtils.isBlank(partyAlias)) {
             throw new RuntimeException("No submitter found.");
@@ -105,7 +108,7 @@ public class EdiValidationException extends IllegalArgumentException {
     private ConfirmPendingMessage buildConfirmContact() {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.setParties(Collections.singletonList(buildTransactionParty()));
-        contract.setBookingState(BookingState.valueOf(this.errors.getFirst("bookingState")));
+        contract.setBookingState(BookingState.valueOf(this.errors.getFirst(BOOKING_STATE)));
 
         return contract;
     }
@@ -113,7 +116,7 @@ public class EdiValidationException extends IllegalArgumentException {
     private BookingRequestContract buildRequestContact() {
         BookingRequestContract contract = new BookingRequestContract();
         contract.setParties(Collections.singletonList(buildTransactionParty()));
-        contract.setBookingState(BookingRequestStateType.valueOf(this.errors.getFirst("bookingState")));
+        contract.setBookingState(BookingRequestStateType.valueOf(this.errors.getFirst(BOOKING_STATE)));
 
         return contract;
     }
