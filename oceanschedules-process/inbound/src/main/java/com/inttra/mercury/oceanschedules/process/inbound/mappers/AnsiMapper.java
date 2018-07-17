@@ -43,13 +43,14 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
 
     @Inject
-    public AnsiMapper(InformationLogger informationLogger)  {
+    public AnsiMapper(InformationLogger informationLogger) {
         super(informationLogger);
         this.informationLogger = informationLogger;
     }
 
     /**
      * Convenience method for generating Canonical Schedules from a string
+     *
      * @param content - String content containing ANSI formatted schedules
      * @return - List of CanonicalSchedule (list may be empty)
      */
@@ -62,6 +63,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     /**
      * This method will create list of inbound ANSI Schedules
      * from the given content.
+     *
      * @param content - JSON string representing a list of ANSI Schedules
      * @return - List of AnsiSchedule (list may be empty)
      */
@@ -92,7 +94,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     }
 
     private CanonicalSchedule createCanonicalSchedule(AnsiSchedule ansiSchedule) {
-        informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s",ansiSchedule.getConveyanceReferenceNumber()));
+        informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", ansiSchedule.getConveyanceReferenceNumber()));
         CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
         canonicalSchedule.setInterchangeTimestamp(convertInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp()));
         canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());
@@ -126,7 +128,11 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         canonicalPort.setUnLocCode(ansiPort.getUnLocCode());
         canonicalPort.setPortType(getCanonicalPortType(ansiPort.getPortTypeId()));
         if (ansiPort.getDates() != null) {
-            for (AnsiDate ansiDate : ansiPort.getDates()) {
+            List<AnsiDate> dates = ansiPort.getDates();
+            if (dates.size() > 2) {
+                dates.subList(2, dates.size()).clear();
+            }
+            for (AnsiDate ansiDate : dates) {
                 String dateType = ansiDate.getDateType();
                 if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
                     if (canonicalPort.getDepartureDate() != null) {
@@ -160,7 +166,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
                     canonicalPort.setActualArrivalIndicator(true);
                     canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
                 } else {
-                    informationLogger.addWarnLog(String.format(INVALID_DATE_TYPE, dateType ));
+                    informationLogger.addWarnLog(String.format(INVALID_DATE_TYPE, dateType));
                 }
             }
         }
@@ -177,7 +183,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
             return CanonicalPortType.PLACE_OF_DELIVERY.getAttribute();
         } else {
-            informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, ansiPortType) );
+            informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, ansiPortType));
             return null;
         }
     }
@@ -192,7 +198,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
         } else if (AnsiActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
             return ActionType.REISSUE.getAttribute();
         } else {
-            informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, inboundActionType) );
+            informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, inboundActionType));
             return null;
         }
     }
