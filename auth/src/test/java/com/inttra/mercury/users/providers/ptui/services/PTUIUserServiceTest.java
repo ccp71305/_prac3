@@ -73,7 +73,7 @@ public class PTUIUserServiceTest {
         PTUIUserDetails ptuiUserDetails = instance.createUser(user);
         user.setFirstName("Moe");
         user.setLegacyUserId(ptuiUserDetails.getUserId());
-        PTUIUserDetails updatedPtuiUserDetails = instance.updateUser(user);
+        User updatedPtuiUserDetails = instance.updateUser(user);
         Assert.assertEquals(user.getFirstName(), updatedPtuiUserDetails.getFirstName());
     }
 }
