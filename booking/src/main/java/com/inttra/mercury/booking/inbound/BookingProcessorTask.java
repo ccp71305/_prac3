@@ -93,10 +93,9 @@ public class BookingProcessorTask {
                     log.debug("ContextCode: " + contextCode);
 
 
-                    if(metaData.getProjections().get(MetaData.Projection.EXIT_STATUS).equals(MetaData.EXIT_STATUS_FAILURE)){
+                    if (metaData.getProjections().get(MetaData.Projection.EXIT_STATUS).equals(MetaData.EXIT_STATUS_FAILURE)) {
                         throw new EdiValidationException(responseString, contextCode, partyLocator);
-                    }
-                    else {
+                    } else {
 
                         /**
                          * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
@@ -180,6 +179,9 @@ public class BookingProcessorTask {
                                 throw new InternalException(("Unrecognized context code: " + responseString));
                         }
                     }
+                } catch (EdiValidationException e) {
+                    log.error("Edi Validation Exception occurred in processing message: ", e);
+                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), e.getErrors(), metaData);
                 } catch (AuthorizationException e) {
                     log.error("Authorization Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
