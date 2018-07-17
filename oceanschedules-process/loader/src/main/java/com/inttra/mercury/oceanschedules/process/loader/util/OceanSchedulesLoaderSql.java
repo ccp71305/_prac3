@@ -33,31 +33,31 @@ public class OceanSchedulesLoaderSql {
             {PORT_PAIRS_WITH_LEGS_VIEW,
                     String.format("select lp.shortenedScheduleId as leg1_SCHEDULE_ID, " +
                             " lp.carrierId as leg1_CARRIER_ID, " +
-                            " null as leg1_COMPANY_NAME, " +
+                            " lp.companyName as leg1_COMPANY_NAME, " +
                             " lp.vesselName as leg1_VESSEL_NAME, " +
                             " lp.voyageNumber as leg1_VOYAGE_NUMBER, " +
                             " lp.lloydsNumber as leg1_LLOYDS_NUMBER, " +
                             " lp.loadPortLocationId as leg1_LOAD_PORT_ID, " +
-                            " null as leg1_LOAD_PORT_DESCRIPTION, " +
+                            " lp.loadPortName as leg1_LOAD_PORT_DESCRIPTION, " +
                             " lp.loadPortUnLocCode as leg1_LOAD_PORT_UN_CODE, " +
                             " lp.loadPortDepartureDate as leg1_LOAD_DEPARTURE_DATE, " +
                             " lp.destinationPortLocationId as leg1_DESTINATION_PORT_ID, " +
-                            " null as leg1_DESTINATION_PORT_DESCRIPTION, " +
+                            " lp.destinationPortName as leg1_DESTINATION_PORT_DESCRIPTION, " +
                             " lp.destinationPortUnLocCode as leg1_DESTINATION_PORT_UN_CODE, " +
                             " lp.destinationPortArrivalDate as leg1_DESTINATION_ARRIVAL_DATE, " +
                             " lp.serviceName as leg1_SERVICE_NAME, " +
                             " dp.shortenedScheduleId as leg2_SCHEDULE_ID, " +
                             " dp.carrierId as leg2_CARRIER_ID, " +
-                            " null as leg2_COMPANY_NAME, " +
+                            " dp.companyName as leg2_COMPANY_NAME, " +
                             " dp.vesselName as leg2_VESSEL_NAME, " +
                             " dp.voyageNumber as leg2_VOYAGE_NUMBER, " +
                             " dp.lloydsNumber as leg2_LLOYDS_NUMBER, " +
                             " dp.loadPortLocationId as leg2_LOAD_PORT_ID, " +
-                            " null as leg2_LOAD_PORT_DESCRIPTION, " +
+                            " dp.loadPortName as leg2_LOAD_PORT_DESCRIPTION, " +
                             " dp.loadPortUnLocCode as leg2_LOAD_PORT_UN_CODE, " +
                             " dp.loadPortDepartureDate as leg2_LOAD_DEPARTURE_DATE, " +
                             " dp.destinationPortLocationId as leg2_DESTINATION_PORT_ID, " +
-                            " null as leg2_DESTINATION_PORT_DESCRIPTION, " +
+                            " dp.destinationPortName as leg2_DESTINATION_PORT_DESCRIPTION, " +
                             " dp.destinationPortUnLocCode as leg2_DESTINATION_PORT_UN_CODE, " +
                             " dp.destinationPortArrivalDate as leg2_DESTINATION_ARRIVAL_DATE, " +
                             " dp.serviceName as leg2_SERVICE_NAME " +
@@ -146,16 +146,16 @@ public class OceanSchedulesLoaderSql {
             {DIRECT_WITH_TS_VIEW,
                     String.format("SELECT os.shortenedScheduleId as direct_SCHEDULE_ID, " +
                                     " os.carrierId as direct_CARRIER_ID, " +
-                                    " null as direct_COMPANY_NAME, " +
+                                    " os.companyName as direct_COMPANY_NAME, " +
                                     " os.vesselName as direct_VESSEL_NAME, " +
                                     " os.voyageNumber as direct_VOYAGE_NUMBER, " +
                                     " os.lloydsNumber as direct_LLOYDS_NUMBER, " +
                                     " os.loadPortLocationId as direct_LOAD_PORT_ID, " +
-                                    " null as direct_LOAD_PORT_DESCRIPTION, " +
+                                    " os.loadPortName as direct_LOAD_PORT_DESCRIPTION, " +
                                     " os.loadPortUnLocCode as direct_LOAD_PORT_UN_CODE, " +
                                     " os.loadPortDepartureDate as direct_LOAD_DEPARTURE_DATE, " +
                                     " os.destinationPortLocationId as direct_DESTINATION_PORT_ID, " +
-                                    " null as direct_DESTINATION_PORT_DESCRIPTION, " +
+                                    " os.destinationPortName as direct_DESTINATION_PORT_DESCRIPTION, " +
                                     " os.destinationPortUnLocCode as direct_DESTINATION_PORT_UN_CODE, " +
                                     " os.destinationPortArrivalDate as direct_DESTINATION_ARRIVAL_DATE, " +
                                     " os.serviceName as direct_SERVICE_NAME, " +

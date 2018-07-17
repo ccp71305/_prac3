@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.lambda;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoField;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -14,6 +18,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNSRecord;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.util.JsonSupport;
 
 public class S3ArchiveHandler {
@@ -56,12 +61,23 @@ public class S3ArchiveHandler {
 				String bookingId = keys.get("bookingId").getS();
 				String sequenceNumber = keys.get("sequenceNumber").getS();
 				String inttraReferenceNumber = dynamoDbRecord.getDynamodb().getNewImage().get("inttraReferenceNumber").getS();
-				String key = String.format("%s/%s/%s", inttraReferenceNumber, bookingId, sequenceNumber);
+				String key = calcKey(inttraReferenceNumber, bookingId, sequenceNumber);
 				String convertedPayload = HandlerSupport.extractPayload(JsonSupport.OBJECT_MAPPER, dynamoDbRecord);
 				s3.putObject(s3ArchiveBucket, key, convertedPayload);
 				logger.info(String.format("Wrote s3://%s/%s", s3ArchiveBucket, key));
 			}
 		}
 		return true;
+	}
+	
+	public static final String calcKey(String inttraReferenceNumber, String bookingId, String sequenceNumber) {
+		OffsetDateTime instant = Instant.ofEpochMilli(IdGenerator.extractTimestamp(inttraReferenceNumber)).atOffset(ZoneOffset.UTC);
+		return String.format("%d/%02d/%02d/%s/%s_%s", 
+				instant.get(ChronoField.YEAR),
+				instant.get(ChronoField.MONTH_OF_YEAR),
+				instant.get(ChronoField.DAY_OF_MONTH),
+				inttraReferenceNumber,
+				bookingId,
+				sequenceNumber);
 	}
 }

@@ -15,4 +15,10 @@ public class S3Config implements Serializable {
     @JsonProperty
     private String s3File;
 
+    @JsonProperty
+    private String s3OutputBucket;
+
+    @JsonProperty
+    private String s3OutputPath;
+
 }

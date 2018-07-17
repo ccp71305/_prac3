@@ -39,6 +39,8 @@ WITH SERDEPROPERTIES (
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_HEADER/'
 TBLPROPERTIES ('has_encrypted_data'='true');
 
+msck repair table %2$s.IFTSTA_IN_HEADER;
+
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_REF (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
@@ -57,6 +59,8 @@ WITH SERDEPROPERTIES (
   'mapkey.delim' = 'undefined'
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_STATUS_REF/'
 TBLPROPERTIES ('has_encrypted_data'='true');
+
+msck repair table %2$s.IFTSTA_IN_STATUS_REF;
 
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_CONSIGN_STATUS (
   `tx_set_hdr_number` bigint,
@@ -77,6 +81,8 @@ WITH SERDEPROPERTIES (
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_CONSIGN_STATUS/'
 TBLPROPERTIES ('has_encrypted_data'='true');
 
+msck repair table %2$s.IFTSTA_IN_CONSIGN_STATUS;
+
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.iftsta_in_status_date (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
@@ -96,6 +102,8 @@ WITH SERDEPROPERTIES (
   'mapkey.delim' = 'undefined'
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_STATUS_DATE/'
 TBLPROPERTIES ('has_encrypted_data'='true');
+
+msck repair table %2$s.IFTSTA_IN_STATUS_DATE;
 
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_LOC (
   `tx_set_hdr_number` bigint,
@@ -123,6 +131,8 @@ WITH SERDEPROPERTIES (
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_STATUS_LOC/'
 TBLPROPERTIES ('has_encrypted_data'='true');
 
+msck repair table %2$s.IFTSTA_IN_STATUS_LOC;
+
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_EQUIP (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
@@ -144,6 +154,8 @@ WITH SERDEPROPERTIES (
   'mapkey.delim' = 'undefined'
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_STATUS_EQUIP/'
 TBLPROPERTIES ('has_encrypted_data'='true');
+
+msck repair table %2$s.IFTSTA_IN_STATUS_EQUIP;
 
 CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.iftsta_in_status_trans (
   `tx_set_hdr_number` bigint,
@@ -170,3 +182,5 @@ WITH SERDEPROPERTIES (
   'mapkey.delim' = 'undefined'
 ) LOCATION 's3://%1$s/%2$s/IFTSTA_IN_STATUS_TRANS/'
 TBLPROPERTIES ('has_encrypted_data'='true');
+
+msck repair table %2$s.IFTSTA_IN_STATUS_TRANS;

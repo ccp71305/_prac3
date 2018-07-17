@@ -23,7 +23,7 @@ public class ContainerTrackingEventDaoTest extends AbstractIntegrationTest {
 				.conveyanceNumber(TestSupport.genRandomString("CONVEYANCE_NUMBER_"))
 				.equipmentId(equipmentId)
 				.equipmentTypeId(TestSupport.genRandomString("EQUIPMENT_TYPE_ID_"))
-				.fullEmptyIndicator(TestSupport.genRandomString("FULL_EMPTY_INDICATOR_"))
+				.fullEmptyIndicatorCode("L")
 				.sealNumber(TestSupport.genRandomString("SEAL_NUMBER_"))
 				.statusCode(TestSupport.genRandomString("STATUS_CODE_"))
 				.statusDate(new Date(now))

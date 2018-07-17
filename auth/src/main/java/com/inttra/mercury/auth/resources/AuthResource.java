@@ -129,7 +129,7 @@ public class AuthResource {
 
         try {
             //TODO: look at the 2x calls to OKTA
-            User inttraUser = userService.getUser(authRequest.getUsername());
+            User inttraUser = userService.getUserByLogin(authRequest.getUsername());
             User oktaUser = oktaAuthenticator.loginUser(inttraUser.getLoginName(), authRequest.getPassword());
             inttraUser.setLastLogin(oktaUser.getLastLogin());
             return generateTokenForUser(inttraUser, PASSWORD);
@@ -146,7 +146,7 @@ public class AuthResource {
     @Path("/token")
     public Token exchangeOktaSessionTokenForNetworkToken(@QueryParam("sessionToken") String sessionToken) {
         User user = oktaAuthenticator.validateSessionToken(sessionToken);
-        User inttraUser = userService.getUser(user.getLoginName());
+        User inttraUser = userService.getUserByLogin(user.getLoginName());
         Token token = tokenService.generateToken(inttraUser, PASSWORD, null);
         if (inttraUser.getRoles() != null) {
             token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
@@ -168,7 +168,17 @@ public class AuthResource {
             }
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    return getUserById(token.getUserId());
+                    User user = userService.getUserById(token.getUserId());
+                    if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
+                            && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
+                        if (entitlementList != null && entitlementList.size() > 0) {
+                            user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                            user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
+                            user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+                        }
+                    }
+                    return user;
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
                     case AdminSudo: {
@@ -183,13 +193,11 @@ public class AuthResource {
                     }
                     case AdminUserSwitch: {
                         //Note: User switch to take Admin to preferred company of the target user -> Admin then have to do a company switch after context change.
-                        return userService.getUser(token.getSwitchLoginName());
+                        return userService.getUserByLogin(token.getSwitchLoginName());
                     }
                     case UserCompanySwitch: {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
-                        User user = getUserById(token.getUserId());
-                        user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                        user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+                        User user = userService.getUserById(token.getUserId());
+                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), user.getCompanyId()));
                         user.setCompanyId(token.getSwitchCompanyId());
                         return user;
                     }
@@ -214,7 +222,7 @@ public class AuthResource {
             entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
             checkRoles(token, client);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            User user = getUserById(token.getUserId());
+            User user = userService.getUserById(token.getUserId());
             if (user.isLegacyUser()) {
                 entitlementsService.checkLegacyUserEntitlements(user.getNetworkParticipantId(), rootPath);
             } else {
@@ -263,7 +271,14 @@ public class AuthResource {
                     return getUserFromToken(token);
                 }
                 case PASSWORD: {
-                    return getUserById(token.getUserId());
+                    User user = userService.getUserById(token.getUserId());
+                    if (null != token.getClientId()) {
+                        Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
+                        if (partnerDetail.isPresent()) {
+                            return getPartnerSpecificResponse(user, partnerDetail.get());
+                        }
+                    }
+                    return user;
                 }
                 default: {
                     throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -293,7 +308,7 @@ public class AuthResource {
         }
 
         Token currentToken = tokenService.validateToken(authorization);
-        final User loggedInUser = getUserById(currentToken.getUserId());
+        final User loggedInUser = userService.getUserById(currentToken.getUserId());
 
         if (loggedInUser.isLegacyUser()) {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
@@ -312,7 +327,7 @@ public class AuthResource {
                     return switchToken(authorization, contextSwitchRequest, entitlements, readOnlyRolesForModules);
                 }
                 case AdminUserSwitch: { // Admin capability to switch to any user of any company
-                    User switchUser = userService.getUser(contextSwitchRequest.getSwitchLoginName());
+                    User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
                 }
                 case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles) + Any Company if INTTRA SUDO ADMIN
@@ -326,8 +341,7 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
             try {
-                Set<String> userCompanyRoles = userService.getUserCompanyRoles(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId());
-                return switchToken(authorization, contextSwitchRequest, entitlements, userCompanyRoles);
+                return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
             } catch (IllegalArgumentException iae) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
@@ -342,7 +356,7 @@ public class AuthResource {
     public Token restoreContext(@Context SecurityContext securityContext,
                                 @HeaderParam("Authorization") String authorization) {
         Token token = tokenService.validateToken(authorization);
-        User loggedInUser = getUserById(token.getUserId());
+        User loggedInUser = userService.getUserById(token.getUserId());
         Token restoredToken = tokenService.restoreContextSwitch(authorization);
         restoredToken.setScope(Joiner.on(" ").join(loggedInUser.getRoles()) + " " + Joiner.on(" ").join(loggedInUser.getEntitlements()));
         return restoredToken;
@@ -358,7 +372,7 @@ public class AuthResource {
     }
 
     private InttraPrincipal buildSwitchedPrincipal(Token token, List<Entitlement> entitlements, Set<String> readOnlyRoles) {
-        User user = getUserById(token.getUserId());
+        User user = userService.getUserById(token.getUserId());
         user.setCompanyId(token.getSwitchCompanyId());
         user.setNetworkParticipantId(entitlements.get(0).getNetworkParticipantId());
         user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
@@ -431,14 +445,6 @@ public class AuthResource {
             token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
         } else {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
-    }
-
-    private User getUserById(int userId) {
-        try {
-            return userService.getUser(userId);
-        } catch (WebApplicationException wae) {
-            return ptuiUserService.getUserByUserId(userId);
         }
     }
 

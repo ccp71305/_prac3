@@ -11,21 +11,22 @@ import java.io.Serializable;
 
 /**
  * Holds a modified version of Port Pair Schedule Object POJO
- * Uses strings instead of LocalDateTime objects
+ * Uses strings instead of String objects
  */
 @Setter
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SparkPortPairSchedule implements Serializable {
-    private Long scheduleId;
-    private String shortenedScheduleId;
+    private Long shortenedScheduleId;
+    private String hashString;
     private String interchangeTimestamp;
     private String actionType;
     private String documentTimestamp;
     private String scacCode;
     private Integer networkParticipantId;
     private Integer carrierId;
+    private String companyName;
     private String conveyanceReferenceNumber;
     private String vesselOwner;
     private String lloydsNumber;

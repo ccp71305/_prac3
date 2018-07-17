@@ -13,12 +13,6 @@ public class SparkConfig implements Serializable {
     private String executorMemory;
     private String driverMemory;
     private String driverMaxResultSize;
-    private String autoBroadcastJoinThreshold;
     private String dynamicAllocation;
-    private String networkTimeout;
-    private String heartbeatInterval;
-    private String yarnResourceMemory;
-    private String yarnResourceCores;
-    private String yarnVmemCheck;
 }
 

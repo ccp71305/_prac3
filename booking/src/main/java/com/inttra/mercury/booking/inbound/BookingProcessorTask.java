@@ -113,13 +113,23 @@ public class BookingProcessorTask {
                             }
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
+                                    if (!errors.isEmpty()) {
+                                        throw new BookingValidationException(responseString, errors, customerRequest, null);
+                                    }
                                     applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
                                     break;
                                 case AMEND:
+                                    if (!errors.isEmpty()) {
+                                        throw new BookingValidationException(responseString, errors, customerRequest, null);
+                                    }
                                     applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
                                     break;
                                 case CANCEL:
-                                    CancelMessage cancelMessage = convertFromJson(responseString, CancelMessage.class);
+                                    errors.clear();
+                                    CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
+                                    if (!errors.isEmpty()) {
+                                        throw new BookingValidationException(responseString, errors, cancelMessage, null);
+                                    }
                                     applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
                                     break;
                                 default:
@@ -130,9 +140,6 @@ public class BookingProcessorTask {
                         case CPD:
                             errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
-                            if (!errors.isEmpty()) {
-                                throw new BookingValidationException(responseString, errors, carrierRequest, null);
-                            }
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
                                 return true;
@@ -140,16 +147,26 @@ public class BookingProcessorTask {
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
+                                        if (!errors.isEmpty()) {
+                                            throw new BookingValidationException(responseString, errors, carrierRequest, null);
+                                        }
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
                                         break;
                                     case PENDING:
+                                        if (!errors.isEmpty()) {
+                                            throw new BookingValidationException(responseString, errors, carrierRequest, null);
+                                        }
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
                                         break;
                                     case REPLACE:
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
                                         break;
                                     case DECLINE:
+                                        errors.clear();
                                         DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
+                                        if (!errors.isEmpty()) {
+                                            throw new BookingValidationException(responseString, errors, declineMessage, null);
+                                        }
                                         applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
                                         break;
                                     default:

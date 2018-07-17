@@ -7,6 +7,7 @@
   "details": {
     "customerKey" : "customerHashKey1",
     "customerName": "INTTRA",
+    "customerAlias" : "my_customer_1",
     "portOfLoad" : {
       "locationId" : 1,
       "unlocCode" : "USNYC",

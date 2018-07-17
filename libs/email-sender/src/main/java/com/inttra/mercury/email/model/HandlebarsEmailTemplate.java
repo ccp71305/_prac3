@@ -16,7 +16,9 @@ import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.stream.Collectors.joining;
 
@@ -82,9 +84,12 @@ public class HandlebarsEmailTemplate {
         }
 
         public CharSequence isNotEmpty(Object obj, Options options) throws IOException {
-            if (obj != null && obj instanceof List) {
-                List list = (List) obj;
-                return !list.isEmpty() ? options.fn() : options.inverse();
+            if (obj != null && obj instanceof Collection) {
+                Collection collection = (Collection) obj;
+                return !collection.isEmpty() ? options.fn() : options.inverse();
+            } else if (obj != null && obj instanceof Map) {
+                Map map = (Map) obj;
+                return !map.isEmpty() ? options.fn() : options.inverse();
             } else {
                 return options.inverse();
             }

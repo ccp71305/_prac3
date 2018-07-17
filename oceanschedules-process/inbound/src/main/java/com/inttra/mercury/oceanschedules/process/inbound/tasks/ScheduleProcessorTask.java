@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -21,8 +22,10 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundSchedule
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.exception.ExceptionUtils;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -86,6 +89,7 @@ public class ScheduleProcessorTask {
                 String fileName = null;
                 String envelopeCode = null;
                 boolean result = false;
+                String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
                 try {
                     metaData = getMetaData(message);
@@ -103,12 +107,13 @@ public class ScheduleProcessorTask {
                     informationLogger.addInfoLog(String.format("Successfully processed file: %s", fileName));
                     result = true;
                 } catch (Exception ex) {
-                    informationLogger.addErrorLog(String.format("Failed processed file: %s", fileName));
+                    informationLogger.addErrorLog(String.format("Failed processed file:%s, due to error \n%s", fileName, ExceptionUtils.getStackTrace(ex)));
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), config.getS3LogPath(), true);
+                        String logPath = getLogPath(metaData, processDate, config.getS3LogPath());
+                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
                 }
@@ -170,4 +175,14 @@ public class ScheduleProcessorTask {
         );
     }
 
+    private String getLogPath(MetaData metaData, String processDate, String logPath){
+        Projection projection = metaData.getProjections();
+        if (!Strings.isNullOrEmpty(processDate)) {
+            logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
+        }
+        if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
+            return logPath;
+        }
+        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getEdiId();
+    }
 }

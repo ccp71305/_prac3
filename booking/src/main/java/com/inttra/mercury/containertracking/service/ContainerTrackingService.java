@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -16,7 +17,11 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
@@ -32,46 +37,104 @@ public class ContainerTrackingService {
 	private BookingService bookingService;
 	
 	private NetworkParticipantServiceImpl networkParticipantService;
+	
+	private GeographyService geographyService;
+	
+	private ReferenceDataService referenceDataService;
+	
+	private static final ResourceBundle statusCodes = ResourceBundle.getBundle("containertracking/i18n/StatusCode");
+	
+	private static final ResourceBundle fullEmptyIndicatorCodes = ResourceBundle.getBundle("containertracking/i18n/FullEmptyIndicatorCode");
 
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
 			BookingService bookingService,
-			NetworkParticipantServiceImpl networkParticipantService) {
+			NetworkParticipantServiceImpl networkParticipantService,
+			GeographyService geographyService,
+			ReferenceDataService referenceDataService) {
 		this.containerTrackingEventDao = containerTrackingEventDao;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
+		this.geographyService = geographyService;
+		this.referenceDataService = referenceDataService;
 	}
 
 	/**
 	 * Get all of the containers associated with a booking, or null if no containers are found.
 	 */
 	public List<Container> getContainers(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
-		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
-		if (events != null && !events.isEmpty()) {
-			return events
-					.stream()
-					.collect(Collectors.groupingBy(ContainerTrackingEvent::getEquipmentId))
-					.values().stream().map(Container::new).collect(Collectors.toList());
+		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
+		if (booking != null) {
+			List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
+			if (events != null && !events.isEmpty()) {
+				Map<String, Optional<Geography>> statusLocations = new HashMap<String, Optional<Geography>>();
+				Map<String, Optional<ContainerType>> containerTypes = new HashMap<String, Optional<ContainerType>>();
+				return events
+						.stream()
+						.map(x -> x.getPayload())
+						.map(x -> updateStatusLocation(statusLocations, x))
+						.map(x -> updateContainerType(containerTypes, x))
+						.map(x -> updateCodes(x))
+						.collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId))
+						.values()
+						.stream()
+						.map(x -> new Container(booking, x)).collect(Collectors.toList());
+			}
 		}
-		else {
-			return null;
+		return null;
+	}
+	
+	private ContainerTrackingEventMessage updateContainerType(Map<String, Optional<ContainerType>> containerTypes, ContainerTrackingEventMessage containerTrackingEventMessage) {
+		String equipmentTypeId = containerTrackingEventMessage.getEquipmentTypeId();
+		Optional<ContainerType> containerType = containerTypes.computeIfAbsent(equipmentTypeId, referenceDataService::getContainerGroupType);
+		containerType.ifPresent(x -> containerTrackingEventMessage.setEquipmentType(x));
+		return containerTrackingEventMessage;
+	}
+	
+	private ContainerTrackingEventMessage updateStatusLocation(Map<String, Optional<Geography>> statusLocations, ContainerTrackingEventMessage containerTrackingEventMessage) {
+		String statusLocationCode = containerTrackingEventMessage.getStatusLocationCode();
+		Optional<Geography> statusLocation = statusLocations.computeIfAbsent(statusLocationCode, geographyService::getByLocationCode);
+		statusLocation.ifPresent(x -> containerTrackingEventMessage.setStatusLocation(x));
+		return containerTrackingEventMessage;
+	}
+	
+	private ContainerTrackingEventMessage updateCodes(ContainerTrackingEventMessage containerTrackingEventMessage) {
+		
+		String statusCode = containerTrackingEventMessage.getStatusCode();
+		if (statusCode != null) {
+			if (statusCodes.containsKey(statusCode)) {
+				containerTrackingEventMessage.setStatusDescription(statusCodes.getString(statusCode));
+			}
+			else {
+				containerTrackingEventMessage.setStatusDescription(fullEmptyIndicatorCodes.getString("UNKNOWN"));
+			}
 		}
+		
+		String fullEmptyIndicatorCode = containerTrackingEventMessage.getFullEmptyIndicatorCode();
+		if (fullEmptyIndicatorCode != null) {
+			if (fullEmptyIndicatorCodes.containsKey(fullEmptyIndicatorCode)) {
+				containerTrackingEventMessage.setFullEmptyIndicatorDescription(fullEmptyIndicatorCodes.getString(containerTrackingEventMessage.getFullEmptyIndicatorCode()));
+			}
+			else {
+				containerTrackingEventMessage.setFullEmptyIndicatorDescription(fullEmptyIndicatorCodes.getString("UNKNOWN"));
+			}
+		}
+		
+		return containerTrackingEventMessage;
 	}
 	
 	/**
 	 * Get all of the containers associated with a equipment identifier and booking, or null if no containers are found.
 	 */
 	public Container getContainer(InttraPrincipal actor, String inttraReferenceNumber, String equipmentId) throws Exception {
-		List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumberAndEquipmentId(inttraReferenceNumber, equipmentId);
-		if (events != null && !events.isEmpty()) {
-			return new Container(events);
+		List<Container> containers = getContainers(actor, inttraReferenceNumber);
+		if (containers != null && !containers.isEmpty()) {
+			return containers.stream().filter(x -> x.getEquipmentId().equals(equipmentId)).findFirst().orElse(null);
 		}
-		else {
-			return null;
-		}
+		return null;
 	}
 	
-	public ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
+	ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
 			Map<String, Optional<NetworkParticipant>> byScac,
 			Map<String, Optional<Booking>> byHashKey, ContainerTrackingEventMessage payload) {
 

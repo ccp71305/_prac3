@@ -5,7 +5,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.util;
  */
 public enum PortPairPredicateProperties {
     DATE_UPPER_LIMIT("90"),
-    HOUR_LOWER_LIMIT("5");
+    HOUR_LOWER_LIMIT("6");
 
     private final String attribute;
 

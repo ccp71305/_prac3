@@ -36,6 +36,8 @@ public class ForecastDetails {
 
     private String customerName;
 
+    private String customerAlias;
+
     @Valid
     @NotNull
     private Seaport portOfLoad;

@@ -31,6 +31,7 @@ public class ForecastEnricher {
         final Customer customer = data.getCustomer();
         if (customer != null) {
             details.setCustomerName(customer.getName());
+            details.setCustomerAlias(customer.getAlias());
         }
 
         final ContainerType containerType = data.getContainerType();

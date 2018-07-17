@@ -40,7 +40,7 @@ public interface UserMapper {
     UserRole getUserRole(int userId, String role);
 
     @Select("SELECT userId, inttraCompanyId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
-            "FROM UserRole where userId = #{userId} and inttraCompanyId = #{inttraCompanyId}")
+            "FROM UserRole where userId = #{userId}")
     @ResultMap("UserRoleResult")
     List<UserRole> getUserRoles(UserCompany userCompany);
 
@@ -139,6 +139,9 @@ public interface UserMapper {
 
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role")
     List<UserRole> getAllRoles();
+
+    @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where module in #{modules}")
+    List<UserRole> getAllRolesForModules(String modules);
 
     @Select("select functionCode from NetworkFunction where networkParticipantId = (select networkParticipantId from Identifier where value=#{inttraCompanyId} and type='inttraCompanyId')")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);

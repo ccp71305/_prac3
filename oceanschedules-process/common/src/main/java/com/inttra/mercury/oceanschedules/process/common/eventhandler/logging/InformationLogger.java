@@ -28,11 +28,8 @@ public class InformationLogger {
     }
 
     private String createFilename(String folder) {
-        String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String filename = UUID.randomUUID().toString();
         return folder +
-                S3WorkspaceService.S3_PATH_DELIMITER +
-                processDate +
                 S3WorkspaceService.S3_PATH_DELIMITER +
                 filename +
                 ".json";
@@ -46,7 +43,7 @@ public class InformationLogger {
      * @param clearList - Indicator to clear list after persisting
      * True means to clear list
      * False means to maintain list as is
-     * @return String - Filename of persisted S3 object (format: folder/yyyy-MM-dd/UUUID.json )
+     * @return String - Filename of persisted S3 object (format: folder/UUUID.json )
      */
     public String saveToS3(String bucket, String folder, boolean clearList) {
         if (Strings.isNullOrEmpty(folder)) {

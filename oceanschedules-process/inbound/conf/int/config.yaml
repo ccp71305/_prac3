@@ -37,6 +37,10 @@ logging:
       level: INFO
     "com.codahale.metrics":
       level: INFO
+    "com.inttra.mercury.filters":
+      level: WARN
+    "org.apache.commons.beanutils":
+      level: WARN
 
   appenders:
     - type: console
@@ -104,7 +108,7 @@ awsConfig:
   snsTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   componentName: os-inbound
 
-s3WorkspaceBucket: inttra-int-workspace
+s3WorkspaceBucket: inttra-int-osng-workspace
 s3StagingPath: os/staging
 s3LogPath: os/logs/inbound
 

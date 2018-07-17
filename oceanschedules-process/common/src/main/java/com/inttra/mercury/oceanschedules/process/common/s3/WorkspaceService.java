@@ -15,5 +15,4 @@ public interface WorkspaceService {
 
     void deleteObject(String bucket, String fileName);
 
-    ObjectListing getObjectListing (String bucket, String folder, String pathDelimiter);
 }

@@ -13,12 +13,17 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import com.inttra.mercury.oceanschedules.process.loader.config.S3Config;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.exception.ExceptionUtils;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
@@ -57,6 +62,7 @@ public class OceanScheduleLoaderTask {
                 MetaData metaData = null;
                 Event startRunEvent = null;
                 boolean result = false;
+                String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
                 try {
                     metaData = getMetaData(message);
                     informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
@@ -70,13 +76,14 @@ public class OceanScheduleLoaderTask {
                     result = true;
 
                 } catch (Exception ex) {
-                    informationLogger.addErrorLog(String.format("Exception processing OS loader", ex));
+                    informationLogger.addErrorLog(String.format("Exception processing OS loader due to exception: %s", ExceptionUtils.getStackTrace(ex)));
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Loader Published with RunID: %s", runId));
-                        String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), oceanSchedulesLoaderConfig.
-                                getS3Config().getS3LogPath(), true);
+                        S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
+                        String logPath = getLogPath(metaData, processDate, s3Config.getS3LogPath());
+                        String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, message, startRunEvent, result, key);
                     }
                 }
@@ -143,5 +150,16 @@ public class OceanScheduleLoaderTask {
                 result,
                 tokens
         );
+    }
+
+    private String getLogPath(MetaData metaData, String processDate, String logPath){
+        Projection projection = metaData.getProjections();
+        if (!Strings.isNullOrEmpty(processDate)) {
+            logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
+        }
+        if (projection == null || Strings.isNullOrEmpty(projection.getScac())) {
+            return logPath;
+        }
+        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getScac();
     }
 }

@@ -4,8 +4,10 @@ package com.inttra.mercury.booking.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.ResourceBundle;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -767,27 +769,36 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         ContainerTrackingService containerTrackingService = getInstance(ContainerTrackingService.class);
         Booking booking = confirmResult.getBooking();
         List<Equipment> equipment = booking.calcEquipment();
-        for (int i = 0, len = equipment.size(); i < len; i++) {
+        for (int i = 0, ilen = equipment.size(); i < ilen; i++) {
         	List<ContainerTrackingEventMessage> messages = new ArrayList<ContainerTrackingEventMessage>();
-        	for (String statusCode : new String[] { "VE", "AD" }) {
-        		messages.add(ContainerTrackingEventMessage.builder()
-        				.statusCode(statusCode)
-        				.equipmentId(equipment.get(i).getIdentifierValue())
-        				.equipmentTypeId(equipment.get(i).getEquipmentSizeCode().getSizeCodeValue())
-        				.carrierReferenceNumber(booking.getCarrierReferenceNumber())
-        				.carrierScac(booking.calcEnrichedParty(PartyRole.Carrier).getPartyScac())
-        				.sealNumber(TestSupport.genRandomString("SEAL_"))
-        				.statusLocationCode(TestSupport.genRandomString(""))
-        				.statusDate(new Date(LocalDateTime.now()))
-        				.conveyanceNumber(booking.calcMainCarriageConveyanceNumber())
-        				.vesselName(booking.calcMainCarriageVesselName())
-        				.txSetHdrNumber(System.currentTimeMillis())
-        				.zip(TestSupport.genRandomString("ZIP_"))
-        				.build());
+        	int numEvents = TestSupport.genRandomInt(3, 8);
+        	for (int j = 0, jlen = numEvents; j < jlen; j++) {
+        		messages.add(genRandomContainerTrackngEventMessage(equipment.get(i), booking));
         	}
         	containerTrackingService.addEvents(booker, messages);
         }
 
+    }
+    
+    private static final List<String> CONTAINER_TRACKING_EVENT_STATUS_CODES = Collections.list(ResourceBundle.getBundle("containertracking/i18n/StatusCode").getKeys());
+    
+    private ContainerTrackingEventMessage genRandomContainerTrackngEventMessage(Equipment equipment, Booking booking) {
+    	String statusCode = CONTAINER_TRACKING_EVENT_STATUS_CODES.get(TestSupport.genRandomInt(0, CONTAINER_TRACKING_EVENT_STATUS_CODES.size() - 1));
+    	return ContainerTrackingEventMessage.builder()
+		.statusCode(statusCode)
+		.equipmentId(equipment.getIdentifierValue())
+		.equipmentTypeId(equipment.getEquipmentSizeCode().getSizeCodeValue())
+		.carrierReferenceNumber(booking.getCarrierReferenceNumber())
+		.carrierScac(booking.calcEnrichedParty(PartyRole.Carrier).getPartyScac())
+		.sealNumber(TestSupport.genRandomString("SEAL_"))
+		.statusLocationCode(booking.calcPlaceOfReceipt().getIdentifierValue())
+		.statusDate(new Date(LocalDateTime.now()))
+		.conveyanceNumber(booking.calcMainCarriageConveyanceNumber() != null ? booking.calcMainCarriageConveyanceNumber() : TestSupport.genRandomString("VOYAGE_"))
+		.vesselName(booking.calcMainCarriageVesselName())
+		.txSetHdrNumber(System.currentTimeMillis())
+		.zip(TestSupport.genRandomString("ZIP_"))
+		.fullEmptyIndicatorCode(TestSupport.genRandomInt(0,10) % 2 == 0 ? "E" : "L")
+		.build();
     }
 
     @Test(groups = {"integration"})

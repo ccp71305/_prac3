@@ -10,6 +10,7 @@ import java.util.function.Consumer;
  * Adds Default values and trims fields in the Canonical Schedule Object after predicates are applied
  */
 public class CanonicalScheduleEnricher {
+    private static final int SERVICE_NAME_LENGTH = Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute());
 
     public static Consumer<CanonicalSchedule> enrichCanonicalSchedule() {
         return (canonicalSchedule) -> {
@@ -37,8 +38,9 @@ public class CanonicalScheduleEnricher {
 
     private static Consumer<CanonicalSchedule> enrichServiceName() {
         return (canonicalSchedule) -> {
-            if (canonicalSchedule.getServiceName().length() > Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())) {
-                canonicalSchedule.setServiceName(canonicalSchedule.getServiceName().substring(0, Integer.parseInt(EnrichmentProperties.SERVICE_NAME_LENGTH.getAttribute())));
+            String serviceName = canonicalSchedule.getServiceName();
+            if (!Strings.isNullOrEmpty(serviceName) && serviceName.length() > SERVICE_NAME_LENGTH) {
+                canonicalSchedule.setServiceName(serviceName.substring(0, SERVICE_NAME_LENGTH));
             }
         };
     }

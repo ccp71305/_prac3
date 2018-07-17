@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.resolver;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
@@ -9,6 +10,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -17,6 +20,7 @@ import java.util.function.Consumer;
  * Resolves Json from Contivo into fields needed for Canonical Schedule Object
  */
 @Singleton
+@Slf4j
 public class CanonicalScheduleResolver {
 
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
@@ -38,16 +42,22 @@ public class CanonicalScheduleResolver {
 
     private Consumer<CanonicalSchedule> resolveScacCode() {
         return (canonicalSchedule) -> {
-            if (canonicalSchedule.getScacCode() != null) {
-                Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
-                networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
-                    canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
-                    networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
-                        if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
-                            canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
-                        }
+            if (!Strings.isNullOrEmpty(canonicalSchedule.getScacCode())) {
+                try {
+                    Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
+                    networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
+                        canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
+                        canonicalSchedule.setCompanyName(networkParticipant.getName());
+                        networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
+                            if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
+                                canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
+                            }
+                        });
                     });
-                });
+                } catch (Exception e) {
+                    log.error("Error retrieving Network Participant from network services", e);
+                    throw e;
+                }
             }
         };
     }
@@ -63,11 +73,17 @@ public class CanonicalScheduleResolver {
 
     private Consumer<Port> resolveUnLocCodes() {
         return (port) -> {
-            if (port.getUnLocCode() != null) {
-                Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
-                geographyOptional.ifPresent((Geography geography) -> {
-                    port.setLocationId(geography.getLocationId());
-                });
+            if (!Strings.isNullOrEmpty(port.getUnLocCode())) {
+                try {
+                    Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
+                    geographyOptional.ifPresent((Geography geography) -> {
+                        port.setLocationId(geography.getLocationId());
+                        port.setName(geography.getLocationName());
+                    });
+                } catch (Exception e) {
+                    log.error("Error retrieving Geography from network services", e);
+                    throw e;
+                }
             }
         };
     }

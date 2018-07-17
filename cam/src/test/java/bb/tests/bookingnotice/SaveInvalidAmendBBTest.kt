@@ -71,7 +71,7 @@ class SaveInvalidAmendBBTest {
         val contract = ContractFunctions.save(createContract())
         val forecasts = ForecastFunctions.save(createForecasts(customer))
         val supplies = SupplyFunctions.save(createSupplies(contract))
-        val allocation = AllocationFunctions.allocate(forecasts.first(), supplies.first(), 10)
+        AllocationFunctions.allocate(forecasts.first(), supplies.first(), 10)
         val request = """
         {
             "state": "Request",
@@ -234,6 +234,7 @@ class SaveInvalidAmendBBTest {
             "carrierName": "COSCO",
             "contractNumber": "${contract.contractNumber}",
             "tradeLane": "AS-AS",
+            "carrierServiceId": 1827,
             "carrierServiceName": "AWE1",
             "audit": {
                 "createdBy": "dev test",

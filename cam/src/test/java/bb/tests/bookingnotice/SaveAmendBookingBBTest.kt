@@ -642,6 +642,7 @@ class SaveAmendBookingBBTest {
               "carrierName" : "COSCO",
               "contractNumber" : "CONTRACT100",
               "tradeLane" : "AS-AS",
+              "carrierServiceId": 1827,
               "carrierServiceName" : "AWE1",
               "ffreferenceNumbers":[ ],
               "audit" : {
@@ -685,6 +686,7 @@ class SaveAmendBookingBBTest {
               "carrierName" : "COSCO",
               "contractNumber" : "CONTRACT100",
               "tradeLane" : "AS-AS",
+              "carrierServiceId": 1827,
               "carrierServiceName" : "AWE1",
               "ffreferenceNumbers":["FFREF1","FFREF2"],
               "audit" : {

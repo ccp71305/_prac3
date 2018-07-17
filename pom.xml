@@ -38,6 +38,7 @@
         <module>oceanschedules-process/loader</module>
         <module>oceanschedules-process/staging</module>
         <module>oceanschedules-process/reporter</module>
+        <module>oceanschedules-process/osInitialLoad</module>
         <module>network/referencedata</module>
         <module>shipment</module>
         <module>rates</module>

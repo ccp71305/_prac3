@@ -11,25 +11,19 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: ERROR
   loggers:
-    "org.eclipse.jetty":
-      level: ERROR
-    "org.apache.http":
-      level: ERROR
-    "org.coursera.metrics.datadog.transport":
-      level: ERROR
-    "com.amazonaws":
-      level: ERROR
+    "com.inttra.mercury":
+      level: INFO
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
-  ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
-  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
-  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+  ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
 
 jerseyClient:
   minThreads: 32
@@ -42,38 +36,37 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: https://api-alpha.inttra.com/auth
-    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    uri: https://api.inttra.com/auth
     clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra2/prod/booking/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://api-alpha.inttra.com
+    uri: https://api.inttra.com
   - name: network-participants
-    uri: https://api-alpha.inttra.com/network/reference/participants
+    uri: https://api.inttra.com/network/reference/participants
   - name: participants-alias
-    uri: https://api-alpha.inttra.com/network/participants/aliases
+    uri: https://api.inttra.com/network/participants/aliases
   - name: connections
-    uri: https://api-alpha.inttra.com/network/connections
+    uri: https://api.inttra.com/network/connections
   - name: geography
-    uri: https://api-alpha.inttra.com/network/reference/geography
+    uri: https://api.inttra.com/network/reference/geography
   - name: geography-alias
-    uri: https://api-alpha.inttra.com/network/geography/aliases
+    uri: https://api.inttra.com/network/geography/aliases
   - name: alias
-    uri: https://api-alpha.inttra.com
+    uri: https://api.inttra.com
   - name: country
-    uri: https://api-alpha.inttra.com/network/reference/country
+    uri: https://api.inttra.com/network/reference/country
   - name: subscription
-    uri: https://api-alpha.inttra.com/network/subscription
+    uri: https://api.inttra.com/network/subscription
   - name: reference-data-packagetype
-    uri: https://api-alpha.inttra.com/network/packagetype
+    uri: https://api.inttra.com/network/packagetype
   - name: reference-data-containertype
-    uri: https://api-alpha.inttra.com/network/containertype
+    uri: https://api.inttra.com/network/containertype
   - name: format-service
-    uri: https://api-alpha.inttra.com/network/message/format
+    uri: https://api.inttra.com/network/message/format
   - name: integration-profile
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+    uri: https://api.inttra.com/network/participant/integrationProfile
   - name: blacklist-email
-    uri: https://api-beta.inttra.com/network/blacklist-email
+    uri: https://api.inttra.com/network/blacklist-email
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -81,10 +74,10 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking-local                      # Optional. Defaults to (empty)
+        - booking-prod                      # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.local.booking          # Optional. Defaults to (none).
+      prefix: inttra.prod.booking          # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
@@ -104,19 +97,18 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra_int_booking
+  environment: inttra2_prod_booking
 
   # set this to enable encryption at rest
-  sseEnabled: false
+  sseEnabled: true
 
 elasticsearchConfig:
-  endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
+  endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com
   numberOfShards: 3
   numberOfReplicas: 1
 
   # set this to explicity specify a signing region when running in AWS
   region: us-east-1
-  
   # set these only when running Elasticsearch locally
   #username: elastic
   #password: changeme
@@ -124,29 +116,25 @@ elasticsearchConfig:
   # uncommment this to enable indexing
   indexingEnabled: true
 
-# uncomment to enable the Swagger UI for this environment
-enableSwaggerUI: true
-
-
 appianWayConfig:
-  s3WorkSpaceLocation: inttra-int-workspace
-  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
-  inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound
-  snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
+  s3WorkSpaceLocation: inttra2-pr-workspace
+  transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_transformer_inbound
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_bk_inbound
+  snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
-  listenerEnabled: false
-  outboundEnabled: false
 
 emailSenderConfig:
-  sourceEmail: no-reply@booking-alpha.inttra.com
+  sourceEmail: no-reply@booking.inttra.com
   internalEmails:
     - appianway+bkdev@inttra.com
+    - erroredi@sm.inttraworks.com
 
 containerEventsConfig:
   # S3 bucket where data files live
-  s3Bucket: inttra-int-s3-booking-container-events
+  tablesBucket: inttra2-pr-s3-booking-container-tracking-tables
   # uncomment to explictly name region
   #region: us-west-2
   # will be used as the Athena DB name
-  environment: local
+  environment: inttra2_pr_booking
+  queryResultsBucket: inttra2-pr-s3-booking-container-tracking-query-results
