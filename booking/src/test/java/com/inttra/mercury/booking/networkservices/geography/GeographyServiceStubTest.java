@@ -57,7 +57,7 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         // stub for geography ADSCO
         stubFor(
-            get(urlEqualTo("//network/reference/geography/ADSCO"))
+            get(urlEqualTo("/network/reference/geography/ADSCO"))
                 .willReturn(
                     aResponse()
                         .withStatus(200)
