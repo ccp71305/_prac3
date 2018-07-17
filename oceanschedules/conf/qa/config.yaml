@@ -32,7 +32,7 @@ apiBehavior:
   restClientRetryCount: 1
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -307,3 +307,7 @@ surroundingPortMapping:
   TRIST: 'ISTANBUL_TURKEY'
   TRHAY: 'ISTANBUL_TURKEY'
   TRKMX: 'ISTANBUL_TURKEY'
+  FRLEH: 'MSC_BORDEAUX'
+  FRFOS: 'MSC_BORDEAUX'
+  FRBAS: 'MSC_BORDEAUX'
+  FRBOD: 'MSC_BORDEAUX'
