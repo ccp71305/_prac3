@@ -4,7 +4,7 @@ phases:
   build:
     commands:
       ${INIT}
-      export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; export ReleaseNumber=$ReleaseNumber; export BuildNumber=$BuildNumber; . booking/build-package.sh
+      - . booking/build-package.sh
       ${POST}
 
 artifacts:
