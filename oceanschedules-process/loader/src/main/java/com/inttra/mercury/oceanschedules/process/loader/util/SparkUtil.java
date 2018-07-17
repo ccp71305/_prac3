@@ -129,7 +129,7 @@ public class SparkUtil {
                 row.getAs("direct_SERVICE_NAME"),
                 null);
 
-        if (!Strings.isNullOrEmpty(Objects.toString(row.getAs("leg1_LOAD_PORT_ID")))) {
+        if (row.getAs("leg1_LOAD_PORT_ID") != null ) {
             ElasticSearchOSRecord leg1 = new ElasticSearchOSRecord(
                     Objects.toString(row.getAs("leg1_SCHEDULE_ID")),
                     Objects.toString(row.getAs("leg1_CARRIER_ID")),
