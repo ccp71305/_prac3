@@ -1,6 +1,7 @@
 package com.inttra.mercury.cfast.dashboards.core.supply;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.cfast.dashboards.core.tenant.TenantSpecific;
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 import com.inttra.mercury.cfast.ddbmodel.Versioned;
@@ -9,7 +10,7 @@ import lombok.Value;
 
 @Value
 @Builder
-public class LightSupply implements HasKey<String>, Versioned {
+public class LightSupply implements HasKey<String>, Versioned, TenantSpecific {
     public static final int NO_PORT = 0;
 
     private final String uniqueId;
