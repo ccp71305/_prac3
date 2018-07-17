@@ -182,9 +182,7 @@ public class UserResource {
     @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
-                !(userService.validatePassword(changePasswordRequest.getNewPassword())) ||
-                Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+        if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
@@ -192,14 +190,26 @@ public class UserResource {
         User user = persistenceLayer.getUserById(tokenObj.getUserId());
 
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            if (user.isLegacyUser()) {
-                ptuiUserService.setPassword(changePasswordRequest);
-                ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
+            if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+                if (userService.validatePassword(changePasswordRequest.getNewPassword())) {
+                    if (user.isLegacyUser()) {
+                        ptuiUserService.setPassword(changePasswordRequest);
+                        ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
+                    } else {
+                        oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+                    }
+                    userService.sendChangePwdConfEmail(user);
+                } else {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
             } else {
-                oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+                if (user.isLegacyUser()) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                } else {
+                    oktaUserService.activateUser(user.getLoginName());
+                }
             }
-            tokenService.invalidateToken(changePasswordRequest.getToken());
-            userService.sendChangePwdConfEmail(user);
+           tokenService.invalidateToken(changePasswordRequest.getToken());
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
