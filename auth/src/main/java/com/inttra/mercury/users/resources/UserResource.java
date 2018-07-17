@@ -97,26 +97,9 @@ public class UserResource {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
-        User newUser = null;
-        try {
-            newUser = userService.createInttraUser(user);
-            oktaUserService.createUser(newUser);
-        } catch (WebApplicationException wae) {
-            if (newUser != null) {
-                persistenceLayer.deleteUser(newUser.getUserId());
-            }
-            throw wae;
-        } catch (IllegalArgumentException iae) {
-            throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
-        }
+        User newUser = userService.createUser(user);
 
-        if (userService.isOFACHit(newUser.getFirstName(), newUser.getMiddleName(), newUser.getSurName(), newUser.getUserId())) {
-            persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(newUser.getUserId())
-                    .firstName(newUser.getFirstName()).middleName(newUser.getMiddleName()).surName(newUser.getSurName())
-                    .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(String.valueOf(loggedInUser.getId())).build());
-            throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-        }
-
+        userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
         return newUser;
@@ -127,21 +110,62 @@ public class UserResource {
     @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
-        User loggedInUser = (User) securityContext.getUserPrincipal();
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        User requestedUser = userService.getUserById(userId);
+
         if (userId == user.getUserId()) {
-            User updatedUser = persistenceLayer.updateUser(userId, user);
-            if (userService.isOFACHit(updatedUser.getFirstName(), updatedUser.getMiddleName(), updatedUser.getSurName(), updatedUser.getUserId())) {
-                suspendUser(updatedUser);
-                persistenceLayer.addUserOfacStatus(UserOfacStatus.builder().userId(updatedUser.getUserId())
-                        .firstName(updatedUser.getFirstName()).middleName(updatedUser.getMiddleName()).surName(updatedUser.getSurName())
-                        .lastModifiedBy(String.valueOf(loggedInUser.getUserId())).build());
-                throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+            User updatedUser;
+            if(requestedUser.isLegacyUser()) {
+                updatedUser = ptuiUserService.updateUser(user);
             } else {
-                return updatedUser;
+                updatedUser = persistenceLayer.updateUser(user);
             }
+            if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
+                suspendUser(updatedUser);
+            }
+            return userService.getUserById(userId);
         } else {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+    }
+
+    @POST
+    @Timed
+    @Path("/migrate")
+    public void migrateUser(@Context SecurityContext securityContext, MigrateUserRequest migrateUserRequest){
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (migrateUserRequest == null
+                || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
+                || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
+                || Strings.isNullOrEmpty(migrateUserRequest.getNewPassword())
+                || (!userService.validatePassword(migrateUserRequest.getNewPassword()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User userToMigrate = userService.getUserByLogin(migrateUserRequest.getLoginName());
+
+        if(!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (userService.checkLoginExists(migrateUserRequest.getNewLoginName())) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
+        userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId()));
+        userToMigrate.setCreatedDateUtc(new Date());
+        userToMigrate.setCreatedBy(loggedInUser.getId());
+        userService.validateUserBeforeAdd(userToMigrate);
+
+        User newUser = userService.createUser(userToMigrate);
+
+        newUser.setLegacyUserId(userToMigrate.getUserId());
+        ptuiUserService.migrateUser(newUser);
+
+        userService.sendMigrationEmail(newUser);
+        log.info("User Migrated : " + newUser);
     }
 
     @GET

@@ -9,7 +9,9 @@ import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
@@ -26,10 +28,7 @@ import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -46,8 +45,16 @@ public class UserService {
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
+    public static final String NETWORK_USER_ROLE = "NETWORK_USER";
+    public static final String OCEANSCHEDULE_USER_ROLE = "OCEANSCHEDULE_USER";
+
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
+    public static final String BOOKING_MODULE = "Booking";
+    public static final String BOOKING_CPD_ROLE = "BOOKING_CPD";
+    public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
+    public static final String CARRIER_VO_FUNCTION = "CARRIER_VO";
+    public static final String CARRIER_NVO_FUNCTION = "CARRIER_NVO";
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
@@ -62,6 +69,8 @@ public class UserService {
 
     private final String resetPasswordLink;
     private final String resetPasswordLinkExpiryDays;
+    private final String activateLink;
+    private final String activateLinkExpiryDays;
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
     private final String cfastLandingPage;
@@ -85,11 +94,29 @@ public class UserService {
         this.passwordValidator = passwordValidationService;
         this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
+        this.activateLink = applicationConfiguration.getSecurityResources().getActivateUri();
+        this.activateLinkExpiryDays = applicationConfiguration.getSecurityResources().getActivateLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
         this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
         this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
 
+    }
+
+    public User createUser(User user) {
+        User newUser = null;
+        try {
+            newUser = createInttraUser(user);
+            oktaUserService.createUser(newUser);
+        } catch (WebApplicationException wae) {
+            if (newUser != null) {
+                userDao.deleteUser(newUser.getUserId());
+            }
+            throw wae;
+        } catch (IllegalArgumentException iae) {
+            throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
+        }
+        return newUser;
     }
 
     public User getUserByLogin(String loginName) throws WebApplicationException {
@@ -177,8 +204,15 @@ public class UserService {
         return user;
     }
 
-    public boolean isOFACHit(String firstName, String middleName, String surName, Integer userId) {
-        return accuityValidationService.checkOFAC(firstName, middleName, surName, userId);
+    public boolean checkOFACHit(User user, String requestingPrincipalId) {
+        if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
+            userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
+                    .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                    .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
+            throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+        } else {
+            return false;
+        }
     }
 
     public boolean validateCompanyForUser(Integer userId, Integer switchCompanyId) {
@@ -209,7 +243,24 @@ public class UserService {
             return newUser;
         } catch (PersistenceException pe) {
             log.error("Persistence Error", pe);
+            pe.printStackTrace();
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public HashSet<String> getRolesForMigratedUser(Integer companyId) {
+        List<String> migratedModules = getMigratedModulesForCompany(companyId);
+
+        if (migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) {
+            List<String> companyFunctions = getUserCompanyFunctions(companyId);
+            if (companyFunctions != null && companyFunctions.size() > 0
+                    && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
+                return new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_CPD_ROLE));
+            } else {
+                return new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_RAC_ROLE));
+            }
+        } else {
+            return new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
         }
     }
 
@@ -277,13 +328,23 @@ public class UserService {
         return validationSuccess.get();
     }
 
+    public void sendMigrationEmail(User newUser) {
+        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+
+        String landingPage = determineLandingPage(newUser);
+
+        String activationLink = activateLink + "?token=" + token.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+
+        emailSender.sendUserMigrationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                newUser.getEmailAddress(), activationLink, activateLinkExpiryDays + " days",
+                userMgmtCommEmailAddress);
+    }
+
     public void sendActivationEmail(User newUser) {
         Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
 
-        String landingPage = shipLandingPage;
-        if (newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
-            landingPage = cfastLandingPage;
-        }
+        String landingPage = determineLandingPage(newUser);
 
         String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
@@ -312,6 +373,14 @@ public class UserService {
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
         return userDao.getUserCompanyFunctions(inttraCompanyId);
+    }
+
+    private String determineLandingPage(User newUser) {
+        String landingPage = shipLandingPage;
+        if (newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+            landingPage = cfastLandingPage;
+        }
+        return landingPage;
     }
 
 }

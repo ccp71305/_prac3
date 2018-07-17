@@ -19,6 +19,10 @@ public class UserSearchSQLBuilder {
                         .LEFT_OUTER_JOIN("UserCompany uc on u.userId = uc.userId")
                         .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = uc.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) ");
 
+                if (userSearchRequest.getUserId() != null && (!userSearchRequest.getUserId().equals(0))) {
+                    WHERE("u.userId = #{userId}");
+                }
+
                 if (!Strings.isNullOrEmpty(userSearchRequest.getLoginName())) {
                     WHERE("u.login like #{loginName}");
                 }

@@ -42,7 +42,7 @@ public class AccuityValidationServiceTest {
 
     @Test
     public void checkFAC() {
-        Assert.assertEquals(false, accuityValidationService.checkOFAC("Osama", "Bin", "Laden", 100100));
-        Assert.assertEquals(false, accuityValidationService.checkOFAC("Fidel", "Marvin", "Castro", 100101));
+        Assert.assertEquals(false, accuityValidationService.checkOFACHit("Osama", "Bin", "Laden", 100100));
+        Assert.assertEquals(false, accuityValidationService.checkOFACHit("Fidel", "Marvin", "Castro", 100101));
     }
 }
