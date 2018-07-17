@@ -31,8 +31,10 @@ public class ContainerTrackingEventMessage {
 	private String carrierReferenceNumber;
 	private String vesselName;
 	private String conveyanceNumber;
-	private String fullEmptyIndicator;
+	private String fullEmptyIndicatorCode;
 	private String zip;
 	private Geography statusLocation;
 	private ContainerType equipmentType;
+	private String fullEmptyIndicatorDescription;
+	private String statusDescription;
 }
