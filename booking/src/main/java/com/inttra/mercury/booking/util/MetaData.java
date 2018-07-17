@@ -78,6 +78,7 @@ public class MetaData implements WorkflowAware {
         public static final String TARGET_TYPE = "targetType";
         public static final String CONTEXT_CODE = "contextCode";
         public static final String EXIT_STATUS = "exitStatus";
+        public static final String CANONICAL_JSON = "canonicalJson";
         public static final String RECIPIENT_EMAIL_ID = "recipientEmailId";
         public static final String EDIID = "ediId";
         public static final String PICKUP_FILENAME = "pickupFileName";
