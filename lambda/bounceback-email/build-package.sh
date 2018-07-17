@@ -16,11 +16,10 @@ app_dir=lambda/bounceback-email
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-echo "Sandeep"
-$M2_HOME/bin/mvn clean package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
-jar_s3_key=inttra-deployment/lambda/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
+# jar_s3_key=inttra-deployment/lambda/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
 
 # create release jar.gz
 cd ${app_dir}/target
