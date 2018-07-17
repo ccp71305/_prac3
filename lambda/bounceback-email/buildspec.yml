@@ -4,7 +4,7 @@ phases:
   build:
     commands:
       ${INIT}
-      - . booking/build-package.sh
+      - . lambda/bounceback-email/build-package.sh
       ${POST}
 
 artifacts:
