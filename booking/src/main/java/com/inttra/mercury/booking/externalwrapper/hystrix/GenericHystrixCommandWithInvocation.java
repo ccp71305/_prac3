@@ -5,6 +5,7 @@ import com.netflix.hystrix.HystrixCommandGroupKey;
 import com.netflix.hystrix.HystrixCommandKey;
 import com.netflix.hystrix.HystrixCommandProperties;
 import com.netflix.hystrix.HystrixThreadPoolProperties;
+import lombok.Getter;
 import org.aopalliance.intercept.MethodInvocation;
 
 import static com.inttra.mercury.booking.externalwrapper.Throwables.wrap;
@@ -12,6 +13,7 @@ import static com.inttra.mercury.booking.externalwrapper.Throwables.wrap;
 
 public class GenericHystrixCommandWithInvocation<T> extends HystrixCommand<T> {
 
+    @Getter
     private final MethodInvocation invocation;
 
     private static final HystrixCommandProperties.Setter CONFIGURATION = HystrixCommandProperties.Setter()

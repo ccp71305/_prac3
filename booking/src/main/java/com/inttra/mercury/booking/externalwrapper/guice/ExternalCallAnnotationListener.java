@@ -48,6 +48,7 @@ public class ExternalCallAnnotationListener implements TypeListener {
                 .retryableExceptions(annotation.retryableException())
                 .maxAttempts(annotation.maxAttempts())
                 .executionTimeout(annotation.executionTimeout())
-                .recoverable(annotation.isRecoverable()).build();
+                .recoverable(annotation.isRecoverable())
+                .ignorableExceptions(annotation.ignorableExceptions()).build();
     }
 }
