@@ -8,7 +8,7 @@ awsConfig:
   osLoaderQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_os_loader
 
 s3Config:
-  s3WorkspaceBucket: inttra2-pr-workspace
+  s3WorkspaceBucket: inttra2-pr-osng-workspace
   s3StagingPath: os/staging/
   s3CurrentPath: os/current/
   s3StagingTempPath: os/staging/temp/

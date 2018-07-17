@@ -100,7 +100,7 @@ awsConfig:
   snsTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_st_sns_event
   componentName: os-inbound
 
-s3WorkspaceBucket: inttra2-st-workspace
+s3WorkspaceBucket: inttra2-st-osng-workspace
 s3StagingPath: os/staging
 s3LogPath: os/logs/inbound
 
