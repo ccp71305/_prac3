@@ -199,6 +199,9 @@ public class OceanSchedulesInitialLoadProcess implements Serializable {
 
     private static String resolveCompanyName(String key, Broadcast<Map<String, NetworkParticipant>> networkParticipantBroadcast) {
         if (networkParticipantBroadcast.value().containsKey(key)) {
+            if (networkParticipantBroadcast.value() == null) {
+                throw new NullPointerException(String.format("network participant is null for %s", key));
+            }
             return networkParticipantBroadcast.value().get(key).getName();
         }
         return null;
