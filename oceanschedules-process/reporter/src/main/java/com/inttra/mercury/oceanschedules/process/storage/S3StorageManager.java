@@ -26,15 +26,18 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class S3StorageManager {
 
+    private static final String REPORT_PROCESS_DATE_PATTERN = "yyyy-MM-dd-HH-mm-ss";
     private static final String SLASH = "/";
+    private static final String HYPHEN = "-";
     private static final String COMMA = Pattern.quote(",");
+    private static final String CSV_EXTENSION = ".csv";
     private final String inputS3Bucket;
     private final String inputS3BucketPrefix;
     private final String outputS3Bucket;
     private final String outputS3BucketPrefix;
     private final String reportFileName;
     private final String todaysDate;
-    private final String todaysDateTime;
+    private final String reportProcessDateTime;
     private final S3WorkspaceService s3WorkspaceService;
 
     @Inject
@@ -47,13 +50,15 @@ public class S3StorageManager {
         this.outputS3BucketPrefix = s3Config.getOutputS3BucketPrefix();
         this.reportFileName = s3Config.getReportFileName();
         this.todaysDate = LocalDate.now().format(DateTimeFormatter.ISO_DATE);
-        this.todaysDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss"));
+        this.reportProcessDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern(REPORT_PROCESS_DATE_PATTERN));
     }
 
     public List<String> getS3ObjectListingKeysByToday() {
         ObjectListing objectListing = s3WorkspaceService.getObjectListing(inputS3Bucket, inputS3BucketPrefix, null);
-        log.info("objectListing - " + objectListing.getObjectSummaries());
-        List<S3ObjectSummary> s3ObjectSummaries = objectListing.getObjectSummaries();
+        List<S3ObjectSummary> s3ObjectSummaries = extractObjectSummaries(objectListing);
+        while (objectListing.isTruncated()) {
+            s3ObjectSummaries.addAll(populateRemainingBatchObjectListings(objectListing));
+        }
         if (s3ObjectSummaries != null) {
             return s3ObjectSummaries.stream()
                     .filter((S3ObjectSummary s3ObjectSummary) -> s3ObjectSummary.getKey().contains(todaysDate))
@@ -83,8 +88,24 @@ public class S3StorageManager {
         s3WorkspaceService.putObject(outputS3Bucket, getS3OutputDateFilenameString(), contentBuilder.toString());
     }
 
+    private List<S3ObjectSummary> extractObjectSummaries(ObjectListing objectListing) {
+        if (objectListing == null) {
+            return null;
+        }
+        return objectListing.getObjectSummaries();
+    }
+
+    private List<S3ObjectSummary> populateRemainingBatchObjectListings(ObjectListing objectListing) {
+        ObjectListing nextObjectListingBatch = s3WorkspaceService.getNextObjectListingBatch(objectListing);
+        List<S3ObjectSummary> nextS3ObjectSummaries = extractObjectSummaries(nextObjectListingBatch);
+        if (nextS3ObjectSummaries == null) {
+            return Collections.emptyList();
+        }
+        return nextS3ObjectSummaries;
+    }
+
     private String getS3OutputDateFilenameString() {
         System.out.println("todaysDate - " + todaysDate);
-        return outputS3BucketPrefix + SLASH + todaysDate + SLASH + todaysDateTime + ".csv";
+        return outputS3BucketPrefix + SLASH + todaysDate + SLASH + reportFileName + HYPHEN + reportProcessDateTime + CSV_EXTENSION;
     }
 }
