@@ -17,9 +17,12 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import com.inttra.mercury.oceanschedules.process.staging.config.S3Config;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -65,6 +68,7 @@ public class OceanScheduleStagingProcessorTask {
         Event startRunEvent = null;
         boolean result = false;
         boolean workflowResult = true;
+        String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         try {
             message = getMessage(messages);
             metaData = getMetaData(message);
@@ -87,9 +91,9 @@ public class OceanScheduleStagingProcessorTask {
         } finally {
             if (metaData != null && startRunEvent != null) {
                 informationLogger.addInfoLog(String.format("Close Event - Staging Published with RunID: %s", runId));
-                String logPath = getLogPath(scac, oceanSchedulesLoaderConfig.getS3Config().getS3LogPath());
-
-                String key = informationLogger.saveToS3(oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket(), logPath, true);
+                S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
+                String logPath = getLogPath(metaData, processDate, s3Config.getS3LogPath());
+                String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);
                 publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key);
             }
         }
@@ -194,10 +198,14 @@ public class OceanScheduleStagingProcessorTask {
         );
     }
 
-    private String getLogPath(String scac, String logPath){
-        if (Strings.isNullOrEmpty(scac)) {
+    private String getLogPath(MetaData metaData, String processDate, String logPath){
+        Projection projection = metaData.getProjections();
+        if (!Strings.isNullOrEmpty(processDate)) {
+            logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
+        }
+        if (projection == null || Strings.isNullOrEmpty(projection.getScac())) {
             return logPath;
         }
-        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + scac;
+        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getScac();
     }
 }
