@@ -361,7 +361,7 @@ public class UserService {
     }
 
     public void sendMigrationConfirmationEmail(User user) {
-        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+        emailSender.sendMigrationConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }
 
     public List<UserRole> getConsolidatedRoleObjects(User user) {

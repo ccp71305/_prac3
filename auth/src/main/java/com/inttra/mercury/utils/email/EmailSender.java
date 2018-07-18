@@ -33,7 +33,7 @@ public class EmailSender {
     }
 
     public void sendMigrationConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail) {
-        sendConfirmationEmail(firstName, lastName, loginName, communicationEmail, fromEmail, MIGRATE_USER_EMAIL_TEMPLATE_NAME);
+        sendConfirmationEmail(firstName, lastName, loginName, communicationEmail, fromEmail, MIGRATION_CONF_EMAIL_TEMPLATE_NAME);
         //TODO: Handle Message Send Failure
     }
 
