@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.supply.service;
+package com.inttra.mercury.cfast.dashboards.supply;
 
 import com.google.inject.Guice;
 import com.google.inject.Inject;
@@ -11,6 +11,7 @@ import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContext;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
 import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummary;
 import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummaryDashboard;
+import com.inttra.mercury.cfast.dashboards.supply.service.SupplySummaryService;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 import org.junit.Before;
 import org.junit.Test;
@@ -29,6 +30,7 @@ public class SupplySummaryServiceTest {
     private static final int TENANT_2 = 124;
     private static final int CARRIER_1 = 456;
     private static final int CARRIER_2 = 457;
+    private static final int CARRIER_3 = 458;
     private static final int QUANTITY = 10;
 
     @Inject
@@ -152,6 +154,43 @@ public class SupplySummaryServiceTest {
                                 .build(),
                         supplySummaryBuilder()
                                 .carrierId(CARRIER_2)
+                                .build()
+                );
+    }
+
+    @Test
+    public void shouldSortByTotalSupply() {
+        //given
+        LightSupply supply1 = lightSupplyBuilder().carrierParticipantId(CARRIER_1).qty(100).build();
+        LightSupply supply2 = lightSupplyBuilder().carrierParticipantId(CARRIER_2).qty(200).build();
+        LightSupply supply3 = lightSupplyBuilder().carrierParticipantId(CARRIER_3).qty(50).build();
+        Stream.of(supply1, supply2, supply3).forEach(supplyStore::putItem);
+
+        //when
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
+                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+
+        //then
+        assertThat(supplySummaryDashboard).isNotNull();
+        assertThat(supplySummaryDashboard.getSupplySummaries())
+                .containsExactly(
+                        supplySummaryBuilder()
+                                .carrierId(CARRIER_2)
+                                .totalSupply(200)
+                                .allocatedPercentage(5)
+                                .bookedPercentage(5)
+                                .build(),
+                        supplySummaryBuilder()
+                                .carrierId(CARRIER_1)
+                                .totalSupply(100)
+                                .allocatedPercentage(10)
+                                .bookedPercentage(10)
+                                .build(),
+                        supplySummaryBuilder()
+                                .carrierId(CARRIER_3)
+                                .totalSupply(50)
+                                .allocatedPercentage(20)
+                                .bookedPercentage(20)
                                 .build()
                 );
     }

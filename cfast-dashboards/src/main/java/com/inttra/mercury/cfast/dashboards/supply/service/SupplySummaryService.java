@@ -10,12 +10,14 @@ import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummary;
 import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummaryDashboard;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
 import static com.inttra.mercury.cfast.dashboards.util.NumberUtils.divideToPercentage;
+import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
@@ -41,8 +43,11 @@ public class SupplySummaryService {
                 .map(entry -> supplySummaryFrom(entry.getKey(), entry.getValue()))
                 .collect(toList());
 
+        List<SupplySummary> sortedSupplySummaries = supplySummaries.stream()
+                .sorted(orderComparator()).collect(toList());
+
         return SupplySummaryDashboard.builder()
-                .supplySummaries(supplySummaries)
+                .supplySummaries(sortedSupplySummaries)
                 .build();
     }
 
@@ -61,6 +66,16 @@ public class SupplySummaryService {
                 .bookedQty(bookedQty)
                 .bookedPercentage(divideToPercentage(bookedQty, totalSupply, PRECISION))
                 .build();
+    }
+
+    private Comparator<SupplySummary> orderComparator() {
+        Comparator<SupplySummary> byTotalSupply = comparing(SupplySummary::getTotalSupply).reversed();
+        Comparator<SupplySummary> byAllocatedPercentage = comparing(SupplySummary::getAllocatedPercentage);
+        Comparator<SupplySummary> byBookedPercentage = comparing(SupplySummary::getBookedPercentage);
+
+        return byTotalSupply
+                .thenComparing(byAllocatedPercentage)
+                .thenComparing(byBookedPercentage);
     }
 
     private Predicate<LightSupply> filterPredicate(TenantContext tenantContext, int yearWeek,

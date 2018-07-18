@@ -12,6 +12,7 @@ import com.inttra.mercury.cfast.dashboards.util.ValidYearAndWeek;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -48,7 +49,7 @@ public class SupplyDashboardResource {
     @Timed(name = SUPPLY_SUMMARY_TIMER_STATS, absolute = true)
     public SupplySummaryDashboard supplySummaryDashboard(@Context SecurityContext securityContext,
                                                          @ValidYearAndWeek @QueryParam("yearWeek") int yearWeek,
-                                                         @Pattern(regexp = TradeLane.CORRECT) @QueryParam("tradeLane") String tradeLane,
+                                                         @NotBlank @Pattern(regexp = TradeLane.CORRECT) @QueryParam("tradeLane") String tradeLane,
                                                          @NotNull @QueryParam("rateType") RateType rateType) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());

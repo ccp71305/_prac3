@@ -26,6 +26,7 @@ import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantSer
 import org.junit.After;
 import org.junit.Before;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -120,7 +121,8 @@ public abstract class TestFixture {
     }
 
     protected void processData(Object... objects) {
-        mapper.batchSave(objects);
+        List<DynamoDBMapper.FailedBatch> failedBatches = mapper.batchSave(objects);
+        if (!failedBatches.isEmpty()) throw new IllegalStateException("Failed to save entities to the database", failedBatches.get(0).getException());
 
         int currentAmountOfEventsProcessed = reactor.getProcessedEventsCount();
         streamingStarter.start();
