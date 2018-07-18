@@ -1,7 +1,7 @@
 s3Config:
   s3Bucket: oceanschedules-data
   s3File: carrierschedule.tar.gz
-  s3OutputBucket: inttra-int-workspace
+  s3OutputBucket: inttra-int-osng-workspace
   s3OutputPath: os/staging
 
 sparkConfig:

@@ -25,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.exception.ExceptionUtils;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -88,6 +89,7 @@ public class ScheduleProcessorTask {
                 String fileName = null;
                 String envelopeCode = null;
                 boolean result = false;
+                String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
                 try {
                     metaData = getMetaData(message);
@@ -114,7 +116,7 @@ public class ScheduleProcessorTask {
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        String logPath = getLogPath(metaData, config.getS3LogPath());
+                        String logPath = getLogPath(metaData, processDate, config.getS3LogPath());
                         String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
@@ -177,8 +179,11 @@ public class ScheduleProcessorTask {
         );
     }
 
-    private String getLogPath(MetaData metaData, String logPath) {
+    private String getLogPath(MetaData metaData, String processDate, String logPath){
         Projection projection = metaData.getProjections();
+        if (!Strings.isNullOrEmpty(processDate)) {
+            logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
+        }
         if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
             return logPath;
         }

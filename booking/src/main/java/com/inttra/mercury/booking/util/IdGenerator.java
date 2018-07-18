@@ -1,9 +1,10 @@
 package com.inttra.mercury.booking.util;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicLong;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
 
 /**
  * @author Prabhdeep Gill, Xin Wang
@@ -23,7 +24,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Singleton
 public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 1024;
-    private final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
+    public static final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
     private TaskIdGenerator taskIdGenerator;
 
@@ -31,9 +32,12 @@ public class IdGenerator {
     public IdGenerator(TaskIdGenerator taskIdGenerator) {
         this.taskIdGenerator = taskIdGenerator;
     }
-
+    
     public String getUniqueId() {
-        long currentTimestamp = Instant.now().toEpochMilli();
+        return getUniqueId(Instant.now().toEpochMilli());
+    }
+    
+    String getUniqueId(long currentTimestamp) {
         long c = counter.updateAndGet(x -> {
             if (x > COUNTER_UPPERBOUND) {
                 return 0L;
@@ -44,4 +48,15 @@ public class IdGenerator {
         long bits = taskIdGenerator.getRandomId() << 44 |(currentTimestamp - EPOCH_SEED) << 10 |c;
         return String.valueOf(bits);
     }
+    
+    /**
+     * Recover the timestamp value (expressed in 1/1/1970 epoch milliseconds) used to create a unique id.
+     */
+    public static final long extractTimestamp(String uniqueId) {
+    	long bits = Long.parseLong(uniqueId);
+    	long mask = (long)Math.pow(2, 44) - 1;
+    	long result = (bits & mask) >>> 10;
+        return result + EPOCH_SEED;	
+    }
+    
 }

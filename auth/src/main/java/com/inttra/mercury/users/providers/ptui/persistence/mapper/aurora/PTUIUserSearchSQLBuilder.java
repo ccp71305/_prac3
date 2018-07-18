@@ -45,6 +45,8 @@ public class PTUIUserSearchSQLBuilder {
                     WHERE("LU.COMPANY_ID like #{companyId}");
                 }
 
+                WHERE("LU.MIGRATED = 0");
+
             }
         }.toString();
 

@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UserSearchRequest {
 
+    public Integer userId;
     public Integer companyId;
     public String loginName;
     private String firstName;

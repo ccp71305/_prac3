@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.networkservices.auth;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -60,6 +61,7 @@ public class Token {
                 .plus(seconds, ChronoUnit.SECONDS);
     }
 
+    @JsonIgnore
     public boolean isValid() {
         Date tokenDate = null;
         if (INACTIVITY_TIMEOUT.equals(tokenExpiryType)) {

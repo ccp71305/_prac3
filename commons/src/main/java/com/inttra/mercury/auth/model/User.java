@@ -62,13 +62,25 @@ public class User extends InttraPrincipal {
 
     private boolean legacyUser;
 
+    private String createdBy;
+
+    private Date createdDateUtc;
+
+    private String lastModifiedBy;
+
+    private Date lastModifiedDateUtc;
+
+    @JsonIgnore
+    private Boolean migrated;
+
     public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
                 String companyName, Integer networkParticipantId, Integer companyId, String loginName,
                 String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
-                String taxId, String vatId, Address address, String position, String department,
-                String preferredLanguage, Set<String> entitlements, Set<String> roles, Set<String> legacyRoles,
+                String taxId, String vatId, Address address, String position, String department, String preferredLanguage,
+                Set<String> entitlements, Set<String> roles, Set<String> legacyRoles,
                 int lastLegalAgreementId, Date lastLegalAgreementDate,
-                Date lastLogin, String userStatus, String userOfacStatus, boolean legacyUser) {
+                Date lastLogin, String userStatus, String userOfacStatus, boolean legacyUser,
+                String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated) {
         this.userId = userId;
         this.legacyUserId = legacyUserId;
         this.firstName = firstName;
@@ -98,6 +110,11 @@ public class User extends InttraPrincipal {
         this.userStatus = userStatus;
         this.userOfacStatus = userOfacStatus;
         this.legacyUser = legacyUser;
+        this.createdBy = createdBy;
+        this.createdDateUtc = createdDateUtc;
+        this.lastModifiedBy = lastModifiedBy;
+        this.lastModifiedDateUtc = lastModifiedDateUtc;
+        this.migrated = migrated;
     }
 
     public User() {

@@ -13,11 +13,15 @@ public class UserSearchSQLBuilder {
             {
                 SELECT("u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, " +
                         "u.firstName, u.surName, u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, " +
-                        "u.lastModifiedBy, u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus ")
+                        "u.lastModifiedBy, u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus ")
                         .FROM("`User` u")
                         .LEFT_OUTER_JOIN("Identifier npi on npi.networkParticipantId = u.networkParticipantId and npi.type = 'inttraCompanyId'")
                         .LEFT_OUTER_JOIN("UserCompany uc on u.userId = uc.userId")
                         .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = uc.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) ");
+
+                if (userSearchRequest.getUserId() != null && (!userSearchRequest.getUserId().equals(0))) {
+                    WHERE("u.userId = #{userId}");
+                }
 
                 if (!Strings.isNullOrEmpty(userSearchRequest.getLoginName())) {
                     WHERE("u.login like #{loginName}");

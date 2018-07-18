@@ -108,6 +108,11 @@ public class OktaUserService {
         changePassword(loginName, password);
     }
 
+    public void activateUser(String loginName) {
+        String url = octaUrl + apiUsersActivateUrl.replace("loginName", loginName);
+        executeRequest(url, null, true);
+    }
+
     public void resetPassword(String loginName) {
         String url = octaUrl + apiUsersResetPwdUrl.replace("loginName", loginName);
         executeRequest(url, null, true);

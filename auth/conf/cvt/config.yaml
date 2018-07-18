@@ -64,6 +64,8 @@ securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal
+  activateUri: https://login-test.inttra.com/migrate-user
+  activateLinkExpiryDays: 7
   resetPasswordUri: https://login-test.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: no-reply@login-test.inttra.com

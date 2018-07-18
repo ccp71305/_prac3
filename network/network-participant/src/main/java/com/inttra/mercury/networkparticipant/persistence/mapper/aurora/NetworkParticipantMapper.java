@@ -204,4 +204,13 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM Entitlement " +
             "WHERE networkParticipantId = #{id}")
     void deleteEntitlements(int id);
+
+    @Delete("DELETE FROM ParticipantPartnerships " +
+            "WHERE sourceParticipantId = #{id}")
+    void deleteSourcePartnerships(int id);
+
+    @Delete("DELETE FROM ParticipantPartnerships " +
+            "WHERE targetParticipantId = #{id}")
+    void deleteTargetPartnerships(int id);
+
 }
