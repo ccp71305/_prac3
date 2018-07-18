@@ -168,8 +168,6 @@ public class UserResource {
 
         userService.validateUserBeforeAdd(userToMigrate);
 
-        System.out.println(userToMigrate);
-
         User newUser = userService.createUser(userToMigrate);
         newUser.setLegacyUserId(legacyUserIdToMigrate);
         ptuiUserService.migrateUser(newUser);
@@ -203,7 +201,7 @@ public class UserResource {
                 if (user.isLegacyUser()) {
                     throw new WebApplicationException(Response.Status.BAD_REQUEST);
                 } else {
-                    oktaUserService.activateUser(user.getLoginName(), user.getPassword());
+                    //TODO: Implement feature on Okta Sunset
                 }
             } else {
                 if (userService.validatePassword(changePasswordRequest.getNewPassword())) {

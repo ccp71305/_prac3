@@ -86,8 +86,7 @@ public class OktaUserService {
                     .buildAndCreate(client);
 
             if (!Strings.isNullOrEmpty(user.getPassword())) {
-                System.out.println("Changing Password");
-                changePassword(user.getLoginName(), user.getPassword());
+                activateUser(user.getLoginName(), user.getPassword());
             }
         } catch (ResourceException re) {
             log.error("User Creation Failed", re);
@@ -113,16 +112,6 @@ public class OktaUserService {
         String url = octaUrl + apiUsersActivateUrl.replace("loginName", loginName);
         executeRequest(url, null, true);
         changePassword(loginName, password);
-    }
-
-    public void activateUser(String loginName) {
-        String url = octaUrl + apiUsersActivateUrl.replace("loginName", loginName);
-        executeRequest(url, null, true);
-    }
-
-    public void resetPassword(String loginName) {
-        String url = octaUrl + apiUsersResetPwdUrl.replace("loginName", loginName);
-        executeRequest(url, null, true);
     }
 
     public void suspendUser(String loginName) {
