@@ -243,7 +243,6 @@ public class UserService {
             return newUser;
         } catch (PersistenceException pe) {
             log.error("Persistence Error", pe);
-            pe.printStackTrace();
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
