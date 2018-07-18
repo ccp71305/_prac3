@@ -5,7 +5,8 @@ public enum EdifactQualifier {
     NAD_CODE_QUALIFIER("CA"),
     NAD_IDENTIFICATION_CODE("160"),
     NAD_RESPONSIBLE_AGENCY_CODE("87"),
-    LOC_RESPONSIBLE_AGENCY_CODE("6");
+    LOC_RESPONSIBLE_AGENCY_CODE("6"),
+    LLOYDS_RESPONSIBLE_AGENCY_CODE("11");
 
     private final String attribute;
 
