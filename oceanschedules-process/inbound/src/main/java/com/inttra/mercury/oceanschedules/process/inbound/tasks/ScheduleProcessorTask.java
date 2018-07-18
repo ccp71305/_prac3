@@ -96,7 +96,11 @@ public class ScheduleProcessorTask {
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
                     informationLogger.addInfoLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
-                    fileName = metaData.getFileName();
+                    if (metaData.getExitStatus().equalsIgnoreCase(FAILURE)) {
+                        fileName = metaData.getProjections().getCanonicalJson();
+                    } else {
+                        fileName = metaData.getFileName();
+                    }
                     envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
                     informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
@@ -173,7 +177,7 @@ public class ScheduleProcessorTask {
         );
     }
 
-    private String getLogPath(MetaData metaData, String logPath){
+    private String getLogPath(MetaData metaData, String logPath) {
         Projection projection = metaData.getProjections();
         if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
             return logPath;

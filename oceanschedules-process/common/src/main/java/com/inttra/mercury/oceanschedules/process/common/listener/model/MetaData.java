@@ -20,6 +20,7 @@ public class MetaData implements WorkflowAware {
     private String parentWorkflowId;
     private String bucket;
     private String fileName;
+    private String exitStatus;
     private Projection projections;
 
 }

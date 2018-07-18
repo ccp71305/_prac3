@@ -16,4 +16,5 @@ public class Projection {
     private String ediId;
     private String documentControlNumber;
     private String interchangeControlReferenceNumber;
+    private String canonicalJson;
 }
