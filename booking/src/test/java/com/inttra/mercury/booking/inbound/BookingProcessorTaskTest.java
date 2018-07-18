@@ -301,21 +301,18 @@ public class BookingProcessorTaskTest {
     @Test
     public void testBookingServiceUnCaughtError() {
         //Given
-       /* Map<String, String> projections = new HashMap<>();
+        Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);*/
 
-        //MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingRequestStateType.BookingRequest);
 
-        String messageData ="{\"messageId\":\"5d5ddcd6-3bfb-478b-a3c5-fb053718f049\",\"workflowId\":\"de6d716d-589b-499b-8d0a-111d743f8895\",\"rootWorkflowId\":\"5b34ac65-c0b3-4efb-b83e-abfc182ffcb0\",\"parentWorkflowId\":\"5b34ac65-c0b3-4efb-b83e-abfc182ffcb0\",\"bucket\":\"inttra-int-workspace\",\"fileName\":\"5b34ac65-c0b3-4efb-b83e-abfc182ffcb0/fe18fa45-47d9-4eb4-bea1-83d9515d8309\",\"component\":\"transformer\",\"exitStatus\":\"failure\",\"timestamp\":\"2018-07-18 18:47:06.90\",\"projections\":{\"interchangeControlReferenceNumber\":\"00000000000001\",\"canonicalJson\":\"5b34ac65-c0b3-4efb-b83e-abfc182ffcb0/b50cf95e-6bb7-4fb5-b7c1-707fc1282895\",\"mftId\":\"CA2000\",\"s3EventCreationTime\":\"2018-07-18 18:47:00.44\",\"contextCode\":\"confirmBooking\",\"integrationProfileId\":\"2\",\"documentControlNumber\":\"00000000000001\",\"pickupFileName\":\"301_IFTMBC/20180418/carriers/CA2000/FTXCUS.txt\",\"formatId\":\"18\",\"dispatcherStartRunTime\":\"2018-07-18 18:47:00.66\",\"ediId\":\"CA2000\",\"integrationProfileFormatId\":\"9\"}}";
-
         //When
         Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(messageData);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
