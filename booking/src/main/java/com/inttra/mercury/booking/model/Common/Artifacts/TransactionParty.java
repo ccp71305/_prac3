@@ -19,14 +19,10 @@ import java.util.stream.Collectors;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
 @DynamoDBDocument
-@NoArgsConstructor
-@AllArgsConstructor
 public class TransactionParty implements Party {
     public static final String ERROR_999990 = "999990";
 
@@ -40,6 +36,10 @@ public class TransactionParty implements Party {
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     private String partyAlias;
+
+    @JsonProperty
+    @DynamoDBIgnore
+    private String partyName;
 
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
@@ -71,22 +71,41 @@ public class TransactionParty implements Party {
     @Valid
     private List<Charge> charges = new ArrayList<>();
 
-
     @Min(0)
     private String partyResolvedAlias;
     
     @JsonIgnore
     private String partyScac;
 
-    @JsonIgnore
-    @Override
-    @DynamoDBIgnore
-    public String getPartyName() {
-        return String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
+    @java.beans.ConstructorProperties( {"partyRole", "partyINTTRACompanyId", "partyAlias", "partyName1", "partyName2", "dunsNumber", "passThroughCode", "address", "contacts", "requestedDocuments", "charges", "partyResolvedAlias", "partyScac"})
+    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName1, String partyName2, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
+        this.partyRole = partyRole;
+        this.partyINTTRACompanyId = partyINTTRACompanyId;
+        this.partyAlias = partyAlias;
+        this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));;
+        this.partyName1 = partyName1;
+        this.partyName2 = partyName2;
+        this.dunsNumber = dunsNumber;
+        this.passThroughCode = passThroughCode;
+        this.address = address;
+        this.contacts = contacts;
+        this.requestedDocuments = requestedDocuments;
+        this.charges = charges;
+        this.partyResolvedAlias = partyResolvedAlias;
+        this.partyScac = partyScac;
+    }
+
+    public TransactionParty() {
     }
 
     public static TransactionPartyBuilder builder() {
         return new TransactionPartyBuilder();
+    }
+
+    @Override
+    public String getPartyName() {
+        this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        return this.partyName;
     }
 
     public void addRequestedDocument(Document document) {
@@ -154,6 +173,10 @@ public class TransactionParty implements Party {
                 .collect(Collectors.toList());
         }
         return Collections.emptyList();
+    }
+
+    protected boolean canEqual(Object other) {
+        return other instanceof TransactionParty;
     }
 
     public static class TransactionPartyBuilder {
