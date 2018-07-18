@@ -202,6 +202,7 @@ public class UserResource {
                     throw new WebApplicationException(Response.Status.BAD_REQUEST);
                 } else {
                     //TODO: Implement feature on Okta Sunset
+                    userService.sendMigrationConfirmationEmail(user);
                 }
             } else {
                 if (userService.validatePassword(changePasswordRequest.getNewPassword())) {

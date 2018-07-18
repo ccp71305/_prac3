@@ -360,6 +360,10 @@ public class UserService {
         emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }
 
+    public void sendMigrationConfirmationEmail(User user) {
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+    }
+
     public List<UserRole> getConsolidatedRoleObjects(User user) {
         List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
         if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
