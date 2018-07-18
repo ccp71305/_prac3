@@ -74,7 +74,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -106,7 +105,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -137,7 +135,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -168,7 +165,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -200,7 +196,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -258,8 +253,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
-
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -285,7 +278,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
@@ -311,7 +303,6 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
-        projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 

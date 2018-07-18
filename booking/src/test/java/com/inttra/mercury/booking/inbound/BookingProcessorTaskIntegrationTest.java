@@ -57,7 +57,6 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             //Given
             Map<String, String> projections = new HashMap<>();
             projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-            projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
             MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
             ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
@@ -94,7 +93,6 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             //Given
             Map<String, String> projections = new HashMap<>();
             projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-            projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
 
             MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
             ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
@@ -130,7 +128,6 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             //Given
             Map<String, String> projections = new HashMap<>();
             projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-            projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
             projections.put(MetaData.Projection.FORMAT_ID, "124");
             projections.put(MetaData.Projection.INTEGRATION_PROFILE_FORMAT_ID, "8");
             projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "2");
@@ -167,7 +164,6 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             //Given
             Map<String, String> projections = new HashMap<>();
             projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
-            projections.put(MetaData.Projection.EXIT_STATUS, MetaData.EXIT_STATUS_SUCCESS);
             projections.put(MetaData.Projection.FORMAT_ID, "124");
             projections.put(MetaData.Projection.INTEGRATION_PROFILE_FORMAT_ID, "8");
             projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "2");
