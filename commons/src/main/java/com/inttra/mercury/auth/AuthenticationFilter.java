@@ -20,6 +20,9 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 
 @Singleton
 @PreMatching
@@ -35,6 +38,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
     private PtuiAuthenticator ptuiAuthenticator;
+    private List<Pattern> excludedURIs;
 
     @Inject
     public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider,
@@ -43,6 +47,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         this.oAuthProvider = oAuthProvider;
         this.ptuiAuthenticator = ptuiAuthenticator;
     }
+    
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
@@ -104,14 +109,14 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     || "/auth/users/password/reset".equals(path)
                     || "/auth/users/password/change".equals(path)
                     || "/auth/users/password/validate".equals(path)
-                    || "/network/ui-configuration/chatbot-config".equals(path)
-                    || path.endsWith("swagger.json")) {
+                    || "/network/ui-configuration/chatbot-config".equals(path)) {
                 return true;
             }
 
             String basePath = containerRequestContext.getUriInfo().getBaseUri().getPath();
             String appPath = path.substring(basePath.length());
-            if ("services/ping".equals(appPath) || "services/version".equals(appPath)) {
+            if ("services/ping".equals(appPath) || "services/version".equals(appPath)
+             || "services/ping/".equals(appPath) || "services/version/".equals(appPath)) {
                 return true;
             }
         }
