@@ -53,7 +53,7 @@ public class EmailSender {
         vars.put("activateLinkExpiryTime", activateLinkExpiryTime);
         vars.put("fromEmail", fromEmail);
 
-        EmailSendResult result = emailSender.sendTemplateEmail(ACTIVATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
+        EmailSendResult result = emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
     }
 
     private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse) {

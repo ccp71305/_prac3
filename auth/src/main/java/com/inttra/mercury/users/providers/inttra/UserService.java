@@ -105,8 +105,10 @@ public class UserService {
 
     public User createUser(User user) {
         User newUser = null;
+        String userPassword = user.getPassword();
         try {
             newUser = createInttraUser(user);
+            newUser.setPassword(userPassword);
             oktaUserService.createUser(newUser);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
@@ -116,7 +118,8 @@ public class UserService {
         } catch (IllegalArgumentException iae) {
             throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }
-        return newUser;
+        log.debug("User Created in Network -> " + newUser);
+        return getUserById(newUser.getUserId());
     }
 
     public User getUserByLogin(String loginName) throws WebApplicationException {

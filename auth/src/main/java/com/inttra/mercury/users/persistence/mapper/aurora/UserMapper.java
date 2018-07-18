@@ -9,10 +9,17 @@ import java.util.List;
 
 public interface UserMapper {
 
-    String SELECT_USER = "SELECT u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, u.firstName, u.surName, " +
-            "u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, u.lastModifiedBy, u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus " +
+    String SELECT_USER = "SELECT u.userId, LU.USER_ID as legacyUserId, u.login as loginName, u.password, " +
+            "u.networkParticipantId, npi.value as companyId, np.name as companyName, " +
+            "u.firstName, u.middleName, u.surName, " +
+            "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
+            "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
+            "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
+            "u.lastLogin, u.loginFailure, u.firstFailure " +
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId and npi.type = 'inttraCompanyId' " +
-            "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) ";
+            "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = npi.value " +
+            "LEFT OUTER JOIN NetworkParticipant np on np.id = u.networkParticipantId ";
 
     @Select(SELECT_USER + "where u.userId = #{userId}")
     User getUserById(int userId);
@@ -38,8 +45,8 @@ public interface UserMapper {
     })
     UserRole getUserRole(int userId, String role);
 
-    @Select("SELECT userId, inttraCompanyId, role, effectiveStartDt as effectiveStartDateUtc, effectiveEndDt as effectiveEndDateUtc, lastModifiedBy, lastModifiedDt as lastModifiedDateUtc " +
-            "FROM UserRole where userId = #{userId}")
+    @Select("SELECT ur.userId, ur.inttraCompanyId, ur.role, r.description, r.category, 'new' as type, ur.effectiveStartDt as effectiveStartDateUtc, ur.effectiveEndDt as effectiveEndDateUtc, ur.lastModifiedBy, ur.lastModifiedDt as lastModifiedDateUtc " +
+            "FROM UserRole ur LEFT OUTER JOIN Role r on r.role = ur.role where userId = #{userId}")
     @ResultMap("UserRoleResult")
     List<UserRole> getUserRoles(UserCompany userCompany);
 
@@ -62,7 +69,7 @@ public interface UserMapper {
     @Update("UPDATE `User` " +
             "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, emailAddress=#{emailAddress}, " +
             "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
-            "lastModifiedBy=#{lastModifiedBy}" +
+            "lastModifiedBy=#{lastModifiedBy} " +
             "WHERE userId=#{userId}")
     void updateUser(User user);
 
@@ -137,7 +144,7 @@ public interface UserMapper {
     @SelectProvider(type = UserSearchSQLBuilder.class, method = "buildUserSearchQuery")
     List<User> searchUsers(UserSearchRequest userSearchRequest);
 
-    @Select("SELECT role, module, description, role as name, 'new' as type, category from Role")
+    @Select("SELECT role, module, description, role as name, c, category from Role")
     List<UserRole> getAllRoles();
 
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where module in #{modules}")

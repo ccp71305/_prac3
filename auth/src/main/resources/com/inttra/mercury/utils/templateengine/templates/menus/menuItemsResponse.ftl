@@ -16,7 +16,7 @@
       - itemName: bookingsub
         itemLabel: Booking
         childItems:
-    <#if !(companyFunction?contains("Carrier_VO"))>
+    <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO"))>
           - itemName: bookingCreateNew
             itemLabel: Create New
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}
@@ -59,7 +59,7 @@
       - itemName: shippingInstructions
         itemLabel: Shipping Instructions
         childItems:
-    <#if !(companyFunction?contains("Carrier_VO"))>
+    <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO")) >
           - itemName: siCreateNew
             itemLabel: Create New
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/create#/create/{ts}
