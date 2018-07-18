@@ -363,7 +363,7 @@ public class UserService {
     public List<UserRole> getConsolidatedRoleObjects(User user) {
         List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
         if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
-            List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(user.getLegacyUserId());
+            List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId());
             userRoles.addAll(legacyRoles);
         }
         return userRoles;

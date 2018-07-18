@@ -91,10 +91,10 @@ public class PTUIUserMgmtService {
         return User.builder().legacyUserId(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId()).build();
     }
 
-    public List<UserRole> getUserRoles(Integer userId) {
+    public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId) {
         validateToken();
 
-        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(userId));
+        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(legacyUserId));
         Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
         Response response = invocationBuilder.cookie("TOKEN", accessToken).get();
 
@@ -105,7 +105,7 @@ public class PTUIUserMgmtService {
             if (ptuiResponse.getContent().getUserRoleResponse() != null &&
                     ptuiResponse.getContent().getUserRoleResponse().getExistingRoles() != null) {
                 ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
-                        userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
+                        userRoles.add(UserRole.builder().userId(userId).role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
             }
 
             return userRoles;
