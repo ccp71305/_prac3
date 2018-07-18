@@ -144,7 +144,7 @@ public interface UserMapper {
     @SelectProvider(type = UserSearchSQLBuilder.class, method = "buildUserSearchQuery")
     List<User> searchUsers(UserSearchRequest userSearchRequest);
 
-    @Select("SELECT role, module, description, role as name, c, category from Role")
+    @Select("SELECT role, module, description, role as name, 'new' as type, category from Role")
     List<UserRole> getAllRoles();
 
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where module in #{modules}")

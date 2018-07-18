@@ -340,7 +340,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        final String entitlementsForCompany = entitlementsService.getEntitlementsString(userCompanyId);
+        final String entitlementsForCompany = entitlementsService.getEntitlementsString(String.valueOf(userCompanyId));
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
         List<UserRole> userRoles = persistenceLayer.getAllRoles();
