@@ -9,8 +9,6 @@ import com.inttra.mercury.cfast.dashboards.supply.resource.SupplyDashboardResour
 import com.inttra.mercury.cfast.dashboards.toJson
 import com.inttra.mercury.cfast.ddbmodel.Allocation
 import com.inttra.mercury.cfast.ddbmodel.Audit
-import com.inttra.mercury.cfast.ddbmodel.Forecast
-import com.inttra.mercury.cfast.ddbmodel.ForecastDetails
 import com.inttra.mercury.cfast.ddbmodel.RateType
 import com.inttra.mercury.cfast.ddbmodel.Supply
 import com.inttra.mercury.cfast.ddbmodel.SupplyDetails
@@ -46,12 +44,11 @@ class SupplySummaryFunctionalTest : TestFixture() {
     @Test
     fun `should return valid supply summary dashboard`() {
         //given
-        val forecast = forecast()
         val supply1 = supply(10, carrier1)
         val supply2 = supply(20, carrier2)
-        val allocation1 = allocation(supply1, forecast, 4, 3)
-        val allocation2 = allocation(supply2, forecast, 15, 1)
-        processData(forecast, supply1, supply2, allocation1, allocation2)
+        val allocation1 = allocation(supply1, 4, 3)
+        val allocation2 = allocation(supply2, 15, 1)
+        processData(supply1, supply2, allocation1, allocation2)
 
         //when
         val supplySummaryDashboard = supplyDashboardFunctions.getSupplySummaryDashboard(yearWeek, tradeLane, rateType)
@@ -79,17 +76,6 @@ class SupplySummaryFunctionalTest : TestFixture() {
         """
     }
 
-    private fun forecast() : Forecast {
-        val uniqueId = UUID.randomUUID().toString()
-        return Forecast.builder()
-                .uniqueId(uniqueId)
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .yearAndWeek(yearWeek)
-                .details(ForecastDetails.builder().customerKey("KEY").build())
-                .distinguishedName(TypedEntity.MAIN_ENTITY_TYPE + "_" + uniqueId)
-                .build()
-    }
-
     private fun supply(quantity: Int, carrierId: Int) : Supply {
         return Supply.builder()
                 .uniqueId(UUID.randomUUID().toString())
@@ -105,11 +91,11 @@ class SupplySummaryFunctionalTest : TestFixture() {
                 .build()
     }
 
-    private fun allocation(supply: Supply, forecast: Forecast, allocatedTeu: Int, bookedTeu: Int) : Allocation {
+    private fun allocation(supply: Supply, allocatedTeu: Int, bookedTeu: Int) : Allocation {
         val uniqueId = UUID.randomUUID().toString()
         return Allocation.builder()
                 .supplyId(supply.uniqueId)
-                .forecastId(forecast.uniqueId)
+                .forecastId(UUID.randomUUID().toString())
                 .allocationId(uniqueId)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .quantity(allocatedTeu)

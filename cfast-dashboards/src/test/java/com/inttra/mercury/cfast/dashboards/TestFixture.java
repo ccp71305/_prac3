@@ -23,6 +23,8 @@ import com.inttra.mercury.cfast.ddbmodel.Supply;
 import com.inttra.mercury.cfast.networkclients.continent.CountryToContinentMapper;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipant;
 import com.inttra.mercury.cfast.networkclients.participant.NetworkParticipantServiceClient;
+import com.jayway.awaitility.core.ConditionTimeoutException;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.After;
 import org.junit.Before;
 
@@ -37,6 +39,7 @@ import static com.inttra.mercury.cfast.dashboards.TestModule.TABLE_NAME_PREFIX;
 import static com.jayway.awaitility.Awaitility.await;
 import static org.mockito.BDDMockito.given;
 
+@Slf4j
 public abstract class TestFixture {
 
     protected static final int GLOBAL_PARTICIPANT_ID = 123;
@@ -126,8 +129,14 @@ public abstract class TestFixture {
 
         int currentAmountOfEventsProcessed = reactor.getProcessedEventsCount();
         streamingStarter.start();
-        await()
-                .timeout(20, TimeUnit.SECONDS)
-                .until(() -> reactor.getProcessedEventsCount() - currentAmountOfEventsProcessed >= objects.length);
+
+        try {
+            await()
+                    .timeout(20, TimeUnit.SECONDS)
+                    .until(() -> reactor.getProcessedEventsCount() - currentAmountOfEventsProcessed >= objects.length);
+        } catch(ConditionTimeoutException e) {
+            log.error("Data could not be processed by the reactor (#dataprocessed = " + reactor.getProcessedEventsCount() + ")", e);
+            throw e;
+        }
     }
 }
