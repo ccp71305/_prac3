@@ -11,13 +11,19 @@ public class UserSearchSQLBuilder {
     public String buildUserSearchQuery(UserSearchRequest userSearchRequest) {
         return new SQL() {
             {
-                SELECT("u.userId, u.login as loginName, u.networkParticipantId, npi.value as companyId, " +
-                        "u.firstName, u.surName, u.companyName, u.emailAddress, u.primaryPhone, u.lastModifiedDate, " +
-                        "u.lastModifiedBy, u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus ")
+                SELECT("u.userId, LU.USER_ID as legacyUserId, u.login as loginName, " +
+                        "u.networkParticipantId, npi.value as companyId, np.name as companyName, " +
+                        "u.firstName, u.middleName, u.surName, " +
+                        "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
+                        "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
+                        "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
+                        "u.lastLogin, u.loginFailure, u.firstFailure ")
                         .FROM("`User` u")
                         .LEFT_OUTER_JOIN("Identifier npi on npi.networkParticipantId = u.networkParticipantId and npi.type = 'inttraCompanyId'")
                         .LEFT_OUTER_JOIN("UserCompany uc on u.userId = uc.userId")
-                        .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = uc.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) ");
+                        .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = uc.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) ")
+                        .LEFT_OUTER_JOIN("LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = npi.value ")
+                        .LEFT_OUTER_JOIN("NetworkParticipant np on np.id = u.networkParticipantId ");
 
                 if (userSearchRequest.getUserId() != null && (!userSearchRequest.getUserId().equals(0))) {
                     WHERE("u.userId = #{userId}");

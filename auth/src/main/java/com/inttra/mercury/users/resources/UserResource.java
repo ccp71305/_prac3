@@ -144,6 +144,7 @@ public class UserResource {
         }
 
         User userToMigrate = userService.getUserByLogin(migrateUserRequest.getLoginName());
+        Integer legacyUserIdToMigrate = userToMigrate.getUserId();
 
         if(!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -154,16 +155,22 @@ public class UserResource {
         }
 
         userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
+        userToMigrate.setPassword(migrateUserRequest.getNewPassword());
         userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId()));
         userToMigrate.setCreatedDateUtc(new Date());
         userToMigrate.setCreatedBy(loggedInUser.getId());
+
+        if (Strings.isNullOrEmpty(migrateUserRequest.getEmailAddress())) {
+            userToMigrate.setEmailAddress(migrateUserRequest.getNewLoginName());
+        } else {
+            userToMigrate.setEmailAddress(migrateUserRequest.getEmailAddress());
+        }
+
         userService.validateUserBeforeAdd(userToMigrate);
 
         User newUser = userService.createUser(userToMigrate);
-
-        newUser.setLegacyUserId(userToMigrate.getUserId());
+        newUser.setLegacyUserId(legacyUserIdToMigrate);
         ptuiUserService.migrateUser(newUser);
-
         userService.sendMigrationEmail(newUser);
         log.info("User Migrated : " + newUser);
     }
@@ -191,6 +198,13 @@ public class UserResource {
 
         if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
             if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+                if (user.isLegacyUser()) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                } else {
+                    //TODO: Implement feature on Okta Sunset
+                    userService.sendMigrationConfirmationEmail(user);
+                }
+            } else {
                 if (userService.validatePassword(changePasswordRequest.getNewPassword())) {
                     if (user.isLegacyUser()) {
                         ptuiUserService.setPassword(changePasswordRequest);
@@ -201,12 +215,6 @@ public class UserResource {
                     userService.sendChangePwdConfEmail(user);
                 } else {
                     throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                }
-            } else {
-                if (user.isLegacyUser()) {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                } else {
-                    oktaUserService.activateUser(user.getLoginName());
                 }
             }
            tokenService.invalidateToken(changePasswordRequest.getToken());
@@ -331,7 +339,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        final String entitlementsForCompany = entitlementsService.getEntitlementsString(userCompanyId);
+        final String entitlementsForCompany = entitlementsService.getEntitlementsString(String.valueOf(userCompanyId));
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
         List<UserRole> userRoles = persistenceLayer.getAllRoles();

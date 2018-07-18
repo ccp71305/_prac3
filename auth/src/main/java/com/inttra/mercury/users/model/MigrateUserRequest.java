@@ -17,4 +17,5 @@ public class MigrateUserRequest {
     String loginName;
     String newLoginName;
     String newPassword;
+    String emailAddress;
 }

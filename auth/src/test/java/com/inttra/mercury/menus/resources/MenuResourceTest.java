@@ -72,7 +72,7 @@ public class MenuResourceTest {
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
 
-        when(ptuiUserMgmtService.getUserRoles(new Integer(100000))).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+        when(ptuiUserMgmtService.getUserRoles(new Integer(100000), new Integer(100000))).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
         UserDao userDao = databaseRule.getInstance(UserDao.class);
         UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class),

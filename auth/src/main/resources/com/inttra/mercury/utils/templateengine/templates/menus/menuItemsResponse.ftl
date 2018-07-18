@@ -1,4 +1,3 @@
-<#if roles?contains("800150")>
   - itemName: plan
     itemLabel: Plan
     childItems:
@@ -8,23 +7,20 @@
           - itemName: scheduleSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
-</#if>
-<#if roles?contains("3009") && !migratedModules?contains("Booking")>
+<#if !migratedModules?contains("Booking")>
   - itemName: booking
     itemLabel: Book
     childItems: 
       - itemName: bookingsub
         itemLabel: Booking
         childItems:
-    <#if !(companyFunction?contains("Carrier_VO"))>
+    <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO"))>
           - itemName: bookingCreateNew
             itemLabel: Create New
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}
-        <#if roles?contains("800150")>
           - itemName: bookFromSchedule
             itemLabel: Book From Schedule
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
-        </#if>
           - itemName: bookings
             itemLabel: My Bookings
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}
@@ -55,11 +51,10 @@
   - itemName: document
     itemLabel: Document
     childItems:
-<#if roles?contains("800020")>
       - itemName: shippingInstructions
         itemLabel: Shipping Instructions
         childItems:
-    <#if !(companyFunction?contains("Carrier_VO"))>
+    <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO")) >
           - itemName: siCreateNew
             itemLabel: Create New
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/create#/create/{ts}
@@ -76,7 +71,6 @@
           - itemName: siSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/searchSi#/search/{ts}
-</#if>
 <#if roles?contains("3024") || roles?contains("3026")>
       - itemName: billOfLading
         itemLabel: Bill Of Lading
@@ -119,7 +113,6 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/search
     </#if>
 </#if>
-<#if roles?contains("3004") || roles?contains("3008") || roles?contains("3002") || roles?contains("3001")>
   - itemName: track
     itemLabel: Track
     childItems: 
@@ -132,7 +125,6 @@
           - itemName: advancedTracking
             itemLabel: Advanced Tracking
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/track/trackView#/advancedSearch/{ts}
-</#if>
 <#if roles?contains("3020")>
   - itemName: analyze
     itemLabel: Analyze
