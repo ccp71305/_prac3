@@ -98,8 +98,7 @@ public class BookingProcessorTask {
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
                     log.debug("ContextCode: " + contextCode);
 
-                    Boolean isStructuralError = metaData.getProjections().get(MetaData.Projection.EXIT_STATUS) != null &&
-                            metaData.getProjections().get(MetaData.Projection.EXIT_STATUS).equals(MetaData.EXIT_STATUS_FAILURE);
+                    Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
                     String annotations="";
                     if (isStructuralError) {

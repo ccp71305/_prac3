@@ -26,6 +26,7 @@ public class MetaData implements WorkflowAware {
     public static final String EXIT_STATUS_SUCCESS = "success";
     public static final String EXIT_STATUS_FAILURE = "failure";
     public static final String EXIT_STATUS_SCHEDULED_FOR_RETRY = "scheduledForRetry";
+    public static final String EXIT_STATUS = "exitStatus";
     private String messageId;
     private String workflowId;
     private String rootWorkflowId;
@@ -77,7 +78,6 @@ public class MetaData implements WorkflowAware {
         public static final String TARGET_ID = "targetId";
         public static final String TARGET_TYPE = "targetType";
         public static final String CONTEXT_CODE = "contextCode";
-        public static final String EXIT_STATUS = "exitStatus";
         public static final String CANONICAL_JSON = "canonicalJson";
         public static final String RECIPIENT_EMAIL_ID = "recipientEmailId";
         public static final String EDIID = "ediId";
