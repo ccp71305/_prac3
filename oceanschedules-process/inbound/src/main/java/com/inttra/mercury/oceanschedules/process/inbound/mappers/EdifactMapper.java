@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactQualifier;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -32,6 +33,10 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     private final static String NO_CONTENT = "Content from Edifact to JSON Mapped file has no content";
     private final static String NO_SCHEDULES = "No schedules were found in Edifact to JSON Mapped file";
     private final static String NO_PORTS = "No ports found";
+    private final static String INVALID_NAD_CODE_QUALIFIER = "Invalid NAD code qualifier, skipping schedule";
+    private final static String INVALID_NAD_IDENTIFICATION_CODE = "Invalid NAD identification code, skipping schedule";
+    private final static String INVALID_NAD_RESPONSIBLE_AGENCY_CODE = "Invalid NAD responsible agency code, skipping schedule";
+    private final static String INVALID_LOC_RESPONSIBLE_AGENCY_CODE = "Invalid LOC responsible agency code, skipping port";
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
     private final InformationLogger informationLogger;
@@ -56,7 +61,22 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
         }
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
         for (EdifactSchedule edifactSchedule : edifactSchedules) {
-            informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s",edifactSchedule.getConveyanceReferenceNumber()));
+            informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", edifactSchedule.getConveyanceReferenceNumber()));
+            if (edifactSchedule.getNadCodeQualifier() != null &&
+                    !EdifactQualifier.NAD_CODE_QUALIFIER.getAttribute().equalsIgnoreCase(edifactSchedule.getNadCodeQualifier())) {
+                informationLogger.addErrorLog(INVALID_NAD_CODE_QUALIFIER);
+                continue;
+            }
+            if (edifactSchedule.getNadIdentificationCode() != null &&
+                    !EdifactQualifier.NAD_IDENTIFICATION_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadIdentificationCode())) {
+                informationLogger.addErrorLog(INVALID_NAD_IDENTIFICATION_CODE);
+                continue;
+            }
+            if (edifactSchedule.getNadResponsibleAgencyCode() != null &&
+                    !EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode())) {
+                informationLogger.addErrorLog(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
+                continue;
+            }
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
             setCanonicalScheduleValues(edifactSchedule, canonicalSchedule);
             edifactCanonicalScheduleResolver.resolveEdifactCanonicalSchedule().accept(edifactSchedule, canonicalSchedule);
@@ -75,6 +95,11 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
         if (edifactSchedule.getPorts() != null) {
             List<Port> ports = new ArrayList<>();
             for (EdifactPort edifactPort : edifactSchedule.getPorts()) {
+                if (edifactPort.getLocResponsibleAgencyCode() != null &&
+                        !EdifactQualifier.LOC_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactPort.getLocResponsibleAgencyCode())) {
+                    informationLogger.addErrorLog(INVALID_LOC_RESPONSIBLE_AGENCY_CODE);
+                    continue;
+                }
                 Port port = new Port();
                 port.setUnLocCode(edifactPort.getUnLocCode());
                 port.setName(edifactPort.getName());

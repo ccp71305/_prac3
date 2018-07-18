@@ -32,5 +32,8 @@ public class EdifactSchedule implements Serializable {
     private List<EdifactVoyage> voyageNumbers;
     private List<String> serviceName;
     private List<EdifactPort> ports;
+    private String nadCodeQualifier;
+    private String nadIdentificationCode;
+    private String nadResponsibleAgencyCode;
 
 }
