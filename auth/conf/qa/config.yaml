@@ -64,6 +64,8 @@ securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
+  activateUri: https://login-beta.inttra.com/migrate-user
+  activateLinkExpiryDays: 7
   resetPasswordUri: https://login-beta.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: no-reply@login-beta.inttra.com
