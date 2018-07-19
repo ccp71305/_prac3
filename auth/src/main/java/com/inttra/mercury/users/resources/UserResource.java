@@ -113,7 +113,7 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User requestedUser = userService.getUserById(userId);
 
-        if (userId == user.getUserId()) {
+        if (user.getUserId() != null && userId == user.getUserId()) {
             User updatedUser;
             if(requestedUser.isLegacyUser()) {
                 updatedUser = ptuiUserService.updateUser(user);

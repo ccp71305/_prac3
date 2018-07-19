@@ -139,7 +139,7 @@ public class UserResourceTest {
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
         urInstance = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService);
     }
