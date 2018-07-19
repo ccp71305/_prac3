@@ -5,6 +5,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
+import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -14,7 +16,6 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 
@@ -26,9 +27,12 @@ public class EdifactCanonicalScheduleResolverTest {
     @Mocked
     private InformationLogger informationLogger;
 
+    @Mocked
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
+
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
     }
 
     @Test
@@ -700,5 +704,24 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         Assert.assertEquals("Expected Ports size to be 2", 2, canonicalScheduleList.get(0).getPorts().size());
+    }
+
+    @Test
+    public void testDeletedScheduleSuccess() throws IOException {
+        System.out.println("testDeletedScheduleSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"1\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\"\n" +
+                "}]\n" +
+                "}";
+        new Expectations() {{
+            saveDeletedScheduleUtil.saveDeleteEdifactSchedule((List)any);
+            times = 1;
+        }};
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected No schedules", 0, canonicalScheduleList.size());
     }
 }

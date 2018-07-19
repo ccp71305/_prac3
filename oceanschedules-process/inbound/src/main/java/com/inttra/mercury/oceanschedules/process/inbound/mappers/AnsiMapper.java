@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiActionType;
@@ -41,11 +42,14 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     private final static String INVALID_DATE_TYPE = "Invalid date type was received: %s";
     private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
     private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
+    private final SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Inject
-    public AnsiMapper(InformationLogger informationLogger) {
+    public AnsiMapper(InformationLogger informationLogger,
+                      SaveDeletedScheduleUtil saveDeletedScheduleUtil) {
         super(informationLogger);
         this.informationLogger = informationLogger;
+        this.saveDeletedScheduleUtil = saveDeletedScheduleUtil;
     }
 
     /**
@@ -88,13 +92,24 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
      * @return List of CanonicalSchedule
      */
     private List<CanonicalSchedule> mapAnsiToCanonical(List<AnsiSchedule> ansiSchedules) {
-        return ansiSchedules.parallelStream()
-                .map(this::createCanonicalSchedule)
-                .collect(Collectors.toList());
+        List<AnsiSchedule> schedulesMarkedForDelete = new ArrayList<>();
+        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
+        for (AnsiSchedule ansiSchedule : ansiSchedules) {
+            informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", ansiSchedule.getConveyanceReferenceNumber()));
+            if (ansiSchedule.getActionType() != null &&
+                    AnsiActionType.CANCELLATION.getAttribute().equalsIgnoreCase(ansiSchedule.getActionType())) {
+                schedulesMarkedForDelete.add(ansiSchedule);
+                continue;
+            }
+            canonicalSchedules.add(createCanonicalSchedule(ansiSchedule));
+        }
+        if (schedulesMarkedForDelete.size() > 0) {
+            saveDeletedScheduleUtil.saveDeleteAnsiSchedule(schedulesMarkedForDelete);
+        }
+        return canonicalSchedules;
     }
 
     private CanonicalSchedule createCanonicalSchedule(AnsiSchedule ansiSchedule) {
-        informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", ansiSchedule.getConveyanceReferenceNumber()));
         CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
         canonicalSchedule.setInterchangeTimestamp(convertInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp()));
         canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());
