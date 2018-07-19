@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
@@ -60,6 +61,7 @@ public class DeleteSchedule {
             PortPairSchedule portPairSchedule = new PortPairSchedule();
             portPairSchedule.setScacCode(scacCode);
             portPairSchedule.setConveyanceReferenceNumber(conveyanceReferenceNumber);
+            portPairSchedule.setActionType(ActionType.CANCELLATION.getAttribute());
             portPairSchedules.add(portPairSchedule);
         }
     }
