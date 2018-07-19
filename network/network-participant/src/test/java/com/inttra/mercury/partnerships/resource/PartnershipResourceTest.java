@@ -57,7 +57,7 @@ public class PartnershipResourceTest {
             Assert.assertTrue(true);
         }catch (WebApplicationException pe) {
             pe.printStackTrace();
-            Assert.assertTrue(false);
+            Assert.assertTrue(false );
         }
 
     }
