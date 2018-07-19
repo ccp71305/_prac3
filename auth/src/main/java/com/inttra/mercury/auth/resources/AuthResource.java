@@ -383,6 +383,12 @@ public class AuthResource {
     private Token generateTokenForUser(User inttraUser, String grantType) {
         Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
         token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
+
+        List<String> migratedModules = userService.getMigratedModulesForCompany(inttraUser.getCompanyId());
+        if (migratedModules.contains("Booking")) {
+            token.setForceSecurityUpgrade(true);
+        }
+
         return token;
     }
 
