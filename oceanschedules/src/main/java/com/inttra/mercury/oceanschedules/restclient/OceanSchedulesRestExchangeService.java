@@ -10,12 +10,15 @@ import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.controller.CarrierRequestTimerFilter;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import lombok.extern.slf4j.Slf4j;
-
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
@@ -24,11 +27,7 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class is the entry point for handling restful api calls. It requires ServiceDiscoveryConfig
@@ -55,6 +54,9 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
         this.authorizationService = authorizationService;
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
+        CarrierRequestTimerFilter carrierRequestTimerFilter = new CarrierRequestTimerFilter();
+        carrierRequestTimerFilter.setSubscribedCarrierUris(oceanSchedulesConfig.getServiceDiscovery().getCarrierResources());
+        client.register(carrierRequestTimerFilter);
         this.client = client;
         for (ResourceOwner owner : ResourceOwner.values()) {
             authRequestOwnerLocks.put(owner.getOwner(), owner);
@@ -337,6 +339,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     /**
      * Converts a serviceConfig object to a Request URL, as a string
+     *
      * @param serviceConfig - Service API configuration
      * @return String
      */

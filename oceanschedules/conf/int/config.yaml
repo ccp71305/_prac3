@@ -32,7 +32,7 @@ apiBehavior:
   restClientRetryCount: 1
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -41,6 +41,8 @@ logging:
     "org.coursera.metrics.datadog.transport":
       level: ERROR
     "com.amazonaws":
+      level: ERROR
+    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
       level: ERROR
   appenders:
     - type: console
