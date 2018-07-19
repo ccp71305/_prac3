@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -157,7 +157,7 @@ public class ElasticSearchUtil {
      * @throws IOException
      * @throws InterruptedException
      */
-    public String createCarrierDatetimeIndex(String scac, LocalDateTime processDatetime) throws IOException, InterruptedException {
+    public String createCarrierDatetimeIndex(String scac, ZonedDateTime processDatetime) throws IOException, InterruptedException {
         String processDatetimeAsString = INDEX_DATE_TIME_FORMATTER.format(processDatetime);
         String indexName = createIndexName(scac, processDatetimeAsString);
 
