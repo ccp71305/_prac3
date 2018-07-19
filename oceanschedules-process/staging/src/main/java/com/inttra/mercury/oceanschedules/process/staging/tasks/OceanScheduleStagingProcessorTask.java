@@ -110,7 +110,7 @@ public class OceanScheduleStagingProcessorTask {
                 S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
                 String logPath = getLogPath(projections, processDate, s3Config.getS3LogPath());
                 String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);
-                publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key);
+                publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key, scac);
             }
         }
     }
@@ -173,7 +173,8 @@ public class OceanScheduleStagingProcessorTask {
                                       final Message message,
                                       final Event startRunEvent,
                                       final boolean result,
-                                      final String key) {
+                                      final String key,
+                                      final String scac) {
         String status;
         if (result) {
             status = SUCCESS;
@@ -181,6 +182,7 @@ public class OceanScheduleStagingProcessorTask {
             status = FAILURE;
         }
         final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
+                .put("scac", scac)
                 .put("osProcess", STAGING_AND_LOADER_PROCESS)
                 .put("osComponent", STAGING)
                 .put("processResultS3Location", key)
@@ -222,12 +224,8 @@ public class OceanScheduleStagingProcessorTask {
         if (!Strings.isNullOrEmpty(processDate)) {
             logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
         }
-        if (projections.containsKey(SCAC)) {
-            if (Strings.isNullOrEmpty(projections.get(SCAC))) {
-                return logPath;
-            } else {
-                return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(SCAC);
-            }
+        if (projections.containsKey(SCAC) && !Strings.isNullOrEmpty(projections.get(SCAC))) {
+            return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(SCAC);
         }
         return logPath;
     }
