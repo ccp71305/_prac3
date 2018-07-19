@@ -90,9 +90,8 @@ public class BookingProcessorTask {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
-                    String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-
-                    log.debug("ResponseString" + responseString);
+                    String responseString;
+                    String annotations = "";
 
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
@@ -100,11 +99,14 @@ public class BookingProcessorTask {
 
                     Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
-                    String annotations="";
                     if (isStructuralError) {
-                        String canonicalJson = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON));
-                        annotations = responseString;
-                        responseString = canonicalJson;
+                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON));
+                        log.debug("ResponseString" + responseString);
+                        annotations = s3WorkspaceService.getContent(bucketName, fileName);
+                        log.debug("Annotations" + annotations);
+                    } else {
+                        responseString = s3WorkspaceService.getContent(bucketName, fileName);
+                        log.debug("ResponseString" + responseString);
                     }
 
                     /**
@@ -118,13 +120,14 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
-                            if (isStructuralError) {
-                                throw new StructuralValidationException(responseString, annotations, customerRequest);
-                            }
-
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
                                 return true;
+                            }
+
+                            //Throw error for struct validations
+                            if (isStructuralError) {
+                                throw new StructuralValidationException(responseString, annotations, customerRequest);
                             }
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
@@ -156,13 +159,14 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
-                            if (isStructuralError) {
-                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
-                            }
-
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
                                 return true;
+                            }
+
+                            //Throw error for struct validations
+                            if (isStructuralError) {
+                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
                             }
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
