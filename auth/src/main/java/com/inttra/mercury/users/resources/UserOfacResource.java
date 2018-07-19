@@ -80,17 +80,16 @@ public class UserOfacResource {
         userService.checkOFACHit(User.builder().userId(userOfacStatus.getUserId()).firstName(userOfacStatus.getFirstName())
                 .middleName(userOfacStatus.getMiddleName()).surName(userOfacStatus.getSurName()).build(), loggedInUser.getId());
 
-        userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
-        userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getId()));
-        persistenceLayer.updateUserOfacStatus(userOfacStatus);
-
         User user = userService.getUserById(userId);
         user.setFirstName(userOfacStatus.getFirstName());
         user.setSurName(userOfacStatus.getSurName());
         user.setMiddleName(userOfacStatus.getMiddleName());
         userService.updateUser(userId, user);
-
         userService.sendActivationEmail(user);
+
+        userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+        userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getId()));
+        persistenceLayer.updateUserOfacStatus(userOfacStatus);
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 
