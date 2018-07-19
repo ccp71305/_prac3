@@ -20,7 +20,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,7 +36,7 @@ public class ElasticSearchUtilTest {
     private final String separator = ElasticSearchUtil.INDEX_SEPARATOR;
     private final String scac = "scac";
     private final String indexPrefix = "os_data";
-    private final LocalDateTime processDatetime = LocalDateTime.now();
+    private final ZonedDateTime processDatetime = ZonedDateTime.now(ZoneId.of("UTC"));
     private final String currentIndexName = indexPrefix + separator + scac + separator + ElasticSearchUtil.INDEX_DATE_TIME_FORMATTER.format(processDatetime);
 
     private final String key1 = indexPrefix + separator + scac + separator + "20180201123456";

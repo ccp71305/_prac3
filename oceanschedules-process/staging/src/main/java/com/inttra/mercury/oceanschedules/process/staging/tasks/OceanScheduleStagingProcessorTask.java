@@ -12,12 +12,15 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
-import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -41,14 +44,19 @@ public class OceanScheduleStagingProcessorTask {
     private final ExceptionEventHandler exceptionEventHandler;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
+    private final static String CONTEXT_CODE = "contextCode";
+    private final static String PUBLISH_SCHEDULE = "publishSchedule";
+    private final static String SCAC = "scac";
+    private final static String STAGING = "staging";
+    private final static String STAGING_AND_LOADER_PROCESS = "stagingAndLoaderProcess";
 
     @Inject
     public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
-            OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-            StagedPortPairProcessor stagedPortPairProcessor,
-            EventLogger eventLogger,
-            InformationLogger informationLogger,
-            ExceptionEventHandler exceptionEventHandler) {
+                                             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+                                             StagedPortPairProcessor stagedPortPairProcessor,
+                                             EventLogger eventLogger,
+                                             InformationLogger informationLogger,
+                                             ExceptionEventHandler exceptionEventHandler) {
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
@@ -68,19 +76,27 @@ public class OceanScheduleStagingProcessorTask {
         Event startRunEvent = null;
         boolean result = false;
         boolean workflowResult = true;
-        String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+        Map<String, String> projections = new HashMap<>();
         try {
             message = getMessage(messages);
             metaData = getMetaData(message);
             runId = UUID.randomUUID().toString();
             rootWorkflowId = UUID.randomUUID().toString();
-            initialMetaData = buildInitialMetaData(rootWorkflowId, metaData);
+            if (metaData.getProjections() != null) {
+                projections = metaData.getProjections();
+                projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
+            } else {
+                informationLogger.addErrorLog("No Projections found in Metadata");
+                throw new IllegalArgumentException("No Projections found in Metadata");
+            }
+            initialMetaData = buildInitialMetaData(rootWorkflowId, projections);
             startRunEvent = publishStartRunEvent(initialMetaData, message, runId);
             informationLogger.addInfoLog(String.format("Start Event - Staging Published with RunID: %s", runId));
             publishStartWorkflowEvent(initialMetaData, message, workflowResult);
             informationLogger.addInfoLog(String.format("Workflow Event - Staging Published with RootWorkflowID: %s", rootWorkflowId));
             messageId = getMessageId(metaData);
-            scac = getScac(metaData, messageId);
+            scac = getScac(projections, messageId);
             informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
             stagedPortPairProcessor.process(scac);
             sendOsLoaderMessage(initialMetaData);
@@ -92,7 +108,7 @@ public class OceanScheduleStagingProcessorTask {
             if (metaData != null && startRunEvent != null) {
                 informationLogger.addInfoLog(String.format("Close Event - Staging Published with RunID: %s", runId));
                 S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
-                String logPath = getLogPath(metaData, processDate, s3Config.getS3LogPath());
+                String logPath = getLogPath(projections, processDate, s3Config.getS3LogPath());
                 String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);
                 publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key);
             }
@@ -126,16 +142,15 @@ public class OceanScheduleStagingProcessorTask {
         return messageId;
     }
 
-    private String getScac(MetaData metaData, String messageId) {
-        Projection projections = metaData.getProjections();
-        if (projections == null) {
-            throw new NullPointerException("Projection is missing from meta data for message " + messageId);
+    private String getScac(Map<String, String> projections, String messageId) {
+        if (projections.containsKey(SCAC)) {
+            String scac = projections.get(SCAC);
+            if (Strings.isNullOrEmpty(scac)) {
+                throw new IllegalArgumentException("SCAC code is missing from meta data for message " + messageId);
+            }
+            return scac;
         }
-        String scac = projections.getScac();
-        if (Strings.isNullOrEmpty(scac)) {
-            throw new NullPointerException("SCAC code is missing from meta data for message " + messageId);
-        }
-        return scac;
+        throw new IllegalArgumentException("SCAC code is missing from meta data for message " + messageId);
     }
 
     private void sendOsLoaderMessage(MetaData stagingMetaData) throws IOException {
@@ -155,17 +170,21 @@ public class OceanScheduleStagingProcessorTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-            final Message message,
-            final Event startRunEvent,
-            final boolean result,
-            final String key) {
+                                      final Message message,
+                                      final Event startRunEvent,
+                                      final boolean result,
+                                      final String key) {
         String status;
         if (result) {
             status = SUCCESS;
         } else {
             status = FAILURE;
         }
-        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("osStagingStatus", status).build();
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
+                .put("osProcess", STAGING_AND_LOADER_PROCESS)
+                .put("osComponent", STAGING)
+                .put("processResultS3Location", key)
+                .put("osStagingStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
@@ -186,7 +205,7 @@ public class OceanScheduleStagingProcessorTask {
         );
     }
 
-    private MetaData buildInitialMetaData(final String rootWorkflowId, final MetaData stagingMetaData) {
+    private MetaData buildInitialMetaData(final String rootWorkflowId, final Map<String, String> projections) {
         return new MetaData(
                 UUID.randomUUID().toString(),
                 rootWorkflowId,
@@ -195,18 +214,21 @@ public class OceanScheduleStagingProcessorTask {
                 null,
                 null,
                 null,
-                stagingMetaData.getProjections()
+                projections
         );
     }
 
-    private String getLogPath(MetaData metaData, String processDate, String logPath){
-        Projection projection = metaData.getProjections();
+    private String getLogPath(Map<String, String> projections, String processDate, String logPath) {
         if (!Strings.isNullOrEmpty(processDate)) {
             logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
         }
-        if (projection == null || Strings.isNullOrEmpty(projection.getScac())) {
-            return logPath;
+        if (projections.containsKey(SCAC)) {
+            if (Strings.isNullOrEmpty(projections.get(SCAC))) {
+                return logPath;
+            } else {
+                return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(SCAC);
+            }
         }
-        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getScac();
+        return logPath;
     }
 }
