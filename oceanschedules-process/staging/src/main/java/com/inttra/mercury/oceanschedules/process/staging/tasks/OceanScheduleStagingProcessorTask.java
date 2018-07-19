@@ -194,6 +194,7 @@ public class OceanScheduleStagingProcessorTask {
                 rootWorkflowId,
                 null,
                 null,
+                null,
                 stagingMetaData.getProjections()
         );
     }

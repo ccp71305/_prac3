@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Assert;
@@ -68,6 +69,8 @@ public class CanonicalScheduleResolverTest {
     @Mocked
     private GeographyService geographyService;
 
+    @Mocked
+    private DeleteSchedule deleteSchedule;
 
     @Mocked
     private InformationLogger informationLogger;
@@ -88,7 +91,7 @@ public class CanonicalScheduleResolverTest {
 
     @Before
     public void setUp() throws IOException {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, deleteSchedule);
         canonicalScheduleResolver = new CanonicalScheduleResolver(networkParticipantServiceImpl, geographyService);
         canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
 

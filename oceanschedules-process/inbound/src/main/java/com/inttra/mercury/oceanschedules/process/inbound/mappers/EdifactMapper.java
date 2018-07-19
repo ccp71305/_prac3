@@ -13,7 +13,9 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactVoyage;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactQualifier;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
 import lombok.extern.slf4j.Slf4j;
@@ -46,11 +48,15 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
     private final InformationLogger informationLogger;
+    private final DeleteSchedule deleteSchedule;
 
     @Inject
-    public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver, InformationLogger informationLogger) {
+    public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver,
+                         InformationLogger informationLogger,
+                         DeleteSchedule deleteSchedule) {
         this.edifactCanonicalScheduleResolver = edifactCanonicalScheduleResolver;
         this.informationLogger = informationLogger;
+        this.deleteSchedule = deleteSchedule;
     }
 
     @Override
@@ -65,37 +71,20 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             informationLogger.addWarnLog(NO_SCHEDULES);
             return new ArrayList<>();
         }
+        List<EdifactSchedule> schedulesMarkedForDelete = new ArrayList<>();
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
         for (EdifactSchedule edifactSchedule : edifactSchedules) {
             informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", edifactSchedule.getConveyanceReferenceNumber()));
-            if (edifactSchedule.getVoyageNumbers() != null &&
-                    checkVoyageCount(edifactSchedule.getVoyageNumbers())) {
-                informationLogger.addErrorLog(MULTIPLE_VOYAGE_NUMBER_PROVIDED);
-                continue;
-            }
-            if (edifactSchedule.getVoyageNumbers() != null &&
-                    checkAlternateVoyageCount(edifactSchedule.getVoyageNumbers())) {
-                informationLogger.addErrorLog(MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED);
-                continue;
-            }
-            if (edifactSchedule.getNadCodeQualifier() != null &&
-                    !EdifactQualifier.NAD_CODE_QUALIFIER.getAttribute().equalsIgnoreCase(edifactSchedule.getNadCodeQualifier())) {
-                informationLogger.addErrorLog(INVALID_NAD_CODE_QUALIFIER);
-                continue;
-            }
-            if (edifactSchedule.getNadResponsibleAgencyCode() != null &&
-                    !EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode())) {
-                informationLogger.addErrorLog(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
-            }
-            if (edifactSchedule.getLloydsResponsibleAgencyCode() != null &&
-                    !EdifactQualifier.LLOYDS_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getLloydsResponsibleAgencyCode())) {
-                informationLogger.addErrorLog(INVALID_LLOYDS_RESPONSIBLE_AGENCY_CODE);
+            if (invalidScheduleOrDeleted(edifactSchedule, schedulesMarkedForDelete)) {
                 continue;
             }
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
             setCanonicalScheduleValues(edifactSchedule, canonicalSchedule);
             edifactCanonicalScheduleResolver.resolveEdifactCanonicalSchedule().accept(edifactSchedule, canonicalSchedule);
             canonicalSchedules.add(canonicalSchedule);
+        }
+        if (schedulesMarkedForDelete.size() > 0) {
+            deleteSchedule.deleteEdifactSchedule(schedulesMarkedForDelete);
         }
         return canonicalSchedules;
     }
@@ -154,5 +143,38 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
         return edifactVoyageList.stream().filter(Objects::nonNull)
                 .filter(edifactVoyage -> EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(edifactVoyage.getVoyageType()))
                 .count() > 1;
+    }
+
+    private boolean invalidScheduleOrDeleted(EdifactSchedule edifactSchedule, List<EdifactSchedule> schedulesMarkedForDelete) {
+        if (edifactSchedule.getActionType() != null &&
+                EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
+            schedulesMarkedForDelete.add(edifactSchedule);
+            return true;
+        }
+        if (edifactSchedule.getVoyageNumbers() != null &&
+                checkVoyageCount(edifactSchedule.getVoyageNumbers())) {
+            informationLogger.addErrorLog(MULTIPLE_VOYAGE_NUMBER_PROVIDED);
+            return true;
+        }
+        if (edifactSchedule.getVoyageNumbers() != null &&
+                checkAlternateVoyageCount(edifactSchedule.getVoyageNumbers())) {
+            informationLogger.addErrorLog(MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED);
+            return true;
+        }
+        if (edifactSchedule.getNadCodeQualifier() != null &&
+                !EdifactQualifier.NAD_CODE_QUALIFIER.getAttribute().equalsIgnoreCase(edifactSchedule.getNadCodeQualifier())) {
+            informationLogger.addErrorLog(INVALID_NAD_CODE_QUALIFIER);
+            return true;
+        }
+        if (edifactSchedule.getLloydsResponsibleAgencyCode() != null &&
+                !EdifactQualifier.LLOYDS_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getLloydsResponsibleAgencyCode())) {
+            informationLogger.addErrorLog(INVALID_LLOYDS_RESPONSIBLE_AGENCY_CODE);
+            return true;
+        }
+        if (edifactSchedule.getNadResponsibleAgencyCode() != null &&
+                !EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode())) {
+            informationLogger.addWarnLog(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
+        }
+        return false;
     }
 }
