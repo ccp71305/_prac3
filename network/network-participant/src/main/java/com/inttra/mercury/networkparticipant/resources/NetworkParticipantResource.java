@@ -176,7 +176,12 @@ public class NetworkParticipantResource {
 
         try {
             ModuleType.valueOf(module.getModule());
-            networkParticipantService.migrateModule(ParticipantModule.builder().networkParticipantId(id).module(module.getModule()).migrated(true).migratedDate(new Date()).build());
+            if (module.getMigratedDate() == null) {
+                module.setMigratedDate(new Date());
+            }
+            networkParticipantService.migrateModule(ParticipantModule.builder()
+                    .networkParticipantId(id).module(module.getModule()).migrated(true)
+                    .migratedDate(module.getMigratedDate()).build());
         } catch (IllegalArgumentException iae) {
             throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }

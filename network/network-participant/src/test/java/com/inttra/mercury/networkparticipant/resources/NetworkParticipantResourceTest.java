@@ -20,11 +20,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.sql.Date;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
@@ -249,6 +245,13 @@ public class NetworkParticipantResourceTest {
 
         NetworkParticipant networkParticipant2 = instance.unmigrateModule(120, ParticipantModule.builder().module("Booking").build());
         Assert.assertEquals(0, networkParticipant2.getModuleStatus().size());
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_YEAR, 10);
+
+        NetworkParticipant networkParticipant3 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migratedDate(calendar.getTime()).build());
+        Assert.assertEquals("Booking", networkParticipant3.getModuleStatus().get(0).getModule());
+
     }
 
     @Test
