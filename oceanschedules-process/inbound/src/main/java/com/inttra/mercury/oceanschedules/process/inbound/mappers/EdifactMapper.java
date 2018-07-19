@@ -38,10 +38,11 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     private final static String NO_SCHEDULES = "No schedules were found in Edifact to JSON Mapped file";
     private final static String NO_PORTS = "No ports found";
     private final static String INVALID_NAD_CODE_QUALIFIER = "Invalid NAD code qualifier, skipping schedule";
-    private final static String INVALID_NAD_RESPONSIBLE_AGENCY_CODE = "Invalid NAD responsible agency code, skipping schedule";
+    private final static String INVALID_NAD_RESPONSIBLE_AGENCY_CODE = "Invalid NAD responsible agency code";
     private final static String INVALID_LOC_RESPONSIBLE_AGENCY_CODE = "Invalid LOC responsible agency code, skipping port";
     private final static String INVALID_LLOYDS_RESPONSIBLE_AGENCY_CODE = "Invalid Lloyds responsible agency code, skipping schedule";
-    private final static String MULTIPLE_VON_PROVIDED = "Multiple VON provided, skipping schedule";
+    private final static String MULTIPLE_VOYAGE_NUMBER_PROVIDED = "Multiple Voyage Numbers provided, skipping schedule";
+    private final static String MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED = "Multiple Alternate Voyage Numbers provided, skipping schedule";
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
     private final InformationLogger informationLogger;
@@ -69,7 +70,12 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", edifactSchedule.getConveyanceReferenceNumber()));
             if (edifactSchedule.getVoyageNumbers() != null &&
                     checkVoyageCount(edifactSchedule.getVoyageNumbers())) {
-                informationLogger.addErrorLog(MULTIPLE_VON_PROVIDED);
+                informationLogger.addErrorLog(MULTIPLE_VOYAGE_NUMBER_PROVIDED);
+                continue;
+            }
+            if (edifactSchedule.getVoyageNumbers() != null &&
+                    checkAlternateVoyageCount(edifactSchedule.getVoyageNumbers())) {
+                informationLogger.addErrorLog(MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED);
                 continue;
             }
             if (edifactSchedule.getNadCodeQualifier() != null &&
@@ -80,7 +86,6 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             if (edifactSchedule.getNadResponsibleAgencyCode() != null &&
                     !EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode())) {
                 informationLogger.addErrorLog(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
-                continue;
             }
             if (edifactSchedule.getLloydsResponsibleAgencyCode() != null &&
                     !EdifactQualifier.LLOYDS_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getLloydsResponsibleAgencyCode())) {
@@ -142,6 +147,12 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     private boolean checkVoyageCount(List<EdifactVoyage> edifactVoyageList) {
         return edifactVoyageList.stream().filter(Objects::nonNull)
                 .filter(edifactVoyage -> EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(edifactVoyage.getVoyageType()))
+                .count() > 1;
+    }
+
+    private boolean checkAlternateVoyageCount(List<EdifactVoyage> edifactVoyageList) {
+        return edifactVoyageList.stream().filter(Objects::nonNull)
+                .filter(edifactVoyage -> EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(edifactVoyage.getVoyageType()))
                 .count() > 1;
     }
 }
