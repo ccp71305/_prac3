@@ -13,7 +13,8 @@ import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefault
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 
-import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -183,7 +184,7 @@ public class StagedPortPairProcessor {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             informationLogger.addInfoLog("OS Stage File Processor - Started");
-            final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(LocalDateTime.now());
+            final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
             final String stagingTempFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingTempPath();
