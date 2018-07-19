@@ -38,7 +38,7 @@ public class UserOfacResource {
     @GET
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<UserOfacStatus> getUserOfacStatus(@PathParam("userId") int userId) {
+    public List<UserOfacStatus> getUserOFACStatus(@PathParam("userId") int userId) {
         return persistenceLayer.getUserOfacStatusForUserId(userId);
     }
 
@@ -46,9 +46,9 @@ public class UserOfacResource {
     @Timed
     @Path("/override")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public UserOfacStatus overrideOfac(@Context SecurityContext securityContext,
-                             @PathParam("userId") Integer userId,
-                             UserOfacStatus userOfacStatus) {
+    public UserOfacStatus overrideOFAC(@Context SecurityContext securityContext,
+                                       @PathParam("userId") Integer userId,
+                                       UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -67,9 +67,9 @@ public class UserOfacResource {
     @Timed
     @Path("/recheck")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public UserOfacStatus recheckOfac(@Context SecurityContext securityContext,
-                            @PathParam("userId") Integer userId,
-                            UserOfacStatus userOfacStatus) {
+    public UserOfacStatus recheckOFAC(@Context SecurityContext securityContext,
+                                      @PathParam("userId") Integer userId,
+                                      UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
