@@ -177,7 +177,6 @@ public class UserResource {
     @GET
     @Timed
     @Path("/validate")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void validateLogin(@QueryParam("login") String loginName){
         if (userService.checkLoginExists(loginName)) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
