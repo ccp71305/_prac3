@@ -347,7 +347,7 @@ public class StagedPortPairProcessor {
                 previousDataset.printSchema();
             }
 
-            previousDataset = deletePortPairs(stagingDataset, previousDataset);
+            previousDataset = deletePortPairs(sparkSession, stagingDataset, previousDataset);
             return stagingDataset.union(previousDataset);
         }
         return stagingDataset;
@@ -520,15 +520,15 @@ public class StagedPortPairProcessor {
         return true;
     }
 
-    private Dataset<Row> deletePortPairs(Dataset<Row> stagingDataset, Dataset<Row> previousDataset) {
+    private Dataset<Row> deletePortPairs(SparkSession sparkSession, Dataset<Row> stagingDataset, Dataset<Row> previousDataset) {
         stagingDataset.persist(STORAGE_LEVEL);
         stagingDataset.createOrReplaceTempView("stagedPortPairs");
-        Dataset<Row> scheduleMarkedForDelete = stagingDataset.sparkSession().sql(String.format("Select * from stagedPortPairs sp where sp.actionType = '%s'", DELETE_ACTION_TYPE));
+        Dataset<Row> scheduleMarkedForDelete = sparkSession.sql(String.format("Select * from stagedPortPairs sp where sp.actionType = '%s'", DELETE_ACTION_TYPE));
         scheduleMarkedForDelete.persist(STORAGE_LEVEL);
         if (scheduleMarkedForDelete.count() > 0) {
             scheduleMarkedForDelete.createOrReplaceTempView("deleteSchedules");
             previousDataset.createOrReplaceTempView("previousSchedules");
-            previousDataset = previousDataset.sparkSession().sql("select * from previousSchedules ps where not exists (select 1 from deleteSchedules ds where ds.conveyanceReferenceNumber = ps.conveyanceReferenceNumber)");
+            previousDataset = sparkSession.sql("select * from previousSchedules ps where not exists (select 1 from deleteSchedules ds where ds.conveyanceReferenceNumber = ps.conveyanceReferenceNumber)");
         }
         return previousDataset;
     }
