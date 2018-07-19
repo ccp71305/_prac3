@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
-import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
@@ -13,7 +12,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import java.io.IOException;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,7 +46,8 @@ public class StagedPortPairProcessor {
 
     private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
     private static final String S3A_PREFIX = "s3a://";
-    private static final String REMOVE_ACTION_TYPE = "Reissue";
+    private static final String REISSUE_ACTION_TYPE = "Reissue";
+    private static final String DELETE_ACTION_TYPE = "Reissue";
     private static final String SPARK_APP_NAME = "osStageProcessor";
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
 
@@ -56,7 +56,7 @@ public class StagedPortPairProcessor {
 
     private static final String SQL_GET_MAX_REPROCESS_DATE = " select scacCode, max(TO_DATE(interchangeTimestamp)) maxDate " +
             " from " + PORT_PAIR_VIEW +
-            " where actionType = '" + REMOVE_ACTION_TYPE + "' " +
+            " where actionType = '" + REISSUE_ACTION_TYPE + "' " +
             " group by scacCode";
     private static final String SQL_REMOVE_OLD_DATA = " select pp.* " +
             " from " + PORT_PAIR_VIEW + " pp, " + MAX_DATES_VIEW + " md" +
