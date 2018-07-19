@@ -267,9 +267,9 @@ public class ElasticSearchUtil {
         List<String> scacIndices = getMatchingIndices(scac);
         if (scacIndices != null && scacIndices.size() > 0) {
             sortByAscendingOrder(scacIndices);
-            String mostRecentIndex = scacIndices.remove(0);
+            String lastIndexName = scacIndices.remove(scacIndices.size()-1);
             removeAliasFromIndices(alias, scacIndices);
-            assignAlias(alias, mostRecentIndex);
+            assignAlias(alias, lastIndexName);
         }
     }
 
