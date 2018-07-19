@@ -26,10 +26,7 @@ import org.apache.commons.lang.exception.ExceptionUtils;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -49,6 +46,8 @@ public class ScheduleProcessorTask {
     private final InformationLogger informationLogger;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
+    private final static String FORMAT_ID = "formatId";
+    private final static String EDI_ID = "ediId";
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -99,7 +98,12 @@ public class ScheduleProcessorTask {
                     informationLogger.addInfoLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
                     fileName = metaData.getFileName();
-                    envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                    if (metaData.getProjections() != null) {
+                        Map<String, String> projections = metaData.getProjections();
+                        if (projections.containsKey(FORMAT_ID)) {
+                            envelopeCode = getEnvelopeCode(projections.get(FORMAT_ID));
+                        }
+                    }
                     informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
@@ -175,14 +179,18 @@ public class ScheduleProcessorTask {
         );
     }
 
-    private String getLogPath(MetaData metaData, String processDate, String logPath){
-        Projection projection = metaData.getProjections();
+    private String getLogPath(MetaData metaData, String processDate, String logPath) {
+        Map<String, String> projections = metaData.getProjections();
         if (!Strings.isNullOrEmpty(processDate)) {
             logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
         }
-        if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
-            return logPath;
+        if (projections.containsKey(EDI_ID)) {
+            if (Strings.isNullOrEmpty(projections.get(EDI_ID))) {
+                return logPath;
+            } else {
+                return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(EDI_ID);
+            }
         }
-        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getEdiId();
+        return logPath;
     }
 }

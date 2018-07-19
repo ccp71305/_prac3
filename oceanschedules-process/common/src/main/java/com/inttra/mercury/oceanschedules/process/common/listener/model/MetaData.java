@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.Map;
+
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @AllArgsConstructor
@@ -20,6 +22,6 @@ public class MetaData implements WorkflowAware {
     private String parentWorkflowId;
     private String bucket;
     private String fileName;
-    private Projection projections;
+    private Map<String, String> projections;
 
 }
