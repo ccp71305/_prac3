@@ -56,11 +56,8 @@ public class UserRolesResource {
         User user = userService.getUserById(userId);
 
         for (UserRole userRole : userRoles) {
-            if (!(userRole.getUserId() == userId) ||
-                    userRole.getInttraCompanyId().equals(0) ||
-                    isRoleTypeMismatch(userRole.getType())) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
+            userRole.setUserId(userId);
+            userRole.setInttraCompanyId(user.getCompanyId());
         }
 
         List<UserRole> networkRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(NETWORK_ROLE_TYPE)).collect(Collectors.toList());

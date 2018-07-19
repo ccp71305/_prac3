@@ -112,21 +112,20 @@ public class UserResource {
     public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User requestedUser = userService.getUserById(userId);
+        user.setUserId(userId);
 
-        if (userId == user.getUserId()) {
-            User updatedUser;
-            if(requestedUser.isLegacyUser()) {
-                updatedUser = ptuiUserService.updateUser(user);
-            } else {
-                updatedUser = persistenceLayer.updateUser(user);
-            }
-            if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
-                suspendUser(updatedUser);
-            }
-            return userService.getUserById(userId);
+        User updatedUser;
+        if(requestedUser.isLegacyUser()) {
+            updatedUser = ptuiUserService.updateUser(user);
         } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            updatedUser = persistenceLayer.updateUser(user);
         }
+
+        if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
+            suspendUser(updatedUser);
+        }
+
+        return userService.getUserById(userId);
     }
 
     @POST
