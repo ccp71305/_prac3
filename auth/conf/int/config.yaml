@@ -40,7 +40,7 @@ logging:
       level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 partnerDetails:
   - partnerName: odex
@@ -98,7 +98,7 @@ ptuiConfig:
   createUserURL: https://www.alpha.inttra.com/portal/delphi/user/create
   updateUserURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
   getRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/update
   adminUserId: qaadmin
   adminPassword: password
   networkAuthURL: https://api-alpha.inttra.com/auth

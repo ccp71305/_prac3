@@ -21,6 +21,9 @@ public interface PartnershipMapper {
             "VALUES(#{sourceNetworkParticipantId}, #{targetNetworkParticipantId}, #{lastModifiedDateUtc}, #{lastModifiedBy})")
     void addParticipantPartnership(Partnership partnerships);
 
+    @Select("select count(*) from Network.ParticipantPartnerships where sourceParticipantId=#{sourceNetworkParticipantId} and targetParticipantId=#{targetNetworkParticipantId}")
+    Integer checkPartnershipExists(Partnership partnership);
+
     @Delete("DELETE from Network.ParticipantPartnerships where sourceParticipantId = #{sourceNetworkParticipantId} and targetParticipantId = #{targetNetworkParticipantId}")
     void deleteParticipantPartnership(Partnership partnership);
 }

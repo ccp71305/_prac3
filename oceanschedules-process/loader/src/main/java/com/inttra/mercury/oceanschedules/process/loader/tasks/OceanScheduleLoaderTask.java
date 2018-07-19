@@ -12,11 +12,12 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
-import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
+
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,13 +40,16 @@ public class OceanScheduleLoaderTask {
     private final InformationLogger informationLogger;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
+    private final static String SCAC = "scac";
+    private final static String LOADER = "loader";
+    private final static String STAGING_AND_LOADER_PROCESS = "stagingAndLoaderProcess";
 
     @Inject
     public OceanScheduleLoaderTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-            TransshipmentAndUploadTask transshipmentAndUploadTask,
-            ExceptionEventHandler exceptionEventHandler,
-            EventLogger eventLogger,
-            InformationLogger informationLogger) {
+                                   TransshipmentAndUploadTask transshipmentAndUploadTask,
+                                   ExceptionEventHandler exceptionEventHandler,
+                                   EventLogger eventLogger,
+                                   InformationLogger informationLogger) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.transshipmentAndUploadTask = transshipmentAndUploadTask;
         this.eventLogger = eventLogger;
@@ -63,14 +67,21 @@ public class OceanScheduleLoaderTask {
                 Event startRunEvent = null;
                 boolean result = false;
                 String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+                Map<String, String> projections = new HashMap<>();
                 try {
                     metaData = getMetaData(message);
                     informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
                     runId = UUID.randomUUID().toString();
+                    if (metaData.getProjections() != null) {
+                        projections = metaData.getProjections();
+                    } else {
+                        informationLogger.addErrorLog("No Projections found in Metadata");
+                        throw new IllegalArgumentException("No Projections found in Metadata");
+                    }
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
                     informationLogger.addInfoLog(String.format("Start Event - Loader Published with RunID: %s", runId));
                     messageId = getMessageId(metaData);
-                    scac = getScac(metaData, messageId);
+                    scac = getScac(projections, messageId);
                     informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
                     transshipmentAndUploadTask.process(scac);
                     result = true;
@@ -82,7 +93,7 @@ public class OceanScheduleLoaderTask {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Loader Published with RunID: %s", runId));
                         S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
-                        String logPath = getLogPath(metaData, processDate, s3Config.getS3LogPath());
+                        String logPath = getLogPath(projections, processDate, s3Config.getS3LogPath());
                         String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, message, startRunEvent, result, key);
                     }
@@ -107,16 +118,15 @@ public class OceanScheduleLoaderTask {
         return messageId;
     }
 
-    private String getScac(MetaData metaData, String messageId) {
-        Projection projections = metaData.getProjections();
-        if (projections == null) {
-            throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
+    private String getScac(Map<String, String> projections, String messageId) {
+        if (projections.containsKey(SCAC)) {
+            String scac = projections.get(SCAC);
+            if (Strings.isNullOrEmpty(scac)) {
+                throw new NullPointerException("SCAC code is missing from meta data for message " + messageId);
+            }
+            return scac;
         }
-        String scac = projections.getScac();
-        if (Strings.isNullOrEmpty(scac)) {
-            throw new NullPointerException("Projetion containing a SCAC code is missing from meta data for message " + messageId);
-        }
-        return scac;
+        throw new NullPointerException("SCAC code is missing from meta data for message " + messageId);
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
@@ -130,17 +140,21 @@ public class OceanScheduleLoaderTask {
     }
 
     private void publishCloseRunEvent(final MetaData metaData,
-            final Message message,
-            final Event startRunEvent,
-            final boolean result,
-            final String key) {
+                                      final Message message,
+                                      final Event startRunEvent,
+                                      final boolean result,
+                                      final String key) {
         String status;
         if (result) {
             status = SUCCESS;
         } else {
             status = FAILURE;
         }
-        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("osLoaderStatus", status).build();
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
+                .put("osProcess", STAGING_AND_LOADER_PROCESS)
+                .put("osComponent", LOADER)
+                .put("processResultS3Location", key)
+                .put("osLoaderStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
@@ -152,14 +166,17 @@ public class OceanScheduleLoaderTask {
         );
     }
 
-    private String getLogPath(MetaData metaData, String processDate, String logPath){
-        Projection projection = metaData.getProjections();
+    private String getLogPath(Map<String, String> projections, String processDate, String logPath) {
         if (!Strings.isNullOrEmpty(processDate)) {
             logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
         }
-        if (projection == null || Strings.isNullOrEmpty(projection.getScac())) {
-            return logPath;
+        if (projections.containsKey(SCAC)) {
+            if (Strings.isNullOrEmpty(projections.get(SCAC))) {
+                return logPath;
+            } else {
+                return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(SCAC);
+            }
         }
-        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getScac();
+        return logPath;
     }
 }

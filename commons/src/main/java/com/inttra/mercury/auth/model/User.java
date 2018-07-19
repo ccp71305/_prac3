@@ -29,6 +29,7 @@ public class User extends InttraPrincipal {
     private Integer companyId;
 
     private String loginName;
+    private String password;
 
     private String primaryPhone;
     private String mobilePhone;
@@ -64,17 +65,19 @@ public class User extends InttraPrincipal {
 
     private String createdBy;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;
 
     private String lastModifiedBy;
 
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
 
     @JsonIgnore
     private Boolean migrated;
 
     public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
-                String companyName, Integer networkParticipantId, Integer companyId, String loginName,
+                String companyName, Integer networkParticipantId, Integer companyId, String loginName, String password,
                 String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
                 String taxId, String vatId, Address address, String position, String department, String preferredLanguage,
                 Set<String> entitlements, Set<String> roles, Set<String> legacyRoles,
@@ -90,6 +93,7 @@ public class User extends InttraPrincipal {
         this.networkParticipantId = networkParticipantId;
         this.companyId = companyId;
         this.loginName = loginName;
+        this.password = password;
         this.primaryPhone = primaryPhone;
         this.mobilePhone = mobilePhone;
         this.fax = fax;

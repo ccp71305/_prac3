@@ -105,8 +105,10 @@ public class UserService {
 
     public User createUser(User user) {
         User newUser = null;
+        String userPassword = user.getPassword();
         try {
             newUser = createInttraUser(user);
+            newUser.setPassword(userPassword);
             oktaUserService.createUser(newUser);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
@@ -116,7 +118,8 @@ public class UserService {
         } catch (IllegalArgumentException iae) {
             throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }
-        return newUser;
+        log.debug("User Created in Network -> " + newUser);
+        return getUserById(newUser.getUserId());
     }
 
     public User getUserByLogin(String loginName) throws WebApplicationException {
@@ -357,10 +360,14 @@ public class UserService {
         emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
     }
 
+    public void sendMigrationConfirmationEmail(User user) {
+        emailSender.sendMigrationConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+    }
+
     public List<UserRole> getConsolidatedRoleObjects(User user) {
         List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
         if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
-            List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(user.getLegacyUserId());
+            List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId(), user.getCompanyId());
             userRoles.addAll(legacyRoles);
         }
         return userRoles;
