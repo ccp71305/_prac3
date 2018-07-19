@@ -865,17 +865,14 @@
 		    { "Id" : "EmrClusterForLoad",
 		      "Name" : "EmrClusterForLoad",
 		      "Fields" : [
-			  { "Key" : "bootstrapAction",
-			    "StringValue" : { "Fn::Sub" : "s3://${AWS::Region}.elasticmapreduce/bootstrap-actions/configure-hadoop, --mapred-key-value,mapreduce.map.speculative=false" }
-			  },
 			  { "Key" : "coreInstanceCount",
 			    "StringValue" : { "Ref" : "EmrClusterCoreInstanceCount" }
 			  },
 			  { "Key" : "coreInstanceType",
 			    "StringValue" : { "Ref" : "EmrClusterCoreInstanceType" }
 			  },
-			  { "Key" : "amiVersion",
-			    "StringValue" : "3.9.0"
+			  { "Key" : "releaseLabel",
+			    "StringValue" : "emr-5.15.0"
 			  },
 			  { "Key" : "masterInstanceType",
 			    "StringValue" : { "Ref" : "EmrClusterMasterInstanceType" }
@@ -932,7 +929,7 @@
 			    "RefValue" : "EmrClusterForLoad"
 			  },
 			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --function-name ${S3UnzipLambda} --payload '{\"Records\":[{\"eventTime\":\"1970-01-01T00:00:00.000Z\",\"s3\":{\"object\":{\"key\":\"#{myEventZipKey}\"},\"bucket\":{\"arn\":\"arn:aws:s3:::#{myEventZipBucket}\",\"name\":\"#{myEventZipBucket}\"},\"s3SchemaVersion\":\"1.0\"},\"eventName\": \"ObjectCreated:Put\"}]}' out.txt && cat out.txt" }
+			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --cli-read-timeout 300 --function-name ${S3UnzipLambda} --payload '{\"Records\":[{\"eventTime\":\"1970-01-01T00:00:00.000Z\",\"s3\":{\"object\":{\"key\":\"#{myEventZipKey}\"},\"bucket\":{\"arn\":\"arn:aws:s3:::#{myEventZipBucket}\",\"name\":\"#{myEventZipBucket}\"},\"s3SchemaVersion\":\"1.0\"},\"eventName\": \"ObjectCreated:Put\"}]}' out.txt && cat out.txt" }
 			  },
 			  { "Key" : "maximumRetries",
 			    "StringValue" : "0"
@@ -952,7 +949,7 @@
 			    "RefValue" : "EmrClusterForLoad"
 			  },
 			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --function-name ${CreateTablesLambda} out.txt && cat out.txt" }
+			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --cli-read-timeout 300 --function-name ${CreateTablesLambda} out.txt && cat out.txt" }
 			  },
 			  { "Key" : "maximumRetries",
 			    "StringValue" : "0"
@@ -972,7 +969,7 @@
 			    "RefValue" : "EmrClusterForLoad"
 			  },
 			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --function-name ${ExtractEventsLambda} --payload '\"#{myEventZipKey}\"' out.txt && cat out.txt" }
+			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --cli-read-timeout 300 --function-name ${ExtractEventsLambda} --payload '\"#{myEventZipKey}\"' out.txt && cat out.txt" }
 			  },
 			  { "Key" : "maximumRetries",
 			    "StringValue" : "0"
