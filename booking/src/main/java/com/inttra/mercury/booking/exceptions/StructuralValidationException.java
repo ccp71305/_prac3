@@ -40,7 +40,7 @@ public class StructuralValidationException extends RuntimeException {
             MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
             if (annotationMap.get(ANNOTATION_JSON) != null && annotationMap.get(ANNOTATION_JSON).isArray()) {
                 for (JsonNode node : annotationMap.get(ANNOTATION_JSON)) {
-                    errors.putSingle(node.get(CODE).asText(), node.get(VALUE).asText());
+                    errors.add(node.get(CODE).asText(), node.get(VALUE).asText());
                 }
             }
             return errors;
