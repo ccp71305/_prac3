@@ -123,12 +123,17 @@ public class PTUIUserMgmtService {
 
         List<PTUIRole> ptuiRoles = new ArrayList<>();
         roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
-        UserRoleResponse userRoleResponse = UserRoleResponse.builder()
-                .userId(userId).companyId(companyId).loggedInCompanyId(adminCompanyId).loggedInUserId(adminUserId)
-                .newRoles(ptuiRoles).build();
+        UserRoleRequest userRoleRequest = UserRoleRequest.builder()
+                .userRoleResponse(UserRoleResponse.builder()
+                        .userId(userId).companyId(companyId)
+                        .loggedInCompanyId(adminCompanyId)
+                        .loggedInUserId(adminUserId)
+                        .newRoles(ptuiRoles)
+                        .build())
+                .build();
 
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_UPDATE_ROLE_SERVICE_URL).request();
-        Entity requestEntity = Entity.entity(userRoleResponse, MediaType.APPLICATION_JSON);
+        Entity requestEntity = Entity.entity(userRoleRequest, MediaType.APPLICATION_JSON);
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
 
         if (!(response.getStatus() == 200)) {
