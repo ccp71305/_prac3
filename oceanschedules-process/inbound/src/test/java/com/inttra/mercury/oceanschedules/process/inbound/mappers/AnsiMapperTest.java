@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import java.io.IOException;
@@ -32,7 +32,7 @@ public class AnsiMapperTest {
     private InformationLogger informationLogger;
 
     @Mocked
-    private DeleteSchedule deleteSchedule;
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     private String noSchedules = "{\n" +
             " \"schedules\": []\n" +
@@ -379,7 +379,7 @@ public class AnsiMapperTest {
 
     @Before
     public void setUp() throws Exception {
-        ansiMapper = new AnsiMapper(informationLogger, deleteSchedule);
+        ansiMapper = new AnsiMapper(informationLogger, saveDeletedScheduleUtil);
     }
 
     /**

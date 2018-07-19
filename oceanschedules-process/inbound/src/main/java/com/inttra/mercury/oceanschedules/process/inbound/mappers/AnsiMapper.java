@@ -11,15 +11,13 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiDateTypeId;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiPortTypeId;
 
-import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -44,14 +42,14 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
     private final static String INVALID_DATE_TYPE = "Invalid date type was received: %s";
     private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
     private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
-    private final DeleteSchedule deleteSchedule;
+    private final SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Inject
     public AnsiMapper(InformationLogger informationLogger,
-                      DeleteSchedule deleteSchedule) {
+                      SaveDeletedScheduleUtil saveDeletedScheduleUtil) {
         super(informationLogger);
         this.informationLogger = informationLogger;
-        this.deleteSchedule = deleteSchedule;
+        this.saveDeletedScheduleUtil = saveDeletedScheduleUtil;
     }
 
     /**
@@ -106,7 +104,7 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
             canonicalSchedules.add(createCanonicalSchedule(ansiSchedule));
         }
         if (schedulesMarkedForDelete.size() > 0) {
-            deleteSchedule.deleteAnsiSchedule(schedulesMarkedForDelete);
+            saveDeletedScheduleUtil.saveDeleteAnsiSchedule(schedulesMarkedForDelete);
         }
         return canonicalSchedules;
     }

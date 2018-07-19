@@ -31,11 +31,11 @@ public class DeleteScheduleTest {
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    DeleteSchedule deleteSchedule;
+    SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Before
     public void setUp() {
-        deleteSchedule = new DeleteSchedule(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration, networkParticipantServiceImpl);
+        saveDeletedScheduleUtil = new SaveDeletedScheduleUtil(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration, networkParticipantServiceImpl);
     }
 
     @Test
@@ -51,7 +51,7 @@ public class DeleteScheduleTest {
             s3WorkspaceService.putObject(anyString, anyString, anyString);
             times = 2;
         }};
-        deleteSchedule.deleteEdifactSchedule(edifactSchedules);
+        saveDeletedScheduleUtil.saveDeleteEdifactSchedule(edifactSchedules);
     }
 
     @Test
@@ -67,7 +67,7 @@ public class DeleteScheduleTest {
             s3WorkspaceService.putObject(anyString, anyString, anyString);
             times = 0;
         }};
-        deleteSchedule.deleteEdifactSchedule(edifactSchedules);
+        saveDeletedScheduleUtil.saveDeleteEdifactSchedule(edifactSchedules);
     }
 
     @Test
@@ -81,7 +81,7 @@ public class DeleteScheduleTest {
             s3WorkspaceService.putObject(anyString, anyString, anyString);
             times = 1;
         }};
-        deleteSchedule.deleteEdifactSchedule(edifactSchedules);
+        saveDeletedScheduleUtil.saveDeleteEdifactSchedule(edifactSchedules);
     }
 
     @Test
@@ -95,7 +95,7 @@ public class DeleteScheduleTest {
             s3WorkspaceService.putObject(anyString, anyString, anyString);
             times = 1;
         }};
-        deleteSchedule.deleteEdifactSchedule(edifactSchedules);
+        saveDeletedScheduleUtil.saveDeleteEdifactSchedule(edifactSchedules);
     }
 
     private EdifactSchedule createdEdifactSchedule(String scacCode, String conveyanceReferenceNumber) {

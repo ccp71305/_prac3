@@ -25,7 +25,7 @@ import java.util.UUID;
 
 @Slf4j
 @Singleton
-public class DeleteSchedule {
+public class SaveDeletedScheduleUtil {
 
     private final InformationLogger informationLogger;
     private final S3WorkspaceService s3WorkspaceService;
@@ -33,23 +33,23 @@ public class DeleteSchedule {
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
     @Inject
-    public DeleteSchedule(InformationLogger informationLogger,
-                          S3WorkspaceService s3WorkspaceService,
-                          OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration,
-                          NetworkParticipantServiceImpl networkParticipantServiceImpl) {
+    public SaveDeletedScheduleUtil(InformationLogger informationLogger,
+                                   S3WorkspaceService s3WorkspaceService,
+                                   OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration,
+                                   NetworkParticipantServiceImpl networkParticipantServiceImpl) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesInboundProcessorConfiguration = oceanSchedulesInboundProcessorConfiguration;
         this.informationLogger = informationLogger;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
     }
 
-    public void deleteEdifactSchedule(List<EdifactSchedule> edifactSchedules) {
+    public void saveDeleteEdifactSchedule(List<EdifactSchedule> edifactSchedules) {
         Map<String, List<PortPairSchedule>> schedulesMarkedForDelete = new HashMap<>();
         edifactSchedules.forEach(edifactSchedule -> addPortPair(edifactSchedule.getScacCode(), edifactSchedule.getConveyanceReferenceNumber(), schedulesMarkedForDelete));
         saveToS3(schedulesMarkedForDelete);
     }
 
-    public void deleteAnsiSchedule(List<AnsiSchedule> ansiSchedules) {
+    public void saveDeleteAnsiSchedule(List<AnsiSchedule> ansiSchedules) {
         Map<String, List<PortPairSchedule>> schedulesMarkedForDelete = new HashMap<>();
         ansiSchedules.forEach(ansiSchedule -> addPortPair(ansiSchedule.getScacCode(), ansiSchedule.getConveyanceReferenceNumber(), schedulesMarkedForDelete));
         saveToS3(schedulesMarkedForDelete);

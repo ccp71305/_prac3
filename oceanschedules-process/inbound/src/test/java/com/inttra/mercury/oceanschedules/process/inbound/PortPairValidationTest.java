@@ -8,7 +8,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import java.util.List;
 import java.util.Map;
@@ -39,11 +39,11 @@ public class PortPairValidationTest {
     private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
 
     @Mocked
-    private DeleteSchedule deleteSchedule;
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, deleteSchedule);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
         portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
     }
 

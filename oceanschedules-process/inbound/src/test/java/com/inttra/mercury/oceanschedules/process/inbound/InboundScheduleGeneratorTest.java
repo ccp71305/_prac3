@@ -10,7 +10,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -46,11 +46,11 @@ public class InboundScheduleGeneratorTest {
     private InformationLogger informationLogger;
 
     @Mocked
-    private DeleteSchedule deleteSchedule;
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, deleteSchedule);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
         canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
         portPredicate = buildPortValidator(informationLogger);
     }

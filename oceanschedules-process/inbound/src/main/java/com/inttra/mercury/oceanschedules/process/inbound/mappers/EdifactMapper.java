@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactVoyage;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactQualifier;
@@ -48,15 +48,15 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
 
     private final EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver;
     private final InformationLogger informationLogger;
-    private final DeleteSchedule deleteSchedule;
+    private final SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Inject
     public EdifactMapper(EdifactCanonicalScheduleResolver edifactCanonicalScheduleResolver,
                          InformationLogger informationLogger,
-                         DeleteSchedule deleteSchedule) {
+                         SaveDeletedScheduleUtil saveDeletedScheduleUtil) {
         this.edifactCanonicalScheduleResolver = edifactCanonicalScheduleResolver;
         this.informationLogger = informationLogger;
-        this.deleteSchedule = deleteSchedule;
+        this.saveDeletedScheduleUtil = saveDeletedScheduleUtil;
     }
 
     @Override
@@ -84,7 +84,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
             canonicalSchedules.add(canonicalSchedule);
         }
         if (schedulesMarkedForDelete.size() > 0) {
-            deleteSchedule.deleteEdifactSchedule(schedulesMarkedForDelete);
+            saveDeletedScheduleUtil.saveDeleteEdifactSchedule(schedulesMarkedForDelete);
         }
         return canonicalSchedules;
     }

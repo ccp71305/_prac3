@@ -5,7 +5,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.DeleteSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -16,9 +16,7 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 
 
 @RunWith(JMockit.class)
@@ -30,11 +28,11 @@ public class EdifactCanonicalScheduleResolverTest {
     private InformationLogger informationLogger;
 
     @Mocked
-    private DeleteSchedule deleteSchedule;
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, deleteSchedule);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
     }
 
     @Test
@@ -720,7 +718,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "}";
         new Expectations() {{
-            deleteSchedule.deleteEdifactSchedule((List)any);
+            saveDeletedScheduleUtil.saveDeleteEdifactSchedule((List)any);
             times = 1;
         }};
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
