@@ -15,7 +15,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactS
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -80,11 +81,11 @@ public class SaveDeletedScheduleUtil {
     }
 
     private void saveToS3(Map<String, List<PortPairSchedule>> schedulesMarkedForDelete) {
-        LocalDate localDate = LocalDate.now();
+        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
         String destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3StagingPath();
         schedulesMarkedForDelete.forEach((scacCode, portPairs) -> {
-            String destinationFileName = destinationPrefix + "/" + scacCode + "/" + localDate + "/" + UUID.randomUUID() + ".json";
+            String destinationFileName = destinationPrefix + "/" + scacCode + "/" + processDate + "/" + UUID.randomUUID() + ".json";
             informationLogger.addInfoLog(String.format("Writing %d port pairs marked for delete to S3", portPairs.size()));
             try {
                 String content = ObjectMapperUtil.toJsonString(portPairs);

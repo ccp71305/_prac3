@@ -20,7 +20,8 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.SerializationUtils;
 
 import java.lang.reflect.InvocationTargetException;
-import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -59,7 +60,7 @@ public class PortPairGenerator {
         String bucketName = oceanSchedulesInboundProcessorConfiguration.getS3WorkspaceBucket();
         String destinationPrefix = oceanSchedulesInboundProcessorConfiguration.getS3StagingPath();
         int schedulesPerFileLimit = oceanSchedulesInboundProcessorConfiguration.getPortPairSchedulesPerFileLimit();
-        LocalDate localDate = LocalDate.now();
+        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
         Map<String, Map<String, CanonicalSchedule>> reducedCanonicalSchedules = removeDuplicateSchedule(canonicalSchedules);
         reducedCanonicalSchedules
@@ -78,12 +79,12 @@ public class PortPairGenerator {
                                     log.error("Could not create port pairs for schedule {}", key, e);
                                 }
                                 if (portPairs.size() >= schedulesPerFileLimit) {
-                                    writeToS3(portPairs, scac, localDate, bucketName, destinationPrefix);
+                                    writeToS3(portPairs, scac, processDate, bucketName, destinationPrefix);
                                     portPairs.clear();
                                 }
                             });
                     if (portPairs.size() > 0) {
-                        writeToS3(portPairs, scac, localDate, bucketName, destinationPrefix);
+                        writeToS3(portPairs, scac, processDate, bucketName, destinationPrefix);
                     }
                 });
     }
@@ -106,13 +107,13 @@ public class PortPairGenerator {
 
     private void writeToS3(List<PortPairSchedule> portPairs,
                              String scacCode,
-                             LocalDate localDate,
+                             String processDate,
                              String bucketName,
                              String destinationPrefix) {
         try {
             informationLogger.addInfoLog(String.format("Writing %d port pairs to S3", portPairs.size()));
             String content = OBJECT_MAPPER.writeValueAsString(portPairs);
-            String destinationFileName = destinationPrefix + "/" + scacCode + "/" + localDate + "/" + UUID.randomUUID() + ".json";
+            String destinationFileName = destinationPrefix + "/" + scacCode + "/" + processDate + "/" + UUID.randomUUID() + ".json";
             s3WorkspaceService.putObject(bucketName, destinationFileName, content);
         } catch (JsonProcessingException jsonProcessingException) {
             informationLogger.addErrorLog(String.format("Json Processing Exception for scac: %s", scacCode));
