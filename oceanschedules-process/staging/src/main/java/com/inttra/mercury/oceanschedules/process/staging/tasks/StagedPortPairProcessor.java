@@ -347,6 +347,7 @@ public class StagedPortPairProcessor {
                 previousDataset.printSchema();
             }
 
+            previousDataset = deletePortPairs(stagingDataset, previousDataset);
             return stagingDataset.union(previousDataset);
         }
         return stagingDataset;
@@ -517,5 +518,16 @@ public class StagedPortPairProcessor {
 
         informationLogger.addInfoLog("Move completed");
         return true;
+    }
+
+    private Dataset<Row> deletePortPairs(Dataset<Row> stagingDataset, Dataset<Row> previousDataset) {
+        Dataset<Row> scheduleMarkedForDelete = stagingDataset.filter("actionType = " + DELETE_ACTION_TYPE);
+        scheduleMarkedForDelete.persist(STORAGE_LEVEL);
+        if (scheduleMarkedForDelete.count() > 0) {
+            scheduleMarkedForDelete.createOrReplaceTempView("deleteSchedules");
+            previousDataset.createOrReplaceTempView("previousSchedules");
+            previousDataset = previousDataset.sparkSession().sql("select * from previousSchedules ps where not exists (select 1 from deleteSchedules ds where ds.conveyanceReferenceNumber = ps.conveyanceReferenceNumber)");
+        }
+        return previousDataset;
     }
 }
