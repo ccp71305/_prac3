@@ -25,7 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.exception.ExceptionUtils;
 
 import java.io.IOException;
-import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -89,7 +90,7 @@ public class ScheduleProcessorTask {
                 String fileName = null;
                 String envelopeCode = null;
                 boolean result = false;
-                String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+                String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
                 try {
                     metaData = getMetaData(message);

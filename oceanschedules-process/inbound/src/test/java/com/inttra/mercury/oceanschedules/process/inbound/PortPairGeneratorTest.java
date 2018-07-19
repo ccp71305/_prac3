@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
@@ -22,6 +23,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -640,13 +643,13 @@ public class PortPairGeneratorTest {
         String scacCode = "scac";
         String bucketName = "bucketName";
         String destinationPrefix = "destinationPrefix";
-        LocalDate localDate = LocalDate.now();
+        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
         Deencapsulation.invoke(
                 portPairGenerator,
                 "writeToS3",
-                new Class<?>[] { List.class, String.class, LocalDate.class, String.class, String.class },
-                portPairSchedules, scacCode, localDate, bucketName, destinationPrefix);
+                new Class<?>[] { List.class, String.class, String.class, String.class, String.class },
+                portPairSchedules, scacCode, processDate, bucketName, destinationPrefix);
 
         new Verifications() {{
             informationLogger.addInfoLog(anyString);
