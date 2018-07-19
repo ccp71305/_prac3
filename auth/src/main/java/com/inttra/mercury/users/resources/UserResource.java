@@ -44,6 +44,7 @@ public class UserResource {
     public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
     public static final String OTHER_ROLES_CATEGORY = "OTHER";
+    public static final String USER_STAGED_STATUS = "STAGED";
 
     private final UserDao persistenceLayer;
     private final OktaUserService oktaUserService;
@@ -111,21 +112,14 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User requestedUser = userService.getUserById(userId);
-        user.setUserId(userId);
-
-        User updatedUser;
-        if(requestedUser.isLegacyUser()) {
-            updatedUser = ptuiUserService.updateUser(user);
-        } else {
-            updatedUser = persistenceLayer.updateUser(user);
-        }
+        user.setLastModifiedBy(loggedInUser.getId());
+        User updatedUser = userService.updateUser(userId, user);
 
         if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
             suspendUser(updatedUser);
         }
 
-        return userService.getUserById(userId);
+        return userService.updateUser(userId, user);
     }
 
     @POST
@@ -218,6 +212,38 @@ public class UserResource {
            tokenService.invalidateToken(changePasswordRequest.getToken());
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/activate/resend")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void resendActivationEmail(ChangePasswordRequest changePasswordRequest){
+        if (changePasswordRequest == null || Strings.isNullOrEmpty(changePasswordRequest.getLoginName())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals("STAGED")){
+            userService.sendActivationEmail(user);
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/migrate/resend")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void resendMigrationEmail(MigrateUserRequest migrateUserRequest){
+        if (migrateUserRequest == null || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
+        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
+            userService.sendMigrationEmail(user);
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 

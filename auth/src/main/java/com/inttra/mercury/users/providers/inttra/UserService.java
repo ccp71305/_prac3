@@ -122,6 +122,16 @@ public class UserService {
         return getUserById(newUser.getUserId());
     }
 
+    public User updateUser(Integer userId, User user){
+        User requestedUser = getUserById(userId);
+        user.setUserId(userId);
+        if(requestedUser.isLegacyUser()) {
+            return ptuiUserService.updateUser(user);
+        } else {
+            return userDao.updateUser(user);
+        }
+    }
+
     public User getUserByLogin(String loginName) throws WebApplicationException {
         if (Strings.isNullOrEmpty(loginName)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -178,6 +188,7 @@ public class UserService {
         setUserEntitlementsAndRoles(user);
 
         user.setLastLogin(oktaUser.getLastLogin());
+        user.setUserStatus(oktaUser.getUserStatus());
         user.setId(user.getUserId().toString());
         user.setChannel(WEB_CHANNEL);
         user.setPrincipalType(USER_PRINCIPAL_TYPE);

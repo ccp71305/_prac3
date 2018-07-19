@@ -18,6 +18,8 @@ import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoa
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -66,7 +68,7 @@ public class OceanScheduleLoaderTask {
                 MetaData metaData = null;
                 Event startRunEvent = null;
                 boolean result = false;
-                String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+                String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
                 Map<String, String> projections = new HashMap<>();
                 try {
                     metaData = getMetaData(message);
