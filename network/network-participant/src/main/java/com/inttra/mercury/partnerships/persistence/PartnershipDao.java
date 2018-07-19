@@ -24,8 +24,10 @@ public class PartnershipDao {
     @Transactional
     public void addParticipantPartnerships(List<Partnership> partnerships) {
         partnerships.forEach(partnership -> {
-            partnership.setLastModifiedDateUtc(new Date());
-            partnershipMapper.addParticipantPartnership(partnership);
+            if (partnershipMapper.checkPartnershipExists(partnership) == 0) {
+                partnership.setLastModifiedDateUtc(new Date());
+                partnershipMapper.addParticipantPartnership(partnership);
+            }
         });
     }
 

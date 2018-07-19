@@ -98,7 +98,7 @@ ptuiConfig:
   createUserURL: https://www.alpha.inttra.com/portal/delphi/user/create
   updateUserURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
   getRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/update
   adminUserId: qaadmin
   adminPassword: password
   networkAuthURL: https://api-alpha.inttra.com/auth
