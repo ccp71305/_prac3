@@ -7,10 +7,10 @@ server:
   adminContextPath: /network/admin
   applicationConnectors:
     - type: http
-      port: 8095
+      port: 8080
   adminConnectors:
     - type: http
-      port: 8096
+      port: 8081
 
 # Database settings.
 database:

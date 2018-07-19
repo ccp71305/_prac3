@@ -38,7 +38,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
     private PtuiAuthenticator ptuiAuthenticator;
-    private List<Pattern> excludedURIs;
 
     @Inject
     public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider,
