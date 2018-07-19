@@ -126,15 +126,10 @@ public class PTUIUserMgmtService {
         UserRoleResponse userRoleResponse = UserRoleResponse.builder()
                 .userId(userId).companyId(companyId).loggedInCompanyId(adminCompanyId).loggedInUserId(adminUserId)
                 .newRoles(ptuiRoles).build();
-        System.out.println(userRoleResponse);
+
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_UPDATE_ROLE_SERVICE_URL).request();
         Entity requestEntity = Entity.entity(userRoleResponse, MediaType.APPLICATION_JSON);
-
-        System.out.println(requestEntity.json(userRoleResponse));
-
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
-
-        System.out.println(response);
 
         if (!(response.getStatus() == 200)) {
             throw new WebApplicationException(response.getStatus());
