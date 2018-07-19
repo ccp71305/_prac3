@@ -13,7 +13,6 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
-import com.inttra.mercury.oceanschedules.process.common.listener.model.Projection;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -26,10 +25,7 @@ import org.apache.commons.lang.exception.ExceptionUtils;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -49,6 +45,11 @@ public class ScheduleProcessorTask {
     private final InformationLogger informationLogger;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
+    private final static String FORMAT_ID = "formatId";
+    private final static String EDI_ID = "ediId";
+    private final static String CANONICAL_JSON = "canonicalJson";
+    private final static String INBOUND = "inbound";
+    private final static String INBOUND_PROCESS = "inboundProcess";
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -89,6 +90,7 @@ public class ScheduleProcessorTask {
                 String fileName = null;
                 String envelopeCode = null;
                 boolean result = false;
+                Map<String, String> projections = new HashMap<>();
                 String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
                 try {
@@ -98,12 +100,25 @@ public class ScheduleProcessorTask {
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
                     informationLogger.addInfoLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
+                    if (metaData.getProjections() != null) {
+                        projections = metaData.getProjections();
+                    } else {
+                        informationLogger.addErrorLog("No Projections found in Metadata");
+                        throw new IllegalArgumentException("No Projections found in Metadata");
+                    }
                     if (metaData.getExitStatus().equalsIgnoreCase(FAILURE)) {
-                        fileName = metaData.getProjections().getCanonicalJson();
+                        if (projections.containsKey(CANONICAL_JSON)) {
+                            fileName = projections.get(CANONICAL_JSON);
+                        } else {
+                            informationLogger.addErrorLog("Cannot Find file to process");
+                            throw new IllegalArgumentException("Cannot Find file to process");
+                        }
                     } else {
                         fileName = metaData.getFileName();
                     }
-                    envelopeCode = getEnvelopeCode(metaData.getProjections().getFormatId());
+                    if (projections.containsKey(FORMAT_ID)) {
+                        envelopeCode = getEnvelopeCode(projections.get(FORMAT_ID));
+                    }
                     informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
@@ -116,7 +131,7 @@ public class ScheduleProcessorTask {
                 } finally {
                     if (metaData != null && startRunEvent != null) {
                         informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        String logPath = getLogPath(metaData, processDate, config.getS3LogPath());
+                        String logPath = getLogPath(projections, processDate, config.getS3LogPath());
                         String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
                     }
@@ -167,7 +182,11 @@ public class ScheduleProcessorTask {
         } else {
             status = FAILURE;
         }
-        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("processResultS3Location", key).put("osInboundStatus", status).build();
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
+                .put("osProcess", INBOUND_PROCESS)
+                .put("osComponent", INBOUND)
+                .put("processResultS3Location", key)
+                .put("osInboundStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
@@ -179,14 +198,17 @@ public class ScheduleProcessorTask {
         );
     }
 
-    private String getLogPath(MetaData metaData, String processDate, String logPath){
-        Projection projection = metaData.getProjections();
+    private String getLogPath(Map<String, String> projections, String processDate, String logPath) {
         if (!Strings.isNullOrEmpty(processDate)) {
             logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
         }
-        if (projection == null || Strings.isNullOrEmpty(projection.getEdiId())) {
-            return logPath;
+        if (projections.containsKey(EDI_ID)) {
+            if (Strings.isNullOrEmpty(projections.get(EDI_ID))) {
+                return logPath;
+            } else {
+                return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(EDI_ID);
+            }
         }
-        return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projection.getEdiId();
+        return logPath;
     }
 }
