@@ -202,12 +202,8 @@ public class ScheduleProcessorTask {
         if (!Strings.isNullOrEmpty(processDate)) {
             logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
         }
-        if (projections.containsKey(EDI_ID)) {
-            if (Strings.isNullOrEmpty(projections.get(EDI_ID))) {
-                return logPath;
-            } else {
-                return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(EDI_ID);
-            }
+        if (projections.containsKey(EDI_ID) && !Strings.isNullOrEmpty(projections.get(EDI_ID))) {
+            return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(EDI_ID);
         }
         return logPath;
     }
