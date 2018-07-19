@@ -47,7 +47,7 @@ public class StagedPortPairProcessor {
     private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
     private static final String S3A_PREFIX = "s3a://";
     private static final String REISSUE_ACTION_TYPE = "Reissue";
-    private static final String DELETE_ACTION_TYPE = "Reissue";
+    private static final String DELETE_ACTION_TYPE = "Cancellation";
     private static final String SPARK_APP_NAME = "osStageProcessor";
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
 
@@ -521,7 +521,9 @@ public class StagedPortPairProcessor {
     }
 
     private Dataset<Row> deletePortPairs(Dataset<Row> stagingDataset, Dataset<Row> previousDataset) {
-        Dataset<Row> scheduleMarkedForDelete = stagingDataset.filter("actionType = " + DELETE_ACTION_TYPE);
+        stagingDataset.persist(STORAGE_LEVEL);
+        stagingDataset.createOrReplaceTempView("stagedPortPairs");
+        Dataset<Row> scheduleMarkedForDelete = stagingDataset.sparkSession().sql(String.format("Select * from stagedPortPairs sp where sp.actionType = '%s'", DELETE_ACTION_TYPE));
         scheduleMarkedForDelete.persist(STORAGE_LEVEL);
         if (scheduleMarkedForDelete.count() > 0) {
             scheduleMarkedForDelete.createOrReplaceTempView("deleteSchedules");
