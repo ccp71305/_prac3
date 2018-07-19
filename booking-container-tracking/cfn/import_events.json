@@ -742,7 +742,30 @@
                 "Path": "/",
                 "ManagedPolicyArns": [
 		    "arn:aws:iam::aws:policy/service-role/AWSDataPipelineRole"
-                ]
+                ],
+		"Policies" : [
+		    {
+			"PolicyName" : {
+			    "Fn::Sub": "${Environment}_${Application}_ImportEventsPipelineRole"
+			},
+			"PolicyDocument" : {
+			    "Version": "2012-10-17",
+			    "Statement": [
+				{
+				    "Effect" : "Allow",
+				    "Action": [ "sns:ListTopics" ],
+				    "Resource": "*"
+				},
+				{
+				    "Effect" : "Allow",
+				    "Action" : "sns:Publish",
+				    "Resource" : [ { "Ref" : "ImportEventsPipelineFailureTopic" },
+						   { "Ref" : "ImportEventsPipelineSuccessTopic" } ]
+				}
+			    ]
+			}
+		    }
+		]
 	    }
 	},
 
@@ -1065,6 +1088,52 @@
 			  },
 			  { "Key" : "maximumRetries",
 			    "StringValue" : "0"
+			  },
+			  { "Key" : "onFail",
+			    "RefValue" : "FailureNotification"
+			  },
+			  { "Key" : "onSuccess",
+			    "RefValue" : "SuccessNotification"
+			  }
+		      ]
+		    },
+		    { "Id" : "SuccessNotification",
+		      "Name" : "SuccessNotification",
+		      "Fields" : [
+			  { "Key" : "type",
+			    "StringValue" : "SnsAlarm"
+			  },
+			  { "Key" : "topicArn",
+			    "StringValue" : { "Ref" : "ImportEventsPipelineSuccessTopic" }
+			  },
+			  { "Key" : "subject",
+			    "StringValue" : { "Fn::Sub" : "SUCCESS: ${Environment}_${Application}_ImportEventsPipeline" }
+			  },
+			  { "Key" : "message",
+			    "StringValue" :  { "Fn::Sub" : "Container tracking events were imported successfully into ${Environment}_${Application}_ContainerTrackingEvent" }
+			  },
+			  { "Key" : "role",
+			    "StringValue" : { "Ref" : "ImportEventsPipelineRole" }
+			  }
+		      ]
+		    },
+		    { "Id" : "FailureNotification",
+		      "Name" : "FailureNotification",
+		      "Fields" : [
+			  { "Key" : "type",
+			    "StringValue" : "SnsAlarm"
+			  },
+			  { "Key" : "topicArn",
+			    "StringValue" : { "Ref" : "ImportEventsPipelineFailureTopic" }
+			  },
+			  { "Key" : "subject",
+			    "StringValue" : { "Fn::Sub" : "FAILURE: ${Environment}_${Application}_ImportEventsPipeline" }
+			  },
+			  { "Key" : "message",
+			    "StringValue" : "Container tracking events were not imported successfully: #{node.errorMessage}\n\n#{node.errorStackTrace}\n\nPlease consult the logs at #{node.hadoopJobLog} for further information."
+			  },
+			  { "Key" : "role",
+			    "StringValue" : { "Ref" : "ImportEventsPipelineRole"}
 			  }
 		      ]
 		    }
@@ -1107,7 +1176,7 @@
 	
 	"ImportEventsPipelineFailureTopicArn" : {
 	    "Description" : "SNS Topic for notifications of data pipeline execution failures",
-	    "Value" : { "Ref" : "ImportEventsPipelineSuccessTopic" }
+	    "Value" : { "Ref" : "ImportEventsPipelineFailureTopic" }
 	}
 	
     }
