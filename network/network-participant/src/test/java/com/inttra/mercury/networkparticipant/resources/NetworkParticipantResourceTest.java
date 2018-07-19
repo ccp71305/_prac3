@@ -5,17 +5,11 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.Contact;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.ws.rs.WebApplicationException;
@@ -29,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.in;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -241,4 +236,46 @@ public class NetworkParticipantResourceTest {
         return networkParticipant;
     }
 
+    @Test
+    public void migrateModule() {
+        NetworkParticipant networkParticipant = instance.migrateModule(120, ParticipantModule.builder().module("Booking").build());
+        Assert.assertEquals("Booking", networkParticipant.getModuleStatus().get(0).getModule());
+
+        NetworkParticipant networkParticipant1 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").build());
+        Assert.assertEquals(1, networkParticipant1.getModuleStatus().size());
+
+        NetworkParticipant networkParticipant2 = instance.unmigrateModule(120, ParticipantModule.builder().module("Booking").build());
+        Assert.assertEquals(0, networkParticipant2.getModuleStatus().size());
+    }
+
+    @Test
+    public void migrateModuleNegativeScenarios() {
+        try {
+            instance.migrateModule(120, ParticipantModule.builder().module("Book").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+
+        try {
+            instance.migrateModule(4235345, ParticipantModule.builder().module("Booking").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+
+        try {
+            instance.unmigrateModule(120, ParticipantModule.builder().module("Book").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+
+        try {
+            instance.unmigrateModule(4235345, ParticipantModule.builder().module("Booking").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+    }
 }
