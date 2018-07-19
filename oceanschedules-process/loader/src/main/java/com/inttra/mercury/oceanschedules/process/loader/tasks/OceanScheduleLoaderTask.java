@@ -122,11 +122,11 @@ public class OceanScheduleLoaderTask {
         if (projections.containsKey(SCAC)) {
             String scac = projections.get(SCAC);
             if (Strings.isNullOrEmpty(scac)) {
-                throw new NullPointerException("SCAC code is missing from meta data for message " + messageId);
+                throw new IllegalArgumentException("SCAC code is missing from meta data for message " + messageId);
             }
             return scac;
         }
-        throw new NullPointerException("SCAC code is missing from meta data for message " + messageId);
+        throw new IllegalArgumentException("SCAC code is missing from meta data for message " + messageId);
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
