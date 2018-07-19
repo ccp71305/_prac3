@@ -38,7 +38,7 @@ public class UserOfacResource {
     @GET
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<UserOfacStatus> getUserOfacStatus(@PathParam("userId") int userId) {
+    public List<UserOfacStatus> getUserOFACStatus(@PathParam("userId") int userId) {
         return persistenceLayer.getUserOfacStatusForUserId(userId);
     }
 
@@ -46,10 +46,10 @@ public class UserOfacResource {
     @Timed
     @Path("/override")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void overrideOfac(@Context SecurityContext securityContext,
-                             @PathParam("userId") Integer userId,
-                             UserOfacStatus userOfacStatus) {
-        User loggedInUser = (User) securityContext.getUserPrincipal();
+    public UserOfacStatus overrideOFAC(@Context SecurityContext securityContext,
+                                       @PathParam("userId") Integer userId,
+                                       UserOfacStatus userOfacStatus) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
@@ -57,18 +57,19 @@ public class UserOfacResource {
         }
 
         ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
-        ofacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
+        ofacStatus.setLastModifiedBy(loggedInUser.getId());
         persistenceLayer.updateUserOfacStatus(ofacStatus);
         userService.sendActivationEmail(userService.getUserById(userId));
+        return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 
     @POST
     @Timed
     @Path("/recheck")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void recheckOfac(@Context SecurityContext securityContext,
-                            @PathParam("userId") Integer userId,
-                            UserOfacStatus userOfacStatus) {
+    public UserOfacStatus recheckOFAC(@Context SecurityContext securityContext,
+                                      @PathParam("userId") Integer userId,
+                                      UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -79,17 +80,24 @@ public class UserOfacResource {
         userService.checkOFACHit(User.builder().userId(userOfacStatus.getUserId()).firstName(userOfacStatus.getFirstName())
                 .middleName(userOfacStatus.getMiddleName()).surName(userOfacStatus.getSurName()).build(), loggedInUser.getId());
 
+        User user = userService.getUserById(userId);
+        user.setFirstName(userOfacStatus.getFirstName());
+        user.setSurName(userOfacStatus.getSurName());
+        user.setMiddleName(userOfacStatus.getMiddleName());
+        userService.updateUser(userId, user);
+        userService.sendActivationEmail(user);
+
         userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
         userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getId()));
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
-        userService.sendActivationEmail(userService.getUserById(userId));
+        return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 
     @POST
     @Timed
     @Path("/deny")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void rejectUser(@Context SecurityContext securityContext,
+    public UserOfacStatus rejectUser(@Context SecurityContext securityContext,
                             @PathParam("userId") Integer userId,
                             UserOfacStatus userOfacStatus) {
 
@@ -97,7 +105,7 @@ public class UserOfacResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User loggedInUser = (User) securityContext.getUserPrincipal();
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
@@ -105,8 +113,8 @@ public class UserOfacResource {
         }
 
         userOfacStatus.setOfacStatus(OfacStatusType.USER_DENIED);
-        userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getUserId()));
+        userOfacStatus.setLastModifiedBy(loggedInUser.getId());
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
-        userService.sendActivationEmail(userService.getUserById(userId));
+        return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 }
