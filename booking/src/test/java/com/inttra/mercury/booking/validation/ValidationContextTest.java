@@ -128,7 +128,7 @@ public class ValidationContextTest {
 				SimpleParty.builder()
 				.partyRole(PartyRole.Booker)
 				.partyId("999994")
-				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
 		Assert.assertTrue(context1.isActivated(condition));
 		
@@ -136,7 +136,7 @@ public class ValidationContextTest {
 				SimpleParty.builder()
 				.partyRole(PartyRole.Booker)
 				.partyId("999999")
-				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
 		Assert.assertFalse(context2.isActivated(condition));
 
@@ -154,7 +154,7 @@ public class ValidationContextTest {
 				SimpleParty.builder()
 				.partyRole(PartyRole.Booker)
 				.partyId("999994")
-				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
 		Assert.assertFalse(context1.isActivated(condition));
 		
@@ -162,7 +162,7 @@ public class ValidationContextTest {
 				SimpleParty.builder()
 				.partyRole(PartyRole.Booker)
 				.partyId("999999")
-				.partyName(TestSupport.genRandomString("BOOKER_"))
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
 		Assert.assertTrue(context2.isActivated(condition));
 
@@ -466,7 +466,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(SimpleParty.builder()
 						.partyRole(PartyRole.Booker)
 						.partyId("999999")
-						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
@@ -479,7 +479,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(SimpleParty.builder()
 						.partyRole(PartyRole.Booker)
 						.partyId("999999")
-						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
@@ -492,7 +492,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(SimpleParty.builder()
 						.partyRole(PartyRole.Booker)
 						.partyId("999994")
-						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
@@ -505,7 +505,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(SimpleParty.builder()
 						.partyRole(PartyRole.Booker)
 						.partyId("999994")
-						.partyName(TestSupport.genRandomString("BOOKER_"))
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
 						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
@@ -555,14 +555,14 @@ public class ValidationContextTest {
 	public void testGetResolvedPartyOrFallback() {
 		
 		Set<TransactionParty> resolvedParties = CollectionSupport.set(
-				TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName("ResolvedForwarder").build());
+				TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName1("ResolvedForwarder").build());
 		
 		ValidationContext context = newValidationContextWithMocks(resolvedParties);
 		
 		Contract contract0 = Mockito.mock(Contract.class);
-		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Forwarder))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName("UnresolvedForwarder").build());
-		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.ContractParty))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.ContractParty)).partyName("UnresolvedContractParty").build());
-		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Shipper))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Shipper)).partyINTTRACompanyId("XXXYYY").partyName("UnresolvedShipper").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Forwarder))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName1("UnresolvedForwarder").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.ContractParty))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.ContractParty)).partyName1("UnresolvedContractParty").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Shipper))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Shipper)).partyINTTRACompanyId("XXXYYY").partyName1("UnresolvedShipper").build());
 				
 		Party forwarder = context.getResolvedPartyOrFallback(PartyRole.Forwarder, contract0);
 		Assert.assertNotNull(forwarder);

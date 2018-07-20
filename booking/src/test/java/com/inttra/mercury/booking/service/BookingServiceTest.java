@@ -229,19 +229,19 @@ public class BookingServiceTest {
                 .partyRole(Booker)
                 .partyId(bookerId)
                 .partyINTTRACompanyId(bookerId)
-                .partyName("Booker")
+                .partyName1("Booker")
                 .build();
         SimpleParty carrier  = SimpleParty.builder()
                 .partyRole(Carrier)
                 .partyId(carrierId)
                 .partyINTTRACompanyId(carrierId)
-                .partyName("carrier")
+                .partyName1("carrier")
                 .build();
         SimpleParty requestor = SimpleParty.builder()
                 .partyRole(Requestor)
                 .partyId(requestorId.toString())
                 .partyINTTRACompanyId(requestorId.toString())
-                .partyName("Requestor")
+                .partyName1("Requestor")
                 .build();
         Contract input = getContract(expectedState, booker, carrier, requestor, null);
 
@@ -328,17 +328,17 @@ public class BookingServiceTest {
         SimpleParty booker  = SimpleParty.builder()
                 .partyRole(Booker)
                 .partyId(bookerId)
-                .partyName("Booker")
+                .partyName1("Booker")
                 .build();
         SimpleParty carrier  = SimpleParty.builder()
                 .partyRole(Carrier)
                 .partyId(carrierId)
-                .partyName("carrier")
+                .partyName1("carrier")
                 .build();
         SimpleParty requestor = SimpleParty.builder()
                 .partyRole(Requestor)
                 .partyId(requestorId.toString())
-                .partyName("Requestor")
+                .partyName1("Requestor")
                 .build();
 
         input = getContract(state, booker, carrier, requestor, inttraReferenceNumber);
@@ -547,17 +547,17 @@ public class BookingServiceTest {
         SimpleParty booker  = SimpleParty.builder()
                 .partyRole(Booker)
                 .partyId(bookerId)
-                .partyName("Booker")
+                .partyName1("Booker")
                 .build();
         SimpleParty carrier  = SimpleParty.builder()
                 .partyRole(Carrier)
                 .partyId(carrierId)
-                .partyName("carrier")
+                .partyName1("carrier")
                 .build();
         SimpleParty requestor = SimpleParty.builder()
                 .partyRole(Requestor)
                 .partyId(requestorId.toString())
-                .partyName("Requestor")
+                .partyName1("Requestor")
                 .build();
 
         input = getContract(expectedState, booker, carrier, requestor, inttraReferenceNumber);
@@ -581,7 +581,7 @@ public class BookingServiceTest {
         SimpleParty bookerParty = SimpleParty.builder()
         		.partyRole(Booker)
         		.partyId(bookerId)
-        		.partyName(bookerId)
+        		.partyName1(bookerId)
         		.build();
         Mockito.when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
                 .thenReturn(bookerParty);
@@ -700,17 +700,17 @@ public class BookingServiceTest {
         SimpleParty booker  = SimpleParty.builder()
         		.partyRole(Booker)
         		.partyId(bookerId)
-        		.partyName("Booker")
+        		.partyName1("Booker")
         		.build();
         SimpleParty carrier  = SimpleParty.builder()
         		.partyRole(Carrier)
         		.partyId(carrierId)
-        		.partyName("carrier")
+        		.partyName1("carrier")
         		.build();
         SimpleParty requestor = SimpleParty.builder()
         		.partyRole(Requestor)
         		.partyId(requestorId.toString())
-        		.partyName("Requestor")
+        		.partyName1("Requestor")
         		.build();
 
         Mockito.when(input.getBooker()).thenReturn(booker);

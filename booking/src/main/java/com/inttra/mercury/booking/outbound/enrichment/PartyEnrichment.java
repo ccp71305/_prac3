@@ -85,7 +85,8 @@ public class PartyEnrichment {
             Optional<NetworkParticipant> networkParticipant =
                 networkParticipantService.getByInttraCompanyId(inttraCompanyId);
             if (networkParticipant.isPresent()) {
-                party.setPartyName(networkParticipant.get().getName());
+                party.setPartyName1(networkParticipant.get().getName1());
+                party.setPartyName2(networkParticipant.get().getName2());
                 Optional<Address> addressFromNetwork = getNetworkAddress(networkParticipant.get());
                 if (addressFromNetwork.isPresent()) {
                     party.setAddress(addressFromNetwork.get());

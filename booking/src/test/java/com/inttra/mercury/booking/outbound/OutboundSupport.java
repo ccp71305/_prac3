@@ -23,7 +23,7 @@ public class OutboundSupport {
         TransactionParty party = new TransactionParty();
         party.setPartyRole(role.toString());
         party.setPartyINTTRACompanyId(partyID);
-        party.setPartyName(TestSupport.genRandomString("PARTY_NAME_"));
+        party.setPartyName1(TestSupport.genRandomString("PARTY_NAME_"));
 
         return party;
     }

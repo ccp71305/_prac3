@@ -59,7 +59,8 @@ public class PartyLocator {
             TransactionParty.builder()
             .partyRole(partyRole.toString())
             .partyINTTRACompanyId(networkParticipant.getInttraCompanyId())
-            .partyName(networkParticipant.getName())
+            .partyName1(networkParticipant.getName1())
+                .partyName2(networkParticipant.getName2())
             .partyScac(networkParticipant.getScacCode())
             .build())
         .orElse(TransactionParty.builder().partyRole(partyRole.toString()).build());
@@ -72,7 +73,8 @@ public class PartyLocator {
     return networkParticipant.map(x -> TransactionParty.builder()
     		  .partyRole(Carrier.toString())
     		  .partyINTTRACompanyId(x.getInttraCompanyId())
-    		  .partyName(x.getName())
+    		  .partyName1(x.getName1())
+              .partyName2(x.getName2())
     		  .partyScac(x.getScacCode())
     		  .build())
     .orElse(null);
@@ -92,7 +94,8 @@ public class PartyLocator {
             .map(x -> TransactionParty.builder()
             		.partyRole(partyRole.toString())
             		.partyINTTRACompanyId(x.getInttraCompanyId())
-            		.partyName(x.getName())
+            		.partyName1(x.getName1())
+                    .partyName2(x.getName2())
             		.partyScac(x.getScacCode())
             		.build())
             .orElse(emptyParty);
