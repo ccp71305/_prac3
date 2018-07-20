@@ -217,7 +217,7 @@ public class StagedPortPairProcessorTest {
                 result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.show(anyInt);
+                dataset.first();
                 dataset.count();
                 result = 5;
             }
@@ -249,7 +249,7 @@ public class StagedPortPairProcessorTest {
                 result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.show(anyInt);
+                dataset.first();
                 dataset.count();
                 result = 5;
             }

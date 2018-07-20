@@ -268,7 +268,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     /**
      * Test get getScacCode from metaData - projection, no scac code
      */
-    @Test(expected = NullPointerException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void testNoScacCodeFromMetaData() throws IOException {
 
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac", "noScac"), MetaData.class);

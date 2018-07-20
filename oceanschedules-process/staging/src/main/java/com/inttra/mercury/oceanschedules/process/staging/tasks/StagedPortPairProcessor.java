@@ -35,6 +35,8 @@ import org.apache.spark.sql.types.StructField;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
+import static org.apache.spark.sql.functions.not;
+
 /**
  * This class will manage the processing of staged port pairs
  * - Move files (copy and delete) from staging folder to loader folder
@@ -310,9 +312,12 @@ public class StagedPortPairProcessor {
 
         dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
 
+        // Remove delete actions from combined port-pairs
+        dataset = dataset.where(not(dataset.col("actionType").like(DELETE_ACTION_TYPE)));
+
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
-        dataset.show(1);
+        dataset.first();
         informationLogger.addInfoLog(String.format("Port pair count to be validated: %d", dataset.count()));
         return dataset;
     }
@@ -348,7 +353,7 @@ public class StagedPortPairProcessor {
                 previousDataset.printSchema();
             }
 
-            previousDataset = deletePortPairs(sparkSession, stagingDataset, previousDataset);
+            previousDataset = deleteFromPreviousPortPairs(sparkSession, stagingDataset, previousDataset);
             return stagingDataset.union(previousDataset);
         }
         return stagingDataset;
@@ -358,7 +363,7 @@ public class StagedPortPairProcessor {
         Dataset<Row> dataset = sparkSession.sql(sqlCode);
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(viewName);
-        dataset.show(1);
+        dataset.first();
         return dataset;
     }
 
@@ -370,7 +375,7 @@ public class StagedPortPairProcessor {
             Dataset<Row> dataset = sparkSession.sql(SQL_REMOVE_OLD_DATA);
             dataset.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
             dataset.persist(STORAGE_LEVEL);
-            dataset.show(1);
+            dataset.first();
             informationLogger.addInfoLog(String.format("Final usable port pair count: %d", dataset.count()));
             return dataset;
         } else {
@@ -521,15 +526,21 @@ public class StagedPortPairProcessor {
         return true;
     }
 
-    private Dataset<Row> deletePortPairs(SparkSession sparkSession, Dataset<Row> stagingDataset, Dataset<Row> previousDataset) {
+    // Conveyance Reference Numbers in staging should be deleted from previous port-pairs
+    // This will prevent orphan port-pairs
+    private Dataset<Row> deleteFromPreviousPortPairs(SparkSession sparkSession, Dataset<Row> stagingDataset, Dataset<Row> previousDataset) {
         stagingDataset.persist(STORAGE_LEVEL);
         stagingDataset.createOrReplaceTempView("stagedPortPairs");
-        Dataset<Row> scheduleMarkedForDelete = sparkSession.sql(String.format("Select * from stagedPortPairs sp where sp.actionType = '%s'", DELETE_ACTION_TYPE));
+        Dataset<Row> scheduleMarkedForDelete = sparkSession.sql(
+                String.format("Select * from stagedPortPairs sp " +
+                        "where sp.actionType <> '%s'", REISSUE_ACTION_TYPE));
         scheduleMarkedForDelete.persist(STORAGE_LEVEL);
         if (scheduleMarkedForDelete.count() > 0) {
-            scheduleMarkedForDelete.createOrReplaceTempView("deleteSchedules");
-            previousDataset.createOrReplaceTempView("previousSchedules");
-            previousDataset = sparkSession.sql("select * from previousSchedules ps where not exists (select 1 from deleteSchedules ds where ds.conveyanceReferenceNumber = ps.conveyanceReferenceNumber)");
+            scheduleMarkedForDelete.createOrReplaceTempView("deletePortPairs");
+            previousDataset.createOrReplaceTempView("previousPortPairs");
+            previousDataset = sparkSession.sql(
+                    "select * from previousPortPairs ps where not exists (" +
+                            "select 1 from deletePortPairs ds where ds.conveyanceReferenceNumber = ps.conveyanceReferenceNumber)");
         }
         return previousDataset;
     }
