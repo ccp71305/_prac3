@@ -4,7 +4,10 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -14,6 +17,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,7 +36,7 @@ public class ReferenceValidations {
     private static final String ERROR_215351 = "215351";
     @Getter
     private static final String ERROR_224160 = "224160";
-
+    private static final String ERROR_206065 = "206065";
     private static final String ERROR_999990 = "999990";
 
     private static final List<String> validListForError_224165 = Arrays.asList(BCReferenceType.LocalBookingNumber.toString(),
@@ -45,6 +50,13 @@ public class ReferenceValidations {
         BCReferenceType.ShipperReferenceNumber.toString());
 
     private static final int limitForErrorCode_215351 = 60;
+
+    private BookingLocator bookingLocator;
+
+    @Inject
+    public ReferenceValidations(BookingLocator bookingLocator) {
+        this.bookingLocator = bookingLocator;
+    }
 
     public List<ValidationError> checkReferencesTypeLimit(ConfirmPendingMessage confirmPendingMessage,
                                                            ValidationContext validationContext) {
@@ -109,6 +121,31 @@ public class ReferenceValidations {
                     }
                 }
         );
+        return errors;
+    }
+
+    // 206065 -- carrier reference number must be unique
+    public List<ValidationError> carrierReferenceNumberMustBeUnique(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        if (StringUtils.isNotEmpty(confirmPendingMessage.getCarrierReferenceNumber())) {
+            List<Booking> bookings =
+                    bookingLocator.findByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber());
+            if (bookings != null && bookings.size() > 0) {
+                if (bookings
+                        .stream()
+                        .filter(x -> x.calcState().isActive() &&
+                                (x.getCarrierId().equals(confirmPendingMessage.getCarrierId()) && !x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
+                                && !x.getInttraReferenceNumber().equals(confirmPendingMessage.getInttraReference()))
+                        .collect(Collectors.toList())
+                        .size()
+                        > 0) {
+                    errors.add(ValidationError.builder(messages, ERROR_206065).build());
+                }
+            }
+        }
+
         return errors;
     }
 }
