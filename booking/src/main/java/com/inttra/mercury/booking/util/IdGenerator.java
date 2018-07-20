@@ -21,6 +21,7 @@ import javax.inject.Singleton;
     1111111110010001001100100001011100101000101010101010 - 8 bits shifted 0,  taken 53/53  - Counter value between 1 and 255
     convert to long from binary, 2^53 = 16 decimal digits.
  */
+
 @Singleton
 public class IdGenerator {
     private final int COUNTER_UPPERBOUND = 255;
