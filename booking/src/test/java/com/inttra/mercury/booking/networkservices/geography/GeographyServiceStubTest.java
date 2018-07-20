@@ -57,7 +57,7 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         // stub for geography ADSCO
         stubFor(
-            get(urlEqualTo("//network/reference/geography/ADSCO"))
+            get(urlEqualTo("/network/reference/geography/ADSCO"))
                 .willReturn(
                     aResponse()
                         .withStatus(200)
@@ -66,5 +66,32 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         GeographyService geographyService = getInstance(GeographyService.class);
         Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO");
+    }
+
+    @Test(groups = {"networkservicestub"})
+    public void testGeographyServiceStub_404Response() throws Exception {
+
+        stubForPositiveAuthResponse();
+        Geography geography = Geography.builder().locationId(206161)
+            .unLocode("ADSCO")
+            .countryId(1844)
+            .countryName("ANDORRA")
+            .locationName("Santa Coloma")
+            .build();
+
+
+        // stub for geography ADSCO
+        stubFor(
+            get(urlEqualTo("/network/reference/geography/ADSCO"))
+                .willReturn(
+                    aResponse()
+                        .withStatus(404)
+                        .withHeader("Content-Type", "application/json")));
+
+
+        GeographyService geographyService = getInstance(GeographyService.class);
+        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO");
+        Assert.assertNotNull(geographyResult);
+        Assert.assertFalse(geographyResult.isPresent());
     }
 }
