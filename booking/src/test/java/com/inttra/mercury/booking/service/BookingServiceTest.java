@@ -525,7 +525,6 @@ public class BookingServiceTest {
         for(int i = 0; i < loopTimes; i++) {
             set.add(idGenerator.getUniqueId());
         }
-    System.out.println(set);
         Assert.assertTrue(set.size() == loopTimes);
     }
 
