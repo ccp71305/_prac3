@@ -54,22 +54,22 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
 
     @Override
     public void run(
-        Bootstrap<NetworkServicesConfig> bootstrap,
-        Namespace namespace, NetworkServicesConfig config)
-        throws InterruptedException {
+            Bootstrap<NetworkServicesConfig> bootstrap,
+            Namespace namespace, NetworkServicesConfig config)
+            throws InterruptedException {
 
         this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
-                // TODO : Add more command below such as index, tables etc.
-                createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
-                addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+                    // TODO : Add more command below such as index, tables etc.
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
+                    addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
-                createTableAndWaitUntilActive(client, dynamoDBMapper, BlacklistEmail.class);
-                addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, BlacklistEmail.class);
+                    addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
-                createTableAndWaitUntilActive(client, dynamoDBMapper, Lock.class);
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, Lock.class);
 
                 },
-            config.getDynamoDbConfig()
+                config.getDynamoDbConfig()
         );
     }
 
@@ -125,16 +125,16 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                                 .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
 
                         List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
-                            .map(key -> new AttributeDefinition()
-                                    .withAttributeName(key.getAttributeName())
-                                    .withAttributeType(describeTableResult.getTable()
-                                        .getAttributeDefinitions().stream()
-                                        .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
-                                        .map(a -> a.getAttributeType())
-                                        .findFirst()
-                                        .orElse(ScalarAttributeType.S.toString())
-                            ))
-                            .collect(Collectors.toList());
+                                .map(key -> new AttributeDefinition()
+                                        .withAttributeName(key.getAttributeName())
+                                        .withAttributeType(describeTableResult.getTable()
+                                                .getAttributeDefinitions().stream()
+                                                .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
+                                                .map(a -> a.getAttributeType())
+                                                .findFirst()
+                                                .orElse(ScalarAttributeType.S.toString())
+                                        ))
+                                .collect(Collectors.toList());
 
                         UpdateTableRequest updateTableRequest = new UpdateTableRequest()
                                 .withTableName(tableName)
