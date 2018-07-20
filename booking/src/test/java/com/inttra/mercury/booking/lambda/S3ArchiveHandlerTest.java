@@ -31,7 +31,7 @@ public class S3ArchiveHandlerTest {
 		handler.handle(snsEvent);
 		
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), 
-				Mockito.eq("2018/07/16/2682894366034433/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
+				Mockito.eq("2019/02/06/2682894366034433/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
 				Mockito.anyString());
 		
 		Mockito.verifyNoMoreInteractions(s3);
