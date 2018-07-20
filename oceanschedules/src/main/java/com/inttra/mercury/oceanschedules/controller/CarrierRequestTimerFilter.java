@@ -32,8 +32,8 @@ public class CarrierRequestTimerFilter implements ClientRequestFilter, ClientRes
     @Override
     public void filter(ClientRequestContext clientRequestContext) throws IOException {
         String serviceId = UUID.randomUUID().toString();
-        clientRequestContext.setProperty(xRequestServiceId, serviceId);
         if (subscribedCarrierUris.contains(clientRequestContext.getUri().getHost())) {
+            clientRequestContext.setProperty(xRequestServiceId, serviceId);
             clientRequestContext.setProperty(REQUEST_START_TIME, System.currentTimeMillis());
         }
     }
@@ -43,8 +43,8 @@ public class CarrierRequestTimerFilter implements ClientRequestFilter, ClientRes
         Object requestStartTime = clientRequestContext.getProperty(REQUEST_START_TIME);
         if (requestStartTime != null) {
             long totalTime = System.currentTimeMillis() - (long) requestStartTime;
-            log.info("Request time to " + clientRequestContext.getUri() + " is " + totalTime + "ms");
-            //log.info(RESPONSE_LOG_FORMAT, getServiceId(clientRequestContext), "Request time to " + clientRequestContext.getUri(), totalTime);
+            log.info("Request time to " + clientRequestContext.getUri() + " is " + totalTime + "ms with response status code " + clientResponseContext.
+                    getStatus());
         }
 
     }
