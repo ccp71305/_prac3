@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.reporter;
+package com.inttra.mercury.oceanschedules.process.parser;
 
 import java.time.LocalDateTime;
 
