@@ -165,7 +165,7 @@ public class BookingProcessorTask {
                             }
 
                             //Throw error for struct validations
-                            if (isStructuralError) {
+                            if (isStructuralError && carrierRequest.getBookingState() != null && carrierRequest.getBookingState() != BookingState.DECLINE ) {
                                 throw new StructuralValidationException(responseString, annotations, carrierRequest);
                             }
                             if (carrierRequest.getBookingState() != null) {
