@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -95,6 +96,22 @@ public class TransactionParty implements Party {
         this.partyScac = partyScac;
     }
 
+    // Contructor for partyName this will be removed , once UI changes are completed
+    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
+        this.partyRole = partyRole;
+        this.partyINTTRACompanyId = partyINTTRACompanyId;
+        this.partyAlias = partyAlias;
+        this.partyName = partyName;
+        this.dunsNumber = dunsNumber;
+        this.passThroughCode = passThroughCode;
+        this.address = address;
+        this.contacts = contacts;
+        this.requestedDocuments = requestedDocuments;
+        this.charges = charges;
+        this.partyResolvedAlias = partyResolvedAlias;
+        this.partyScac = partyScac;
+    }
+
     public TransactionParty() {
     }
 
@@ -104,7 +121,9 @@ public class TransactionParty implements Party {
 
     @Override
     public String getPartyName() {
-        this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        if(Strings.isNullOrEmpty(partyName)) {
+            this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        }
         return this.partyName;
     }
 
