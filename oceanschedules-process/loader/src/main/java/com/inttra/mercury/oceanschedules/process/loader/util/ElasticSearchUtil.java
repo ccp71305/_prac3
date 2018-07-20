@@ -38,7 +38,7 @@ public class ElasticSearchUtil {
     public static final Integer READ_TIMEOUT_MILLS = 3000;
     public static final Integer COUNT_TIMEOUT_MILLS = 3000;
     public static final String INDEX_SEPARATOR = "-";
-    public static final String INDEX_DATE_FORMAT = "yyyyMMddhhmmss";
+    public static final String INDEX_DATE_FORMAT = "yyyyMMddHHmmss";
     public static final DateTimeFormatter INDEX_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(INDEX_DATE_FORMAT);
     private static final String OS_INDEX_RESOURCE_FILENAME = "OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
