@@ -74,7 +74,7 @@ public interface NetworkParticipantMapper {
     @Select("select a.Id as id, a.networkParticipantId as networkParticipantId, a.module as module, " +
             "a.migrated as migrated, a.migratedDate as migratedDate, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy " +
             "from ParticipantModuleMigration a where a.NetworkParticipantId = #{id}")
-    ParticipantModule getParticipantModule(int id);
+    List<ParticipantModule> getParticipantModule(int id);
 
     @Select("select i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
@@ -212,5 +212,9 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM ParticipantPartnerships " +
             "WHERE targetParticipantId = #{id}")
     void deleteTargetPartnerships(int id);
+
+    @Delete("DELETE FROM ParticipantModuleMigration " +
+            "WHERE Id = #{id}")
+    int deleteParticipantModuleById(int id);
 
 }
