@@ -6,7 +6,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ParameterStoreLookup;
-import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.module.OceanSchedulesInitialLoadModule;
 import lombok.extern.slf4j.Slf4j;
@@ -16,8 +15,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 
 @Slf4j
 public class OceanSchedulesInitialLoadApplication {
