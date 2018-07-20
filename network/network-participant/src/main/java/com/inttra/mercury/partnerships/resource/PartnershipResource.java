@@ -85,7 +85,6 @@ public class PartnershipResource {
                 partnership.getTargetNetworkParticipantId() == null || partnership.getTargetNetworkParticipantId().equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
         partnershipDao.deleteParticipantPartnerships(partnership);
     }
 
