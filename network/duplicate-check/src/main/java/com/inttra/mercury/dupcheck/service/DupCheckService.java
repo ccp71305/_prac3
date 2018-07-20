@@ -16,6 +16,7 @@ import java.util.Date;
 import java.util.Optional;
 
 public class DupCheckService {
+    private static final int PERM_LOCK_TTL_IN_DAYS = 1;
     private DupCheckDao dupCheckDao;
 
     @Inject
@@ -73,11 +74,13 @@ public class DupCheckService {
 
     public PermLockResponse permLock(String data) {
         Optional<Lock> lock = dupCheckDao.findOne(new Lock(data));
+        OffsetDateTime now = OffsetDateTime.now();
         if (lock.isPresent()) {
             String status = lock.get().getStatus();
             if (LockStateEnum.valueOf(status) == LockStateEnum.LOCKED) {
                 Lock updLock = lock.get();
                 updLock.setStatus(LockStateEnum.PERM_LOCKED.toString());
+                updLock.setExpirationTime(calcExpiresForPermLock(now, PERM_LOCK_TTL_IN_DAYS));
                 dupCheckDao.save(updLock);
                 return new PermLockResponse(PermLockResponseCodeEnum.PERM_LOCK_CREATED);
             } else if (LockStateEnum.valueOf(status) == LockStateEnum.PERM_LOCKED) {
@@ -86,8 +89,7 @@ public class DupCheckService {
                 throw new RuntimeException("unKnown state");
             }
         } else {
-            OffsetDateTime now = OffsetDateTime.now();
-            dupCheckDao.saveIfNotExist(new Lock(data, now, calcExpiresForPermLock(now, 1), LockStateEnum.PERM_LOCKED.toString()));
+            dupCheckDao.saveIfNotExist(new Lock(data, now, calcExpiresForPermLock(now, PERM_LOCK_TTL_IN_DAYS), LockStateEnum.PERM_LOCKED.toString()));
             return new PermLockResponse(PermLockResponseCodeEnum.INCONSISTENT);
         }
     }
