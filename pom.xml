@@ -17,7 +17,7 @@
         <module>libs/embedded-mysql</module>
         <module>db-migration</module>
         <module>auth</module>
-		<module>lambda/bounceback-email</module>
+        <module>lambda/bounceback-email</module>
         <module>network/blacklist-email</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
@@ -37,6 +37,7 @@
         <module>oceanschedules-process/outbound</module>
         <module>oceanschedules-process/loader</module>
         <module>oceanschedules-process/staging</module>
+        <module>oceanschedules-process/reporter</module>
         <module>oceanschedules-process/osInitialLoad</module>
         <module>network/referencedata</module>
         <module>shipment</module>

@@ -12,10 +12,8 @@ import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
-import lombok.extern.slf4j.Slf4j;
-
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class S3WorkspaceService implements WorkspaceService {
+
     public final static String S3_PATH_DELIMITER = "/";
 
     private final AmazonS3 s3Client;
@@ -48,7 +47,7 @@ public class S3WorkspaceService implements WorkspaceService {
     @Override
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void copyObject(String sourceBucket, String sourceFileName,
-                           String targetBucket, String targetFileName) {
+            String targetBucket, String targetFileName) {
         try {
             s3Client.copyObject(sourceBucket, sourceFileName,
                     targetBucket,
@@ -138,6 +137,36 @@ public class S3WorkspaceService implements WorkspaceService {
     }
 
     /**
+     * Get an S3 Object Listing for given bucket and "folder" (S3 prefix)
+     *
+     * @param bucket Source bucket
+     * @param folder S3 prefix name
+     * @param pathDelimiter If provided, limits results to common prefixes
+     */
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
+    public ObjectListing getObjectListing(String bucket, String folder, String pathDelimiter) {
+        try {
+            ListObjectsRequest listObjectRequest;
+            if (pathDelimiter != null) {
+                listObjectRequest = new ListObjectsRequest()
+                        .withBucketName(bucket)
+                        .withPrefix(folder)
+                        .withDelimiter(pathDelimiter);
+            } else {
+                listObjectRequest = new ListObjectsRequest()
+                        .withBucketName(bucket)
+                        .withPrefix(folder);
+            }
+            return s3Client.listObjects(listObjectRequest);
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
+            }
+            throw e;
+        }
+    }
+
+    /**
      * List "sub folders" (common prefixes) within an S3 folder
      * Assumes "/" will be used as path separator
      *
@@ -219,6 +248,7 @@ public class S3WorkspaceService implements WorkspaceService {
 
     /**
      * Create and initialze an S3 multipart upload process
+     *
      * @param destinationBucket - Bucket where the object is to be saced
      * @param destinationObjectName - Name of objected to be saved
      * @return MultiPartUploader - Object for managing the upload process (upload, complete, abort)
@@ -227,6 +257,13 @@ public class S3WorkspaceService implements WorkspaceService {
         MultiPartUploader uploader = new MultiPartUploader(s3Client, destinationBucket, destinationObjectName);
         uploader.initializeRequest();
         return uploader;
+    }
+
+    public ObjectListing getNextObjectListingBatch(ObjectListing objectListing) {
+        if (objectListing == null) {
+            return null;
+        }
+        return s3Client.listNextBatchOfObjects(objectListing);
     }
 
 }
