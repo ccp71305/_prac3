@@ -54,6 +54,11 @@ public class StagedPortPairProcessor {
     private static final String SPARK_APP_NAME = "osStageProcessor";
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
 
+    private static final String SQL_MAX_DATE_PER_CRN = "select conveyanceReferenceNumber, max(interchangeTimestamp) maxDate from newStagingPortPairs group by conveyanceReferenceNumber";
+    private static final String SQL_NEWEST_STAGED_PORT_PAIR =
+                "select stage.* from newStagingPortPairs stage, crnMaxDates md " +
+                "where stage.interchangeTimestamp >= md.maxDate";
+
     private static final String PORT_PAIR_VIEW = "portPairs";
     private static final String MAX_DATES_VIEW = "maxDates";
 
@@ -303,12 +308,8 @@ public class StagedPortPairProcessor {
             String destinationBucket,
             String carrierDestinationFolder) {
 
-        String newInboundPortPairFolder = createSparkPath(sourceBucket, carrierSourceFolder);
-        Dataset<Row> dataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(newInboundPortPairFolder);
-        informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", dataset.count(), newInboundPortPairFolder));
-        if (log.isDebugEnabled()) {
-            dataset.printSchema();
-        }
+        // Get staged port pairs, removed older versions based on interchange datetime
+        Dataset<Row> dataset = createStagingPortPair(sparkSession, sourceBucket, carrierSourceFolder);
 
         dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
 
@@ -317,7 +318,7 @@ public class StagedPortPairProcessor {
 
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
-        dataset.first();
+        dataset.show(1);
         informationLogger.addInfoLog(String.format("Port pair count to be validated: %d", dataset.count()));
         return dataset;
     }
@@ -363,7 +364,7 @@ public class StagedPortPairProcessor {
         Dataset<Row> dataset = sparkSession.sql(sqlCode);
         dataset.persist(STORAGE_LEVEL);
         dataset.createOrReplaceTempView(viewName);
-        dataset.first();
+        dataset.show(1);
         return dataset;
     }
 
@@ -375,7 +376,7 @@ public class StagedPortPairProcessor {
             Dataset<Row> dataset = sparkSession.sql(SQL_REMOVE_OLD_DATA);
             dataset.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
             dataset.persist(STORAGE_LEVEL);
-            dataset.first();
+            dataset.show(1);
             informationLogger.addInfoLog(String.format("Final usable port pair count: %d", dataset.count()));
             return dataset;
         } else {
@@ -543,5 +544,21 @@ public class StagedPortPairProcessor {
                             "select 1 from deletePortPairs ds where ds.conveyanceReferenceNumber = ps.conveyanceReferenceNumber)");
         }
         return previousDataset;
+    }
+
+    // Get port pairs from staging folder and select latest version based on interchange date
+    private Dataset<Row> createStagingPortPair(SparkSession sparkSession, String sourceBucket, String carrierSourceFolder) {
+        String newInboundPortPairFolder = createSparkPath(sourceBucket, carrierSourceFolder);
+        Dataset<Row> stagedPortPairs = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(newInboundPortPairFolder);
+        informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", stagedPortPairs.count(), newInboundPortPairFolder));
+        if (log.isDebugEnabled()) {
+            stagedPortPairs.printSchema();
+        }
+        stagedPortPairs.persist(STORAGE_LEVEL);
+        stagedPortPairs.createOrReplaceTempView("newStagingPortPairs");
+        Dataset<Row> crnMaxDates = sparkSession.sql(SQL_MAX_DATE_PER_CRN);
+        crnMaxDates.createOrReplaceTempView("crnMaxDates");
+        return sparkSession.sql(SQL_NEWEST_STAGED_PORT_PAIR);
+
     }
 }

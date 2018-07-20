@@ -215,9 +215,11 @@ public class StagedPortPairProcessorTest {
                 result = subFolder;
                 sparkSession.read().json(anyString);
                 result = dataset;
+                sparkSession.sql(anyString);
+                result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.first();
+                dataset.show(anyInt);
                 dataset.count();
                 result = 5;
             }
@@ -247,9 +249,11 @@ public class StagedPortPairProcessorTest {
                 result = subFolder;
                 sparkSession.read().json(anyString);
                 result = dataset;
+                sparkSession.sql(anyString);
+                result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.first();
+                dataset.show(anyInt);
                 dataset.count();
                 result = 5;
             }
