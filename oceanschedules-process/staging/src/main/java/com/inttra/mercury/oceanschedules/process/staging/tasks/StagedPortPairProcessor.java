@@ -54,6 +54,11 @@ public class StagedPortPairProcessor {
     private static final String SPARK_APP_NAME = "osStageProcessor";
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
 
+    private static final String SQL_MAX_DATE_PER_CRN = "select conveyanceReferenceNumber, max(interchangeTimestamp) maxDate from newStagingPortPairs group by conveyanceReferenceNumber";
+    private static final String SQL_NEWEST_STAGED_PORT_PAIR =
+                "select stage.* from newStagingPortPairs stage, crnMaxDates md " +
+                "where stage.interchangeTimestamp >= md.maxDate";
+
     private static final String PORT_PAIR_VIEW = "portPairs";
     private static final String MAX_DATES_VIEW = "maxDates";
 
@@ -551,12 +556,9 @@ public class StagedPortPairProcessor {
         }
         stagedPortPairs.persist(STORAGE_LEVEL);
         stagedPortPairs.createOrReplaceTempView("newStagingPortPairs");
-        String sqlCode = "select conveyanceReferenceNumber, max(interchangeTimestamp) maxDate from newStagingPortPairs group by conveyanceReferenceNumber";
-        Dataset<Row> crnMaxDates = sparkSession.sql(sqlCode);
+        Dataset<Row> crnMaxDates = sparkSession.sql(SQL_MAX_DATE_PER_CRN);
         crnMaxDates.createOrReplaceTempView("crnMaxDates");
-        return sparkSession.sql(
-                "select stage.* from newStagingPortPairs stage, crnMaxDates md " +
-                        "where stage.interchangeTimestamp >= md.maxDate");
+        return sparkSession.sql(SQL_NEWEST_STAGED_PORT_PAIR);
 
     }
 }
