@@ -16,14 +16,14 @@ import javax.inject.Singleton;
  * which is exactly 52 bits long, at the end this value is converted to decimal which comes out to be 17 decimal digits
  *
  * Explanation:
- *  11111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx - 8 bits shifted 44 , taken 8/53 - max 8 bits from ECS Task ID
-    111111111001000100110010000101110010100010xxxxxxxxxx - 36 bits shifted 9, taken 44/53 - 36 bits from epoch time since Jan 1 2018
-    1111111110010001001100100001011100101000101010101010 - 9 bits shifted 0,  taken 53/53  - Counter value between 1 and 511
-    convert to long from binary, 2^52 = 16 decimal digits.
+ *  11111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx - 9 bits shifted 44 , taken 9/53 - max 9 bits from ECS Task ID
+    111111111001000100110010000101110010100010xxxxxxxxxx - 36 bits shifted 9, taken 45/53 - 36 bits from epoch time since Jan 1 2018
+    1111111110010001001100100001011100101000101010101010 - 8 bits shifted 0,  taken 53/53  - Counter value between 1 and 255
+    convert to long from binary, 2^53 = 16 decimal digits.
  */
 @Singleton
 public class IdGenerator {
-    private final int COUNTER_UPPERBOUND = 511;
+    private final int COUNTER_UPPERBOUND = 255;
     public static final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
     private TaskIdGenerator taskIdGenerator;
