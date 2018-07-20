@@ -6,13 +6,16 @@ import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ParameterStoreLookup;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesInitialLoadConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.module.OceanSchedulesInitialLoadModule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
@@ -37,11 +40,15 @@ public class OceanSchedulesInitialLoadApplication {
         log.info("PROCESS COMPLETED SUCCESSFULLY");
     }
 
-    private static OceanSchedulesInitialLoadConfig loadConfig(String configPath) throws IOException {
+    private static OceanSchedulesInitialLoadConfig loadConfig(String env) throws IOException {
+        String configPath = "/conf/" + env + "/config.yaml";
+        InputStream in = OceanSchedulesInitialLoadApplication.class.getResourceAsStream(configPath);
+        File file = new File("config.yaml");
+        FileUtils.copyInputStreamToFile(in, file);
         log.info("Mapping YAML to Config Object");
-        if (Files.exists(Paths.get(configPath))) {
+        if (file.exists()) {
             final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-            return mapper.readValue(new File(configPath), OceanSchedulesInitialLoadConfig.class);
+            return mapper.readValue(file, OceanSchedulesInitialLoadConfig.class);
         } else {
             throw new FileNotFoundException("Could not find file :" + configPath);
         }
