@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.BlacklistEmail;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.Token;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import java.io.IOException;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
@@ -42,8 +41,7 @@ public class BlacklistService {
             throw  new Exception("CLIENT_SECRET_PATH cannot be empty.");
         }
 
-        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-        clientSecretValue =  parameterStoreLookup.lookup(CLIENT_SECRET_PATH);
+        clientSecretValue =  SSMParameterLookUp.getClientSecretFromSSM();
 
         if(StringUtils.isNullOrEmpty(clientSecretValue)) {
             throw  new Exception("client secret value cannot be empty.");
