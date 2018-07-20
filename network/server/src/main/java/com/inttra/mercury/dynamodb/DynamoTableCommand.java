@@ -1,6 +1,7 @@
 package com.inttra.mercury.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClient;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
@@ -14,6 +15,7 @@ import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
 import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.amazonaws.services.dynamodbv2.model.ResourceInUseException;
 import com.amazonaws.services.dynamodbv2.model.ScalarAttributeType;
 import com.amazonaws.services.dynamodbv2.model.TableDescription;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
@@ -24,6 +26,7 @@ import com.inttra.mercury.dupcheck.model.Lock;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.sun.org.apache.xpath.internal.operations.Bool;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
@@ -31,17 +34,118 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import java.lang.reflect.Field;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesConfig> {
 
     public DynamoTableCommand() {
         super();
+    }
+
+    @Override
+    public void run(
+        Bootstrap<NetworkServicesConfig> bootstrap,
+        Namespace namespace, NetworkServicesConfig config)
+        throws InterruptedException {
+
+        this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
+                // TODO : Add more command below such as index, tables etc.
+                createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
+                addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+
+                createTableAndWaitUntilActive(client, dynamoDBMapper, BlacklistEmail.class);
+                addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+
+                createTableAndWaitUntilActive(client, dynamoDBMapper, Lock.class);
+
+                },
+            config.getDynamoDbConfig()
+        );
+    }
+
+    private <T> Pair<String, String> getGsiName(Class<T> entityClass) {
+        Field[] fields = entityClass.getDeclaredFields();
+        if (fields != null) {
+            DynamoDBIndexHashKey annotation = null;
+            String fieldName = null;
+            for (Field field : fields) {
+                annotation = field.getAnnotation(DynamoDBIndexHashKey.class);
+                fieldName = field.getName();
+                if (annotation != null) {
+                    break;
+                }
+            }
+            return (annotation != null) ? Pair.of(annotation.globalSecondaryIndexName(), fieldName) : null;
+        }
+        return null;
+    }
+
+    private <T> void addGsiIfNotExists(Class<T> entityClass, DynamoDBMapper mapper,
+                                       DynamoDBMapperConfig dynamoDBMapperConfig, AmazonDynamoDB client) {
+
+        DynamoDBMapperTableModel<T> tableModel = mapper.getTableModel(entityClass);
+        Collection<GlobalSecondaryIndex> gsis = tableModel.globalSecondaryIndexes();
+
+        final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
+
+        if (gsis == null || gsis.isEmpty()) {
+            return; //no gsis
+        }
+
+        gsis.forEach(
+                gsi -> {
+                    if (getGsiIndex(gsi.getIndexName(), client, tableName).isPresent()) {
+                        log.info(tableName + "." + gsi.getIndexName() + " already exists.");
+                    } else {
+                        DescribeTableResult describeTableResult = client.describeTable(tableName);
+
+                        if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
+                            Optional<?> actualGsi =describeTableResult.getTable().getGlobalSecondaryIndexes().stream().filter(index -> gsi.getIndexName().equals(index.getIndexName())).findFirst();
+                            if (actualGsi.isPresent()) {
+                                return; //gsi exists already
+                            }
+                        }
+
+                        Projection projection = new Projection().withProjectionType(ProjectionType.KEYS_ONLY);
+
+                        CreateGlobalSecondaryIndexAction createRequest = new CreateGlobalSecondaryIndexAction()
+                                .withIndexName(gsi.getIndexName())
+                                .withProjection(projection)
+                                .withKeySchema(gsi.getKeySchema())
+                                .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
+
+                        List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
+                            .map(key -> new AttributeDefinition()
+                                    .withAttributeName(key.getAttributeName())
+                                    .withAttributeType(describeTableResult.getTable()
+                                        .getAttributeDefinitions().stream()
+                                        .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
+                                        .map(a -> a.getAttributeType())
+                                        .findFirst()
+                                        .orElse(ScalarAttributeType.S.toString())
+                            ))
+                            .collect(Collectors.toList());
+
+                        UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                                .withTableName(tableName)
+                                .withAttributeDefinitions(attributes)
+                                .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(createRequest));
+
+                        boolean indexActive = updateTable(client, updateTableRequest);
+                        log.info("Index is active: " + indexActive);
+                    }
+                }
+        );
     }
 
     private static <T> boolean updateTable(AmazonDynamoDB client, UpdateTableRequest updateTableRequest) {
@@ -91,6 +195,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
         return false;
     }
 
+
     private static Optional<GlobalSecondaryIndexDescription> getGsiIndex(String gsiName, AmazonDynamoDB client, String tableName) {
         DescribeTableResult describeTableResult = client.describeTable(tableName);
 
@@ -98,101 +203,5 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
             return describeTableResult.getTable().getGlobalSecondaryIndexes().stream().filter(index -> gsiName.equals(index.getIndexName())).findFirst();
         }
         return Optional.empty();
-    }
-
-    @Override
-    public void run(
-            Bootstrap<NetworkServicesConfig> bootstrap,
-            Namespace namespace, NetworkServicesConfig config)
-            throws InterruptedException {
-
-        this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
-                    // TODO : Add more command below such as index, tables etc.
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
-                    addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
-
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, BlacklistEmail.class);
-                    addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
-
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, Lock.class);
-
-                },
-                config.getDynamoDbConfig()
-        );
-    }
-
-    private <T> Pair<String, String> getGsiName(Class<T> entityClass) {
-        Field[] fields = entityClass.getDeclaredFields();
-        if (fields != null) {
-            DynamoDBIndexHashKey annotation = null;
-            String fieldName = null;
-            for (Field field : fields) {
-                annotation = field.getAnnotation(DynamoDBIndexHashKey.class);
-                fieldName = field.getName();
-                if (annotation != null) {
-                    break;
-                }
-            }
-            return (annotation != null) ? Pair.of(annotation.globalSecondaryIndexName(), fieldName) : null;
-        }
-        return null;
-    }
-
-    private <T> void addGsiIfNotExists(Class<T> entityClass, DynamoDBMapper mapper,
-                                       DynamoDBMapperConfig dynamoDBMapperConfig, AmazonDynamoDB client) {
-
-        DynamoDBMapperTableModel<T> tableModel = mapper.getTableModel(entityClass);
-        Collection<GlobalSecondaryIndex> gsis = tableModel.globalSecondaryIndexes();
-
-        final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
-
-        if (gsis == null || gsis.isEmpty()) {
-            return; //no gsis
-        }
-
-        gsis.forEach(
-                gsi -> {
-                    if (getGsiIndex(gsi.getIndexName(), client, tableName).isPresent()) {
-                        log.info(tableName + "." + gsi.getIndexName() + " already exists.");
-                    } else {
-                        DescribeTableResult describeTableResult = client.describeTable(tableName);
-
-                        if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
-                            Optional<?> actualGsi = describeTableResult.getTable().getGlobalSecondaryIndexes().stream().filter(index -> gsi.getIndexName().equals(index.getIndexName())).findFirst();
-                            if (actualGsi.isPresent()) {
-                                return; //gsi exists already
-                            }
-                        }
-
-                        Projection projection = new Projection().withProjectionType(ProjectionType.KEYS_ONLY);
-
-                        CreateGlobalSecondaryIndexAction createRequest = new CreateGlobalSecondaryIndexAction()
-                                .withIndexName(gsi.getIndexName())
-                                .withProjection(projection)
-                                .withKeySchema(gsi.getKeySchema())
-                                .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
-
-                        List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
-                                .map(key -> new AttributeDefinition()
-                                        .withAttributeName(key.getAttributeName())
-                                        .withAttributeType(describeTableResult.getTable()
-                                                .getAttributeDefinitions().stream()
-                                                .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
-                                                .map(a -> a.getAttributeType())
-                                                .findFirst()
-                                                .orElse(ScalarAttributeType.S.toString())
-                                        ))
-                                .collect(Collectors.toList());
-
-                        UpdateTableRequest updateTableRequest = new UpdateTableRequest()
-                                .withTableName(tableName)
-                                .withAttributeDefinitions(attributes)
-                                .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(createRequest));
-
-                        boolean indexActive = updateTable(client, updateTableRequest);
-                        log.info("Index is active: " + indexActive);
-                    }
-                }
-        );
     }
 }

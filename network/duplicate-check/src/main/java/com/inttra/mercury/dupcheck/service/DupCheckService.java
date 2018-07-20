@@ -94,13 +94,11 @@ public class DupCheckService {
 
     private boolean isPermLockPresent(Optional<Lock> lock) {
         return lock.isPresent() &&
-                lock.get().getStatus() != null &&
                 LockStateEnum.PERM_LOCKED.toString().equals(lock.get().getStatus());
     }
 
     private boolean isLockActive(Optional<Lock> lock) {
         return lock.isPresent() &&
-                lock.get().getStatus() != null &&
                 LockStateEnum.LOCKED.toString().equals(lock.get().getStatus()) &&
                 lock.get().getExpirationTime().after(new Date());
     }
