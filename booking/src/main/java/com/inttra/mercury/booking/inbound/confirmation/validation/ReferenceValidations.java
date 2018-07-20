@@ -125,15 +125,13 @@ public class ReferenceValidations {
     }
 
     // 206065 -- carrier reference number must be unique
-    public List<ValidationError> carrierReferenceNumberMustBeUnique(
-            ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+    public List<ValidationError> carrierReferenceNumberMustBeUnique(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
 
         List<ValidationError> errors = new ArrayList<>();
 
         if (StringUtils.isNotEmpty(confirmPendingMessage.getCarrierReferenceNumber())) {
             List<Booking> bookings =
-                    bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
-                            context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber());
+                    bookingLocator.findByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber());
             if (bookings != null && bookings.size() > 0) {
                 if (bookings
                         .stream()
