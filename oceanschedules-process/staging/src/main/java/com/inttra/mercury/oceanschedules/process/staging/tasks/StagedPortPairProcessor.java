@@ -62,7 +62,7 @@ public class StagedPortPairProcessor {
     private static final String STAGED_MAX_DATE_PER_CRN_VIEW = "crnMaxDates";
 
     private static final String SQL_NEWEST_STAGED_PORT_PAIR =
-            " select stage.* from " + NEW_STAGED_PORT_PAIR_VIEW + " stage " + STAGED_MAX_DATE_PER_CRN_VIEW + " md " +
+            " select stage.* from " + NEW_STAGED_PORT_PAIR_VIEW + " stage, " + STAGED_MAX_DATE_PER_CRN_VIEW + " md " +
                     " where stage.conveyanceReferenceNumber = md.conveyanceReferenceNumber " +
                     " and stage.interchangeTimestamp >= md.maxDate";
     private static final String STAGED_PORT_PAIR_VIEW = "stagedPortPairs";
