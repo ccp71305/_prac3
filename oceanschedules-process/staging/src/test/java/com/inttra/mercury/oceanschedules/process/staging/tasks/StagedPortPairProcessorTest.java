@@ -43,6 +43,7 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class StagedPortPairProcessorTest {
 
+    
     private final static String S3A_PREFIX = "s3a://";
     private final static String mockedExceptionMsg = "Mocked Failure";
     @Mocked
