@@ -43,6 +43,7 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class StagedPortPairProcessorTest {
 
+    
     private final static String S3A_PREFIX = "s3a://";
     private final static String mockedExceptionMsg = "Mocked Failure";
     @Mocked
@@ -219,7 +220,6 @@ public class StagedPortPairProcessorTest {
                 result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.show(anyInt);
                 dataset.count();
                 result = 5;
             }
@@ -253,7 +253,6 @@ public class StagedPortPairProcessorTest {
                 result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.show(anyInt);
                 dataset.count();
                 result = 5;
             }
