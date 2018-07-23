@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
@@ -333,7 +334,7 @@ public class RequestLegValidationsTest {
   @Test
   public void invalidCountry() throws Exception {
       Country country = new Country();
-      country.setCountryCodeType("ISO");
+      country.setCountryCodeType(CountryCodeType.ISO);
       country.setCountryCodeValue("IN");
       TransportLocation transportLocation1 = new TransportLocation();
       transportLocation1.setIdentifierType(LocationIdentifierType.UNLOC);

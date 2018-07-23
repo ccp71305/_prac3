@@ -42,11 +42,11 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Location location1 = (Location)TestSupport.getObject(Location.class);
       location1.setIdentifierType(LocationIdentifierType.UNLOC);
       location1.setIdentifierValue(uncLocationCode);
-      location1.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO.toString(),countryCode1,""));
+      location1.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO,countryCode1,""));
       Location location2 = (Location)TestSupport.getObject(Location.class);
       location2.setIdentifierType(LocationIdentifierType.PartnerAlias);
       location2.setIdentifierValue(partnerAlias);
-      location2.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO.toString(),countryCode2,""));
+      location2.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO,countryCode2,""));
       TransactionParty transactionParty = new TransactionParty();
       transactionParty.setRole(PartyRole.Booker);
       transactionParty.setPartyINTTRACompanyId(partyID);
@@ -117,7 +117,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       location.setLocationType(LocationType.PlaceOfReceipt);
       location.setIdentifierType(LocationIdentifierType.UNLOC);
       location.setIdentifierValue("CNSHA");
-      location.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO.toString(),"NL",""));
+      location.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO,"NL",""));
 	  List<LocationAdditionalInfo> additional = enrichment.enrichTransactionLocation(CollectionSupport.list(location), 888999);
 	  
 	  Assert.assertNotNull(additional);

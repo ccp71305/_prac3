@@ -121,7 +121,7 @@ public class LocationEnrichment {
     private Optional<Country> getCountry(Location location){
          return Optional.of(location)
             .map(Location::getCountry)
-            .filter(country -> CountryCodeType.ISO.toString().equalsIgnoreCase(country.getCountryCodeType()))
+            .filter(country -> CountryCodeType.ISO == country.getCountryCodeType())
             .flatMap(country -> geographyService.getCountryByISOCode(country.getCountryCodeValue()));
 
     }
