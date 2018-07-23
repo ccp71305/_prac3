@@ -28,6 +28,7 @@ abstract class BaseScheduleMapper {
         this.informationLogger = informationLogger;
     }
 
+    //TODO: Add to common utility function
     LocalDateTime convertInterchangeTimestamp(String datetimeString) {
         if (Strings.isNullOrEmpty(datetimeString)) {
             informationLogger.addInfoLog(INTERCHANGE_DATE_MISSING);
