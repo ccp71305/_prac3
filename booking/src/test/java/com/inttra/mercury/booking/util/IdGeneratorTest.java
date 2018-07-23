@@ -31,7 +31,7 @@ public class IdGeneratorTest {
 	@Test(enabled = true)
 	public void testExtractTimestampRandomValues() {
 		
-		long[] randomIds = new long[10000];
+		long[] randomIds = new long[100000];
 		for (int i = 0, len = randomIds.length; i < len; i++) {
 			randomIds[i] = random.nextLong();
 		}
