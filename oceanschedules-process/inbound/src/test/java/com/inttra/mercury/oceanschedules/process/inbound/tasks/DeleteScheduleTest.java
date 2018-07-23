@@ -102,6 +102,7 @@ public class DeleteScheduleTest {
         EdifactSchedule edifactSchedule = new EdifactSchedule();
         edifactSchedule.setScacCode(scacCode);
         edifactSchedule.setConveyanceReferenceNumber(conveyanceReferenceNumber);
+        edifactSchedule.setInterchangeTimestamp("1807231010");
         return edifactSchedule;
     }
 
