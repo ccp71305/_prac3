@@ -84,9 +84,11 @@ public class S3StorageManager {
         StringBuilder contentBuilder = new StringBuilder();
         contentBuilder.append(HEADER_STRING).append(LINE_SEPARATOR);
         if (reportData != null && !reportData.isEmpty()) {
-            reportData.stream().forEach((ReportLine reportLine) -> {
+            reportData.stream().filter(Objects::nonNull).forEach((ReportLine reportLine) -> {
                 contentBuilder.append(reportLine.toString()).append(LINE_SEPARATOR);
             });
+        } else {
+            contentBuilder.append("Nothing to report").append(LINE_SEPARATOR);
         }
         s3WorkspaceService.putObject(outputS3Bucket, getS3OutputDateFilenameString(), contentBuilder.toString());
     }
