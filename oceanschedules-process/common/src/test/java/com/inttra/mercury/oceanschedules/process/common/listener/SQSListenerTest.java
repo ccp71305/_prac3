@@ -169,27 +169,31 @@ public class SQSListenerTest {
                                                  @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
-
-        new MockUp<SQSClient>() {
-            @Mock
-            public List<Message> receiveMessage() {
-                return messages;
-            }
-        };
-
-
         AtomicInteger counter = new AtomicInteger(0);
+        sqs = new MockUp<SQSClient>() {
+            @Mock
+            public ReceiveMessageResult receiveMessage(ReceiveMessageRequest request) {
+                if (counter.incrementAndGet() < 4) {
+                    receiveMessageResult.setMessages(messages);
+                } else {
+                    receiveMessageResult.setMessages(new ArrayList<>());
+                }
+                return receiveMessageResult;
+            }
+        }.getMockInstance();
+
+        sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
+
         Thread testRunner = new Thread(new Runnable() {
             @Override
             public void run() {
-                counter.incrementAndGet();
                 sqsListener.startup();
             }
         });
         testRunner.start();
-        Thread.sleep(3000);
+        Thread.sleep(1500);
         sqsListener.shutdown();
-        assertEquals(1, counter.get());
+        assertTrue(counter.get() > 4);
 
     }
 
@@ -199,12 +203,15 @@ public class SQSListenerTest {
     @Test
     public void testStartupTrueExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                                 @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
+        sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, true);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
 
         new Expectations() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any); result = receiveMessageResult;
-            receiveMessageResult.getMessages(); result = messages;
+            sqs.receiveMessage((ReceiveMessageRequest) any);
+            result = receiveMessageResult;
+            receiveMessageResult.getMessages();
+            returns(messages, new ArrayList<>());
         }};
 
         Thread testRunner = new Thread(new Runnable() {
@@ -214,13 +221,15 @@ public class SQSListenerTest {
             }
         });
         testRunner.start();
-        Thread.sleep(100);
+        Thread.sleep(150);
         sqsListener.shutdown();
 
         new Verifications() {{
             sqs.receiveMessage((ReceiveMessageRequest) any);
-            taskProcessor.accept((List<Message>)any);
+            times = 2;
+            sqs.receiveMessage((ReceiveMessageRequest) any);
             sqs.deleteMessage(anyString, anyString);
+            times = 1;
         }};
     }
 }
