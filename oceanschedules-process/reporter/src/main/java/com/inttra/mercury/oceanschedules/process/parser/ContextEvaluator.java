@@ -13,6 +13,8 @@ public class ContextEvaluator implements Reportable {
     private final String SCAC = "scac";
     private final String EDI_ID = "ediId";
     private final String INTERCHANGE_REFERENCE_NUMBER = "interchangeControlReferenceNumber";
+    private final String ROOT_WORKFLOW_ID = "rootWorkflowId";
+    private final String FILE_NAME = "fileName";
     private final String SCAC_CRN_PATTERN = "[A-Z]+_[A-Z]+";
 
     public void checkAndSetContextParameters(String logLine, LogFileContext logFileContext) {
@@ -23,6 +25,10 @@ public class ContextEvaluator implements Reportable {
                 logFileContext.setEdiId(getColonDelimitedValue(logLine));
             } else if (logLine.contains(INTERCHANGE_REFERENCE_NUMBER)) {
                 logFileContext.setInterchangeControlReferenceNumber(getColonDelimitedValue(logLine));
+            } else if (logLine.contains(ROOT_WORKFLOW_ID)) {
+                logFileContext.setRootWorkflowId(getColonDelimitedValue(logLine));
+            } else if (logLine.contains(FILE_NAME)) {
+                logFileContext.setFileName(getColonDelimitedValue(logLine));
             }
         }
     }

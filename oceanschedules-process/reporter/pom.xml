@@ -25,7 +25,7 @@
     </dependencies>
 
     <build>
-        <finalName>os-initial-load-${project.version}</finalName>
+        <finalName>os-reporter-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
