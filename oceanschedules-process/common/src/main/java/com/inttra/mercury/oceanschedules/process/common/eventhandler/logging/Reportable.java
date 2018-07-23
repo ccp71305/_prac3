@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.parser;
+package com.inttra.mercury.oceanschedules.process.common.eventhandler.logging;
 
 import java.util.function.Predicate;
 

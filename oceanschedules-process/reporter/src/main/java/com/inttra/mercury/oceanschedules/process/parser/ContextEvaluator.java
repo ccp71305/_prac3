@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.parser;
 
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Reportable;
+
 /**
  *
  *

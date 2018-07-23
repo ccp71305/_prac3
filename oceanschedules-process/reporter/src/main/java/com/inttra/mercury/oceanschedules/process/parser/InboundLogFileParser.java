@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.process.parser;
 
 import com.google.inject.Inject;
 import static com.inttra.mercury.oceanschedules.process.parser.ContextEvaluator.NUM_CONTEXT_LINES;
-import com.inttra.mercury.oceanschedules.process.storage.S3StorageManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -16,12 +15,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class InboundLogFileParser {
 
-    private final S3StorageManager s3StorageManager;
     private final ContextEvaluator contextEvaluator;
 
     @Inject
-    public InboundLogFileParser(S3StorageManager s3StorageManager, ContextEvaluator contextEvaluator) {
-        this.s3StorageManager = s3StorageManager;
+    public InboundLogFileParser(ContextEvaluator contextEvaluator) {
         this.contextEvaluator = contextEvaluator;
     }
 
