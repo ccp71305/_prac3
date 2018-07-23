@@ -29,7 +29,7 @@ echo -e "#!/bin/bash\n"\
 "set -e; set -o pipefail\n"\
 "mkdir -p ${app_home}\n"\
 "mv *.jar ${app_home}/\n"\
-"eval \"for f in *_\${ENV}_conf; do mv ${app_home}/\\\$f \\\${f/_\${ENV}_conf/}; done\"\n"\
+"eval \"for f in *_\${ENV}_conf; do mv \\\$f ${app_home}/\\\${f/_\${ENV}_conf/}; done\"\n"\
 "ls -l ${app_home}\n"\
 "cd ${app_home}/\n"\
 "java -jar -Xms128m -Xmx3072m -jar ${rel_name}.jar ./config.yaml\n"\
