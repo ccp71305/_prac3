@@ -1,11 +1,10 @@
-package com.inttra.mercury.cfast.dashboards.supply
+package com.inttra.mercury.cfast.dashboards.supply.resources
 
 import com.inttra.mercury.auth.model.User
 import com.inttra.mercury.cfast.dashboards.TestFixture
 import com.inttra.mercury.cfast.dashboards.carrier.resource.SocketUtils
 import com.inttra.mercury.cfast.dashboards.functions.SupplyDashboardFunctions
 import com.inttra.mercury.cfast.dashboards.shouldBe
-import com.inttra.mercury.cfast.dashboards.supply.resource.SupplyDashboardResource
 import com.inttra.mercury.cfast.dashboards.toJson
 import com.inttra.mercury.cfast.ddbmodel.Allocation
 import com.inttra.mercury.cfast.ddbmodel.Audit
@@ -21,12 +20,12 @@ import org.junit.Test
 import java.util.Optional
 import java.util.UUID
 
-class SupplySummaryFunctionalTest : TestFixture() {
+class SupplyFunctionalTest : TestFixture() {
     private val yearWeek = 201801
     private val tradeLane = "EU-NA"
     private val rateType = RateType.FAK
-    private val carrier1 = 123
-    private val carrier2 = 124
+    private val carrier = 129
+    private val service = 452;
 
     @get:Rule
     val resource = ResourceTestRule.builder()
@@ -42,41 +41,53 @@ class SupplySummaryFunctionalTest : TestFixture() {
     private val supplyDashboardFunctions = SupplyDashboardFunctions(resource)
 
     @Test
-    fun `should return valid supply summary dashboard`() {
+    fun `should return valid supplies`() {
         //given
-        val supply1 = supply(10, carrier1)
-        val supply2 = supply(20, carrier2)
-        val allocation1 = allocation(supply1, 4, 3)
-        val allocation2 = allocation(supply2, 15, 1)
-        processData(supply1, supply2, allocation1, allocation2)
+        val supply1 = supply(15)
+        val supply2 = supply(20)
+        val allocation = allocation(supply1, 5, 6)
+        processData(supply1, supply2, allocation)
 
         //when
-        val supplySummaryDashboard = supplyDashboardFunctions.getSupplySummaryDashboard(yearWeek, tradeLane, rateType)
+        val supplies = supplyDashboardFunctions.getSupplies(
+                carrier, service, yearWeek, tradeLane, rateType)
 
         //then
-        supplySummaryDashboard.toJson() shouldBe """
+        supplies.toJson() shouldBe """
+        [{
+            "uniqueId": "${supplies[0].uniqueId}",
+            "globalParticipantId": 123,
+            "carrierParticipantId": 129,
+            "serviceId": 452,
+            "contractId": "182",
+            "tradeLane": "EU-NA",
+            "qty": 20,
+            "allocatedQty": 0,
+            "allocationBookedQty": 0,
+            "supplyBookedQty": 0,
+            "yearAndWeek": 201801,
+            "rateType": "FAK",
+            "portOfLoad": 0
+        },
         {
-            "supplySummaries": [{
-                "carrierId": 124,
-                "totalSupply": 20,
-                "allocatedQty": 15,
-                "bookedQty": 1,
-                "allocatedPercentage": 75.0,
-                "bookedPercentage": 5.0
-            },
-            {
-                "carrierId": 123,
-                "totalSupply": 10,
-                "allocatedQty": 4,
-                "bookedQty": 3,
-                "allocatedPercentage": 40.0,
-                "bookedPercentage": 30.0
-            }]
-        }
+            "uniqueId": "${supplies[1].uniqueId}",
+            "globalParticipantId": 123,
+            "carrierParticipantId": 129,
+            "serviceId": 452,
+            "contractId": "182",
+            "tradeLane": "EU-NA",
+            "qty": 15,
+            "allocatedQty": 5,
+            "allocationBookedQty": 6,
+            "supplyBookedQty": 0,
+            "yearAndWeek": 201801,
+            "rateType": "FAK",
+            "portOfLoad": 0
+        }]
         """
     }
 
-    private fun supply(quantity: Int, carrierId: Int) : Supply {
+    private fun supply(quantity: Int) : Supply {
         return Supply.builder()
                 .uniqueId(UUID.randomUUID().toString())
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
@@ -84,8 +95,8 @@ class SupplySummaryFunctionalTest : TestFixture() {
                 .rateType(rateType)
                 .yearAndWeek(yearWeek)
                 .details(SupplyDetails.builder()
-                        .carrierParticipantId(carrierId)
-                        .serviceId(452)
+                        .carrierParticipantId(carrier)
+                        .serviceId(service)
                         .contractId("182")
                         .tradeLane(tradeLane).build())
                 .build()

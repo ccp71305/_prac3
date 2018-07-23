@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.supply.service;
+package com.inttra.mercury.cfast.dashboards.supply.domain.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -6,15 +6,13 @@ import com.inttra.mercury.cfast.dashboards.config.Bindings;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContext;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummary;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummaryDashboard;
-import com.inttra.mercury.cfast.ddbmodel.RateType;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplySummaryFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplySummary;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplySummaryDashboard;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.function.Predicate;
 
 import static com.inttra.mercury.cfast.dashboards.util.NumberUtils.divideToPercentage;
 import static java.util.Comparator.comparing;
@@ -32,9 +30,8 @@ public class SupplySummaryService {
         this.supplyStore = supplyStore;
     }
 
-    public SupplySummaryDashboard supplySummaryDashboard(TenantContext tenantContext, int yearWeek,
-                                                         String tradeLane, RateType rateType) {
-        List<LightSupply> supplies = supplyStore.query(filterPredicate(tenantContext, yearWeek, tradeLane, rateType));
+    public SupplySummaryDashboard supplySummaryDashboard(TenantContext tenantContext, SupplySummaryFilter filter) {
+        List<LightSupply> supplies = supplyStore.query(filter.and(tenantContext));
 
         Map<Integer, List<LightSupply>> suppliesByCarrier = supplies.stream()
                 .collect(groupingBy(LightSupply::getCarrierParticipantId));
@@ -76,13 +73,5 @@ public class SupplySummaryService {
         return byTotalSupply
                 .thenComparing(byAllocatedPercentage)
                 .thenComparing(byBookedPercentage);
-    }
-
-    private Predicate<LightSupply> filterPredicate(TenantContext tenantContext, int yearWeek,
-                                                   String tradeLane, RateType rateType) {
-        return supply -> tenantContext.test(supply)
-                && supply.getYearAndWeek() == yearWeek
-                && Objects.equals(supply.getTradeLane(), tradeLane)
-                && supply.getRateType() == rateType;
     }
 }

@@ -1,14 +1,19 @@
-package com.inttra.mercury.cfast.dashboards.supply.resource;
+package com.inttra.mercury.cfast.dashboards.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
+import com.inttra.mercury.cfast.dashboards.core.supply.LightSupplyService;
 import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContext;
 import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContextFactory;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplyDetailDashboard;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummaryDashboard;
-import com.inttra.mercury.cfast.dashboards.supply.service.SupplyDetailService;
-import com.inttra.mercury.cfast.dashboards.supply.service.SupplySummaryService;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplyFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplyDetailFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplySummaryFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplyDetailDashboard;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplySummaryDashboard;
+import com.inttra.mercury.cfast.dashboards.supply.domain.services.SupplyDetailService;
+import com.inttra.mercury.cfast.dashboards.supply.domain.services.SupplySummaryService;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
 import com.inttra.mercury.cfast.dashboards.util.ValidYearAndWeek;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
@@ -28,6 +33,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Path("/supplies")
 @Slf4j
@@ -38,19 +44,24 @@ import javax.ws.rs.core.SecurityContext;
 public class SupplyDashboardResource {
     private static final String SUPPLY_SUMMARY_TIMER_STATS = "supply.summary.resource";
     private static final String SUPPLY_DETAIL_TIMER_STATS = "supply.detail.resource";
+    private static final String SUPPLY_TIMER_STATS = "supply.debug.resource";
     private static final String SUPPLY_SUMMARY_ERROR = "Error during retrieval of the supply summary dashboard";
     private static final String SUPPLY_DETAIL_ERROR = "Error during retrieval of the supply detail dashboard";
+    private static final String SUPPLY_ERROR = "Error during retrieval of the supplies";
 
     private final SupplySummaryService supplySummaryService;
     private final SupplyDetailService supplyDetailService;
+    private final LightSupplyService lightSupplyService;
     private final TenantContextFactory tenantContextFactory;
 
     @Inject
     public SupplyDashboardResource(SupplySummaryService supplySummaryService,
                                    SupplyDetailService supplyDetailService,
+                                   LightSupplyService lightSupplyService,
                                    TenantContextFactory tenantContextFactory) {
         this.supplySummaryService = supplySummaryService;
         this.supplyDetailService = supplyDetailService;
+        this.lightSupplyService = lightSupplyService;
         this.tenantContextFactory = tenantContextFactory;
     }
 
@@ -62,7 +73,9 @@ public class SupplyDashboardResource {
                                                          @NotNull @QueryParam("rateType") RateType rateType) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return supplySummaryService.supplySummaryDashboard(tenantContext, yearWeek, tradeLane, rateType);
+            SupplySummaryFilter supplySummaryFilter = new SupplySummaryFilter(
+                    yearWeek, tradeLane, rateType);
+            return supplySummaryService.supplySummaryDashboard(tenantContext, supplySummaryFilter);
         } catch (Exception e) {
             log.error(SUPPLY_SUMMARY_ERROR, e);
             throw new WebApplicationException(SUPPLY_SUMMARY_ERROR, e);
@@ -79,10 +92,32 @@ public class SupplyDashboardResource {
                                                        @NotNull @QueryParam("rateType") RateType rateType) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return supplyDetailService.supplyDetailDashboard(tenantContext, carrierId, yearWeek, tradeLane, rateType);
+            SupplyDetailFilter supplyDetailFilter = new SupplyDetailFilter(
+                    carrierId, yearWeek, tradeLane, rateType);
+            return supplyDetailService.supplyDetailDashboard(tenantContext, supplyDetailFilter);
         } catch (Exception e) {
             log.error(SUPPLY_DETAIL_ERROR, e);
             throw new WebApplicationException(SUPPLY_DETAIL_ERROR, e);
+        }
+    }
+
+    @GET
+    @Path("/{carrierId}/{serviceId}")
+    @Timed(name = SUPPLY_TIMER_STATS, absolute = true)
+    public List<LightSupply> supplies(@Context SecurityContext securityContext,
+                                      @PathParam("carrierId") int carrierId,
+                                      @PathParam("serviceId") int serviceId,
+                                      @ValidYearAndWeek @QueryParam("yearWeek") int yearWeek,
+                                      @NotBlank @Pattern(regexp = TradeLane.CORRECT) @QueryParam("tradeLane") String tradeLane,
+                                      @NotNull @QueryParam("rateType") RateType rateType) {
+        try {
+            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+            SupplyFilter supplyFilter = new SupplyFilter(
+                    carrierId, serviceId, yearWeek, tradeLane, rateType);
+            return lightSupplyService.getSuppliesBy(tenantContext, supplyFilter);
+        } catch (Exception e) {
+            log.error(SUPPLY_ERROR, e);
+            throw new WebApplicationException(SUPPLY_ERROR, e);
         }
     }
 }

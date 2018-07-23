@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.supply;
+package com.inttra.mercury.cfast.dashboards.supply.domain.services;
 
 import com.google.inject.Guice;
 import com.google.inject.Inject;
@@ -9,9 +9,9 @@ import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContext;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummary;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplySummaryDashboard;
-import com.inttra.mercury.cfast.dashboards.supply.service.SupplySummaryService;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplySummaryFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplySummary;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplySummaryDashboard;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 import org.junit.Before;
 import org.junit.Test;
@@ -54,8 +54,8 @@ public class SupplySummaryServiceTest {
         Stream.of(supply1, supply2).forEach(supplyStore::putItem);
 
         //when
-        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
-                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService.supplySummaryDashboard(tenantContextFrom(TENANT_1),
+                new SupplySummaryFilter(YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplySummaryDashboard).isNotNull();
@@ -73,8 +73,8 @@ public class SupplySummaryServiceTest {
         Stream.of(supply1, supply2).forEach(supplyStore::putItem);
 
         //when
-        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
-                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService.supplySummaryDashboard(tenantContextFrom(TENANT_1),
+                new SupplySummaryFilter(YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplySummaryDashboard).isNotNull();
@@ -92,8 +92,8 @@ public class SupplySummaryServiceTest {
         Stream.of(supply1, supply2).forEach(supplyStore::putItem);
 
         //when
-        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
-                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService.supplySummaryDashboard(tenantContextFrom(TENANT_1),
+                new SupplySummaryFilter(YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplySummaryDashboard).isNotNull();
@@ -111,8 +111,8 @@ public class SupplySummaryServiceTest {
         Stream.of(supply1, supply2).forEach(supplyStore::putItem);
 
         //when
-        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
-                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService.supplySummaryDashboard(tenantContextFrom(TENANT_1),
+                new SupplySummaryFilter(YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplySummaryDashboard).isNotNull();
@@ -137,8 +137,8 @@ public class SupplySummaryServiceTest {
         Stream.of(supply1, supply2, supply3).forEach(supplyStore::putItem);
 
         //when
-        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
-                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService.supplySummaryDashboard(tenantContextFrom(TENANT_1),
+                new SupplySummaryFilter(YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplySummaryDashboard).isNotNull();
@@ -167,8 +167,8 @@ public class SupplySummaryServiceTest {
         Stream.of(supply1, supply2, supply3).forEach(supplyStore::putItem);
 
         //when
-        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService
-                .supplySummaryDashboard(tenantContextFrom(TENANT_1), YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplySummaryDashboard supplySummaryDashboard = supplySummaryService.supplySummaryDashboard(tenantContextFrom(TENANT_1),
+                new SupplySummaryFilter(YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplySummaryDashboard).isNotNull();

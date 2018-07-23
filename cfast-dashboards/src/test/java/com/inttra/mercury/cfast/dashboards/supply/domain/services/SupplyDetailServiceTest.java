@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.supply;
+package com.inttra.mercury.cfast.dashboards.supply.domain.services;
 
 import com.google.inject.Guice;
 import com.google.inject.Inject;
@@ -9,9 +9,9 @@ import com.inttra.mercury.cfast.dashboards.config.CustomerDashboardStoreModule;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContext;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplyDetail;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplyDetailDashboard;
-import com.inttra.mercury.cfast.dashboards.supply.service.SupplyDetailService;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplyDetailFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplyDetail;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplyDetailDashboard;
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 import org.junit.Before;
 import org.junit.Test;
@@ -55,8 +55,8 @@ public class SupplyDetailServiceTest {
         Stream.of(supply1, supply2, supply3).forEach(supplyStore::putItem);
 
         //when
-        SupplyDetailDashboard supplyDetailDashboard = supplyDetailService
-                .supplyDetailDashboard(tenantContextFrom(TENANT_1), CARRIER_1, YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplyDetailDashboard supplyDetailDashboard = supplyDetailService.supplyDetailDashboard(tenantContextFrom(TENANT_1),
+                new SupplyDetailFilter(CARRIER_1, YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplyDetailDashboard).isEqualTo(
@@ -88,8 +88,8 @@ public class SupplyDetailServiceTest {
         Stream.of(supply1, supply2, supply3).forEach(supplyStore::putItem);
 
         //when
-        SupplyDetailDashboard supplyDetailDashboard = supplyDetailService
-                .supplyDetailDashboard(tenantContextFrom(TENANT_1), CARRIER_1, YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK);
+        SupplyDetailDashboard supplyDetailDashboard = supplyDetailService.supplyDetailDashboard(tenantContextFrom(TENANT_1),
+                new SupplyDetailFilter(CARRIER_1, YEAR_WEEK_1, TRADE_LANE_EU_NA, RateType.FAK));
 
         //then
         assertThat(supplyDetailDashboard).isEqualTo(

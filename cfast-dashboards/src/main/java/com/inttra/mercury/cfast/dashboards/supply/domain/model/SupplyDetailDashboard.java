@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.supply.model;
+package com.inttra.mercury.cfast.dashboards.supply.domain.model;
 
 import com.inttra.mercury.cfast.ddbmodel.RateType;
 import lombok.Builder;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.cfast.dashboards.supply.service;
+package com.inttra.mercury.cfast.dashboards.supply.domain.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -6,15 +6,13 @@ import com.inttra.mercury.cfast.dashboards.config.Bindings;
 import com.inttra.mercury.cfast.dashboards.core.supply.LightSupply;
 import com.inttra.mercury.cfast.dashboards.core.tenant.TenantContext;
 import com.inttra.mercury.cfast.dashboards.framework.Store;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplyDetail;
-import com.inttra.mercury.cfast.dashboards.supply.model.SupplyDetailDashboard;
-import com.inttra.mercury.cfast.ddbmodel.RateType;
+import com.inttra.mercury.cfast.dashboards.supply.domain.filters.SupplyDetailFilter;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplyDetail;
+import com.inttra.mercury.cfast.dashboards.supply.domain.model.SupplyDetailDashboard;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.cfast.dashboards.util.NumberUtils.divideToPercentage;
@@ -33,10 +31,8 @@ public class SupplyDetailService {
         this.supplyStore = supplyStore;
     }
 
-    public SupplyDetailDashboard supplyDetailDashboard(TenantContext tenantContext, int carrierId, int yearWeek,
-                                                       String tradeLane, RateType rateType) {
-        List<LightSupply> supplies = supplyStore
-                .query(filterPredicate(tenantContext, carrierId, yearWeek, tradeLane, rateType));
+    public SupplyDetailDashboard supplyDetailDashboard(TenantContext tenantContext, SupplyDetailFilter supplyDetailFilter) {
+        List<LightSupply> supplies = supplyStore.query(supplyDetailFilter.and(tenantContext));
 
         Map<Integer, List<LightSupply>> suppliesByService = supplies.stream()
                 .collect(groupingBy(LightSupply::getServiceId));
@@ -49,11 +45,11 @@ public class SupplyDetailService {
                 .sorted(orderComparator()).collect(Collectors.toList());
 
         return SupplyDetailDashboard.builder()
-                .carrierId(carrierId)
+                .carrierId(supplyDetailFilter.getCarrierId())
                 .totalSupply(supplies.stream().mapToInt(LightSupply::getQty).sum())
-                .rateType(rateType)
-                .yearWeek(yearWeek)
-                .tradeLane(tradeLane)
+                .rateType(supplyDetailFilter.getRateType())
+                .yearWeek(supplyDetailFilter.getYearWeek())
+                .tradeLane(supplyDetailFilter.getTradeLane())
                 .supplyDetails(sortedSupplyDetails)
                 .build();
     }
@@ -83,14 +79,5 @@ public class SupplyDetailService {
         return byTotalSupply
                 .thenComparing(byAllocatedPercentage)
                 .thenComparing(byBookedPercentage);
-    }
-
-    private Predicate<LightSupply> filterPredicate(TenantContext tenantContext, int carrierId, int yearWeek,
-                                                   String tradeLane, RateType rateType) {
-        return supply -> tenantContext.test(supply)
-                && supply.getCarrierParticipantId() == carrierId
-                && supply.getYearAndWeek() == yearWeek
-                && Objects.equals(supply.getTradeLane(), tradeLane)
-                && supply.getRateType() == rateType;
     }
 }
