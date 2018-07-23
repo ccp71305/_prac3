@@ -47,15 +47,16 @@ public class InboundLogFileParser {
     }
 
     private ReportLine buildReportLine(String logLine, LogFileContext logFileContext) {
+        contextEvaluator.checkAndSetLineContext(logLine, logFileContext);
         String lineContextScac = logFileContext.getScac();
         String lineContextCrn = logFileContext.getConveyanceReferenceNumber();
-        contextEvaluator.checkAndSetLineContext(logLine, lineContextScac, lineContextCrn);
         return new ReportLine(lineContextScac,
                 logFileContext.getProcessedDate(),
                 logFileContext.getEdiDate(),
                 logFileContext.getInterchangeControlReferenceNumber(),
-                lineContextCrn,
                 logFileContext.getEdiId(),
+                lineContextCrn,
+                null,
                 1,
                 logFileContext.getRootWorkflowId(),
                 logFileContext.getFileName(),
