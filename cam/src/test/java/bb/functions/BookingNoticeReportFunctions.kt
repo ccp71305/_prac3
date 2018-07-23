@@ -15,6 +15,8 @@ object BookingNoticeReportFunctions {
                 .then().extract()
         if (extract.statusCode() == 200) {
             return extract.response().asInputStream()
+        } else if (extract.statusCode() == 400) {
+            throw BadRequest400Exception(extract.response().prettyPrint())
         } else if (extract.statusCode() == 404) {
             throw NotFound404Exception()
         }

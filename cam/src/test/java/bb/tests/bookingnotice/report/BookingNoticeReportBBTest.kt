@@ -2,6 +2,7 @@ package bb.tests.bookingnotice.report
 
 import bb.BlackBoxRule
 import bb.functions.AllocationFunctions
+import bb.functions.BadRequest400Exception
 import bb.functions.BookingNoticeFunctions
 import bb.functions.BookingNoticeReportFunctions
 import bb.functions.ContractFunctions
@@ -19,6 +20,7 @@ import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -103,6 +105,28 @@ class BookingNoticeReportBBTest {
 
         val expected = XSSFWorkbook(File(ASSETS_DIR + "exceptions-daily-report.xlsx"))
         assertThatWorkbook(workbook).isSameAs(expected)
+    }
+
+    @Test
+    fun `should return error on invalid date`() {
+        //when
+        val callable: () -> Unit = { BookingNoticeReportFunctions.excel("2018-02-31") }
+
+        //then
+        assertThatThrownBy(callable)
+                .isInstanceOf(BadRequest400Exception::class.java)
+                .hasMessageContaining("Invalid date format")
+    }
+
+    @Test
+    fun `should return error on empty date`() {
+        //when
+        val callable: () -> Unit = { BookingNoticeReportFunctions.excel("") }
+
+        //then
+        assertThatThrownBy({ BookingNoticeReportFunctions.excel("") })
+                .isInstanceOf(BadRequest400Exception::class.java)
+                .hasMessageContaining("Invalid date format")
     }
 
     private fun createBookingNotices(): Array<BookingNotice> {
