@@ -26,7 +26,7 @@ public class ReporterService implements Serializable {
         log.info("Inbound report requested.");
         List<String> s3ObjectKeys = s3StorageManager.getS3ObjectListingKeysByToday();
         log.info("s3ObjectListing for today - " + s3ObjectKeys);
-        List<ReportLine> reportLines = s3ObjectKeys.parallelStream()
+        List<ReportLine> reportLines = s3ObjectKeys.stream()
                 .map((String key) -> {
                     return s3StorageManager.getContent(key);
                 }).filter((List<String> content) -> content != null && !content.isEmpty())

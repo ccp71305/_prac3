@@ -1,11 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.parser;
 
 import com.google.inject.Inject;
+import static com.inttra.mercury.oceanschedules.process.parser.ContextEvaluator.NUM_CONTEXT_LINES;
 import com.inttra.mercury.oceanschedules.process.storage.S3StorageManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -15,58 +16,51 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class InboundLogFileParser {
 
-    private static final String ERROR_TAG = "error";
-    private static final String WARNING_TAG = "warning";
-    private static final String SCAC_CRN_PATTERN = "[A-Z]+_[A-Z]+";
     private final S3StorageManager s3StorageManager;
+    private final ContextEvaluator contextEvaluator;
 
     @Inject
-    public InboundLogFileParser(S3StorageManager s3StorageManager) {
+    public InboundLogFileParser(S3StorageManager s3StorageManager, ContextEvaluator contextEvaluator) {
         this.s3StorageManager = s3StorageManager;
+        this.contextEvaluator = contextEvaluator;
     }
 
     public Function<List<String>, List<ReportLine>> parseInboundLogs() {
-        return (List<String> s3ObjectKeys) -> {
+        return (List<String> logLines) -> {
             List<ReportLine> reportLines = new ArrayList<>();
-            if (s3ObjectKeys != null) {
-                s3ObjectKeys.forEach((s3ObjectKey) -> {
-                    List<String> logLines = s3StorageManager.getContent(s3ObjectKey);
-                    LogFileContext logFileContext = parseLogFileContext(logLines);
-                    logLines.stream().filter(isErrorOrWarn())
-                            .forEach((logLine) -> {
-                                reportLines.add(buildReportLine(logLine, logFileContext));
-                            });
-                });
+            if (logLines != null) {
+                LogFileContext logFileContext = parseLogFileContext(logLines);
+                IntStream.range(NUM_CONTEXT_LINES, logLines.size()).filter((int index) -> contextEvaluator.isErrorOrWarn().test(logLines.get(index)))
+                        .forEach((int index) -> {
+                            reportLines.add(buildReportLine(logLines.get(index), logFileContext));
+                        });
             }
             return reportLines;
         };
     }
 
     private LogFileContext parseLogFileContext(List<String> logLines) {
-        return new LogFileContext();
-    }
-
-    private Predicate<String> isErrorOrWarn() {
-        return (String logLine) -> {
-            if (logLine == null) {
-                return false;
+        LogFileContext logFileContext = new LogFileContext();
+        if (logLines.size() > NUM_CONTEXT_LINES) {
+            for (int c = 0; c <= NUM_CONTEXT_LINES; c++) {
+                contextEvaluator.checkAndSetContextParameters(logLines.get(c), logFileContext);
             }
-            return logLine.contains(ERROR_TAG) || logLine.contains(WARNING_TAG);
-        };
+        }
+        return logFileContext;
     }
 
     private ReportLine buildReportLine(String logLine, LogFileContext logFileContext) {
-        String[] logLineParts = logLine.split(" ");
-        String scac = "";
-        String crn = "";
-        for (String logLinePart : logLineParts) {
-            if (logLinePart.matches(SCAC_CRN_PATTERN)) {
-                String[] scacCrnParts = logLinePart.split(logLinePart);
-                scac = scacCrnParts[0];
-                crn = scacCrnParts[1];
-            }
-        }
-        return new ReportLine(scac, logFileContext.getProcessedDate(), logFileContext.getEdiDate(), 1, crn, "", 1, logLine);
+        String lineContextScac = logFileContext.getScac();
+        String lineContextCrn = logFileContext.getConveyanceReferenceNumber();
+        contextEvaluator.checkAndSetLineContext(logLine, lineContextScac, lineContextCrn);
+        return new ReportLine(lineContextScac,
+                logFileContext.getProcessedDate(),
+                logFileContext.getEdiDate(),
+                logFileContext.getInterchangeControlReferenceNumber(),
+                lineContextCrn,
+                logFileContext.getEdiId(),
+                1,
+                logLine);
     }
 
 }

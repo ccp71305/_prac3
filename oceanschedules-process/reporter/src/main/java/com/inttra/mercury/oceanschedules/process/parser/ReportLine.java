@@ -13,13 +13,13 @@ public class ReportLine {
     private final String carrierName;
     private final LocalDateTime processedDate;
     private final LocalDateTime ediDate;
-    private final Integer interchangeId;
+    private final String interchangeId;
     private final String conveyanceReferenceNumber;
     private final String responseTypeCode;
     private final Integer voyageErrorCount;
     private final String errorMessage;
 
-    public ReportLine(String carrierName, LocalDateTime processedDate, LocalDateTime ediDate, Integer interchangeId, String conveyanceReferenceNumber,
+    public ReportLine(String carrierName, LocalDateTime processedDate, LocalDateTime ediDate, String interchangeId, String conveyanceReferenceNumber,
             String responseTypeCode, Integer voyageErrorCount, String errorMessage) {
         this.carrierName = carrierName;
         this.processedDate = processedDate;

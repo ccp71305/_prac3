@@ -10,6 +10,8 @@ public class LogFileContext {
 
     private String scac;
     private String interchangeControlReferenceNumber;
+    private String conveyanceReferenceNumber;
+    private String ediId;
     private LocalDateTime processedDate = LocalDateTime.now();
     private LocalDateTime ediDate = LocalDateTime.now();
 
@@ -27,6 +29,22 @@ public class LogFileContext {
 
     public void setInterchangeControlReferenceNumber(String interchangeControlReferenceNumber) {
         this.interchangeControlReferenceNumber = interchangeControlReferenceNumber;
+    }
+
+    public String getConveyanceReferenceNumber() {
+        return conveyanceReferenceNumber;
+    }
+
+    public void setConveyanceReferenceNumber(String conveyanceReferenceNumber) {
+        this.conveyanceReferenceNumber = conveyanceReferenceNumber;
+    }
+
+    public String getEdiId() {
+        return ediId;
+    }
+
+    public void setEdiId(String ediId) {
+        this.ediId = ediId;
     }
 
     public LocalDateTime getProcessedDate() {

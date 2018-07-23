@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class S3StorageManager {
 
+    private static final String LINE_SEPARATOR = System.getProperty("line.separator");
     private static final String REPORT_PROCESS_DATE_PATTERN = "yyyy-MM-dd-HH-mm-ss";
     private static final String SLASH = "/";
     private static final String HYPHEN = "-";
@@ -81,9 +82,11 @@ public class S3StorageManager {
 
     public void writeReportFileToS3(List<ReportLine> reportData) {
         StringBuilder contentBuilder = new StringBuilder();
-        contentBuilder.append(HEADER_STRING);
-        if (reportData != null) {
-            contentBuilder.append(reportData.toString());
+        contentBuilder.append(HEADER_STRING).append(LINE_SEPARATOR);
+        if (reportData != null && !reportData.isEmpty()) {
+            reportData.stream().forEach((ReportLine reportLine) -> {
+                contentBuilder.append(reportLine.toString()).append(LINE_SEPARATOR);
+            });
         }
         s3WorkspaceService.putObject(outputS3Bucket, getS3OutputDateFilenameString(), contentBuilder.toString());
     }
