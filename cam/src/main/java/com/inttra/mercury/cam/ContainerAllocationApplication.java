@@ -18,6 +18,7 @@ import com.inttra.mercury.cam.contract.resources.ContractImportResource;
 import com.inttra.mercury.cam.contract.resources.ContractResource;
 import com.inttra.mercury.cam.core.StaticSwaggerResource;
 import com.inttra.mercury.cam.customer.CustomerResource;
+import com.inttra.mercury.cam.dashboards.supply.SupplyDashboardExpansionResource;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
 import com.inttra.mercury.cam.supply.resources.SupplyBestMatchResource;
 import com.inttra.mercury.cam.supply.resources.SupplyManualSearchResource;
@@ -99,6 +100,7 @@ public class ContainerAllocationApplication extends InttraServer<ContainerAlloca
         resourceList.add(SupplyResource.class);
         resourceList.add(SupplyBestMatchResource.class);
         resourceList.add(SupplyManualSearchResource.class);
+        resourceList.add(SupplyDashboardExpansionResource.class);
         resourceList.add(BookingNoticeResource.class);
         resourceList.add(BookingNoticeLoadResource.class);
         resourceList.add(BookingNoticeSearchResource.class);

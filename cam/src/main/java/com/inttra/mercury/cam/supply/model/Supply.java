@@ -104,16 +104,22 @@ public class Supply implements TenantSpecific, Versioned, Auditable,
 
     @DynamoDBIgnore
     public int getTeuBooked() {
-        List<Allocation> allocationBookingsList = defaultIfNull(allocations, emptyList());
-        List<SupplyBooking> supplyBookingsList = defaultIfNull(bookings, emptyList());
-
-        int allocationBookedTeuTotal = allocationBookingsList.stream()
-                .mapToInt(Allocation::getBookedTeu).sum();
-
-        int supplyBookedTeuTotal = supplyBookingsList.stream()
-                .mapToInt(SupplyBooking::getBookedTeu).sum();
-
+        int allocationBookedTeuTotal = getAllocationBookedTeu();
+        int supplyBookedTeuTotal = getSupplyBookedTeu();
         return allocationBookedTeuTotal + supplyBookedTeuTotal;
+    }
+
+    private int getSupplyBookedTeu() {
+        List<SupplyBooking> supplyBookingsList = defaultIfNull(bookings, emptyList());
+        return supplyBookingsList.stream()
+                .mapToInt(SupplyBooking::getBookedTeu).sum();
+    }
+
+    private int getAllocationBookedTeu() {
+        List<Allocation> allocationBookingsList = defaultIfNull(allocations, emptyList());
+
+        return allocationBookingsList.stream()
+                .mapToInt(Allocation::getBookedTeu).sum();
     }
 
     @Override

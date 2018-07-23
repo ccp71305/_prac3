@@ -1,4 +1,4 @@
-package bb.supply
+package bb.tests.supply
 
 import bb.BlackBoxRule
 import bb.functions.ContractFunctions
