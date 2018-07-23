@@ -42,6 +42,8 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
+      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c{5}: %msg%n"
