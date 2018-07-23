@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
@@ -9,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Deencapsulation;
@@ -20,8 +22,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -44,9 +47,12 @@ public class PortPairGeneratorTest {
     @Mocked
     private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
 
+    @Mocked
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
+
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
         portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
     }
 
@@ -637,13 +643,13 @@ public class PortPairGeneratorTest {
         String scacCode = "scac";
         String bucketName = "bucketName";
         String destinationPrefix = "destinationPrefix";
-        LocalDate localDate = LocalDate.now();
+        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
         Deencapsulation.invoke(
                 portPairGenerator,
                 "writeToS3",
-                new Class<?>[] { List.class, String.class, LocalDate.class, String.class, String.class },
-                portPairSchedules, scacCode, localDate, bucketName, destinationPrefix);
+                new Class<?>[] { List.class, String.class, String.class, String.class, String.class },
+                portPairSchedules, scacCode, processDate, bucketName, destinationPrefix);
 
         new Verifications() {{
             informationLogger.addInfoLog(anyString);

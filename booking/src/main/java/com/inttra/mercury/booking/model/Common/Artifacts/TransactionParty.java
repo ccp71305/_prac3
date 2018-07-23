@@ -4,32 +4,26 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import static java.util.stream.Collectors.joining;
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
+import lombok.Data;
 
 @Data
 @DynamoDBDocument
-@NoArgsConstructor
-@AllArgsConstructor
 public class TransactionParty implements Party {
     public static final String ERROR_999990 = "999990";
 
@@ -44,9 +38,17 @@ public class TransactionParty implements Party {
     @JsonProperty
     private String partyAlias;
 
+    @JsonProperty
+    @DynamoDBIgnore
+    private String partyName;
+
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
-    private String partyName;
+    private String partyName1;
+
+    @Size(max = 35, message = ERROR_999990)
+    @JsonProperty
+    private String partyName2;
 
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
@@ -70,15 +72,59 @@ public class TransactionParty implements Party {
     @Valid
     private List<Charge> charges = new ArrayList<>();
 
-
     @Min(0)
     private String partyResolvedAlias;
     
     @JsonIgnore
     private String partyScac;
 
+    @java.beans.ConstructorProperties( {"partyRole", "partyINTTRACompanyId", "partyAlias", "partyName1", "partyName2", "dunsNumber", "passThroughCode", "address", "contacts", "requestedDocuments", "charges", "partyResolvedAlias", "partyScac"})
+    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName1, String partyName2, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
+        this.partyRole = partyRole;
+        this.partyINTTRACompanyId = partyINTTRACompanyId;
+        this.partyAlias = partyAlias;
+        this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));;
+        this.partyName1 = partyName1;
+        this.partyName2 = partyName2;
+        this.dunsNumber = dunsNumber;
+        this.passThroughCode = passThroughCode;
+        this.address = address;
+        this.contacts = contacts;
+        this.requestedDocuments = requestedDocuments;
+        this.charges = charges;
+        this.partyResolvedAlias = partyResolvedAlias;
+        this.partyScac = partyScac;
+    }
+
+    // Contructor for partyName this will be removed , once UI changes are completed
+    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
+        this.partyRole = partyRole;
+        this.partyINTTRACompanyId = partyINTTRACompanyId;
+        this.partyAlias = partyAlias;
+        this.partyName = partyName;
+        this.dunsNumber = dunsNumber;
+        this.passThroughCode = passThroughCode;
+        this.address = address;
+        this.contacts = contacts;
+        this.requestedDocuments = requestedDocuments;
+        this.charges = charges;
+        this.partyResolvedAlias = partyResolvedAlias;
+        this.partyScac = partyScac;
+    }
+
+    public TransactionParty() {
+    }
+
     public static TransactionPartyBuilder builder() {
         return new TransactionPartyBuilder();
+    }
+
+    @Override
+    public String getPartyName() {
+        if(Strings.isNullOrEmpty(partyName)) {
+            this.partyName = String.join("", Arrays.asList(partyName1, partyName2).stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        }
+        return this.partyName;
     }
 
     public void addRequestedDocument(Document document) {
@@ -148,11 +194,16 @@ public class TransactionParty implements Party {
         return Collections.emptyList();
     }
 
+    protected boolean canEqual(Object other) {
+        return other instanceof TransactionParty;
+    }
+
     public static class TransactionPartyBuilder {
         protected String partyRole;
         protected String partyINTTRACompanyId;
         protected String partyAlias;
-        protected String partyName;
+        protected String partyName1;
+        protected String partyName2;
         protected String dunsNumber;
         protected String passThroughCode;
         protected Address address;
@@ -180,8 +231,13 @@ public class TransactionParty implements Party {
             return this;
         }
 
-        public TransactionParty.TransactionPartyBuilder partyName(String partyName) {
-            this.partyName = partyName;
+        public TransactionParty.TransactionPartyBuilder partyName1(String partyName1) {
+            this.partyName1 = partyName1;
+            return this;
+        }
+
+        public TransactionParty.TransactionPartyBuilder partyName2(String partyName2) {
+            this.partyName2 = partyName2;
             return this;
         }
 
@@ -226,11 +282,11 @@ public class TransactionParty implements Party {
         }
 
         public TransactionParty build() {
-            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac);
+            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName1, partyName2, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac);
         }
 
         public String toString() {
-            return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName=" + this.partyName + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
+            return "com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.TransactionPartyBuilder(partyRole=" + this.partyRole + ", partyINTTRACompanyId=" + this.partyINTTRACompanyId + ", partyAlias=" + this.partyAlias + ", partyName1=" + this.partyName1 + ", partyName2=" + this.partyName2 + ", dunsNumber=" + this.dunsNumber + ", passThroughCode=" + this.passThroughCode + ", address=" + this.address + ", contacts=" + this.contacts + ", requestedDocuments=" + this.requestedDocuments + ", charges=" + this.charges + ", partyResolvedAlias=" + this.partyResolvedAlias + ", partyScac=" + this.partyScac + ")";
         }
 
     }

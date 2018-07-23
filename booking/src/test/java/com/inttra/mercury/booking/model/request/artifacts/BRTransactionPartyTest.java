@@ -48,7 +48,7 @@ public class BRTransactionPartyTest {
   @Test
   public void getPartyName() {
       TransactionParty brTransactionParty = new TransactionParty();
-      brTransactionParty.setPartyName(TestSupport.genRandomString("",36));
+      brTransactionParty.setPartyName1(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
       Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("partyName"));

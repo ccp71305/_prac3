@@ -110,6 +110,25 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
     }
+
+    @Test(groups = {"integration"})
+    public void testRequestWebChannelWithBothPartyName() throws Exception {
+
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
+
+        BookingRequestContract request = TestSupport.getJsonResource("request_partyname.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+
+        verifyRequested(bookingService, booker, request, res);
+
+        Assert.assertNotNull(res.getBooking().getBookerId());
+        Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(res.getBooking().getCarrierId());
+        Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+    }
     
     @Test(groups = { "integration" })
     public void testRequestEdiChannel() throws Exception {

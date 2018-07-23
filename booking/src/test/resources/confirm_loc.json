@@ -223,7 +223,7 @@
   "parties": [{
     "partyINTTRACompanyId": "999999",
     "partyAlias": "PARTYALIAS_6iHGGuN",
-    "partyName": "PARTYNAME_6ne1E18nD",
+    "partyName1": "PARTYNAME_6ne1E18nD",
     "dunsNumber": "DUNSNUMBER_0krZqCW",
     "passThroughCode": "PASSTHROUGHCODE_l9BC1vs",
     "address": {
@@ -260,7 +260,7 @@
   }, {
     "partyINTTRACompanyId": "888999",
     "partyAlias": "PARTYALIAS_WSn8F",
-    "partyName": "PARTYNAME_Lr2CwD",
+    "partyName1": "PARTYNAME_Lr2CwD",
     "dunsNumber": "DUNSNUMBER_mHgYNwN1",
     "passThroughCode": "PASSTHROUGHCODE_iTdnhq",
     "address": {

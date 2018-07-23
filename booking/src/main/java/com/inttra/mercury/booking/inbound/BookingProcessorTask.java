@@ -16,6 +16,13 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.CodedException;
+import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
+import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
 import org.apache.commons.lang3.StringUtils;
@@ -27,12 +34,6 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
-import com.inttra.mercury.booking.exceptions.AuthorizationException;
-import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
-import com.inttra.mercury.booking.exceptions.CodedException;
-import com.inttra.mercury.booking.exceptions.InternalException;
-import com.inttra.mercury.booking.exceptions.ResolutionException;
-import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -89,14 +90,25 @@ public class BookingProcessorTask {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
-                    String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-
-                    log.debug("ResponseString" + responseString);
+                    String responseString;
+                    String annotations = "";
 
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
                     log.debug("ContextCode: " + contextCode);
-                    
+
+                    Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
+
+                    if (isStructuralError) {
+                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON));
+                        log.debug("ResponseString" + responseString);
+                        annotations = s3WorkspaceService.getContent(bucketName, fileName);
+                        log.debug("Annotations" + annotations);
+                    } else {
+                        responseString = s3WorkspaceService.getContent(bucketName, fileName);
+                        log.debug("ResponseString" + responseString);
+                    }
+
                     /**
                      * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
                      * respectively. If this is no longer the case this should be reworked to catch
@@ -107,9 +119,15 @@ public class BookingProcessorTask {
                         case RAC:
                             errors = new ArrayList<>();
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
+
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
                                 return true;
+                            }
+
+                            //Throw error for struct validations
+                            if (isStructuralError) {
+                                throw new StructuralValidationException(responseString, annotations, customerRequest);
                             }
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
@@ -140,9 +158,15 @@ public class BookingProcessorTask {
                         case CPD:
                             errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
                                 return true;
+                            }
+
+                            //Throw error for struct validations
+                            if (isStructuralError && carrierRequest.getBookingState() != null && carrierRequest.getBookingState() != BookingState.DECLINE ) {
+                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
                             }
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
@@ -178,6 +202,9 @@ public class BookingProcessorTask {
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
                     }
+                } catch (StructuralValidationException e) {
+                    log.error("Edi Validation Exception occurred in processing message: ", e);
+                    outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
                 } catch (AuthorizationException e) {
                     log.error("Authorization Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);

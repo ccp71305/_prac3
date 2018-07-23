@@ -16,7 +16,8 @@ import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRec
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
 import java.io.FileNotFoundException;
-import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -76,7 +77,7 @@ public class TransshipmentAndUploadTask {
             }
             // TODO: Make this an event for event tracking api
             informationLogger.addInfoLog("OS Loader Processor - Started");
-            final LocalDateTime processDateTime = LocalDateTime.now();
+            final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
             if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {

@@ -14,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
+import com.inttra.mercury.cam.core.model.TenantSpecific;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.Versioned;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
@@ -36,7 +37,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties({"distinguishedName", "entityType"})
 @EqualsAndHashCode(of = {"uniqueId", "distinguishedName"})
-public class Forecast implements Versioned, Auditable, TypedEntity {
+public class Forecast implements TenantSpecific, Versioned, Auditable, TypedEntity {
 
     public static final String TABLE_NAME = "forecast_allocations";
 

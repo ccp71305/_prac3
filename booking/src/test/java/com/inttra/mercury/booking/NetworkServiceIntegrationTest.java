@@ -104,7 +104,6 @@ public class NetworkServiceIntegrationTest {
                 }
             });
 
-            config.getDynamoDbConfig().setSigningRegion("us-west-1");
         }
 
         File tmp = File.createTempFile("config", ".yaml");

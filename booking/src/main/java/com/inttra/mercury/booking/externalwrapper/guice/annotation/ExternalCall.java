@@ -11,6 +11,7 @@ import java.lang.annotation.Inherited;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import javax.ws.rs.NotFoundException;
 
 /**
  * Executes method in the following sequence:
@@ -51,5 +52,10 @@ public @interface ExternalCall {
      * false - throw original exception if last attempt did not succeed
      */
     boolean isRecoverable() default true;
+
+    /**
+     * @return exceptions that can be ignored
+     */
+    Class<? extends Throwable>[] ignorableExceptions() default {NotFoundException.class};
 
 }

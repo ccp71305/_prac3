@@ -4,6 +4,7 @@ import javax.validation.constraints.Size;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +19,7 @@ public class Country {
 	
 	public static final String ERROR_999990 = "999990";
 	
-    private String countryCodeType;
+    private CountryCodeType countryCodeType;
 
     private String countryCodeValue;
 

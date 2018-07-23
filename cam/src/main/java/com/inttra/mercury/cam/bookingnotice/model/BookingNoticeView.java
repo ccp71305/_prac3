@@ -23,6 +23,7 @@ public class BookingNoticeView implements BookingEventHandler {
     @Override
     public void onAllocationMatched(BookingEvent.AllocationMatched allocationMatched) {
         allocationMatches.add(allocationMatched);
+        externallyConfirmed = false;
     }
 
     @Override
@@ -34,6 +35,7 @@ public class BookingNoticeView implements BookingEventHandler {
     @Override
     public void onSupplyMatched(BookingEvent.SupplyMatched supplyMatched) {
         supplyMatches.add(supplyMatched);
+        externallyConfirmed = false;
     }
 
     @Override

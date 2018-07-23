@@ -18,6 +18,7 @@ import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.supply.api.SupplyFinder;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -30,7 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased {
+public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased, SupplyFinder {
     private final SupplyDao supplyDao;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final SupplyExternalDataCollector supplyExternalDataCollector;
@@ -65,11 +66,19 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
         this.auditFactory = auditFactory;
     }
 
+    @Override
     public Optional<Supply> findOne(TenantContext context, String supplyId) {
         Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
                 .filter(context);
         supplyOptional.ifPresent(supplyOutboundEnricher::enrich);
         return supplyOptional;
+    }
+
+    @Override
+    public List<Supply> findRange(TenantContext context, YearAndWeek from, YearAndWeek to) {
+        List<Supply> supplies = supplyDao.findSupplies(context.getGlobalParticipantId(), from, to);
+        supplyOutboundEnricher.enrich(supplies);
+        return supplies;
     }
 
     /**

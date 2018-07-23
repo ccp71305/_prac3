@@ -18,6 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class InformationLogger {
 
+    private static final String INFO_TAG = "INFO";
+    private static final String WARN_TAG = "WARNING";
+    private static final String ERROR_TAG = "ERROR";
+    private static final String TAG_DELIMETER = ":";
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
 
@@ -85,17 +89,17 @@ public class InformationLogger {
     }
 
     public void addInfoLog(String message) {
-        addMessage(message);
+        addMessage(INFO_TAG + TAG_DELIMETER + message);
         log.info(message);
     }
 
     public void addWarnLog(String message) {
-        addMessage(message);
+        addMessage(WARN_TAG + TAG_DELIMETER + message);
         log.warn(message);
     }
 
     public void addErrorLog(String message) {
-        addMessage(message);
+        addMessage(ERROR_TAG + TAG_DELIMETER + message);
         log.error(message);
     }
 }

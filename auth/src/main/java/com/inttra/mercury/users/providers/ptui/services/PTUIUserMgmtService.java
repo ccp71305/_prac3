@@ -23,6 +23,7 @@ import java.util.List;
 @Slf4j
 public class PTUIUserMgmtService {
 
+    public static final String LEGACY_ROLE_TYPE = "legacy";
     private AuthServiceConfig authServiceConfig;
     private Client jerseyClient;
     private String accessToken;
@@ -38,7 +39,6 @@ public class PTUIUserMgmtService {
     public final String AUTH_SERVICE_VALIDATE_URL;
     public final String PTUI_ADMIN_USER;
     public final String PTUI_ADMIN_SECRET;
-
 
     @Inject
     public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient) {
@@ -91,10 +91,10 @@ public class PTUIUserMgmtService {
         return User.builder().legacyUserId(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId()).build();
     }
 
-    public List<UserRole> getUserRoles(Integer userId) {
+    public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId, Integer userCompanyId) {
         validateToken();
 
-        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(userId));
+        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(legacyUserId));
         Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
         Response response = invocationBuilder.cookie("TOKEN", accessToken).get();
 
@@ -105,7 +105,9 @@ public class PTUIUserMgmtService {
             if (ptuiResponse.getContent().getUserRoleResponse() != null &&
                     ptuiResponse.getContent().getUserRoleResponse().getExistingRoles() != null) {
                 ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
-                        userRoles.add(UserRole.builder().role(ptuiRole.getId()).description(ptuiRole.getDescription()).name(ptuiRole.getName()).build()));
+                        userRoles.add(UserRole.builder().userId(userId).inttraCompanyId(userCompanyId)
+                                .role(ptuiRole.getId()).description(ptuiRole.getDescription())
+                                .name(ptuiRole.getName()).type(LEGACY_ROLE_TYPE).build()));
             }
 
             return userRoles;
@@ -121,11 +123,17 @@ public class PTUIUserMgmtService {
 
         List<PTUIRole> ptuiRoles = new ArrayList<>();
         roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
-        UserRoleResponse userRoleResponse = UserRoleResponse.builder().userId(userId).companyId(companyId).newRoles(ptuiRoles).build();
+        UserRoleRequest userRoleRequest = UserRoleRequest.builder()
+                .userRoleResponse(UserRoleResponse.builder()
+                        .userId(userId).companyId(companyId)
+                        .loggedInCompanyId(adminCompanyId)
+                        .loggedInUserId(adminUserId)
+                        .newRoles(ptuiRoles)
+                        .build())
+                .build();
 
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_UPDATE_ROLE_SERVICE_URL).request();
-        Entity requestEntity = Entity.entity(userRoleResponse, MediaType.APPLICATION_JSON);
-
+        Entity requestEntity = Entity.entity(userRoleRequest, MediaType.APPLICATION_JSON);
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
 
         if (!(response.getStatus() == 200)) {

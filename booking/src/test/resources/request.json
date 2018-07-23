@@ -178,7 +178,7 @@
     "role": "Carrier",
     "partyINTTRACompanyId": "888999",
     "partyAlias": "PARTYALIAS_U01kp2",
-    "partyName": "PARTYNAME_jwGT5iS3",
+    "partyName1": "PARTYNAME_jwGT5iS3",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
@@ -227,7 +227,7 @@
     "role": "Booker",
     "partyINTTRACompanyId": "999999",
     "partyAlias": "PARTYALIAS_sHoGxh6",
-    "partyName": "PARTYNAME_eXVJEU",
+    "partyName1": "PARTYNAME_eXVJEU",
     "dunsNumber": "DUNSNUMBER_lD6cYt",
     "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
     "address": {
@@ -276,7 +276,7 @@
     "role": "Shipper",
     "partyINTTRACompanyId": "999999",
     "partyAlias": "PARTYALIAS_sHoGxh6",
-    "partyName": "PARTYNAME_eXVJEU",
+    "partyName1": "PARTYNAME_eXVJEU",
     "dunsNumber": "DUNSNUMBER_lD6cYt",
     "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
     "address": {
@@ -566,7 +566,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_Ktcq5N",
           "partyAlias": "PARTYALIAS_gkiTtmm",
-          "partyName": "PARTYNAME_4IrvOi8",
+          "partyName1": "PARTYNAME_4IrvOi8",
           "dunsNumber": "DUNSNUMBER_eWIJr4x",
           "passThroughCode": "PASSTHROUGHCODE_NgZSK",
           "address": {
@@ -615,7 +615,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_oKEjl",
           "partyAlias": "PARTYALIAS_jVYjmsQZ6",
-          "partyName": "PARTYNAME_YcXlO",
+          "partyName1": "PARTYNAME_YcXlO",
           "dunsNumber": "DUNSNUMBER_YO15Ch",
           "passThroughCode": "PASSTHROUGHCODE_AfWHYpWal",
           "address": {
@@ -722,7 +722,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_gaYPPGke",
           "partyAlias": "PARTYALIAS_RKK4fb",
-          "partyName": "PARTYNAME_E84XkXW",
+          "partyName1": "PARTYNAME_E84XkXW",
           "dunsNumber": "DUNSNUMBER_nijUx",
           "passThroughCode": "PASSTHROUGHCODE_9up5u",
           "address": {
@@ -771,7 +771,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_z5dm36Ou",
           "partyAlias": "PARTYALIAS_X4LogFy",
-          "partyName": "PARTYNAME_3vl7fXvCO",
+          "partyName1": "PARTYNAME_3vl7fXvCO",
           "dunsNumber": "DUNSNUMBER_EpTJRYKQq",
           "passThroughCode": "PASSTHROUGHCODE_iaIEj4",
           "address": {

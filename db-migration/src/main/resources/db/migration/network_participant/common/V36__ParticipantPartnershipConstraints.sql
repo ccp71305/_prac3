@@ -1,3 +1,2 @@
 ALTER TABLE ParticipantPartnerships ADD CONSTRAINT sourceParticipantIdConstraint FOREIGN KEY (sourceParticipantId) references NetworkParticipant(Id);
 ALTER TABLE ParticipantPartnerships ADD CONSTRAINT targetParticipantIdConstraint FOREIGN KEY (targetParticipantId) references NetworkParticipant(Id);
-ALTER TABLE ParticipantPartnerships ADD CONSTRAINT UC_NPIds UNIQUE (sourceParticipantId, targetParticipantId);

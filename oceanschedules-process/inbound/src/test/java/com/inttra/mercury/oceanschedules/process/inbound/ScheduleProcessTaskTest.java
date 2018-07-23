@@ -17,6 +17,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 
 import mockit.Deencapsulation;
@@ -231,11 +232,11 @@ public class ScheduleProcessTaskTest {
         String logPath = "os/logs/inbound";
         MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
         String expectedPath = logPath + "/" + processDate + "/CA2000";
-
+        Map<String, String> projections = metaData.getProjections();
         String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
                 "getLogPath",
-                new Class[]{MetaData.class, String.class, String.class},
-                metaData, processDate, logPath);
+                new Class[]{Map.class, String.class, String.class},
+                projections, processDate, logPath);
         assertEquals(expectedPath, actualPath);
     }
 }

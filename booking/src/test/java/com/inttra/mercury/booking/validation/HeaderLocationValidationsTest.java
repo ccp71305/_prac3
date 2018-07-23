@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
@@ -199,7 +200,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation.setIdentifierType(LocationIdentifierType.PartnerAlias);
         brTransactionLocation.setIdentifierValue(locationIdentifier);
         Country country = new Country();
-        country.setCountryCodeType("ISO");
+        country.setCountryCodeType(CountryCodeType.ISO);
         country.setCountryCodeValue("ADO");
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocation.setCountry(country);

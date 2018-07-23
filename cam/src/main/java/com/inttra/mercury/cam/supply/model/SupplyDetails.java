@@ -21,7 +21,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @DynamoDBDocument
 public class SupplyDetails {
-    private static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";
+    public static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";
     public static final String TRADE_LANE_INVALID_MSG = "is invalid, should consist of 2 continent codes separated by dash: AF-EU";
 
     @NotNull(message = ErrorMessages.CARRIER_INVALID)

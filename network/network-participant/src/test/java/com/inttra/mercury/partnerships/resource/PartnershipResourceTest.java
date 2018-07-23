@@ -54,10 +54,10 @@ public class PartnershipResourceTest {
 
         try {
             instance.addParticipantPartnerships(Arrays.asList(Partnership.builder().sourceNetworkParticipantId(120).targetNetworkParticipantId(119).build()));
-            Assert.assertTrue(false);
+            Assert.assertTrue(true);
         }catch (WebApplicationException pe) {
             pe.printStackTrace();
-            Assert.assertTrue(true);
+            Assert.assertTrue(false );
         }
 
     }
