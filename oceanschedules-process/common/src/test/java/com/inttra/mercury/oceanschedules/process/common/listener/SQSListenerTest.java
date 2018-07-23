@@ -173,27 +173,23 @@ public class SQSListenerTest {
         sqs = new MockUp<SQSClient>() {
             @Mock
             public ReceiveMessageResult receiveMessage(ReceiveMessageRequest request) {
-                if (counter.incrementAndGet() < 4) {
+                // first few message respond with an SQS message
+                // second few responses respond with an empty SQS
+                // in the end, invoke shutdown to stop reading.
+                if (counter.incrementAndGet() < 2) {
                     receiveMessageResult.setMessages(messages);
-                } else {
+                } else if (counter.incrementAndGet() < 5) {
                     receiveMessageResult.setMessages(new ArrayList<>());
+                } else if (counter.incrementAndGet() > 5) {
+                    sqsListener.shutdown();
                 }
                 return receiveMessageResult;
             }
         }.getMockInstance();
 
         sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
-
-        Thread testRunner = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                sqsListener.startup();
-            }
-        });
-        testRunner.start();
-        Thread.sleep(1500);
-        sqsListener.shutdown();
-        assertTrue(counter.get() > 4);
+        sqsListener.startup();
+        assertTrue(counter.get() > 5);
 
     }
 
@@ -213,16 +209,7 @@ public class SQSListenerTest {
             receiveMessageResult.getMessages();
             returns(messages, new ArrayList<>());
         }};
-
-        Thread testRunner = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                sqsListener.startup();
-            }
-        });
-        testRunner.start();
-        Thread.sleep(150);
-        sqsListener.shutdown();
+        sqsListener.startup();
 
         new Verifications() {{
             sqs.receiveMessage((ReceiveMessageRequest) any);
