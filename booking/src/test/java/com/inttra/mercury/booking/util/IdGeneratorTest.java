@@ -10,7 +10,7 @@ public class IdGeneratorTest {
 	
 	private static final Random random = new Random();
 
-	@Test(enabled = false)
+	@Test(enabled = true)
 	public void testExtractTimestampFixedValues() {
 		
 		long[] randomIds = { 
@@ -28,7 +28,7 @@ public class IdGeneratorTest {
 		
 	}
 	
-	@Test(enabled = false)
+	@Test(enabled = true)
 	public void testExtractTimestampRandomValues() {
 		
 		long[] randomIds = new long[10000];

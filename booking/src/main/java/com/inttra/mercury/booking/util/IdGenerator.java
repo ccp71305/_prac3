@@ -56,7 +56,7 @@ public class IdGenerator {
     public static final long extractTimestamp(String uniqueId) {
     	long bits = Long.parseLong(uniqueId);
     	long mask = (long)Math.pow(2, 44) - 1;
-    	long result = (bits & mask) >>> 8;
+    	long result = (bits & mask) >>> 9;
         return result + EPOCH_SEED;	
     }
     
