@@ -24,7 +24,7 @@ public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConve
 				containerTrackingEventMessage.getSealNumber(),
 				containerTrackingEventMessage.getVesselName(),
 				containerTrackingEventMessage.getConveyanceNumber(),
-				containerTrackingEventMessage.getFullEmptyIndicator(),
+				containerTrackingEventMessage.getFullEmptyIndicatorCode(),
 				containerTrackingEventMessage.getZip()
 		};
 		return Arrays.stream(fields).map(x -> x == null ? "" : x).collect(Collectors.joining("^"));
@@ -45,7 +45,7 @@ public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConve
 				.sealNumber(fields[9])
 				.vesselName(fields[10])
 				.conveyanceNumber(fields[11])
-				.fullEmptyIndicator(fields[12])
+				.fullEmptyIndicatorCode(fields[12])
 				.zip(fields[13])
 				.build();
 	}
