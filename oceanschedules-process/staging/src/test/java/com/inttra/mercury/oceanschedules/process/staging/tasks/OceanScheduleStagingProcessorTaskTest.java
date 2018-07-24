@@ -11,6 +11,8 @@ import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLo
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;
@@ -257,8 +259,8 @@ public class OceanScheduleStagingProcessorTaskTest {
         Deencapsulation.invoke(
                 task,
                 "getScac",
-                new Class<?>[]{MetaData.class, String.class},
-                metaDataObj,
+                new Class<?>[]{Map.class, String.class},
+                metaDataObj.getProjections(),
                 "id"
         );
     }
@@ -266,15 +268,15 @@ public class OceanScheduleStagingProcessorTaskTest {
     /**
      * Test get getScacCode from metaData - projection, no scac code
      */
-    @Test(expected = NullPointerException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void testNoScacCodeFromMetaData() throws IOException {
 
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData.replace("scac", "noScac"), MetaData.class);
         Deencapsulation.invoke(
                 task,
                 "getScac",
-                new Class<?>[]{MetaData.class, String.class},
-                metaDataObj,
+                new Class<?>[]{Map.class, String.class},
+                metaDataObj.getProjections(),
                 "id"
         );
     }
@@ -289,11 +291,11 @@ public class OceanScheduleStagingProcessorTaskTest {
         String actualScac = Deencapsulation.invoke(
                 task,
                 "getScac",
-                new Class<?>[]{MetaData.class, String.class},
-                metaDataObj,
+                new Class<?>[]{Map.class, String.class},
+                metaDataObj.getProjections(),
                 "id"
         );
-        assertEquals(actualScac, metaDataObj.getProjections().getScac());
+        assertEquals(actualScac, metaDataObj.getProjections().get("scac"));
     }
 
     /**

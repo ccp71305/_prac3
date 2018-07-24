@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
@@ -15,6 +16,8 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundSchedule
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 
 import mockit.Deencapsulation;
@@ -225,13 +228,15 @@ public class ScheduleProcessTaskTest {
     public void testGetLogPath() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
 
+        String processDate = LocalDate.now().format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         String logPath = "os/logs/inbound";
         MetaData metaData = mapper.readValue(message.getBody(), MetaData.class);
-        String expectedPath = logPath + "/CA2000";
-
+        String expectedPath = logPath + "/" + processDate + "/CA2000";
+        Map<String, String> projections = metaData.getProjections();
         String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
                 "getLogPath",
-                metaData, logPath);
+                new Class[]{Map.class, String.class, String.class},
+                projections, processDate, logPath);
         assertEquals(expectedPath, actualPath);
     }
 }

@@ -6,27 +6,23 @@ import lombok.Data;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserDetails {
-    private String dbUpdateDate;
-    private CompanyAddress companyAddress;
-    private String countryName;
-    private String legalAgreementId;
-    private String sessionTimeOut;
-    private String lastAccessedDate;
-    private String cityName;
+    private String loginName;
+    private Integer userId;
+
+    private String firstName;
+    private String surName;
+    private String activityId;
+
     private String primaryPhone;
     private String emailAddress;
-    private String surName;
-    private Boolean checkLegalAgreement;
-    private String companyName;
-    private String activityId;
-    private String username;
-    private Integer userId;
-    private Integer currentUserId;
-    private String sessionKey;
+
     private Integer companyId;
-    private String firstName;
-    private Object oboInfo;
-    private String loginName;
+    private String companyName;
+
+    private CompanyAddress companyAddress;
+
+    private Boolean checkLegalAgreement;
+
+    private Boolean newUser;
     private UserAccess userAccess;
-    private Boolean isNewUser;
 }

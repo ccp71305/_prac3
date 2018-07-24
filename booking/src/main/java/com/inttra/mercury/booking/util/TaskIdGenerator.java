@@ -49,7 +49,8 @@ public class TaskIdGenerator {
 
         while(ids.contains(randomId)) {
             Random random = new Random();
-            randomId = random.nextInt(255) + 1L;
+            // 511 is max and 1 is min. 511 is the largest 9 bits binary number
+            randomId = random.nextInt(511) + 1L;
         }
         OffsetDateTime now  = OffsetDateTime.now();
         try {

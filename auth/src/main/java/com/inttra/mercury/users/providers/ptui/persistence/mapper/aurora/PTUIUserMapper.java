@@ -6,17 +6,14 @@ import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserSearchSQLBuilder;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
 
 import java.util.Date;
 import java.util.List;
 
 public interface PTUIUserMapper {
 
-    String SELECT_LEGACY_USER = "SELECT LU.USER_ID as userId, LU.NEW_USER_ID, LU.MIGRATED, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
+    String SELECT_LEGACY_USER = "SELECT LU.USER_ID as userId, LU.NEW_USER_ID as newUserId, LU.MIGRATED as migrated, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.EXPIRATION_DATE as expirationDate, " +
             "LU.CREATION_DATE as creationDate, LU.LAST_ACCESS as lastAccess, LU.LOGIN_FAILURE as loginFailure, " +
             "LU.FIRST_FAILURE firstFailure, LU.LAST_LEGAL_AGREEMENT_ID as lastLegalAgreementId, LU.LAST_LEGAL_AGREEMENT_DATE as lastLegalAgreementDate, " +
@@ -76,5 +73,25 @@ public interface PTUIUserMapper {
 
     @SelectProvider(type = PTUIUserSearchSQLBuilder.class, method = "buildUserSearchQuery")
     List<PTUIUserDetails> searchUsers(UserSearchRequest userSearchRequest);
+
+    @Insert("INSERT INTO Network.LEGACY_USERS " +
+            "(USER_ID, NEW_USER_ID, MIGRATED, PW_STATUS_CODE, LOGIN_NAME, USER_ACCOUNT_STATUS, PASSWORD, " +
+            "FIRST_NAME, SURNAME, MIDDLE_NAME, EMAIL_ADDRESS, PRIMARY_PHONE, MOBILE_PHONE, " +
+            "FAX, PREFERRED_LANGUAGE, COMPANY_ID, CREATION_DATE) " +
+            "VALUES(null, #{userId}, 1, null, #{loginName}, 'ACT', null, #{firstName}, #{surName}, #{middleName}, " +
+            "#{emailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, #{preferredLanguage}, #{companyId}, #{createdDateUtc})")
+    @Options(useGeneratedKeys = true, keyProperty = "legacyUserId")
+    void insertUser(User user);
+
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, EMAIL_ADDRESS=#{emailAddress}, " +
+            "PRIMARY_PHONE=#{primaryPhone}, MOBILE_PHONE=#{mobilePhone}, FAX=#{fax}, PREFERRED_LANGUAGE=#{preferredLanguage} " +
+            "WHERE USER_ID=#{legacyUserId}")
+    void updateUser(User user);
+
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET NEW_USER_ID = #{userId}, MIGRATED = 1 where USER_ID=#{legacyUserId}")
+    void updateMigrationStatus(User user);
+
 }
 

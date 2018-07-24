@@ -146,4 +146,12 @@ public class NetworkParticipantService {
 
         entitlementsDao.addEntitlement(entitlement);
     }
+
+    public void migrateModule(ParticipantModule participantModule) {
+        networkParticipantDao.migrateModule(participantModule);
+    }
+
+    public void unmigrateModule(int id, String module) {
+        networkParticipantDao.unmigrateModule(id, module);
+    }
 }

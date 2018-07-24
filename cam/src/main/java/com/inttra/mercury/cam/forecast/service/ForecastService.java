@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.forecast.api.ForecastFinder;
 import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -30,10 +31,11 @@ import java.util.List;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
+import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 
 @Singleton
-public class ForecastService {
+public class ForecastService implements ForecastFinder {
     private final ForecastDao forecastDao;
     private final AuditService auditService;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
@@ -82,6 +84,7 @@ public class ForecastService {
         return forecasts;
     }
 
+    @Override
     public Optional<Forecast> findOne(final TenantContext tenantContext, final String forecastId) {
         Optional<Forecast> forecast = forecastDao.findOne(forecastId)
                 .filter(s -> s.getGlobalParticipantId() == tenantContext.getGlobalParticipantId());
@@ -89,6 +92,19 @@ public class ForecastService {
         return forecast;
     }
 
+    @Override
+    public List<Forecast> findBatch(TenantContext tenantContext, List<String> forecastIds) {
+        if (forecastIds == null || forecastIds.isEmpty()) {
+            return emptyList();
+        }
+        List<Forecast> forecasts = forecastDao.findBatch(tenantContext, forecastIds);
+        forecastOutboundEnricher.enrich(forecasts);
+        return forecasts;
+    }
+
+    /**
+     * Use @{TenantContext}
+     */
     @Deprecated
     public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);

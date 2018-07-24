@@ -8,7 +8,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import java.util.Optional;
 
 public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightSupply> {
-    public static final int NULL_VALUE = 0;
+    private static final int NULL_VALUE = 0;
 
     @Override
     public LightSupply accumulate(LightSupply s1, LightSupply s2) {
@@ -23,6 +23,10 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
                 .allocatedQty(s1.getAllocatedQty() + s2.getAllocatedQty())
                 .allocationBookedQty(s1.getAllocationBookedQty() + s2.getAllocationBookedQty())
                 .supplyBookedQty(s1.getSupplyBookedQty() + s2.getSupplyBookedQty())
+                .yearAndWeek(firstNotZero(s1.getYearAndWeek(), s2.getYearAndWeek()))
+                .rateType(ObjectUtils.firstNonNull(s1.getRateType(), s2.getRateType()))
+                .portOfLoad(firstNotZero(s1.getPortOfLoad(), s2.getPortOfLoad()))
+                .version(ObjectUtils.firstNonNull(s1.getVersion(), s2.getVersion()))
                 .build();
     }
 
@@ -39,6 +43,10 @@ public class SupplyProcessor implements Accumulator<LightSupply>, Reducer<LightS
                 .allocatedQty(Math.abs(s1.getAllocatedQty() - s2.getAllocatedQty()))
                 .allocationBookedQty(Math.abs(s1.getAllocationBookedQty() - s2.getAllocationBookedQty()))
                 .supplyBookedQty(Math.abs(s1.getSupplyBookedQty() - s2.getSupplyBookedQty()))
+                .yearAndWeek(firstNotZero(s1.getYearAndWeek(), s2.getYearAndWeek()))
+                .rateType(ObjectUtils.firstNonNull(s1.getRateType(), s2.getRateType()))
+                .portOfLoad(firstNotZero(s1.getPortOfLoad(), s2.getPortOfLoad()))
+                .version(ObjectUtils.firstNonNull(s1.getVersion(), s2.getVersion()))
                 .build();
         return hasValue(lightSupply) ? Optional.of(lightSupply) : Optional.empty();
     }

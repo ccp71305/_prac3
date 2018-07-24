@@ -96,4 +96,23 @@ public class PTUIUserDao {
     public List<PTUIUserDetails> getLegacyUsersForNetworkUser(Integer userId) {
         return mapper.getLegacyUsersForNetworkUser(userId);
     }
+
+    public PTUIUserDetails createLegacyUser(User user) {
+        user.setCreatedDateUtc(new Date());
+        mapper.insertUser(user);
+        return getUserDetailsForUserId(user.getLegacyUserId());
+    }
+
+    public PTUIUserDetails updateLegacyUser(User user) {
+        mapper.updateUser(user);
+        return getUserDetailsForUserId(user.getLegacyUserId());
+    }
+
+    public PTUIUserDetails migrateUser(User user) {
+
+        System.out.println(user);
+        mapper.updateMigrationStatus(user);
+
+        return getUserDetailsForUserId(user.getLegacyUserId());
+    }
 }

@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -32,9 +33,12 @@ public class CanonicalScheduleEnricherTest {
     @Mocked
     private InformationLogger informationLogger;
 
+    @Mocked
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
+
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger);
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
         canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
         portPredicate = buildPortValidator(informationLogger);
     }

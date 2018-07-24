@@ -39,6 +39,7 @@ import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.containertracking.athena.ExtractEvents;
 import com.inttra.mercury.containertracking.athena.ImportEvents;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
@@ -58,202 +59,203 @@ import io.swagger.models.Swagger;
 
 public class BookingApplication {
 
-    private static final Logger logger = LoggerFactory.getLogger(BookingApplication.class);
+	private static final Logger logger = LoggerFactory.getLogger(BookingApplication.class);
 
-    @SuppressWarnings("rawtypes")
-    static List<ExceptionMapper> getExceptionMappers() {
-        List<ExceptionMapper> exceptionMappers = new ArrayList<ExceptionMapper>();
-        exceptionMappers.add(
-                new BookingExceptionMapper<NotFoundException>() {
-                    @Override
-                    public Response toResponse(NotFoundException e) {
-                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.NOT_FOUND_404);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<JsonProcessingException>() {
-                    @Override
-                    public Response toResponse(JsonProcessingException e) {
-                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.BAD_REQUEST_400);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<IllegalStateException>() {
-                    @Override
-                    public Response toResponse(IllegalStateException e) {
-                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.CONFLICT_409);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<IllegalArgumentException>() {
-                    @Override
-                    public Response toResponse(IllegalArgumentException e) {
-                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.BAD_REQUEST_400);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<ForbiddenException>() {
-                    @Override
-                    public Response toResponse(ForbiddenException e) {
-                        return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.FORBIDDEN_403);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<AuthorizationException>() {
-                    @Override
-                    public Response toResponse(AuthorizationException e) {
-                        return genericToResponse(e, e.getCode(), HttpStatus.FORBIDDEN_403);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<ResolutionException>() {
-                    @Override
-                    public Response toResponse(ResolutionException e) {
-                    	return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<StateTransitionException>() {
-                    @Override
-                    public Response toResponse(StateTransitionException e) {
-                    	return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<BookingValidationException>() {
-                    @Override
-                    public Response toResponse(BookingValidationException e) {
-                    	return validationErrorsToResponse(e.getErrors(), HttpStatus.UNPROCESSABLE_ENTITY_422);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<Exception>() {
-                    @Override
-                    public Response toResponse(Exception e) {
-                    	logger.error(e.toString(), e);
-                    	return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
-                    }
-                });
-        exceptionMappers.add(
-                new BookingExceptionMapper<RuntimeException>() {
-                    @Override
-                    public Response toResponse(RuntimeException e) {
-                    	logger.error(e.toString(), e);
-                    	return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
-                    }
-                });
+	@SuppressWarnings("rawtypes")
+	static List<ExceptionMapper> getExceptionMappers() {
+		List<ExceptionMapper> exceptionMappers = new ArrayList<ExceptionMapper>();
+		exceptionMappers.add(
+				new BookingExceptionMapper<NotFoundException>() {
+					@Override
+					public Response toResponse(NotFoundException e) {
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.NOT_FOUND_404);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<JsonProcessingException>() {
+					@Override
+					public Response toResponse(JsonProcessingException e) {
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.BAD_REQUEST_400);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<IllegalStateException>() {
+					@Override
+					public Response toResponse(IllegalStateException e) {
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.CONFLICT_409);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<IllegalArgumentException>() {
+					@Override
+					public Response toResponse(IllegalArgumentException e) {
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.BAD_REQUEST_400);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<ForbiddenException>() {
+					@Override
+					public Response toResponse(ForbiddenException e) {
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.FORBIDDEN_403);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<AuthorizationException>() {
+					@Override
+					public Response toResponse(AuthorizationException e) {
+						return genericToResponse(e, e.getCode(), HttpStatus.FORBIDDEN_403);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<ResolutionException>() {
+					@Override
+					public Response toResponse(ResolutionException e) {
+						return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<StateTransitionException>() {
+					@Override
+					public Response toResponse(StateTransitionException e) {
+						return genericToResponse(e, e.getCode(), HttpStatus.UNPROCESSABLE_ENTITY_422);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<BookingValidationException>() {
+					@Override
+					public Response toResponse(BookingValidationException e) {
+						return validationErrorsToResponse(e.getErrors(), HttpStatus.UNPROCESSABLE_ENTITY_422);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<Exception>() {
+					@Override
+					public Response toResponse(Exception e) {
+						logger.error(e.toString(), e);
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
+					}
+				});
+		exceptionMappers.add(
+				new BookingExceptionMapper<RuntimeException>() {
+					@Override
+					public Response toResponse(RuntimeException e) {
+						logger.error(e.toString(), e);
+						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
+					}
+				});
 
-        return exceptionMappers;
-    }
+		return exceptionMappers;
+	}
 
-    public static InttraServer<BookingConfig> newServer() {
-        return InttraServer.<BookingConfig>builder()
-            .moduleGenerator(BookingApplicationInjector::generator)
-            .command(new CreateTables()) // Custom Commands
-            .command(new DeleteTables())
-            .command(new CreateIndex())
-            .command(new DeleteIndex())
-            .command(new RebuildIndex())
-            .command(new com.inttra.mercury.containertracking.athena.CreateTables())
-            .command(new com.inttra.mercury.containertracking.athena.DeleteTables())
-            .command(new ImportEvents())
-            // .tasks() // Custom Tasks.
-            // .bundle(Assets) // Include Asset Bundle
-    		.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
-    		.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
-    		.bundle(new MultiPartBundle()) // Include Asset Bundle
-            .exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
-            .configurationClass(BookingConfig.class)
-            .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
-            .resources(CollectionSupport.list(
-            		BookingResource.class, 
-            		ConfigurationResource.class,
-            		SearchResource.class,
-                    OutboundResource.class)) // Jersey Resources
-            .postSetupHook(BookingApplication::configureSwagger)
-                .postSetupHook(BookingApplication::startListener)
-            .build();
-    }
-    
-    public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
+	public static InttraServer<BookingConfig> newServer() {
+		return InttraServer.<BookingConfig>builder()
+				.moduleGenerator(BookingApplicationInjector::generator)
+				.command(new CreateTables()) // Custom Commands
+				.command(new DeleteTables())
+				.command(new CreateIndex())
+				.command(new DeleteIndex())
+				.command(new RebuildIndex())
+				.command(new com.inttra.mercury.containertracking.athena.CreateTables())
+				.command(new com.inttra.mercury.containertracking.athena.DeleteTables())
+				.command(new ExtractEvents())
+				.command(new ImportEvents())
+				// .tasks() // Custom Tasks.
+				// .bundle(Assets) // Include Asset Bundle
+				.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
+				.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
+				.bundle(new MultiPartBundle()) // Include Asset Bundle
+				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
+				.configurationClass(BookingConfig.class)
+				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
+				.resources(CollectionSupport.list(
+						BookingResource.class, 
+						ConfigurationResource.class,
+						SearchResource.class,
+						OutboundResource.class)) // Jersey Resources
+				.postSetupHook(BookingApplication::configureSwagger)
+				.postSetupHook(BookingApplication::startListener)
+				.build();
+	}
 
-        DefaultServerFactory serverFactory = (DefaultServerFactory) bookingConfig.getServerFactory();
-        Optional<String> rootPath = serverFactory.getJerseyRootPath();
+	public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
 
-        if (bookingConfig.isEnableSwaggerUI()) {
+		DefaultServerFactory serverFactory = (DefaultServerFactory) bookingConfig.getServerFactory();
+		Optional<String> rootPath = serverFactory.getJerseyRootPath();
 
-            // compensate for swagger's broken classpath scanning behavior by configuring it directly
-            // as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
+		if (bookingConfig.isEnableSwaggerUI()) {
 
-            ResourceConfig rc = environment.jersey().getResourceConfig();
+			// compensate for swagger's broken classpath scanning behavior by configuring it directly
+			// as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
 
-        	ModelConverters.getInstance().addConverter(new BookingModelConverter());
+			ResourceConfig rc = environment.jersey().getResourceConfig();
 
-            SwaggerContextService scs = new SwaggerContextService()
-                    .withSwaggerConfig(new SwaggerConfig() {
-                        public Swagger configure(Swagger swagger) {
-                            Info info = new Info();
-                            info.setTitle("Trireme API");
-                            info.setVersion("1.0");
-                            swagger.setInfo(info);
-                            rootPath.ifPresent(x -> swagger.setBasePath(x));
-                            return swagger;
-                        }
+			ModelConverters.getInstance().addConverter(new BookingModelConverter());
 
-                        public String getFilterClass() {
-                            return null;
-                        }
-                    })
-                    .withScanner(new Scanner() {
-                        private boolean prettyPrint = true;
+			SwaggerContextService scs = new SwaggerContextService()
+					.withSwaggerConfig(new SwaggerConfig() {
+						public Swagger configure(Swagger swagger) {
+							Info info = new Info();
+							info.setTitle("Trireme API");
+							info.setVersion("1.0");
+							swagger.setInfo(info);
+							rootPath.ifPresent(x -> swagger.setBasePath(x));
+							return swagger;
+						}
 
-                        public Set<Class<?>> classes() {
-                            return rc.getInstances().stream()
-                                    .map(Object::getClass)
-//                                    .peek(x -> logger.info(String.valueOf(x)))
-                                    .collect(Collectors.toSet());
-                        }
+						public String getFilterClass() {
+							return null;
+						}
+					})
+					.withScanner(new Scanner() {
+						private boolean prettyPrint = true;
 
-                        public boolean getPrettyPrint() {
-                            return prettyPrint;
-                        }
+						public Set<Class<?>> classes() {
+							return rc.getInstances().stream()
+									.map(Object::getClass)
+									//                                    .peek(x -> logger.info(String.valueOf(x)))
+									.collect(Collectors.toSet());
+						}
 
-                        public void setPrettyPrint(boolean b) {
-                            prettyPrint = b;
-                        }
-                    })
-                    .initConfig()
-                    .initScanner();
+						public boolean getPrettyPrint() {
+							return prettyPrint;
+						}
 
-            rc.register(io.swagger.jaxrs.listing.ApiListingResource.class);
+						public void setPrettyPrint(boolean b) {
+							prettyPrint = b;
+						}
+					})
+					.initConfig()
+					.initScanner();
 
-            logger.info(String.format("Enabled Swagger UI at %s", scs.getBasePath()));
+			rc.register(io.swagger.jaxrs.listing.ApiListingResource.class);
 
-        } else {
-            logger.info("Not enabling Swagger UI");
-        }
+			logger.info(String.format("Enabled Swagger UI at %s", scs.getBasePath()));
 
-    }
+		} else {
+			logger.info("Not enabling Swagger UI");
+		}
 
-    private static void startListener(BookingConfig config, Environment env, Injector injector)
-    		throws Exception {
+	}
 
-    	AppianWayConfig appianWayConfig = config.getAppianWayConfig();
+	private static void startListener(BookingConfig config, Environment env, Injector injector)
+			throws Exception {
 
-    	if (appianWayConfig.isListenerEnabled()) {
-    		final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
-    		env.lifecycle().manage(listenerManager);
+		AppianWayConfig appianWayConfig = config.getAppianWayConfig();
 
-    		listenerManager.start();
-    	}
-    	else {
-    		logger.info("Not starting Appian Way listener");
-    	}
+		if (appianWayConfig.isListenerEnabled()) {
+			final ListenerManager listenerManager = new ListenerManager(injector.getInstance(Listener.class));
+			env.lifecycle().manage(listenerManager);
 
-    }
+			listenerManager.start();
+		}
+		else {
+			logger.info("Not starting Appian Way listener");
+		}
 
-    public static void main(final String[] args) throws Exception {
-        InttraServer<BookingConfig> server = newServer();
-        server.run(args);
-    }
+	}
+
+	public static void main(final String[] args) throws Exception {
+		InttraServer<BookingConfig> server = newServer();
+		server.run(args);
+	}
 }

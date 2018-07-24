@@ -26,6 +26,7 @@ public class SparkPortPairSchedule implements Serializable {
     private String scacCode;
     private Integer networkParticipantId;
     private Integer carrierId;
+    private String companyName;
     private String conveyanceReferenceNumber;
     private String vesselOwner;
     private String lloydsNumber;

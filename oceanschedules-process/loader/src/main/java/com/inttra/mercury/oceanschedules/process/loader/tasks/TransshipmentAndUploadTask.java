@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
 import com.amazonaws.services.s3.model.ObjectListing;
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
@@ -15,7 +16,8 @@ import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRec
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
 import java.io.FileNotFoundException;
-import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -75,7 +77,7 @@ public class TransshipmentAndUploadTask {
             }
             // TODO: Make this an event for event tracking api
             informationLogger.addInfoLog("OS Loader Processor - Started");
-            final LocalDateTime processDateTime = LocalDateTime.now();
+            final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
             if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
@@ -103,8 +105,8 @@ public class TransshipmentAndUploadTask {
 
     private boolean carrierHasData(String sourceBucket,
             String carrierFolder) {
-        ObjectListing s3CarrierObjects = s3WorkspaceService.getObjectListing(sourceBucket, carrierFolder, null);
-        if (s3CarrierObjects == null || s3CarrierObjects.getObjectSummaries().size() == 0) {
+        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, carrierFolder);
+        if (s3Objects.size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierFolder);
             informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
             return false;

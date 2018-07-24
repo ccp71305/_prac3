@@ -42,6 +42,8 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
+      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c{0}: %msg%n"
@@ -329,3 +331,7 @@ surroundingPortMapping:
   TRIST: 'ISTANBUL_TURKEY'
   TRHAY: 'ISTANBUL_TURKEY'
   TRKMX: 'ISTANBUL_TURKEY'
+  FRLEH: 'MSC_BORDEAUX'
+  FRFOS: 'MSC_BORDEAUX'
+  FRBAS: 'MSC_BORDEAUX'
+  FRBOD: 'MSC_BORDEAUX'

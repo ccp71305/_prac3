@@ -411,7 +411,7 @@ public final class TestSupport {
     public static final Location genRandomLocation(LocationType locationType) {
         return Location.builder().identifierValue(genRandomString("ID_")).identifierType(LocationIdentifierType.UNLOC)
             .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
-                .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue("US").build())
+                .countryCodeType(CountryCodeType.ISO).countryCodeValue("US").build())
             .locationType(locationType).city(genRandomString("CITY_")).build();
     }
 
@@ -457,7 +457,7 @@ public final class TestSupport {
         return TransactionParty.builder()
             .partyINTTRACompanyId(TestSupport.genRandomString("ID_"))
             .partyRole(PartyRole.values()[0].toString())
-            .partyName(TestSupport.genRandomString("PN_"))
+            .partyName1(TestSupport.genRandomString("PN_"))
             .build();
     }
 

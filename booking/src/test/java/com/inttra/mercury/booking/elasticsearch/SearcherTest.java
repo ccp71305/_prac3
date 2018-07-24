@@ -120,7 +120,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 			SimpleParty party = SimpleParty.builder()
 					.partyRole(role) 
 					.partyId(String.format("%06d", TestSupport.genRandomInt(700000, 799999))) 
-					.partyName(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED))
+					.partyName1(TestSupport.genRandomString(String.format("PARTY-%s-", role), 5, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED))
 					.build();
 			parties.add(party);
 		}
@@ -136,7 +136,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		location.setIdentifierType(LocationIdentifierType.UNLOC);
 		location.setIdentifierValue(TestSupport.genRandomString("", 5));
 		Country country = new Country();
-		country.setCountryCodeType(CountryCodeType.ISO.toString());
+		country.setCountryCodeType(CountryCodeType.ISO);
 		country.setCountryCodeValue(TestSupport.genRandomString("", 2));
 		country.setCountryName(TestSupport.genRandomString(prefix, 25, TestSupport.ALPHABET_WITH_LATIN_1_ACCENTED));
 		location.setCountry(country);
@@ -152,7 +152,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		SimpleParty carrierParty = SimpleParty.builder()
 				.partyRole(PartyRole.Carrier)
 				.partyId(carrierId)
-				.partyName(carrierName)
+				.partyName1(carrierName)
 				.partyScac(carrierScac)
 				.build();
 		
@@ -162,7 +162,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		SimpleParty bookerParty = SimpleParty.builder()
 				.partyRole(PartyRole.Booker)
 				.partyId(bookerId)
-				.partyName(bookerName)
+				.partyName1(bookerName)
 				.build();
 		
 		Set<SimpleParty> parties = genRandomParties(PartyRole.Shipper, PartyRole.Forwarder, PartyRole.Consignee, PartyRole.ContractParty);
@@ -940,7 +940,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 				TestSupport.genRandomString("hotel_"),
 				TestSupport.genRandomString("foxtrot_"));
 
-		SimpleParty shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
+		SimpleParty shipper = SimpleParty.builder().partyName1(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
@@ -972,7 +972,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		String shipperName = String.format(TestSupport.genRandomString("QATest-Booking-Booker1-"));
 
-		SimpleParty shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
+		SimpleParty shipper = SimpleParty.builder().partyName1(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");
@@ -1005,7 +1005,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		String shipperName = String.format(TestSupport.genRandomString("H\u00e5mb\u00fcrger S\u00fcds "));
 
-		SimpleParty shipper = SimpleParty.builder().partyName(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
+		SimpleParty shipper = SimpleParty.builder().partyName1(shipperName).partyId("888999").partyRole(PartyRole.Shipper).build();
 		parties.add(shipper);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(Integer.parseInt(shipper.getPartyId()), "BOOKING_USER");

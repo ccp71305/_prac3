@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -119,7 +120,7 @@ public class HeaderLocationValidationsTest {
                 .identifierType(LocationIdentifierType.UNLOC)
                 .identifierValue(locationIdentifier)
                 .build();
-        Country country = Country.builder().countryCodeType("ISO").countryCodeValue("ADO").build();
+        Country country = Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("ADO").build();
         List<Location> pcTransactionLocations = new ArrayList<>();
         pcTransactionLocation.setCountry(country);
         pcTransactionLocations.add(pcTransactionLocation);
@@ -141,7 +142,7 @@ public class HeaderLocationValidationsTest {
                 .identifierType(LocationIdentifierType.UNLOC)
                 .identifierValue(locationIdentifier)
                 .build();
-        Country country = Country.builder().countryCodeType("ISO").countryCodeValue("ADO").build();
+        Country country = Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("ADO").build();
         List<Location> pcTransactionLocations = new ArrayList<>();
         pcTransactionLocation.setCountry(country);
         pcTransactionLocations.add(pcTransactionLocation);

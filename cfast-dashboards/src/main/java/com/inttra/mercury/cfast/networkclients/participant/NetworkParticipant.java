@@ -22,5 +22,4 @@ public class NetworkParticipant {
     private String scacCode;
 
     private Integer globalParentId;
-
 }

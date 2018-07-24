@@ -94,7 +94,7 @@
     "role": "Carrier",
     "partyINTTRACompanyId": "888999",
 
-    "partyName": "QATest-Booking-Carrier2",
+    "partyName1": "QATest-Booking-Carrier2",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
@@ -131,7 +131,7 @@
     "role": "Booker",
     "partyINTTRACompanyId": "999999",
 
-    "partyName": "QATest-Booking-Shipper",
+    "partyName1": "QATest-Booking-Shipper",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {
@@ -168,7 +168,7 @@
     "role": "Shipper",
     "partyINTTRACompanyId": "999999",
 
-    "partyName": "QATest-Booking-Shipper",
+    "partyName1": "QATest-Booking-Shipper",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
     "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
     "address": {

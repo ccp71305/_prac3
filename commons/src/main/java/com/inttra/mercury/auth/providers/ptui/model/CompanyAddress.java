@@ -13,4 +13,5 @@ public class CompanyAddress {
     private String stateName;
     private String countryName;
     private String postalCode;
+    private String countryUNCode;
 }

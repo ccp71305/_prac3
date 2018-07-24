@@ -1,0 +1,37 @@
+s3Config:
+  s3Bucket: oceanschedules-data
+  s3File: carrierschedule.tar.gz
+  s3OutputBucket: inttra-int-osng-workspace
+  s3OutputPath: os/staging
+
+sparkConfig:
+  executorInstances: 4
+  executorCores: 5
+  executorMemory: 10g
+  driverMemory: 10g
+  driverMaxResultSize: 5g
+  dynamicAllocation: false
+
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: /inttra/int/oceanschedules/mercuryservices/authclientid
+    clientSecret: /inttra/int/oceanschedules/mercuryservices/authclientsecret
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
+  - name: format
+    uri: https://api-alpha.inttra.com/network/message/format
+
+

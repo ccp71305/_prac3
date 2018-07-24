@@ -65,7 +65,7 @@ public class IndexedLocation {
 			this.locationSystemLiteral = location.getLocationSystemLiteral();
 			this.locationType = location.getLocationType();
 			this.subdivision = location.getSubdivision();
-			this.countryCodeType = location.getCountry() != null ? location.getCountry().getCountryCodeType() : null;
+			this.countryCodeType = location.getCountry() != null ? location.getCountry().getCountryCodeType().name() : null;
 			this.countryCodeValue = location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
 			this.countryName = location.getCountry() != null ? location.getCountry().getCountryName() : null;
 		}

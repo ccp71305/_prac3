@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.contract.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,4 +29,10 @@ public class AllocationBooking {
     private String inttraReferenceNumber;
 
     private int bookedTeu;
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isConfirmed() {
+        return bookedTeu != 0;
+    }
 }

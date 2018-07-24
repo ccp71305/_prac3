@@ -4,16 +4,10 @@ phases:
   build:
     commands:
       ${INIT}
-      - echo "export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; export ReleaseNumber=$ReleaseNumber; export BuildNumber=$BuildNumber; . booking/build-package.sh" > ./test.sh
-      - chmod a+x ./test.sh booking/build-package.sh
-      - useradd -ms /bin/bash  dummy
-      - chown -R dummy:dummy /codebuild/output;
-      - chown -R dummy:dummy /app;
-      - sudo -u dummy ./test.sh
-      ${POST}
+      - . lambda/bounceback-email/build-package.sh
 
 artifacts:
   files:
-    - /app/*.gz
+    - /app/*.zip
   discard-paths: yes
 

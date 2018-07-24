@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.providers.ptui.model.CompanyAddress;
 import com.inttra.mercury.auth.providers.ptui.model.ResponseContent;
+import com.inttra.mercury.auth.providers.ptui.model.UserAccess;
 import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -38,7 +39,7 @@ public class PtuiAuthenticator {
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
 
-        if (!"Success".equals(authServiceResponse.getStatus())) {
+        if (!"SUCCESS".equalsIgnoreCase(authServiceResponse.getStatus())) {
             log.debug(authServiceResponse.toString());
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -51,17 +52,25 @@ public class PtuiAuthenticator {
 
     private User mapUserInfo(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
-        UserDetails userDetails = authServiceResponse.getUserDetails();
+        UserDetails userDetails = null;
+        UserAccess userAccess = null;
+        if (authServiceResponse.getContent() != null) {
+            userDetails = authServiceResponse.getContent().getUserInfo();
+            userAccess = authServiceResponse.getContent().getUserAccess();
+        } else if (authServiceResponse.getUserDetails() != null) {
+            userDetails = authServiceResponse.getUserDetails();
+            userAccess = authServiceResponse.getUserDetails().getUserAccess();
+        }
 
-        if (userDetails != null) {
-            Set<String> roles = null;
-            if (userDetails.getUserAccess() != null) {
-                roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
-            }
 
+        Set<String> roles = null;
+        if (userAccess != null) {
+            roles = new HashSet<>(userAccess.getUserRoles());
             roles.add("NETWORK_USER");
             roles.add("OCEANSCHEDULE_USER");
+        }
 
+        if (userDetails != null) {
             Address address = null;
             if (null != userDetails.getCompanyAddress()) {
                 CompanyAddress companyAddress = userDetails.getCompanyAddress();
@@ -76,7 +85,7 @@ public class PtuiAuthenticator {
             }
 
             return User.builder()
-                  .userId(authServiceResponse.getUserDetails().getUserId())
+                  .userId(userDetails.getUserId())
                   .loginName(userDetails.getLoginName())
                   .firstName(userDetails.getFirstName())
                   .surName(userDetails.getSurName())

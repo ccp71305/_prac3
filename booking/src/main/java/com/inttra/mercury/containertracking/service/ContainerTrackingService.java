@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -40,6 +41,10 @@ public class ContainerTrackingService {
 	private GeographyService geographyService;
 	
 	private ReferenceDataService referenceDataService;
+	
+	private static final ResourceBundle statusCodes = ResourceBundle.getBundle("containertracking/i18n/StatusCode");
+	
+	private static final ResourceBundle fullEmptyIndicatorCodes = ResourceBundle.getBundle("containertracking/i18n/FullEmptyIndicatorCode");
 
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
@@ -60,7 +65,9 @@ public class ContainerTrackingService {
 	public List<Container> getContainers(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
 		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
 		if (booking != null) {
-			List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReferenceNumber(inttraReferenceNumber);
+			String carrierScac = booking.calcCarrier().getPartyScac();
+			String carrierReferenceNumber = booking.calcCarrierReferenceNumber();
+			List<ContainerTrackingEvent> events = containerTrackingEventDao.findByCarrierScacAndCarrierReferenceNumber(carrierScac, carrierReferenceNumber);
 			if (events != null && !events.isEmpty()) {
 				Map<String, Optional<Geography>> statusLocations = new HashMap<String, Optional<Geography>>();
 				Map<String, Optional<ContainerType>> containerTypes = new HashMap<String, Optional<ContainerType>>();
@@ -69,6 +76,7 @@ public class ContainerTrackingService {
 						.map(x -> x.getPayload())
 						.map(x -> updateStatusLocation(statusLocations, x))
 						.map(x -> updateContainerType(containerTypes, x))
+						.map(x -> updateCodes(x))
 						.collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId))
 						.values()
 						.stream()
@@ -92,6 +100,31 @@ public class ContainerTrackingService {
 		return containerTrackingEventMessage;
 	}
 	
+	private ContainerTrackingEventMessage updateCodes(ContainerTrackingEventMessage containerTrackingEventMessage) {
+		
+		String statusCode = containerTrackingEventMessage.getStatusCode();
+		if (statusCode != null) {
+			if (statusCodes.containsKey(statusCode)) {
+				containerTrackingEventMessage.setStatusDescription(statusCodes.getString(statusCode));
+			}
+			else {
+				containerTrackingEventMessage.setStatusDescription(fullEmptyIndicatorCodes.getString("UNKNOWN"));
+			}
+		}
+		
+		String fullEmptyIndicatorCode = containerTrackingEventMessage.getFullEmptyIndicatorCode();
+		if (fullEmptyIndicatorCode != null) {
+			if (fullEmptyIndicatorCodes.containsKey(fullEmptyIndicatorCode)) {
+				containerTrackingEventMessage.setFullEmptyIndicatorDescription(fullEmptyIndicatorCodes.getString(containerTrackingEventMessage.getFullEmptyIndicatorCode()));
+			}
+			else {
+				containerTrackingEventMessage.setFullEmptyIndicatorDescription(fullEmptyIndicatorCodes.getString("UNKNOWN"));
+			}
+		}
+		
+		return containerTrackingEventMessage;
+	}
+	
 	/**
 	 * Get all of the containers associated with a equipment identifier and booking, or null if no containers are found.
 	 */
@@ -103,21 +136,21 @@ public class ContainerTrackingService {
 		return null;
 	}
 	
-	public ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
+	ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
 			Map<String, Optional<NetworkParticipant>> byScac,
 			Map<String, Optional<Booking>> byHashKey, ContainerTrackingEventMessage payload) {
 
-		String scac = payload.getCarrierScac();
+		String carrierScac = payload.getCarrierScac();
 
-		Optional<NetworkParticipant> carrier = byScac.computeIfAbsent(scac, x -> x != null ? networkParticipantService.getByScacCode(x) : Optional.empty());
+		Optional<NetworkParticipant> carrier = byScac.computeIfAbsent(carrierScac, x -> x != null ? networkParticipantService.getByScacCode(x) : Optional.empty());
 		if (!carrier.isPresent()) {
-			logger.info(String.format("Can't resolve carrierScac %s, skipping event %s", scac, payload));
+			logger.info(String.format("Can't resolve carrierScac %s, skipping event %s", carrierScac, payload));
 			return null;
 		}
 		
 		String carrierId = carrier.map(x -> x.getInttraCompanyId()).get();
 		String carrierReferenceNumber = payload.getCarrierReferenceNumber();
-		String hashKey = ContainerTrackingEvent.calcHashKey(carrierId, carrierReferenceNumber);
+		String hashKey = ContainerTrackingEvent.calcHashKey(carrierScac, carrierReferenceNumber);
 		
 		byHashKey.computeIfAbsent(hashKey, x -> getBooking(actor, carrierId, carrierReferenceNumber));
 		if (!byHashKey.containsKey(hashKey) || !byHashKey.get(hashKey).isPresent()) {
@@ -126,10 +159,8 @@ public class ContainerTrackingService {
 		}
 		
 		Booking booking = byHashKey.get(hashKey).get();
-		ContainerTrackingEvent event = new ContainerTrackingEvent(carrierId, booking.getInttraReferenceNumber(), payload, booking.getExpiresOn());
-		event.setAudit(audit);
+		return new ContainerTrackingEvent(payload, booking.getExpiresOn());
 
-		return event;
 	}
 	
 	public void addEvents(InttraPrincipal actor, List<ContainerTrackingEventMessage> payloads) {

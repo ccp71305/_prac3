@@ -62,7 +62,7 @@ public class InformationLoggerTest {
     public void testCreateFilename() {
         String s3Folder = "folder";
         String filename = Deencapsulation.invoke(logger, "createFilename", s3Folder);
-        assertEquals(3, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
+        assertEquals(2, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
     }
 
     /**
@@ -72,7 +72,7 @@ public class InformationLoggerTest {
     public void testSaveToS3WithoutClearingList() {
         String message = "this is a test";
         String s3Bucket = "bucket";
-        String s3Folder = "folder";
+        String s3Folder = "folder1/folder2";
         logger.addMessage(message);
         String filename = logger.saveToS3(s3Bucket, s3Folder, false);
         assertEquals(3, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
@@ -91,7 +91,7 @@ public class InformationLoggerTest {
         String s3Folder = "folder";
         logger.addMessage(message);
         String filename = logger.saveToS3(s3Bucket, s3Folder, true);
-        assertEquals(3, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
+        assertEquals(2, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
 
         List<String> list = logger.getMessageList();
         assertEquals(list.size(), 0);
