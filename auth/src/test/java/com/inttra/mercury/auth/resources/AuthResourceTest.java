@@ -258,7 +258,6 @@ public class AuthResourceTest {
     @AfterClass
     public static void after() {
         clientResource.deleteClient(client.getClientId());
-        tokenService.deleteTokens(client.getClientId());
     }
 
 }
