@@ -67,7 +67,7 @@ public interface UserMapper {
     void addUserRole(UserRole userRole);
 
     @Update("UPDATE `User` " +
-            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, emailAddress=#{emailAddress}, " +
+            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, emailAddress=#{emailAddress}, secondaryEmailAddress=#{secondaryEmailAddress}, " +
             "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
             "lastModifiedBy=#{lastModifiedBy} " +
             "WHERE userId=#{userId}")
