@@ -1,7 +1,10 @@
 package com.inttra.mercury.auth.resources;
 
+import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
@@ -88,8 +91,15 @@ public class AuthResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
-            Collections.emptyList(),
+            Arrays.asList(new AbstractModule() {
+                @Override
+                protected void configure() {
+                    bind(TokenDao.class).to(TokenDynamoDao.class);
+                }
+            }),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 

@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
 
 import javax.validation.Valid;
@@ -21,7 +22,11 @@ public class AuthServiceConfig extends ApplicationConfiguration
     private EnvironmentConfig environmentConfig;
 
     private AccuityConfig accuityConfig;
-
+    
+    @Valid
+    @NotNull
+    private DynamoDbConfig dynamoDbConfig;
+    
     @JsonProperty("ptuiConfig")
     public PTUIConfig getPtuiConfig() {
         return ptuiConfig;
@@ -62,5 +67,14 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @JsonProperty("accuityConfig")
     public void setAccuityConfig(AccuityConfig accuityConfig) {
         this.accuityConfig = accuityConfig;
+    }
+
+
+    public DynamoDbConfig getDynamoDbConfig() {
+        return dynamoDbConfig;
+    }
+
+    public void setDynamoDbConfig(DynamoDbConfig dynamoDbConfig) {
+        this.dynamoDbConfig = dynamoDbConfig;
     }
 }

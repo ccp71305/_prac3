@@ -9,30 +9,14 @@ import java.util.List;
 /**
  *
  */
-public class TokenDao {
+public interface TokenDao {
+    Token addToken(Token token);
 
-    @Inject
-    private TokenMapper mapper;
+    Token updateToken(Token token);
 
-    public Token addToken(Token token) {
-        int id = mapper.insert(token);
-        return mapper.getToken(token.getAccessToken());
-    }
+    Token getToken(String accessToken);
 
-    public Token updateToken(Token token) {
-        int id = mapper.update(token);
-        return mapper.getToken(token.getAccessToken());
-    }
+    int delete(String clientId);
 
-    public Token getToken(String accessToken) {
-        return mapper.getToken(accessToken);
-    }
-
-    public int delete(String clientId) {
-        return mapper.delete(clientId);
-    }
-
-    public List<Token> getActiveOneTimeTokensForUser(Integer userId) {
-        return mapper.getActiveOneTimeTokensForUser(userId);
-    }
+    List<Token> getActiveOneTimeTokensForUser(String principalId);
 }

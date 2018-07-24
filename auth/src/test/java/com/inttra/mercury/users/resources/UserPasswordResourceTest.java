@@ -2,12 +2,18 @@ package com.inttra.mercury.users.resources;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
+import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.TokenDynamoDao;
+import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.OktaConfig;
@@ -76,8 +82,15 @@ public class UserPasswordResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
-            Collections.emptyList(),
+            Arrays.asList(new AbstractModule() {
+                @Override
+                protected void configure() {
+                    bind(TokenDao.class).to(TokenDynamoDao.class);
+                }
+            }),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 

@@ -1,6 +1,8 @@
 package com.inttra.mercury.auth.persistence;
 
+import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
@@ -35,8 +37,15 @@ public class TokenDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
             Arrays.asList(ClientMapper.class, TokenMapper.class, EntitlementsMapper.class),
-            Collections.emptyList(),
+            Arrays.asList(new AbstractModule() {
+                @Override
+                protected void configure() {
+                    bind(TokenDao.class).to(TokenDynamoDao.class);
+                }
+            }),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
@@ -78,11 +87,6 @@ public class TokenDaoTest {
         token.setAccessToken("test 3");
         Token token1 = persistenceLayer.addToken(token);
         assertEquals(token.getAccessToken(), token1.getAccessToken());
-    }
-
-    @AfterClass
-    public static void after() {
-        persistenceLayer.delete(client.getClientId());
     }
 
 }
