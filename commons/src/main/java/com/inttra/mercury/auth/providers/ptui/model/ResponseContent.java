@@ -9,6 +9,7 @@ import lombok.Data;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ResponseContent {
+    private UserDetails userDetails;
     private String errorcode;
     private String errordescription;
     private String status;
