@@ -31,7 +31,7 @@ public class OutboundServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(BookingDisposition.APPLIED, resRequest.getDisposition());
 
         String inttraReferenceNumber = resRequest.getBooking().getInttraReferenceNumber();
-        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm6.json", ConfirmPendingMessage.class);
         confirmMessage.setInttraReference(inttraReferenceNumber);
         BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
         Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
