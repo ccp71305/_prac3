@@ -21,7 +21,8 @@ import java.util.Map;
 
 @Slf4j
 public class TxTrackingService {
-    private static final String TX_TRACKING_INDEX = "txtracking";
+    private static final String TX_TRACKING_EVENT_INDEX = "txtrack-event";
+    private static final String TX_TRACKING_AGG_INDEX = "txtrack-agg";
     private static final String EVENT_STORE_TYPE = "event";
     private static final String SEARCH_ATTRIBUTE_TYPE = "aggregate";
     private final JestClient client;
@@ -39,13 +40,13 @@ public class TxTrackingService {
 
     public GetWorkflowsResult getWorkflows(GetWorkflowsRequest getWorkflowsRequest) {
         SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowList(getWorkflowsRequest);
-        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, getAggIndexNamePattern(), SEARCH_ATTRIBUTE_TYPE);
         return workflowResolver.buildResponse(results);
     }
 
     public GetWorkflowsResult getWorkflowsByFullText(GetWorkflowsTextSearchRequest getWorkflowsTextSearchRequest) {
         SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowListFullTextSearch(getWorkflowsTextSearchRequest);
-        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, getAggIndexNamePattern(), SEARCH_ATTRIBUTE_TYPE);
         return workflowResolver.buildResponse(results);
     }
 
@@ -60,7 +61,7 @@ public class TxTrackingService {
         Map workflowSummaryMap = (Map) workflowSummaryResult.getWorkflows().get(0);
 
         SearchSourceBuilder searchSourceBuilder = workflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);
-        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
         List<Component> res = workflowDetailsResolver.buildGetWorkflowDetails(results);
 
         workflowSummaryMap.put("components", res);
@@ -77,13 +78,13 @@ public class TxTrackingService {
 
     public Map getEventDetails(String id) {
         SearchSourceBuilder searchSourceBuilder = eventDetailsResolver.buildESRequestToGetEventDetails(id);
-        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
+        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
         return eventDetailsResolver.buildResponse(results);
     }
 
-    private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String type) {
+    private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index, String type) {
         Search search = new Search.Builder(searchSourceBuilder.toString())
-                .addIndex(getIndexNamePattern())
+                .addIndex(index)
                 .addType(type)
                 .build();
         try {
@@ -93,8 +94,12 @@ public class TxTrackingService {
         }
     }
 
-    private String getIndexNamePattern() {
-        return TX_TRACKING_INDEX + "-*";
+    private String getEventIndexNamePattern() {
+        return TX_TRACKING_EVENT_INDEX + "-*";
+    }
+
+    private String getAggIndexNamePattern() {
+        return TX_TRACKING_AGG_INDEX + "-*";
     }
 
 }

@@ -82,7 +82,7 @@ public class LegValidationsTest {
         LocationIdentifierType locationIdentifierType = LocationIdentifierType.PartnerAlias;
 
         com.inttra.mercury.booking.model.Common.Artifacts.Country country =
-            com.inttra.mercury.booking.model.Common.Artifacts.Country.builder().countryCodeType(CountryCodeType.ISO.toString())
+            com.inttra.mercury.booking.model.Common.Artifacts.Country.builder().countryCodeType(CountryCodeType.ISO)
                 .countryCodeValue("").build();
         context.getTransactionLocationAddInfoList()
             .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
@@ -243,7 +243,7 @@ public class LegValidationsTest {
         context.getTransactionLocationAddInfoList().add(locationAdditionalInfo);
 
         leg.setVesselFlagCountry(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
-            .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue(countryIdentifierValue).build());
+            .countryCodeType(CountryCodeType.ISO).countryCodeValue(countryIdentifierValue).build());
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
@@ -255,7 +255,7 @@ public class LegValidationsTest {
     public void testForTransportVesselFlagInvalidCountry() throws Exception {
         context = new ValidationContext();
         leg.setVesselFlagCountry(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
-            .countryCodeType(CountryCodeType.ISO.toString()).countryCodeValue(TestSupport.genRandomString("ID_")).build());
+            .countryCodeType(CountryCodeType.ISO).countryCodeValue(TestSupport.genRandomString("ID_")).build());
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);

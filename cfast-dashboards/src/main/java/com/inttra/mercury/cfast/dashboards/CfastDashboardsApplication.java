@@ -6,6 +6,7 @@ import com.inttra.mercury.cfast.dashboards.commands.DynamoTableCommand;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsApplicationModule;
 import com.inttra.mercury.cfast.dashboards.config.CfastDashboardsConfig;
 import com.inttra.mercury.cfast.dashboards.customer.resource.CustomerDashboardResource;
+import com.inttra.mercury.cfast.dashboards.supply.resources.SupplyDashboardResource;
 import com.inttra.mercury.cfast.dashboards.util.StaticSwaggerResource;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.bundles.redirect.PathRedirect;
@@ -20,6 +21,7 @@ public class CfastDashboardsApplication {
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(CarrierDashboardResource.class);
         resourceList.add(CustomerDashboardResource.class);
+        resourceList.add(SupplyDashboardResource.class);
         resourceList.add(StaticSwaggerResource.class);
 
         InttraServer<CfastDashboardsConfig> server = InttraServer.<CfastDashboardsConfig>builder()

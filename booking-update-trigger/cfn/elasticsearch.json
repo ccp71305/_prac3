@@ -1,0 +1,214 @@
+{
+    "AWSTemplateFormatVersion": "2010-09-09",
+    "Description": "Updates Elasticsearch indexes when BookingDetail records are added or expired.",
+    "Parameters": {
+        "TableStreamTopicArn": {
+            "Description": "ARN of the topic that publishes streaming events",
+            "Type": "String"
+        },
+        "LogGroupRetentionInDays": {
+            "Description": "Retain Lambda logs for this many days",
+            "Type": "Number",
+            "Default": 14
+        },
+        "Environment": {
+            "Description": "Environment component for resource names in this stack, e.g. inttra_int",
+            "Type": "String"
+        },
+        "Application": {
+            "Description": "Application-specific component for resource names in this stack, e.g. booking_BookingDetail",
+            "Type": "String"
+        },
+        "ElasticsearchDomainArn": {
+            "Description": "ARN of the Elasticsearch domain to update",
+            "Type": "String"
+        },
+        "ElasticsearchDomainEndpoint": {
+            "Description": "Endpoint of the Elasticsearch domain to update",
+            "Type": "String"
+        },
+        "BookingDetailTableArn": {
+            "Description": "ARN of the BookingDetail table",
+            "Type": "String"
+        },
+        "CodeS3Bucket": {
+            "Description": "S3 bucket containing the code assets",
+            "Type": "String"
+        },
+        "CodeS3Key": {
+            "Description": "Name of the JAR file containing Lambda code",
+            "Type": "String",
+            "Default": "booking-1.0.jar"
+        },
+        "Timeout": {
+            "Description": "Timeout for Lambda invocation",
+            "Type": "Number",
+            "Default": 30
+        },
+        "MemorySize": {
+            "Description": "Memory in MB for Lambda code",
+            "Type": "Number",
+            "Default": 512
+        },
+	"DynamoDbEnvironment" : {
+	    "Description" : "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
+	    "Type" : "String"
+	}
+    },
+    "Resources": {
+        "ElasticsearchLambdaLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+                "LogGroupName": {
+                    "Fn::Sub": "/aws/lambda/${ElasticsearchLambda}"
+                },
+                "RetentionInDays": {
+                    "Ref": "LogGroupRetentionInDays"
+                }
+            }
+        },
+        "ElasticsearchLambdaRole": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+                "RoleName": {
+                    "Fn::Sub": "${Environment}_${Application}_ElasticsearchLambdaRole"
+                },
+                "AssumeRolePolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Principal": {
+                                "Service": [
+                                    "lambda.amazonaws.com",
+									"es.amazonaws.com"
+                                ]
+                            },
+                            "Action": [
+                                "sts:AssumeRole"
+                            ]
+                        }
+                    ]
+                },
+                "Path": "/",
+                "ManagedPolicyArns": [
+					"arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
+                ],
+                "Policies": [
+                    {
+                        "PolicyName": {
+                            "Fn::Sub": "${Environment}_${Application}_ElasticsearchLambdaPolicy"
+                        },
+                        "PolicyDocument": {
+                            "Version": "2012-10-17",
+                            "Statement": [
+                                {
+                                    "Effect": "Allow",
+                                    "Action": [
+                                        "es:DescribeElasticsearchDomain",
+                                        "es:DescribeElasticsearchDomainConfig",
+                                        "es:EsHttp*"
+                                    ],
+                                    "Resource": [
+                                        {
+                                            "Ref": "ElasticsearchDomainArn"
+                                        },
+                                        {
+                                            "Fn::Sub": "${ElasticsearchDomainArn}/*"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "Effect": "Allow",
+                                    "Action": [
+                                        "dynamodb:List*",
+                                        "dynamodb:Describe*",
+                                        "dynamodb:GetItem",
+                                        "dynamodb:Query",
+                                        "dynamodb:Scan"
+                                    ],
+                                    "Resource": [
+                                        {
+                                            "Ref": "BookingDetailTableArn"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        "ElasticsearchLambda": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+                "FunctionName": {
+                    "Fn::Sub": "${Environment}_lambda_${Application}_ElasticsearchLambda"
+                },
+                "Runtime": "java8",
+                "Handler": "com.inttra.mercury.booking.lambda.IndexerHandler::handle",
+                "Role": {
+                    "Fn::GetAtt": [
+                        "ElasticsearchLambdaRole",
+                        "Arn"
+                    ]
+                },
+                "Timeout": {
+                    "Ref": "Timeout"
+                },
+                "MemorySize": {
+                    "Ref": "MemorySize"
+                },
+                "Environment": {
+                    "Variables": {
+                        "dynamoDbEnvironment": {
+                            "Ref": "DynamoDbEnvironment"
+                        },
+                        "elasticsearchEndpointUrl": {
+                            "Ref": "ElasticsearchDomainEndpoint"
+                        }
+                    }
+                },
+                "Code": {
+                    "S3Bucket": {
+                        "Ref": "CodeS3Bucket"
+                    },
+                    "S3Key": {
+                        "Ref": "CodeS3Key"
+                    }
+                }
+            }
+        },
+        "TableStreamTopicSubscription": {
+            "Type": "AWS::SNS::Subscription",
+            "Properties": {
+                "Endpoint": {
+                    "Fn::GetAtt": [
+                        "ElasticsearchLambda",
+                        "Arn"
+                    ]
+                },
+                "Protocol": "lambda",
+                "TopicArn": {
+                    "Ref": "TableStreamTopicArn"
+                }
+            }
+        },
+        "TableStreamTopicInvokeElasticsearchLambdaPermission": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+                "Action": "lambda:InvokeFunction",
+                "Principal": "sns.amazonaws.com",
+                "SourceArn": {
+                    "Ref": "TableStreamTopicArn"
+                },
+                "FunctionName": {
+                    "Fn::GetAtt": [
+                        "ElasticsearchLambda",
+                        "Arn"
+                    ]
+                }
+            }
+        }
+    }
+}

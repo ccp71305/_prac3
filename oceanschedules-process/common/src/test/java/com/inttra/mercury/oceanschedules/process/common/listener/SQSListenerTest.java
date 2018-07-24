@@ -169,27 +169,27 @@ public class SQSListenerTest {
                                                  @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
-
-        new MockUp<SQSClient>() {
-            @Mock
-            public List<Message> receiveMessage() {
-                return messages;
-            }
-        };
-
-
         AtomicInteger counter = new AtomicInteger(0);
-        Thread testRunner = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                counter.incrementAndGet();
-                sqsListener.startup();
+        sqs = new MockUp<SQSClient>() {
+            @Mock
+            public ReceiveMessageResult receiveMessage(ReceiveMessageRequest request) {
+                // first few message respond with an SQS message
+                // second few responses respond with an empty SQS
+                // in the end, invoke shutdown to stop reading.
+                if (counter.incrementAndGet() < 2) {
+                    receiveMessageResult.setMessages(messages);
+                } else if (counter.incrementAndGet() < 5) {
+                    receiveMessageResult.setMessages(new ArrayList<>());
+                } else if (counter.incrementAndGet() > 5) {
+                    sqsListener.shutdown();
+                }
+                return receiveMessageResult;
             }
-        });
-        testRunner.start();
-        Thread.sleep(3000);
-        sqsListener.shutdown();
-        assertEquals(1, counter.get());
+        }.getMockInstance();
+
+        sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
+        sqsListener.startup();
+        assertTrue(counter.get() > 5);
 
     }
 
@@ -199,28 +199,24 @@ public class SQSListenerTest {
     @Test
     public void testStartupTrueExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
                                                 @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
+        sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, true);
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
 
         new Expectations() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any); result = receiveMessageResult;
-            receiveMessageResult.getMessages(); result = messages;
+            sqs.receiveMessage((ReceiveMessageRequest) any);
+            result = receiveMessageResult;
+            receiveMessageResult.getMessages();
+            returns(messages, new ArrayList<>());
         }};
-
-        Thread testRunner = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                sqsListener.startup();
-            }
-        });
-        testRunner.start();
-        Thread.sleep(100);
-        sqsListener.shutdown();
+        sqsListener.startup();
 
         new Verifications() {{
             sqs.receiveMessage((ReceiveMessageRequest) any);
-            taskProcessor.accept((List<Message>)any);
+            times = 2;
+            sqs.receiveMessage((ReceiveMessageRequest) any);
             sqs.deleteMessage(anyString, anyString);
+            times = 1;
         }};
     }
 }

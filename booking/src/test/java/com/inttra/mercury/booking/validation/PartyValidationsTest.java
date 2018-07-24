@@ -56,12 +56,12 @@ public class PartyValidationsTest {
     List<TransactionParty> brTransactionParties = new ArrayList<>();
       TransactionParty shipper = new TransactionParty();
     shipper.setRole(PartyRole.Shipper);
-    shipper.setPartyName("TestBooker2");
+    shipper.setPartyName1("TestBooker2");
     brTransactionParties.add(shipper);
 
       TransactionParty carrier = new TransactionParty();
     carrier.setRole(PartyRole.Carrier);
-    carrier.setPartyName("TestBooker1");
+    carrier.setPartyName1("TestBooker1");
     brTransactionParties.add(carrier);
 
     bookingRequestContract.setParties(brTransactionParties);
@@ -93,12 +93,12 @@ public class PartyValidationsTest {
     List<TransactionParty> brTransactionParties = new ArrayList<>();
       TransactionParty shipper = new TransactionParty();
     shipper.setRole(PartyRole.Shipper);
-    shipper.setPartyName("TestBooker2");
+    shipper.setPartyName1("TestBooker2");
     brTransactionParties.add(shipper);
 
       TransactionParty booker = new TransactionParty();
     booker.setRole(PartyRole.Booker);
-    booker.setPartyName("TestBooker1");
+    booker.setPartyName1("TestBooker1");
     brTransactionParties.add(booker);
 
     bookingRequestContract.setParties(brTransactionParties);
@@ -115,12 +115,12 @@ public class PartyValidationsTest {
     List<TransactionParty> brTransactionParties = new ArrayList<>();
       TransactionParty booker2 = new TransactionParty();
     booker2.setRole(PartyRole.Booker);
-    booker2.setPartyName("TestBooker2");
+    booker2.setPartyName1("TestBooker2");
     brTransactionParties.add(booker2);
 
       TransactionParty booker1 = new TransactionParty();
     booker1.setRole(PartyRole.Booker);
-    booker1.setPartyName("TestBooker1");
+    booker1.setPartyName1("TestBooker1");
     brTransactionParties.add(booker1);
 
     bookingRequestContract.setParties(brTransactionParties);
@@ -180,12 +180,12 @@ public class PartyValidationsTest {
     List<TransactionParty> brTransactionParties = new ArrayList<>();
       TransactionParty booker = new TransactionParty();
     booker.setRole(PartyRole.Booker);
-    booker.setPartyName("TestBooker2");
+    booker.setPartyName1("TestBooker2");
     brTransactionParties.add(booker);
 
       TransactionParty carrier = new TransactionParty();
     carrier.setRole(PartyRole.Carrier);
-    carrier.setPartyName("TestCarrier1");
+    carrier.setPartyName1("TestCarrier1");
     brTransactionParties.add(carrier);
     bookingRequestContract.setParties(brTransactionParties);
     bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
@@ -202,12 +202,12 @@ public class PartyValidationsTest {
     List<TransactionParty> brTransactionParties = new ArrayList<>();
       TransactionParty shipper = new TransactionParty();
     shipper.setRole(PartyRole.Shipper);
-    shipper.setPartyName("TestShipper");
+    shipper.setPartyName1("TestShipper");
     brTransactionParties.add(shipper);
 
       TransactionParty forwarder = new TransactionParty();
     forwarder.setRole(PartyRole.Forwarder);
-    forwarder.setPartyName("TestForwarder");
+    forwarder.setPartyName1("TestForwarder");
     brTransactionParties.add(forwarder);
     bookingRequestContract.setParties(brTransactionParties);
     bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
@@ -225,7 +225,7 @@ public class PartyValidationsTest {
 
     TransactionParty exporter = new TransactionParty();
     exporter.setPartyRole(PartyRole.Exporter.toString());
-    exporter.setPartyName("TestExporter");
+    exporter.setPartyName1("TestExporter");
 
     errors = validations.checkPartyRole(exporter, errors, acceptedParties());
     Assert.assertNotNull(errors);

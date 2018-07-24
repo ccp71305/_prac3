@@ -29,11 +29,17 @@ app_home=/app/${app}
 
 echo -e \
 "mkdir -p ${app_home}\n"\
+"echo 'Dir created.'\n"\
 "aws s3 cp --quiet s3://${jar_s3_key} ${app_home}/\n"\
+"echo 'Copied from s3.'\n"\
 "gzip -d ${app_home}/${rel_name}.jar.gz\n"\
+"echo 'Unzipped.'\n"\
 "cp /tmp/${config_name}/config.yaml ${app_home}/\n"\
+"echo 'Copied config.'\n"\
 "rm -rf /tmp/${config_name}*\n"\
+"echo 'Cleaned tmp.'\n"\
 "cd ${app_home}/\n"\
+"echo 'CD to app home.'\n"\
 "java -Xms128m -Xmx192m -jar ${rel_name}.jar server ./config.yaml\n"\
 > ${config_name}/install.sh
 

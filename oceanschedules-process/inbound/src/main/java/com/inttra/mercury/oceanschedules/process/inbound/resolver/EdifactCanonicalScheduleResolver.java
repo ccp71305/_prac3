@@ -16,11 +16,13 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDat
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.function.BiConsumer;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -126,6 +128,9 @@ public class EdifactCanonicalScheduleResolver {
     private void setPortDates(EdifactPort edifactPort, Port canonicalPort) {
         if (edifactPort.getDates() != null) {
             List<EdifactDate> dates = edifactPort.getDates();
+            if (dates.size() > 2) {
+                dates.subList(2, dates.size()).clear();
+            }
             for (EdifactDate date : dates) {
                 if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(date.getDateFormatId()) &&
                         !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(date.getDateFormatId())) {

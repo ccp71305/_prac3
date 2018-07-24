@@ -59,8 +59,8 @@ public class EntitlementsService {
         return entitlementsDao.getEntitlements(networkParticipantId);
     }
 
-    public String getEntitlementsString(int networkParticipantId) {
-        List<Entitlement> entitlementsList = entitlementsDao.getEntitlements(networkParticipantId);
+    public String getEntitlementsString(String inttraCompanyId) {
+        List<Entitlement> entitlementsList = entitlementsDao.getEntitlements(inttraCompanyId);
         Set<String> entitlements = entitlementsList.stream().map(Entitlement::getModule).collect(Collectors.toSet());
         return Joiner.on(" ").join(entitlements);
     }

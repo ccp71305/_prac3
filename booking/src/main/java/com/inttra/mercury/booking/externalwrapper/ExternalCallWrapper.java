@@ -8,14 +8,16 @@ import com.inttra.mercury.booking.externalwrapper.hystrix.GenericHystrixCommandW
 import com.inttra.mercury.booking.externalwrapper.hystrix.GenericHystrixCommandWithInvocation;
 import com.netflix.hystrix.HystrixCommand;
 import com.netflix.hystrix.exception.HystrixRuntimeException;
-import lombok.extern.slf4j.Slf4j;
-import org.aopalliance.intercept.MethodInvocation;
-
+import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-
+import javax.ws.rs.core.GenericType;
+import lombok.extern.slf4j.Slf4j;
+import org.aopalliance.intercept.MethodInvocation;
 import static com.inttra.mercury.booking.externalwrapper.Throwables.unwrap;
 
 /**
@@ -54,7 +56,7 @@ public class ExternalCallWrapper<T> {
 
             Throwable cause = unwrap(e);
 
-            if (!isRetryableException(cause) || HystrixRuntimeException.class.isInstance(cause)) {
+            if ((!isRetryableException(cause) && !isIgnorableException(cause)) || HystrixRuntimeException.class.isInstance(cause)) {
                 throwable = cause;
             }
         } catch (RetryException e) {
@@ -63,7 +65,7 @@ public class ExternalCallWrapper<T> {
         }
 
         throwIfPresent(throwable);
-        return result;
+        return getResult(result, supplier.get());
     }
 
     private void throwIfPresent(Throwable ex) {
@@ -82,5 +84,24 @@ public class ExternalCallWrapper<T> {
     private boolean isRetryableException(Throwable e) {
         return Stream.of(settings.getRetryableExceptions())
                 .anyMatch((retryable) -> retryable.isInstance(e));
+    }
+
+    private boolean isIgnorableException(Throwable e) {
+        return Stream.of(settings.getIgnorableExceptions())
+            .anyMatch((ignorableException) -> ignorableException.isInstance(e));
+    }
+
+    private T getResult(T result, HystrixCommand<T> hystrixCommand) {
+        if (result == null) {
+            if (hystrixCommand instanceof GenericHystrixCommandWithInvocation) {
+                Method methodInvoked = ((GenericHystrixCommandWithInvocation<T>) hystrixCommand).getInvocation().getMethod();
+                if (Optional.class.equals(methodInvoked.getReturnType())) {
+                    result = (T) Optional.empty();
+                } else if (GenericType.class.equals(methodInvoked.getReturnType())) {
+                    result = (T) Collections.emptyList();
+                }
+            }
+        }
+        return result;
     }
 }

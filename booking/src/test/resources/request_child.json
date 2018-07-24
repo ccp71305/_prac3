@@ -134,7 +134,7 @@
       "role": "Carrier",
       "partyINTTRACompanyId": "888999",
       "partyAlias": "PARTYALIAS_U01kp2",
-      "partyName": "PARTYNAME_jwGT5iS3",
+      "partyName1": "PARTYNAME_jwGT5iS3",
       "dunsNumber": "DUNSNUMBER_jxXlxaR",
       "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
       "address": {
@@ -206,7 +206,7 @@
       "role": "Booker",
       "partyINTTRACompanyId": "999997",
       "partyAlias": "PARTYALIAS_sHoGxh6",
-      "partyName": "PARTYNAME_eXVJEU",
+      "partyName1": "PARTYNAME_eXVJEU",
       "dunsNumber": "DUNSNUMBER_lD6cYt",
       "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
       "address": {
@@ -278,7 +278,7 @@
       "role": "Shipper",
       "partyINTTRACompanyId": "999993",
       "partyAlias": "PARTYALIAS_sHoGxh6",
-      "partyName": "PARTYNAME_eXVJEU",
+      "partyName1": "PARTYNAME_eXVJEU",
       "dunsNumber": "DUNSNUMBER_lD6cYt",
       "passThroughCode": "PASSTHROUGHCODE_k24uoIqG2",
       "address": {

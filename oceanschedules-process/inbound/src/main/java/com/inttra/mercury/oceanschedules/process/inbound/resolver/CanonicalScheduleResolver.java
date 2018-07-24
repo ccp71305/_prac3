@@ -47,6 +47,7 @@ public class CanonicalScheduleResolver {
                     Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
                     networkParticipantOptional.ifPresent((NetworkParticipant networkParticipant) -> {
                         canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
+                        canonicalSchedule.setCompanyName(networkParticipant.getName());
                         networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
                             if (identifier.getType().equalsIgnoreCase(CARRIER_ID)) {
                                 canonicalSchedule.setCarrierId(Integer.parseInt(identifier.getValue()));
@@ -77,6 +78,7 @@ public class CanonicalScheduleResolver {
                     Optional<Geography> geographyOptional = geographyService.getByLocationCode(port.getUnLocCode());
                     geographyOptional.ifPresent((Geography geography) -> {
                         port.setLocationId(geography.getLocationId());
+                        port.setName(geography.getLocationName());
                     });
                 } catch (Exception e) {
                     log.error("Error retrieving Geography from network services", e);

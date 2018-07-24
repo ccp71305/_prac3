@@ -70,7 +70,9 @@ public class PTUIUserService {
     public PTUIUserDetails validateUserLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
         if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
-            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE)) || (ptuiUserDetails.getLoginFailure() >= 10)) {
+            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE))
+                    || (ptuiUserDetails.getLoginFailure() >= 10)
+                    || ptuiUserDetails.getMigrated()) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
@@ -117,9 +119,10 @@ public class PTUIUserService {
                 .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
                 .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage()).lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId())
+                .lastLegalAgreementDate(ptuiUserDetails.getLastLegalAgreementDate())
                 .lastLogin(ptuiUserDetails.getLastAccess())
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
-                .address(ptuiUserDetails.getAddress())
+                .address(ptuiUserDetails.getAddress()).migrated(ptuiUserDetails.getMigrated())
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
@@ -205,6 +208,18 @@ public class PTUIUserService {
             ptuiUserDetailsList.forEach(ptuiUserDetails -> legacyUsers.add(buildUserFromLegacyUser(ptuiUserDetails)));
         }
         return legacyUsers;
+    }
+
+    public PTUIUserDetails createUser(User user) {
+        return ptuiUserDao.createLegacyUser(user);
+    }
+
+    public User updateUser(User user) {
+        return buildUserFromLegacyUser(ptuiUserDao.updateLegacyUser(user));
+    }
+
+    public User migrateUser(User user) {
+        return buildUserFromLegacyUser(ptuiUserDao.migrateUser(user));
     }
 
 }

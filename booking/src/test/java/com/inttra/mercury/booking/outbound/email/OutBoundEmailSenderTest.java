@@ -496,7 +496,7 @@ public class OutBoundEmailSenderTest {
             IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService, times(2)).sendEmail(actual.capture());
+        verify(amazonSimpleEmailService, times(1)).sendEmail(actual.capture());
 
         List<SendEmailRequest> emails = actual.getAllValues();
 

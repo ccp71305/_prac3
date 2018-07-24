@@ -100,7 +100,7 @@
   "parties": [{
     "partyINTTRACompanyId": "999999",
     "partyAlias": "PARTYALIAS_6iHGGuN",
-    "partyName": "PARTYNAME_6ne1E18nD",
+    "partyName1": "PARTYNAME_6ne1E18nD",
     "dunsNumber": "DUNSNUMBER_0krZqCW",
     "passThroughCode": "PASSTHROUGHCODE_l9BC1vs",
     "address": {
@@ -137,7 +137,7 @@
   }, {
     "partyINTTRACompanyId": "888999",
     "partyAlias": "PARTYALIAS_WSn8F",
-    "partyName": "PARTYNAME_Lr2CwD",
+    "partyName1": "PARTYNAME_Lr2CwD",
     "dunsNumber": "DUNSNUMBER_mHgYNwN1",
     "passThroughCode": "PASSTHROUGHCODE_iTdnhq",
     "address": {
@@ -484,7 +484,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_StvXI",
           "partyAlias": "PARTYALIAS_Qxdogv",
-          "partyName": "PARTYNAME_I51280",
+          "partyName1": "PARTYNAME_I51280",
           "dunsNumber": "DUNSNUMBER_FWRvHU",
           "passThroughCode": "PASSTHROUGHCODE_VqWGMtgFP",
           "address": {
@@ -529,7 +529,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_1GOCsw",
           "partyAlias": "PARTYALIAS_YdON4y",
-          "partyName": "PARTYNAME_lNtKO",
+          "partyName1": "PARTYNAME_lNtKO",
           "dunsNumber": "DUNSNUMBER_0WTjed",
           "passThroughCode": "PASSTHROUGHCODE_z31lZ1qT",
           "address": {
@@ -632,7 +632,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_FncSNbbK",
           "partyAlias": "PARTYALIAS_hEVD787rj",
-          "partyName": "PARTYNAME_tdDrqj",
+          "partyName1": "PARTYNAME_tdDrqj",
           "dunsNumber": "DUNSNUMBER_tTJc55Rmh",
           "passThroughCode": "PASSTHROUGHCODE_1K7GpYbb",
           "address": {
@@ -677,7 +677,7 @@
         "haulageParty": {
           "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_hynIug",
           "partyAlias": "PARTYALIAS_EzhGQASW",
-          "partyName": "PARTYNAME_povhh59zR",
+          "partyName1": "PARTYNAME_povhh59zR",
           "dunsNumber": "DUNSNUMBER_pE59wEP2",
           "passThroughCode": "PASSTHROUGHCODE_N0NZjX8L",
           "address": {

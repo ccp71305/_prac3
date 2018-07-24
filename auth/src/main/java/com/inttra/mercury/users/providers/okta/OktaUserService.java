@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.providers.okta;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -75,6 +76,7 @@ public class OktaUserService {
 
             UserBuilder.instance()
                     .setLogin(user.getLoginName())
+                    .setPassword(user.getPassword())
                     .setFirstName(user.getFirstName())
                     .setLastName(user.getSurName())
                     .setEmail(user.getEmailAddress())
@@ -82,6 +84,10 @@ public class OktaUserService {
                     .putProfileProperty(INTTRA_COMPANY_ID, user.getCompanyId())
                     .setActive(Boolean.FALSE)
                     .buildAndCreate(client);
+
+            if (!Strings.isNullOrEmpty(user.getPassword())) {
+                activateUser(user.getLoginName(), user.getPassword());
+            }
         } catch (ResourceException re) {
             log.error("User Creation Failed", re);
             throw new WebApplicationException("Error Message:" + re.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
@@ -106,11 +112,6 @@ public class OktaUserService {
         String url = octaUrl + apiUsersActivateUrl.replace("loginName", loginName);
         executeRequest(url, null, true);
         changePassword(loginName, password);
-    }
-
-    public void resetPassword(String loginName) {
-        String url = octaUrl + apiUsersResetPwdUrl.replace("loginName", loginName);
-        executeRequest(url, null, true);
     }
 
     public void suspendUser(String loginName) {

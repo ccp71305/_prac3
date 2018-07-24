@@ -193,7 +193,8 @@ public class OutboundEmailSender {
         metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
         vars.put("ValidationErrors", errors);
         templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
-        sendExternalEmailInternally(contract, vars);
+        //Requested by SD to remove see here: https://inttra.atlassian.net/wiki/x/JABAE
+        //sendExternalEmailInternally(contract, vars);
     }
 
     private void sendExternalEmailInternally(Contract contract, Map<String, Object> vars) {

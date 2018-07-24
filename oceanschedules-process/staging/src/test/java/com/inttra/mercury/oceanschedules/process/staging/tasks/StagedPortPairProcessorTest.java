@@ -43,6 +43,7 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class StagedPortPairProcessorTest {
 
+    
     private final static String S3A_PREFIX = "s3a://";
     private final static String mockedExceptionMsg = "Mocked Failure";
     @Mocked
@@ -108,95 +109,6 @@ public class StagedPortPairProcessorTest {
         assertEquals(oceanSchedulesLoaderConfig, actualConfig);
     }
 
-    /**
-     * Test moveStagingFilesToLoader method - No files to process
-     */
-    @Test
-    public void testMoveStagingFilesToLoaderNoStagingFiles() {
-        String sourceBucket = "in_bucket";
-        String carrierStagingFolder = "stage_folder/scac";
-        String destinationBucket = "out-bucket";
-        String carrierLoaderFolder = "out_folder/scac";
-
-        new Expectations() {
-            {
-                s3WorkspaceService.getObjectListing(anyString, anyString, anyString);
-                result = null;
-            }
-        };
-
-        boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
-                "moveStagingFilesToLoader",
-                new Class<?>[] { String.class, String.class, String.class, String.class},
-                sourceBucket, carrierStagingFolder, destinationBucket, carrierLoaderFolder);
-
-        assertFalse(actualResult);
-    }
-
-    /**
-     * Test moveStagingFilesToLoader method - Copy Error
-     */
-    @Test(expected = SdkClientException.class)
-    public void testMoveStagingFilesToLoaderCopyError(@Mocked ObjectListing objectListing,
-                                                      @Mocked S3ObjectSummary objectSummary) {
-        String sourceBucket = "in_bucket";
-        String carrierStagingFolder = "stage_folder/scac";
-        String destinationBucket = "out-bucket";
-        String carrierLoaderFolder = "out_folder/scac";
-        List<S3ObjectSummary> objectSummaries = new ArrayList<>();
-        objectSummaries.add(objectSummary);
-
-        new Expectations() {
-            {
-                objectListing.getObjectSummaries();
-                result = objectSummaries;
-                objectSummary.getKey();
-                result = carrierStagingFolder + "/fileName";
-                s3WorkspaceService.getObjectListing(anyString, anyString, anyString);
-                result = objectListing;
-                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
-                result = new SdkClientException(mockedExceptionMsg);
-            }
-        };
-
-        boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
-                "moveStagingFilesToLoader",
-                new Class<?>[] { String.class, String.class, String.class, String.class},
-                sourceBucket, carrierStagingFolder, destinationBucket, carrierLoaderFolder);
-    }
-
-    /**
-     * Test moveStagingFilesToLoader method - Valid
-     */
-    @Test
-    public void testMoveStagingFilesToLoaderValid(@Mocked ObjectListing objectListing,
-                                                  @Mocked S3ObjectSummary objectSummary) {
-        String sourceBucket = "in_bucket";
-        String carrierStagingFolder = "stage_folder/scac";
-        String destinationBucket = "out-bucket";
-        String carrierLoaderFolder = "out_folder/scac";
-        List<S3ObjectSummary> objectSummaries = new ArrayList<>();
-        objectSummaries.add(objectSummary);
-
-        new Expectations() {
-            {
-                objectListing.getObjectSummaries();
-                result = objectSummaries;
-                objectSummary.getKey();
-                result = carrierStagingFolder + "/fileName";
-                s3WorkspaceService.getObjectListing(anyString, anyString, anyString);
-                result = objectListing;
-                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
-                s3WorkspaceService.deleteObject(anyString, anyString);
-            }
-        };
-
-        boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
-                "moveStagingFilesToLoader",
-                new Class<?>[] { String.class, String.class, String.class, String.class},
-                sourceBucket, carrierStagingFolder, destinationBucket, carrierLoaderFolder);
-        assertTrue(actualResult);
-    }
 
     /**
      * Test validateAndSavePortPairs method - Valid
@@ -304,9 +216,10 @@ public class StagedPortPairProcessorTest {
                 result = subFolder;
                 sparkSession.read().json(anyString);
                 result = dataset;
+                sparkSession.sql(anyString);
+                result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.show(anyInt);
                 dataset.count();
                 result = 5;
             }
@@ -336,9 +249,10 @@ public class StagedPortPairProcessorTest {
                 result = subFolder;
                 sparkSession.read().json(anyString);
                 result = dataset;
+                sparkSession.sql(anyString);
+                result = dataset;
                 dataset.persist((StorageLevel) any);
                 dataset.createOrReplaceTempView(anyString);
-                dataset.show(anyInt);
                 dataset.count();
                 result = 5;
             }

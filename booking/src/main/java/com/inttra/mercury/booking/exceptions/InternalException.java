@@ -50,7 +50,7 @@ public class InternalException extends RuntimeException {
         public void serialize(InternalException value, JsonGenerator gen, SerializerProvider provider) throws IOException {
             gen.writeStartObject();
             gen.writeStringField("message", value.getMessage());
-            gen.writeStringField("exception", ExceptionUtils.getStackTrace(value.getException()));
+            gen.writeStringField("exception", ExceptionUtils.getFullStackTrace(value.getException()));
             gen.writeEndObject();
         }
     }

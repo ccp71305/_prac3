@@ -199,6 +199,7 @@ public class ValidationPlanFactory {
 		rules.add(bookerValidations::checkForBookerParty);
 		rules.add(confirmPendingEquipmentValidations::checkForNumberOfContainers);
 		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
+		rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
 
         return new ValidationPlan(rules);
     }

@@ -77,6 +77,11 @@ public class SparkPortPairScheduleTest {
     }
 
     @Test
+    public void getCompanyName() {
+        assertEquals(sparkPortPairSchedule.getCompanyName(), stringValue);
+    }
+
+    @Test
     public void getVesselOwner() {
         assertEquals(sparkPortPairSchedule.getVesselOwner(), stringValue);
     }
@@ -226,7 +231,7 @@ public class SparkPortPairScheduleTest {
      */
     @Test
     public void arrayListSerializedTest() throws Exception {
-        String expectedResult = "[{\"shortenedScheduleId\":null,\"hashString\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
+        String expectedResult = "[{\"shortenedScheduleId\":null,\"hashString\":null,\"interchangeTimestamp\":\"2018-01-04 02:55:00\",\"actionType\":\"Reissue\",\"documentTimestamp\":\"2018-01-04 02:55:00\",\"scacCode\":\"CMDU\",\"networkParticipantId\":124,\"carrierId\":6,\"companyName\":\"CMA CGM Group\",\"conveyanceReferenceNumber\":\"NGBLST129AJS\",\"vesselOwner\":\"CMDU\",\"lloydsNumber\":\"9235103\",\"vesselName\":\"ANL WAHROONGA\",\"voyageNumber\":\"129AJS\",\"alternateVoyageNumber\":null,\"serviceName\":\"A3CANL\",\"loadPortType\":\"Port of Load\",\"loadPortUnLocCode\":\"CNNGB\",\"loadPortLocationId\":221930,\"loadPortName\":\"LAUNCESTON\",\"loadPortDepartureDate\":\"2018-01-06 20:00:00\",\"loadPortActualDepartureIndicator\":false,\"loadPortArrivalDate\":null,\"loadPortActualArrivalIndicator\":null,\"destinationPortType\":\"Port of Discharge\",\"destinationPortUnLocCode\":\"USNYC\",\"destinationPortLocationId\":304030,\"destinationPortName\":\"LAUNCESTON\",\"destinationPortDepartureDate\":null,\"destinationPortActualDepartureIndicator\":null,\"destinationPortArrivalDate\":\"2018-02-07 00:00:00\",\"destinationPortActualArrivalIndicator\":false}]";
         String interchangeTimestamp = LocalDateTime.of(2018, 1, 4, 2, 55, 0).format(formatter);
         String documentTimestamp = LocalDateTime.of(2018, 1, 4, 2, 55, 0).format(formatter);
         String loadPortDepartureDate = LocalDateTime.of(2018, 1, 6, 20, 0, 0).format(formatter);
@@ -240,6 +245,7 @@ public class SparkPortPairScheduleTest {
         sparkPortPairSchedule.setScacCode("CMDU");
         sparkPortPairSchedule.setNetworkParticipantId(124);
         sparkPortPairSchedule.setCarrierId(6);
+        sparkPortPairSchedule.setCompanyName("CMA CGM Group");
         sparkPortPairSchedule.setConveyanceReferenceNumber("NGBLST129AJS");
         sparkPortPairSchedule.setVesselOwner("CMDU");
         sparkPortPairSchedule.setLloydsNumber("9235103");
@@ -292,6 +298,7 @@ public class SparkPortPairScheduleTest {
                 "A",
                 "A",
                 "A",
+                "A",
                 0,
                 "A",
                 "A",
@@ -321,6 +328,7 @@ public class SparkPortPairScheduleTest {
         sparkPortPairSchedule.setAlternateVoyageNumber(stringValue);
         sparkPortPairSchedule.setCarrierId(intValue);
         sparkPortPairSchedule.setConveyanceReferenceNumber(stringValue);
+        sparkPortPairSchedule.setCompanyName(stringValue);
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(boolValue);
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(boolValue);
         sparkPortPairSchedule.setDestinationPortArrivalDate(dateValueAsString);

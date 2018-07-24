@@ -33,15 +33,21 @@ public class UserDao {
         if (user != null) {
             Address address = mapper.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
-
-            List<UserOfacStatus> userOfacStatuses = mapper.getUserOfacStatusForUser(user.getUserId());
-            if (userOfacStatuses != null & userOfacStatuses.size() > 0) {
-                Comparator<UserOfacStatus> ofacComparator = Comparator.comparing(UserOfacStatus::getLastModifiedDateUtc);
-                UserOfacStatus lastestUserOfacStatus = userOfacStatuses.stream().max(ofacComparator).get();
-                user.setUserOfacStatus(lastestUserOfacStatus.getOfacStatus().toString());
-            }
         }
         return user;
+    }
+
+    public List<User> searchUsers(UserSearchRequest userSearchRequest) {
+        List<User> users = mapper.searchUsers(userSearchRequest);
+
+        users.forEach(user -> {
+            if (user != null && user.getNetworkParticipantId() != null) {
+                Address address = mapper.getAddress(user.getNetworkParticipantId());
+                user.setAddress(address);
+            }
+        });
+
+        return users;
     }
 
     @Transactional
@@ -51,12 +57,17 @@ public class UserDao {
 
         if (createdUser.getCompanyId() == null || createdUser.getCompanyId().equals(0)) {
             mapper.deleteUser(createdUser.getUserId());
-            throw new IllegalArgumentException("Wrong Inttra Company Id");
+            throw new IllegalArgumentException("Incorrect Inttra Company Id");
         }
 
         UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
         mapper.addUserCompany(userCompany);
         return createdUser;
+    }
+
+    public User updateUser(User user) {
+        mapper.updateUser(user);
+        return getUserById(user.getUserId());
     }
 
     public void deleteUser (int userId) {
@@ -77,11 +88,6 @@ public class UserDao {
         mapper.addUserRole(userRole);
     }
 
-    public User updateUser(int userId, User user) {
-        mapper.updateUser(userId, user);
-        return getUserById(user.getUserId());
-    }
-
     public void deleteRoles(int userId) {
         mapper.deleteRoles(userId);
     }
@@ -99,16 +105,16 @@ public class UserDao {
         return mapper.getPasswordSequenceMatches("%"+password+"%");
     }
 
-    public List<Integer> getUsersOfCompany(String inttraCompanyId) {
-        return mapper.getUserIdsForCompany(inttraCompanyId);
-    }
-
     public List<UserCompany> getUserCompanies(int userId) {
         return mapper.getUserCompanies(userId);
     }
 
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return mapper.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+        return mapper.getUserCompanyFunctions(inttraCompanyId);
     }
 
     public List<UserOfacStatus> getUserOfacStatus() {
@@ -130,23 +136,6 @@ public class UserDao {
     public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
         userOfacStatus.setLastModifiedDateUtc(new Date());
         mapper.updateOfacStatusForUser(userOfacStatus);
-    }
-
-    public List<User> searchUsers(UserSearchRequest userSearchRequest) {
-        List<User> users = mapper.searchUsers(userSearchRequest);
-
-        users.forEach(user -> {
-            if (user != null && user.getNetworkParticipantId() != null) {
-                Address address = mapper.getAddress(user.getNetworkParticipantId());
-                user.setAddress(address);
-            }
-        });
-
-        return users;
-    }
-
-    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
-        return mapper.getUserCompanyFunctions(inttraCompanyId);
     }
 
 }

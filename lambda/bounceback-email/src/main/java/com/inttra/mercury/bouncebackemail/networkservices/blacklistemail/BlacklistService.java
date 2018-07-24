@@ -20,8 +20,9 @@ public class BlacklistService {
     private static final String AUTH_ENDPOINT = "auth";
 
     private final String NETWORK_SERVICE_URI = System.getenv("NETWORK_SERVICE_URI");
-    private final String CLIENT_ID = System.getenv("CLIENT_ID");;
-    private final String CLIENT_SECRET = System.getenv("CLIENT_SECRET");
+    private final String CLIENT_ID = "blacklist_client";
+    private final String CLIENT_SECRET_PATH  = System.getenv("CLIENT_SECRET_PATH");
+    private String clientSecretValue;
 
     private Token token;
     private static final ObjectMapper om = new ObjectMapper();
@@ -31,12 +32,19 @@ public class BlacklistService {
             throw  new Exception("NETWORK_SERVICE_URI cannot be empty.");
         }
 
+
         if(StringUtils.isNullOrEmpty(CLIENT_ID)) {
             throw  new Exception("CLIENT_ID cannot be empty.");
         }
 
-        if(StringUtils.isNullOrEmpty(CLIENT_SECRET)) {
-            throw  new Exception("CLIENT_SECRET cannot be empty.");
+        if(StringUtils.isNullOrEmpty(CLIENT_SECRET_PATH)) {
+            throw  new Exception("CLIENT_SECRET_PATH cannot be empty.");
+        }
+
+        clientSecretValue =  SSMParameterLookUp.getClientSecretFromSSM();
+
+        if(StringUtils.isNullOrEmpty(clientSecretValue)) {
+            throw  new Exception("client secret value cannot be empty.");
         }
     }
 
@@ -75,7 +83,7 @@ public class BlacklistService {
         final Invocation.Builder invocation = target.request()
             .header("grant_type", "client_credentials")
             .header("client_id", CLIENT_ID)
-            .header("client_secret", CLIENT_SECRET);
+            .header("client_secret", clientSecretValue);
         try {
             Response response = invocation.get();
             return om.readValue(response.readEntity(String.class),Token.class);

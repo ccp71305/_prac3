@@ -18,4 +18,5 @@ public class EdifactPort implements Serializable {
     private String unLocCode;
     private String name;
     private List<EdifactDate> dates;
+    private String locResponsibleAgencyCode;
 }

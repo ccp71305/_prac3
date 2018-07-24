@@ -12,6 +12,7 @@ import org.mybatis.guice.transactional.Transactional;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * {@inheritDoc}
@@ -87,6 +88,7 @@ public class NetworkParticipantDao {
         if (networkParticipant.getModuleStatus() != null) {
             for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
                 participantModule.setNetworkParticipantId(networkParticipant.getId());
+                participantModule.setMigratedDate(new Date());
                 mapper.upsertParticipantModule(participantModule);
             }
         }
@@ -140,6 +142,7 @@ public class NetworkParticipantDao {
         if (networkParticipant.getModuleStatus() != null) {
             for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
                 participantModule.setNetworkParticipantId(networkParticipant.getId());
+                participantModule.setMigratedDate(new Date());
                 mapper.upsertParticipantModule(participantModule);
             }
         }
@@ -163,6 +166,26 @@ public class NetworkParticipantDao {
         mapper.deleteParticipantModule(id);
         mapper.deleteConnections(id);
         mapper.deleteEntitlements(id);
+        mapper.deleteSourcePartnerships(id);
+        mapper.deleteTargetPartnerships(id);
         return mapper.delete(id);
+    }
+
+    public void migrateModule(ParticipantModule participantModule) {
+        List<ParticipantModule> participantModules = mapper.getParticipantModule(participantModule.getNetworkParticipantId());
+        List<ParticipantModule> matchedModule= participantModules.stream().filter(module -> module.getModule().equals(participantModule.getModule())).collect(Collectors.toList());
+
+        if (matchedModule == null || matchedModule.size() == 0) {
+            mapper.upsertParticipantModule(participantModule);
+        }
+    }
+
+    public void unmigrateModule(int id, String module) {
+        List<ParticipantModule> participantModules = mapper.getParticipantModule(id);
+        List<ParticipantModule> matchedModule = participantModules.stream().filter(participantModule -> participantModule.getModule().equals(module)).collect(Collectors.toList());
+
+        if (matchedModule != null || matchedModule.size() > 0) {
+            mapper.deleteParticipantModuleById(matchedModule.get(0).getId());
+        }
     }
 }
