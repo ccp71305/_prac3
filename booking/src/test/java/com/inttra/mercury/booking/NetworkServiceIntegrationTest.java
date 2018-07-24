@@ -38,15 +38,8 @@ public class NetworkServiceIntegrationTest {
     @BeforeGroups(groups = {"networkservicestub"})
     public static void init() throws Exception {
 
-        boolean live = Boolean.valueOf(System.getProperty("live"));
-
-        if (!live) {
-            wireMockServerSupport = new WireMockServerSupport();
-            wireMockServerSupport.start();
-        }
-        else {
-            logger.info("Not starting in-memory servers");
-        }
+    	wireMockServerSupport = new WireMockServerSupport();
+    	wireMockServerSupport.start();
 
         File config = getBookingServerConfigFile(wireMockServerSupport);
         startBookingServer(config);
