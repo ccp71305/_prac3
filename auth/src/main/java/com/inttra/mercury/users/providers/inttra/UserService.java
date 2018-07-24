@@ -305,7 +305,7 @@ public class UserService {
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
-            if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
+            if (!(validateEmailAddress(user.getSecondaryEmailAddress()))) {
                 throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
@@ -322,10 +322,14 @@ public class UserService {
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
-            if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
+            if (!validateEmailAddress(user.getSecondaryEmailAddress())) {
                 throwUserUpdateError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
+    }
+
+    public boolean validateEmailAddress(String emailAddress) {
+        return emailValidator.validate(emailAddress);
     }
 
     private void throwUserCreationError(User user, String errorMessage) {

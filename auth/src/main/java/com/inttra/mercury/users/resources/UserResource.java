@@ -131,6 +131,7 @@ public class UserResource {
         if (migrateUserRequest == null
                 || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
+                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewPassword())
                 || (!userService.validatePassword(migrateUserRequest.getNewPassword()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -225,6 +226,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals("STAGED")){
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendActivationEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -241,6 +243,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendMigrationEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
