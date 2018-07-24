@@ -26,24 +26,24 @@ public class ExtractEvents extends ConfiguredCommand<BookingConfig> {
 	public ExtractEvents() {
 		super("extract-athena-events", "Query Athena tables for container tracking events");
 	}
-	
+
 	@Override
 	public void configure(Subparser subparser) {
 		super.configure(subparser);
-	    subparser.addArgument("-z", "--zip").dest("zip").type(String.class).required(true)
-	            .help("Zip file/partition to query");
+		subparser.addArgument("-z", "--zip").dest("zip").type(String.class).required(true)
+		.help("Zip file/partition to query");
 	}
-	
+
 	@Override
-    protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
-                       BookingConfig bookingConfig) throws Exception {
-		
+	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
+			BookingConfig bookingConfig) throws Exception {
+
 		ContainerTrackingConfig containerTrackingConfig = bookingConfig.getContainerEventsConfig();
-		
+
 		run(containerTrackingConfig, namespace.getString("zip"));
-		
+
 	}
-	
+
 	public void run(ContainerTrackingConfig containerTrackingConfig, String zip) throws Exception {
 
 		AmazonAthena client = AthenaSupport.newClient(containerTrackingConfig);
@@ -63,13 +63,13 @@ public class ExtractEvents extends ConfiguredCommand<BookingConfig> {
 				.withQueryString(sql)
 				.withQueryExecutionContext(queryExecutionContext)
 				.withResultConfiguration(resultConfiguration);
-		
+
 		StartQueryExecutionResult startQueryExecutionResult = client.startQueryExecution(startQueryExecutionRequest);
 
 		String queryExecutionId = startQueryExecutionResult.getQueryExecutionId();
-		
+
 		logger.info(String.format("Started query execution %s on partition %s", queryExecutionId, zip));
-		
+
 		GetQueryExecutionRequest getQueryExecutionRequest = new GetQueryExecutionRequest().withQueryExecutionId(queryExecutionId);
 
 		GetQueryExecutionResult getQueryExecutionResult = null;
@@ -93,5 +93,5 @@ public class ExtractEvents extends ConfiguredCommand<BookingConfig> {
 			}
 		}
 	}
-	
+
 }
