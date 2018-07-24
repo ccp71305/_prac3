@@ -51,8 +51,8 @@ public class ImportEvents extends ConfiguredCommand<BookingConfig> {
 
 		ActivatePipelineRequest request = new ActivatePipelineRequest()
 				.withPipelineId(containerTrackingConfig.getDataPipelineId())
-				.withParameterValues(new ParameterValue().withId("").withStringValue(""),
-						new ParameterValue().withId("").withStringValue(""));
+				.withParameterValues(new ParameterValue().withId("myEventZipBucket").withStringValue(bucket),
+						new ParameterValue().withId("myEventZipKey").withStringValue(key));
 
 		client.activatePipeline(request);
 
