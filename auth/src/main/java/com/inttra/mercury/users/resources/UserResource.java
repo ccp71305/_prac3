@@ -67,24 +67,10 @@ public class UserResource {
 
     @GET
     @Timed
-    @Path("/{login}")
+    @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public User getUser(@PathParam("login") String loginName) {
-        User user = userService.getUserByLogin(loginName);
-
-        if (!user.isLegacyUser()) {
-            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-            if (entitlements != null) {
-                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-            }
-
-            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
-            if (userRoles != null) {
-                user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
-            }
-        }
-
-        return user;
+    public User getUser(@PathParam("userId") Integer userId) {
+        return userService.getUserById(userId);
     }
 
     @POST
@@ -115,11 +101,17 @@ public class UserResource {
         user.setLastModifiedBy(loggedInUser.getId());
         User updatedUser = userService.updateUser(userId, user);
 
-        if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
-            suspendUser(updatedUser);
+        try {
+            userService.checkOFACHit(updatedUser, loggedInUser.getId());
+        } catch (WebApplicationException wae) {
+            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode()) {
+                suspendUser(updatedUser);
+            } else {
+                throw wae;
+            }
         }
 
-        return userService.updateUser(userId, user);
+        return userService.getUserById(userId);
     }
 
     @POST
