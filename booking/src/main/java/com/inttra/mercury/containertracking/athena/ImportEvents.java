@@ -16,13 +16,13 @@ import net.sourceforge.argparse4j.inf.Namespace;
 import net.sourceforge.argparse4j.inf.Subparser;
 
 public class ImportEvents extends ConfiguredCommand<BookingConfig> {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ImportEvents.class);
 
 	public ImportEvents() {
 		super("import-events", "Import container tracking events from a zip file in S3");
 	}
-	
+
 	@Override
 	public void configure(Subparser subparser) {
 
@@ -33,32 +33,32 @@ public class ImportEvents extends ConfiguredCommand<BookingConfig> {
 
 		subparser.addArgument("-k", "--object-key").dest("key").type(String.class).required(true)
 		.help("Name of Zip file to load");
-		
+
 	}
 
 	@Override
-    protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
-                       BookingConfig bookingConfig) throws Exception {
+	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
+			BookingConfig bookingConfig) throws Exception {
 
 		ContainerTrackingConfig containerTrackingConfig = bookingConfig.getContainerEventsConfig();
 
 		run(containerTrackingConfig, namespace.getString("bucket"), namespace.get("key"));
 	}
-	
+
 	public void run(ContainerTrackingConfig containerTrackingConfig, String bucket, String key) throws Exception {
 
 		DataPipeline client = DataPipelineClient.builder().withRegion(AthenaSupport.calcRegion(containerTrackingConfig)).build();
-		
+
 		ActivatePipelineRequest request = new ActivatePipelineRequest()
 				.withPipelineId(containerTrackingConfig.getDataPipelineId())
 				.withParameterValues(new ParameterValue().withId("myEventZipBucket").withStringValue(bucket),
 						new ParameterValue().withId("myEventZipKey").withStringValue(key));
-		
+
 		client.activatePipeline(request);
-		
+
 		logger.info(String.format("Activated pipeline %s", containerTrackingConfig.getDataPipelineId()));
 
 	}
-	
+
 
 }
