@@ -124,7 +124,8 @@ public class UserService {
 
     public User updateUser(Integer userId, User user){
         User requestedUser = getUserById(userId);
-        user.setUserId(userId);
+        user.setUserId(requestedUser.getUserId());
+        user.setLegacyUserId(requestedUser.getLegacyUserId());
         if(requestedUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {

@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PTUIUser {
-    private Integer userId;
+    private String userId;
     private String loginName;
     private String companyName;
     private String companyId;
