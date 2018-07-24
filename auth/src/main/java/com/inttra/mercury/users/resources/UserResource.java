@@ -106,10 +106,12 @@ public class UserResource {
         } catch (WebApplicationException wae) {
             if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode()) {
                 suspendUser(updatedUser);
+            } else {
+                throw wae;
             }
         }
 
-        return userService.updateUser(userId, user);
+        return userService.getUserById(userId);
     }
 
     @POST

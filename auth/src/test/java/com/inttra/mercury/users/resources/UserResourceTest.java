@@ -216,7 +216,7 @@ public class UserResourceTest {
 
     @Test
     public void getUser() throws Exception {
-        User user = instance.getUser(expectedUserResult.getLoginName());
+        User user = instance.getUser(expectedUserResult.getUserId());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
     }
 
