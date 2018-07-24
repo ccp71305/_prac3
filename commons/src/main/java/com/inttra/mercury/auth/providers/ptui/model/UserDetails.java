@@ -24,4 +24,5 @@ public class UserDetails {
     private Boolean checkLegalAgreement;
 
     private Boolean newUser;
+    private UserAccess userAccess;
 }
