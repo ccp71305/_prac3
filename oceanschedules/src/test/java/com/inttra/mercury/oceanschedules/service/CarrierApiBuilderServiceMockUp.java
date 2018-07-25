@@ -1,20 +1,25 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 import mockit.Mock;
 import mockit.MockUp;
+import org.assertj.core.util.Lists;
 
 /**
  * handles initialization of mock ups for CarrierApiConfigurationServiceTest class
- *
  */
 public class CarrierApiBuilderServiceMockUp extends MockUpBase {
 
@@ -100,6 +105,37 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
             @Mock
             List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
                 return getCarrierDataList();
+            }
+        };
+    }
+
+    public void initializeGetApiServicesResolveDuplicateCarrierIdMockUp() {
+        new MockUp<ServiceLocator>() {
+            @Mock
+            ServiceDiscoveryConfig getInttraScheduleResource() {
+                return new ServiceDiscoveryConfig();
+            }
+        };
+        new MockUp<ScheduleSearchHelper>() {
+            @Mock
+            List<String> splitScacCodeStringToUppercase(String scacQueryParam) {
+                return Lists.newArrayList("scac");
+            }
+        };
+        new MockUp<CarrierApiBuilderService>() {
+            @Mock
+            void addSubscribedCarrierApis(List<CarrierData> carrierData, Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+            }
+
+            @Mock
+            Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Map<String, Object> queryParams, ServiceDiscoveryConfig serviceDiscoveryConfig) {
+                return Sets.newHashSet(serviceDiscoveryConfig);
+            }
+        };
+        new MockUp<NetworkParticipantClient>() {
+            @Mock
+            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
+                return Lists.newArrayList(new CarrierData(), new CarrierData());
             }
         };
     }
