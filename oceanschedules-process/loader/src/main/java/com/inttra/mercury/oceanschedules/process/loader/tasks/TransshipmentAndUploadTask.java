@@ -104,6 +104,7 @@ public class TransshipmentAndUploadTask {
     }
 
     private boolean carrierHasData(String sourceBucket, String carrierFolder) {
+        // Ensure path ends with a path separator
         String carrierPath = concatenateByS3PathDelimiter(carrierFolder,"");
         List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, carrierPath);
         if (s3Objects.size() == 0) {
