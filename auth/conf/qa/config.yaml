@@ -27,6 +27,9 @@ database:
   minSize: 5
   maxSize: 35
 
+dynamoDbConfig:
+  environment: inttra2_qa_auth
+
 logging:
   level: INFO
   loggers:

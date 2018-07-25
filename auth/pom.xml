@@ -19,6 +19,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>1.8</java.version>
         <build.number>1.0</build.number>
+        <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
     </properties>
 
     <dependencies>
@@ -30,6 +31,11 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>email-sender</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-client</artifactId>
             <version>1.0</version>
         </dependency>
         <dependency>
@@ -125,7 +131,7 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-ses</artifactId>
-            <version>1.11.139</version>
+            <version>${aws.java.sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>org.freemarker</groupId>

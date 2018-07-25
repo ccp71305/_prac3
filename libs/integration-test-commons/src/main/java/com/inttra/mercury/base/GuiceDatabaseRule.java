@@ -3,6 +3,7 @@ package com.inttra.mercury.base;
 import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
@@ -10,9 +11,15 @@ import com.inttra.mercury.db.migration.ConnectionSettings;
 import com.inttra.mercury.db.migration.DbMigrationRunner;
 import com.inttra.mercury.db.migration.MigrationOptions;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.dynamo.ServerSupport;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.testing.TestConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.jackson.Jackson;
+import io.dropwizard.jetty.HttpConnectorFactory;
+import io.dropwizard.server.DefaultServerFactory;
+import io.dropwizard.setup.Environment;
 import io.dropwizard.testing.ResourceHelpers;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.rules.ExternalResource;
@@ -29,9 +36,12 @@ public class GuiceDatabaseRule extends ExternalResource {
     private final Collection<Module> modules;
     private final List<String> services;
     private static TestConfiguration testConfiguration;
+    private boolean startDynamo = false;
+    private List<Class> dynamoTables;
 
     private final EmbeddedMySqlLauncher mySqlLauncher = new EmbeddedMySqlLauncher();
     private final DbMigrationRunner migrationRunner = new DbMigrationRunner();
+    private final ServerSupport serverSupport = new ServerSupport();
 
     private void startMySql() {
         try {
@@ -42,14 +52,8 @@ public class GuiceDatabaseRule extends ExternalResource {
         } catch (Exception e) {
             System.out.println("Can't find local MySql config. Starting embedded MySql server...");
             startEmbeddedServer();
-        }
-    }
 
-    private void startEmbeddedServer() {
-        mySqlLauncher.start();
-        testConfiguration = new TestConfiguration();
-        testConfiguration.setEmbedded(true);
-        testConfiguration.setDataSourceFactory(mySqlLauncher.getDataSourceFactory());
+        }
     }
 
     public GuiceDatabaseRule(Collection<Class<?>> mappers, Collection<Module> modules) {
@@ -60,6 +64,14 @@ public class GuiceDatabaseRule extends ExternalResource {
         this.mappers = mappers;
         this.modules = modules;
         services = Arrays.asList(serviceNames);
+    }
+
+    public GuiceDatabaseRule(boolean startDynamo, List<Class> dynamoTables, Collection<Class<?>> mappers, Collection<Module> modules, String... serviceNames) {
+        this.mappers = mappers;
+        this.modules = modules;
+        services = Arrays.asList(serviceNames);
+        this.startDynamo = startDynamo;
+        this.dynamoTables = dynamoTables;
     }
 
     @Override
@@ -90,16 +102,48 @@ public class GuiceDatabaseRule extends ExternalResource {
                 addMapperClasses(mappers);
             }
         });
+
+        if(startDynamo) {
+            DynamoDbConfig dynamoDbConfig = DynamoDbConfig.builder()
+                    .regionEndpoint(String.format("http://localhost:%d", serverSupport.getDynamoServerPort()))
+                    .environment("development")
+                    .signingRegion("us-west-2")
+                    .build();
+
+            startDynamo(dynamoDbConfig);
+            allModules.add(new DynamoDBModule(dynamoDbConfig, null));
+        }
         injector = Guice.createInjector(allModules);
+    }
+
+    private void startDynamo(DynamoDbConfig dynamoDbConfig) {
+        try {
+            serverSupport.start(dynamoTables, dynamoDbConfig);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void startEmbeddedServer() {
+        mySqlLauncher.start();
+        testConfiguration = new TestConfiguration();
+        testConfiguration.setEmbedded(true);
+        testConfiguration.setDataSourceFactory(mySqlLauncher.getDataSourceFactory());
     }
 
     @Override
     protected void after() {
         mySqlLauncher.close();
+        if (startDynamo) {
+            try {
+                serverSupport.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public <T> T getInstance(Class<T> type) {
         return injector.getInstance(type);
     }
 }
-

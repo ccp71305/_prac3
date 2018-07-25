@@ -1,0 +1,65 @@
+package com.inttra.mercury.auth.model;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
+import com.inttra.mercury.auth.model.converter.TokenConverter;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import lombok.Data;
+
+import java.util.Date;
+
+/**
+ *
+ */
+@Data
+@DynamoDBTable(tableName = "token")
+public class TokenWrapper implements DynamoHashKey<String> {
+
+    public static final String TOKEN_PRINCIPAL_ID = "token_principal_id_index";
+
+    @DynamoDBHashKey(attributeName = "hashKey")
+    public String hashKey;
+
+    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = TOKEN_PRINCIPAL_ID)
+    private String principalId;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = TokenConverter.class)
+    Token token;
+
+    @DynamoDBAttribute
+    private long expiresOn;
+
+    @DynamoDBAttribute
+    private String userDetails;
+
+    public TokenWrapper() {
+    }
+
+    public TokenWrapper(Token token) {
+        this.hashKey = token.getAccessToken();
+        if (token.getClientId() != null) {
+            this.principalId = token.getClientId();
+        } else {
+            this.principalId = String.valueOf(token.getUserId());
+        }
+        this.expiresOn = token.getTokenTtl() + (24*60*60);
+        this.token = token;
+        this.userDetails = token.getUserDetails();
+    }
+
+    public Token getToken(){
+        this.token.setUserDetails(this.userDetails);
+        return token;
+    }
+
+    @Override
+    public String getHashKey() {
+        return hashKey;
+    }
+
+    @Override
+    public void setHashKey(String hashKey) {
+        this.hashKey = hashKey;   
+    }
+}

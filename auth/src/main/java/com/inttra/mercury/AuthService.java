@@ -1,6 +1,11 @@
 package com.inttra.mercury;
 
+import com.google.inject.AbstractModule;
+import com.inttra.mercury.auth.config.DynamoTableCommand;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
@@ -52,8 +57,16 @@ public class AuthService {
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
+                .command(new DynamoTableCommand())
                 .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .moduleGenerator((c, e) -> new AbstractModule() {
+                    @Override
+                    protected void configure() {
+                        bind(TokenDao.class).to(TokenDynamoDao.class);      
+                    }
+                })
                 .build();
 
         server.run(args);

@@ -13,6 +13,7 @@ local/
 /oceanschedules/.mvn/
 /oceanschedules/nb-configuration.xml
 /cam/native-libs/
+/auth/native-libs/
 /.mvn/
 /mvnw
 /mvnw.cmd
