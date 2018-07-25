@@ -103,11 +103,11 @@ public class TransshipmentAndUploadTask {
         }
     }
 
-    private boolean carrierHasData(String sourceBucket,
-            String carrierFolder) {
-        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, carrierFolder);
+    private boolean carrierHasData(String sourceBucket, String carrierFolder) {
+        String carrierPath = concatenateByS3PathDelimiter(carrierFolder,"");
+        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, carrierPath);
         if (s3Objects.size() == 0) {
-            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierFolder);
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierPath);
             informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
             return false;
         }
