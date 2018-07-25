@@ -515,9 +515,11 @@ public class StagedPortPairProcessor {
                               String sourceFolder,
                               String destinationBucket,
                               String destinationFolder) {
-        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, sourceFolder);
+        // Ensure path ends with a path separator
+        String sourcePath = concatenateByS3PathDelimiter(sourceFolder,"");
+        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, sourcePath);
         if (s3Objects.size() == 0) {
-            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, sourceFolder);
+            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, sourcePath);
             informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
             return false;
         }
@@ -533,7 +535,9 @@ public class StagedPortPairProcessor {
         // wait for all objects to be moved up to 30 seconds
         int loopLimit = 30;
         int loops = 0;
-        while (( s3WorkspaceService.getS3Objects(destinationBucket, destinationFolder).size() != expectedDestinationObjectCount) &&
+        // Ensure path ends with a path separator
+        String destinationPath = concatenateByS3PathDelimiter(destinationFolder,"");
+        while (( s3WorkspaceService.getS3Objects(destinationBucket, destinationPath).size() != expectedDestinationObjectCount) &&
                 (loops++ < loopLimit)) {
             try {
                 Thread.sleep(1000);
