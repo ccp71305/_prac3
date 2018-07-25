@@ -165,6 +165,9 @@ public class UserResource {
     @Timed
     @Path("/validate")
     public void validateLogin(@QueryParam("login") String loginName){
+        if (!userService.validateEmailAddress(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         if (userService.checkLoginExists(loginName)) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }

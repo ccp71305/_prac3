@@ -317,8 +317,10 @@ public class UserService {
             throwUserUpdateError(user, MISSING_USER_NAME);
         }
 
-        if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
-            throwUserUpdateError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        if (!Strings.isNullOrEmpty(user.getEmailAddress())) {
+            if(!emailValidator.validate(user.getEmailAddress())){
+                throwUserUpdateError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
