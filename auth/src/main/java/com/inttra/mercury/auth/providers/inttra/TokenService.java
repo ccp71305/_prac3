@@ -116,7 +116,9 @@ public class TokenService {
             }
             token.setTokenLastAccessUtc(new Date());
             token.setTokenType(TOKEN_TYPE_BEARER);
-            tokenDao.updateToken(token);
+            if (token.getTokenExpiryType().equals(INACTIVITY_TIMEOUT)) {
+                tokenDao.updateToken(token);
+            }
         }
         return token;
     }
