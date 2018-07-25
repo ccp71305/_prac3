@@ -38,8 +38,8 @@ public class BookingNoticeReportService {
         this.reportPresenterFactory = reportPresenterFactory;
     }
 
-    public InputStream createDailyReport(TenantContext tenantContext, LocalDateTime dateFrom) {
-        final List<BookingNotice> bookingNotices = getBookingNoticesForDailyReport(tenantContext, dateFrom);
+    public InputStream createDailyReport(TenantContext tenantContext, LocalDateTime date) {
+        final List<BookingNotice> bookingNotices = getBookingNoticesForDailyReport(tenantContext, date);
 
         final List<ReportItem> reportItems = toReportItems(bookingNotices);
         final List<ReportItemGroup> groups = groupByFFRef(reportItems);
