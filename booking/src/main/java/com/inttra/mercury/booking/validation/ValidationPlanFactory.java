@@ -135,7 +135,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkPartyIdAliasForCancel);
         rules.add(carrierValidations::bookingMustExist);
         rules.add(partyValidations::checkParties);
-        rules.add(partyValidations::checkForNotificationContactMaxOccurance);
+        rules.add(partyValidations::checkForNotificationContactEmailsMaxOccurance);
         return new ValidationPlan(rules);
     }
 
@@ -149,7 +149,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkBookerExists);
         rules.add(partyValidations::checkCarrierExists);
         rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
-        rules.add(partyValidations::checkForNotificationContactMaxOccurance);
+        rules.add(partyValidations::checkForNotificationContactEmailsMaxOccurance);
         rules.add(headerLocationValidations::executeHeaderLocationRules);
         rules.add(partyValidations::checkShipperFreightForwarderExists);
         rules.add(partyValidations::checkShipperFreightForwarderPartyId);
@@ -202,7 +202,7 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingEquipmentValidations::checkForNumberOfContainers);
 		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
 		rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
-        rules.add(partyValidations::checkForNotificationContactMaxOccurance);
+        rules.add(partyValidations::checkForNotificationContactEmailsMaxOccurance);
 
         return new ValidationPlan(rules);
     }
@@ -214,7 +214,7 @@ public class ValidationPlanFactory {
         rules.add(declineCommentValidations::carrierCommentsMustExist);
         rules.add(declineHeaderValidations::checkForMessageDate);
         rules.add(bookerValidations::checkForBookerParty);
-        rules.add(partyValidations::checkForNotificationContactMaxOccurance);
+        rules.add(partyValidations::checkForNotificationContactEmailsMaxOccurance);
 		return new ValidationPlan(rules);
 	}
 

@@ -514,7 +514,7 @@ public class PartyValidationsTest {
         BookingRequestContract bookingRequestContract = new BookingRequestContract();
         bookingRequestContract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
         List<ValidationRule<BookingRequestContract>> requestRules = new ArrayList<>();
-        requestRules.add(validations::checkForNotificationContactMaxOccurance);
+        requestRules.add(validations::checkForNotificationContactEmailsMaxOccurance);
         validationContext = new ValidationContext();
         new ValidationPlan(requestRules).execute(bookingRequestContract, validationContext);
         Assert.assertNotNull(validationContext);
@@ -539,7 +539,7 @@ public class PartyValidationsTest {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
         List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
-        rules.add(validations::checkForNotificationContactMaxOccurance);
+        rules.add(validations::checkForNotificationContactEmailsMaxOccurance);
         validationContext = new ValidationContext();
         new ValidationPlan(rules).execute(contract, validationContext);
         Assert.assertNotNull(validationContext);
@@ -564,7 +564,7 @@ public class PartyValidationsTest {
         CancelMessage contract = new CancelMessage();
         contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
         List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
-        rules.add(validations::checkForNotificationContactMaxOccurance);
+        rules.add(validations::checkForNotificationContactEmailsMaxOccurance);
         validationContext = new ValidationContext();
         new ValidationPlan(rules).execute(contract, validationContext);
         Assert.assertNotNull(validationContext);
@@ -589,7 +589,7 @@ public class PartyValidationsTest {
         DeclineMessage contract = new DeclineMessage();
         contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
         List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
-        rules.add(validations::checkForNotificationContactMaxOccurance);
+        rules.add(validations::checkForNotificationContactEmailsMaxOccurance);
         validationContext = new ValidationContext();
         new ValidationPlan(rules).execute(contract, validationContext);
         Assert.assertNotNull(validationContext);

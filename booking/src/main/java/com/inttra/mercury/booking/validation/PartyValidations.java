@@ -680,7 +680,7 @@ public class PartyValidations {
       }
   }
 
-  public List<ValidationError> checkForNotificationContactMaxOccurance(Contract contract, ValidationContext validationContext) {
+  public List<ValidationError> checkForNotificationContactEmailsMaxOccurance(Contract contract, ValidationContext validationContext) {
       List<ValidationError> errorList = new ArrayList<>();
       if(contract != null && contract.getTransactionParties() != null) {
         contract.getTransactionParties().stream().filter(Objects::nonNull).forEach(transactionParty -> {
