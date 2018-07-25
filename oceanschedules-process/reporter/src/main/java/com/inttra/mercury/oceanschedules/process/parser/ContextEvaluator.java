@@ -11,6 +11,7 @@ public class ContextEvaluator implements Reportable {
     public static final int NUM_CONTEXT_LINES = 15;
     private final String COLON = ":";
     private final String UNDERSCORE = "_";
+    private final String ESCAPED_QUOTE = "\"";
     private final String SCAC = "scac";
     private final String EDI_ID = "ediId";
     private final String INTERCHANGE_REFERENCE_NUMBER = "interchangeControlReferenceNumber";
@@ -32,7 +33,7 @@ public class ContextEvaluator implements Reportable {
     }
 
     public void checkAndSetLineContext(String logLine, LogFileContext logFileContext) {
-        if (logLine != null) {
+        if (logLine != null && logFileContext != null) {
             String[] logLineParts = logLine.split(" ");
             for (String logLinePart : logLineParts) {
                 if (logLinePart.matches(SCAC_CRN_PATTERN)) {
@@ -57,10 +58,14 @@ public class ContextEvaluator implements Reportable {
             if (logLineParts.length > 1) {
                 String part = logLineParts[1];
                 if (!part.contains("null")) {
-                    value = part;
+                    value = removeEscapedValue(part);
                 }
             }
         }
         return value;
+    }
+
+    private String removeEscapedValue(String part) {
+        return part != null ? part.replace(ESCAPED_QUOTE, "") : null;
     }
 }
