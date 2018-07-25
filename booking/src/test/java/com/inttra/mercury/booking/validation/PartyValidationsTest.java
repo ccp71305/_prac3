@@ -588,7 +588,7 @@ public class PartyValidationsTest {
         // Decline Contract with Notification emails count = 9
         DeclineMessage contract = new DeclineMessage();
         contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
-        List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
+        List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
         rules.add(validations::checkForNotificationContactEmailsMaxOccurance);
         validationContext = new ValidationContext();
         new ValidationPlan(rules).execute(contract, validationContext);
