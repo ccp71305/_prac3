@@ -58,8 +58,7 @@ public class InboundLogFileParser {
                 lineContextCrn,
                 null,
                 1,
-                logFileContext.getRootWorkflowId(),
-                logFileContext.getFileName(),
+                logFileContext.getWorkflowId(),
                 logLine);
     }
 

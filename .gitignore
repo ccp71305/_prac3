@@ -86,3 +86,5 @@ booking/generated/
 /oceanschedules-process/staging/nbactions.xml
 /oceanschedules-process/loader/nbactions.xml
 /oceanschedules-process/reporter/nbactions.xml
+/oceanschedules-process/reporter/nbproject/
+/auth/nbactions.xml

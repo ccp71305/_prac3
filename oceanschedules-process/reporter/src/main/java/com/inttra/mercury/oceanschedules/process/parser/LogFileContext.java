@@ -14,7 +14,7 @@ public class LogFileContext {
     private String ediId;
     private LocalDateTime processedDate = LocalDateTime.now();
     private LocalDateTime ediDate = LocalDateTime.now();
-    private String rootWorkflowId;
+    private String workflowId;
     private String fileName;
 
     public String getScac() {
@@ -65,12 +65,12 @@ public class LogFileContext {
         this.ediDate = ediDate;
     }
 
-    public String getRootWorkflowId() {
-        return rootWorkflowId;
+    public String getWorkflowId() {
+        return workflowId;
     }
 
-    public void setRootWorkflowId(String rootWorkflowId) {
-        this.rootWorkflowId = rootWorkflowId;
+    public void setWorkflowId(String workflowId) {
+        this.workflowId = workflowId;
     }
 
     public String getFileName() {
