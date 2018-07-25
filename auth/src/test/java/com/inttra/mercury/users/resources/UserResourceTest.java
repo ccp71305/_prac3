@@ -34,6 +34,7 @@ import org.junit.*;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
@@ -129,7 +130,10 @@ public class UserResourceTest {
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
+            PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+            when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123456).build());
+
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator);
 
         instance = new UserResource(userDao, oktaUserService, userService,
@@ -151,7 +155,6 @@ public class UserResourceTest {
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
 
-        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
         urInstance = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService);

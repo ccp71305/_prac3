@@ -108,18 +108,28 @@ public class UserService {
         String userPassword = user.getPassword();
         try {
             newUser = createInttraUser(user);
+            createPTUIUserForCompany(user);
+
             newUser.setPassword(userPassword);
             oktaUserService.createUser(newUser);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
                 userDao.deleteUser(newUser.getUserId());
             }
+            log.error("User Creation Failed ", wae);
             throw wae;
         } catch (IllegalArgumentException iae) {
             throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }
+        newUser.setPassword("");
         log.debug("User Created in Network -> " + newUser);
         return getUserById(newUser.getUserId());
+    }
+
+    private User createPTUIUserForCompany(User user) {
+        User ptuiLegacyUser = ptuiUserMgmtService.createUser(user);
+        user.setLegacyUserId(ptuiLegacyUser.getLegacyUserId());
+        return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
     }
 
     public User updateUser(Integer userId, User user){
