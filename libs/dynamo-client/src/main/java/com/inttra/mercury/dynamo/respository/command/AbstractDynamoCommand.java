@@ -81,7 +81,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             DynamoDBMapper dynamoDBMapper,
             Class clazz) throws InterruptedException {
 
-        final ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
+        final ProvisionedThroughput throughput = new ProvisionedThroughput(100L, 100L);
         final CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
                 .withProvisionedThroughput(throughput);
         

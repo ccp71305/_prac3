@@ -3,11 +3,12 @@ package com.inttra.mercury.rates.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
@@ -19,6 +20,7 @@ import javax.validation.constraints.NotNull;
 @DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JacksonXmlRootElement
 public class Location {
 
     /**
@@ -31,6 +33,7 @@ public class Location {
      * Corresponding UNLOCODE code, optional
      */
     @NotNull
+    @JsonProperty(value="UNLOCODE")
     private String unloCode;
 
     private int countryId;

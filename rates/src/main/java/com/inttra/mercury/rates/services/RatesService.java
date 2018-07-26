@@ -1,5 +1,7 @@
 package com.inttra.mercury.rates.services;
 
+import com.inttra.mercury.cam.core.model.Geography;
+import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.rates.model.*;
 import com.inttra.mercury.rates.peristence.RatesDao;
 import lombok.extern.slf4j.Slf4j;
@@ -9,25 +11,65 @@ import javax.inject.Singleton;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Singleton
 @Slf4j
 public class RatesService {
 
-    private RatesDao ratesDao;
+    private final RatesDao ratesDao;
+    private final GeographyClient geographyClient;
 
     @Inject
-    public RatesService(RatesDao ratesDao){
+    public RatesService(RatesDao ratesDao, GeographyClient geographyClient){
         this.ratesDao = ratesDao;
+        this.geographyClient = geographyClient;
     }
 
-    public Rate saveRate(Rate rate)
-    {
+    public Rate saveRate(Rate rate) {
         Rate aRate = ratesDao.save(rate);
         return aRate;
+    }
+
+    public List<Rate> saveRates(List<Rate> rates) {
+        Set<String> cachedPorts = new HashSet<>();
+
+        List<Rate> filteredRates = rates.stream().filter(rate -> checkAndLogLocation(cachedPorts, rate)).collect(Collectors.toList());
+
+        return ratesDao.save(filteredRates);
+    }
+
+    private boolean checkAndLogLocation(Set<String> cache, Rate rate) {
+        boolean correctUnloCodes = checkAndCache(cache, rate.getPortOfDischarge().getUnloCode())
+                && checkAndCache(cache, rate.getPortOfLoad().getUnloCode())
+                && checkAndCache(cache, rate.getLocationTo().getUnloCode())
+                && checkAndCache(cache, rate.getLocationFrom().getUnloCode());
+
+        if (!correctUnloCodes) {
+            log.error("Rate with contract number {} has non matched UNLOCODE and will be ignored", rate.getContractNumber());
+        }
+
+        return correctUnloCodes;
+    }
+
+    private boolean checkAndCache(Set<String> cache, String destinationCode) {
+        if (cache.contains(destinationCode)) {
+            return true;
+        }
+
+        Optional<Geography> geography = geographyClient.getByUnlocCode(destinationCode);
+        if (geography.isPresent()) {
+            cache.add(geography.get().getUnLocode());
+            return true;
+        }
+
+        return false;
     }
 
     public List<Rate> getbyPOLandPOD(String POL, String POD){

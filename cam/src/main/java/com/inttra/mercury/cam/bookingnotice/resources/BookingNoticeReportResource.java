@@ -47,14 +47,14 @@ public class BookingNoticeReportResource {
     @Path("/excel")
     @Timed
     public Response getExcelDailyReport(@Context SecurityContext securityContext,
-                                        @NotNull @QueryParam("from") String from) {
+                                        @NotNull @QueryParam("date") String aDate) {
         try {
             TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            LocalDateTime dateFrom = LocalDateTime.parse(from,
+            LocalDateTime date = LocalDateTime.parse(aDate,
                     LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER.withResolverStyle(ResolverStyle.STRICT));
 
-            InputStream fileStream = bookingNoticeReportService.createDailyReport(tenantContext, dateFrom);
-            String fileName = DateTimeFormatter.ofPattern(FILE_NAME_FOR_DATE).format(dateFrom);
+            InputStream fileStream = bookingNoticeReportService.createDailyReport(tenantContext, date);
+            String fileName = DateTimeFormatter.ofPattern(FILE_NAME_FOR_DATE).format(date);
 
             return Response.ok(fileStream, MediaType.APPLICATION_OCTET_STREAM)
                     .header("Content-Disposition", "attachment;filename=report_" + fileName + ".xlsx")

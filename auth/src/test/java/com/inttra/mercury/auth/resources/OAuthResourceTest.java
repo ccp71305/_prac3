@@ -1,7 +1,10 @@
 package com.inttra.mercury.auth.resources;
 
+import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.okta.OktaUserService;
@@ -89,11 +92,17 @@ public class OAuthResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
-            Collections.emptyList(),
+            Arrays.asList(new AbstractModule() {
+                @Override
+                protected void configure() {
+                    bind(TokenDao.class).to(TokenDynamoDao.class);
+                }
+            }),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
-
     @BeforeClass
     public static void OAuthResourceTest() {
         oktaConfig = new OktaConfig("https://dev-145175-admin.oktapreview.com", "00vL49JFpqlj1ey6uyId2QBEKWVciHDif0eivd7bsH", "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true", "/api/v1/authn/recovery/unlock", "/api/v1/users/loginName/credentials/change_password", "/api/v1/users/loginName", "/api/v1/users/loginName/lifecycle/suspend", "/api/v1/users/loginName/lifecycle/unsuspend", "/api/v1/users/loginName/lifecycle/activate?sendEmail=false");

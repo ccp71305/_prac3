@@ -1,9 +1,14 @@
 package com.inttra.mercury.users.resources;
 
+import com.google.inject.AbstractModule;
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -85,10 +90,18 @@ public class UserResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
-            Collections.emptyList(),
+            Arrays.asList(new AbstractModule() {
+                @Override
+                protected void configure() {
+                    bind(TokenDao.class).to(TokenDynamoDao.class);
+                }
+            }),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
+
 
     @BeforeClass
     public static void setUp() throws Exception {
@@ -216,7 +229,7 @@ public class UserResourceTest {
 
     @Test
     public void getUser() throws Exception {
-        User user = instance.getUser(expectedUserResult.getLoginName());
+        User user = instance.getUser(expectedUserResult.getUserId());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
     }
 

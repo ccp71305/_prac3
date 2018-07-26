@@ -123,8 +123,10 @@ public class UserService {
     }
 
     public User updateUser(Integer userId, User user){
+        validateUserBeforeUpdate(user);
         User requestedUser = getUserById(userId);
-        user.setUserId(userId);
+        user.setUserId(requestedUser.getUserId());
+        user.setLegacyUserId(requestedUser.getLegacyUserId());
         if(requestedUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {
@@ -303,16 +305,44 @@ public class UserService {
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
-            if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
+            if (!(validateEmailAddress(user.getSecondaryEmailAddress()))) {
                 throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
 
     }
 
+    public void validateUserBeforeUpdate(User user) {
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwUserUpdateError(user, MISSING_USER_NAME);
+        }
+
+        if (!Strings.isNullOrEmpty(user.getEmailAddress())) {
+            if(!emailValidator.validate(user.getEmailAddress())){
+                throwUserUpdateError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!validateEmailAddress(user.getSecondaryEmailAddress())) {
+                throwUserUpdateError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+    }
+
+    public boolean validateEmailAddress(String emailAddress) {
+        return emailValidator.validate(emailAddress);
+    }
+
     private void throwUserCreationError(User user, String errorMessage) {
         WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         log.error("User Creation Failed : " + user, wae);
+        throw wae;
+    }
+
+    private void throwUserUpdateError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Update Failed : " + user, wae);
         throw wae;
     }
 

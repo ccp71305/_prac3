@@ -46,7 +46,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         this.oAuthProvider = oAuthProvider;
         this.ptuiAuthenticator = ptuiAuthenticator;
     }
-    
+
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
@@ -115,7 +115,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             String basePath = containerRequestContext.getUriInfo().getBaseUri().getPath();
             String appPath = path.substring(basePath.length());
             if ("services/ping".equals(appPath) || "services/version".equals(appPath)
-             || "services/ping/".equals(appPath) || "services/version/".equals(appPath)) {
+                    || "services/ping/".equals(appPath) || "services/version/".equals(appPath)
+                    || "swagger.json".equals(appPath)) {
                 return true;
             }
         }

@@ -88,7 +88,7 @@ public class PTUIUserMgmtService {
         }
 
         PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
-        return User.builder().legacyUserId(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId()).build();
+        return User.builder().legacyUserId(Integer.parseInt(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId())).build();
     }
 
     public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId, Integer userCompanyId) {
@@ -125,9 +125,9 @@ public class PTUIUserMgmtService {
         roles.forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole.getRole()).build()));
         UserRoleRequest userRoleRequest = UserRoleRequest.builder()
                 .userRoleResponse(UserRoleResponse.builder()
-                        .userId(userId).companyId(companyId)
-                        .loggedInCompanyId(adminCompanyId)
-                        .loggedInUserId(adminUserId)
+                        .userId(String.valueOf(userId)).companyId(String.valueOf(companyId))
+                        .loggedInCompanyId(String.valueOf(adminCompanyId))
+                        .loggedInUserId(String.valueOf(adminUserId))
                         .newRoles(ptuiRoles)
                         .build())
                 .build();

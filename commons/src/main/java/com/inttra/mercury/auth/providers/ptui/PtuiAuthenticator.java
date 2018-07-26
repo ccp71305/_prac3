@@ -39,7 +39,7 @@ public class PtuiAuthenticator {
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
 
-        if (!"SUCCESS".equals(authServiceResponse.getStatus())) {
+        if (!"SUCCESS".equalsIgnoreCase(authServiceResponse.getStatus())) {
             log.debug(authServiceResponse.toString());
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -52,15 +52,23 @@ public class PtuiAuthenticator {
 
     private User mapUserInfo(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
-        UserDetails userDetails = authServiceResponse.getContent().getUserInfo();
-        UserAccess userAccess = authServiceResponse.getContent().getUserAccess();
+        UserDetails userDetails = null;
+        UserAccess userAccess = null;
+        if (authServiceResponse.getContent() != null) {
+            userDetails = authServiceResponse.getContent().getUserInfo();
+            userAccess = authServiceResponse.getContent().getUserAccess();
+        } else if (authServiceResponse.getUserDetails() != null) {
+            userDetails = authServiceResponse.getUserDetails();
+            userAccess = authServiceResponse.getUserDetails().getUserAccess();
+        }
+
 
         Set<String> roles = null;
         if (userAccess != null) {
             roles = new HashSet<>(userAccess.getUserRoles());
+            roles.add("NETWORK_USER");
+            roles.add("OCEANSCHEDULE_USER");
         }
-        roles.add("NETWORK_USER");
-        roles.add("OCEANSCHEDULE_USER");
 
         if (userDetails != null) {
             Address address = null;
@@ -77,7 +85,7 @@ public class PtuiAuthenticator {
             }
 
             return User.builder()
-                  .userId(authServiceResponse.getContent().getUserInfo().getUserId())
+                  .userId(userDetails.getUserId())
                   .loginName(userDetails.getLoginName())
                   .firstName(userDetails.getFirstName())
                   .surName(userDetails.getSurName())
@@ -97,7 +105,6 @@ public class PtuiAuthenticator {
         Entity requestEntity = Entity.entity(String.format("{\"sessionKey\":\"%s\"}", sessionKey), MediaType.APPLICATION_JSON);
         Invocation.Builder invocationBuilder = jerseyClient.target(ptuiAuthenticationUri).request();
         Response response = invocationBuilder.post(requestEntity);
-        System.out.println(response);
         return response.readEntity(ResponseContent.class);
     }
 }

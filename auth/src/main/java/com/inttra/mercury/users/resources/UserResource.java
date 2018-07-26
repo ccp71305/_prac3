@@ -67,24 +67,10 @@ public class UserResource {
 
     @GET
     @Timed
-    @Path("/{login}")
+    @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public User getUser(@PathParam("login") String loginName) {
-        User user = userService.getUserByLogin(loginName);
-
-        if (!user.isLegacyUser()) {
-            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-            if (entitlements != null) {
-                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-            }
-
-            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
-            if (userRoles != null) {
-                user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
-            }
-        }
-
-        return user;
+    public User getUser(@PathParam("userId") Integer userId) {
+        return userService.getUserById(userId);
     }
 
     @POST
@@ -115,11 +101,17 @@ public class UserResource {
         user.setLastModifiedBy(loggedInUser.getId());
         User updatedUser = userService.updateUser(userId, user);
 
-        if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
-            suspendUser(updatedUser);
+        try {
+            userService.checkOFACHit(updatedUser, loggedInUser.getId());
+        } catch (WebApplicationException wae) {
+            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode()) {
+                suspendUser(updatedUser);
+            } else {
+                throw wae;
+            }
         }
 
-        return userService.updateUser(userId, user);
+        return userService.getUserById(userId);
     }
 
     @POST
@@ -131,6 +123,7 @@ public class UserResource {
         if (migrateUserRequest == null
                 || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
+                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewPassword())
                 || (!userService.validatePassword(migrateUserRequest.getNewPassword()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -172,6 +165,9 @@ public class UserResource {
     @Timed
     @Path("/validate")
     public void validateLogin(@QueryParam("login") String loginName){
+        if (!userService.validateEmailAddress(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         if (userService.checkLoginExists(loginName)) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
@@ -225,6 +221,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals("STAGED")){
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendActivationEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -241,6 +238,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendMigrationEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);

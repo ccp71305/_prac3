@@ -1,6 +1,8 @@
 package com.inttra.mercury.rates;
 
 import com.codahale.metrics.health.HealthCheck;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.jaxrs.xml.JacksonXMLProvider;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
@@ -8,14 +10,15 @@ import com.inttra.mercury.rates.config.DynamoTableCommand;
 import com.inttra.mercury.rates.config.RatesApplicationConfig;
 import com.inttra.mercury.rates.config.RatesApplicationModule;
 import com.inttra.mercury.rates.resources.RatesResource;
-import com.inttra.mercury.rates.config.DynamoTableCommand;
 import io.dropwizard.Bundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Environment;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -42,7 +45,11 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<PostSetupHook<RatesApplicationConfig>> getPostSetupHooks() {
-        return new ArrayList<>();
+        return Arrays.asList((applicationConfig, environment, injector) -> {
+            JacksonXMLProvider provider = injector.getInstance(JacksonXMLProvider.class);
+            environment.jersey().getResourceConfig().register(provider);
+            environment.jersey().getResourceConfig().register(MultiPartFeature.class);
+        });
     }
 
     private static List<Bundle> getBundles() {
@@ -71,8 +78,10 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<Module> getGuiceModules() {
-        return new ArrayList<>();
+        List<Module> modules = new ArrayList<>();
+        modules.add(new MapperModule());
 
+        return modules;
     }
 
     private static List<Class<?>> getResources() {
