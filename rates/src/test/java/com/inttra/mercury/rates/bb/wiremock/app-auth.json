@@ -28,7 +28,7 @@
       "grant_type": "client_credentials",
       "token_expiry_type": "InactivityTimeout",
       "token_ttl": 1200,
-      "scope": "CAM_USER NETWORK_USER ContainerAllocationManagement Network Booking OceanSchedule"
+      "scope": "RATES_USER NETWORK_USER Network"
     }
   }
 }

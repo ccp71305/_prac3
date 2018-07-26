@@ -26,6 +26,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -58,11 +59,11 @@ public class RatesResource {
     @Timed
     @Path("/ports")
     public List<Rate> getbyPortPair(@Context SecurityContext securityContext, @QueryParam("pol") String pol,
-                             @QueryParam("pod") String pod) {
+                                    @QueryParam("pod") String pod) {
         final User user = (User) securityContext.getUserPrincipal();
 
 
-        return ratesService.getbyPOLandPOD(pol,pod);
+        return ratesService.getbyPOLandPOD(pol, pod);
     }
 
     @POST
@@ -81,18 +82,23 @@ public class RatesResource {
     @Path("/upload")
     @Consumes({MediaType.MULTIPART_FORM_DATA})
     public List<Rate> uploadFileWithData(@Context SecurityContext securityContext,
-                                   @FormDataParam("file") InputStream fileInputStream,
-                                   @FormDataParam("file") FormDataContentDisposition cdh) {
-        List<Rate> rates = null;
+                                         @FormDataParam("file") InputStream fileInputStream,
+                                         @FormDataParam("file") FormDataContentDisposition cdh) {
+
+        List<Rate> importedRates = new ArrayList<>();
+
         try {
             //TODO: temporary because we are sending one rate in file for test purpose. Later: xmlmapper read value as List
-            rates = Arrays.asList(xmlMapper.readValue(fileInputStream, Rate.class));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+            List<Rate> rates = Arrays.asList(xmlMapper.readValue(fileInputStream, Rate.class));
 
-        List<Rate> importedRates = ratesService.saveRates(rates);
-        log.debug("Rates imported: {} of {}", importedRates.size(), rates.size());
+            importedRates = ratesService.saveRates(rates);
+            log.debug("Rates imported: {} of {}", importedRates.size(), rates.size());
+        } catch (IOException e) {
+            log.error("Cannot read file", e);
+        } catch (Exception ex) {
+            log.error("Cannot save rate", ex);
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
 
         return importedRates;
     }
@@ -105,6 +111,7 @@ public class RatesResource {
         try {
             return ratesService.saveRate(rate);
         } catch (Exception ex) {
+            log.error("Cannot save rate", ex);
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }

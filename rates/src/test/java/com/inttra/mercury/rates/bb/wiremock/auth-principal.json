@@ -20,20 +20,7 @@
       "networkParticipantId": 119,
       "companyId": 1000,
       "roles": [
-        "ALLOCATION_SUPER",
-        "NETWORK_USER",
-        "SUPPLY_EDIT",
-        "FORECAST_SUPER",
-        "FORECAST_VIEW",
-        "CAM_USER",
-        "SUPPLY_VIEW",
-        "FORECAST_EDIT",
-        "BOOKING_NOTICE_ADD",
-        "CONTRACT_EDIT",
-        "ALLOCATION_EDIT",
-        "CONNECTION_EDIT",
-        "ALLOCATION_VIEW",
-        "CUSTOMER_EDIT"
+        "NETWORK_USER"
       ],
       "companyName": "INTTRA",
       "userId": 100000,
@@ -43,10 +30,8 @@
       "primaryPhone": "+1 (123) 456 7890",
       "emailAddress": "devtest@inttra.com",
       "entitlements": [
-        "ContainerAllocationManagement",
-        "Network",
-        "Booking",
-        "OceanSchedule"
+        "Rates",
+        "Network"
       ]
     }
   }
