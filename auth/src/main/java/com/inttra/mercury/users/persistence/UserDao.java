@@ -109,6 +109,14 @@ public class UserDao {
         return mapper.getUserCompanies(userId);
     }
 
+    public void addUserCompany(UserCompany userCompany) {
+        mapper.addUserCompany(userCompany);
+    }
+
+    public void deleteUserCompany(Integer userId, Integer linkedCompany) {
+        mapper.deleteUserCompany(User.builder().userId(userId).companyId(linkedCompany).build());
+    }
+
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return mapper.getMigratedModulesForCompany(inttraCompanyId);
     }

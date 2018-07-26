@@ -132,6 +132,77 @@ public class UserService {
         return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
     }
 
+    public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
+        User requestingUser = getUserById(requestingUserId);
+        Map<Integer, Integer> legacyUserCompanyMap = getLegacyUsersForUserMap(requestingUser);
+        List<Integer> existingLinkedCompanies = getLinkedCompaniesListForUser(requestingUser);
+        userCompanies.forEach(userCompany -> {
+            if (legacyUserCompanyMap.keySet().contains(userCompany.getInttraCompanyId())) {
+                if (!existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                    log.info("Linked User Exists in Legacy, Linking in Network: "
+                            + requestingUserId + ", " + userCompany.getInttraCompanyId()
+                            + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                    userCompany.setUserId(requestingUser.getUserId());
+                    userDao.addUserCompany(userCompany);
+                } else {
+                    log.info("Company Already Linked: "
+                            + requestingUserId + ", " + userCompany.getInttraCompanyId()
+                            + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                }
+            } else {
+                if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                    log.info("Company Linked in Network, Creating in Legacy: "
+                            + requestingUserId + ", " + userCompany.getInttraCompanyId());
+                    createLegacyUserForCompany(requestingUser, userCompany);
+                } else {
+                    log.info("Linking Ccmpany in Legacy and Network: "
+                            + requestingUserId + ", " + userCompany.getInttraCompanyId());
+                    userCompany.setUserId(requestingUser.getUserId());
+                    userDao.addUserCompany(userCompany);
+                    createLegacyUserForCompany(requestingUser, userCompany);
+                }
+            }
+        });
+        deleteUnmappedCompanies(requestingUser, userCompanies, existingLinkedCompanies);
+        return userDao.getUserCompanies(requestingUser.getUserId());
+    }
+
+    private void deleteUnmappedCompanies(User requestingUser, List<UserCompany> userCompanies, List<Integer> existingLinkedCompanies) {
+        List<Integer> requestedLinkCompanies = userCompanies.stream().map(userCompany -> userCompany.getInttraCompanyId()).collect(Collectors.toList());
+
+        existingLinkedCompanies.forEach(linkedCompany -> {
+            if (!requestedLinkCompanies.contains(linkedCompany)) {
+                userDao.deleteUserCompany(requestingUser.getUserId(), linkedCompany);
+            }
+        });
+    }
+
+    private void createLegacyUserForCompany(User requestingUser, UserCompany userCompany) {
+        User legUser = requestingUser;
+        legUser.setCompanyId(userCompany.getInttraCompanyId());
+        createPTUIUserForCompany(legUser);
+    }
+
+    private List<Integer> getLinkedCompaniesListForUser(User requestingUser) {
+        List<UserCompany> existingUserCompanies = userDao.getUserCompanies(requestingUser.getUserId());
+        List<Integer> linkedUserCompanies = new ArrayList<>();
+
+        if (existingUserCompanies != null && existingUserCompanies.size() > 0) {
+            existingUserCompanies.forEach(existingUserCompany -> linkedUserCompanies.add(existingUserCompany.getInttraCompanyId()));
+        }
+
+        return linkedUserCompanies;
+    }
+
+    private Map<Integer, Integer> getLegacyUsersForUserMap(User requestingUser) {
+        List<User> legacyUsers = ptuiUserService.getLegacyUsersForNetworkUser(requestingUser.getUserId());
+        Map<Integer, Integer> legacyUserCompanyMap = new HashMap<>();
+
+        if (legacyUsers != null && legacyUsers.size() > 0) {
+            legacyUsers.forEach(legacyUser -> legacyUserCompanyMap.put(legacyUser.getCompanyId(), legacyUser.getLegacyUserId()));
+        } return legacyUserCompanyMap;
+    }
+
     public User updateUser(Integer userId, User user){
         validateUserBeforeUpdate(user);
         User requestedUser = getUserById(userId);

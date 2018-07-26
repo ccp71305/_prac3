@@ -57,7 +57,7 @@ public interface UserMapper {
             "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
             " #{firstName}, #{middleName}, #{surName}, #{companyName}, " +
             "#{emailAddress}, #{secondaryEmailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, " +
-            "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, #{createdDateUtc}, #{createdBy}, 'STAGED')")
+            "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED')")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
@@ -90,17 +90,21 @@ public interface UserMapper {
 
     @Insert("INSERT INTO UserCompany " +
             "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDate) " +
-            "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
+            "VALUES(#{userId}, #{inttraCompanyId}, false, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
     void addUserCompany(UserCompany userCompany);
 
-    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, LU.USER_ID, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
             "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN NetworkParticipant np on npi.networkParticipantId = np.id " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
     @Delete("Delete from UserCompany where userId = #{userId}")
     void deleteUserCompanies(int userId);
+
+    @Delete("Delete from UserCompany where userId = #{userId} and inttraCompanyId = #{companyId}")
+    void deleteUserCompany(User user);
 
     @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
             "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId}) " +
@@ -152,4 +156,5 @@ public interface UserMapper {
 
     @Select("select functionCode from NetworkFunction where networkParticipantId = (select networkParticipantId from Identifier where value=#{inttraCompanyId} and type='inttraCompanyId')")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);
+
 }

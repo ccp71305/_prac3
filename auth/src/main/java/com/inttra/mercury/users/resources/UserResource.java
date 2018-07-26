@@ -294,6 +294,23 @@ public class UserResource {
         return persistenceLayer.getUserCompanies(userId);
     }
 
+    @POST
+    @Timed
+    @Path("/{userId}/companies")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<UserCompany> linkCompanies(@Context SecurityContext securityContext,
+                              @PathParam("userId") int userId,
+                              List<UserCompany> userCompanies) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (userCompanies == null || userCompanies.size() == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userCompanies.forEach(userCompany -> userCompany.setLastModifiedBy(loggedInUser.getId()));
+        return userService.addUserCompanies(userId, userCompanies);
+    }
+
     @GET
     @Timed
     @Path("/list")
