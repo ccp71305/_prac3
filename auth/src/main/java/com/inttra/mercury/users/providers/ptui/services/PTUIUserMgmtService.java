@@ -120,8 +120,7 @@ public class PTUIUserMgmtService {
 
             return userRoles;
         } else {
-            log.error("Legacy Roles Access Error", response.getStatus());
-            System.out.println(response);
+            log.error("Legacy Roles Access Error", response);
             throw new WebApplicationException(response.getStatus());
         }
     }

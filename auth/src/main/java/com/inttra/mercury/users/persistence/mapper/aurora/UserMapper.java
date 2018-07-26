@@ -90,10 +90,10 @@ public interface UserMapper {
 
     @Insert("INSERT INTO UserCompany " +
             "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDate) " +
-            "VALUES(#{userId}, #{inttraCompanyId}, false, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
+            "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
     void addUserCompany(UserCompany userCompany);
 
-    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, LU.USER_ID, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
             "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN NetworkParticipant np on npi.networkParticipantId = np.id " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +

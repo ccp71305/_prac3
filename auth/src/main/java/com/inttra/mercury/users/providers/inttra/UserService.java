@@ -29,6 +29,9 @@ import org.apache.ibatis.exceptions.PersistenceException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -132,44 +135,60 @@ public class UserService {
         return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
     }
 
+    public void linkCompanies(User newUser, Set<String> legacyRoles, String requestingPrincipal) {
+        List<UserCompany> userCompanies = new ArrayList<>();
+        newUser.getLinkedCompanies().forEach(linkedCompany -> userCompanies.add(UserCompany.builder().inttraCompanyId(linkedCompany).preferred(false).lastModifiedBy(requestingPrincipal).build()));
+        CompletableFuture.runAsync(() -> addUserCompanies(newUser, userCompanies, legacyRoles));
+    }
+
     public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
         User requestingUser = getUserById(requestingUserId);
-        Map<Integer, Integer> legacyUserCompanyMap = getLegacyUsersForUserMap(requestingUser);
-        List<Integer> existingLinkedCompanies = getLinkedCompaniesListForUser(requestingUser);
-        userCompanies.forEach(userCompany -> {
-            if (legacyUserCompanyMap.keySet().contains(userCompany.getInttraCompanyId())) {
-                if (!existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
-                    log.info("Linked User Exists in Legacy, Linking in Network: "
-                            + requestingUserId + ", " + userCompany.getInttraCompanyId()
-                            + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
-                    userCompany.setUserId(requestingUser.getUserId());
-                    userDao.addUserCompany(userCompany);
+        List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(requestingUser.getLegacyUserId(), requestingUser.getUserId(), requestingUser.getCompanyId());
+        Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
+        return addUserCompanies(requestingUser, userCompanies, legacyRoleSet);
+    }
+
+    public List<UserCompany> addUserCompanies(User requestingUser, List<UserCompany> userCompanies, Set<String> legacyRoles) {
+        try {
+            log.info("Starting Linking Companies for User: " + requestingUser.getUserId());
+
+            requestingUser.setLegacyRoles(legacyRoles);
+
+            Map<Integer, Integer> legacyUserCompanyMap = getLegacyUsersForUserMap(requestingUser);
+            List<Integer> existingLinkedCompanies = getLinkedCompaniesListForUser(requestingUser);
+            userCompanies.forEach(userCompany -> {
+                if (legacyUserCompanyMap.keySet().contains(userCompany.getInttraCompanyId())) {
+                    if (!existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info("Linked User Exists in Legacy, Linking in Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                        userCompany.setUserId(requestingUser.getUserId());
+                        userDao.addUserCompany(userCompany);
+                    } else {
+                        log.info("Company Already Linked: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                    }
                 } else {
-                    log.info("Company Already Linked: "
-                            + requestingUserId + ", " + userCompany.getInttraCompanyId()
-                            + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                    if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info("Company Linked in Network, Creating in Legacy: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        createLegacyUserForCompany(requestingUser, userCompany);
+                    } else {
+                        log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        userCompany.setUserId(requestingUser.getUserId());
+                        userDao.addUserCompany(userCompany);
+                        createLegacyUserForCompany(requestingUser, userCompany);
+                    }
                 }
-            } else {
-                if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
-                    log.info("Company Linked in Network, Creating in Legacy: "
-                            + requestingUserId + ", " + userCompany.getInttraCompanyId());
-                    createLegacyUserForCompany(requestingUser, userCompany);
-                } else {
-                    log.info("Linking Ccmpany in Legacy and Network: "
-                            + requestingUserId + ", " + userCompany.getInttraCompanyId());
-                    userCompany.setUserId(requestingUser.getUserId());
-                    userDao.addUserCompany(userCompany);
-                    createLegacyUserForCompany(requestingUser, userCompany);
-                }
-            }
-        });
-        deleteUnmappedCompanies(requestingUser, userCompanies, existingLinkedCompanies);
-        return userDao.getUserCompanies(requestingUser.getUserId());
+            });
+            deleteUnmappedCompanies(getUserById(requestingUser.getUserId()), userCompanies, existingLinkedCompanies);
+            log.info("Completed Linking Companies for User: " + requestingUser.getUserId());
+            return userDao.getUserCompanies(requestingUser.getUserId());
+        } catch (Exception e) {
+            log.error("User Company Link Creation failure: ", e);
+            throw e;
+        }
     }
 
     private void deleteUnmappedCompanies(User requestingUser, List<UserCompany> userCompanies, List<Integer> existingLinkedCompanies) {
         List<Integer> requestedLinkCompanies = userCompanies.stream().map(userCompany -> userCompany.getInttraCompanyId()).collect(Collectors.toList());
-
+        requestedLinkCompanies.add(requestingUser.getCompanyId());
         existingLinkedCompanies.forEach(linkedCompany -> {
             if (!requestedLinkCompanies.contains(linkedCompany)) {
                 userDao.deleteUserCompany(requestingUser.getUserId(), linkedCompany);
@@ -261,8 +280,6 @@ public class UserService {
 
     private void prepareUser(String loginName, User user) {
         User oktaUser = oktaUserService.getUser(loginName);
-        setPreferredCompany(user);
-
         if (oktaUser == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -279,12 +296,10 @@ public class UserService {
 
     private void setPreferredCompany(User user) {
         List<UserCompany> userCompanies = userDao.getUserCompanies(user.getUserId());
-        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findAny().get();
-
+        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findFirst().get();
         user.setCompanyId(preferredCompany.getInttraCompanyId());
         user.setNetworkParticipantId(preferredCompany.getNetworkParticipantId());
-
-        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), user.getCompanyId()));
+        user.setLegacyUserId(preferredCompany.getLegacyUserId());
     }
 
     private User setUserEntitlementsAndRoles(User user) {

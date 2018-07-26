@@ -89,6 +89,12 @@ public class UserResource {
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
+
+        if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
+            newUser.setLinkedCompanies(user.getLinkedCompanies());
+            userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
+        }
+
         return newUser;
     }
 
@@ -307,7 +313,11 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        userCompanies.forEach(userCompany -> userCompany.setLastModifiedBy(loggedInUser.getId()));
+        userCompanies.forEach(userCompany -> {
+            userCompany.setLastModifiedBy(loggedInUser.getId());
+            userCompany.setPreferred(false);
+        });
+
         return userService.addUserCompanies(userId, userCompanies);
     }
 
