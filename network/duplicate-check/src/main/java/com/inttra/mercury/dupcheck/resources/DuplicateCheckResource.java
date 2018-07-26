@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.Valid;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -45,16 +46,16 @@ public class DuplicateCheckResource {
         return dupCheckService.permLock(data);
     }
 
-    @POST
+    @DELETE
     @Timed
     @Path("/delete")
     public void deleteLock(@QueryParam("data") String data) {
         dupCheckService.deleteLock(new Lock(data));
     }
 
-    @POST
+    @DELETE
     @Timed
-    @Path("/deleteall")
+    @Path("/delete/all")
     public void deleteAllLocks() {
         dupCheckService.deleteAllLocks();
     }
