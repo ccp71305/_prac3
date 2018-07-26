@@ -31,10 +31,14 @@ public class EnrichmentService {
     public void contractEnrichment(Contract contract,
                                    EnrichedAttributes enrichedAttributes,
                                    Integer ownerNetworkParticipantId,
-                                   boolean convertContainerCodes) {
+                                   boolean convertContainerCodes,
+                                   boolean needPartyAliasResolution) {
 
         // transaction party enrichment
-        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId);
+        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId, needPartyAliasResolution);
+
+        // Haulage party enrichment
+        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId, needPartyAliasResolution);
 
         // TransactionLocation enrichment.
         locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId);
@@ -47,9 +51,6 @@ public class EnrichmentService {
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
         packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
-
-        // Haulage party enrichment
-        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // Equipment Enrichment
         equipmentEnrichment.enrichEquipments(contract, convertContainerCodes);

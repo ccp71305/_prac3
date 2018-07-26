@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import javax.validation.constraints.Size;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
@@ -18,7 +19,8 @@ import lombok.NoArgsConstructor;
 public class Country {
 	
 	public static final String ERROR_999990 = "999990";
-	
+
+    @DynamoDBTypeConvertedEnum
     private CountryCodeType countryCodeType;
 
     private String countryCodeValue;
