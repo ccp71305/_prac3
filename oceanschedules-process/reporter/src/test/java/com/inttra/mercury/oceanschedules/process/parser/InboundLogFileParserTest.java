@@ -3,10 +3,7 @@ package com.inttra.mercury.oceanschedules.process.parser;
 import java.util.ArrayList;
 import java.util.List;
 import junit.framework.Assert;
-import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -17,22 +14,7 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class InboundLogFileParserTest {
 
-    @Mocked
-    private ContextEvaluator contextEvaluator;
-
-    private InboundLogFileParser inboundLogFileParser;
-
     public InboundLogFileParserTest() {
-    }
-
-    @Before
-    public void setUp() {
-        inboundLogFileParser = new InboundLogFileParser(contextEvaluator);
-    }
-
-    @After
-    public void tearDown() {
-        inboundLogFileParser = null;
     }
 
     /**
@@ -42,6 +24,8 @@ public class InboundLogFileParserTest {
     @Test
     public void testParseInboundLogsEmpty() {
         System.out.println("testParseInboundLogsEmpty");
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
+        InboundLogFileParser inboundLogFileParser = new InboundLogFileParser(contextEvaluator);
         List<String> logLines = getContextPopulatedLogLines();
         List<ReportLine> reportLines = inboundLogFileParser.parseInboundLogs().apply(logLines);
         Assert.assertEquals(0, reportLines.size());
@@ -55,6 +39,8 @@ public class InboundLogFileParserTest {
     public void testParseInboundLogsNull() {
         System.out.println("testParseInboundLogsNull");
         List<String> logLines = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
+        InboundLogFileParser inboundLogFileParser = new InboundLogFileParser(contextEvaluator);
         List<ReportLine> reportLines = inboundLogFileParser.parseInboundLogs().apply(logLines);
         Assert.assertEquals(0, reportLines.size());
     }
@@ -66,6 +52,8 @@ public class InboundLogFileParserTest {
     @Test
     public void testParseInboundLogsContainsWarning() {
         System.out.println("testParseInboundLogsContainsWarning");
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
+        InboundLogFileParser inboundLogFileParser = new InboundLogFileParser(contextEvaluator);
         List<String> logLines = getContextPopulatedLogLines();
         logLines.add("WARN:my warning has occurred");
         logLines.add("INFO:my info has occurred");
@@ -80,6 +68,8 @@ public class InboundLogFileParserTest {
     @Test
     public void testParseInboundLogsContainsError() {
         System.out.println("testParseInboundLogsContainsError");
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
+        InboundLogFileParser inboundLogFileParser = new InboundLogFileParser(contextEvaluator);
         List<String> logLines = getContextPopulatedLogLines();
         logLines.add("ERROR:my warning has occurred");
         logLines.add("INFO:my info has occurred");
