@@ -95,6 +95,9 @@ public class LogFileContextTest {
     @Test
     public void testSetEdiId() {
         System.out.println("testSetEdiId");
+        LogFileContext instance = new LogFileContext();
+        instance.setEdiId("myEdiId");
+        Assert.assertEquals("myEdiId", instance.getEdiId());
     }
 
     /**
@@ -113,11 +116,10 @@ public class LogFileContextTest {
     @Test
     public void testSetProcessedDate() {
         System.out.println("testSetProcessedDate");
-        LocalDateTime processedDate = null;
         LogFileContext instance = new LogFileContext();
-        instance.setProcessedDate(processedDate);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        LocalDateTime ldt = LocalDateTime.now();
+        instance.setProcessedDate(ldt);
+        Assert.assertEquals(ldt, instance.getProcessedDate());
     }
 
     /**
@@ -136,11 +138,10 @@ public class LogFileContextTest {
     @Test
     public void testSetEdiDate() {
         System.out.println("testSetEdiDate");
-        LocalDateTime ediDate = null;
         LogFileContext instance = new LogFileContext();
-        instance.setEdiDate(ediDate);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        LocalDateTime ldt = LocalDateTime.now();
+        instance.setEdiDate(ldt);
+        Assert.assertEquals(ldt, instance.getEdiDate());
     }
 
     /**
@@ -159,10 +160,8 @@ public class LogFileContextTest {
     @Test
     public void testSetWorkflowId() {
         System.out.println("testSetWorkflowId");
-        String workflowId = "";
         LogFileContext instance = new LogFileContext();
-        instance.setWorkflowId(workflowId);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        instance.setWorkflowId("myWorkFlowId");
+        Assert.assertEquals("myWorkFlowId", instance.getWorkflowId());
     }
 }

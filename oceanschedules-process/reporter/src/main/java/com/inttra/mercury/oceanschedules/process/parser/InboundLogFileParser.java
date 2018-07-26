@@ -27,10 +27,12 @@ public class InboundLogFileParser {
             List<ReportLine> reportLines = new ArrayList<>();
             if (logLines != null) {
                 LogFileContext logFileContext = parseLogFileContext(logLines);
-                IntStream.range(NUM_CONTEXT_LINES, logLines.size()).filter((int index) -> contextEvaluator.isErrorOrWarn().test(logLines.get(index)))
-                        .forEach((int index) -> {
-                            reportLines.add(buildReportLine(logLines.get(index), logFileContext));
-                        });
+                if (logLines.size() > NUM_CONTEXT_LINES) {
+                    IntStream.range(NUM_CONTEXT_LINES + 1, logLines.size()).filter((int index) -> contextEvaluator.isErrorOrWarn().test(logLines.get(index)))
+                            .forEach((int index) -> {
+                                reportLines.add(buildReportLine(logLines.get(index), logFileContext));
+                            });
+                }
             }
             return reportLines;
         };
