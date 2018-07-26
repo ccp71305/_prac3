@@ -164,19 +164,23 @@ public class BookingProcessorTask {
                                 return true;
                             }
 
-                            //Throw error for struct validations
-                            if (isStructuralError) {
-                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
-                            }
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
+                                        //Throw error for struct validations
+                                        if (isStructuralError) {
+                                            throw new StructuralValidationException(responseString, annotations, carrierRequest);
+                                        }
                                         if (!errors.isEmpty()) {
                                             throw new BookingValidationException(responseString, errors, carrierRequest, null);
                                         }
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
                                         break;
                                     case PENDING:
+                                        //Throw error for struct validations
+                                        if (isStructuralError) {
+                                            throw new StructuralValidationException(responseString, annotations, carrierRequest);
+                                        }
                                         if (!errors.isEmpty()) {
                                             throw new BookingValidationException(responseString, errors, carrierRequest, null);
                                         }
@@ -188,6 +192,10 @@ public class BookingProcessorTask {
                                     case DECLINE:
                                         errors.clear();
                                         DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
+                                        //Throw error for struct validations
+                                        if (isStructuralError) {
+                                            throw new StructuralValidationException(responseString, annotations, declineMessage);
+                                        }
                                         if (!errors.isEmpty()) {
                                             throw new BookingValidationException(responseString, errors, declineMessage, null);
                                         }
