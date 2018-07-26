@@ -89,6 +89,12 @@ public class UserResource {
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
+
+        if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
+            newUser.setLinkedCompanies(user.getLinkedCompanies());
+            userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
+        }
+
         return newUser;
     }
 
@@ -292,6 +298,27 @@ public class UserResource {
     @Path("/{userId}/companies")
     public List<UserCompany> getUserCompanies(@PathParam("userId") int userId) {
         return persistenceLayer.getUserCompanies(userId);
+    }
+
+    @POST
+    @Timed
+    @Path("/{userId}/companies")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<UserCompany> linkCompanies(@Context SecurityContext securityContext,
+                              @PathParam("userId") int userId,
+                              List<UserCompany> userCompanies) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (userCompanies == null || userCompanies.size() == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userCompanies.forEach(userCompany -> {
+            userCompany.setLastModifiedBy(loggedInUser.getId());
+            userCompany.setPreferred(false);
+        });
+
+        return userService.addUserCompanies(userId, userCompanies);
     }
 
     @GET
