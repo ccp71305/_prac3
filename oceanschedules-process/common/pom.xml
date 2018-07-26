@@ -16,7 +16,7 @@
         <hystrix.version>1.5.12</hystrix.version>
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
-        <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
+        <aws-java-sdk.version>1.11.325</aws-java-sdk.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <sonar.junit.reportsPath>target/test-reports</sonar.junit.reportsPath>
@@ -298,7 +298,7 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>jmespath-java</artifactId>
-            <version>1.11.139</version>
+            <version>${aws-java-sdk.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>
