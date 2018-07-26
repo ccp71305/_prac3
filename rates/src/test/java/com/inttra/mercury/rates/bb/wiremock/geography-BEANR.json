@@ -1,0 +1,85 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/BEANR",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 222102,
+        "locationName": "BEANR",
+        "subdivisionName": "BEANR",
+        "countryId": 1890,
+        "countryName": "BELGIUM",
+        "unLocode": "BEANR",
+        "identifiers": [
+          {
+            "id": 1195581,
+            "type": "UNLOCODE",
+            "value": "BEANR",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:06:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:06:05",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [
+          {
+            "id": 1286362,
+            "type": "UNLOCODE",
+            "value": "BEANR",
+            "active": true,
+            "createdDateUtc": "2017-09-15 12:00:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-15 12:00:00",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 1286363,
+            "type": "UNLOCODE",
+            "value": "BEANR",
+            "active": true,
+            "createdDateUtc": "2017-09-15 12:00:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-15 12:00:00",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "aka": [],
+        "functions": [
+          {
+            "id": 284805,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:06:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:06:05",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 403488,
+            "functionCode": "seaport",
+            "createdDateUtc": "2018-01-12 12:00:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2018-01-12 12:00:00",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

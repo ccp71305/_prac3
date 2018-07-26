@@ -4,13 +4,11 @@ package com.inttra.mercury.rates.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import com.inttra.mercury.rates.model.FreeTimeType;
-import com.inttra.mercury.rates.model.DayType;
-import com.inttra.mercury.rates.model.Location;
 
 @Data
 @Builder
@@ -19,21 +17,26 @@ import com.inttra.mercury.rates.model.Location;
 @DynamoDBDocument
 public class FreeTime {
 
-    @DynamoDBAttribute(attributeName = "valueInDays")
+    @JsonProperty(value="ValueInDays")
+    @DynamoDBAttribute(attributeName = "ValueInDays")
     private int valueInDays;
 
-    @DynamoDBAttribute(attributeName = "type")
+    @JsonProperty(value="Type")
+    @DynamoDBAttribute(attributeName = "Type")
     @DynamoDBTypeConvertedEnum
     private FreeTimeType type;
 
-    @DynamoDBAttribute(attributeName = "dayKind")
+    @JsonProperty(value="DayKind")
+    @DynamoDBAttribute(attributeName = "DayKind")
     @DynamoDBTypeConvertedEnum
     private DayType dayKind;
 
-    @DynamoDBAttribute(attributeName = "location")
+    @JsonProperty(value="Location")
+    @DynamoDBAttribute(attributeName = "Location")
     private Location location;
 
-    @DynamoDBAttribute(attributeName = "containerType")
+    @JsonProperty(value="ContainerType")
+    @DynamoDBAttribute(attributeName = "ContainerType")
     private String containerType;
 
 }

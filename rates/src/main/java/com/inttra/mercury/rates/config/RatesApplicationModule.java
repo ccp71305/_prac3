@@ -19,6 +19,7 @@ public class RatesApplicationModule extends AbstractModule {
     }
 
 
+    @Override
     protected void configure() {
 
         final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard().build();
