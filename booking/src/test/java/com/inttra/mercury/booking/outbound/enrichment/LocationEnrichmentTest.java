@@ -98,7 +98,7 @@ public class LocationEnrichmentTest {
       Mockito.when(geographyService.findAlias(Mockito.eq(locationId),Mockito.eq(ownerId))).thenReturn(Optional.ofNullable(alias));
       Mockito.when(geographyService.getCountryById(Mockito.any())).thenReturn(Optional.ofNullable(country));
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
-      locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerId);
+      locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerId, true);
 
       Assert.assertNotNull(contract.getTransactionLocations());
       Assert.assertEquals(contract.getTransactionLocations().size(),2);
@@ -179,7 +179,7 @@ public class LocationEnrichmentTest {
       Mockito.when(geographyService.findAlias(Mockito.eq(locationId), Mockito.eq(ownerId)))
           .thenReturn(Optional.ofNullable(alias));
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
-      locationEnrichment.enrichTransportLegLocations(contract, enrichedAttributes, ownerId);
+      locationEnrichment.enrichTransportLegLocations(contract, enrichedAttributes, ownerId, false);
 
       // test for LocationResolvedAlias
       Assert.assertNotNull(contract.getTransportLegs());
@@ -252,7 +252,7 @@ public class LocationEnrichmentTest {
       Mockito.when(geographyService.findAlias(Mockito.eq(locationId), Mockito.eq(ownerId)))
           .thenReturn(Optional.ofNullable(alias));
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
-      locationEnrichment.enrichChargeLocations(contract, enrichedAttributes, ownerId);
+      locationEnrichment.enrichChargeLocations(contract, enrichedAttributes, ownerId, false);
 
       Assert.assertNotNull(contract.getTransactionParties());
       Assert.assertNotNull(contract.getTransactionParties().get(0));

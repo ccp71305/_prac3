@@ -269,7 +269,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         // enrich it with 0 as the ownerid , No alias resolution
-        inputContract = enrich(inputContract, enrichedAttributes, 0, false, false);
+        inputContract = enrich(inputContract, enrichedAttributes, 0, false, false, false);
 
         // remove carrierScac
         inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
@@ -287,7 +287,7 @@ public class OutboundServiceImpl implements OutboundService {
             latestCustomerContract = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getPayload();
             EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetailList.get(latestCustomerBookingDetailList.size() -1).getEnrichedAttributes();
 
-            latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false, false);
+            latestCustomerContract = enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false, false, false);
             // remove carrierScac
             latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
                 .forEach(transactionParty -> {
@@ -395,8 +395,8 @@ public class OutboundServiceImpl implements OutboundService {
         versionNumber = versionNumber == null ? bookingDetailList.size() - 1 : versionNumber - 1;
         BookingDetail bookingDetail = bookingDetailList.get(versionNumber);
 
-        // enrich the contract.
-        Contract contract = enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false, false);
+        // enrich the contract. No Alias resolution is needed.
+        Contract contract = enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false, false, false);
         bookingDetail.setPayload(contract);
         return bookingDetail;
     }
@@ -488,16 +488,17 @@ public class OutboundServiceImpl implements OutboundService {
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, Integer networkParticipantId,
                                                  boolean convertContainerCodes) {
-        return enrich(contract, enrichedAttributes, networkParticipantId, convertContainerCodes, true);
+        return enrich(contract, enrichedAttributes, networkParticipantId, convertContainerCodes, true, true);
     }
 
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, Integer networkParticipantId,
-                                                 boolean convertContainerCodes, boolean needPartyAliasResolution) {
+                                                 boolean convertContainerCodes, boolean needPartyAliasResolution, boolean needLocationAliasResolution) {
         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
 
         // enrichment for party
-        enrichmentService.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId, convertContainerCodes, needPartyAliasResolution);
+        enrichmentService.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId,
+            convertContainerCodes, needPartyAliasResolution, needLocationAliasResolution);
         log.info("enrichment completed for participantId : {} ", networkParticipantId);
         return copyOfContract;
     }
