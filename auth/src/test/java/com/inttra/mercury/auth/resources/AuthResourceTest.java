@@ -167,7 +167,6 @@ public class AuthResourceTest {
 
         if (token != null) {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
-            System.out.println(token.getAccessToken());
         }
 
         Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200000").password("password").grantType("password").build());
@@ -175,7 +174,6 @@ public class AuthResourceTest {
 
         if (token != null) {
             assertTrue(!Strings.isNullOrEmpty(token1.getAccessToken()));
-            System.out.println(token1.getAccessToken());
         }
 
         when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")

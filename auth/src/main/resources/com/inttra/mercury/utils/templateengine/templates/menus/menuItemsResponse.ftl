@@ -71,7 +71,7 @@
           - itemName: siSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/searchSi#/search/{ts}
-<#if roles?contains("3024") || roles?contains("3026")>
+<#if roles?contains("3001") || roles?contains("3002") || roles?contains("3021") || roles?contains("3022") || roles?contains("3023") || roles?contains("3024") || roles?contains("3025") || roles?contains("3026") || roles?contains("3028")>
       - itemName: billOfLading
         itemLabel: Bill Of Lading
         childItems:
@@ -80,7 +80,6 @@
             itemLabel: Create New
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/create#/create/{ts}
     </#if>
-    <#if roles?contains("3024")>
           - itemName: blBillsOfLading
             itemLabel: My Bills Of Lading
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/workspace#/workspace/{ts}/myBL
@@ -90,7 +89,6 @@
           - itemName: blSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/search#/search/{ts}
-    </#if>
 </#if>
 <#if roles?contains("800151") || roles?contains("800153")>
       - itemName: eVgm

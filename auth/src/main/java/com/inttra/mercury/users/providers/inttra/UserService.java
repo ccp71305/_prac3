@@ -521,19 +521,22 @@ public class UserService {
 
     public User validateUserLogin(String loginName, String password) {
         User user = userDao.getUserbyLogin(loginName);
+        System.out.println(user);
         if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
-            if ((!user.getUserStatus().equals(USER_STATUS_ACTIVE))
+            if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
                     || (user.getLoginFailure() >= 10)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
             boolean passwordMatch = false;
 
-            try {
-                passwordMatch = cryptoLib.verifyHash(password, user.getPassword());
-            } catch (Exception e) {
-                log.error("Crypto Lib Exception", e);
-                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            if (user.getPassword() != null) {
+                try {
+                    passwordMatch = cryptoLib.verifyHash(password, user.getPassword());
+                } catch (Exception e) {
+                    log.error("Crypto Lib Exception", e);
+                    throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+                }
             }
 
             if (passwordMatch) {

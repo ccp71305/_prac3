@@ -1,0 +1,1 @@
+Update User set loginFailure = 0, userStatus = 'STAGED', userPasswordStatus = 'TEMP' where 1=1

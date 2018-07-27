@@ -1,0 +1,1 @@
+Update User set password = '$2a$10$5s0V9JWr1xV8wsYzTzq9G.vVoxb4bhuAB8CK.iK/EW7zPCchnr/ia', userStatus='ACTIVE' where userId = 100000

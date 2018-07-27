@@ -124,14 +124,17 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        try {
-            //TODO: look at the 2x calls to OKTA
-            User inttraUser = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-            return generateTokenForUser(inttraUser, PASSWORD);
-        } catch (WebApplicationException wae) {
+        User user = userService.getUserByLogin(authRequest.getUsername());
+
+        if (user.isLegacyUser()) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
             Token token = generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
             ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
+            return token;
+        } else {
+            User inttraUser = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
+            Token token = generateTokenForUser(user, PASSWORD);
+            userService.setLastLogin(inttraUser.getLoginName());
             return token;
         }
     }
