@@ -33,7 +33,6 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 /**
  * This class is the entry point for handling restful api calls. It requires ServiceDiscoveryConfig
  * objects that describe an api request and will handle the flow of the exchange
- *
  */
 @Slf4j
 @Singleton
@@ -52,7 +51,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     @Inject
     public OceanSchedulesRestExchangeService(Client client,
-            AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
+                                             AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
         this.authorizationService = authorizationService;
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
         this.client = client;
@@ -66,9 +65,9 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
      * This method is the entry point for exchanging a rest request configuration for an external
      * resource response
      *
-     * @param <T> is the type of class the requester would like returned
+     * @param <T>                 is the type of class the requester would like returned
      * @param serviceDiscoveryRTO holds the request configuration
-     * @param responseClass tells the method what object the requester should return
+     * @param responseClass       tells the method what object the requester should return
      * @return a list of rest objects resulting from the rest uri request
      */
     @Override
@@ -82,7 +81,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
-            Class<T> responseClass) {
+                                                      Class<T> responseClass) {
         for (int r = 0; r <= retryCount; r++) {
             try {
                 if (serviceDiscoveryRTO.isAuthorizationRequired() && !SCHEDULE_TYPE.equals(
@@ -140,7 +139,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO,
-            Class<T> responseClass) {
+                                             Class<T> responseClass) {
         WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
         if (webTarget == null) {
             throw new MercuryOSServiceException(
@@ -177,7 +176,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget,
-            Map<String, String> headers, Object payload, Class<T> responseClass) {
+                                          Map<String, String> headers, Object payload, Class<T> responseClass) {
         if (httpMethod == null) {
             log.error("Request details not provided to perform request");
             throw new MercuryOSServiceException(
@@ -206,7 +205,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleGetRequest(WebTarget webTarget, Map<String, String> headers,
-            Class<T> responseClass) {
+                                         Class<T> responseClass) {
         Invocation.Builder request = buildGetRequest(webTarget, headers);
         Response responseEntity = performGetRequest(request);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -216,7 +215,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers,
-            Object payload, Class<T> responseClass) {
+                                          Object payload, Class<T> responseClass) {
         Invocation.Builder request = buildPostRequest(webTarget, headers);
         Response responseEntity = performPostRequest(request, payload);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -226,7 +225,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers,
-            Object payload, Class<T> responseClass) {
+                                         Object payload, Class<T> responseClass) {
         Invocation.Builder request = buildPutRequest(webTarget, headers);
         Response responseEntity = performPutRequest(request, payload);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -236,7 +235,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers,
-            Class<T> responseClass) {
+                                            Class<T> responseClass) {
         Invocation.Builder request = buildDeleteRequest(webTarget, headers);
         Response responseEntity = performDeleteRequest(request);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -305,6 +304,10 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private Response performPostRequest(Invocation.Builder request, Object payload) {
         try {
+            if (payload instanceof String) {
+                return request.post(Entity.json(payload),
+                        Response.class);
+            }
             return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)),
                     Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
@@ -337,6 +340,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     /**
      * Converts a serviceConfig object to a Request URL, as a string
+     *
      * @param serviceConfig - Service API configuration
      * @return String
      */

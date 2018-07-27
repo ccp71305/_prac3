@@ -21,6 +21,11 @@ public class ServiceDiscovery {
     @NotEmpty
     private List<ServiceDiscoveryConfig> carrierResources;
 
+    @Valid
+    @NotNull
+    @NotEmpty
+    private List<ServiceDiscoveryConfig> elasticCarrierResources;
+
     public List<ServiceDiscoveryConfig> getInttraResources() {
         return inttraResources;
     }
@@ -35,5 +40,13 @@ public class ServiceDiscovery {
 
     public void setCarrierResources(List<ServiceDiscoveryConfig> carrierResources) {
         this.carrierResources = carrierResources;
+    }
+
+    public List<ServiceDiscoveryConfig> getElasticCarrierResources() {
+        return elasticCarrierResources;
+    }
+
+    public void setElasticCarrierResources(List<ServiceDiscoveryConfig> elasticCarrierResources) {
+        this.elasticCarrierResources = elasticCarrierResources;
     }
 }

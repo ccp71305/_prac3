@@ -23,6 +23,7 @@ public class ServiceLocator {
     private static final String INTTRA_OAUTH = ResourceType.INTTRA_OAUTH.getType();
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
+    private final List<ServiceDiscoveryConfig> elasticCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
     private final int maxInttraScheduleQueryResultSize;
 
@@ -30,6 +31,7 @@ public class ServiceLocator {
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
+        elasticCarrierResources = config.getServiceDiscovery().getElasticCarrierResources();
         unlocCodeToPortGroupMapping = config.getSurroundingPortMapping();
         maxInttraScheduleQueryResultSize = config.getApiBehavior().getMaxScheduleQueryResultSize();
     }
@@ -49,6 +51,13 @@ public class ServiceLocator {
      */
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream()
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(
+                        serviceDiscoveryConfig.getType()))
+                .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
+    }
+
+    public ServiceDiscoveryConfig getElasticCarrierResource() {
+        return elasticCarrierResources.stream()
                 .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(
                         serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);

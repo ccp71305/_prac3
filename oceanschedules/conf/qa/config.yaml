@@ -76,8 +76,8 @@ serviceDiscovery:
       path:
       queryParams:
       headers:
-        client_id: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientid}
-        client_secret: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientsecret}
+        client_id: oceanschedules
+        client_secret: ossecret
         grant_type: client_credentials
       payload:
       authorizationRequired: false
@@ -207,6 +207,22 @@ serviceDiscovery:
         Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
       payload:
       authorizationRequired: false
+  elasticCarrierResources:
+    - type: schedule
+      id: 0
+      owner: inttra
+      method: POST
+      protocol: https
+      domain: search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
+      port:
+      baseUri: /oceanschedulesdata
+      path: /_search
+      queryParams:
+        startDate:
+        endDate:
+      headers:
+      payload: "{\"size\":\"0\",\"aggs\" : {\"unique_carrier_id\" : {\"terms\" : { \"field\" : \"CARRIER_ID\" }}}}"
+      authorizationRequired: true
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'

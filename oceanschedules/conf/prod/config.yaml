@@ -229,6 +229,22 @@ serviceDiscovery:
         Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
       payload:
       authorizationRequired: false
+  elasticCarrierResources:
+    - type: schedule
+      id: 0
+      owner: inttra
+      method: POST
+      protocol: https
+      domain: search-inttra2-pr-es-osng-cpldzshu4ze7oqs6riee24dj2u.us-east-1.es.amazonaws.com
+      port:
+      baseUri: /oceanschedulesdata
+      path: /_search
+      queryParams:
+        startDate:
+        endDate:
+      headers:
+      payload: "{\"size\":\"0\",\"aggs\" : {\"unique_carrier_id\" : {\"terms\" : { \"field\" : \"CARRIER_ID\" }}}}"
+      authorizationRequired: true
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
