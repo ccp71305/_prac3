@@ -109,12 +109,12 @@ public class UserService {
 
     public User createUser(User user) {
         User newUser = null;
-        String userPassword = user.getPassword();
         try {
+            if (!Strings.isNullOrEmpty(user.getPassword())) {
+                user.setPassword(cryptoLib.hash(user.getPassword()));
+            }
             newUser = createInttraUser(user);
             createPTUIUserForCompany(user);
-
-            newUser.setPassword(userPassword);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
                 userDao.deleteUser(newUser.getUserId());
@@ -585,15 +585,6 @@ public class UserService {
 
     public void unlockUser(String loginName) {
         userDao.unlockUser(loginName);
-    }
-
-    public void setPassword(ChangePasswordRequest changePasswordRequest) {
-        try {
-            changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));
-        } catch (Exception e) {
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
-        userDao.setPassword(changePasswordRequest);
     }
 
     public void activateUser(ChangePasswordRequest changePasswordRequest) {
