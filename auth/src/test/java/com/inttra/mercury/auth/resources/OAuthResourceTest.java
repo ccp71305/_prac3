@@ -122,8 +122,8 @@ public class OAuthResourceTest {
         clientService = databaseRule.getInstance(ClientService.class);
         OktaUserService oktaUserService = mock(OktaUserService.class);
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
-        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
-                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
+        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
+                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib());
         rolesDao = databaseRule.getInstance(RolesDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);

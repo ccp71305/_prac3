@@ -157,4 +157,27 @@ public interface UserMapper {
     @Select("select functionCode from NetworkFunction where networkParticipantId = (select networkParticipantId from Identifier where value=#{inttraCompanyId} and type='inttraCompanyId')")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);
 
+    @Update("Update Network.User set lastLogin = #{lastLogin} where login COLLATE utf8mb4_bin = #{loginName}")
+    void updateLastLoginDate(User user);
+
+    @Update("Update Network.User set loginFailure = loginFailure + 1 where login COLLATE utf8mb4_bin = #{loginName}")
+    void incrementLoginFailCounter(String loginName);
+
+    @Update("Update Network.User set loginFailure = 0 where login COLLATE utf8mb4_bin = #{loginName}")
+    void resetLoginFailCounter(String loginName);
+
+    @Update("Update Network.User set userStatus = 'ACTIVE' where login COLLATE utf8mb4_bin = #{loginName}")
+    void activateUser(String loginName);
+
+    @Update("Update Network.User set userStatus = 'SUSPENDED' where login COLLATE utf8mb4_bin = #{loginName}")
+    void suspendUser(String loginName);
+
+    @Update("Update Network.User set userStatus = 'LOCKED_OUT' where login COLLATE utf8mb4_bin = #{loginName} and loginFailure >= 10")
+    void lockUser(String loginName);
+
+    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM' where login COLLATE utf8mb4_bin = #{loginName}")
+    void setPassword(ChangePasswordRequest changePasswordRequest);
+
+    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login COLLATE utf8mb4_bin = #{loginName}")
+    void setPasswordAndActivateUser(ChangePasswordRequest changePasswordRequest);
 }

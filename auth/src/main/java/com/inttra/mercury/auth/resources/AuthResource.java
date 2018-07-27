@@ -44,7 +44,6 @@ import java.util.stream.Collectors;
 /**
  * {@inheritDoc}
  */
-@SuppressWarnings("Duplicates")
 @Singleton
 @Path("/")
 @Produces(MediaType.APPLICATION_JSON)
@@ -68,7 +67,6 @@ public class AuthResource {
     private final ClientService clientService;
     private final TokenService tokenService;
     private final PtuiAuthenticator ptuiAuthenticator;
-    private final OktaAuthenticator oktaAuthenticator;
     private final EntitlementsService entitlementsService;
     private final UserService userService;
     private final PTUIUserService ptuiUserService;
@@ -83,7 +81,6 @@ public class AuthResource {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;
-        this.oktaAuthenticator = oktaAuthenticator;
         this.entitlementsService = entitlementsService;
         this.userService = userService;
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
@@ -129,9 +126,7 @@ public class AuthResource {
 
         try {
             //TODO: look at the 2x calls to OKTA
-            User inttraUser = userService.getUserByLogin(authRequest.getUsername());
-            User oktaUser = oktaAuthenticator.loginUser(inttraUser.getLoginName(), authRequest.getPassword());
-            inttraUser.setLastLogin(oktaUser.getLastLogin());
+            User inttraUser = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
             return generateTokenForUser(inttraUser, PASSWORD);
         } catch (WebApplicationException wae) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
@@ -139,19 +134,6 @@ public class AuthResource {
             ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
             return token;
         }
-    }
-
-    @GET
-    @Timed
-    @Path("/token")
-    public Token exchangeOktaSessionTokenForNetworkToken(@QueryParam("sessionToken") String sessionToken) {
-        User user = oktaAuthenticator.validateSessionToken(sessionToken);
-        User inttraUser = userService.getUserByLogin(user.getLoginName());
-        Token token = tokenService.generateToken(inttraUser, PASSWORD, null);
-        if (inttraUser.getRoles() != null) {
-            token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
-        }
-        return token;
     }
 
     @GET

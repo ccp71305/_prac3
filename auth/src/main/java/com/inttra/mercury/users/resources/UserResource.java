@@ -47,18 +47,15 @@ public class UserResource {
     public static final String USER_STAGED_STATUS = "STAGED";
 
     private final UserDao persistenceLayer;
-    private final OktaUserService oktaUserService;
     private final UserService userService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
     private final PTUIUserService ptuiUserService;
 
     @Inject
-    public UserResource(UserDao persistenceLayer, OktaUserService oktaUserService,
-                        UserService userService, EntitlementsService entitlementsService,
+    public UserResource(UserDao persistenceLayer, UserService userService, EntitlementsService entitlementsService,
                         TokenService tokenService, PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
-        this.oktaUserService = oktaUserService;
         this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
@@ -204,7 +201,7 @@ public class UserResource {
                         ptuiUserService.setPassword(changePasswordRequest);
                         ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
                     } else {
-                        oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+                        userService.activateUser(changePasswordRequest);
                     }
                     userService.sendChangePwdConfEmail(user);
                 } else {
@@ -261,7 +258,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unlockUser(user.getLoginName());
         } else {
-            oktaUserService.unlockUser(user.getLoginName());
+            userService.unlockUser(user.getLoginName());
         }
     }
 
@@ -275,7 +272,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.suspendUser(user.getLoginName());
         } else {
-            oktaUserService.suspendUser(user.getLoginName());
+            userService.suspendUser(user.getLoginName());
         }
     }
 
@@ -289,7 +286,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unsuspend(user.getLoginName());
         } else {
-            oktaUserService.unsuspendUser(user.getLoginName());
+            userService.unsuspendUser(user.getLoginName());
         }
     }
 
@@ -345,13 +342,6 @@ public class UserResource {
 
         List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
         List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
-
-        for (User user : userList) {
-            User oktaUser = oktaUserService.getUser(user.getLoginName());
-            user.setLastLogin(oktaUser.getLastLogin());
-            user.setUserStatus(oktaUser.getUserStatus());
-        }
-
         userList.addAll(legacyUserList);
 
         if (!Strings.isNullOrEmpty(status)) {
