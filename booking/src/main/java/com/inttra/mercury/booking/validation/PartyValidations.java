@@ -688,7 +688,7 @@ public class PartyValidations {
                 communicationList.addAll(contact.getPhones()!=null? contact.getPhones(): Collections.emptyList());
                 communicationList.addAll(contact.getFaxes()!=null? contact.getFaxes(): Collections.emptyList());
 
-                if(communicationList.size() > MAX_CONTACT_COMM_COUNT) {
+                if(communicationList.stream().filter(Objects::nonNull).collect(Collectors.toList()).size() > MAX_CONTACT_COMM_COUNT) {
                     errorList.add(ValidationError.builder(messages, ERROR_228008)
                         .partyRole(transactionParty.calcPartyRole().getDescription())
                         .actualLength(communicationList.size()).build());
