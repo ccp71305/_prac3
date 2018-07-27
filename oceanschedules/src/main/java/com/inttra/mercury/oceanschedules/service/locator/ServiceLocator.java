@@ -4,7 +4,9 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
+
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +15,6 @@ import java.util.stream.Collectors;
 
 /**
  * handles resolution of serviceDiscoveryConfig objects used by service classes
- *
  */
 public class ServiceLocator {
 
@@ -21,9 +22,9 @@ public class ServiceLocator {
     private static final String GEOGRAPHY = ResourceType.GEOGRAPHY_BY_CODE.getType();
     private static final String CARRIER_DATA = ResourceType.CARRIER_DATA.getType();
     private static final String INTTRA_OAUTH = ResourceType.INTTRA_OAUTH.getType();
+    private static final String CARRIER_ID = ResourceType.CARRIER_ID.getType();
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
-    private final List<ServiceDiscoveryConfig> elasticCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
     private final int maxInttraScheduleQueryResultSize;
 
@@ -31,7 +32,6 @@ public class ServiceLocator {
     public ServiceLocator(OceanSchedulesConfig config) {
         allCarrierResources = config.getServiceDiscovery().getCarrierResources();
         inttraResources = config.getServiceDiscovery().getInttraResources();
-        elasticCarrierResources = config.getServiceDiscovery().getElasticCarrierResources();
         unlocCodeToPortGroupMapping = config.getSurroundingPortMapping();
         maxInttraScheduleQueryResultSize = config.getApiBehavior().getMaxScheduleQueryResultSize();
     }
@@ -57,8 +57,8 @@ public class ServiceLocator {
     }
 
     public ServiceDiscoveryConfig getElasticCarrierResource() {
-        return elasticCarrierResources.stream()
-                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(
+        return inttraResources.stream()
+                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_ID.equals(
                         serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }
@@ -98,12 +98,12 @@ public class ServiceLocator {
             allCarrierResourcesMap = allCarrierResources.stream()
                     .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
                             serviceDiscoveryConfig.getOwner() != null && serviceDiscoveryConfig.
-                            getId() != null)
+                                    getId() != null)
                     .map(this::buildNewServiceDiscoveryConfig)
                     .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
-                            serviceDiscoveryConfig.getId(),
+                                    serviceDiscoveryConfig.getId(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) ->
-                            serviceDiscoveryConfig));
+                                    serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;
     }
@@ -133,7 +133,7 @@ public class ServiceLocator {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             return unlocCodeToPortGroupMapping.keySet().stream()
                     .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key))).
-                    collect(Collectors.joining(","));
+                            collect(Collectors.joining(","));
         } else {
             return unLocationCodePort;
         }
