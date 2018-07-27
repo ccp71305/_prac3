@@ -102,7 +102,8 @@ public class OceanScheduleStagingProcessorTask {
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
-            informationLogger.addLog(String.format("Exception processing OS staging due to exception: %s", ExceptionUtils.getStackTrace(ex)));
+            informationLogger.addLog("Failed processed  OS staging");
+            log.error("Failure die to ", ex);
             exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
         } finally {
             if (metaData != null && startRunEvent != null) {

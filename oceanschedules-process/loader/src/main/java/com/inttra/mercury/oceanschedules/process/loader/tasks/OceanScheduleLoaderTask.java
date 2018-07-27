@@ -88,7 +88,8 @@ public class OceanScheduleLoaderTask {
                     result = true;
 
                 } catch (Exception ex) {
-                    informationLogger.addLog(String.format("Exception processing OS loader due to exception: %s", ExceptionUtils.getStackTrace(ex)));
+                    informationLogger.addLog("Failed processed  OS loader");
+                    log.error("Failure die to ", ex);
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
