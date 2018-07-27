@@ -169,7 +169,7 @@ public class AuthResourceTest {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
         }
 
-        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200000").password("password").grantType("password").build());
+        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200004").password("password").grantType("password").build());
         assertTrue(token != null);
 
         if (token != null) {

@@ -281,6 +281,7 @@ public class UserService {
     private void prepareUser(String loginName, User user) {
         setPreferredCompany(user);
         setUserEntitlementsAndRoles(user);
+        user.setPassword(null);
         user.setId(user.getUserId().toString());
         user.setChannel(WEB_CHANNEL);
         user.setPrincipalType(USER_PRINCIPAL_TYPE);
