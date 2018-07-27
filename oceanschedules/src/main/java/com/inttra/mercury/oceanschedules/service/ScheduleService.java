@@ -249,7 +249,7 @@ public class ScheduleService {
         log.error("{}->{}",
                 message,
                 restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig),
-                throwable.getCause().getMessage());
+                throwable.getCause());
     }
 
     private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
