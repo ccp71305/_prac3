@@ -133,7 +133,7 @@ public class ScheduleProcessorTask {
                     result = true;
                 } catch (Exception ex) {
                     informationLogger.addLog(String.format("Failed processed file:%s", fileName));
-                    log.error("Failure die to ", ex);
+                    log.error("Failure due to ", ex);
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
