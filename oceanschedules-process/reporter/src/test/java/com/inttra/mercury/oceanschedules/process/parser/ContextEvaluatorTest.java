@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.process.parser;
 
 import junit.framework.Assert;
 import mockit.integration.junit4.JMockit;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -13,13 +12,6 @@ import org.junit.runner.RunWith;
 @RunWith(JMockit.class)
 public class ContextEvaluatorTest {
 
-    private static ContextEvaluator contextEvaluator;
-
-    @Before
-    public void setup() {
-        contextEvaluator = new ContextEvaluator();
-    }
-
     /**
      * Test of checkAndSetContextParameters method, of class ContextEvaluator.
      * null scac
@@ -29,6 +21,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersNullScac");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals(null, logFileContext.getScac());
     }
@@ -42,6 +35,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersNullEdiId");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals(null, logFileContext.getEdiId());
     }
@@ -55,6 +49,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersNullInterchangeReferenceNumber");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals(null, logFileContext.getInterchangeControlReferenceNumber());
     }
@@ -68,6 +63,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersNullWorkflowId");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals(null, logFileContext.getWorkflowId());
     }
@@ -81,6 +77,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersValidScac");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = "\"scac\":\"sudu\"";
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals("sudu", logFileContext.getScac());
     }
@@ -94,6 +91,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersValidEdiId");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = "\"ediId\":\"CA2000\"";
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals("CA2000", logFileContext.getEdiId());
     }
@@ -107,6 +105,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersValidInterchangeReferenceNumber");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = "\"interchangeControlReferenceNumber\":\"968070159\"";
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals("968070159", logFileContext.getInterchangeControlReferenceNumber());
     }
@@ -120,6 +119,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetContextParametersValidWorkflowId");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = "\"workflowId\":\"39008c58-8a3a-403b-a197-5b6951686029\"";
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetContextParameters(logLine, logFileContext);
         Assert.assertEquals("39008c58-8a3a-403b-a197-5b6951686029", logFileContext.getWorkflowId());
     }
@@ -133,6 +133,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetLineContextNullLineScacNotSet");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetLineContext(logLine, logFileContext);
         Assert.assertEquals(null, logFileContext.getScac());
     }
@@ -146,6 +147,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetLineContextNullLine");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = null;
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetLineContext(logLine, logFileContext);
         Assert.assertEquals(null, logFileContext.getConveyanceReferenceNumber());
     }
@@ -159,6 +161,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetLineContextCrnExtracted");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = "text text text scac_crn";
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetLineContext(logLine, logFileContext);
         Assert.assertEquals("crn", logFileContext.getConveyanceReferenceNumber());
     }
@@ -172,6 +175,7 @@ public class ContextEvaluatorTest {
         System.out.println("testCheckAndSetLineContextScacExtracted");
         LogFileContext logFileContext = new LogFileContext();
         String logLine = "text text text scac_crn";
+        ContextEvaluator contextEvaluator = new ContextEvaluator();
         contextEvaluator.checkAndSetLineContext(logLine, logFileContext);
         Assert.assertEquals("scac", logFileContext.getScac());
     }

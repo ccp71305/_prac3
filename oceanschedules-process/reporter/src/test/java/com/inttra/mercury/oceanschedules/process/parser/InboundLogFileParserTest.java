@@ -55,7 +55,7 @@ public class InboundLogFileParserTest {
         ContextEvaluator contextEvaluator = new ContextEvaluator();
         InboundLogFileParser inboundLogFileParser = new InboundLogFileParser(contextEvaluator);
         List<String> logLines = getContextPopulatedLogLines();
-        logLines.add("WARN:my warning has occurred");
+        logLines.add("WARNING:my warning has occurred");
         logLines.add("INFO:my info has occurred");
         List<ReportLine> reportLines = inboundLogFileParser.parseInboundLogs().apply(logLines);
         Assert.assertEquals(1, reportLines.size());
