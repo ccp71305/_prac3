@@ -12,7 +12,6 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.*;
 import com.inttra.mercury.users.persistence.UserDao;
-import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
@@ -26,10 +25,15 @@ import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -522,30 +526,23 @@ public class UserService {
 
     public User validateUserLogin(String loginName, String password) {
         User user = userDao.getUserbyLogin(loginName);
-        System.out.println(user);
         if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
             if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
                     || (user.getLoginFailure() >= 10)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
-            boolean passwordMatch = false;
-
-            if (user.getPassword() != null) {
-                try {
-                    passwordMatch = cryptoLib.verifyHash(password, user.getPassword());
-                } catch (Exception e) {
-                    log.error("Crypto Lib Exception", e);
-                    throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            try {
+                if (cryptoLib.verifyHash(password, user.getPassword())) {
+                    resetLoginFailCounter(loginName);
+                    return user;
+                } else {
+                    incrementLoginFailCounterAndLockUser(loginName);
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
-            }
-
-            if (passwordMatch) {
-                resetLoginFailCounter(loginName);
-                return user;
-            } else {
-                incrementLoginFailCounterAndLockUser(loginName);
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            } catch (Exception e) {
+                log.error("Crypto Lib Exception", e);
+                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);

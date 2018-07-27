@@ -3,11 +3,14 @@ package com.inttra.mercury.users.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.users.model.*;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import org.mybatis.guice.transactional.Transactional;
 
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
