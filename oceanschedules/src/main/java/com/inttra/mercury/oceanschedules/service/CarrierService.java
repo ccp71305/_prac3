@@ -41,22 +41,28 @@ public class CarrierService {
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
         }
 
-        // Get "subscribed carrier" (carriers with external API)
-        Map<String, ServiceDiscoveryConfig> subscribedCarriers = serviceLocator.
-                buildSubscribedCarrierResourceMap();
-        if (subscribedCarriers == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
-        }
-
         Set<String> carrierIds = new HashSet<>();
-        carrierIds.addAll(subscribedCarriers.keySet());
-        if (carrierIds == null) {
+        // Get "subscribed carrier" (carriers with external API)
+        getSubscribedCarriers(carrierIds);
+
+        // Get "elastic carrier" (Distinct list from elasticsearch
+        getElasticCarriers(carrierIds);
+
+        List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
+        if (carrierDataList == null) {
             throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
+                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
         }
 
+        carrierDataList = carrierDataList
+                .stream()
+                .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
+                .collect(Collectors.toList());
 
+        return carrierDataList;
+    }
+
+    private void getElasticCarriers(Set<String> carrierIds) {
         ServiceDiscoveryConfig elasticCarrierResource = serviceLocator.getElasticCarrierResource();
         List<Map> elasticResponse = oceanSchedulesRestExchangeService.exchange(elasticCarrierResource, Map.class);
         if (elasticResponse != null && !elasticResponse.isEmpty()) {
@@ -76,20 +82,22 @@ public class CarrierService {
                 }
             }
         }
+    }
 
-
-        List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        if (carrierDataList == null) {
+    private void getSubscribedCarriers(Set<String> carrierIds) {
+        Map<String, ServiceDiscoveryConfig> subscribedCarriers = serviceLocator.
+                buildSubscribedCarrierResourceMap();
+        if (subscribedCarriers == null) {
             throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+                    MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }
 
-        carrierDataList = carrierDataList
-                .stream()
-                .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
-                .collect(Collectors.toList());
 
-        return carrierDataList;
+        carrierIds.addAll(subscribedCarriers.keySet());
+        if (carrierIds == null) {
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
+        }
     }
 
 }
