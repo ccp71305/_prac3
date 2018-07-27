@@ -21,6 +21,7 @@ public class ServiceDiscovery {
     @NotEmpty
     private List<ServiceDiscoveryConfig> carrierResources;
 
+
     public List<ServiceDiscoveryConfig> getInttraResources() {
         return inttraResources;
     }
@@ -36,4 +37,5 @@ public class ServiceDiscovery {
     public void setCarrierResources(List<ServiceDiscoveryConfig> carrierResources) {
         this.carrierResources = carrierResources;
     }
+
 }
