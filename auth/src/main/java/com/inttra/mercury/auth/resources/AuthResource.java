@@ -75,9 +75,8 @@ public class AuthResource {
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService,
-                        PtuiAuthenticator ptuiAuthenticator, OktaAuthenticator oktaAuthenticator,
-                        EntitlementsService entitlementsService, UserService userService, RolesDao rolesDao,
-                        PTUIUserService ptuiUserService) {
+                        PtuiAuthenticator ptuiAuthenticator, EntitlementsService entitlementsService,
+                        UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.ptuiAuthenticator = ptuiAuthenticator;

@@ -276,6 +276,7 @@ public class UserResourceTest {
 
     @Test
     public void listUsers() {
+        System.out.println(instance.listUsersForACompany(1000, null, null, null, null, null, null));
         Assert.assertTrue(instance.listUsersForACompany(1000, null, null, null, null, null, null).size() > 0);
     }
 
