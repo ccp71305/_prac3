@@ -1,0 +1,6 @@
+s3Config:
+  inputS3Bucket: inttra-qa-osng-workspace
+  inputS3BucketPrefix: os/logs/inbound
+  outputS3Bucket: inttra-qa-osng-workspace
+  outputS3BucketPrefix: os/logs/reports
+  reportFileName: dailyInboundReport
