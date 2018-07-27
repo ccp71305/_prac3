@@ -24,6 +24,7 @@ import java.util.List;
 public class PTUIUserMgmtService {
 
     public static final String LEGACY_ROLE_TYPE = "legacy";
+    public static final String PTUI_STATUS_SUCCESS = "OK";
     private AuthServiceConfig authServiceConfig;
     private Client jerseyClient;
     private String accessToken;
@@ -60,7 +61,9 @@ public class PTUIUserMgmtService {
         validateToken();
 
         List<PTUIRole> ptuiRoles = new ArrayList<>();
-        user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
+        if (user.getLegacyRoles() != null) {
+            user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
+        }
 
         ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
                 .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
@@ -71,8 +74,9 @@ public class PTUIUserMgmtService {
                                 .loggedInUserId(String.valueOf(adminUserId)).loggedInCompanyId(String.valueOf(adminCompanyId))
                                 .user(PTUIUser.builder()
                                         .companyId(String.valueOf(user.getCompanyId())).companyName(user.getCompanyName())
-                                        .loginName(user.getLoginName()).roles(ptuiRoles).userAccountStatus("1")
+                                        .loginName(user.getCompanyId() + "_" + user.getLoginName()).roles(ptuiRoles).userAccountStatus("1")
                                         .contactDetails(contactDetails)
+                                        .roles(ptuiRoles)
                                         .build())
                                 .build())
                 .build();
@@ -88,7 +92,11 @@ public class PTUIUserMgmtService {
         }
 
         PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
-        return User.builder().legacyUserId(Integer.parseInt(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId())).build();
+        if(ptuiResponse.getStatus().equalsIgnoreCase(PTUI_STATUS_SUCCESS)) {
+            return User.builder().legacyUserId(Integer.parseInt(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId())).build();
+        } else {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 
     public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId, Integer userCompanyId) {
@@ -112,8 +120,7 @@ public class PTUIUserMgmtService {
 
             return userRoles;
         } else {
-            log.error("Legacy Roles Access Error", response.getStatus());
-            System.out.println(response);
+            log.error("Legacy Roles Access Error", response);
             throw new WebApplicationException(response.getStatus());
         }
     }

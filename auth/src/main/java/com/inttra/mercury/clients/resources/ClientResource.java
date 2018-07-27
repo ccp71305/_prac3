@@ -285,8 +285,6 @@ public class ClientResource {
 
     private void sendClientPwdResetEmail(Client client) throws IOException, TemplateException {
         String message = templateEngine.prepareClientPwdResetEmail(client);
-        System.out.println("Here" + message);
-
         emailClient.sendClientSetupMail(client.getEmailAddress(), message);
     }
 }
