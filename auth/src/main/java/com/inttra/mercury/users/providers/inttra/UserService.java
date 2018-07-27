@@ -584,6 +584,15 @@ public class UserService {
         userDao.unlockUser(loginName);
     }
 
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        userDao.setPassword(changePasswordRequest);
+    }
+
     public void activateUser(ChangePasswordRequest changePasswordRequest) {
         try {
             changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));

@@ -120,7 +120,7 @@ public class UserPasswordResourceTest {
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), mock(TokenService.class),
                 mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib());
 
-        instance = new UserPasswordResource(applicationConfiguration, oktaUserService, userService,
+        instance = new UserPasswordResource(applicationConfiguration, userService,
                 databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);
     }
 
