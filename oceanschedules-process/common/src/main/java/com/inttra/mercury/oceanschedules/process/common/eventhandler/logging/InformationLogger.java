@@ -89,17 +89,19 @@ public class InformationLogger {
     }
 
     public void addInfoLog(String message) {
-        addMessage(INFO_TAG + TAG_DELIMETER + message);
         log.info(message);
     }
 
     public void addWarnLog(String message) {
-        addMessage(WARN_TAG + TAG_DELIMETER + message);
         log.warn(message);
     }
 
     public void addErrorLog(String message) {
-        addMessage(ERROR_TAG + TAG_DELIMETER + message);
         log.error(message);
+    }
+
+    public void addLog(String message) {
+        addMessage(message);
+        log.info(message);
     }
 }

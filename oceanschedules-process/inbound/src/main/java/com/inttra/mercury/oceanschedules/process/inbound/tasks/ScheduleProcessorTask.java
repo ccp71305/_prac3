@@ -101,10 +101,10 @@ public class ScheduleProcessorTask {
 
                 try {
                     metaData = getMetaData(message);
-                    informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
+                    informationLogger.addLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
                     runId = UUID.randomUUID().toString();
                     startRunEvent = publishStartRunEvent(metaData, message, runId);
-                    informationLogger.addInfoLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
+                    informationLogger.addLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
                     bucketName = metaData.getBucket();
                     if (metaData.getProjections() != null) {
                         projections = metaData.getProjections();
@@ -125,18 +125,19 @@ public class ScheduleProcessorTask {
                     if (projections.containsKey(FORMAT_ID)) {
                         envelopeCode = getEnvelopeCode(projections.get(FORMAT_ID));
                     }
-                    informationLogger.addInfoLog(String.format("Processing file: %s", fileName));
+                    informationLogger.addLog(String.format("Processing file: %s", fileName));
                     String responseString = s3WorkspaceService.getContent(bucketName, fileName);
                     List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
                     portPairGenerator.createPortPairs(canonicalSchedules);
-                    informationLogger.addInfoLog(String.format("Successfully processed file: %s", fileName));
+                    informationLogger.addLog(String.format("Successfully processed file: %s", fileName));
                     result = true;
                 } catch (Exception ex) {
-                    informationLogger.addErrorLog(String.format("Failed processed file:%s, due to error \n%s", fileName, ExceptionUtils.getStackTrace(ex)));
+                    informationLogger.addLog(String.format("Failed processed file:%s", fileName));
+                    log.error("Failure due to ", ex);
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
-                        informationLogger.addInfoLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
+                        informationLogger.addLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
                         String logPath = getLogPath(projections, processDate, config.getS3LogPath());
                         String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
                         publishCloseRunEvent(metaData, startRunEvent, result, key);
