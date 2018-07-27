@@ -71,7 +71,7 @@ public class OceanScheduleLoaderTask {
                 Map<String, String> projections = new HashMap<>();
                 try {
                     metaData = getMetaData(message);
-                    informationLogger.addInfoLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
+                    informationLogger.addLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
                     runId = UUID.randomUUID().toString();
                     if (metaData.getProjections() != null) {
                         projections = metaData.getProjections();
@@ -83,16 +83,16 @@ public class OceanScheduleLoaderTask {
                     informationLogger.addInfoLog(String.format("Start Event - Loader Published with RunID: %s", runId));
                     messageId = getMessageId(metaData);
                     scac = getScac(projections, messageId);
-                    informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
+                    informationLogger.addLog(String.format("Processing scac: %s", scac));
                     transshipmentAndUploadTask.process(scac);
                     result = true;
 
                 } catch (Exception ex) {
-                    informationLogger.addErrorLog(String.format("Exception processing OS loader due to exception: %s", ExceptionUtils.getStackTrace(ex)));
+                    informationLogger.addLog(String.format("Exception processing OS loader due to exception: %s", ExceptionUtils.getStackTrace(ex)));
                     exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
                 } finally {
                     if (metaData != null && startRunEvent != null) {
-                        informationLogger.addInfoLog(String.format("Close Event - Loader Published with RunID: %s", runId));
+                        informationLogger.addLog(String.format("Close Event - Loader Published with RunID: %s", runId));
                         S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
                         String logPath = getLogPath(projections, processDate, s3Config.getS3LogPath());
                         String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);

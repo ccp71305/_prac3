@@ -92,21 +92,21 @@ public class OceanScheduleStagingProcessorTask {
             }
             initialMetaData = buildInitialMetaData(rootWorkflowId, projections);
             startRunEvent = publishStartRunEvent(initialMetaData, message, runId);
-            informationLogger.addInfoLog(String.format("Start Event - Staging Published with RunID: %s", runId));
+            informationLogger.addLog(String.format("Start Event - Staging Published with RunID: %s", runId));
             publishStartWorkflowEvent(initialMetaData, message, workflowResult);
-            informationLogger.addInfoLog(String.format("Workflow Event - Staging Published with RootWorkflowID: %s", rootWorkflowId));
+            informationLogger.addLog(String.format("Workflow Event - Staging Published with RootWorkflowID: %s", rootWorkflowId));
             messageId = getMessageId(metaData);
             scac = getScac(projections, messageId);
-            informationLogger.addInfoLog(String.format("Processing scac: %s", scac));
+            informationLogger.addLog(String.format("Processing scac: %s", scac));
             stagedPortPairProcessor.process(scac);
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format("Exception processing OS staging due to exception: %s", ExceptionUtils.getStackTrace(ex)));
+            informationLogger.addLog(String.format("Exception processing OS staging due to exception: %s", ExceptionUtils.getStackTrace(ex)));
             exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
         } finally {
             if (metaData != null && startRunEvent != null) {
-                informationLogger.addInfoLog(String.format("Close Event - Staging Published with RunID: %s", runId));
+                informationLogger.addLog(String.format("Close Event - Staging Published with RunID: %s", runId));
                 S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
                 String logPath = getLogPath(projections, processDate, s3Config.getS3LogPath());
                 String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);

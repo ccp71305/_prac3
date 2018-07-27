@@ -36,7 +36,7 @@ logging:
 
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c{0}: %msg%n"
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
