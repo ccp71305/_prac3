@@ -155,7 +155,7 @@ public class UserService {
     public List<UserCompany> addUserCompanies(User requestingUser, List<UserCompany> userCompanies, Set<String> legacyRoles) {
         try {
             log.info("Starting Linking Companies for User: " + requestingUser.getUserId());
-
+            String requestingUserLogin = requestingUser.getLoginName();
             requestingUser.setLegacyRoles(legacyRoles);
 
             Map<Integer, Integer> legacyUserCompanyMap = getLegacyUsersForUserMap(requestingUser);
@@ -172,10 +172,12 @@ public class UserService {
                 } else {
                     if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
                         log.info("Company Linked in Network, Creating in Legacy: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        requestingUser.setLoginName(requestingUserLogin);
                         createLegacyUserForCompany(requestingUser, userCompany);
                     } else {
                         log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
                         userCompany.setUserId(requestingUser.getUserId());
+                        requestingUser.setLoginName(requestingUserLogin);
                         userDao.addUserCompany(userCompany);
                         createLegacyUserForCompany(requestingUser, userCompany);
                     }
@@ -255,11 +257,7 @@ public class UserService {
             user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
 
-        if (!(user.isLegacyUser())) {
-            prepareUser(loginName, user);
-        }
-
-        return user;
+        return prepareUser(user);
     }
 
     public User getUserById(int userId) throws WebApplicationException {
@@ -275,20 +273,19 @@ public class UserService {
             user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
 
-        if (!(user.isLegacyUser())) {
-            prepareUser(user.getLoginName(), user);
-        }
-
-        return user;
+        return prepareUser(user);
     }
 
-    private void prepareUser(String loginName, User user) {
-        setPreferredCompany(user);
-        setUserEntitlementsAndRoles(user);
-        user.setPassword(null);
-        user.setId(user.getUserId().toString());
-        user.setChannel(WEB_CHANNEL);
-        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+    private User prepareUser(User user) {
+        if (!(user.isLegacyUser())) {
+            setPreferredCompany(user);
+            setUserEntitlementsAndRoles(user);
+            user.setPassword(null);
+            user.setId(user.getUserId().toString());
+            user.setChannel(WEB_CHANNEL);
+            user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        }
+        return user;
     }
 
     private void setPreferredCompany(User user) {
@@ -478,6 +475,7 @@ public class UserService {
     }
 
     public void sendActivationEmail(User newUser) {
+        System.out.println(newUser);
         Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
 
         String landingPage = determineLandingPage(newUser);
@@ -533,6 +531,7 @@ public class UserService {
             }
 
             try {
+                System.out.println(password + " " + user.getPassword());
                 if (cryptoLib.verifyHash(password, user.getPassword())) {
                     resetLoginFailCounter(loginName);
                     return user;

@@ -175,7 +175,7 @@ public interface UserMapper {
     @Update("Update Network.User set userStatus = 'LOCKED_OUT' where login = #{loginName} and loginFailure >= 10")
     void lockUser(String loginName);
 
-    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM' where login = #{loginName}")
+    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
 
     @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
