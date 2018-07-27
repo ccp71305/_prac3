@@ -76,8 +76,8 @@ serviceDiscovery:
       path:
       queryParams:
       headers:
-        client_id: oceanschedules
-        client_secret: ossecret
+        client_id: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientid}
+        client_secret: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientsecret}
         grant_type: client_credentials
       payload:
       authorizationRequired: false
