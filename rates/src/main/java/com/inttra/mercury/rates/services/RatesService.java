@@ -86,18 +86,21 @@ public class RatesService {
         aCharge1.setCode("BAF");
         aCharge1.setName("Bunker Adjustment");
         aCharge1.setCost(328.0);
+        aCharge1.setRateBasis(RateBasisType.CONTAINER);
         aCharge1.setCurrencyCode(CurrencyCodeType.USD);
 
         Charge aCharge2= new Charge();
         aCharge2.setCode("CUC");
         aCharge2.setName("Chasis Charge");
         aCharge2.setCost(70.0);
+        aCharge2.setRateBasis(RateBasisType.CONTAINER);
         aCharge2.setCurrencyCode(CurrencyCodeType.USD);
 
         Charge aCharge3= new Charge();
         aCharge3.setCode("PSS");
         aCharge3.setName("Port Security Fee");
         aCharge3.setCost(70.0);
+        aCharge3.setRateBasis(RateBasisType.CONTAINER);
         aCharge3.setCurrencyCode(CurrencyCodeType.USD);
 
         List<Charge> cList = aRate1.getCharges();
