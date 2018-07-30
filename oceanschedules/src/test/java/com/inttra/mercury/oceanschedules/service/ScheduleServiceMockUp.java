@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
@@ -51,9 +50,9 @@ public class ScheduleServiceMockUp extends MockUpBase {
                 return populateDummyQueryParams();
             }
         };
-        new MockUp<NetworkParticipantClient>() {
+        new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
+            List<CarrierData> getCarriers() {
                 return getCarrierDataList();
             }
         };

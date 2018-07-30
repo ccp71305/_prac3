@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -18,7 +17,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-
 /**
  * Test class for the CarrierApiBuilderService
  */
@@ -28,7 +26,7 @@ public class CarrierApiBuilderServiceTest {
     private CarrierApiBuilderServiceMockUp apiBuilderServiceMockUp;
 
     @Mocked
-    private NetworkParticipantClient networkParticipantClient;
+    private CarrierService carrierService;
 
     @Mocked
     private ServiceLocator serviceLocator;
@@ -41,7 +39,7 @@ public class CarrierApiBuilderServiceTest {
     @Before
     public void setUp() {
         apiBuilderServiceMockUp = new CarrierApiBuilderServiceMockUp();
-        apiBuilderService = new CarrierApiBuilderService(networkParticipantClient, serviceLocator, apiAggregationStrategy);
+        apiBuilderService = new CarrierApiBuilderService(carrierService, serviceLocator, apiAggregationStrategy);
     }
 
     /**
