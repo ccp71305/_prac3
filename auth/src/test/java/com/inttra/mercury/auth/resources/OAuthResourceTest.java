@@ -122,8 +122,8 @@ public class OAuthResourceTest {
         clientService = databaseRule.getInstance(ClientService.class);
         OktaUserService oktaUserService = mock(OktaUserService.class);
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
-        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
-                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class), mock(PasswordValidationService.class));
+        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
+                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib());
         rolesDao = databaseRule.getInstance(RolesDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);
@@ -143,7 +143,7 @@ public class OAuthResourceTest {
               .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).entitlements(new HashSet<>(Collections.singleton("Entitlement"))).build());
 
         oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
@@ -153,7 +153,7 @@ public class OAuthResourceTest {
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, oktaAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService))
+          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService))
           .addResource(new TestRedirectResource())
           .build();
 

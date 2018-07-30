@@ -119,6 +119,8 @@ public class TokenService {
             if (token.getTokenExpiryType().equals(INACTIVITY_TIMEOUT)) {
                 tokenDao.updateToken(token);
             }
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
         return token;
     }

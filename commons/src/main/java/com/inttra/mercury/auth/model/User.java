@@ -60,6 +60,11 @@ public class User extends InttraPrincipal {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastLogin;
 
+    private Integer loginFailure;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date firstFailure;
+
     private String userStatus;
 
     private String userOfacStatus;
@@ -85,7 +90,7 @@ public class User extends InttraPrincipal {
                 String taxId, String vatId, Address address, String position, String department, String preferredLanguage,
                 Set<String> entitlements, Set<String> roles, Set<String> legacyRoles, Set<Integer> linkedCompanies,
                 int lastLegalAgreementId, Date lastLegalAgreementDate,
-                Date lastLogin, String userStatus, String userOfacStatus, boolean legacyUser,
+                Date lastLogin, Integer loginFailure, Date firstFailure, String userStatus, String userOfacStatus, boolean legacyUser,
                 String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated) {
         this.userId = userId;
         this.legacyUserId = legacyUserId;
@@ -115,6 +120,8 @@ public class User extends InttraPrincipal {
         this.lastLegalAgreementId = lastLegalAgreementId;
         this.lastLegalAgreementDate = lastLegalAgreementDate;
         this.lastLogin = lastLogin;
+        this.loginFailure = loginFailure;
+        this.firstFailure = firstFailure;
         this.userStatus = userStatus;
         this.userOfacStatus = userOfacStatus;
         this.legacyUser = legacyUser;

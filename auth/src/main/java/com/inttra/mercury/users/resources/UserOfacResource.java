@@ -26,6 +26,9 @@ import java.util.List;
 @Slf4j
 public class UserOfacResource {
 
+    private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
+    private static final String USER_STATUS_STAGED = "STAGED";
+
     private final UserDao persistenceLayer;
     private final UserService userService;
 
@@ -59,7 +62,12 @@ public class UserOfacResource {
         ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
         ofacStatus.setLastModifiedBy(loggedInUser.getId());
         persistenceLayer.updateUserOfacStatus(ofacStatus);
-        userService.sendActivationEmail(userService.getUserById(userId));
+        User user = userService.getUserById(userId);
+        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+            userService.unsuspendUser(user.getLoginName());
+        } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
+            userService.sendActivationEmail(user);
+        }
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 
@@ -85,9 +93,15 @@ public class UserOfacResource {
         user.setSurName(userOfacStatus.getSurName());
         user.setMiddleName(userOfacStatus.getMiddleName());
         userService.updateUser(userId, user);
-        userService.sendActivationEmail(user);
 
-        userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+            userService.unsuspendUser(user.getLoginName());
+            userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+        } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
+            userService.sendActivationEmail(user);
+            userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
+        }
+
         userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getId()));
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());

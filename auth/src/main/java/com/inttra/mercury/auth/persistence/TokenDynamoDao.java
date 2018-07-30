@@ -58,7 +58,7 @@ public class TokenDynamoDao extends DynamoDBCrudRepository<TokenWrapper, DynamoH
 
     @Override
     public List<Token> getActiveOneTimeTokensForUser(String principalId) {
-        List<TokenWrapper> tokenWrappers = query(principalId,"principalId = :hashKeyValue");
+        List<TokenWrapper> tokenWrappers = query(TokenWrapper.TOKEN_PRINCIPAL_ID, principalId, null,"principalId = :hashKeyValue");
         return tokenWrappers
                 .stream()
                 .map(s -> findOne(s).map(x -> x.getToken()).orElse(null))

@@ -14,6 +14,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -76,9 +77,9 @@ public class MenuResourceTest {
 
         UserDao userDao = databaseRule.getInstance(UserDao.class);
         UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class),
-                oktaUserService, mock(PTUIUserService.class), ptuiUserMgmtService , mock(TokenService.class),
+                mock(PTUIUserService.class), ptuiUserMgmtService , mock(TokenService.class),
                 mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class),
-                mock(PasswordValidationService.class));
+                mock(PasswordValidationService.class), new CryptoLib());
 
         menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService);
 
