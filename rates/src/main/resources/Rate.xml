@@ -26,6 +26,9 @@
   <rate:BaseRate>2000</rate:BaseRate>
   <rate:BaseRateCurrency>USD</rate:BaseRateCurrency>
   <rate:ContainerType>22G0</rate:ContainerType>
+  <rate:CommodityCategory>
+    <rate:CommodityCategoryKind>FAK</rate:CommodityCategoryKind>
+  </rate:CommodityCategory>
   <rate:RateBasis>PerContainer</rate:RateBasis>
   <rate:CalculationType>Fixed</rate:CalculationType>
   <rate:Comments>Placeholder for Comments</rate:Comments>
