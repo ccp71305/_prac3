@@ -1,19 +1,16 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.common.collect.Sets;
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import mockit.Mock;
 import mockit.MockUp;
 import org.assertj.core.util.Lists;
@@ -45,9 +42,9 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
                 apiServices.add(getInttraFallBackResource());
             }
         };
-        new MockUp<NetworkParticipantClient>() {
+        new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
+            List<CarrierData> getCarriers() {
                 return getCarrierDataList();
             }
         };
@@ -73,9 +70,9 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
                 apiServices.add(getInttraFallBackResource());
             }
         };
-        new MockUp<NetworkParticipantClient>() {
+        new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
+            List<CarrierData> getCarriers() {
                 return getCarrierDataList();
             }
         };
@@ -101,9 +98,9 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
                 apiServices.add(getInttraFallBackResource());
             }
         };
-        new MockUp<NetworkParticipantClient>() {
+        new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
+            List<CarrierData> getCarriers() {
                 return getCarrierDataList();
             }
         };
@@ -128,14 +125,17 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
             }
 
             @Mock
-            Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Map<String, Object> queryParams, ServiceDiscoveryConfig serviceDiscoveryConfig) {
+            Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Map<String, Object> queryParams,
+                    ServiceDiscoveryConfig serviceDiscoveryConfig) {
                 return Sets.newHashSet(serviceDiscoveryConfig);
             }
         };
-        new MockUp<NetworkParticipantClient>() {
+        new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarrierDataByScacs(List<String> requestedScacCodes) {
-                return Lists.newArrayList(new CarrierData(), new CarrierData());
+            List<CarrierData> getCarriers() {
+                CarrierData carrierData = new CarrierData();
+                carrierData.setScacCode("scac");
+                return Lists.newArrayList(carrierData);
             }
         };
     }
