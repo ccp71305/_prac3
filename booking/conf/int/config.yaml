@@ -46,7 +46,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+    clientSecret: UltraSecretKey 
+     #${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: network-participants
@@ -94,13 +95,13 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
-    - type: log
-      logger: metrics
-      includes:
-        - com.inttra.mercury.booking.resources.SearchResource.*
-        - com.inttra.mercury.booking.elasticsearch.Searcher.*
-        - com.inttra.mercury.booking.elasticsearch.Indexer.*
-      useRegexFilters: true
+#    - type: log
+#      logger: metrics
+#      includes:
+#        - com.inttra.mercury.booking.resources.SearchResource.*
+#        - com.inttra.mercury.booking.elasticsearch.Searcher.*
+#        - com.inttra.mercury.booking.elasticsearch.Indexer.*
+#      useRegexFilters: true
 
 
 dynamoDbConfig:

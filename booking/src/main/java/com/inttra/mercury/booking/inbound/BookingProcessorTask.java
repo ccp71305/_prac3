@@ -2,11 +2,22 @@ package com.inttra.mercury.booking.inbound;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingDeque;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import ch.qos.logback.core.util.ExecutorServiceUtil;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.BeanDescription;
@@ -70,6 +81,8 @@ public class BookingProcessorTask {
     private PartyLocator partyLocator;
     private OutboundService outboundService;
     private EventLogger eventLogger;
+    final ThreadPoolExecutor executor;
+
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
@@ -79,167 +92,174 @@ public class BookingProcessorTask {
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
         this.eventLogger = eventLogger;
+
+        this.executor = new ThreadPoolExecutor(3,3, 30, 
+                TimeUnit.SECONDS, new LinkedBlockingQueue<>(3), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+    
+    public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+        return executor.submit(() -> {execute(messages, successCallback);});
     }
 
-    public boolean process(List<Message> messages) {
+    private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
-        if (messages != null && !messages.isEmpty()) {
-            for (Message message : messages) {
-                MetaData metaData = null;
-                try {
-                    metaData = Json.fromJsonString(message.getBody(), MetaData.class);
-                    String bucketName = metaData.getBucket();
-                    String fileName = metaData.getFileName();
-                    String responseString;
-                    String annotations = "";
+        for (Message message : messages) {
+            MetaData metaData = null;
+            try {
+                metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+                String bucketName = metaData.getBucket();
+                String fileName = metaData.getFileName();
+                String responseString;
+                String annotations = "";
 
-                    log.debug("Metadata: " + Json.toJsonString(metaData));
-                    String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
-                    log.debug("ContextCode: " + contextCode);
+                log.debug("Metadata: " + Json.toJsonString(metaData));
+                String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
+                log.debug("ContextCode: " + contextCode);
 
-                    Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
+                Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
-                    if (isStructuralError) {
-                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON));
-                        log.debug("ResponseString" + responseString);
-                        annotations = s3WorkspaceService.getContent(bucketName, fileName);
-                        log.debug("Annotations" + annotations);
-                    } else {
-                        responseString = s3WorkspaceService.getContent(bucketName, fileName);
-                        log.debug("ResponseString" + responseString);
-                    }
+                if (isStructuralError) {
+                    responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON));
+                    log.debug("ResponseString" + responseString);
+                    annotations = s3WorkspaceService.getContent(bucketName, fileName);
+                    log.debug("Annotations" + annotations);
+                } else {
+                    responseString = s3WorkspaceService.getContent(bucketName, fileName);
+                    log.debug("ResponseString" + responseString);
+                }
 
-                    /**
-                     * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
-                     * respectively. If this is no longer the case this should be reworked to catch
-                     * parse exception thrown from Json.fromJsonString method and then serialize Cancel/Decline
-                     */
-                    List<ValidationError> errors;
-                    switch (contextCode) {
-                        case RAC:
-                            errors = new ArrayList<>();
-                            BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
+                /**
+                 * The below code relies on the fact that Cancel/Decline are subsets of BookingRequestContract/PendingConfirmContract
+                 * respectively. If this is no longer the case this should be reworked to catch
+                 * parse exception thrown from Json.fromJsonString method and then serialize Cancel/Decline
+                 */
+                List<ValidationError> errors;
+                switch (contextCode) {
+                    case RAC:
+                        errors = new ArrayList<>();
+                        BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
-                            // exit for legacy bookings
-                            if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
-                                return true;
-                            }
+                        // exit for legacy bookings
+                        if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
+                            successCallback.accept(message);
+                            return;
+                        }
 
-                            //Throw error for struct validations
-                            if (isStructuralError) {
-                                throw new StructuralValidationException(responseString, annotations, customerRequest);
-                            }
-                            switch (customerRequest.getBookingStateValue()) {
-                                case REQUEST:
-                                    if (!errors.isEmpty()) {
-                                        throw new BookingValidationException(responseString, errors, customerRequest, null);
+                        //Throw error for struct validations
+                        if (isStructuralError) {
+                            throw new StructuralValidationException(responseString, annotations, customerRequest);
+                        }
+                        switch (customerRequest.getBookingStateValue()) {
+                            case REQUEST:
+                                if (!errors.isEmpty()) {
+                                    throw new BookingValidationException(responseString, errors, customerRequest, null);
+                                }
+                                applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
+                                break;
+                            case AMEND:
+                                if (!errors.isEmpty()) {
+                                    throw new BookingValidationException(responseString, errors, customerRequest, null);
+                                }
+                                applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
+                                break;
+                            case CANCEL:
+                                errors.clear();
+                                CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
+                                if (!errors.isEmpty()) {
+                                    throw new BookingValidationException(responseString, errors, cancelMessage, null);
+                                }
+                                applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
+                                break;
+                            default:
+                                throw new InternalException("In context: " + contextCode +
+                                        ", unrecognized message: " + responseString);
+                        }
+                        break;
+                    case CPD:
+                        errors = new ArrayList<>();
+                        ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+
+                        // exit for legacy bookings
+                        if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
+                            successCallback.accept(message);
+                            return;
+                        }
+
+                        if (carrierRequest.getBookingState() != null) {
+                            switch (carrierRequest.getBookingState()) {
+                                case CONFIRM:
+                                    //Throw error for struct validations
+                                    if (isStructuralError) {
+                                        throw new StructuralValidationException(responseString, annotations, carrierRequest);
                                     }
-                                    applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
-                                    break;
-                                case AMEND:
                                     if (!errors.isEmpty()) {
-                                        throw new BookingValidationException(responseString, errors, customerRequest, null);
+                                        throw new BookingValidationException(responseString, errors, carrierRequest, null);
                                     }
-                                    applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
                                     break;
-                                case CANCEL:
+                                case PENDING:
+                                    //Throw error for struct validations
+                                    if (isStructuralError) {
+                                        throw new StructuralValidationException(responseString, annotations, carrierRequest);
+                                    }
+                                    if (!errors.isEmpty()) {
+                                        throw new BookingValidationException(responseString, errors, carrierRequest, null);
+                                    }
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
+                                    break;
+                                case REPLACE:
+                                    applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
+                                    break;
+                                case DECLINE:
                                     errors.clear();
-                                    CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
-                                    if (!errors.isEmpty()) {
-                                        throw new BookingValidationException(responseString, errors, cancelMessage, null);
+                                    DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
+                                    //Throw error for struct validations
+                                    if (isStructuralError) {
+                                        throw new StructuralValidationException(responseString, annotations, declineMessage);
                                     }
-                                    applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
+                                    if (!errors.isEmpty()) {
+                                        throw new BookingValidationException(responseString, errors, declineMessage, null);
+                                    }
+                                    applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
                                     break;
                                 default:
                                     throw new InternalException("In context: " + contextCode +
                                             ", unrecognized message: " + responseString);
                             }
-                            break;
-                        case CPD:
-                            errors = new ArrayList<>();
-                            ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
-
-                            // exit for legacy bookings
-                            if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
-                                return true;
-                            }
-
-                            if (carrierRequest.getBookingState() != null) {
-                                switch (carrierRequest.getBookingState()) {
-                                    case CONFIRM:
-                                        //Throw error for struct validations
-                                        if (isStructuralError) {
-                                            throw new StructuralValidationException(responseString, annotations, carrierRequest);
-                                        }
-                                        if (!errors.isEmpty()) {
-                                            throw new BookingValidationException(responseString, errors, carrierRequest, null);
-                                        }
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
-                                        break;
-                                    case PENDING:
-                                        //Throw error for struct validations
-                                        if (isStructuralError) {
-                                            throw new StructuralValidationException(responseString, annotations, carrierRequest);
-                                        }
-                                        if (!errors.isEmpty()) {
-                                            throw new BookingValidationException(responseString, errors, carrierRequest, null);
-                                        }
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
-                                        break;
-                                    case REPLACE:
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
-                                        break;
-                                    case DECLINE:
-                                        errors.clear();
-                                        DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
-                                        //Throw error for struct validations
-                                        if (isStructuralError) {
-                                            throw new StructuralValidationException(responseString, annotations, declineMessage);
-                                        }
-                                        if (!errors.isEmpty()) {
-                                            throw new BookingValidationException(responseString, errors, declineMessage, null);
-                                        }
-                                        applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
-                                        break;
-                                    default:
-                                        throw new InternalException("In context: " + contextCode +
-                                                ", unrecognized message: " + responseString);
-                                }
-                            }
-                            break;
-                        default:
-                            throw new InternalException(("Unrecognized context code: " + responseString));
-                    }
-                } catch (StructuralValidationException e) {
-                    log.error("Edi Validation Exception occurred in processing message: ", e);
-                    outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
-                } catch (AuthorizationException e) {
-                    log.error("Authorization Exception occurred in processing message: ", e);
-                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
-                } catch (BookingNotFoundException e) {
-                    log.error("Booking Not Found Exception occurred in processing message: ", e);
-                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
-                } catch (ResolutionException e) {
-                    log.error("Authorization Exception occurred in processing message: ", e);
-                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
-                } catch (BookingValidationException e) {
-                    log.error("Validation Exception occurred in processing message: ", e);
-                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
-                            validationErrorsToResponse(e.getErrors()), metaData);
-                } catch (StateTransitionException e) {
-                    log.error(e.getMessage());
-                    outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
-                } catch (InternalException e) {
-                    log.error(e.getMessage());
-                    outboundService.processInternalError(e.getContract(), e, metaData);
-                } catch (Exception e) {
-                    log.error("Unexpected exception occurred", e);
-                    InternalException internalException = new InternalException("Unexpected exception occurred.", e);
-                    outboundService.processInternalError(null, internalException, metaData);
+                        }
+                        break;
+                    default:
+                        throw new InternalException(("Unrecognized context code: " + responseString));
                 }
+                successCallback.accept(message);
+            } catch (StructuralValidationException e) {
+                log.error("Edi Validation Exception occurred in processing message: ", e);
+                outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
+            } catch (AuthorizationException e) {
+                log.error("Authorization Exception occurred in processing message: ", e);
+                outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+            } catch (BookingNotFoundException e) {
+                log.error("Booking Not Found Exception occurred in processing message: ", e);
+                outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+            } catch (ResolutionException e) {
+                log.error("Authorization Exception occurred in processing message: ", e);
+                outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+            } catch (BookingValidationException e) {
+                log.error("Validation Exception occurred in processing message: ", e);
+                outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
+                        validationErrorsToResponse(e.getErrors()), metaData);
+            } catch (StateTransitionException e) {
+                log.error(e.getMessage());
+                outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
+            } catch (InternalException e) {
+                log.error(e.getMessage());
+                outboundService.processInternalError(e.getContract(), e, metaData);
+            } catch (Exception e) {
+                log.error("Unexpected exception occurred", e);
+                InternalException internalException = new InternalException("Unexpected exception occurred.", e);
+                outboundService.processInternalError(null, internalException, metaData);
             }
         }
-        return true;
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
@@ -268,8 +288,9 @@ public class BookingProcessorTask {
     protected <T> T convertFromJson(String json, Class<T> type) {
         return Json.fromJsonString(json, type);
     }
+        
 
-    @FunctionalInterface
+        @FunctionalInterface
     public interface BookingServiceFunction<T extends Contract> {
         BookingResult accept(InttraPrincipal t, T u, Channel v, MetaData m);
     }
@@ -319,6 +340,6 @@ public class BookingProcessorTask {
         JsonParser parser = factory.createParser(receivedMessage);
         return mapper.readValue(parser, contractType);
     }
-
+    
 }
 
