@@ -1131,23 +1131,23 @@
                 {{~#equals 'RequestedDoorDeliveryDate' haulageDateType }}
                     REQUESTED DOOR DELIVERY DATE
                 {{~else equals 'EmptyPositioningDate' haulageDateType }}
-                    EMPTY CONTAINER REQUESTED POSITIONING DATE
+                    REQUESTED EMPTY POSITIONING DATE
                 {{~else equals 'FullPickUpDateTime' haulageDateType }}
-                    FULL CONTAINER REQUESTED PICK-UP DATE
+                    REQUESTED FULL PICK-UP DATE
                 {{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}
                     REQUESTED POSITION STOP-OFF DATE
                 {{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}
                     EMPTY CONTAINER REQUESTED PICK-UP DATE
                 {{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}
-                    ESTIMATED DOOR DELIVERY DATE
+                    REQUESTED DELIVERY DATE
                 {{~else equals 'EarliestDropOffDate' haulageDateType }}
-                    EARLIEST DROP-OFF DATE
+                    EARLIEST DELIVERY DATE
                 {{~else equals 'ClosingDate' haulageDateType }}
-                    CLOSING DATE
+                    LATEST DELIVERY DATE (CLOSING DATE)
                 {{~else equals 'EmptyPickupDate' haulageDateType }}
-                    EMPTY PICK-UP DATE
+                    REQUESTED EMPTY PICK-UP DATE
                 {{~else equals 'StopOffPositioningDate' haulageDateType }}
-                    STOP-OFF POSITIONING DATE
+                    REQUESTED POSITIONING DATE
                 {{~/equals }}
                 </strong>
                 <br/>
