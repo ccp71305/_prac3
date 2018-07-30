@@ -5,7 +5,7 @@
       "must": [
         {
           "match": {
-            "workflowId.keyword": {
+            "workflowId": {
               "query": "workflowId",
               "operator": "OR",
               "prefix_length": 0,

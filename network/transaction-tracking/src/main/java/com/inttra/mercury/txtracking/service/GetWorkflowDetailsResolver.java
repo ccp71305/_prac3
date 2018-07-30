@@ -50,7 +50,7 @@ public class GetWorkflowDetailsResolver {
                 EventStoreConstants.TOKENS
         }, new String[]{});
         BoolQueryBuilder b = QueryBuilders.boolQuery();
-        b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID + EventStoreConstants.KEYWORD,
+        b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,
                 request.getWorkflowId()));
         searchSourceBuilder.query(b);
         return searchSourceBuilder;
