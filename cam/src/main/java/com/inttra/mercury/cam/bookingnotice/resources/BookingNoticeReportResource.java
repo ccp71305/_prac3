@@ -33,7 +33,7 @@ import java.time.format.ResolverStyle;
 @Slf4j
 @Api(value = "Booking Notice Report API")
 public class BookingNoticeReportResource {
-    private static final String FILE_NAME_FOR_DATE = "dd_mm_yyyy";
+    private static final String FILE_NAME_FOR_DATE = "dd_MM_yyyy";
     private final TenantContextFactory tenantContextFactory;
     private final BookingNoticeReportService bookingNoticeReportService;
 
@@ -57,7 +57,7 @@ public class BookingNoticeReportResource {
             String fileName = DateTimeFormatter.ofPattern(FILE_NAME_FOR_DATE).format(date);
 
             return Response.ok(fileStream, MediaType.APPLICATION_OCTET_STREAM)
-                    .header("Content-Disposition", "attachment;filename=report_" + fileName + ".xlsx")
+                    .header("Content-Disposition", "attachment;filename=" + fileName + ".xlsx")
                     .build();
 
         } catch (DateTimeParseException e) {
