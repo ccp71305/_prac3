@@ -23,7 +23,7 @@ public class GetWorkflowsResolver {
     private static final String TO_DATE_TIME = "toDateTime";
     private static final String FROM = "from";
     private static final String SIZE = "size";
-    private static final List<String> STATIC_FIELDS = Arrays.asList(FROM_DATE_TIME, TO_DATE_TIME, EventStoreConstants.WORKFLOW_ID, FROM, SIZE);
+    private static final List<String> STATIC_FIELDS = Arrays.asList(FROM_DATE_TIME, TO_DATE_TIME, FROM, SIZE);
     private static final String[] EXCLUDE_FIELDS = new String[]{"es_metadata_id", "dropOffQueue", "nextRetry"};
 
     SearchSourceBuilder buildESRequestToGetWorkflowList(GetWorkflowsRequest getWorkflowsRequest) {
@@ -65,10 +65,6 @@ public class GetWorkflowsResolver {
     private void addStaticQueryParams(MultivaluedMap<String, String> queryParams, BoolQueryBuilder queryBuilder) {
         String fromDateTime = queryParams.getFirst(FROM_DATE_TIME);
         String toDateTime = queryParams.getFirst(TO_DATE_TIME);
-        if (queryParams.containsKey(EventStoreConstants.WORKFLOW_ID)) {
-            queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.WORKFLOW_ID,
-                    queryParams.getFirst(EventStoreConstants.WORKFLOW_ID));
-        }
         QueryBuilderUtil.addDateRange(queryBuilder, EventStoreConstants.START_TIMESTAMP, fromDateTime,
                 toDateTime);
     }
