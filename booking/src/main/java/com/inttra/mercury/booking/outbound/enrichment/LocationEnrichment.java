@@ -27,7 +27,7 @@ public class LocationEnrichment {
     }
 
     public void enrichTransactionLocations(
-        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean resolveAlias) {
         try {
 
             if (contract.getTransactionLocations() != null) {
@@ -40,7 +40,7 @@ public class LocationEnrichment {
                                 contract.getTransactionLocations().get(index),
                                 enrichedAttributes,
                                 ownerNetworkParticipantId,
-                                needAliasResolution));
+                                resolveAlias));
                 }
             }
         } catch (Exception ex) {
@@ -49,20 +49,20 @@ public class LocationEnrichment {
     }
 
     public void enrichTransportLegLocations(Contract contract, EnrichedAttributes enrichedAttributes,
-                                            Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+                                            Integer ownerNetworkParticipantId, boolean resolveAlias) {
         contract.calcTrasnportLegs().forEach(
                 transportLeg -> {
-                    enrichLocation(transportLeg.getStartLocation(),enrichedAttributes, ownerNetworkParticipantId, needAliasResolution);
-                    enrichLocation(transportLeg.getEndLocation(), enrichedAttributes, ownerNetworkParticipantId, needAliasResolution);
+                    enrichLocation(transportLeg.getStartLocation(),enrichedAttributes, ownerNetworkParticipantId, resolveAlias);
+                    enrichLocation(transportLeg.getEndLocation(), enrichedAttributes, ownerNetworkParticipantId, resolveAlias);
                 });
     }
 
     public void enrichChargeLocations(Contract contract, EnrichedAttributes enrichedAttributes,
-                                      Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+                                      Integer ownerNetworkParticipantId, boolean resolveAlias) {
         contract.getTransactionParties().forEach(transactionParty -> {
             if(transactionParty.getCharges() != null){
                 transactionParty.getCharges().forEach(charge -> {
-                    enrichLocation(charge.getChargeLocation(),enrichedAttributes,ownerNetworkParticipantId, needAliasResolution);
+                    enrichLocation(charge.getChargeLocation(),enrichedAttributes,ownerNetworkParticipantId, resolveAlias);
                 });
             }
         });
@@ -70,7 +70,7 @@ public class LocationEnrichment {
     }
 
     private Location enrichLocation(
-        Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+        Location location, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean resolveAlias) {
         if(location != null) {
             LocationAdditionalInfo locationAdditionalInfo = enrichedAttributes.getLocationAdditionalInfoForLocation(location).orElse(null);
             if (locationAdditionalInfo != null && locationAdditionalInfo.isResolved()) {
@@ -84,7 +84,7 @@ public class LocationEnrichment {
                     location.setCountry(getCountryFromGeography(locationAdditionalInfo.getGeography()));
                 }
 
-                if(needAliasResolution) {
+                if(resolveAlias) {
                     location.setLocationResolvedAlias(getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId));
                 }
             }

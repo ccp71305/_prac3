@@ -493,12 +493,12 @@ public class OutboundServiceImpl implements OutboundService {
 
 
     private <T extends Contract> Contract enrich(T contract, EnrichedAttributes enrichedAttributes, Integer networkParticipantId,
-                                                 boolean convertContainerCodes, boolean needPartyAliasResolution, boolean needLocationAliasResolution) {
+                                                 boolean convertContainerCodes, boolean resolvePartyAlias, boolean resolveLocationAlias) {
         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
 
         // enrichment for party
         enrichmentService.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId,
-            convertContainerCodes, needPartyAliasResolution, needLocationAliasResolution);
+            convertContainerCodes, resolvePartyAlias, resolveLocationAlias);
         log.info("enrichment completed for participantId : {} ", networkParticipantId);
         return copyOfContract;
     }

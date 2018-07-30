@@ -30,7 +30,7 @@ public class PartyEnrichment {
     }
 
     public void enrichTransactionParties(
-        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean resolvePartyAlias) {
         try {
 
             for (int index = 0; index < contract.getTransactionParties().size(); index++) {
@@ -41,7 +41,7 @@ public class PartyEnrichment {
                         enrichParty(
                             contract.getTransactionParties().get(index),
                             enrichedAttributes,
-                            ownerNetworkParticipantId, needAliasResolution));
+                            ownerNetworkParticipantId, resolvePartyAlias));
             }
         } catch (Exception ex) {
             throw ex;
@@ -49,7 +49,7 @@ public class PartyEnrichment {
     }
 
     public void enrichHaulageParties(
-    		Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+    		Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean resolvePartyAlias) {
     	contract.calcEquipment().forEach(equipment -> {
     		if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
     			equipment.getHaulage().getPoints().forEach(haulagePoint -> {
@@ -58,7 +58,7 @@ public class PartyEnrichment {
     							enrichParty(
     									haulagePoint.getHaulageParty(),
     									enrichedAttributes,
-    									ownerNetworkParticipantId, needAliasResolution));
+    									ownerNetworkParticipantId, resolvePartyAlias));
     				}
     			});
     		}
@@ -66,7 +66,7 @@ public class PartyEnrichment {
     }
 
     private TransactionParty enrichParty(TransactionParty party, EnrichedAttributes enrichedAttributes,
-        Integer ownerNetworkParticipantId, boolean needAliasResolution) {
+        Integer ownerNetworkParticipantId, boolean resolvePartyAlias) {
         Optional<TransactionParty> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.calcPartyRole());
 
         // Commenting the below since IB resolution is not completed -- hemanth
@@ -92,7 +92,7 @@ public class PartyEnrichment {
                 party.setPartyINTTRACompanyId(resolvedParty.get().getPartyINTTRACompanyId());
             }
 
-            if(needAliasResolution) {
+            if(resolvePartyAlias) {
                 party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
             }
         }

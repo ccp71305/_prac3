@@ -32,23 +32,23 @@ public class EnrichmentService {
                                    EnrichedAttributes enrichedAttributes,
                                    Integer ownerNetworkParticipantId,
                                    boolean convertContainerCodes,
-                                   boolean needPartyAliasResolution,
-                                   boolean needLocationAliasResolution) {
+                                   boolean resolvePartyAlias,
+                                   boolean resolveLocationAlias) {
 
         // transaction party enrichment
-        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId, needPartyAliasResolution);
+        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId, resolvePartyAlias);
 
         // Haulage party enrichment
-        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId, needPartyAliasResolution);
+        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId, resolvePartyAlias);
 
         // TransactionLocation enrichment.
-        locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId, needLocationAliasResolution);
+        locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId, resolveLocationAlias);
 
         // Transport leg enrichment
-        locationEnrichment.enrichTransportLegLocations(contract,enrichedAttributes,ownerNetworkParticipantId, needLocationAliasResolution);
+        locationEnrichment.enrichTransportLegLocations(contract,enrichedAttributes,ownerNetworkParticipantId, resolveLocationAlias);
 
         // Charge Location enrichment.
-        locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId, needLocationAliasResolution);
+        locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId, resolveLocationAlias);
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
         packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
