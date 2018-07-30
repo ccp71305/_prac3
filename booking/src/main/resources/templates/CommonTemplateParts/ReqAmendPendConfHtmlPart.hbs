@@ -1072,6 +1072,9 @@
                 {{~#if haulageParty.passThroughCode }}
                     Company Pass Thru Code:  {{ haulageParty.passThroughCode }}<br/>
                 {{~/if ~}}
+                {{~#if haulageParty.partyName }}
+                    {{ haulageParty.partyName }}<br/>
+                {{~/if ~}}
                 {{~#if haulageParty.address.unstructuredAddress01 }}
                     {{ haulageParty.address.unstructuredAddress01 }}<br/>
                 {{~/if ~}}
