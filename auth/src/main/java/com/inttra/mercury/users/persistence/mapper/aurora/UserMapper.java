@@ -166,7 +166,7 @@ public interface UserMapper {
     @Update("Update Network.User set loginFailure = 0 where login = #{loginName}")
     void resetLoginFailCounter(String loginName);
 
-    @Update("Update Network.User set userStatus = 'ACTIVE' where login = #{loginName}")
+    @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
     void activateUser(String loginName);
 
     @Update("Update Network.User set userStatus = 'SUSPENDED' where login = #{loginName}")

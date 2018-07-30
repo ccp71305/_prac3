@@ -59,7 +59,7 @@ public interface PTUIUserMapper {
     @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void resetLoginFailCounter(String loginName);
 
-    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void activateUser(String loginName);
 
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'SUS' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
