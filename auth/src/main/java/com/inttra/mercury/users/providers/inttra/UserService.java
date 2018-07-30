@@ -114,9 +114,6 @@ public class UserService {
     public User createUser(User user) {
         User newUser = null;
         try {
-            if (!Strings.isNullOrEmpty(user.getPassword())) {
-                user.setPassword(cryptoLib.hash(user.getPassword()));
-            }
             newUser = createInttraUser(user);
             createPTUIUserForCompany(user);
         } catch (WebApplicationException wae) {
@@ -328,6 +325,9 @@ public class UserService {
 
     public User createInttraUser(User user) {
         try {
+            if (!Strings.isNullOrEmpty(user.getPassword())) {
+                user.setPassword(cryptoLib.hash(user.getPassword()));
+            }
             User newUser = userDao.addUser(user);
             Set<String> roles = user.getRoles();
 

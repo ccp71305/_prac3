@@ -157,7 +157,7 @@ public class UserResource {
 
         userService.validateUserBeforeAdd(userToMigrate);
 
-        User newUser = userService.createUser(userToMigrate);
+        User newUser = userService.createInttraUser(userToMigrate);
         newUser.setLegacyUserId(legacyUserIdToMigrate);
         ptuiUserService.migrateUser(newUser);
         userService.sendMigrationEmail(newUser);
@@ -192,7 +192,7 @@ public class UserResource {
                 if (user.isLegacyUser()) {
                     throw new WebApplicationException(Response.Status.BAD_REQUEST);
                 } else {
-                    //TODO: Implement feature on Okta Sunset
+                    userService.unlockUser(user.getLoginName());
                     userService.sendMigrationConfirmationEmail(user);
                 }
             } else {

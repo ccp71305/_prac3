@@ -51,10 +51,10 @@ public interface UserMapper {
     List<UserRole> getUserRoles(UserCompany userCompany);
 
     @Insert("INSERT INTO `User` " +
-            "(userId, login, networkParticipantId, firstName, middleName, surName, companyName, " +
+            "(userId, login, password, networkParticipantId, firstName, middleName, surName, companyName, " +
             "emailAddress, secondaryEmailAddress, primaryPhone, mobilePhone, fax, " +
             "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus, loginFailure) " +
-            "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
+            "VALUES(null, #{loginName}, #{password}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
             " #{firstName}, #{middleName}, #{surName}, #{companyName}, " +
             "#{emailAddress}, #{secondaryEmailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, " +
             "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED', 0)")
