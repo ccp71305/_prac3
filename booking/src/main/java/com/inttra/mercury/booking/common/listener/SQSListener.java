@@ -8,7 +8,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Listener Implementation - fetches AWS SQS messages.
@@ -19,7 +22,7 @@ public class SQSListener implements Listener {
     private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
-    private final Function<List<Message>, Boolean> taskProcessor;
+    private final BiConsumer<List<Message>, Consumer<Message>> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
     private volatile boolean interrupted = false;
@@ -38,7 +41,7 @@ public class SQSListener implements Listener {
      *                                  empty or null
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Function<List<Message>, Boolean> taskProcessor) {
+                       String queueUrl, BiConsumer<List<Message>, Consumer<Message>> taskProcessor) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
@@ -70,10 +73,9 @@ public class SQSListener implements Listener {
      */
     private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
-            processed = taskProcessor.apply(messages);
-            if (processed) {
-                sqs.deleteMessage(this.queueUrl, messages.get(0).getReceiptHandle());
-            }
+            taskProcessor.accept(messages, (message) -> {
+                sqs.deleteMessage(this.queueUrl, message.getReceiptHandle());
+            });
         }
     }
 

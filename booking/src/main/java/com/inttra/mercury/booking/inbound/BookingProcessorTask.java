@@ -3,6 +3,12 @@ package com.inttra.mercury.booking.inbound;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -16,6 +22,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -70,8 +77,8 @@ public class BookingProcessorTask {
     private PartyLocator partyLocator;
     private OutboundService outboundService;
     private EventLogger eventLogger;
+    final ExecutorService executor;
 
-    @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger) {
         this.s3WorkspaceService = s3WorkspaceService;
@@ -79,9 +86,32 @@ public class BookingProcessorTask {
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
         this.eventLogger = eventLogger;
+
+        int parallelism = 3;
+        this.executor = new ThreadPoolExecutor(parallelism,parallelism, 30,
+                TimeUnit.SECONDS, new LinkedBlockingQueue<>(parallelism), new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+    
+    @Inject
+    public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
+                                PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
+                                AppianWayConfig config) {
+        this.s3WorkspaceService = s3WorkspaceService;
+        this.bookingService = bookingService;
+        this.partyLocator = partyLocator;
+        this.outboundService = outboundService;
+        this.eventLogger = eventLogger;
+
+        int parallelism = (config.getParallelism() <= 0) ? 3 : config.getParallelism();
+        this.executor = new ThreadPoolExecutor(parallelism, parallelism, 30,
+                TimeUnit.SECONDS, new LinkedBlockingQueue<>(parallelism), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
-    public boolean process(List<Message> messages) {
+    public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+        return executor.submit(() -> {execute(messages, successCallback);});
+    }
+
+    private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
@@ -122,7 +152,8 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
-                                return true;
+                                successCallback.accept(message);
+                                return;
                             }
 
                             //Throw error for struct validations
@@ -161,7 +192,8 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
-                                return true;
+                                successCallback.accept(message);
+                                return;
                             }
 
                             if (carrierRequest.getBookingState() != null) {
@@ -210,6 +242,7 @@ public class BookingProcessorTask {
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
                     }
+                    successCallback.accept(message);
                 } catch (StructuralValidationException e) {
                     log.error("Edi Validation Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
@@ -239,7 +272,7 @@ public class BookingProcessorTask {
                 }
             }
         }
-        return true;
+        
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
@@ -248,12 +281,12 @@ public class BookingProcessorTask {
 
         if (message.getTransactionContact() != null) {
             if (message.getTransactionContact().getEmails() != null
-                && message.getTransactionContact().getEmails().size() > 0) {
+                    && message.getTransactionContact().getEmails().size() > 0) {
                 principal.setCreatedBy(message.getTransactionContact().getEmails().get(0));
             }
             principal.setClientName(message.getTransactionContact().getName());
         }
-        
+
         Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
         if (party == null || StringUtils.isBlank(party.getPartyId())) {
             log.error("No submitter found.");

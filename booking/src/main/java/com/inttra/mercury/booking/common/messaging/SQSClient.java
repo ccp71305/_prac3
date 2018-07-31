@@ -33,30 +33,6 @@ public class SQSClient {
         sendMessage(target, messageRequest);
     }
 
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
-    public void sendMessage(String target, String content, int delay) {
-        SendMessageRequest messageRequest = new SendMessageRequest();
-        messageRequest.setQueueUrl(target);
-        messageRequest.setMessageBody(content);
-        messageRequest.setDelaySeconds(delay);
-        sendMessage(target, messageRequest);
-    }
-
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
-    public void sendMessage(String target, String content, int delay, int failedAttempts) {
-        SendMessageRequest messageRequest = new SendMessageRequest();
-        messageRequest.setQueueUrl(target);
-        messageRequest.setMessageBody(content);
-        messageRequest.setDelaySeconds(delay);
-
-        MessageAttributeValue attribute = new MessageAttributeValue()
-                .withDataType(STRING_DATA_TYPE)
-                .withStringValue(String.valueOf(failedAttempts));
-
-        messageRequest.addMessageAttributesEntry(FAILED_ATTEMPTS, attribute);
-        sendMessage(target, messageRequest);
-    }
-
     private void sendMessage(String target, SendMessageRequest messageRequest) {
         try {
             amazonSQS.sendMessage(messageRequest);
@@ -64,7 +40,6 @@ public class SQSClient {
             if (!AWSUtil.isRetryable(e)) {
                 throw new RuntimeException(String.format("Sending failed to %s: %s", target, e.getMessage()), e);
             }
-
             throw e;
         }
     }
@@ -74,7 +49,6 @@ public class SQSClient {
         amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
     }
 
-    @ExternalCall
     public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveMessageRequest) {
         ReceiveMessageRequest request = receiveMessageRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
         return amazonSQS.receiveMessage(request);
