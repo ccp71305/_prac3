@@ -6,8 +6,8 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.rates.model.Rate;
-import com.inttra.mercury.rates.services.RatesService;
+import com.inttra.mercury.rates.application.RateApplicationService;
+import com.inttra.mercury.rates.domain.model.Rate;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -36,12 +36,12 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class RatesResource {
 
-    private final RatesService ratesService;
+    private final RateApplicationService rateApplicationService;
     private final XmlMapper xmlMapper;
 
     @Inject
-    public RatesResource(RatesService ratesService, XmlMapper xmlMapper) {
-        this.ratesService = ratesService;
+    public RatesResource(RateApplicationService rateApplicationService, XmlMapper xmlMapper) {
+        this.rateApplicationService = rateApplicationService;
         this.xmlMapper = xmlMapper;
     }
 
@@ -52,7 +52,9 @@ public class RatesResource {
         final User user = (User) securityContext.getUserPrincipal();
 
 
-        return ratesService.getAllRates();
+
+
+        return rateApplicationService.getAllRates();
     }
 
     @GET
@@ -63,7 +65,7 @@ public class RatesResource {
         final User user = (User) securityContext.getUserPrincipal();
 
 
-        return ratesService.getbyPOLandPOD(pol, pod);
+        return rateApplicationService.getbyPOLandPOD(pol, pod);
     }
 
     @POST
@@ -72,7 +74,7 @@ public class RatesResource {
     @Timed
     public List<Rate> importRates(@Context SecurityContext securityContext, Rate rate) {
         final InttraPrincipal user = (InttraPrincipal) securityContext.getUserPrincipal();
-        List<Rate> importedRates = ratesService.saveRates(Arrays.asList(rate));
+        List<Rate> importedRates = rateApplicationService.saveRates(Arrays.asList(rate));
         log.debug("Rates imported: {} of {}", importedRates.size(), 1);
 
         return importedRates;
@@ -91,7 +93,7 @@ public class RatesResource {
             //TODO: temporary because we are sending one rate in file for test purpose. Later: xmlmapper read value as List
             List<Rate> rates = Arrays.asList(xmlMapper.readValue(fileInputStream, Rate.class));
 
-            importedRates = ratesService.saveRates(rates);
+            importedRates = rateApplicationService.saveRates(rates);
             log.debug("Rates imported: {} of {}", importedRates.size(), rates.size());
         } catch (IOException e) {
             log.error("Cannot read file", e);
@@ -109,7 +111,7 @@ public class RatesResource {
     public Rate save(@Context SecurityContext securityContext, @Valid Rate rate) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
-            return ratesService.saveRate(rate);
+            return rateApplicationService.saveRate(rate);
         } catch (Exception ex) {
             log.error("Cannot save rate", ex);
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);

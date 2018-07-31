@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.resources;
 
+import com.inttra.mercury.rates.domain.model.Currency;
 import com.inttra.mercury.rates.infrastructure.FxRatesProvider;
 import com.inttra.mercury.rates.infrastructure.fxrates.FxRatesConfig;
-import com.inttra.mercury.rates.model.Currency;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;

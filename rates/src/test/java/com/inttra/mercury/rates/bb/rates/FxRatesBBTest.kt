@@ -1,8 +1,9 @@
 package com.inttra.mercury.rates.bb.rates
 
 import com.inttra.mercury.rates.bb.BlackBoxRule
-import com.inttra.mercury.rates.bb.functions.*
-import com.inttra.mercury.rates.model.Rate
+import com.inttra.mercury.rates.bb.functions.FxRatesFunctions
+import com.inttra.mercury.rates.bb.functions.shouldBe
+import com.inttra.mercury.rates.bb.functions.toJson
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.assertj.core.api.Assertions.assertThat

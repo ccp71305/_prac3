@@ -1,7 +1,7 @@
 package com.inttra.mercury.rates.bb.functions
 
 import com.inttra.mercury.rates.bb.utils.XmlJacksonFactory
-import com.inttra.mercury.rates.model.Rate
+import com.inttra.mercury.rates.domain.model.Rate
 import io.restassured.RestAssured
 import io.restassured.internal.mapping.Jackson2Mapper
 import io.restassured.response.ValidatableResponse

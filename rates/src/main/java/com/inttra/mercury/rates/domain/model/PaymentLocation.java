@@ -1,0 +1,13 @@
+package com.inttra.mercury.rates.domain.model;
+
+public enum PaymentLocation {
+    ORIGIN("Origin"),
+    DESTINATION("Percentage"),
+    OTHER("Other");
+
+    private final String description;
+
+    PaymentLocation(String description) {
+        this.description = description;
+    }
+}

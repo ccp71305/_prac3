@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.infrastructure;
 
-import com.inttra.mercury.rates.model.Currency;
+import com.inttra.mercury.rates.domain.model.Currency;
 
 import java.util.Optional;
 

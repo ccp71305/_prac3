@@ -5,10 +5,12 @@ import com.fasterxml.jackson.jaxrs.xml.JacksonXMLProvider;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
-import com.inttra.mercury.rates.config.DynamoTableCommand;
-import com.inttra.mercury.rates.config.RatesApplicationConfig;
-import com.inttra.mercury.rates.config.RatesApplicationModule;
+import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
+import com.inttra.mercury.rates.infrastructure.external.NetworkServicesModule;
 import com.inttra.mercury.rates.infrastructure.fxrates.FxRateModule;
+import com.inttra.mercury.rates.infrastructure.repository.DynamoDbModule;
+import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
+import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
 import com.inttra.mercury.rates.resources.FxRatesResource;
 import com.inttra.mercury.rates.resources.RatesResource;
 import io.dropwizard.Bundle;
@@ -75,13 +77,14 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<BiFunction<? super RatesApplicationConfig, Environment, Module>> getModuleGenerators() {
-        return new ArrayList<>(asList(RatesApplicationModule::new));
+        return new ArrayList<>(asList(DynamoDbModule::new));
     }
 
     private static List<Module> getGuiceModules() {
         List<Module> modules = new ArrayList<>();
-        modules.add(new MapperModule());
+        modules.add(new XmlMapperModule());
         modules.add(new FxRateModule());
+        modules.add(new NetworkServicesModule());
 
         return modules;
     }

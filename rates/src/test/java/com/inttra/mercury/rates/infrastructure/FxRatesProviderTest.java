@@ -2,8 +2,8 @@ package com.inttra.mercury.rates.infrastructure;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.inttra.mercury.rates.domain.model.Currency;
 import com.inttra.mercury.rates.infrastructure.fxrates.FxRateModule;
-import com.inttra.mercury.rates.model.Currency;
 import org.assertj.core.data.Offset;
 import org.junit.Before;
 import org.junit.Test;

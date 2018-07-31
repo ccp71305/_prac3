@@ -3,7 +3,6 @@
            targetNamespace="http://api.inttra.com/rates/v1/Rate.xsd"
            elementFormDefault="qualified"
            xmlns="http://api.inttra.com/rates/v1/Rate.xsd"
-           xmlns:mstns="http://api.inttra.com/rates/v1/Rate.xsd"
            xmlns:xs="http://www.w3.org/2001/XMLSchema"
 >
   <xs:annotation>
@@ -122,7 +121,7 @@
     </xs:sequence>
   </xs:complexType>
 
-  <xs:complexType name = "CommodityCategoryType">
+  <xs:complexType name = "CommodityCategory">
     <xs:sequence maxOccurs="1">
       <xs:element name="CommodityCategoryKind" type="CommodityCategoryKindType"/>
       <xs:element name="IncludedCommodities" type="CommoditiesList" minOccurs="0"/>
