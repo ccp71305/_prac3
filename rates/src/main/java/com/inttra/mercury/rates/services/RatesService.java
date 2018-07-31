@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.services;
 import com.inttra.mercury.rates.model.*;
 import com.inttra.mercury.rates.peristence.RatesDao;
 import com.inttra.mercury.rates.services.external.GeographyClient;
+import com.inttra.mercury.rates.services.external.NetworkParticipantServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -24,11 +25,13 @@ public class RatesService {
 
     private final RatesDao ratesDao;
     private final GeographyClient geographyClient;
+    private final NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Inject
-    public RatesService(RatesDao ratesDao, GeographyClient geographyClient){
+    public RatesService(RatesDao ratesDao, GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantServiceClient){
         this.ratesDao = ratesDao;
         this.geographyClient = geographyClient;
+        this.networkParticipantServiceClient = networkParticipantServiceClient;
     }
 
     public Rate saveRate(Rate rate) {

@@ -34,9 +34,8 @@ public class Charge {
 
     @JsonProperty(value="CurrencyCode")
     @DynamoDBTypeConvertedEnum
-    private RateBasisType rateBasis;
-
+    private Currency currencyCode;
 
     @DynamoDBTypeConvertedEnum
-    private Currency currencyCode;
+    private RateBasisType rateBasis;
 }

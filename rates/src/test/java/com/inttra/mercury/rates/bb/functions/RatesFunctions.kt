@@ -15,7 +15,7 @@ object RatesFunctions {
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(rate, Jackson2Mapper(XmlJacksonFactory()))
                 .`when`()
-                .post("/rates/rates/import")
+                .post("/rates/import")
                 .then()
 
         then.apply(assertBlock)
