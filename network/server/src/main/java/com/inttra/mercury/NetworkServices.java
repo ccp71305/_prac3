@@ -18,7 +18,6 @@ import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
-import com.inttra.mercury.dupcheck.resources.DuplicateCheckResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -43,6 +42,7 @@ import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.Int
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
+import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -105,7 +105,7 @@ public class NetworkServices {
                 IntegrationProfileFormatResource.class,
                 SubscriptionsResource.class,
                 TxTrackingResource.class,
-                DuplicateCheckResource.class,
+                MessageRegisterResource.class,
                 UIConfigurationResource.class,
                 LocationAliasResource.class,
                 ParticipantAliasResource.class,

@@ -1,4 +1,4 @@
-package com.inttra.mercury.dupcheck.support;
+package com.inttra.mercury.messageRegister.support;
 
 import java.util.Date;
 

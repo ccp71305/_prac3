@@ -1,0 +1,116 @@
+package com.inttra.mercury.messageRegister.service;
+
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import com.google.inject.Inject;
+import com.inttra.mercury.messageRegister.dao.MessageRegisterDao;
+import com.inttra.mercury.messageRegister.model.MessageRegister;
+import com.inttra.mercury.messageRegister.model.RegisterCreateResponse;
+import com.inttra.mercury.messageRegister.model.RegisterCreateResponseEnum;
+import com.inttra.mercury.messageRegister.model.RegisterRequest;
+import com.inttra.mercury.messageRegister.model.RegisterStateEnum;
+import com.inttra.mercury.messageRegister.model.RegisterUpdateResponse;
+import com.inttra.mercury.messageRegister.model.RegisterUpdateResponseEnum;
+
+import java.time.OffsetDateTime;
+import java.util.Date;
+import java.util.Optional;
+
+public class MessageRegisterService {
+    private static final int PERM_LOCK_TTL_IN_DAYS = 1;
+    private MessageRegisterDao messageRegisterDao;
+
+    @Inject
+    public MessageRegisterService(MessageRegisterDao messageRegisterDao) {
+        this.messageRegisterDao = messageRegisterDao;
+    }
+
+    private static Date calcExpiresForInitialLock(OffsetDateTime offsetDateTime, int ttl) {
+        return Date.from(offsetDateTime.plusSeconds(ttl).toInstant());
+    }
+
+    private static Date calcExpiresForPermLock(OffsetDateTime offsetDateTime, int ttlInDays) {
+        return Date.from(offsetDateTime.plusDays(ttlInDays).toInstant());
+    }
+
+    /*
+    Create the Message Register
+        - If no records in the message registry, create a new message register.
+        - if a record exist in the message registry
+            - with status "PROCESSING"; but Expired; -> create a new message register.
+            - with status "PROCESSING"; but Active -> Try later
+            - with status "DONE"- > Inform client of a duplicate
+     */
+    public RegisterCreateResponse createMessageRegister(RegisterRequest registerRequest) {
+        try {
+            createRegister(registerRequest);
+            return new RegisterCreateResponse(RegisterCreateResponseEnum.CREATED);
+        } catch (ConditionalCheckFailedException e) {
+            try {
+                return messageRegisterExist(registerRequest);
+            } catch (ConditionalCheckFailedException ex) {
+                return createMessageRegister(registerRequest);
+            }
+        }
+    }
+
+    private void createRegister(RegisterRequest registerRequest) {
+        OffsetDateTime now = OffsetDateTime.now();
+        messageRegisterDao.saveIfNotExist(new MessageRegister(registerRequest.getKey(), now,
+                calcExpiresForInitialLock(now, registerRequest.getTtl()), RegisterStateEnum.PROCESSING.toString()));
+    }
+
+
+    private RegisterCreateResponse messageRegisterExist(RegisterRequest registerRequest) {
+        Optional<MessageRegister> register = messageRegisterDao.findOne(new MessageRegister(registerRequest.getKey()));
+        if (isRegisterProcessingComplete(register)) {
+            return new RegisterCreateResponse(RegisterCreateResponseEnum.DUPLICATE);
+        } else if (isRegisterProcessingActive(register)) {
+            return new RegisterCreateResponse(RegisterCreateResponseEnum.RETRY);
+        } else { //MessageRegister present; but Expired
+            messageRegisterDao.delete(new MessageRegister(registerRequest.getKey()));
+            createRegister(registerRequest);
+            return new RegisterCreateResponse(RegisterCreateResponseEnum.CREATED);
+        }
+    }
+
+    public RegisterUpdateResponse updateMessageRegister(RegisterRequest registerRequest) {
+        Optional<MessageRegister> messageRegister = messageRegisterDao.findOne(new MessageRegister(registerRequest.getKey()));
+        OffsetDateTime now = OffsetDateTime.now();
+        if (messageRegister.isPresent()) {
+            String status = messageRegister.get().getStatus();
+            if (RegisterStateEnum.valueOf(status) == RegisterStateEnum.PROCESSING) {
+                MessageRegister updMessageRegister = messageRegister.get();
+                updMessageRegister.setStatus(RegisterStateEnum.PROCESSING_COMPLETE.toString());
+                updMessageRegister.setExpirationTime(calcExpiresForPermLock(now, PERM_LOCK_TTL_IN_DAYS));
+                messageRegisterDao.save(updMessageRegister);
+                return new RegisterUpdateResponse(RegisterUpdateResponseEnum.UPDATED);
+            } else if (RegisterStateEnum.valueOf(status) == RegisterStateEnum.PROCESSING_COMPLETE) {
+                return new RegisterUpdateResponse(RegisterUpdateResponseEnum.DUPLICATE);
+            } else {
+                throw new RuntimeException("unKnown state");
+            }
+        } else {
+            messageRegisterDao.saveIfNotExist(new MessageRegister(registerRequest.getKey(), now, calcExpiresForPermLock(now, PERM_LOCK_TTL_IN_DAYS), RegisterStateEnum.PROCESSING_COMPLETE.toString()));
+            return new RegisterUpdateResponse(RegisterUpdateResponseEnum.INCONSISTENT);
+        }
+    }
+
+    private boolean isRegisterProcessingComplete(Optional<MessageRegister> register) {
+        return register.isPresent() &&
+                RegisterStateEnum.PROCESSING_COMPLETE.toString().equals(register.get().getStatus());
+    }
+
+    private boolean isRegisterProcessingActive(Optional<MessageRegister> lock) {
+        return lock.isPresent() &&
+                RegisterStateEnum.PROCESSING.toString().equals(lock.get().getStatus()) &&
+                lock.get().getExpirationTime().after(new Date());
+    }
+
+    public void deleteLock(MessageRegister messageRegister) {
+        messageRegisterDao.delete(messageRegister);
+    }
+
+    public void deleteAllLocks() {
+        messageRegisterDao.deleteAll();
+    }
+}

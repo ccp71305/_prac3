@@ -1,4 +1,4 @@
-package com.inttra.mercury.dupcheck.config;
+package com.inttra.mercury.messageRegister.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
@@ -11,7 +11,7 @@ import javax.validation.constraints.NotNull;
 
 @Getter
 @Setter
-public class DupCheckConfiguration {
+public class Configuration {
 
     @Valid
     @NotNull

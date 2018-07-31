@@ -60,7 +60,7 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>duplicate-check</artifactId>
+            <artifactId>message-register</artifactId>
             <version>1.0</version>
         </dependency>
         <dependency>

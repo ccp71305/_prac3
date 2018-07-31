@@ -1,4 +1,4 @@
-package com.inttra.mercury.dupcheck.support;
+package com.inttra.mercury.messageRegister.support;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.core.JsonParser;
@@ -37,7 +37,6 @@ public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime>
             return OffsetDateTime.of(LocalDate.parse(date, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
         }
     }
-
 
     @Override
     public OffsetDateTime deserialize(JsonParser parser, DeserializationContext context) throws IOException, JsonProcessingException {

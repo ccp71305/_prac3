@@ -1,4 +1,4 @@
-package com.inttra.mercury.dupcheck.support;
+package com.inttra.mercury.messageRegister.support;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 
