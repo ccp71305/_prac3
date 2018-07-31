@@ -1,9 +1,8 @@
 package com.inttra.mercury.rates.services;
 
-import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.rates.model.*;
 import com.inttra.mercury.rates.peristence.RatesDao;
+import com.inttra.mercury.rates.services.external.GeographyClient;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
