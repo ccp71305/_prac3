@@ -16,7 +16,7 @@ import java.util.Date;
 import java.util.Optional;
 
 public class MessageRegisterService {
-    private static final int PERM_LOCK_TTL_IN_DAYS = 1;
+    private static final int REGISTER_COMPLETE_TTL_IN_DAYS = 1;
     private MessageRegisterDao messageRegisterDao;
 
     @Inject
@@ -24,11 +24,11 @@ public class MessageRegisterService {
         this.messageRegisterDao = messageRegisterDao;
     }
 
-    private static Date calcExpiresForInitialLock(OffsetDateTime offsetDateTime, int ttl) {
+    private static Date calcExpiresForRegistrationProcessing(OffsetDateTime offsetDateTime, int ttl) {
         return Date.from(offsetDateTime.plusSeconds(ttl).toInstant());
     }
 
-    private static Date calcExpiresForPermLock(OffsetDateTime offsetDateTime, int ttlInDays) {
+    private static Date calcExpiresForRegistrationComplete(OffsetDateTime offsetDateTime, int ttlInDays) {
         return Date.from(offsetDateTime.plusDays(ttlInDays).toInstant());
     }
 
@@ -56,7 +56,7 @@ public class MessageRegisterService {
     private void createRegister(RegisterRequest registerRequest) {
         OffsetDateTime now = OffsetDateTime.now();
         messageRegisterDao.saveIfNotExist(new MessageRegister(registerRequest.getKey(), now,
-                calcExpiresForInitialLock(now, registerRequest.getTtl()), RegisterStateEnum.PROCESSING.toString()));
+                calcExpiresForRegistrationProcessing(now, registerRequest.getTtl()), RegisterStateEnum.PROCESSING.toString()));
     }
 
 
@@ -81,7 +81,7 @@ public class MessageRegisterService {
             if (RegisterStateEnum.valueOf(status) == RegisterStateEnum.PROCESSING) {
                 MessageRegister updMessageRegister = messageRegister.get();
                 updMessageRegister.setStatus(RegisterStateEnum.PROCESSING_COMPLETE.toString());
-                updMessageRegister.setExpirationTime(calcExpiresForPermLock(now, PERM_LOCK_TTL_IN_DAYS));
+                updMessageRegister.setExpirationTime(calcExpiresForRegistrationComplete(now, REGISTER_COMPLETE_TTL_IN_DAYS));
                 messageRegisterDao.save(updMessageRegister);
                 return new RegisterUpdateResponse(RegisterUpdateResponseEnum.UPDATED);
             } else if (RegisterStateEnum.valueOf(status) == RegisterStateEnum.PROCESSING_COMPLETE) {
@@ -90,7 +90,8 @@ public class MessageRegisterService {
                 throw new RuntimeException("unKnown state");
             }
         } else {
-            messageRegisterDao.saveIfNotExist(new MessageRegister(registerRequest.getKey(), now, calcExpiresForPermLock(now, PERM_LOCK_TTL_IN_DAYS), RegisterStateEnum.PROCESSING_COMPLETE.toString()));
+            messageRegisterDao.saveIfNotExist(new MessageRegister(registerRequest.getKey(), now,
+                    calcExpiresForRegistrationComplete(now, REGISTER_COMPLETE_TTL_IN_DAYS), RegisterStateEnum.PROCESSING_COMPLETE.toString()));
             return new RegisterUpdateResponse(RegisterUpdateResponseEnum.INCONSISTENT);
         }
     }
@@ -100,17 +101,17 @@ public class MessageRegisterService {
                 RegisterStateEnum.PROCESSING_COMPLETE.toString().equals(register.get().getStatus());
     }
 
-    private boolean isRegisterProcessingActive(Optional<MessageRegister> lock) {
-        return lock.isPresent() &&
-                RegisterStateEnum.PROCESSING.toString().equals(lock.get().getStatus()) &&
-                lock.get().getExpirationTime().after(new Date());
+    private boolean isRegisterProcessingActive(Optional<MessageRegister> messageRegister) {
+        return messageRegister.isPresent() &&
+                RegisterStateEnum.PROCESSING.toString().equals(messageRegister.get().getStatus()) &&
+                messageRegister.get().getExpirationTime().after(new Date());
     }
 
-    public void deleteLock(MessageRegister messageRegister) {
+    public void deleteMessageRegister(MessageRegister messageRegister) {
         messageRegisterDao.delete(messageRegister);
     }
 
-    public void deleteAllLocks() {
+    public void deleteAllMessageRegisters() {
         messageRegisterDao.deleteAll();
     }
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.messageRegister.model.RegisterUpdateResponse;
 import com.inttra.mercury.messageRegister.service.MessageRegisterService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -47,14 +48,16 @@ public class MessageRegisterResource {
 
     @DELETE
     @Timed
-    public void deleteRegister(@QueryParam("data") String data) {
-        messageRegisterService.deleteLock(new MessageRegister(data));
+    @RolesAllowed("NETWORK_ADMIN")
+    public void deleteRegister(@QueryParam("key") String key) {
+        messageRegisterService.deleteMessageRegister(new MessageRegister(key));
     }
 
     @DELETE
     @Timed
+    @RolesAllowed("NETWORK_ADMIN")
     @Path("/delete/all")
     public void deleteAllRegister() {
-        messageRegisterService.deleteAllLocks();
+        messageRegisterService.deleteAllMessageRegisters();
     }
 }
