@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -69,6 +70,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private BookingDetailDao bookingDetailDao;
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
+    private static final List<BookingState> confirmPendingStateList = Arrays.asList(BookingState.CONFIRM, BookingState.PENDING);
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
@@ -203,6 +205,7 @@ public class OutboundServiceImpl implements OutboundService {
                             metaData, subscriptionEvent, subscriptionTokens);
 
                     BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
+                    ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
                     EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
                     // send to email.
                     Set<String> recipients = subscription.getEmailActions()
@@ -214,7 +217,7 @@ public class OutboundServiceImpl implements OutboundService {
                     List<String> filteredRecipients = blacklistEmailService.validate(recipients);
                     subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
 
-                    outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract,
+                    outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                         filteredRecipients, channel, emailReferences, booking.getDetails().size());
                     eventLogger.logCloseRunEvent(subscriptionEvent, true, subscriptionTokens);
                 }
@@ -295,9 +298,9 @@ public class OutboundServiceImpl implements OutboundService {
                     transactionParty.setPartyResolvedAlias(null);
                 });
         }
-
-        outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract, filteredRecipients
-            , channel, getEmailReferences(inputContract), booking.getDetails().size());
+        ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
+        outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
+            latestCarrierContract, filteredRecipients, channel, getEmailReferences(inputContract), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(notificationEvent, true, notificationTokens);
 
@@ -454,6 +457,15 @@ public class OutboundServiceImpl implements OutboundService {
         List<BookingDetail> bookingDetailList = booking.getDetails().stream()
             .filter(x -> requestAmendStateList.contains(x.getState())).collect(Collectors.toList());
         return (BookingRequestContract)(bookingDetailList != null && !bookingDetailList.isEmpty() ?
+            bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
+    }
+
+    private ConfirmPendingMessage getLatestCarrierContract(Booking booking) {
+
+        // get Latest Active Booking Details (Pending, confirm)
+        List<BookingDetail> bookingDetailList = booking.getDetails().stream()
+            .filter(x -> confirmPendingStateList.contains(x.getState())).collect(Collectors.toList());
+        return (ConfirmPendingMessage)(bookingDetailList != null && !bookingDetailList.isEmpty() ?
             bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
     }
 

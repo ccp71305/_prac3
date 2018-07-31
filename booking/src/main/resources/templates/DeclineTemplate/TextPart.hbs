@@ -26,8 +26,8 @@ VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}
 {{~/if ~}}
-{{~#if Contract.carrierReferenceNumber}}
-Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~#if CarrierBookingNumber}}
+Carrier Booking Number:  {{CarrierBookingNumber}}
 {{~/if ~}}
 {{~#if CarrierSourceBookingNumber }}
 Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
@@ -123,8 +123,8 @@ Tariff Number:  {{#each FreightTariffNumber }}{{ referenceValue }}{{/each }}
 {{~#if ContractNumber }}
 Contract Number:  {{#each ContractNumber }}{{ referenceValue }}{{/each }}
 {{~/if ~}}
-{{~#if Contract.carrierReferenceNumber}}
-Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~#if CarrierBookingNumber}}
+Carrier Booking Number:  {{CarrierBookingNumber}}
 {{~/if ~}}
 
 {{~#if ShowMultipleReference }}

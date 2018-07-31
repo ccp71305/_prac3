@@ -559,7 +559,7 @@
                 {{~#if locationDate.dateValue}}
                    {{#equals 'FirstForeignPortOfAcceptance' locationType }}AMS Filing Due Date
                    {{~ else equals 'FinalPortForAMSDocumentation' locationType }}AMS Filing Due Date
-                   {{~ else equals 'FirstUSPort' locationType }}Estimated Arrival Date
+                   {{~ else equals 'FirstUSPort' locationType }}Arrival Date at US First US Port
                    {{~ else equals 'LastNonUSPort' locationType }}AMS Filing Due Date
                    {{~/equals}}: {{ locationDate.formattedDate}}<br/>
                 {{~/if ~}}
@@ -690,15 +690,15 @@
         </td>
         <td colspan="2">
             <strong>MAIN PORT OF DISCHARGE</strong><br/>
-        {{~#if FirstMainCarriage.endLocation }}
-            <span class="data_nopad">{{ FirstMainCarriage.endLocation.formattedLocation }}</span><br/><br/>
+        {{~#if LastMainCarriage.endLocation }}
+            <span class="data_nopad">{{ LastMainCarriage.endLocation.formattedLocation }}</span><br/><br/>
         {{~ else }}
             Not Provided<br><br/>
         {{~/if~}}
 
-        {{~#if FirstMainCarriage.endLocation.locationDate }}
+        {{~#if LastMainCarriage.endLocation.locationDate }}
             <strong>ESTIMATED ARRIVAL DATE</strong><br/>
-            <span class="data_nopad">{{ FirstMainCarriage.endLocation.locationDate.formattedDate}}</span><br/>
+            <span class="data_nopad">{{ LastMainCarriage.endLocation.locationDate.formattedDate}}</span><br/>
         {{~/if~}}<br/>
         </td>
     </tr>
