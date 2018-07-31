@@ -33,7 +33,6 @@ public class SQSClient {
         sendMessage(target, messageRequest);
     }
 
-
     private void sendMessage(String target, SendMessageRequest messageRequest) {
         try {
             amazonSQS.sendMessage(messageRequest);
@@ -50,7 +49,6 @@ public class SQSClient {
         amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
     }
 
-    @ExternalCall
     public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveMessageRequest) {
         ReceiveMessageRequest request = receiveMessageRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
         return amazonSQS.receiveMessage(request);

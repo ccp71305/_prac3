@@ -27,6 +27,7 @@ public class AppianWayConfig {
 
     private int waitTimeSeconds;
     private int maxNumberOfMessages;
+    private int parallelism;
     
     private boolean listenerEnabled = true;
     

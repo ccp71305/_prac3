@@ -397,42 +397,5 @@ public class BookingProcessorTaskTest {
         }
 
     }
-    
-    @Test
-    public void testMaxMessages() {
-
-        //Given
-        Map<String, String> projections = new HashMap<>();
-        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
-
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
-
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
-
-        //When
-        Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
-
-        log.error(Json.toJsonString(contract));
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
-        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        when(bookingService.request(any(), eq(contract), eq(Channel.EDI), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
-        
-        for (int i = 0; i < 100; i++) {
-            Future<?> f = processor.process(Collections.singletonList(message), (m) -> {
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            });
-        }
-
-        log.info("Completed Task Count: " + processor.executor.getCompletedTaskCount());
-        assertTrue(processor.executor.getCompletedTaskCount() < 100);
-        assertEquals(processor.executor.getLargestPoolSize(), 3);
-    }
 
 }

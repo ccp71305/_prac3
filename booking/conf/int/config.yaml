@@ -46,8 +46,7 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
-    clientSecret: UltraSecretKey 
-     #${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: network-participants
@@ -145,6 +144,7 @@ appianWayConfig:
   snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
+  parallelism: 3
 
 emailSenderConfig:
   sourceEmail: no-reply@booking-alpha.inttra.com
