@@ -899,4 +899,66 @@ Not Provided
 
 {{!-- Clean line break --}}
 
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+{{~#each Contract.parties }}
+    {{~#each charges }}
+    ----------------------------------------------
+    CHARGE {{@../index_1}} DETAILS:
+    ----------------------------------------------
+        {{~#if chargeType }}
+        Charge Type:  {{#equals 'Additional' chargeType }}Additional Charges
+            {{~else equals 'OceanFreight' chargeType }}Basic Freight
+            {{~else equals 'DestinationHaulage' chargeType }}Destination Haulage Charges
+            {{~else equals 'DestinationTerminalHandling' chargeType }}Destination Port Charges
+            {{~else equals 'OriginTerminalHandling' chargeType }}Origin Port Charges
+            {{~else equals 'OriginHaulage' chargeType }}Origin Haulage Charges
+            {{~else equals 'AllCharges' chargeType }}All Charges
+            {{~/equals ~}}
+        {{~else }}
+            Charge Type: Not Provided
+        {{~/if ~}}
+        {{~#if paymentTerm }}
+        Payment Arrangement:  {{#equals 'Prepaid' paymentTerm }}Pre-paid
+            {{~else equals 'Collect' paymentTerm }}Collect
+            {{~else equals 'PayableElsewhere' paymentTerm }}Payable Elsewhere
+            {{~else equals 'ThirdPartyToPay' paymentTerm }}Third Party to Pay
+            {{~/equals ~}}
+        {{~else }}
+        Payment Arrangement: Not Provided
+        {{~/if ~}}
+        {{!-- Clean line break --}}
+        Payer: {{#equals 'BookingOffice' ../partyRole }}BOOKING OFFICE
+        {{~else equals 'Carrier' ../partyRole }}CARRIER
+        {{~else equals 'Consignee' ../partyRole }}CONSIGNEE
+        {{~else equals 'ContractParty' ../partyRole }}CONTRACT PARTY
+        {{~else equals 'Forwarder' ../partyRole }}FORWARDER
+        {{~else equals 'FreightPayer' ../partyRole }}FreightPayer
+        {{~else equals 'Booker' ../partyRole }}BOOKER
+        {{~else equals 'Shipper' ../partyRole }}SHIPPER
+        {{~else equals 'MessageRecipient' ../partyRole }}MESSAGE RECIPIENT
+        {{~else equals 'MainNotifyParty' ../partyRole }}MAIN NOTIFY PARTY
+        {{~else equals 'FirstAdditionalNotifyParty' ../partyRole }}FIRST ADDITIONAL NOTIFY PARTY
+        {{~else equals 'SecondAdditionalNotifyParty' ../partyRole }}SECOND ADDITIONAL NOTIFY PARTY
+        {{~else equals 'Requestor' ../partyRole }}REQUESTOR
+        {{~else equals 'Exporter' ../partyRole }}EXPORTER
+        {{~else equals 'UltimateConsignee' ../partyRole }}ULTIMATE CONSIGNEE
+        {{~else equals 'ShipFrom' ../partyRole }}SHIP FROM DOOR
+        {{~else equals 'ShipTo' ../partyRole }}SHIP TO DOOR
+        {{~else equals 'ShipAgentParty' ../partyRole }}SHIP AGENT PARTY
+        {{~else equals 'Carrier_CounterParty' ../partyRole }}CARRIER COUNTER PARTY
+        {{~else equals 'IntermediateStopOff' ../partyRole }}INTERMEDIATE STOP OFF
+        {{~else equals 'EmptyPickUp' ../partyRole }}EMPTY PICK UP
+        {{~else equals 'FullDropOFF' ../partyRole }}FULL DROP OFF
+        {{~else equals 'ReeferSubcontractor' ../partyRole }}REEFER SUBCONTRACTOR
+        {{~/equals ~}}
+        {{!-- Clean line break --}}
+        {{~#if chargeLocation }}
+        PAYMENT LOCATION: {{chargeLocation.city}}
+        {{~/if ~}}
+    {{~/each ~}}
+{{~/each ~}}
+{{!-- Clean line break --}}
+
 {{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
