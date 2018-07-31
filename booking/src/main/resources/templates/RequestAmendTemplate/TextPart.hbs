@@ -898,16 +898,17 @@ Not Provided
 {{~/each ~}}
 
 {{!-- Clean line break --}}
+
 --------------------------------------------------
 8. CHARGES:
 --------------------------------------------------
 {{~#each Contract.parties }}
     {{~#each charges }}
-        ----------------------------------------------
-        CHARGE {{@../index_1}} DETAILS:
-        ----------------------------------------------
+    ----------------------------------------------
+    CHARGE {{@../index_1}} DETAILS:
+    ----------------------------------------------
         {{~#if chargeType }}
-            Charge Type:  {{#equals 'Additional' chargeType }}Additional Charges
+        Charge Type:  {{#equals 'Additional' chargeType }}Additional Charges
             {{~else equals 'OceanFreight' chargeType }}Basic Freight
             {{~else equals 'DestinationHaulage' chargeType }}Destination Haulage Charges
             {{~else equals 'DestinationTerminalHandling' chargeType }}Destination Port Charges
@@ -919,13 +920,13 @@ Not Provided
             Charge Type: Not Provided
         {{~/if ~}}
         {{~#if paymentTerm }}
-            Payment Arrangement:  {{#equals 'Prepaid' paymentTerm }}Pre-paid
+        Payment Arrangement:  {{#equals 'Prepaid' paymentTerm }}Pre-paid
             {{~else equals 'Collect' paymentTerm }}Collect
             {{~else equals 'PayableElsewhere' paymentTerm }}Payable Elsewhere
             {{~else equals 'ThirdPartyToPay' paymentTerm }}Third Party to Pay
             {{~/equals ~}}
         {{~else }}
-            Payment Arrangement: Not Provided
+        Payment Arrangement: Not Provided
         {{~/if ~}}
         {{!-- Clean line break --}}
         Payer: {{#equals 'BookingOffice' ../partyRole }}BOOKING OFFICE
@@ -954,9 +955,10 @@ Not Provided
         {{~/equals ~}}
         {{!-- Clean line break --}}
         {{~#if chargeLocation }}
-            PAYMENT LOCATION: {{chargeLocation.city}}
+        PAYMENT LOCATION: {{chargeLocation.city}}
         {{~/if ~}}
     {{~/each ~}}
 {{~/each ~}}
+{{!-- Clean line break --}}
 
 {{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

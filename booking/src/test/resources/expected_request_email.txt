@@ -518,6 +518,24 @@ SHIPPER
       Fax Number:  _rrZ2Gsso9, _RMo5iWo
 
 --------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+    ----------------------------------------------
+    CHARGE 3 DETAILS:
+    ----------------------------------------------
+        Charge Type:  Origin Haulage Charges
+        Payment Arrangement:  Collect
+        Payer: SHIPPER
+        PAYMENT LOCATION: CITY_2Cmlg
+    ----------------------------------------------
+    CHARGE 3 DETAILS:
+    ----------------------------------------------
+        Charge Type:  Destination Haulage Charges
+        Payment Arrangement:  Collect
+        Payer: SHIPPER
+        PAYMENT LOCATION: CITY_BU3KU
+
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 
