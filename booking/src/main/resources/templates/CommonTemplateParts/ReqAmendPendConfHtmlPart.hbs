@@ -1065,6 +1065,10 @@
                    INTERMEDIATE EXPORT STOP OFF LOCATION
                 {{~ else equals 'EmptyPickUp' haulageParty.partyRole ~}}
                    EMPTY CONTAINER PICK-UP LOCATION
+                {{~ else equals 'FullDropOFF' haulageParty.partyRole ~}}
+                    FULL CONTAINER DROP-OFF LOCATION
+                {{~ else equals 'ReeferSubcontractor' haulageParty.partyRole ~}}
+                    REEFER SUB CONTRACTOR
                 {{~/equals ~}}
             </strong><br/>
 
