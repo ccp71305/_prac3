@@ -486,14 +486,14 @@ SHIPPER
 8. CHARGES:
 --------------------------------------------------
     ----------------------------------------------
-    CHARGE 3 DETAILS:
+    CHARGE DETAILS:
     ----------------------------------------------
         Charge Type:  Origin Haulage Charges
         Payment Arrangement:  Collect
         Payer: SHIPPER
         PAYMENT LOCATION: CITY_2Cmlg
     ----------------------------------------------
-    CHARGE 3 DETAILS:
+    CHARGE DETAILS:
     ----------------------------------------------
         Charge Type:  Destination Haulage Charges
         Payment Arrangement:  Collect
