@@ -50,8 +50,8 @@ public class RatesService {
     private boolean checkAndLogLocation(Set<String> cache, Rate rate) {
         boolean correctUnloCodes = checkAndCache(cache, rate.getPortOfDischarge().getUnloCode())
                 && checkAndCache(cache, rate.getPortOfLoad().getUnloCode())
-                && checkAndCache(cache, rate.getLocationTo().getUnloCode())
-                && checkAndCache(cache, rate.getLocationFrom().getUnloCode());
+                && checkAndCache(cache, rate.getDestination().getUnloCode())
+                && checkAndCache(cache, rate.getOrigin().getUnloCode());
 
         if (!correctUnloCodes) {
             log.error("Rate with contract number {} has non matched UNLOCODE and will be ignored", rate.getContractNumber());
@@ -148,8 +148,8 @@ public class RatesService {
         aRate1.setContractAmendmentVersion("1");
         LocalDate fromDate = LocalDate.now().minusMonths(5);
         LocalDate toDate = LocalDate.now().plusMonths(5);
-        aRate1.setEffectiveFrom(fromDate);
-        aRate1.setEffectiveUntil(toDate);
+        aRate1.setEffectiveDate(fromDate);
+        aRate1.setExpirationDate(toDate);
 
         List<String> commodityExclusions =  new ArrayList<>(Arrays.asList("temperature controlled cargo", "hazardous cargo", "cargo requiring special handling and/or equipment", "overweight containers"));
         List<String> commodityInclusions =  new ArrayList<>(Arrays.asList("FAK"));
@@ -162,12 +162,12 @@ public class RatesService {
         Location locationTo = new Location();
         locationTo.setUnloCode("USNYC");
 
-        aRate1.setLocationTo(locationTo);
+        aRate1.setDestination(locationTo);
         aRate1.setPortOfDischarge(locationTo);
         aRate1.setPortOfLoad(locationFrom);
-        aRate1.setLocationFrom(locationFrom);
+        aRate1.setOrigin(locationFrom);
 
-        aRate1.setServiceMode(MoveType.PORTTOPORT);
+        aRate1.setMoveType(MoveType.PORTTOPORT);
         aRate1.setTransitTimeInDays(21);
         aRate1.setTradeLaneName("EU-NA");
         aRate1.setServiceName("AL1");

@@ -38,4 +38,8 @@ public class Charge {
 
     @DynamoDBTypeConvertedEnum
     private RateBasisType rateBasis;
+
+    private double fxRate;
+
+    private double usdCost;
 }
