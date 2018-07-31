@@ -1,7 +1,6 @@
 package com.inttra.mercury.rates.model;
 
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -39,5 +38,5 @@ public class Charge {
 
 
     @DynamoDBTypeConvertedEnum
-    private CurrencyCodeType currencyCode;
+    private Currency currencyCode;
 }

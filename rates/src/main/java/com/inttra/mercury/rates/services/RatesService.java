@@ -86,21 +86,21 @@ public class RatesService {
         aCharge1.setName("Bunker Adjustment");
         aCharge1.setCost(328.0);
         aCharge1.setRateBasis(RateBasisType.CONTAINER);
-        aCharge1.setCurrencyCode(CurrencyCodeType.USD);
+        aCharge1.setCurrencyCode(Currency.USD);
 
         Charge aCharge2= new Charge();
         aCharge2.setCode("CUC");
         aCharge2.setName("Chasis Charge");
         aCharge2.setCost(70.0);
         aCharge2.setRateBasis(RateBasisType.CONTAINER);
-        aCharge2.setCurrencyCode(CurrencyCodeType.USD);
+        aCharge2.setCurrencyCode(Currency.USD);
 
         Charge aCharge3= new Charge();
         aCharge3.setCode("PSS");
         aCharge3.setName("Port Security Fee");
         aCharge3.setCost(70.0);
         aCharge3.setRateBasis(RateBasisType.CONTAINER);
-        aCharge3.setCurrencyCode(CurrencyCodeType.USD);
+        aCharge3.setCurrencyCode(Currency.USD);
 
         List<Charge> cList = aRate1.getCharges();
 
@@ -111,7 +111,7 @@ public class RatesService {
         aRate1.setHashKey(UUID.randomUUID().toString());
         aRate1.setTransshipmentAllowed(false);
         aRate1.setBaseRate(3320.0);
-        aRate1.setBaseRateCurrency(CurrencyCodeType.USD);
+        aRate1.setBaseRateCurrency(Currency.USD);
         aRate1.setCalculationType(CalculationType.FIXED);
 
         NetworkParticipant carrier = new NetworkParticipant();

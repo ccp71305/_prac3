@@ -125,7 +125,7 @@ public class Rate implements DynamoHashKey<String> {
     @JsonProperty(value="BaseRateCurrency")
     @DynamoDBAttribute(attributeName = "baseRateCurrency")
     @DynamoDBTypeConvertedEnum
-    private CurrencyCodeType baseRateCurrency;
+    private Currency baseRateCurrency;
 
     @JsonProperty(value="Charges")
     @DynamoDBAttribute(attributeName = "charges")
