@@ -656,6 +656,10 @@ Container Number:  {{#if identifierValue ~}}
    INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
 {{~#equals 'EmptyPickUp' haulageParty.partyRole }}
    EMPTY CONTAINER PICK-UP LOCATION{{/equals ~}}
+{{~#equals 'FullDropOFF' haulageParty.partyRole }}
+    FULL CONTAINER DROP-OFF LOCATION{{/equals ~}}
+{{~#equals 'ReeferSubcontractor' haulageParty.partyRole }}
+    REEFER SUB CONTRACTOR{{/equals ~}}
 
 {{~#if haulageParty.passThroughCode }}
       Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
@@ -717,6 +721,8 @@ Container Number:  {{#if identifierValue ~}}
       {{~else equals 'ShipTo' haulageParty.partyRole }}SHIP TO CONTACT
       {{~else equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT
       {{~else equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT
+      {{~ else equals 'FullDropOFF' haulageParty.partyRole ~}}FULL CONTAINER DROP-OFF LOCATION
+      {{~ else equals 'ReeferSubcontractor' haulageParty.partyRole ~}}REEFER SUB CONTRACTOR
       {{~/equals ~}}
 
 {{#each haulageParty.contacts }}
