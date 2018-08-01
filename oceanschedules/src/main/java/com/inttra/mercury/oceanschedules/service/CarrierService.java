@@ -26,8 +26,8 @@ public class CarrierService {
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
-    private final static String SUBSCRIBED = "subscribed";
-    private final static String UNSUBSCRIBED = "unsubscribed";
+    private final static String APISUBSCRIBED = "apiSubscribed";
+    private final static String ELASTIC = "elastic";
     private final static String EDI = "EDI";
     private final static String API = "API";
 
@@ -46,18 +46,18 @@ public class CarrierService {
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
         }
 
-        //Map to hold list of subscribed and unsubscribed carriers
+        //Map to hold list of api subscribed and elastic carriers
         Map<String, Set<String>> carrierMap = new HashMap<>();
 
-        Set<String> subscribedCarrierIds = new HashSet<>();
-        // Get "subscribed carrier" (carriers with external API)
-        getSubscribedCarriers(subscribedCarrierIds);
-        carrierMap.put(SUBSCRIBED, subscribedCarrierIds);
+        Set<String> apiSubscribedCarrierIds = new HashSet<>();
+        // Get "api subscribed carrier" (carriers with external API)
+        getApiSubscribedCarriers(apiSubscribedCarrierIds);
+        carrierMap.put(APISUBSCRIBED, apiSubscribedCarrierIds);
 
-        Set<String> unsubscribedCarrierIds = new HashSet<>();
+        Set<String> elasticCarrierIds = new HashSet<>();
         // Get "elastic carrier" (Distinct list from elasticsearch)
-        getElasticCarriers(unsubscribedCarrierIds);
-        carrierMap.put(UNSUBSCRIBED, unsubscribedCarrierIds);
+        getElasticCarriers(elasticCarrierIds);
+        carrierMap.put(ELASTIC, elasticCarrierIds);
 
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
         if (carrierDataList == null) {
@@ -66,8 +66,8 @@ public class CarrierService {
         }
 
         Set<String> carrierIds = new HashSet<>();
-        carrierIds.addAll(subscribedCarrierIds);
-        carrierIds.addAll(unsubscribedCarrierIds);
+        carrierIds.addAll(apiSubscribedCarrierIds);
+        carrierIds.addAll(elasticCarrierIds);
 
         carrierDataList = carrierDataList
                 .stream()
@@ -102,7 +102,7 @@ public class CarrierService {
         }
     }
 
-    private void getSubscribedCarriers(Set<String> carrierIds) {
+    private void getApiSubscribedCarriers(Set<String> carrierIds) {
         Map<String, ServiceDiscoveryConfig> subscribedCarriers = serviceLocator.
                 buildSubscribedCarrierResourceMap();
         if (subscribedCarriers == null) {
@@ -120,11 +120,11 @@ public class CarrierService {
 
     private CarrierData setCarrierSourceType(CarrierData carrierData, Map<String, Set<String>> carrierMap) {
         List<String> osDataSourceType = new ArrayList<>();
-        if (carrierMap.get(SUBSCRIBED).contains(carrierData.getCarrierId())) {
+        if (carrierMap.get(APISUBSCRIBED).contains(carrierData.getCarrierId())) {
             osDataSourceType.add(API);
             carrierData.setOsDataSourceType(osDataSourceType);
         }
-        if (carrierMap.get(UNSUBSCRIBED).contains(carrierData.getCarrierId())) {
+        if (carrierMap.get(ELASTIC).contains(carrierData.getCarrierId())) {
             osDataSourceType.add(EDI);
             carrierData.setOsDataSourceType(osDataSourceType);
         }
