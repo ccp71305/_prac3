@@ -65,7 +65,9 @@
                       Fax Number:  {{join faxes ", " }}<br/>
                     {{~/isNotEmpty ~}}
                 </span>
+                {{~#if @last }}{{else}}
                 <strong>--------------------<br/> </strong>
+                {{~/if~}}
             {{~/each~}}
         {{~/isNotEmpty~}}
     {{~else }}
