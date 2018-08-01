@@ -42,6 +42,7 @@ import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.Int
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
+import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -104,6 +105,7 @@ public class NetworkServices {
                 IntegrationProfileFormatResource.class,
                 SubscriptionsResource.class,
                 TxTrackingResource.class,
+                MessageRegisterResource.class,
                 UIConfigurationResource.class,
                 LocationAliasResource.class,
                 ParticipantAliasResource.class,

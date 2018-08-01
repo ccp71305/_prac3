@@ -27,6 +27,7 @@
         <module>oceanschedules-loader</module>
         <module>network/subscriptions</module>
         <module>network/transaction-tracking</module>
+        <module>network/message-register</module>
         <module>network/configuration-service</module>
         <module>cfast-update-trigger</module>
         <module>cfast-dashboards</module>

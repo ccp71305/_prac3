@@ -32,7 +32,7 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>geography</artifactId>
             <version>1.0</version>
-        </dependency> 
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>integration-profile</artifactId>
@@ -56,6 +56,11 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>transaction-tracking</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>message-register</artifactId>
             <version>1.0</version>
         </dependency>
         <dependency>
@@ -241,7 +246,8 @@
                     <dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
                     <dateFormat>yyyy-MM-dd'T'HH:mm:ssZ</dateFormat>
                     <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties
+                    </generateGitPropertiesFilename>
                     <format>properties</format>
                     <failOnNoGitDirectory>false</failOnNoGitDirectory>
                     <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
