@@ -13,8 +13,9 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
-import com.amazonaws.services.lambda.runtime.events.SNSEvent;
-import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNSRecord;
+import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
+import com.amazonaws.services.lambda.runtime.events.SQSEvent;
+import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
@@ -87,9 +88,10 @@ public class IndexerHandler {
 		}
 	}
 	
-	public boolean handle(SNSEvent snsEvent) {
-		for (SNSRecord snsRecord : snsEvent.getRecords()) {
-			DynamodbEvent dynamoDbEvent = HandlerSupport.extractEvent(objectMapper, snsRecord);
+	public boolean handle(SQSEvent sqsEvent) {
+		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
+			SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
+			DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(objectMapper, sns);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
 				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 				String bookingId = keys.get("bookingId").getS();

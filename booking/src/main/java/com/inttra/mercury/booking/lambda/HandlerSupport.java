@@ -9,10 +9,12 @@ import org.slf4j.LoggerFactory;
 
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
-import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNSRecord;
+import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
+import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.util.JsonSupport;
@@ -71,6 +73,8 @@ public class HandlerSupport {
 		SimpleModule module = new SimpleModule();
 		module.addDeserializer(Date.class, new LongDateDeserializer());
 		objectMapper.registerModule(module);
+		JodaModule jodaModule = new JodaModule();
+		objectMapper.registerModule(jodaModule);
 		return objectMapper;
 	}
 
@@ -78,8 +82,16 @@ public class HandlerSupport {
 	 * Extract a DynamoDB event from an SNS event using the supplied ObjectMapper to
 	 * parse the data.
 	 */
-	static DynamodbEvent extractEvent(ObjectMapper objectMapper, SNSRecord snsRecord) {
-		return JsonSupport.fromJson(objectMapper, snsRecord.getSNS().getMessage(), DynamodbEvent.class);
+	static DynamodbEvent extractDynamoDbEvent(ObjectMapper objectMapper, SNS sns) {
+		return JsonSupport.fromJson(objectMapper, sns.getMessage(), DynamodbEvent.class);
+	}
+	
+	/**
+	 * Extract a SNS event from a SQS event using the supplied ObjectMapper to
+	 * parse the data.
+	 */
+	static SNS extractSns(ObjectMapper objectMapper, SQSMessage sqsMessage) {
+		return JsonSupport.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
 	}
 	
 	/**

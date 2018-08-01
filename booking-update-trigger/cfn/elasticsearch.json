@@ -53,6 +53,31 @@
 	"DynamoDbEnvironment" : {
 	    "Description" : "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
 	    "Type" : "String"
+	},
+	"ProcessingQueueMessageRetentionPeriod" : {
+	    "Description" : "Automatically delete unprocessed messages after this many seconds",
+	    "Type" : "Number",
+	    "Default" : 1209600
+	},
+	"ProcessingQueueMaxReceiveCount" : {
+	    "Description": "Number of times to attempt processing before a message is sent to the error queue",
+	    "Type" : "Number",
+	    "Default" : 3
+	},
+	"ProcessingQueueVisibilityTimeout" : {
+	    "Description" : "Max time in seconds before a message becomes available for reprocessing",
+	    "Type" : "Number",
+	    "Default" : 120
+	},
+	"ErrorQueueMessageRetentionPeriod" : {
+	    "Description" : "Automatically delete unprocessed messages after this many seconds",
+	    "Type" : "Number",
+	    "Default" : 1209600
+	},
+	"ErrorQueueVisibilityTimeout" : {
+	    "Description" : "Max time in seconds before a message becomes available for reprocessing",
+	    "Type" : "Number",
+	    "Default" : 120
 	}
     },
     "Resources": {
@@ -92,7 +117,7 @@
                 },
                 "Path": "/",
                 "ManagedPolicyArns": [
-					"arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
+		    "arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
                 ],
                 "Policies": [
                     {
@@ -132,7 +157,15 @@
                                             "Ref": "BookingDetailTableArn"
                                         }
                                     ]
-                                }
+                                },
+				{
+				    "Effect" :"Allow",
+				    "Action" : [ "sqs:ReceiveMessage",
+						 "sqs:DeleteMessage",
+						 "sqs:ChangeVisibilityTimeout",
+						 "sqs:GetQueueAttributes" ],
+				    "Resource" : { "Fn::GetAtt" : [ "ProcessingQueue", "Arn" ] }
+				}
                             ]
                         }
                     }
@@ -184,31 +217,69 @@
             "Properties": {
                 "Endpoint": {
                     "Fn::GetAtt": [
-                        "ElasticsearchLambda",
+                        "ProcessingQueue",
                         "Arn"
                     ]
                 },
-                "Protocol": "lambda",
+                "Protocol": "sqs",
                 "TopicArn": {
                     "Ref": "TableStreamTopicArn"
                 }
             }
         },
-        "TableStreamTopicInvokeElasticsearchLambdaPermission": {
-            "Type": "AWS::Lambda::Permission",
+
+	"ProcessingQueue" : {
+            "Type" : "AWS::SQS::Queue",
             "Properties": {
-                "Action": "lambda:InvokeFunction",
-                "Principal": "sns.amazonaws.com",
-                "SourceArn": {
-                    "Ref": "TableStreamTopicArn"
-                },
-                "FunctionName": {
-                    "Fn::GetAtt": [
-                        "ElasticsearchLambda",
-                        "Arn"
-                    ]
+                "VisibilityTimeout" : { "Ref" : "ProcessingQueueVisibilityTimeout" },
+                "MessageRetentionPeriod" : { "Ref" : "ProcessingQueueMessageRetentionPeriod" },
+                "RedrivePolicy" : {
+                    "deadLetterTargetArn" : { "Fn::GetAtt" : [ "ErrorQueue", "Arn" ] },
+                    "maxReceiveCount" : { "Ref" : "ProcessingQueueMaxReceiveCount" }
                 }
             }
-        }
+	},
+
+	"ProcessingQueuePolicy" : {
+	    "Type" : "AWS::SQS::QueuePolicy",
+	    "Properties" : {
+		"PolicyDocument" : {
+                    "Version" : "2012-10-17",
+                    "Id" : "AppthwackQueuePolicy",
+                    "Statement" : [
+                        { "Sid" : "",
+                          "Effect" : "Allow",
+                          "Principal" : { "AWS" : "*" },
+                          "Action" : [ "sqs:SendMessage" ],
+                          "Resource" : "*",
+                          "Condition" : {
+                              "ArnEquals" : {
+                                  "aws:SourceArn" : { "Ref" : "TableStreamTopicArn" }
+                              }
+                          }
+                        }
+                    ]
+                },
+                "Queues" : [ { "Ref" : "ProcessingQueue" } ]
+	    }
+	},
+	
+	"ErrorQueue" : {
+            "Type" : "AWS::SQS::Queue",
+            "Properties": {
+                "VisibilityTimeout" : { "Ref" : "ErrorQueueVisibilityTimeout" },
+                "MessageRetentionPeriod" : { "Ref" : "ErrorQueueMessageRetentionPeriod" }
+            }
+        },
+
+	"ElasticsearchLambdaEventSource" : {
+	    "Type" : "AWS::Lambda::EventSourceMapping",
+	    "Properties" : {
+		"BatchSize" : 1,
+		"Enabled" : true,
+		"EventSourceArn" : { "Fn::GetAtt" : [ "ProcessingQueue", "Arn" ] },
+		"FunctionName" : { "Ref" : "ElasticsearchLambda" }
+	    }
+	}
     }
 }
