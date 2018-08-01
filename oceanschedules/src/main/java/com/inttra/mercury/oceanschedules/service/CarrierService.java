@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
@@ -25,6 +26,10 @@ public class CarrierService {
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
+    private final static String APISUBSCRIBED = "apiSubscribed";
+    private final static String ELASTIC = "elastic";
+    private final static String EDI = "EDI";
+    private final static String API = "API";
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
@@ -41,12 +46,18 @@ public class CarrierService {
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
         }
 
-        Set<String> carrierIds = new HashSet<>();
-        // Get "subscribed carrier" (carriers with external API)
-        getSubscribedCarriers(carrierIds);
+        //Map to hold list of api subscribed and elastic carriers
+        Map<String, Set<String>> carrierMap = new HashMap<>();
 
-        // Get "elastic carrier" (Distinct list from elasticsearch
-        getElasticCarriers(carrierIds);
+        Set<String> apiSubscribedCarrierIds = new HashSet<>();
+        // Get "api subscribed carrier" (carriers with external API)
+        getApiSubscribedCarriers(apiSubscribedCarrierIds);
+        carrierMap.put(APISUBSCRIBED, apiSubscribedCarrierIds);
+
+        Set<String> elasticCarrierIds = new HashSet<>();
+        // Get "elastic carrier" (Distinct list from elasticsearch)
+        getElasticCarriers(elasticCarrierIds);
+        carrierMap.put(ELASTIC, elasticCarrierIds);
 
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
         if (carrierDataList == null) {
@@ -54,9 +65,16 @@ public class CarrierService {
                     MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
         }
 
+        Set<String> carrierIds = new HashSet<>();
+        carrierIds.addAll(apiSubscribedCarrierIds);
+        carrierIds.addAll(elasticCarrierIds);
+
         carrierDataList = carrierDataList
                 .stream()
                 .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
+                .map((CarrierData carrier) -> {
+                    return setCarrierSourceType(carrier, carrierMap);
+                })
                 .collect(Collectors.toList());
 
         return carrierDataList;
@@ -84,7 +102,7 @@ public class CarrierService {
         }
     }
 
-    private void getSubscribedCarriers(Set<String> carrierIds) {
+    private void getApiSubscribedCarriers(Set<String> carrierIds) {
         Map<String, ServiceDiscoveryConfig> subscribedCarriers = serviceLocator.
                 buildSubscribedCarrierResourceMap();
         if (subscribedCarriers == null) {
@@ -98,6 +116,19 @@ public class CarrierService {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }
+    }
+
+    private CarrierData setCarrierSourceType(CarrierData carrierData, Map<String, Set<String>> carrierMap) {
+        List<String> osDataSourceType = new ArrayList<>();
+        if (carrierMap.get(APISUBSCRIBED).contains(carrierData.getCarrierId())) {
+            osDataSourceType.add(API);
+            carrierData.setOsDataSourceType(osDataSourceType);
+        }
+        if (carrierMap.get(ELASTIC).contains(carrierData.getCarrierId())) {
+            osDataSourceType.add(EDI);
+            carrierData.setOsDataSourceType(osDataSourceType);
+        }
+        return carrierData;
     }
 
 }

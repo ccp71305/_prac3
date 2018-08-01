@@ -38,7 +38,7 @@ public class CarrierApiBuilderService {
 
     @Inject
     public CarrierApiBuilderService(CarrierService carrierService,
-            ServiceLocator servicelocator, ApiAggregationStrategy apiAggregationStrategy) {
+                                    ServiceLocator servicelocator, ApiAggregationStrategy apiAggregationStrategy) {
         this.carrierService = carrierService;
         this.serviceLocator = servicelocator;
         configuratorFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
@@ -89,7 +89,7 @@ public class CarrierApiBuilderService {
     }
 
     private void addUnsubscribedCarrierApis(List<CarrierData> carrierData,
-            Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+                                            Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (carrierData != null && !carrierData.isEmpty() && apiServices != null) {
             ServiceDiscoveryConfig fallbackScheduleDataResource = serviceLocator.
                     getInttraScheduleResource();
@@ -121,7 +121,7 @@ public class CarrierApiBuilderService {
     }
 
     private void addSubscribedCarrierApis(List<CarrierData> carrierData,
-            Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
+                                          Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
         if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
             List<ServiceDiscoveryConfig> services = extractCarrierSubscribedResources(carrierData,
                     resolvedQueryParams);
@@ -179,7 +179,7 @@ public class CarrierApiBuilderService {
     }
 
     private void buildCarrierDataToIdMapping(ServiceDiscoveryConfig serviceDiscoveryConfig,
-            String carrierId, CarrierData carrierData) {
+                                             String carrierId, CarrierData carrierData) {
         Map<String, CarrierData> carrierDataMap = new HashMap<>();
         carrierDataMap.put(carrierId, carrierData);
         serviceDiscoveryConfig.setCarrierDataMapping(carrierDataMap);
