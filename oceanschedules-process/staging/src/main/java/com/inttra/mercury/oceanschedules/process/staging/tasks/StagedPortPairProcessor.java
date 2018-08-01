@@ -582,7 +582,7 @@ public class StagedPortPairProcessor {
         return null;
     }
 
-    // Removed staged port piars, where the interchange date is less than the oldest interchange date in previous port pairs
+    // Removed staged port pairs, where the interchange date is less than the oldest interchange date in previous port pairs
     // If carrier sends old data by mistake, then ignore it.
     private Dataset<Row> removeOldPortPairsFromStaged(SparkSession sparkSession) {
         Dataset<Row> previousMaxDates = createDatasetFromSQL(sparkSession, SQL_MAX_DATE_OF_PREVIOUS_PORT_PAIR, PREVIOUS_PORT_PAIR_MAX_DATE_VIEW);
@@ -593,6 +593,7 @@ public class StagedPortPairProcessor {
     }
 
     // Conveyance Reference Numbers in staging should be deleted from previous port-pairs
+    // with matching Conveyance Reference Numbers
     // This will prevent orphan port-pairs
     private Dataset<Row> removeStagedConveyanceReferenceNumberFromPreviousPortPair(SparkSession sparkSession, Dataset<Row> previousDataset) {
         Dataset<Row> stagedAddUpdDel = createDatasetFromSQL(sparkSession, SQL_GET_STAGED_ADD_UPD_DEL, STAGED_ADD_UPD_DEL_VIEW);
