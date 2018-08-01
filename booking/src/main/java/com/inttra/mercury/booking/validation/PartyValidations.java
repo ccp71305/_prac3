@@ -683,17 +683,14 @@ public class PartyValidations {
       if(contract != null && contract.getTransactionParties() != null) {
         contract.getTransactionParties().stream().filter(Objects::nonNull).forEach(transactionParty -> {
             transactionParty.getContacts().stream().filter(Objects::nonNull).forEach(contact -> {
-                List<String> communicationList = new ArrayList<>();
-                communicationList.addAll(contact.getEmails()!=null? contact.getEmails(): Collections.emptyList());
-                communicationList.addAll(contact.getPhones()!=null? contact.getPhones(): Collections.emptyList());
-                communicationList.addAll(contact.getFaxes()!=null? contact.getFaxes(): Collections.emptyList());
-
-                if(communicationList.stream().filter(Objects::nonNull).collect(Collectors.toList()).size() > MAX_CONTACT_COMM_COUNT) {
+                int commsCount = (contact.getEmails() != null ? contact.getEmails().size(): 0) +
+                    (contact.getPhones() != null ? contact.getPhones().size(): 0)  +
+                    (contact.getFaxes() != null ? contact.getFaxes().size(): 0);
+                if(commsCount > MAX_CONTACT_COMM_COUNT) {
                     errorList.add(ValidationError.builder(messages, ERROR_228008)
                         .partyRole(transactionParty.calcPartyRole().getDescription())
-                        .actualLength(communicationList.size()).build());
+                        .actualLength(commsCount).build());
                 }
-
             });
 
         });
