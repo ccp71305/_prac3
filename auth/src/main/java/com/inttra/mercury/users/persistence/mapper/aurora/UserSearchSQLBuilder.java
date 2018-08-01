@@ -17,7 +17,7 @@ public class UserSearchSQLBuilder {
                         "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
                         "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
                         "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
-                        "u.lastLogin, u.loginFailure, u.firstFailure ")
+                        "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure ")
                         .FROM("`User` u")
                         .LEFT_OUTER_JOIN("Identifier npi on npi.networkParticipantId = u.networkParticipantId and npi.type = 'inttraCompanyId'")
                         .LEFT_OUTER_JOIN("UserCompany uc on u.userId = uc.userId")

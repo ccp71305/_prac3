@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class InformationLogger {
 
+    public static final String INFO_TAG = "INFO";
+    public static final String WARN_TAG = "WARNING";
+    public static final String ERROR_TAG = "ERROR";
+    private static final String TAG_DELIMETER = ":";
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
 
@@ -86,17 +89,19 @@ public class InformationLogger {
     }
 
     public void addInfoLog(String message) {
-        addMessage(message);
         log.info(message);
     }
 
     public void addWarnLog(String message) {
-        addMessage(message);
         log.warn(message);
     }
 
     public void addErrorLog(String message) {
-        addMessage(message);
         log.error(message);
+    }
+
+    public void addLog(String message) {
+        addMessage(message);
+        log.info(message);
     }
 }

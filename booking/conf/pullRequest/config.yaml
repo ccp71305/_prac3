@@ -137,6 +137,7 @@ appianWayConfig:
   maxNumberOfMessages: 1
   listenerEnabled: false
   outboundEnabled: false
+  parallelism: 3
 
 emailSenderConfig:
   sourceEmail: no-reply@booking-alpha.inttra.com

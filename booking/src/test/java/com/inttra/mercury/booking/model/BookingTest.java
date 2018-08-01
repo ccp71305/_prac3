@@ -61,7 +61,7 @@ public class BookingTest {
         Assert.assertEquals(carrier0, SimpleParty.builder()
         		.partyRole(PartyRole.Carrier)
         		.partyId("carrierId")
-        		.partyName("carrierName")
+        		.partyName1("carrierName")
         		.build());
     }
 
@@ -84,13 +84,13 @@ public class BookingTest {
             counterParties0.contains(SimpleParty.builder()
             		.partyRole(PartyRole.Shipper)
             		.partyId("shipperId")
-            		.partyName("shipperName")
+            		.partyName1("shipperName")
             		.build()));
         Assert.assertTrue(
             counterParties0.contains(SimpleParty.builder()
             		.partyRole(PartyRole.Forwarder)
             		.partyId("forwarderId")
-            		.partyName("forwarderName")
+            		.partyName1("forwarderName")
             		.build()));
 
         // shipper only
@@ -107,7 +107,7 @@ public class BookingTest {
             counterParties1.contains(SimpleParty.builder()
             		.partyRole(PartyRole.Shipper)
             		.partyId("shipperId")
-            		.partyName("shipperName")
+            		.partyName1("shipperName")
             		.build()));
 
         // forwarder only
@@ -124,7 +124,7 @@ public class BookingTest {
             counterParties2.contains(SimpleParty.builder()
             		.partyRole(PartyRole.Forwarder)
             		.partyId("forwarderId")
-            		.partyName("forwarderName")
+            		.partyName1("forwarderName")
             		.build()));
 
         // no counterparties
@@ -1047,11 +1047,11 @@ public class BookingTest {
     	Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
     	Mockito.when(detail0.getPayload()).thenReturn(request);
 
-    	TransactionParty intermediateStopoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.IntermediateStopOff)).partyName(TestSupport.genRandomString("LOCATION_")).build();
+    	TransactionParty intermediateStopoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.IntermediateStopOff)).partyName1(TestSupport.genRandomString("LOCATION_")).build();
     	HaulageDate intermediateStopoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(5, 10)), HaulageDateType.StopOffPositioningDate);
     	HaulagePoint intermediateStopoffPoint = new HaulagePoint(intermediateStopoffParty, CollectionSupport.list(intermediateStopoffDate)); 
 
-    	TransactionParty fullDropoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.FullDropOFF)).partyName(fullContainerDropoffLocation).build();
+    	TransactionParty fullDropoffParty = TransactionParty.builder().partyRole(String.valueOf(PartyRole.FullDropOFF)).partyName1(fullContainerDropoffLocation).build();
     	HaulageDate fullDropoffDate = new HaulageDate(now.plusDays(TestSupport.genRandomInt(20, 30)), HaulageDateType.ClosingDate);
     	HaulagePoint fullDropoffPoint = new HaulagePoint(fullDropoffParty, CollectionSupport.list(fullDropoffDate));
     	
@@ -1159,7 +1159,7 @@ public class BookingTest {
     	List<TransactionParty> requestEnrichedParties = CollectionSupport.list(
 				TransactionParty.builder()
 				.partyRole(String.valueOf(PartyRole.Carrier))
-				.partyName(TestSupport.genRandomString("CARRIER_"))
+				.partyName1(TestSupport.genRandomString("CARRIER_"))
 				.partyScac(TestSupport.genRandomString("SCAC_"))
 				.build());
     	EnrichedAttributes requestEnrichedAttributes = Mockito.mock(EnrichedAttributes.class);
@@ -1175,7 +1175,7 @@ public class BookingTest {
     	List<TransactionParty> confirmEnrichedParties = CollectionSupport.list(
 				TransactionParty.builder()
 				.partyRole(String.valueOf(PartyRole.Carrier))
-				.partyName(TestSupport.genRandomString("CARRIER_"))
+				.partyName1(TestSupport.genRandomString("CARRIER_"))
 				.partyScac(TestSupport.genRandomString("SCAC_"))
 				.build());
     	EnrichedAttributes confirmEnrichedAttributes = Mockito.mock(EnrichedAttributes.class);

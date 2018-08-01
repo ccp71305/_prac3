@@ -59,4 +59,29 @@ public class PortPairSchedule implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime destinationPortArrivalDate;
     private Boolean destinationPortActualArrivalIndicator;
+
+    /**
+     * @return String with a shortened list of fields identifying this por-pair
+     */
+    public String errorString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("[scacCode=");
+        sb.append(getScacCode());
+        sb.append(", conveyanceReferenceNumber=");
+        sb.append(getConveyanceReferenceNumber());
+        sb.append(", vesselName=");
+        sb.append(getVesselName());
+        sb.append(", voyageNumber=");
+        sb.append(getVoyageNumber());
+        sb.append(", loadPortUnLocCode=");
+        sb.append(getLoadPortUnLocCode());
+        sb.append(", loadPortDepartureDate=");
+        sb.append(getLoadPortDepartureDate());
+        sb.append(", destinationPortUnLocCode=");
+        sb.append(getDestinationPortUnLocCode());
+        sb.append(", destinationPortArrivalDate=");
+        sb.append(getDestinationPortArrivalDate());
+        sb.append("]");
+        return sb.toString();
+    }
 }

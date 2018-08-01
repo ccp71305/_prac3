@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/auth/principal",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{user_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "networkParticipantId": 119,
+      "companyId": 1000,
+      "roles": [
+        "NETWORK_USER"
+      ],
+      "companyName": "INTTRA",
+      "userId": 100000,
+      "firstName": "dev",
+      "surName": "test",
+      "loginName": "devtest@inttra.com",
+      "primaryPhone": "+1 (123) 456 7890",
+      "emailAddress": "devtest@inttra.com",
+      "entitlements": [
+        "Rates",
+        "Network"
+      ]
+    }
+  }
+}
+
+

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
@@ -15,14 +16,20 @@ import java.util.ArrayList;
 import java.util.List;
 import mockit.Deencapsulation;
 import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.storage.StorageLevel;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -56,6 +63,59 @@ public class TransshipmentAndUploadTaskTest {
 
     @Test
     public void process() {
+    }
+
+    @Test
+    public void testCarrierHasDataNoData() {
+        String bucket = "s3-bucket";
+        String carrierFolder = "os/current/msc";
+        List<S3ObjectSummary> summaryList = new ArrayList<>();
+        String expectedPath = "s3a://s3-bucket/os/current/msc/";
+
+        new MockUp<InformationLogger>() {
+            @Mock
+            void addWarnLog(String message) {
+                assertTrue(message.contains(expectedPath));
+            }
+        };
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString, anyString);
+                result = summaryList;
+            }
+        };
+        boolean actualResult = Deencapsulation.invoke(
+                transshipmentAndUploadTask,
+                "carrierHasData",
+                new Class<?>[] {String.class, String.class},
+                bucket, carrierFolder
+        );
+        assertFalse(actualResult);
+
+    }
+
+    @Test
+    public void testCarrierHasDataWithData(@Mocked S3ObjectSummary s3ObjectSummary) {
+        String bucket = "s3-bucket";
+        String carrierFolder = "os/current/msc";
+        List<S3ObjectSummary> summaryList = new ArrayList<>();
+        summaryList.add(s3ObjectSummary);
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString, anyString);
+                result = summaryList;
+            }
+        };
+        boolean actualResult = Deencapsulation.invoke(
+                transshipmentAndUploadTask,
+                "carrierHasData",
+                new Class<?>[] {String.class, String.class},
+                bucket, carrierFolder
+        );
+        assertTrue(actualResult);
+
     }
 
     @Test

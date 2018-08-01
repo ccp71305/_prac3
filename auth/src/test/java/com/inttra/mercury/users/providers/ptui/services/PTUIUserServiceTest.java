@@ -33,7 +33,7 @@ public class PTUIUserServiceTest {
     @BeforeClass
     public static void setUp() throws Exception {
         instance = databaseRule.getInstance(PTUIUserService.class);
-        user = User.builder().userId(1).firstName("Joe").middleName("Avg").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
+        user = User.builder().userId(1).legacyUserId(199999).firstName("Joe").middleName("Avg").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
     }
 
@@ -61,6 +61,7 @@ public class PTUIUserServiceTest {
 
     @Test
     public void createUser() {
+        user.setLegacyUserId(200000);
         PTUIUserDetails ptuiUserDetails = instance.createUser(user);
         Assert.assertEquals(user.getFirstName(), ptuiUserDetails.getFirstName());
         Assert.assertEquals(user.getMiddleName(), ptuiUserDetails.getMiddleName());
@@ -70,6 +71,7 @@ public class PTUIUserServiceTest {
 
     @Test
     public void updateUser() {
+        user.setLegacyUserId(200001);
         PTUIUserDetails ptuiUserDetails = instance.createUser(user);
         user.setFirstName("Moe");
         user.setLegacyUserId(ptuiUserDetails.getUserId());

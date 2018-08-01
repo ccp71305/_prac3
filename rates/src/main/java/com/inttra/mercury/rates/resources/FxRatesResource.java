@@ -1,0 +1,41 @@
+package com.inttra.mercury.rates.resources;
+
+import com.inttra.mercury.rates.domain.model.Currency;
+import com.inttra.mercury.rates.infrastructure.FxRatesProvider;
+import com.inttra.mercury.rates.infrastructure.fxrates.FxRatesConfig;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+import java.util.Optional;
+
+@Path("/fx")
+@Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class FxRatesResource {
+    private final FxRatesConfig fxRatesConfig;
+    private final FxRatesProvider fxRatesProvider;
+
+    @Inject
+    public FxRatesResource(FxRatesConfig fxRatesConfig, FxRatesProvider fxRatesProvider) {
+        this.fxRatesConfig = fxRatesConfig;
+        this.fxRatesProvider = fxRatesProvider;
+    }
+
+    @GET
+    public FxRatesConfig getFxRatesConfig() {
+        return fxRatesConfig;
+    }
+
+    @GET
+    @Path("/{currency}")
+    public Optional<Double> getFxRatesConfig(@PathParam("currency") Currency currency) {
+        return fxRatesProvider.getFxRate(currency);
+    }
+}

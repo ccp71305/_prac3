@@ -118,6 +118,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
         }
     }
 
+    //TODO: Move to common utility function
     private LocalDateTime setInterchangeTimestamp(String input) {
         LocalDateTime interchangeTimestamp;
         try {

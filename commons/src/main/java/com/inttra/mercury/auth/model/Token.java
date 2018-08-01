@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -25,7 +27,8 @@ public class Token {
 
     public static final String INACTIVITY_TIMEOUT = "InactivityTimeout";
     public static final String FIXED_TIMEOUT = "FixedTimeout";
-    
+    public static final String ONE_TIME_USE = "OneTimeUse";
+
     @JsonProperty("client_id")
     private String clientId;
 
@@ -99,7 +102,7 @@ public class Token {
         Date tokenDate = null;
         if (INACTIVITY_TIMEOUT.equals(tokenExpiryType)) {
             tokenDate = tokenLastAccessUtc;
-        } else if (FIXED_TIMEOUT.equals(tokenExpiryType)) {
+        } else if (FIXED_TIMEOUT.equals(tokenExpiryType) || ONE_TIME_USE.equals(tokenExpiryType)) {
             tokenDate = tokenGeneratedUtc;
         }
         return Optional.ofNullable(tokenDate)

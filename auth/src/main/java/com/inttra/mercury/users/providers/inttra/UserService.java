@@ -9,12 +9,9 @@ import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.users.model.OfacStatusType;
-import com.inttra.mercury.users.model.UserCompany;
-import com.inttra.mercury.users.model.UserOfacStatus;
-import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.*;
 import com.inttra.mercury.users.persistence.UserDao;
-import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
@@ -28,7 +25,15 @@ import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -55,10 +60,12 @@ public class UserService {
     public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
     public static final String CARRIER_VO_FUNCTION = "CARRIER_VO";
     public static final String CARRIER_NVO_FUNCTION = "CARRIER_NVO";
+    private static final String USER_STATUS_ACTIVE = "ACTIVE";
+    private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
+    private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
-    private final OktaUserService oktaUserService;
     private final AccuityValidationService accuityValidationService;
     private final EmailValidator emailValidator;
     private final PTUIUserService ptuiUserService;
@@ -76,15 +83,16 @@ public class UserService {
     private final String cfastLandingPage;
     private final String shipLandingPage;
 
+    private final CryptoLib cryptoLib;
+
     @Inject
     public UserService(ApplicationConfiguration applicationConfiguration,
-                       UserDao userDao, EntitlementsService entitlementsService, OktaUserService oktaUserService,
+                       UserDao userDao, EntitlementsService entitlementsService,
                        PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
                        AccuityValidationService accuityValidationService, EmailSender emailSender,
-                       EmailValidator emailValidator, PasswordValidationService passwordValidationService) {
+                       EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
-        this.oktaUserService = oktaUserService;
         this.accuityValidationService = accuityValidationService;
         this.emailValidator = emailValidator;
         this.emailSender = emailSender;
@@ -100,31 +108,128 @@ public class UserService {
         this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
         this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
-
+        this.cryptoLib = cryptoLib;
     }
 
     public User createUser(User user) {
         User newUser = null;
-        String userPassword = user.getPassword();
         try {
             newUser = createInttraUser(user);
-            newUser.setPassword(userPassword);
-            oktaUserService.createUser(newUser);
+            createPTUIUserForCompany(user);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
                 userDao.deleteUser(newUser.getUserId());
             }
+            log.error("User Creation Failed ", wae);
             throw wae;
         } catch (IllegalArgumentException iae) {
             throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }
+        newUser.setPassword("");
         log.debug("User Created in Network -> " + newUser);
         return getUserById(newUser.getUserId());
     }
 
+    private User createPTUIUserForCompany(User user) {
+        User ptuiLegacyUser = ptuiUserMgmtService.createUser(user);
+        user.setLegacyUserId(ptuiLegacyUser.getLegacyUserId());
+        return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
+    }
+
+    public void linkCompanies(User newUser, Set<String> legacyRoles, String requestingPrincipal) {
+        List<UserCompany> userCompanies = new ArrayList<>();
+        newUser.getLinkedCompanies().forEach(linkedCompany -> userCompanies.add(UserCompany.builder().inttraCompanyId(linkedCompany).preferred(false).lastModifiedBy(requestingPrincipal).build()));
+        CompletableFuture.runAsync(() -> addUserCompanies(newUser, userCompanies, legacyRoles));
+    }
+
+    public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
+        User requestingUser = getUserById(requestingUserId);
+        List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(requestingUser.getLegacyUserId(), requestingUser.getUserId(), requestingUser.getCompanyId());
+        Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
+        return addUserCompanies(requestingUser, userCompanies, legacyRoleSet);
+    }
+
+    public List<UserCompany> addUserCompanies(User requestingUser, List<UserCompany> userCompanies, Set<String> legacyRoles) {
+        try {
+            log.info("Starting Linking Companies for User: " + requestingUser.getUserId());
+            String requestingUserLogin = requestingUser.getLoginName();
+            requestingUser.setLegacyRoles(legacyRoles);
+
+            Map<Integer, Integer> legacyUserCompanyMap = getLegacyUsersForUserMap(requestingUser);
+            List<Integer> existingLinkedCompanies = getLinkedCompaniesListForUser(requestingUser);
+            userCompanies.forEach(userCompany -> {
+                if (legacyUserCompanyMap.keySet().contains(userCompany.getInttraCompanyId())) {
+                    if (!existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info("Linked User Exists in Legacy, Linking in Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                        userCompany.setUserId(requestingUser.getUserId());
+                        userDao.addUserCompany(userCompany);
+                    } else {
+                        log.info("Company Already Linked: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                    }
+                } else {
+                    if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info("Company Linked in Network, Creating in Legacy: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        requestingUser.setLoginName(requestingUserLogin);
+                        createLegacyUserForCompany(requestingUser, userCompany);
+                    } else {
+                        log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        userCompany.setUserId(requestingUser.getUserId());
+                        requestingUser.setLoginName(requestingUserLogin);
+                        userDao.addUserCompany(userCompany);
+                        createLegacyUserForCompany(requestingUser, userCompany);
+                    }
+                }
+            });
+            deleteUnmappedCompanies(getUserById(requestingUser.getUserId()), userCompanies, existingLinkedCompanies);
+            log.info("Completed Linking Companies for User: " + requestingUser.getUserId());
+            return userDao.getUserCompanies(requestingUser.getUserId());
+        } catch (Exception e) {
+            log.error("User Company Link Creation failure: ", e);
+            throw e;
+        }
+    }
+
+    private void deleteUnmappedCompanies(User requestingUser, List<UserCompany> userCompanies, List<Integer> existingLinkedCompanies) {
+        List<Integer> requestedLinkCompanies = userCompanies.stream().map(userCompany -> userCompany.getInttraCompanyId()).collect(Collectors.toList());
+        requestedLinkCompanies.add(requestingUser.getCompanyId());
+        existingLinkedCompanies.forEach(linkedCompany -> {
+            if (!requestedLinkCompanies.contains(linkedCompany)) {
+                userDao.deleteUserCompany(requestingUser.getUserId(), linkedCompany);
+            }
+        });
+    }
+
+    private void createLegacyUserForCompany(User requestingUser, UserCompany userCompany) {
+        User legUser = requestingUser;
+        legUser.setCompanyId(userCompany.getInttraCompanyId());
+        createPTUIUserForCompany(legUser);
+    }
+
+    private List<Integer> getLinkedCompaniesListForUser(User requestingUser) {
+        List<UserCompany> existingUserCompanies = userDao.getUserCompanies(requestingUser.getUserId());
+        List<Integer> linkedUserCompanies = new ArrayList<>();
+
+        if (existingUserCompanies != null && existingUserCompanies.size() > 0) {
+            existingUserCompanies.forEach(existingUserCompany -> linkedUserCompanies.add(existingUserCompany.getInttraCompanyId()));
+        }
+
+        return linkedUserCompanies;
+    }
+
+    private Map<Integer, Integer> getLegacyUsersForUserMap(User requestingUser) {
+        List<User> legacyUsers = ptuiUserService.getLegacyUsersForNetworkUser(requestingUser.getUserId());
+        Map<Integer, Integer> legacyUserCompanyMap = new HashMap<>();
+
+        if (legacyUsers != null && legacyUsers.size() > 0) {
+            legacyUsers.forEach(legacyUser -> legacyUserCompanyMap.put(legacyUser.getCompanyId(), legacyUser.getLegacyUserId()));
+        } return legacyUserCompanyMap;
+    }
+
     public User updateUser(Integer userId, User user){
+        validateUserBeforeUpdate(user);
         User requestedUser = getUserById(userId);
-        user.setUserId(userId);
+        user.setUserId(requestedUser.getUserId());
+        user.setLegacyUserId(requestedUser.getLegacyUserId());
         if(requestedUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {
@@ -149,11 +254,7 @@ public class UserService {
             user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
 
-        if (!(user.isLegacyUser())) {
-            prepareUser(loginName, user);
-        }
-
-        return user;
+        return prepareUser(user);
     }
 
     public User getUserById(int userId) throws WebApplicationException {
@@ -169,39 +270,27 @@ public class UserService {
             user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
 
-        if (!(user.isLegacyUser())) {
-            prepareUser(user.getLoginName(), user);
-        }
-
-        return user;
+        return prepareUser(user);
     }
 
-    private void prepareUser(String loginName, User user) {
-        User oktaUser = oktaUserService.getUser(loginName);
-        setPreferredCompany(user);
-
-        if (oktaUser == null) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+    private User prepareUser(User user) {
+        if (!(user.isLegacyUser())) {
+            setPreferredCompany(user);
+            setUserEntitlementsAndRoles(user);
+            user.setPassword(null);
+            user.setId(user.getUserId().toString());
+            user.setChannel(WEB_CHANNEL);
+            user.setPrincipalType(USER_PRINCIPAL_TYPE);
         }
-
-        setPreferredCompany(user);
-        setUserEntitlementsAndRoles(user);
-
-        user.setLastLogin(oktaUser.getLastLogin());
-        user.setUserStatus(oktaUser.getUserStatus());
-        user.setId(user.getUserId().toString());
-        user.setChannel(WEB_CHANNEL);
-        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        return user;
     }
 
     private void setPreferredCompany(User user) {
         List<UserCompany> userCompanies = userDao.getUserCompanies(user.getUserId());
-        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findAny().get();
-
+        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findFirst().get();
         user.setCompanyId(preferredCompany.getInttraCompanyId());
         user.setNetworkParticipantId(preferredCompany.getNetworkParticipantId());
-
-        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), user.getCompanyId()));
+        user.setLegacyUserId(preferredCompany.getLegacyUserId());
     }
 
     private User setUserEntitlementsAndRoles(User user) {
@@ -236,6 +325,9 @@ public class UserService {
 
     public User createInttraUser(User user) {
         try {
+            if (!Strings.isNullOrEmpty(user.getPassword())) {
+                user.setPassword(cryptoLib.hash(user.getPassword()));
+            }
             User newUser = userDao.addUser(user);
             Set<String> roles = user.getRoles();
 
@@ -303,11 +395,33 @@ public class UserService {
         }
 
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
-            if (!(emailValidator.validate(user.getSecondaryEmailAddress()))) {
+            if (!(validateEmailAddress(user.getSecondaryEmailAddress()))) {
                 throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
 
+    }
+
+    public void validateUserBeforeUpdate(User user) {
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwUserUpdateError(user, MISSING_USER_NAME);
+        }
+
+        if (!Strings.isNullOrEmpty(user.getEmailAddress())) {
+            if(!emailValidator.validate(user.getEmailAddress())){
+                throwUserUpdateError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!validateEmailAddress(user.getSecondaryEmailAddress())) {
+                throwUserUpdateError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+    }
+
+    public boolean validateEmailAddress(String emailAddress) {
+        return emailValidator.validate(emailAddress);
     }
 
     private void throwUserCreationError(User user, String errorMessage) {
@@ -316,12 +430,18 @@ public class UserService {
         throw wae;
     }
 
+    private void throwUserUpdateError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Update Failed : " + user, wae);
+        throw wae;
+    }
+
     public boolean checkLoginExists(String loginName) {
         if (Strings.isNullOrEmpty(loginName)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (userDao.getUserbyLogin(loginName) != null || oktaUserService.checkUserExists(loginName)) {
+        if (userDao.getUserbyLogin(loginName) != null) {
             return true;
         } else {
             return false;
@@ -355,6 +475,7 @@ public class UserService {
     }
 
     public void sendActivationEmail(User newUser) {
+        System.out.println(newUser);
         Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
 
         String landingPage = determineLandingPage(newUser);
@@ -400,4 +521,83 @@ public class UserService {
         return landingPage;
     }
 
+
+    public User validateUserLogin(String loginName, String password) {
+        User user = userDao.getUserbyLogin(loginName);
+        if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
+            if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
+                    || (user.getLoginFailure() >= 10)) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            try {
+                System.out.println(password + " " + user.getPassword());
+                if (cryptoLib.verifyHash(password, user.getPassword())) {
+                    resetLoginFailCounter(loginName);
+                    return user;
+                } else {
+                    incrementLoginFailCounterAndLockUser(loginName);
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+            } catch (Exception e) {
+                log.error("Crypto Lib Exception", e);
+                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    public void setLastLogin(String loginName) {
+        userDao.updateLastLoginDate(loginName);
+    }
+
+    private void incrementLoginFailCounterAndLockUser (String loginName) {
+        userDao.incrementLoginFailCounterAndLockUser(loginName);
+    }
+
+    private void resetLoginFailCounter(String loginName) {
+        userDao.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        User user = userDao.getUserbyLogin(loginName);
+        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userDao.suspendUser(loginName);
+    }
+
+    public void unsuspendUser(String loginName) {
+        User user = userDao.getUserbyLogin(loginName);
+        if (user.getUserStatus().equals(USER_STATUS_ACTIVE) ||
+                user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userDao.unsuspendUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        userDao.unlockUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        userDao.setPassword(changePasswordRequest);
+    }
+
+    public void activateUser(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        userDao.setPasswordAndActivateUser(changePasswordRequest);
+    }
 }

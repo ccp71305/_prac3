@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.process.reporter.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.parser.InboundLogFileParser;
-import com.inttra.mercury.oceanschedules.process.reporter.ReportLine;
+import com.inttra.mercury.oceanschedules.process.parser.ReportLine;
 import com.inttra.mercury.oceanschedules.process.storage.S3StorageManager;
 import java.io.Serializable;
 import java.util.List;
@@ -26,11 +26,11 @@ public class ReporterService implements Serializable {
         log.info("Inbound report requested.");
         List<String> s3ObjectKeys = s3StorageManager.getS3ObjectListingKeysByToday();
         log.info("s3ObjectListing for today - " + s3ObjectKeys);
-        List<ReportLine> reportLines = s3ObjectKeys.parallelStream()
+        List<ReportLine> reportLines = s3ObjectKeys.stream()
                 .map((String key) -> {
                     return s3StorageManager.getContent(key);
                 }).filter((List<String> content) -> content != null && !content.isEmpty())
-                .map(inboundLogFileParser.extractErrors())
+                .map(inboundLogFileParser.parseInboundLogs())
                 .filter(Objects::nonNull)
                 .flatMap((List<ReportLine> lines) -> lines.stream())
                 .collect(Collectors.toList());

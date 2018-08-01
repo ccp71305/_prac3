@@ -13,6 +13,7 @@ public class ExternalCallSettings {
     private final int maxAttempts;
     private final int executionTimeout;
     private final boolean recoverable;
+    private final Class<? extends Throwable>[] ignorableExceptions;
 
     public String getTargetName() {
         return String.format("%s#%s", hystrixGroupKey, hystrixCommandKey);

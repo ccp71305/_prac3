@@ -34,10 +34,12 @@ public class PartyEnrichmentTest {
       enrichedAttributes.addTransactionParty(SimpleParty.builder()
     		  .partyRole(PartyRole.Carrier)
     		  .partyId(carrierId)
+              .address(OutboundSupport.getTransactionAddress())
     		  .build());
       enrichedAttributes.addTransactionParty(SimpleParty.builder()
     		  .partyRole(PartyRole.Booker)
     		  .partyId(bookerId)
+              .address(OutboundSupport.getTransactionAddress())
     		  .build());
 
 
@@ -48,7 +50,7 @@ public class PartyEnrichmentTest {
       TransactionParty carrierPartyWithMorethanIdentifier = TransactionParty.builder()
           .partyRole(PartyRole.Carrier.toString())
           .partyINTTRACompanyId(carrierId)
-          .partyName(TestSupport.genRandomString("PARTYNAME_")).build();
+          .partyName1(TestSupport.genRandomString("PARTYNAME_")).build();
 
 
       contract.getTransactionParties().add(bookerPartyWithOnlyIdentifier);
@@ -69,7 +71,7 @@ public class PartyEnrichmentTest {
 
 
       PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
-      partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier.getId());
+      partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier.getId(), true);
 
       TransactionParty enrichedCarrier = contract.getTransactionParties().get(1);
 

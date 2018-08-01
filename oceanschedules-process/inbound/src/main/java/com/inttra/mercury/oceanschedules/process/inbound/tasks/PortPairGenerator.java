@@ -147,7 +147,7 @@ public class PortPairGenerator {
                     setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
                     setScheduleId(portPairScheduleClone);
                     if (portPairSchedules.contains(portPairScheduleClone)) {
-                        informationLogger.addErrorLog(String.format("Overwriting existing Port Pair %s", portPairScheduleClone.toString()));
+                        informationLogger.addErrorLog(String.format("Overwriting existing Port Pair %s", portPairScheduleClone.errorString()));
                     }
                     portPairSchedules.add(portPairScheduleClone);
                 }

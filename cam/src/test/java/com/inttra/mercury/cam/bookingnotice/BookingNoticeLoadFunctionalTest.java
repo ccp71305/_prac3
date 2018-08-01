@@ -73,10 +73,6 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
             .addResource(new BookingNoticeLoadResource(tenantContextFactory, bookingNoticeServiceMock, bookingLoaderService))
             .build();
 
-    private TenantContext getTenantContext() {
-        return TenantContext.builder().companyId(COMPANY_ID).build();
-    }
-
     @Test
     public void shouldRetrieveAndSubmitBookingSuccessfully() throws Exception {
         //given

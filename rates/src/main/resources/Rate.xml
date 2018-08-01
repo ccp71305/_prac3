@@ -1,4 +1,5 @@
-<rate:Rate xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
+<rate:Rates xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
+  <rate:RateItem>
   <rate:ContractNumber>xys12345</rate:ContractNumber>
   <rate:EffectiveFrom>2018-01-01</rate:EffectiveFrom>
   <rate:EffectiveUntil>2018-12-31</rate:EffectiveUntil>
@@ -25,8 +26,12 @@
   <rate:BaseRate>2000</rate:BaseRate>
   <rate:BaseRateCurrency>USD</rate:BaseRateCurrency>
   <rate:ContainerType>22G0</rate:ContainerType>
+  <rate:CommodityCategory>
+    <rate:CommodityCategoryKind>FAK</rate:CommodityCategoryKind>
+  </rate:CommodityCategory>
   <rate:RateBasis>PerContainer</rate:RateBasis>
   <rate:CalculationType>Fixed</rate:CalculationType>
   <rate:Comments>Placeholder for Comments</rate:Comments>
   <rate:Version>1</rate:Version>
-</rate:Rate>
+  </rate:RateItem>
+</rate:Rates>

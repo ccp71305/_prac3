@@ -1,9 +1,15 @@
 package com.inttra.mercury.users.resources;
 
+import com.google.inject.AbstractModule;
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -29,6 +35,7 @@ import org.junit.*;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
@@ -85,10 +92,18 @@ public class UserResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
-            Collections.emptyList(),
+            Arrays.asList(new AbstractModule() {
+                @Override
+                protected void configure() {
+                    bind(TokenDao.class).to(TokenDynamoDao.class);
+                }
+            }),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
+
 
     @BeforeClass
     public static void setUp() throws Exception {
@@ -116,10 +131,13 @@ public class UserResourceTest {
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), oktaUserService, mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
-                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator);
+            PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+            when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123456).build());
 
-        instance = new UserResource(userDao, oktaUserService, userService,
+        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib());
+
+        instance = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
         ulaInstance = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
@@ -138,7 +156,6 @@ public class UserResourceTest {
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
 
-        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
         urInstance = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService);
@@ -216,7 +233,7 @@ public class UserResourceTest {
 
     @Test
     public void getUser() throws Exception {
-        User user = instance.getUser(expectedUserResult.getLoginName());
+        User user = instance.getUser(expectedUserResult.getUserId());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
     }
 
@@ -259,6 +276,7 @@ public class UserResourceTest {
 
     @Test
     public void listUsers() {
+        System.out.println(instance.listUsersForACompany(1000, null, null, null, null, null, null));
         Assert.assertTrue(instance.listUsersForACompany(1000, null, null, null, null, null, null).size() > 0);
     }
 

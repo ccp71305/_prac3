@@ -47,8 +47,14 @@ public class SimpleParty extends TransactionParty {
         }
 
         @Override
-        public SimplePartyBuilder partyName(String partyName) {
-            super.partyName(partyName);
+        public SimplePartyBuilder partyName1(String partyName1) {
+            super.partyName1(partyName1);
+            return this;
+        }
+
+        @Override
+        public SimplePartyBuilder partyName2(String partyName2) {
+            super.partyName2(partyName2);
             return this;
         }
 
@@ -115,7 +121,8 @@ public class SimpleParty extends TransactionParty {
             s.setPartyRole(this.partyRole);
             s.setPartyINTTRACompanyId(this.partyINTTRACompanyId);
             s.setPartyAlias(this.partyAlias);
-            s.setPartyName(this.partyName);
+            s.setPartyName1(this.partyName1);
+            s.setPartyName2(this.partyName2);
             s.setDunsNumber(this.dunsNumber);
             s.setPassThroughCode(this.passThroughCode);
             s.setAddress(this.address);

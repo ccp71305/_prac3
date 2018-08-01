@@ -18,6 +18,7 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
+import com.inttra.mercury.oceanschedules.resources.CarrierResource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -44,6 +45,7 @@ public class OceanSchedulesApplication {
         resourceList.add(TestCarrierResource.class);
         resourceList.add(SubscribedCarrierResource.class);
         resourceList.add(ProgressiveRenderTestResource.class);
+        resourceList.add(CarrierResource.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 UserDataMapper.class,

@@ -211,6 +211,7 @@ public class PTUIUserService {
     }
 
     public PTUIUserDetails createUser(User user) {
+        user.setLoginName(user.getCompanyId() + "_" + user.getLoginName());
         return ptuiUserDao.createLegacyUser(user);
     }
 

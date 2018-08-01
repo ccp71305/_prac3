@@ -18,10 +18,6 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
-
-import javax.ws.rs.core.MultivaluedMap;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +31,9 @@ import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import javax.ws.rs.core.MultivaluedMap;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 /**
  * This class handles the logic behind a call to the schedule resource. This includes reaching out
@@ -186,7 +185,7 @@ public class ScheduleService {
      */
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(
             List<ServiceDiscoveryConfig> serviceDiscoveryApis) {
-        final Map<String,String> contextMap = MDC.getCopyOfContextMap();
+        final Map<String, String> contextMap = MDC.getCopyOfContextMap();
         String mdcValue;
         if (contextMap != null && contextMap.containsKey(MDC_IDENTIFIER)) {
             mdcValue = contextMap.get(MDC_IDENTIFIER);
@@ -234,7 +233,7 @@ public class ScheduleService {
                 logScheduleListFutureException(
                         "executeScheduleListFuture() -> enrichment exception",
                         ex, serviceDiscoveryApis.get(index));
-                enrichedSchedules =  Collections.emptyList();
+                enrichedSchedules = Collections.emptyList();
             }
             try {
                 MDC.remove(MDC_IDENTIFIER);
@@ -247,10 +246,10 @@ public class ScheduleService {
 
     private void logScheduleListFutureException(String message, Throwable throwable,
             ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        log.error("{}->{}"
-                , message
-                , restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig)
-                , FunctionUtils.throwableToString(throwable));
+        log.error("{}->{}",
+                message,
+                restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig),
+                throwable.getCause());
     }
 
     private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
@@ -286,11 +285,11 @@ public class ScheduleService {
             log.debug("fallback current thread is {}", Thread.currentThread().getName());
             return restExchangeService.exchange(fallbackResourceApi, Map.class);
         }, executorService)
-        .exceptionally((Throwable tr) -> {
-            logScheduleListFutureException("Asynchronous FALLBACK rest request exception",
-                    tr, fallbackResourceApi);
-             throw new MercuryOSServiceException(
-                     MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
-         }).join();
+                .exceptionally((Throwable tr) -> {
+                    logScheduleListFutureException("Asynchronous FALLBACK rest request exception",
+                            tr, fallbackResourceApi);
+                    throw new MercuryOSServiceException(
+                            MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
+                }).join();
     }
 }

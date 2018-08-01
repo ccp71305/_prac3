@@ -4,5 +4,6 @@ public enum OfacStatusType {
     USER_APPROVED,
     USER_DENIED,
     USER_REJECTED,
-    USER_ACTIVATED
+    USER_ACTIVATED,
+    USER_STAGED
 }

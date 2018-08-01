@@ -37,7 +37,7 @@ echo -e \
 "gzip -d ${app_home}/${rel_name}.jar.gz\n"\
 "cp config.yaml ${app_home}/\n"\
 "cd ${app_home}/\n"\
-"java -Xms512m -Xmx6144m -jar ${rel_name}.jar ./config.yaml\n"\
+"java -Xms512m -Xmx60G -jar ${rel_name}.jar ./config.yaml\n"\
 > install.sh
 
 for i in int qa stress cvt prod

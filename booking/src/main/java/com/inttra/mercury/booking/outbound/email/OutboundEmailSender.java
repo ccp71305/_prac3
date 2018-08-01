@@ -65,6 +65,7 @@ public class OutboundEmailSender {
 
     public void sendSuccessEmail(Contract contract,
                                  BookingRequestContract latestCustomerContract,
+                                 ConfirmPendingMessage latestCarrierContract,
                                  List<String> recipients,
                                  Channel channel,
                                  EmailReferences emailReferences,
@@ -92,14 +93,14 @@ public class OutboundEmailSender {
             case DECLINE:
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, channel, version, vars);
+                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, channel, version, vars);
+                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -114,6 +115,7 @@ public class OutboundEmailSender {
 
     public void sendPushNotificationEmail(Contract contract,
                                  BookingRequestContract latestCustomerContract,
+                                 ConfirmPendingMessage latestCarrierContract,
                                  List<String> recipients,
                                  Channel channel,
                                  EmailReferences emailReferences,
@@ -142,7 +144,7 @@ public class OutboundEmailSender {
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, channel, version, vars);
+                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
@@ -150,7 +152,7 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, channel, version, vars);
+                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -330,6 +332,7 @@ public class OutboundEmailSender {
 
     private void populateDataFromLatestCustomerVersion(Contract currentContract,
                                                        BookingRequestContract latestCustomerContract,
+                                                       ConfirmPendingMessage latestCarrierContract,
                                                        Channel channel,
                                                        int version,
                                                        Map<String, Object> vars) {
@@ -354,8 +357,8 @@ public class OutboundEmailSender {
 
             if (currentContract.getCarrierReferenceNumber() != null) {
                 vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
-            } else {
-                vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
+            } else if (latestCarrierContract != null) {
+                vars.put("CarrierBookingNumber", latestCarrierContract.getCarrierReferenceNumber());
             }
         }
     }

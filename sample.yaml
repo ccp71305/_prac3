@@ -1,0 +1,54 @@
+server:
+  type: default
+  rootPath: /bol
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8070
+  adminConnectors:
+    - type: http
+      port: 8071
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: http://api-local.inttra.com/auth/validate
+  userInfoUri: http://api-local.inttra.com/auth/validate-user
+  userPrincipalUri: http://api-local.inttra.com/auth/principal
+
+
+serviceDefinitions:
+  - name: auth
+    uri: http://api-local.inttra.com
+    clientId: BOL_APP
+    clientSecret: UltraSecretKey
+  - name: network-participant
+    uri: http://api-local.inttra.com
+  - name: geography
+    uri: http://api-local.inttra.com
+  - name: carrier-service
+    uri: http://api-local.inttra.com
+  - name: reference-data-service
+    uri: http://api-local.inttra.com
+
+dynamoDBPrefix: [name]_inttra_dev_bol_

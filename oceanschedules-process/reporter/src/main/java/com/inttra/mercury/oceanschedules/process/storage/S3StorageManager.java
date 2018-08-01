@@ -6,10 +6,10 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.OceanSchedulesReporterConfig;
 import com.inttra.mercury.oceanschedules.process.osInitialLoad.config.S3Config;
-import com.inttra.mercury.oceanschedules.process.reporter.ReportLine;
-import static com.inttra.mercury.oceanschedules.process.reporter.ReportLine.HEADER_STRING;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import com.inttra.mercury.oceanschedules.process.parser.ReportLine;
+import static com.inttra.mercury.oceanschedules.process.parser.ReportLine.HEADER_STRING;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
@@ -26,18 +26,21 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class S3StorageManager {
 
-    private static final String REPORT_PROCESS_DATE_PATTERN = "yyyy-MM-dd-HH-mm-ss";
+    private static final String LINE_SEPARATOR = System.getProperty("line.separator");
     private static final String SLASH = "/";
     private static final String HYPHEN = "-";
     private static final String COMMA = Pattern.quote(",");
     private static final String CSV_EXTENSION = ".csv";
+    private static final String REPORT_PROCESS_DATE_PATTERN = "yyyy-MM-dd-HH-mm-ss";
+    private final String timeInUtc = ZonedDateTime.ofInstant(ZonedDateTime.now().toInstant(), ZoneId.of("UTC"))
+            .format(DateTimeFormatter.ofPattern(REPORT_PROCESS_DATE_PATTERN));
     private final String inputS3Bucket;
     private final String inputS3BucketPrefix;
     private final String outputS3Bucket;
     private final String outputS3BucketPrefix;
     private final String reportFileName;
-    private final String todaysDate;
-    private final String reportProcessDateTime;
+    private final String todaysDate = timeInUtc;
+    private final String reportProcessDateTime = timeInUtc;
     private final S3WorkspaceService s3WorkspaceService;
 
     @Inject
@@ -49,8 +52,6 @@ public class S3StorageManager {
         this.outputS3Bucket = s3Config.getOutputS3Bucket();
         this.outputS3BucketPrefix = s3Config.getOutputS3BucketPrefix();
         this.reportFileName = s3Config.getReportFileName();
-        this.todaysDate = LocalDate.now().format(DateTimeFormatter.ISO_DATE);
-        this.reportProcessDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern(REPORT_PROCESS_DATE_PATTERN));
     }
 
     public List<String> getS3ObjectListingKeysByToday() {
@@ -81,9 +82,13 @@ public class S3StorageManager {
 
     public void writeReportFileToS3(List<ReportLine> reportData) {
         StringBuilder contentBuilder = new StringBuilder();
-        contentBuilder.append(HEADER_STRING);
-        if (reportData != null) {
-            contentBuilder.append(reportData.toString());
+        contentBuilder.append(HEADER_STRING).append(LINE_SEPARATOR);
+        if (reportData != null && !reportData.isEmpty()) {
+            reportData.stream().filter(Objects::nonNull).forEach((ReportLine reportLine) -> {
+                contentBuilder.append(reportLine.toString()).append(LINE_SEPARATOR);
+            });
+        } else {
+            contentBuilder.append("Nothing to report").append(LINE_SEPARATOR);
         }
         s3WorkspaceService.putObject(outputS3Bucket, getS3OutputDateFilenameString(), contentBuilder.toString());
     }

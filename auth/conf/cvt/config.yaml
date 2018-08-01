@@ -27,6 +27,9 @@ database:
   minSize: 5
   maxSize: 35
 
+dynamoDbConfig:
+  environment: inttra2_test_auth
+
 logging:
   level: INFO
   loggers:
@@ -113,14 +116,14 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - network-services-test            # Optional. Defaults to (empty)
+        - auth-test            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       excludes:
         - ch.qos
         - org.eclipse
         - p75
         - p999
-      prefix: inttra.test.authservices   # Optional. Defaults to (none).
+      prefix: inttra.test.auth   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).

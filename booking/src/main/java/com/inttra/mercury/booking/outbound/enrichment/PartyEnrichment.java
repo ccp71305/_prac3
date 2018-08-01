@@ -30,7 +30,7 @@ public class PartyEnrichment {
     }
 
     public void enrichTransactionParties(
-        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
+        Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean resolvePartyAlias) {
         try {
 
             for (int index = 0; index < contract.getTransactionParties().size(); index++) {
@@ -41,7 +41,7 @@ public class PartyEnrichment {
                         enrichParty(
                             contract.getTransactionParties().get(index),
                             enrichedAttributes,
-                            ownerNetworkParticipantId));
+                            ownerNetworkParticipantId, resolvePartyAlias));
             }
         } catch (Exception ex) {
             throw ex;
@@ -49,7 +49,7 @@ public class PartyEnrichment {
     }
 
     public void enrichHaulageParties(
-    		Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId) {
+    		Contract contract, EnrichedAttributes enrichedAttributes, Integer ownerNetworkParticipantId, boolean resolvePartyAlias) {
     	contract.calcEquipment().forEach(equipment -> {
     		if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
     			equipment.getHaulage().getPoints().forEach(haulagePoint -> {
@@ -58,17 +58,15 @@ public class PartyEnrichment {
     							enrichParty(
     									haulagePoint.getHaulageParty(),
     									enrichedAttributes,
-    									ownerNetworkParticipantId));
+    									ownerNetworkParticipantId, resolvePartyAlias));
     				}
     			});
     		}
     	});
     }
 
-    private TransactionParty enrichParty(
-        TransactionParty party,
-        EnrichedAttributes enrichedAttributes,
-        Integer ownerNetworkParticipantId) {
+    private TransactionParty enrichParty(TransactionParty party, EnrichedAttributes enrichedAttributes,
+        Integer ownerNetworkParticipantId, boolean resolvePartyAlias) {
         Optional<TransactionParty> resolvedParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, party.calcPartyRole());
 
         // Commenting the below since IB resolution is not completed -- hemanth
@@ -77,46 +75,28 @@ public class PartyEnrichment {
             throw new IllegalArgumentException("Not able to resolve " + party.getPartyRole());
         }*/
 
-        // Party Literal Supplementation.
-        // All details except party identifier should be empty.
-        if (isPartyDetailsEmpty(party) && resolvedParty.isPresent()) {
-
-            String inttraCompanyId = resolvedParty.get().getPartyId();
-            Optional<NetworkParticipant> networkParticipant =
-                networkParticipantService.getByInttraCompanyId(inttraCompanyId);
-            if (networkParticipant.isPresent()) {
-                party.setPartyName(networkParticipant.get().getName());
-                Optional<Address> addressFromNetwork = getNetworkAddress(networkParticipant.get());
-                if (addressFromNetwork.isPresent()) {
-                    party.setAddress(addressFromNetwork.get());
-                }
-            }
-        }
-
         if(resolvedParty.isPresent()) {
-            party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
+            // Party Literal Supplementation.
+            // All details except party identifier should be empty.
+            if (isPartyDetailsEmpty(party)) {
+                party.setPartyName1(resolvedParty.get().getPartyName1());
+                party.setPartyName2(resolvedParty.get().getPartyName2());
+                party.setAddress(resolvedParty.get().getAddress());
+            }
+
             if (StringUtils.isNullOrEmpty(party.getPartyScac())) {
                 party.setPartyScac(resolvedParty.get().getPartyScac());
             }
+
+            if(StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())){
+                party.setPartyINTTRACompanyId(resolvedParty.get().getPartyINTTRACompanyId());
+            }
+
+            if(resolvePartyAlias) {
+                party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
+            }
         }
-
         return party;
-    }
-
-    private Optional<Address> getNetworkAddress(NetworkParticipant participant) {
-
-        List<Address> addressList = new ArrayList<>();
-        participant.getAddress().forEach(address ->
-                    addressList.add(Address.builder()
-                            .city(address.getCity())
-                            .postalCode(address.getPostalCode())
-                            .state(address.getSubdivision())
-                            .street01(address.getStreet1())
-                            .street02(address.getStreet2())
-                            .country(Country.builder().countryName(address.getCountry()).build())
-                            .build()));
-
-        return addressList.stream().findFirst();
     }
 
     private String getPartyAlias(Party party, Integer ownerNetworkId) {
@@ -163,10 +143,6 @@ public class PartyEnrichment {
             && Strings.isNullOrEmpty(Optional.of(address)
                                 .map(Address::getCountry)
                                 .map(Country::getCountryCodeValue)
-                                .orElse(STR_EMPTY))
-            && Strings.isNullOrEmpty(Optional.of(address)
-                                .map(Address::getCountry)
-                                .map(Country::getCountryCodeType)
                                 .orElse(STR_EMPTY))
             && Strings.isNullOrEmpty(Optional.of(address)
                                 .map(Address::getCountry)

@@ -10,7 +10,8 @@ public enum ResourceType {
     CARRIER_DATA("carrier-data"),
     GEOGRAPHY("geography"),
     GEOGRAPHY_BY_CODE("geography-by-code"),
-    INTTRA_OAUTH("inttra-oauth");
+    INTTRA_OAUTH("inttra-oauth"),
+    CARRIER_ID("carrier-id");
 
     private final String type;
 

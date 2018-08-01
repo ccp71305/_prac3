@@ -19,4 +19,5 @@ public class ContainerTrackingConfig {
 	
 	private String queryResultsBucket;
 
+	private String dataPipelineId;
 }

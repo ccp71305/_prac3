@@ -47,18 +47,15 @@ public class UserResource {
     public static final String USER_STAGED_STATUS = "STAGED";
 
     private final UserDao persistenceLayer;
-    private final OktaUserService oktaUserService;
     private final UserService userService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
     private final PTUIUserService ptuiUserService;
 
     @Inject
-    public UserResource(UserDao persistenceLayer, OktaUserService oktaUserService,
-                        UserService userService, EntitlementsService entitlementsService,
+    public UserResource(UserDao persistenceLayer, UserService userService, EntitlementsService entitlementsService,
                         TokenService tokenService, PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
-        this.oktaUserService = oktaUserService;
         this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
@@ -67,24 +64,10 @@ public class UserResource {
 
     @GET
     @Timed
-    @Path("/{login}")
+    @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public User getUser(@PathParam("login") String loginName) {
-        User user = userService.getUserByLogin(loginName);
-
-        if (!user.isLegacyUser()) {
-            List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
-            if (entitlements != null) {
-                user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-            }
-
-            List<UserRole> userRoles = persistenceLayer.getUserRoles(user.getUserId());
-            if (userRoles != null) {
-                user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
-            }
-        }
-
-        return user;
+    public User getUser(@PathParam("userId") Integer userId) {
+        return userService.getUserById(userId);
     }
 
     @POST
@@ -103,6 +86,12 @@ public class UserResource {
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
+
+        if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
+            newUser.setLinkedCompanies(user.getLinkedCompanies());
+            userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
+        }
+
         return newUser;
     }
 
@@ -115,11 +104,17 @@ public class UserResource {
         user.setLastModifiedBy(loggedInUser.getId());
         User updatedUser = userService.updateUser(userId, user);
 
-        if (userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
-            suspendUser(updatedUser);
+        try {
+            userService.checkOFACHit(updatedUser, loggedInUser.getId());
+        } catch (WebApplicationException wae) {
+            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode()) {
+                suspendUser(updatedUser);
+            } else {
+                throw wae;
+            }
         }
 
-        return userService.updateUser(userId, user);
+        return userService.getUserById(userId);
     }
 
     @POST
@@ -131,6 +126,7 @@ public class UserResource {
         if (migrateUserRequest == null
                 || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
+                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewPassword())
                 || (!userService.validatePassword(migrateUserRequest.getNewPassword()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -161,7 +157,7 @@ public class UserResource {
 
         userService.validateUserBeforeAdd(userToMigrate);
 
-        User newUser = userService.createUser(userToMigrate);
+        User newUser = userService.createInttraUser(userToMigrate);
         newUser.setLegacyUserId(legacyUserIdToMigrate);
         ptuiUserService.migrateUser(newUser);
         userService.sendMigrationEmail(newUser);
@@ -172,6 +168,9 @@ public class UserResource {
     @Timed
     @Path("/validate")
     public void validateLogin(@QueryParam("login") String loginName){
+        if (!userService.validateEmailAddress(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         if (userService.checkLoginExists(loginName)) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
@@ -193,16 +192,17 @@ public class UserResource {
                 if (user.isLegacyUser()) {
                     throw new WebApplicationException(Response.Status.BAD_REQUEST);
                 } else {
-                    //TODO: Implement feature on Okta Sunset
+                    userService.unlockUser(user.getLoginName());
                     userService.sendMigrationConfirmationEmail(user);
                 }
             } else {
                 if (userService.validatePassword(changePasswordRequest.getNewPassword())) {
+                    changePasswordRequest.setLoginName(user.getLoginName());
                     if (user.isLegacyUser()) {
                         ptuiUserService.setPassword(changePasswordRequest);
                         ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
                     } else {
-                        oktaUserService.activateUser(user.getLoginName(), changePasswordRequest.getNewPassword());
+                        userService.activateUser(changePasswordRequest);
                     }
                     userService.sendChangePwdConfEmail(user);
                 } else {
@@ -225,6 +225,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals("STAGED")){
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendActivationEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -241,6 +242,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
+            tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendMigrationEmail(user);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -257,7 +259,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unlockUser(user.getLoginName());
         } else {
-            oktaUserService.unlockUser(user.getLoginName());
+            userService.unlockUser(user.getLoginName());
         }
     }
 
@@ -271,7 +273,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.suspendUser(user.getLoginName());
         } else {
-            oktaUserService.suspendUser(user.getLoginName());
+            userService.suspendUser(user.getLoginName());
         }
     }
 
@@ -285,7 +287,7 @@ public class UserResource {
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unsuspend(user.getLoginName());
         } else {
-            oktaUserService.unsuspendUser(user.getLoginName());
+            userService.unsuspendUser(user.getLoginName());
         }
     }
 
@@ -294,6 +296,27 @@ public class UserResource {
     @Path("/{userId}/companies")
     public List<UserCompany> getUserCompanies(@PathParam("userId") int userId) {
         return persistenceLayer.getUserCompanies(userId);
+    }
+
+    @POST
+    @Timed
+    @Path("/{userId}/companies")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public List<UserCompany> linkCompanies(@Context SecurityContext securityContext,
+                              @PathParam("userId") int userId,
+                              List<UserCompany> userCompanies) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (userCompanies == null || userCompanies.size() == 0) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userCompanies.forEach(userCompany -> {
+            userCompany.setLastModifiedBy(loggedInUser.getId());
+            userCompany.setPreferred(false);
+        });
+
+        return userService.addUserCompanies(userId, userCompanies);
     }
 
     @GET
@@ -320,13 +343,6 @@ public class UserResource {
 
         List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
         List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
-
-        for (User user : userList) {
-            User oktaUser = oktaUserService.getUser(user.getLoginName());
-            user.setLastLogin(oktaUser.getLastLogin());
-            user.setUserStatus(oktaUser.getUserStatus());
-        }
-
         userList.addAll(legacyUserList);
 
         if (!Strings.isNullOrEmpty(status)) {
@@ -343,7 +359,8 @@ public class UserResource {
             }).collect(Collectors.toList());
         }
 
-        return userList;
+        userList.sort(Comparator.comparing(user -> user.getFirstName() + user.getSurName(), Comparator.nullsFirst(Comparator.naturalOrder())));
+        return userList.stream().limit(100).collect(Collectors.toList());
     }
 
     @GET

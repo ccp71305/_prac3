@@ -22,10 +22,17 @@
             <artifactId>os-process-common</artifactId>
             <version>1.0</version>
         </dependency>
+        <dependency>
+            <groupId>org.jmockit</groupId>
+            <artifactId>jmockit</artifactId>
+            <version>1.31</version>
+            <scope>test</scope>
+            <type>jar</type>
+        </dependency>
     </dependencies>
 
     <build>
-        <finalName>os-initial-load-${project.version}</finalName>
+        <finalName>os-reporter-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

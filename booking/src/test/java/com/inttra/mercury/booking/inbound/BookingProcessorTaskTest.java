@@ -6,13 +6,19 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 
+import com.inttra.mercury.booking.WireMockServerSupport;
 import org.mockito.Mockito;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -58,7 +64,8 @@ public class BookingProcessorTaskTest {
         partyLocator = mock(PartyLocator.class);
         outboundService = mock(OutboundService.class);
 
-        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, partyLocator,outboundService, Mockito.mock(EventLogger.class));
+        processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
+                partyLocator,outboundService, Mockito.mock(EventLogger.class));
     }
 
     @BeforeMethod
@@ -89,10 +96,12 @@ public class BookingProcessorTaskTest {
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.request(any(), eq(contract), eq(Channel.EDI), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+        
 
         //Then
         try {
+            f.get();            
             verify(bookingService).request(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
         } catch (Exception e) {
             e.printStackTrace();
@@ -119,10 +128,11 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
         //Then
         try {
+            f.get();
             verify(bookingService).confirm(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
         } catch (Exception e) {
             e.printStackTrace();
@@ -149,10 +159,11 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
         //Then
         try {
+            f.get();
             verify(bookingService).pending(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
         } catch (Exception e) {
             e.printStackTrace();
@@ -184,13 +195,25 @@ public class BookingProcessorTaskTest {
 
         //External Error call Outbound Service process validation errors test.
         when(bookingService.request(any(), any(), any(), any())).thenThrow(ex);
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {
+        });
 
-        verify(outboundService).processBusinessErrors(eq(contract), any(),
-                any(), any(MetaData.class));
+        //Then
+        try {
+            f.get();
+            verify(outboundService).processBusinessErrors(eq(contract), any(),
+                    any(), any(MetaData.class));
+
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
 
     }
-
+       
     @Test
     public void testInvalidStateTransitionExternalError() {
         //Given
@@ -216,10 +239,22 @@ public class BookingProcessorTaskTest {
 
         //External Error call Outbound Service process validation errors test.
         when(bookingService.confirm(any(), any(), any(), any())).thenThrow(ex);
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
-        verify(outboundService).processBusinessErrors(eq(confirm), eq(enrichedAttributes),
-                any(), any(MetaData.class));
+        //Then
+        try {
+            f.get();
+            verify(outboundService).processBusinessErrors(eq(confirm), eq(enrichedAttributes),
+                    any(), any(MetaData.class));
+
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
+
 
     }
 
@@ -243,9 +278,18 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
-        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        try {
+            f.get();
+            verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
     @Test
@@ -268,9 +312,18 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
-        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        try {
+            f.get();
+            verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
     @Test
@@ -291,11 +344,20 @@ public class BookingProcessorTaskTest {
 
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn("Not a valid Json");
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-
+        
         //Internal error no outbound service calls.
-        processor.process(Collections.singletonList(message));
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
-        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        try {
+            f.get();
+            verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
     }
 
     @Test
@@ -319,9 +381,20 @@ public class BookingProcessorTaskTest {
 
         //Internal error no outbound service calls.
         when(bookingService.request(any(), any(), any(), any())).thenThrow(NumberFormatException.class);
-        processor.process(Collections.singletonList(message));
+        
+        //Internal error no outbound service calls.
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
-        verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        try {
+            f.get();
+            verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
 
     }
 

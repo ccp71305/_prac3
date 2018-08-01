@@ -15,7 +15,7 @@ public interface UserMapper {
             "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
             "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
             "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
-            "u.lastLogin, u.loginFailure, u.firstFailure " +
+            "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure " +
             "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = npi.value " +
@@ -51,13 +51,13 @@ public interface UserMapper {
     List<UserRole> getUserRoles(UserCompany userCompany);
 
     @Insert("INSERT INTO `User` " +
-            "(userId, login, networkParticipantId, firstName, middleName, surName, companyName, " +
+            "(userId, login, password, networkParticipantId, firstName, middleName, surName, companyName, " +
             "emailAddress, secondaryEmailAddress, primaryPhone, mobilePhone, fax, " +
-            "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus) " +
-            "VALUES(null, #{loginName}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
+            "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus, loginFailure) " +
+            "VALUES(null, #{loginName}, #{password}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
             " #{firstName}, #{middleName}, #{surName}, #{companyName}, " +
             "#{emailAddress}, #{secondaryEmailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, " +
-            "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, #{createdDateUtc}, #{createdBy}, 'STAGED')")
+            "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED', 0)")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 
@@ -67,7 +67,7 @@ public interface UserMapper {
     void addUserRole(UserRole userRole);
 
     @Update("UPDATE `User` " +
-            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, emailAddress=#{emailAddress}, " +
+            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, emailAddress=#{emailAddress}, secondaryEmailAddress=#{secondaryEmailAddress}, " +
             "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
             "lastModifiedBy=#{lastModifiedBy} " +
             "WHERE userId=#{userId}")
@@ -90,17 +90,21 @@ public interface UserMapper {
 
     @Insert("INSERT INTO UserCompany " +
             "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDate) " +
-            "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
+            "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
     void addUserCompany(UserCompany userCompany);
 
-    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
             "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN NetworkParticipant np on npi.networkParticipantId = np.id " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
     @Delete("Delete from UserCompany where userId = #{userId}")
     void deleteUserCompanies(int userId);
+
+    @Delete("Delete from UserCompany where userId = #{userId} and inttraCompanyId = #{companyId}")
+    void deleteUserCompany(User user);
 
     @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
             "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId}) " +
@@ -152,4 +156,28 @@ public interface UserMapper {
 
     @Select("select functionCode from NetworkFunction where networkParticipantId = (select networkParticipantId from Identifier where value=#{inttraCompanyId} and type='inttraCompanyId')")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);
+
+    @Update("Update Network.User set lastLogin = #{lastLogin} where login = #{loginName}")
+    void updateLastLoginDate(User user);
+
+    @Update("Update Network.User set loginFailure = loginFailure + 1 where login = #{loginName}")
+    void incrementLoginFailCounter(String loginName);
+
+    @Update("Update Network.User set loginFailure = 0 where login = #{loginName}")
+    void resetLoginFailCounter(String loginName);
+
+    @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
+    void activateUser(String loginName);
+
+    @Update("Update Network.User set userStatus = 'SUSPENDED' where login = #{loginName}")
+    void suspendUser(String loginName);
+
+    @Update("Update Network.User set userStatus = 'LOCKED_OUT' where login = #{loginName} and loginFailure >= 10")
+    void lockUser(String loginName);
+
+    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
+    void setPassword(ChangePasswordRequest changePasswordRequest);
+
+    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
+    void setPasswordAndActivateUser(ChangePasswordRequest changePasswordRequest);
 }

@@ -18,7 +18,9 @@ public enum SparkConfigKeys {
     ES_NODES("es.nodes"),
     ES_NODES_WAN_ONLY("es.nodes.wan.only"),
     ES_NODES_DISCOVERY("es.nodes.discovery"),
-    ES_NODES_INGEST_ONLY("es.nodes.ingest.only");
+    ES_NODES_INGEST_ONLY("es.nodes.ingest.only"),
+    SPARK_HADOOP_FS_S3A_CONNECTION_MAX("spark.hadoop.fs.s3a.connection.maximum")
+    ;
 
     private String key;
 

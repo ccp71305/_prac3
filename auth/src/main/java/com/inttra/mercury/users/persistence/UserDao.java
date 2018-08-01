@@ -3,6 +3,7 @@ package com.inttra.mercury.users.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
@@ -10,7 +11,6 @@ import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import org.mybatis.guice.transactional.Transactional;
 
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -109,6 +109,14 @@ public class UserDao {
         return mapper.getUserCompanies(userId);
     }
 
+    public void addUserCompany(UserCompany userCompany) {
+        mapper.addUserCompany(userCompany);
+    }
+
+    public void deleteUserCompany(Integer userId, Integer linkedCompany) {
+        mapper.deleteUserCompany(User.builder().userId(userId).companyId(linkedCompany).build());
+    }
+
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return mapper.getMigratedModulesForCompany(inttraCompanyId);
     }
@@ -136,6 +144,43 @@ public class UserDao {
     public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
         userOfacStatus.setLastModifiedDateUtc(new Date());
         mapper.updateOfacStatusForUser(userOfacStatus);
+    }
+
+    public void updateLastLoginDate(String loginName) {
+        mapper.updateLastLoginDate(User.builder().loginName(loginName).lastLogin(new Date()).build());
+    }
+
+    public void incrementLoginFailCounterAndLockUser(String loginName) {
+        mapper.incrementLoginFailCounter(loginName);
+        mapper.lockUser(loginName);
+    }
+
+    public void resetLoginFailCounter(String loginName) {
+        mapper.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        mapper.suspendUser(loginName);
+    }
+
+    public void unsuspendUser(String loginName) {
+        mapper.activateUser(loginName);
+    }
+
+    public void activateUser(String loginName) {
+        mapper.activateUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        mapper.activateUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        mapper.setPassword(changePasswordRequest);
+    }
+
+    public void setPasswordAndActivateUser(ChangePasswordRequest changePasswordRequest) {
+        mapper.setPasswordAndActivateUser(changePasswordRequest);
     }
 
 }

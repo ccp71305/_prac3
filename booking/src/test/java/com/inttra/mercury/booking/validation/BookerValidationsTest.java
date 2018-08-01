@@ -107,7 +107,7 @@ public class BookerValidationsTest {
             .thenReturn(SimpleParty.builder()
             		.partyRole(PartyRole.Carrier)
             		.partyId(carrierId)
-            		.partyName(carrierId)
+            		.partyName1(carrierId)
             		.build());
 
         List<ValidationError> errors = validations.carrierReferenceNumberMustBeUnique(input, context);
@@ -120,7 +120,7 @@ public class BookerValidationsTest {
     @Test
     public void testBookerParty() {
         TransactionParty contractbookerParty1 = TransactionParty.builder().partyINTTRACompanyId("888999")
-            .partyRole(PartyRole.Booker.toString()).partyName("ABC").build();
+            .partyRole(PartyRole.Booker.toString()).partyName1("ABC").build();
 
         String customerVersionBookerPartyID = "888999";
 
@@ -148,7 +148,7 @@ public class BookerValidationsTest {
     @Test
     public void testBookerParty_Negative() {
         TransactionParty contractbookerParty1 = TransactionParty.builder().partyINTTRACompanyId("888999")
-            .partyRole(PartyRole.Booker.toString()).partyName("ABC").build();
+            .partyRole(PartyRole.Booker.toString()).partyName1("ABC").build();
 
         String customerVersionBookerPartyID = "999999";
 

@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 
 import javax.inject.Inject;
@@ -102,5 +103,16 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     private Map<String, List<Allocation>> groupByForecastId(final List<Allocation> allocations) {
         return allocations.stream()
                 .collect(Collectors.groupingBy(Allocation::getForecastId, Collectors.toList()));
+    }
+
+    public List<Forecast> findBatch(TenantContext tenantContext, List<String> forecastIds) {
+        final Set<Forecast> forecastToLoad = forecastIds.stream()
+                .map(forecastId -> Forecast.builder()
+                        .uniqueId(forecastId)
+                        .build())
+                .collect(Collectors.toSet());
+        return tableMapper.batchLoad(forecastToLoad).stream()
+                .filter(tenantContext)
+                .collect(Collectors.toList());
     }
 }

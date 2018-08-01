@@ -316,7 +316,7 @@ AMS FILING INFORMATION:
 
    {{#equals 'FirstForeignPortOfAcceptance' locationType }}AMS FILING DUE DATE
    {{~ else equals 'FinalPortForAMSDocumentation' locationType }}AMS FILING DUE DATE
-   {{~ else equals 'FirstUSPort' locationType }}ESTIMATED ARRIVAL DATE
+   {{~ else equals 'FirstUSPort' locationType }}ARRIVAL DATE AT US FIRST US PORT
    {{~ else equals 'LastNonUSPort' locationType }}AMS FILING DUE DATE
    {{~/equals}}
       {{ locationDate.formattedDate}}

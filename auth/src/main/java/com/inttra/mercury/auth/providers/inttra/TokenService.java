@@ -25,7 +25,6 @@ public class TokenService {
     private static final String PASSWORD = "password";
 
     private final TokenDao tokenDao;
-    protected static SecureRandom random = new SecureRandom();
 
     @Inject
     public TokenService(TokenDao tokenDao) {
@@ -106,37 +105,24 @@ public class TokenService {
     }
 
     private List<Token> getActiveOneTimeTokensForUser(Integer userId){
-        return tokenDao.getActiveOneTimeTokensForUser(userId);
+        return tokenDao.getActiveOneTimeTokensForUser(String.valueOf(userId));
     }
 
     private Token getAndValidateToken(String access_token) {
         Token token = tokenDao.getToken(access_token);
         if (null != token) {
-            if (isTokenExpired(token)) {
+            if (!token.isValid()) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
             token.setTokenLastAccessUtc(new Date());
             token.setTokenType(TOKEN_TYPE_BEARER);
-            tokenDao.updateToken(token);
-        }
-        return token;
-    }
-
-    private boolean isTokenExpired(Token token) {
-        if (token.getTokenExpiryType().equals(INACTIVITY_TIMEOUT)) {
-            return new Date().after(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
-        } else if (token.getTokenExpiryType().equals(FIXED_TIMEOUT) || token.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            return new Date().after(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
+            if (token.getTokenExpiryType().equals(INACTIVITY_TIMEOUT)) {
+                tokenDao.updateToken(token);
+            }
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
-    }
-
-    private static Date addSeconds(Date date, Integer seconds) {
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(date);
-        cal.add(Calendar.SECOND, seconds);
-        return cal.getTime();
+        return token;
     }
 
     private String generateRandomToken() {

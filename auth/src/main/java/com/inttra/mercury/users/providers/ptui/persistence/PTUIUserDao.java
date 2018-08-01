@@ -109,10 +109,7 @@ public class PTUIUserDao {
     }
 
     public PTUIUserDetails migrateUser(User user) {
-
-        System.out.println(user);
         mapper.updateMigrationStatus(user);
-
         return getUserDetailsForUserId(user.getLegacyUserId());
     }
 }

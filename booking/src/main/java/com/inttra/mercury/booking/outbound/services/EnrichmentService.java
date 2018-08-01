@@ -31,25 +31,27 @@ public class EnrichmentService {
     public void contractEnrichment(Contract contract,
                                    EnrichedAttributes enrichedAttributes,
                                    Integer ownerNetworkParticipantId,
-                                   boolean convertContainerCodes) {
+                                   boolean convertContainerCodes,
+                                   boolean resolvePartyAlias,
+                                   boolean resolveLocationAlias) {
 
         // transaction party enrichment
-        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId);
+        partyEnrichment.enrichTransactionParties(contract, enrichedAttributes, ownerNetworkParticipantId, resolvePartyAlias);
+
+        // Haulage party enrichment
+        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId, resolvePartyAlias);
 
         // TransactionLocation enrichment.
-        locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId);
+        locationEnrichment.enrichTransactionLocations(contract, enrichedAttributes, ownerNetworkParticipantId, resolveLocationAlias);
 
         // Transport leg enrichment
-        locationEnrichment.enrichTransportLegLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
+        locationEnrichment.enrichTransportLegLocations(contract,enrichedAttributes,ownerNetworkParticipantId, resolveLocationAlias);
 
         // Charge Location enrichment.
-        locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId);
+        locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId, resolveLocationAlias);
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
         packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
-
-        // Haulage party enrichment
-        partyEnrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId);
 
         // Equipment Enrichment
         equipmentEnrichment.enrichEquipments(contract, convertContainerCodes);

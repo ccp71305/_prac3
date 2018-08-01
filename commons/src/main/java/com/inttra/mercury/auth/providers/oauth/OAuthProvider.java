@@ -50,7 +50,7 @@ public class OAuthProvider {
 
             if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
                 Token token = response.readEntity(Token.class);
-                if (null == token || !isTokenValid(token)) {
+                if (null == token || !token.isValid()) {
                     log.error("Token Validation Failed");
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 } else {
@@ -104,20 +104,4 @@ public class OAuthProvider {
         }
     }
 
-    private boolean isTokenValid(Token token) {
-        if (token.getTokenExpiryType().equals("InactivityTimeout")) {
-            return new Date().before(addSeconds(token.getTokenLastAccessUtc(), token.getTokenTtl()));
-        } else if (token.getTokenExpiryType().equals("FixedTimeout") || token.getTokenExpiryType().equals("OneTimeUse")) {
-            return new Date().before(addSeconds(token.getTokenGeneratedUtc(), token.getTokenTtl()));
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-    }
-
-    private static Date addSeconds(Date date, Integer seconds) {
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(date);
-        cal.add(Calendar.SECOND, seconds);
-        return cal.getTime();
-    }
 }

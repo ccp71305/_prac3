@@ -10,7 +10,7 @@
                 "ApproximateCreationDateTime": 1527854880,
                 "Keys": {
                     "sequenceNumber": {
-                        "S": "m_1527854883983_REQUEST"
+                        "S": "m_2682894366034433_REQUEST"
                     },
                     "bookingId": {
                         "S": "BOOKING_1naHIlb"
@@ -18,7 +18,7 @@
                 },
                 "NewImage": {
                     "sequenceNumber": {
-                        "S": "m_1527854883983_REQUEST"
+                        "S": "m_2682894366034433_REQUEST"
                     },
                     "channel": {
                         "S": "WEB"
@@ -30,7 +30,7 @@
                         "S": "BOOKING_1naHIlb"
                     },
                     "inttraReferenceNumber": {
-                        "S": "6974193263888830465"
+                        "S": "2682894366034433"
                     },
                     "payloadType": {
                         "S": "RequestAmend"
@@ -39,7 +39,7 @@
                         "S": "SHIPPER_Yz9cHN"
                     },
                     "payload": {
-                        "S": "com.inttra.mercury.booking.model.BookingRequestContract:{\"bookingState\":\"BookingRequest\",\"senderID\":null,\"payloadID\":null,\"messageDate\":null,\"creationDate\":null,\"inttraReference\":\"6974193263888830465\",\"carrierReferenceNumber\":null,\"shipmentId\":\"SHIPMENT_a9IA2xU\",\"transactionContact\":null,\"contractVersion\":null,\"totalEquipmentCount\":null,\"totalPackageCount\":null,\"totalGrossWeight\":null,\"totalGrossVolume\":null,\"cargoHazardousIndicator\":null,\"cargoControlledEnvironmentIndicator\":null,\"cargoEnvironmentalPollutantIndicator\":null,\"cargoOutofGaugeIndicator\":null,\"moveType\":null,\"serviceType\":null,\"complianceDetails\":null,\"generalComments\":[],\"routingInstructions\":[],\"transactionLocations\":[],\"references\":[],\"parties\":[{\"partyRole\":\"Carrier\",\"partyINTTRACompanyId\":\"CARRIER_ynVFQ\",\"partyAlias\":null,\"partyName\":null,\"dunsNumber\":null,\"passThroughCode\":null,\"address\":null,\"contacts\":[],\"requestedDocuments\":[],\"charges\":[],\"partyResolvedAlias\":null},{\"partyRole\":\"Booker\",\"partyINTTRACompanyId\":\"CARRIER_ynVFQ\",\"partyAlias\":null,\"partyName\":null,\"dunsNumber\":null,\"passThroughCode\":null,\"address\":null,\"contacts\":[],\"requestedDocuments\":[],\"charges\":[],\"partyResolvedAlias\":null}],\"transportLegs\":[],\"cargoLines\":[],\"equipments\":[],\"perContainerReleaseFlag\":false}"
+                        "S": "com.inttra.mercury.booking.model.BookingRequestContract:{\"bookingState\":\"BookingRequest\",\"senderID\":null,\"payloadID\":null,\"messageDate\":null,\"creationDate\":null,\"inttraReference\":\"2682894366034433\",\"carrierReferenceNumber\":null,\"shipmentId\":\"SHIPMENT_a9IA2xU\",\"transactionContact\":null,\"contractVersion\":null,\"totalEquipmentCount\":null,\"totalPackageCount\":null,\"totalGrossWeight\":null,\"totalGrossVolume\":null,\"cargoHazardousIndicator\":null,\"cargoControlledEnvironmentIndicator\":null,\"cargoEnvironmentalPollutantIndicator\":null,\"cargoOutofGaugeIndicator\":null,\"moveType\":null,\"serviceType\":null,\"complianceDetails\":null,\"generalComments\":[],\"routingInstructions\":[],\"transactionLocations\":[],\"references\":[],\"parties\":[{\"partyRole\":\"Carrier\",\"partyINTTRACompanyId\":\"CARRIER_ynVFQ\",\"partyAlias\":null,\"partyName\":null,\"dunsNumber\":null,\"passThroughCode\":null,\"address\":null,\"contacts\":[],\"requestedDocuments\":[],\"charges\":[],\"partyResolvedAlias\":null},{\"partyRole\":\"Booker\",\"partyINTTRACompanyId\":\"CARRIER_ynVFQ\",\"partyAlias\":null,\"partyName\":null,\"dunsNumber\":null,\"passThroughCode\":null,\"address\":null,\"contacts\":[],\"requestedDocuments\":[],\"charges\":[],\"partyResolvedAlias\":null}],\"transportLegs\":[],\"cargoLines\":[],\"equipments\":[],\"perContainerReleaseFlag\":false}"
                     },
                     "audit": {
                         "M": {

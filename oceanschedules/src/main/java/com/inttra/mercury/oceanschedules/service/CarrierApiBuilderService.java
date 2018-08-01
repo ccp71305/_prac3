@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
@@ -12,7 +11,9 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -30,14 +32,14 @@ import lombok.extern.slf4j.Slf4j;
 public class CarrierApiBuilderService {
 
     private final Map<String, ApiRequestConfiguratorFunction> configuratorFunctionMap;
-    private final NetworkParticipantClient networkParticipantClient;
+    private final CarrierService carrierService;
     private final ServiceLocator serviceLocator;
     private final ApiRequestConfiguratorFunction inttraRequestConfiguratorFunction;
 
     @Inject
-    public CarrierApiBuilderService(NetworkParticipantClient networkParticipantClient,
+    public CarrierApiBuilderService(CarrierService carrierService,
             ServiceLocator servicelocator, ApiAggregationStrategy apiAggregationStrategy) {
-        this.networkParticipantClient = networkParticipantClient;
+        this.carrierService = carrierService;
         this.serviceLocator = servicelocator;
         configuratorFunctionMap = apiAggregationStrategy.getApiConfigurationFunctionMap();
         inttraRequestConfiguratorFunction = apiAggregationStrategy.
@@ -59,8 +61,9 @@ public class CarrierApiBuilderService {
             List<String> requestedScacCodes = ScheduleSearchHelper.splitScacCodeStringToUppercase(
                     scacString);
             if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-                List<CarrierData> carrierData = networkParticipantClient.getCarrierDataByScacs(
-                        requestedScacCodes);
+                List<CarrierData> carrierData = carrierService.getCarriers();
+                carrierData = carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(
+                        data.getScacCode())).collect(Collectors.toList());
                 List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
                 addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
                 if (!carrierData.isEmpty()) {
@@ -87,12 +90,15 @@ public class CarrierApiBuilderService {
 
     private void addUnsubscribedCarrierApis(List<CarrierData> carrierData,
             Map<String, Object> resolvedQueryParams, List<ServiceDiscoveryConfig> apiServices) {
-        if (null != carrierData && !carrierData.isEmpty() && null != apiServices) {
+        if (carrierData != null && !carrierData.isEmpty() && apiServices != null) {
             ServiceDiscoveryConfig fallbackScheduleDataResource = serviceLocator.
                     getInttraScheduleResource();
-            Map<String, CarrierData> carrierDataMap = carrierData.stream()
-                    .collect(Collectors.toMap((CarrierData cData) -> cData.getCarrierId(), (
-                            CarrierData cData) -> cData));
+            Map<String, CarrierData> carrierDataMap = new HashMap<>();
+            for (CarrierData singleCarrierData : carrierData) {
+                if (singleCarrierData.getCarrierId() != null) {
+                    carrierDataMap.put(singleCarrierData.getCarrierId(), singleCarrierData);
+                }
+            }
             fallbackScheduleDataResource.setCarrierDataMapping(carrierDataMap);
             apiServices.addAll(configureStaticElasticSearchRequestProperties(resolvedQueryParams,
                     fallbackScheduleDataResource));

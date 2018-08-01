@@ -1,0 +1,33 @@
+package com.inttra.mercury.rates.bb.functions
+
+import com.inttra.mercury.rates.infrastructure.fxrates.FxRatesConfig
+import io.restassured.RestAssured
+import io.restassured.response.ValidatableResponse
+import javax.ws.rs.core.HttpHeaders
+
+object FxRatesFunctions {
+
+    fun getAllFxRates(assertBlock: ValidatableResponse.() -> Unit = {}): FxRatesConfig {
+        val then = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .get("/rates/fx")
+                .then()
+
+        then.apply(assertBlock)
+
+        return then.extract().body().`as`(FxRatesConfig::class.java)
+    }
+
+    fun getFxRate(currency: String, assertBlock: ValidatableResponse.() -> Unit = {}) {
+        val then = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .get("/rates/fx/${currency}")
+                .then()
+
+        then.apply(assertBlock)
+    }
+}

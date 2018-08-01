@@ -2,6 +2,9 @@ package com.inttra.mercury.booking.service;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import java.util.Objects;
 import java.util.Optional;
 
 import javax.inject.Inject;
@@ -59,8 +62,10 @@ public class PartyLocator {
             TransactionParty.builder()
             .partyRole(partyRole.toString())
             .partyINTTRACompanyId(networkParticipant.getInttraCompanyId())
-            .partyName(networkParticipant.getName())
+            .partyName1(networkParticipant.getName1())
+            .partyName2(networkParticipant.getName2())
             .partyScac(networkParticipant.getScacCode())
+            .address(getFirstAddressFromNetwork(networkParticipant))
             .build())
         .orElse(TransactionParty.builder().partyRole(partyRole.toString()).build());
   }
@@ -72,8 +77,10 @@ public class PartyLocator {
     return networkParticipant.map(x -> TransactionParty.builder()
     		  .partyRole(Carrier.toString())
     		  .partyINTTRACompanyId(x.getInttraCompanyId())
-    		  .partyName(x.getName())
+    		  .partyName1(x.getName1())
+              .partyName2(x.getName2())
     		  .partyScac(x.getScacCode())
+              .address(getFirstAddressFromNetwork(x))
     		  .build())
     .orElse(null);
   }
@@ -92,8 +99,10 @@ public class PartyLocator {
             .map(x -> TransactionParty.builder()
             		.partyRole(partyRole.toString())
             		.partyINTTRACompanyId(x.getInttraCompanyId())
-            		.partyName(x.getName())
+            		.partyName1(x.getName1())
+                    .partyName2(x.getName2())
             		.partyScac(x.getScacCode())
+                    .address(getFirstAddressFromNetwork(x))
             		.build())
             .orElse(emptyParty);
 
@@ -109,5 +118,15 @@ public class PartyLocator {
                             .orElseThrow(() -> new IllegalStateException()))
                     .orElse(null))
             .orElse(null);
+  }
+
+  private Address getFirstAddressFromNetwork(NetworkParticipant networkParticipant) {
+      if(networkParticipant != null && networkParticipant.getAddress() != null) {
+        return networkParticipant.getAddress().stream().filter(Objects::nonNull)
+            .findFirst().map(nwAddress -> Address.builder().city(nwAddress.getCity()).postalCode(nwAddress.getPostalCode())
+            .state(nwAddress.getSubdivision()).street01(nwAddress.getStreet1()).street02(nwAddress.getStreet2())
+            .country(Country.builder().countryName(nwAddress.getCountry()).build()).build()).orElse(null);
+      }
+      return null;
   }
 }

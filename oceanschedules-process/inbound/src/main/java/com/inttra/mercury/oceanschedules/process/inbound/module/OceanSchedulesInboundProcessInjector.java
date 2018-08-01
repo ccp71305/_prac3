@@ -17,6 +17,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.E
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
@@ -66,6 +67,8 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
                     .annotatedWith(Names.named(serviceDefinition.getName()))
                     .toInstance(serviceDefinition);
         });
+
+        install(new ExternalWrapperModule());
     }
 
     @Provides

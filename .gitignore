@@ -13,6 +13,7 @@ local/
 /oceanschedules/.mvn/
 /oceanschedules/nb-configuration.xml
 /cam/native-libs/
+/auth/native-libs/
 /.mvn/
 /mvnw
 /mvnw.cmd
@@ -85,3 +86,6 @@ booking/generated/
 /oceanschedules-process/common/nbproject/
 /oceanschedules-process/staging/nbactions.xml
 /oceanschedules-process/loader/nbactions.xml
+/oceanschedules-process/reporter/nbactions.xml
+/oceanschedules-process/reporter/nbproject/
+/auth/nbactions.xml

@@ -1,3 +1,4 @@
+
 server:
   type: default
   rootPath: /booking
@@ -131,6 +132,7 @@ appianWayConfig:
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
+  parallelism: 3
 
 emailSenderConfig:
   sourceEmail: no-reply@booking-test.inttra.com

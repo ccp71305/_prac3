@@ -49,7 +49,6 @@ public class UserPasswordResource {
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
 
-    private final OktaUserService oktaUserService;
     private final UserService userService;
     private final TokenService tokenService;
     private final EmailSender emailSender;
@@ -63,11 +62,9 @@ public class UserPasswordResource {
     private final String shipLandingPage;
 
     @Inject
-    public UserPasswordResource(ApplicationConfiguration applicationConfiguration,
-                                OktaUserService oktaUserService, UserService userService,
+    public UserPasswordResource(ApplicationConfiguration applicationConfiguration, UserService userService,
                                 TokenService tokenService, EmailSender emailSender,
                                 PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
-        this.oktaUserService = oktaUserService;
         this.userService = userService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -125,11 +122,11 @@ public class UserPasswordResource {
                 Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
                 if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
                     User user = userService.getUserById(tokenObj.getUserId());
+                    changePasswordRequest.setLoginName(user.getLoginName());
                     if (user.isLegacyUser()) {
-                        changePasswordRequest.setLoginName(user.getLoginName());
                         ptuiUserService.setPassword(changePasswordRequest);
                     } else {
-                        oktaUserService.changePassword(user.getLoginName(), changePasswordRequest.getNewPassword());
+                        userService.setPassword(changePasswordRequest);
                     }
                     tokenService.invalidateToken(changePasswordRequest.getToken());
                     emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
@@ -146,7 +143,8 @@ public class UserPasswordResource {
                 ptuiUserService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
                 ptuiUserService.setPassword(changePasswordRequest);
             } else {
-                oktaUserService.changePassword(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword(), changePasswordRequest.getNewPassword());
+                userService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
+                userService.setPassword(changePasswordRequest);
             }
             emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
         }

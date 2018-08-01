@@ -68,7 +68,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             log.error(Json.toJsonString(confirm));
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-            processor.process(Collections.singletonList(message));
+            processor.process(Collections.singletonList(message), (m) -> {});
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -103,7 +103,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
 
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-            processor.process(Collections.singletonList(message));
+            processor.process(Collections.singletonList(message), (m) -> {});
             
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -142,7 +142,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
 
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-            processor.process(Collections.singletonList(message));
+            processor.process(Collections.singletonList(message), (m) -> {});
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -178,7 +178,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
 
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-            processor.process(Collections.singletonList(message));
+            processor.process(Collections.singletonList(message), (m) -> {});
 
         } catch (Exception e) {
             e.printStackTrace();

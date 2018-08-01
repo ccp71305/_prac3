@@ -21,9 +21,9 @@ public class UserRoleResponse {
     private List<PTUIRole> existingRoles;
     private List<PTUIRole> possibleRoles;
     private List<PTUIRole> newRoles;
-    private Integer userId;
-    private Integer companyId;
-    private Integer loggedInUserId;
-    private Integer loggedInCompanyId;
+    private String userId;
+    private String companyId;
+    private String loggedInUserId;
+    private String loggedInCompanyId;
     private Boolean isPrivileged;
 }

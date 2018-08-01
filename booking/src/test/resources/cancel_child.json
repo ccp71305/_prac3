@@ -23,7 +23,7 @@
   "parties" : [ {
     "partyRole" : "Carrier",
     "partyINTTRACompanyId" : "888999",
-    "partyName" : "QATest-Booking-Carrier2",
+    "partyName1" : "QATest-Booking-Carrier2",
     "dunsNumber" : "DUNSNUMBER_qhmKmnaK4",
     "passThroughCode" : "PASSTHROUGHCODE_F7rmrFMW4",
     "address" : {
@@ -58,7 +58,7 @@
   }, {
     "partyRole" : "Booker",
     "partyINTTRACompanyId" : "999994",
-    "partyName" : "QATest-Booking-Shipper",
+    "partyName1" : "QATest-Booking-Shipper",
     "dunsNumber" : "DUNSNUMBER_qWpeIMIJ",
     "passThroughCode" : "PASSTHROUGHCODE_nXbCCy",
     "address" : {

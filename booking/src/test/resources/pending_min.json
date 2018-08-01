@@ -50,7 +50,7 @@
             "partyRole": "Booker",
             "partyINTTRACompanyId": "999999",
             "partyAlias": null,
-            "partyName": null,
+            "partyName1": null,
             "dunsNumber": null,
             "passThroughCode": null,
             "address": {
@@ -90,7 +90,7 @@
             "partyRole": "Carrier",
             "partyINTTRACompanyId": "888999",
             "partyAlias": null,
-            "partyName": null,
+            "partyName1": null,
             "dunsNumber": null,
             "passThroughCode": null,
             "address": {

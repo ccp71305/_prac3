@@ -85,7 +85,7 @@
     }],
   "parties": [
     {"partyRole": "Booker",
-      "partyName": "QATest-Booking-Shipper",
+      "partyName1": "QATest-Booking-Shipper",
       "dunsNumber": "909093",
       "address": {
         "street01": "1 Upper Pond Rd",
@@ -103,7 +103,7 @@
     },
     {"partyRole": "BookingOffice",
       "partyINTTRACompanyId": "909091",
-      "partyName": "QATest-Booking-Carrier1",
+      "partyName1": "QATest-Booking-Carrier1",
       "contacts": [
         {"name": "Test user",
           "contactType": "InformationContact",
@@ -112,7 +112,7 @@
     },
     {"partyRole": "Carrier",
       "partyINTTRACompanyId": "909091",
-      "partyName": "QATest-Booking-Carrier1",
+      "partyName1": "QATest-Booking-Carrier1",
       "contacts": [
         {"name": "Test user",
           "contactType": "InformationContact",
@@ -122,7 +122,7 @@
     },
     {"partyRole": "Shipper",
       "partyINTTRACompanyId": "909093",
-      "partyName": "QATest-Booking-Shipper",
+      "partyName1": "QATest-Booking-Shipper",
       "contacts": [
         {"name": "Test user",
           "contactType": "InformationContact",
@@ -134,30 +134,30 @@
     },
     {"partyRole": "ContractParty",
       "partyAlias": "ALI",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {"partyRole": "FreightPayer",
       "partyINTTRACompanyId": "909",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {"partyRole": "Forwarder",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {"partyRole": "MessageRecipient",
       "partyINTTRACompanyId": "909093",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {"partyRole": "FirstAdditionalNotifyParty",
       "partyINTTRACompanyId": "909093",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {"partyRole": "SecondAdditionalNotifyParty",
       "partyINTTRACompanyId": "909093",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     },
     {"partyRole": "MainNotifyParty",
       "partyINTTRACompanyId": "909093",
-      "partyName": "QATest-Booking-Shipper"
+      "partyName1": "QATest-Booking-Shipper"
     }],
   "transportLegs": [
     {"sequenceNumber": "1",

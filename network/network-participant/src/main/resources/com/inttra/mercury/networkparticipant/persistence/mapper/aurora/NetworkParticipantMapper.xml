@@ -74,6 +74,7 @@
         <result property="networkParticipantId" column="mm_networkParticipantId"/>
         <result property="module" column="mm_module"/>
         <result property="migrated" column="mm_migrated"/>
+        <result property="migratedDate" column="mm_migratedDate"/>
         <result property="lastModifiedDateUtc" column="mm_last_modified_date"/>
         <result property="lastModifiedBy" column="mm_last_modified_by"/>
     </resultMap>
@@ -154,6 +155,7 @@
         mm.networkParticipantId as mm_networkParticipantId,
         mm.module as mm_module,
         mm.migrated as mm_migrated,
+        mm.migratedDate as mm_migratedDate,
         mm.lastModifiedDate as mm_lastModifiedDate,
         mm.lastModifiedBy as mm_lastModifiedBy
 

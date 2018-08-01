@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/USNYC",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 222102,
+        "locationName": "USNYC",
+        "subdivisionName": "USNYC",
+        "countryId": 1890,
+        "countryName": "USA",
+        "unLocode": "USNYC"
+      }
+    ]
+  }
+}
+
+

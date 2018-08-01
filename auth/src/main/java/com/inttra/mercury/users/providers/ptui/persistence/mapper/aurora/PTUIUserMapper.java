@@ -59,7 +59,7 @@ public interface PTUIUserMapper {
     @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void resetLoginFailCounter(String loginName);
 
-    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void activateUser(String loginName);
 
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'SUS' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
@@ -78,7 +78,7 @@ public interface PTUIUserMapper {
             "(USER_ID, NEW_USER_ID, MIGRATED, PW_STATUS_CODE, LOGIN_NAME, USER_ACCOUNT_STATUS, PASSWORD, " +
             "FIRST_NAME, SURNAME, MIDDLE_NAME, EMAIL_ADDRESS, PRIMARY_PHONE, MOBILE_PHONE, " +
             "FAX, PREFERRED_LANGUAGE, COMPANY_ID, CREATION_DATE) " +
-            "VALUES(null, #{userId}, 1, null, #{loginName}, 'ACT', null, #{firstName}, #{surName}, #{middleName}, " +
+            "VALUES(#{legacyUserId}, #{userId}, 1, null, #{loginName}, 'ACT', null, #{firstName}, #{surName}, #{middleName}, " +
             "#{emailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, #{preferredLanguage}, #{companyId}, #{createdDateUtc})")
     @Options(useGeneratedKeys = true, keyProperty = "legacyUserId")
     void insertUser(User user);

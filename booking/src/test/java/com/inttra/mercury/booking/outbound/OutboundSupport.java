@@ -2,8 +2,10 @@ package com.inttra.mercury.booking.outbound;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -23,7 +25,7 @@ public class OutboundSupport {
         TransactionParty party = new TransactionParty();
         party.setPartyRole(role.toString());
         party.setPartyINTTRACompanyId(partyID);
-        party.setPartyName(TestSupport.genRandomString("PARTY_NAME_"));
+        party.setPartyName1(TestSupport.genRandomString("PARTY_NAME_"));
 
         return party;
     }
@@ -45,6 +47,18 @@ public class OutboundSupport {
             .subdivision(TestSupport.genRandomString("SUBDIVISON_"))
             .build()));
         return participant;
+    }
+
+    public static com.inttra.mercury.booking.model.Common.Artifacts.Address getTransactionAddress() {
+        return com.inttra.mercury.booking.model.Common.Artifacts.Address.builder()
+            .street01(TestSupport.genRandomString("STREET1_"))
+            .street02(TestSupport.genRandomString("STREET2_"))
+            .city(TestSupport.genRandomString("CITY_"))
+            .state(TestSupport.genRandomString("STATE_"))
+            .postalCode(TestSupport.genRandomString("POSTCODE_"))
+            .country(Country.builder().countryCodeValue("US").countryCodeType(CountryCodeType.ISO).countryName("United States").build())
+            .build();
+
     }
 
     public static Location getLocation(int locationIdentifierValue, LocationType locationType) {
