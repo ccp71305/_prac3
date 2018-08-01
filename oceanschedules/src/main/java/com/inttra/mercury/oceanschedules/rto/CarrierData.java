@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.rto;
 
 import java.io.Serializable;
+import java.util.List;
+
 import lombok.Data;
 
 /**
@@ -18,4 +20,5 @@ public class CarrierData implements Serializable {
     private String inttraCompanyId;
     private String carrierId;
     private String scacCode;
+    List<String> osDataSourceType;
 }

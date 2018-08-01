@@ -6,7 +6,6 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.rto.CarrierResponse;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +35,7 @@ public class CarrierService {
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
     }
 
-    public List<CarrierResponse> getCarriers() {
+    public List<CarrierData> getCarriers() {
         if (serviceLocator == null || networkParticipantClient == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
@@ -65,15 +64,15 @@ public class CarrierService {
         carrierIds.addAll(subscribedCarrierIds);
         carrierIds.addAll(unsubscribedCarrierIds);
 
-        List<CarrierResponse> carrierResponseList = carrierDataList
+        carrierDataList = carrierDataList
                 .stream()
                 .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
                 .map((CarrierData carrier) -> {
-                    return setCarrierResponse(carrier, carrierMap);
+                    return setCarrierSourceType(carrier, carrierMap);
                 })
                 .collect(Collectors.toList());
 
-        return carrierResponseList;
+        return carrierDataList;
     }
 
     private void getElasticCarriers(Set<String> carrierIds) {
@@ -114,24 +113,17 @@ public class CarrierService {
         }
     }
 
-    private CarrierResponse setCarrierResponse(CarrierData carrierData, Map<String, Set<String>> carrierMap) {
-        CarrierResponse carrierResponse = new CarrierResponse();
-        List<String> carrierType = new ArrayList<>();
-        carrierResponse.setId(carrierData.getId());
-        carrierResponse.setGlobalId(carrierData.getGlobalId());
-        carrierResponse.setCarrierName(carrierData.getCarrierName());
-        carrierResponse.setInttraCompanyId(carrierData.getInttraCompanyId());
-        carrierResponse.setCarrierId(carrierData.getCarrierId());
-        carrierResponse.setScacCode(carrierData.getScacCode());
+    private CarrierData setCarrierSourceType(CarrierData carrierData, Map<String, Set<String>> carrierMap) {
+        List<String> osDataSourceType = new ArrayList<>();
         if (carrierMap.get(SUBSCRIBED).contains(carrierData.getCarrierId())) {
-            carrierType.add(API);
-            carrierResponse.setCarrierType(carrierType);
+            osDataSourceType.add(API);
+            carrierData.setOsDataSourceType(osDataSourceType);
         }
         if (carrierMap.get(UNSUBSCRIBED).contains(carrierData.getCarrierId())) {
-            carrierType.add(EDI);
-            carrierResponse.setCarrierType(carrierType);
+            osDataSourceType.add(EDI);
+            carrierData.setOsDataSourceType(osDataSourceType);
         }
-        return carrierResponse;
+        return carrierData;
     }
 
 }

@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.rto.CarrierResponse;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
@@ -62,13 +61,7 @@ public class CarrierApiBuilderService {
             List<String> requestedScacCodes = ScheduleSearchHelper.splitScacCodeStringToUppercase(
                     scacString);
             if (null != requestedScacCodes && !requestedScacCodes.isEmpty()) {
-                List<CarrierResponse> carrierResponse = carrierService.getCarriers();
-                List<CarrierData> carrierData = carrierResponse
-                        .stream()
-                        .map((CarrierResponse response) -> {
-                            return setCarrierData(response);
-                        })
-                        .collect(Collectors.toList());
+                List<CarrierData> carrierData = carrierService.getCarriers();
                 carrierData = carrierData.stream().filter((CarrierData data) -> requestedScacCodes.contains(
                         data.getScacCode())).collect(Collectors.toList());
                 List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
@@ -190,16 +183,5 @@ public class CarrierApiBuilderService {
         Map<String, CarrierData> carrierDataMap = new HashMap<>();
         carrierDataMap.put(carrierId, carrierData);
         serviceDiscoveryConfig.setCarrierDataMapping(carrierDataMap);
-    }
-
-    private CarrierData setCarrierData(CarrierResponse carrierResponse) {
-        CarrierData carrier = new CarrierData();
-        carrier.setId(carrierResponse.getId());
-        carrier.setGlobalId(carrierResponse.getGlobalId());
-        carrier.setCarrierName(carrierResponse.getCarrierName());
-        carrier.setInttraCompanyId(carrierResponse.getInttraCompanyId());
-        carrier.setCarrierId(carrierResponse.getCarrierId());
-        carrier.setScacCode(carrierResponse.getScacCode());
-        return carrier;
     }
 }
