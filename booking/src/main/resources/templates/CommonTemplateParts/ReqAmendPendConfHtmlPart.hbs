@@ -65,7 +65,9 @@
                       Fax Number:  {{join faxes ", " }}<br/>
                     {{~/isNotEmpty ~}}
                 </span>
+                {{~#if @last }}{{else}}
                 <strong>--------------------<br/> </strong>
+                {{~/if~}}
             {{~/each~}}
         {{~/isNotEmpty~}}
     {{~else }}
@@ -972,9 +974,10 @@
                                         {{~/equals ~}}<br/>
                 {{~/if ~}}
             </span>
-            <br/>
+
 
             {{~#if equipmentOutOfGaugeDetails }}
+            <br/>
             <strong>OUT OF GAUGE CONTAINER EXCESS DIMENSIONS</strong><br/>
                 <span class="data_nopad">
                 {{~#if equipmentOutOfGaugeDetails.length.value }}
@@ -986,10 +989,11 @@
                 {{~#if equipmentOutOfGaugeDetails.height.value }}
                       Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}<br/>
                 {{~/if ~}}
-                </span><br/>
+                </span>
             {{~/if~}}
-            <br/><br/>
+
             {{~#if specialServices }}
+                <br/>
                 <strong>ADDITIONAL CONTAINER PREFERENCES</strong><br/>
                 <span class="data_nopad">
                 {{~#equals 'AboveDeck' specialServices.stowage }}
@@ -1020,9 +1024,9 @@
                 {{~/if }}
                 </span>
             {{~/if ~}}
-            <br/>
 
             {{~#isNotEmpty splittedEquipmentReference }}
+            <br/>
             <strong>ADDITIONAL CONTAINER REFERENCES</strong><br/>
             <span class="data_nopad">
             {{~#each splittedEquipmentReference }}
@@ -1042,19 +1046,21 @@
                     Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}<br/>
                 {{~/equals ~}}
             {{~/each }}
-            </span><br/>
-            {{~/isNotEmpty}}<br/>
+            </span>
+            {{~/isNotEmpty}}
 
         {{#isNotEmpty comments}}
+            <br/>
             <strong>CONTAINER COMMENTS</strong><br/>
             <span class="data_nopad">
             {{~#each comments }}
                 {{ this }}<br/>
             {{~/each ~}}
-            </span><br/>
+            </span>
         {{~/isNotEmpty}}
 
         {{#each haulage.points }}
+            <br/>
             --------------------<br/>
             <strong>
                 {{~#equals 'ShipFrom' haulageParty.partyRole ~}}
@@ -1111,9 +1117,10 @@
                 {{~else if haulageParty.address.country.countryName }}
                     Country Name:  {{ haulageParty.address.country.countryName }}<br/>
                 {{~/if ~}}
-            </span><br/>
+            </span>
 
             {{~#isNotEmpty haulageParty.contacts}}
+            <br/>
             <strong>CONTACT</strong><br/>
             <span class="data_nopad">
                 {{~#each haulageParty.contacts }}
@@ -1130,10 +1137,11 @@
                          Fax Number:  {{join faxes ", " }}<br/>
                     {{~/isNotEmpty ~}}
                 {{~/each ~}}
-            </span><br/>
+            </span>
             {{~/isNotEmpty ~}}
 
             {{~#each dates }}
+                <br/>
                 <strong>
                 {{~#equals 'RequestedDoorDeliveryDate' haulageDateType }}
                     REQUESTED DOOR DELIVERY DATE
@@ -1160,7 +1168,7 @@
                 <br/>
                 <span class="data_nopad">
                     {{ formattedDateWithTime }}
-                </span><br/><br/>
+                </span><br/>
             {{~/each ~}}
         {{~/each }}
             </td>
