@@ -35,6 +35,7 @@ import org.apache.spark.sql.types.StructField;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
+import static org.apache.spark.sql.functions.max;
 import static org.apache.spark.sql.functions.not;
 
 /**
@@ -67,12 +68,22 @@ public class StagedPortPairProcessor {
                     " and stage.interchangeTimestamp >= md.maxDate";
     private static final String STAGED_PORT_PAIR_VIEW = "stagedPortPairs";
 
+    private static final String PREVIOUS_PORT_PAIR_VIEW = "previousPortPair";
+    private static final String SQL_MAX_DATE_OF_PREVIOUS_PORT_PAIR =
+            " select max(interchangeTimestamp) maxDate " +
+                    " from " + PREVIOUS_PORT_PAIR_VIEW ;
+    private static final String PREVIOUS_PORT_PAIR_MAX_DATE_VIEW = "previousPortPairMaxDate";
+
+    private static final String SQL_STAGED_PORT_PAIR_NEWER_THEN_PREVIOUS_PORT_PAIR =
+            " select spp.* from " + STAGED_PORT_PAIR_VIEW + " spp, " + PREVIOUS_PORT_PAIR_MAX_DATE_VIEW + " ppMax " +
+                    " where spp.interchangeTimestamp >= ppMax.maxDate ";
+    private static final String CLEANED_STAGED_PORT_PAIR_VIEW = "cleanedStagedPortPair";
+
     private static final String SQL_GET_STAGED_ADD_UPD_DEL =
-            " select distinct conveyanceReferenceNumber from " + STAGED_PORT_PAIR_VIEW + " sp " +
+            " select distinct conveyanceReferenceNumber from " + CLEANED_STAGED_PORT_PAIR_VIEW + " sp " +
                     " where sp.actionType <> '" + REISSUE_ACTION_TYPE + "'";
     private static final String STAGED_ADD_UPD_DEL_VIEW = "stagedAddUpDel";
 
-    private static final String PREVIOUS_PORT_PAIR_VIEW = "previousPortPair";
     private static final String SQL_PREVIOUS_PORT_PAIR_WITHOUT_ADD_UPD_DEL =
             " select ps.* from " + PREVIOUS_PORT_PAIR_VIEW + " ps " +
                     " left outer join " + STAGED_ADD_UPD_DEL_VIEW + " staged " +
@@ -330,18 +341,36 @@ public class StagedPortPairProcessor {
                                                        String destinationBucket,
                                                        String carrierDestinationFolder) {
 
-        // Get staged port pairs, removed older versions based on interchange datetime
-        Dataset<Row> dataset = createStagingPortPair(sparkSession, sourceBucket, carrierSourceFolder);
+        // Get staged port pairs
+        Dataset<Row> stagedPortPair = getStagingPortPair(sparkSession, sourceBucket, carrierSourceFolder);
 
-        dataset = includePreviousPortPairs(destinationBucket, carrierDestinationFolder, dataset, sparkSession);
+        // Get latest version within the dataset
+        stagedPortPair = getLatestStagedPortPair(sparkSession);
 
-        // Remove delete actions from combined port-pairs
-        dataset = dataset.where(not(dataset.col("actionType").like(DELETE_ACTION_TYPE)));
+        // get previous port pairs
+        Dataset<Row> previousPortPair = getPreviouslyProcessedPortPairs(sparkSession, destinationBucket, carrierDestinationFolder);
 
-        dataset.persist(STORAGE_LEVEL);
-        dataset.createOrReplaceTempView(PORT_PAIR_VIEW);
-        informationLogger.addInfoLog(String.format("Port pair count to be validated: %d", dataset.count()));
-        return dataset;
+        // If previous port pairs are found
+        if (previousPortPair != null) {
+            // Ensure staged port pairs are newer then previous port pairs
+            // Prevent carriers from sending old data
+            stagedPortPair = removeOldPortPairsFromStaged(sparkSession);
+
+            // Remove port pairs from previous with matching conveyance reference number in staged port pairs
+            previousPortPair = removeStagedConveyanceReferenceNumberFromPreviousPortPair(sparkSession, previousPortPair);
+
+            // union both staged port pairs (new inbound port pairs) with previous port pairs
+            stagedPortPair = stagedPortPair.union(previousPortPair);
+        }
+
+        // Remove delete action
+        stagedPortPair = stagedPortPair.where(not(stagedPortPair.col("actionType").like(DELETE_ACTION_TYPE)));
+
+        // Persist view
+        stagedPortPair.persist(STORAGE_LEVEL);
+        stagedPortPair.createOrReplaceTempView(PORT_PAIR_VIEW);
+        informationLogger.addInfoLog(String.format("Port pair count to be validated: %d", stagedPortPair.count()));
+        return stagedPortPair;
     }
 
     private String createSparkPath(String sourceBucket, String carrierSourceFolder) {
@@ -359,28 +388,6 @@ public class StagedPortPairProcessor {
         }
         Collections.sort(subFolders);
         return subFolders.get(subFolders.size() - 1);
-    }
-
-    private Dataset<Row> includePreviousPortPairs(String destinationBucket,
-                                                  String carrierDestinationFolder,
-                                                  Dataset<Row> stagingDataset,
-                                                  SparkSession sparkSession) {
-        String previouslyProcessedPortPairFolder = getLatestPreviouslyProcessedPortPairs(destinationBucket, carrierDestinationFolder);
-        if (previouslyProcessedPortPairFolder != null) {
-            previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
-            informationLogger.addInfoLog(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
-            Dataset<Row> previousDataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(previouslyProcessedPortPairFolder);
-            if (log.isDebugEnabled()) {
-                previousDataset.printSchema();
-            }
-            previousDataset.persist(STORAGE_LEVEL);
-            previousDataset.createOrReplaceTempView(PREVIOUS_PORT_PAIR_VIEW);
-            informationLogger.addInfoLog(String.format("Port pair count from previous files: %s", previousDataset.count()));
-
-            previousDataset = deleteFromPreviousPortPairs(sparkSession, previousDataset);
-            return stagingDataset.union(previousDataset);
-        }
-        return stagingDataset;
     }
 
     private Dataset<Row> createDatasetFromSQL(SparkSession sparkSession, String sqlCode, String viewName) {
@@ -440,24 +447,6 @@ public class StagedPortPairProcessor {
     private String createS3Afilename(String destinationBucket,
                                      String filename) {
         return S3A_PREFIX + concatenateByS3PathDelimiter(destinationBucket, filename);
-    }
-
-    private void copySparkOutputToS3(String destinationBucket,
-                                     String sparkOutputFilename,
-                                     String baseName,
-                                     int partitionCount) {
-
-        for (int i = 0; i < partitionCount; i++) {
-            String part = "part-" + StringUtils.leftPad(String.valueOf(i), 5, "0");
-            String partPrefix = concatenateByS3PathDelimiter(sparkOutputFilename, part);
-            String s3Filename = baseName + "_" + i + ".json";
-            log.info("Moving for part {} in prefix {} to {}", part, partPrefix, s3Filename);
-            s3WorkspaceService.copyObject(destinationBucket, partPrefix, destinationBucket, s3Filename);
-            s3WorkspaceService.deleteObject(destinationBucket, partPrefix);
-
-        }
-        String successName = concatenateByS3PathDelimiter(sparkOutputFilename, "_SUCCESS");
-        s3WorkspaceService.deleteObject(destinationBucket, successName);
     }
 
     private String concatenateByS3PathDelimiter(String folder,
@@ -551,21 +540,8 @@ public class StagedPortPairProcessor {
         return true;
     }
 
-    // Conveyance Reference Numbers in staging should be deleted from previous port-pairs
-    // This will prevent orphan port-pairs
-    private Dataset<Row> deleteFromPreviousPortPairs(SparkSession sparkSession, Dataset<Row> previousDataset) {
-        Dataset<Row> stagedAddUpdDel = createDatasetFromSQL(sparkSession, SQL_GET_STAGED_ADD_UPD_DEL, STAGED_ADD_UPD_DEL_VIEW);
-        long addUpdDelCount = stagedAddUpdDel.count();
-        if (addUpdDelCount > 0) {
-            informationLogger.addInfoLog(String.format("Removing %d Add, Update, Delete from previous", addUpdDelCount));
-            previousDataset = createDatasetFromSQL(sparkSession, SQL_PREVIOUS_PORT_PAIR_WITHOUT_ADD_UPD_DEL, CLEANED_PREVIOUS_PORT_PAIR_VIEW);
-        }
-        informationLogger.addInfoLog(String.format("Count of Most Recent Port Pairs to be processed :%d", previousDataset.count()));
-        return previousDataset;
-    }
-
-    // Get port pairs from staging folder and select latest version based on interchange date
-    private Dataset<Row> createStagingPortPair(SparkSession sparkSession, String sourceBucket, String carrierSourceFolder) {
+    // Get port pairs from staging folder
+    private Dataset<Row> getStagingPortPair(SparkSession sparkSession, String sourceBucket, String carrierSourceFolder) {
         String newInboundPortPairFolder = createSparkPath(sourceBucket, carrierSourceFolder);
         Dataset<Row> stagedPortPairs = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(newInboundPortPairFolder);
         if (log.isDebugEnabled()) {
@@ -574,11 +550,61 @@ public class StagedPortPairProcessor {
         stagedPortPairs.persist(STORAGE_LEVEL);
         stagedPortPairs.createOrReplaceTempView(NEW_STAGED_PORT_PAIR_VIEW);
         informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", stagedPortPairs.count(), newInboundPortPairFolder));
+        return stagedPortPairs;
+    }
 
+    //Select latest version of staged port pairs, based on interchange date
+    private Dataset<Row> getLatestStagedPortPair(SparkSession sparkSession) {
         Dataset<Row> crnMaxDates = createDatasetFromSQL(sparkSession, SQL_MAX_DATE_PER_CRN, STAGED_MAX_DATE_PER_CRN_VIEW);
         Dataset<Row> result = createDatasetFromSQL(sparkSession, SQL_NEWEST_STAGED_PORT_PAIR, STAGED_PORT_PAIR_VIEW);
         informationLogger.addInfoLog(String.format("Port Pair Count after removing duplicates: %d", result.count()));
+        crnMaxDates.unpersist();
         return result;
     }
+
+    // Get current view (latest version) of port pairs
+    private Dataset<Row> getPreviouslyProcessedPortPairs(SparkSession sparkSession,
+                                                         String destinationBucket,
+                                                         String carrierDestinationFolder) {
+        String previouslyProcessedPortPairFolder = getLatestPreviouslyProcessedPortPairs(destinationBucket, carrierDestinationFolder);
+        if (previouslyProcessedPortPairFolder != null) {
+            previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
+            informationLogger.addInfoLog(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
+            Dataset<Row> previousDataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(previouslyProcessedPortPairFolder);
+            if (log.isDebugEnabled()) {
+                previousDataset.printSchema();
+            }
+            previousDataset.persist(STORAGE_LEVEL);
+            previousDataset.createOrReplaceTempView(PREVIOUS_PORT_PAIR_VIEW);
+            informationLogger.addInfoLog(String.format("Port pair count from previous files: %s", previousDataset.count()));
+            return previousDataset;
+        }
+        return null;
+    }
+
+    // Removed staged port piars, where the interchange date is less than the oldest interchange date in previous port pairs
+    // If carrier sends old data by mistake, then ignore it.
+    private Dataset<Row> removeOldPortPairsFromStaged(SparkSession sparkSession) {
+        Dataset<Row> previousMaxDates = createDatasetFromSQL(sparkSession, SQL_MAX_DATE_OF_PREVIOUS_PORT_PAIR, PREVIOUS_PORT_PAIR_MAX_DATE_VIEW);
+        Dataset<Row> result = createDatasetFromSQL(sparkSession, SQL_STAGED_PORT_PAIR_NEWER_THEN_PREVIOUS_PORT_PAIR, CLEANED_STAGED_PORT_PAIR_VIEW);
+        informationLogger.addInfoLog(String.format("Staged Port Pair Count after removing older port-pairs: %d", result.count()));
+        previousMaxDates.unpersist();
+        return result;
+    }
+
+    // Conveyance Reference Numbers in staging should be deleted from previous port-pairs
+    // This will prevent orphan port-pairs
+    private Dataset<Row> removeStagedConveyanceReferenceNumberFromPreviousPortPair(SparkSession sparkSession, Dataset<Row> previousDataset) {
+        Dataset<Row> stagedAddUpdDel = createDatasetFromSQL(sparkSession, SQL_GET_STAGED_ADD_UPD_DEL, STAGED_ADD_UPD_DEL_VIEW);
+        long addUpdDelCount = stagedAddUpdDel.count();
+        if (addUpdDelCount > 0) {
+            informationLogger.addInfoLog(String.format("Removing %d Add, Update, Delete from previous", addUpdDelCount));
+            previousDataset = createDatasetFromSQL(sparkSession, SQL_PREVIOUS_PORT_PAIR_WITHOUT_ADD_UPD_DEL, CLEANED_PREVIOUS_PORT_PAIR_VIEW);
+        }
+        informationLogger.addInfoLog(String.format("Count of Most Recent Port Pairs to be processed :%d", previousDataset.count()));
+        stagedAddUpdDel.unpersist();
+        return previousDataset;
+    }
+
 
 }
