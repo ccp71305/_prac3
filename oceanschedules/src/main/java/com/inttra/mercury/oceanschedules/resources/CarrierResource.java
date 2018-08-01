@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.rto.CarrierResponse;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,9 +31,9 @@ public class CarrierResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response get() {
 
-        List<CarrierData> carrierDataList = carrierService.getCarriers();
+        List<CarrierResponse> carrierResponseList = carrierService.getCarriers();
 
-        return Response.status(Response.Status.OK).entity(carrierDataList).build();
+        return Response.status(Response.Status.OK).entity(carrierResponseList).build();
     }
 
 }

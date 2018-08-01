@@ -5,6 +5,7 @@ import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.rto.CarrierResponse;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import java.util.ArrayList;
@@ -44,8 +45,11 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
         };
         new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarriers() {
-                return getCarrierDataList();
+            List<CarrierResponse> getCarriers() {
+                CarrierResponse carrierResponse = new CarrierResponse();
+                carrierResponse.setCarrierId("myCarrierId");
+                carrierResponse.setScacCode("scac1001");
+                return Lists.newArrayList(carrierResponse);
             }
         };
     }
@@ -72,8 +76,11 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
         };
         new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarriers() {
-                return getCarrierDataList();
+            List<CarrierResponse> getCarriers() {
+                CarrierResponse carrierResponse = new CarrierResponse();
+                carrierResponse.setCarrierId("myCarrierId");
+                carrierResponse.setScacCode("scac1001");
+                return Lists.newArrayList(carrierResponse);
             }
         };
     }
@@ -100,8 +107,11 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
         };
         new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarriers() {
-                return getCarrierDataList();
+            List<CarrierResponse> getCarriers() {
+                CarrierResponse carrierResponse = new CarrierResponse();
+                carrierResponse.setCarrierId("myCarrierId");
+                carrierResponse.setScacCode("scac1001");
+                return Lists.newArrayList(carrierResponse);
             }
         };
     }
@@ -132,10 +142,10 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
         };
         new MockUp<CarrierService>() {
             @Mock
-            List<CarrierData> getCarriers() {
-                CarrierData carrierData = new CarrierData();
-                carrierData.setScacCode("scac");
-                return Lists.newArrayList(carrierData);
+            List<CarrierResponse> getCarriers() {
+                CarrierResponse carrierResponse = new CarrierResponse();
+                carrierResponse.setScacCode("scac");
+                return Lists.newArrayList(carrierResponse);
             }
         };
     }
