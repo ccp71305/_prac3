@@ -9,10 +9,13 @@ import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class UserDao {
 
@@ -62,6 +65,22 @@ public class UserDao {
 
         UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
         mapper.addUserCompany(userCompany);
+
+        try {
+            Set<String> roles = user.getRoles();
+            if (roles != null && roles.size() > 0) {
+                createdUser.setRoles(new HashSet<>());
+                roles.forEach(role -> {
+                    UserRole userRole = UserRole.builder().userId(createdUser.getUserId()).inttraCompanyId(user.getCompanyId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
+                    addUserRole(userRole);
+                    createdUser.getRoles().add(role);
+                });
+            }
+        } catch (PersistenceException pe) {
+            deleteUser(createdUser.getUserId());
+            throw pe;
+        }
+
         return createdUser;
     }
 

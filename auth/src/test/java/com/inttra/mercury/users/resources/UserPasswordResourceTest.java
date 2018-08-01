@@ -75,8 +75,6 @@ public class UserPasswordResourceTest {
 
     private static OktaConfig oktaConfig;
 
-    private static LegalAgreementDao legalAgreementDao;
-
     private  static PTUIUserService ptuiUserService;
 
     private static PasswordValidationService passwordValidator;
@@ -104,7 +102,6 @@ public class UserPasswordResourceTest {
         when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
 
         emailValidator = new EmailValidator();
-        legalAgreementDao = databaseRule.getInstance(LegalAgreementDao.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 

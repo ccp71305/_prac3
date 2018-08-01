@@ -22,6 +22,7 @@ import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
+import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -42,6 +43,7 @@ public class UserService {
 
     public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
 
+    public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
@@ -329,27 +331,11 @@ public class UserService {
                 user.setPassword(cryptoLib.hash(user.getPassword()));
             }
             User newUser = userDao.addUser(user);
-            Set<String> roles = user.getRoles();
-
-            try {
-                if (roles != null && roles.size() > 0) {
-                    newUser.setRoles(new HashSet<>());
-                    roles.forEach(role -> {
-                        UserRole userRole = UserRole.builder().userId(newUser.getUserId()).inttraCompanyId(user.getCompanyId()).role(role).effectiveStartDateUtc(new Date()).lastModifiedDateUtc(new Date()).build();
-                        userDao.addUserRole(userRole);
-                        newUser.getRoles().add(role);
-                    });
-                }
-
-                newUser.setEntitlements(entitlementsService.getEntitlementModules(String.valueOf(newUser.getCompanyId())));
-            } catch (PersistenceException pe) {
-                log.error("Persistence Error in Role Creation", pe);
-                throw new WebApplicationException(ROLE_CREATION_FAILED_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-            }
+            newUser.setEntitlements(entitlementsService.getEntitlementModules(String.valueOf(newUser.getCompanyId())));
             return newUser;
         } catch (PersistenceException pe) {
             log.error("Persistence Error", pe);
-            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -376,6 +362,10 @@ public class UserService {
     public void validateUserBeforeAdd(User user) {
         if (Strings.isNullOrEmpty(user.getLoginName())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (checkLoginExists(user.getLoginName())) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
         if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
