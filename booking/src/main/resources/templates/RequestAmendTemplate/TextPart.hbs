@@ -923,16 +923,16 @@ Not Provided
             {{~else equals 'AllCharges' chargeType }}All Charges
             {{~/equals ~}}
         {{~else }}
-            Charge Type: Not Provided
+        Charge Type: Not Provided
         {{~/if ~}}
         {{~#if paymentTerm }}
-        Payment Arrangement:  {{#equals 'Prepaid' paymentTerm }}Pre-paid
-            {{~else equals 'Collect' paymentTerm }}Collect
-            {{~else equals 'PayableElsewhere' paymentTerm }}Payable Elsewhere
-            {{~else equals 'ThirdPartyToPay' paymentTerm }}Third Party to Pay
-            {{~/equals ~}}
+        Payment Term:  {{#equals 'Prepaid' paymentTerm }}Pre-paid
+        {{~else equals 'Collect' paymentTerm }}Collect
+        {{~else equals 'PayableElsewhere' paymentTerm }}Payable Elsewhere
+        {{~else equals 'ThirdPartyToPay' paymentTerm }}Third Party to Pay
+        {{~/equals ~}}
         {{~else }}
-        Payment Arrangement: Not Provided
+        Payment Term: Not Provided
         {{~/if ~}}
         {{!-- Clean line break --}}
         Payer: {{#equals 'BookingOffice' ../partyRole }}BOOKING OFFICE
