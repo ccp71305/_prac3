@@ -1,20 +1,19 @@
 package com.inttra.mercury.rates.application;
 
 import com.inttra.mercury.rates.domain.model.CalculationType;
+import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.domain.model.Carrier;
 import com.inttra.mercury.rates.domain.model.Charge;
 import com.inttra.mercury.rates.domain.model.Currency;
 import com.inttra.mercury.rates.domain.model.Location;
 import com.inttra.mercury.rates.domain.model.Money;
 import com.inttra.mercury.rates.domain.model.MoveType;
-import com.inttra.mercury.rates.domain.model.Rate;
 import com.inttra.mercury.rates.domain.model.RateBasis;
 import com.inttra.mercury.rates.domain.model.RateOwner;
 import com.inttra.mercury.rates.domain.model.ViewParty;
 import com.inttra.mercury.rates.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.infrastructure.RateRepository;
 import com.inttra.mercury.rates.infrastructure.external.Geography;
-import com.inttra.mercury.rates.infrastructure.repository.RateDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -42,19 +41,19 @@ public class RateApplicationService {
         this.geographyClient = geographyClient;
     }
 
-    public Rate saveRate(Rate rate) {
+    public CanonicalRate saveRate(CanonicalRate rate) {
         return rateRepository.save(rate);
     }
 
-    public List<Rate> saveRates(List<Rate> rates) {
+    public List<CanonicalRate> saveRates(List<CanonicalRate> rates) {
         Set<String> cachedPorts = new HashSet<>();
 
-        List<Rate> filteredRates = rates.stream().filter(rate -> checkAndLogLocation(cachedPorts, rate)).collect(Collectors.toList());
+        List<CanonicalRate> filteredRates = rates.stream().filter(rate -> checkAndLogLocation(cachedPorts, rate)).collect(Collectors.toList());
 
         return rateRepository.saveAll(filteredRates);
     }
 
-    private boolean checkAndLogLocation(Set<String> cache, Rate rate) {
+    private boolean checkAndLogLocation(Set<String> cache, CanonicalRate rate) {
         boolean correctUnloCodes = checkAndCache(cache, rate.getPortOfDischarge().getUnloCode())
                 && checkAndCache(cache, rate.getPortOfLoad().getUnloCode())
                 && checkAndCache(cache, rate.getDestination().getUnloCode())
@@ -81,15 +80,15 @@ public class RateApplicationService {
         return false;
     }
 
-    public List<Rate> getbyPOLandPOD(String POL, String POD){
+    public List<CanonicalRate> getbyPOLandPOD(String POL, String POD){
         return rateRepository.ratesByPortPair(POL,POD);
     }
 
-    public List<Rate> getAllRates(){
+    public List<CanonicalRate> getAllRates(){
 
-        List<Rate> ratesList = new ArrayList<>();
+        List<CanonicalRate> ratesList = new ArrayList<>();
 
-        Rate aRate1 = new Rate();
+        CanonicalRate aRate1 = new CanonicalRate();
 
         Charge aCharge1 = new Charge();
         aCharge1.setCode("BAF");

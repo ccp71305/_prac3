@@ -8,7 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.inttra.mercury.rates.domain.model.Rate;
+import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -64,7 +64,7 @@ public class DynamoTableCommand extends ConfiguredCommand<RatesApplicationConfig
         ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, Rate.class, true));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CanonicalRate.class, true));
         AmazonDynamoDB dynamoDB = dynamoDbConfig.getClient();
 
         Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()

@@ -7,7 +7,7 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
-import com.inttra.mercury.rates.domain.model.Rate;
+import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,7 +19,7 @@ import java.util.Optional;
 
 
 @Slf4j
-public class RateDao extends DynamoDBCrudRepository<Rate, DynamoHashAndSortKey<String, String>> implements RateRepository {
+public class RateDao extends DynamoDBCrudRepository<CanonicalRate, DynamoHashAndSortKey<String, String>> implements RateRepository {
 
     @Inject
     public RateDao(DynamoDBMapper dynamoDBMapper) {
@@ -27,7 +27,7 @@ public class RateDao extends DynamoDBCrudRepository<Rate, DynamoHashAndSortKey<S
                 null,
                 DynamoRepositoryConfig
                         .builder()
-                        .domainType(Rate.class)
+                        .domainType(CanonicalRate.class)
                         .build()
         );
     }
@@ -37,23 +37,23 @@ public class RateDao extends DynamoDBCrudRepository<Rate, DynamoHashAndSortKey<S
     //with some smart key strategy
 
     @Override
-    public Rate save(Rate rate) {
+    public CanonicalRate save(CanonicalRate rate) {
         return super.save(rate);
     }
 
     @Override
-    public List<Rate> saveAll(List<Rate> rates) {
+    public List<CanonicalRate> saveAll(List<CanonicalRate> rates) {
         return super.save(rates);
     }
 
     @Override
-    public Optional<Rate> rateOfId(String rateId) {
-        Rate rate = dynamoDBMapper.load(Rate.class,rateId);
+    public Optional<CanonicalRate> rateOfId(String rateId) {
+        CanonicalRate rate = dynamoDBMapper.load(CanonicalRate.class,rateId);
         return Optional.ofNullable(rate);
     }
 
     @Override
-    public List<Rate> ratesByPortPair(String pol, String pod) {
+    public List<CanonicalRate> ratesByPortPair(String pol, String pod) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":pol", new AttributeValue().withS(pol));
         eav.put(":pod", new AttributeValue().withS(pod));
@@ -61,6 +61,6 @@ public class RateDao extends DynamoDBCrudRepository<Rate, DynamoHashAndSortKey<S
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
                 .withFilterExpression("portOfLoadUnloCode = :pol and portOfDischargeUnloCode = :pod").withExpressionAttributeValues(eav);
 
-        return dynamoDBMapper.scan(Rate.class,scanExpression);
+        return dynamoDBMapper.scan(CanonicalRate.class,scanExpression);
     }
 }

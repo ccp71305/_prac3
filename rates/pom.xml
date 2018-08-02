@@ -33,10 +33,11 @@
         <dropwizard.version>1.1.0</dropwizard.version>
         <jersey.version>2.25.1</jersey.version>
         <build.number>1.0</build.number>
-        <aws-sdk.version>1.11.139</aws-sdk.version>
+        <aws-sdk.version>1.11.325</aws-sdk.version>
         <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
         <kotlin.version>1.2.50</kotlin.version>
+        <jackson.version>2.8.8</jackson.version>
     </properties>
 
     <dependencies>
@@ -90,17 +91,17 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>2.8.8</version>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-xml</artifactId>
-            <version>2.8.8</version>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.jaxrs</groupId>
             <artifactId>jackson-jaxrs-xml-provider</artifactId>
-            <version>2.8.8</version>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>com.github.rholder</groupId>
@@ -351,7 +352,7 @@
                 <executions>
                     <execution>
                         <id>compile</id>
-                        <phase>compile</phase>
+                        <phase>process-sources</phase>
                         <goals>
                             <goal>compile</goal>
                         </goals>
@@ -366,6 +367,29 @@
                 </executions>
                 <configuration>
                     <jvmTarget>1.8</jvmTarget>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>jaxb2-maven-plugin</artifactId>
+                <version>2.2</version>
+                <executions>
+                    <execution>
+                        <id>xjc</id>
+                        <goals>
+                            <goal>xjc</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <packageName>com.inttra.mercury.rates.api.v1</packageName>
+                    <extension>true</extension>
+                    <xjbSources>
+                        <xjbSource>src/main/resources/bindings.xjb</xjbSource>
+                    </xjbSources>
+                    <sources>
+                        <source>src/main/resources/Rate.xsd</source>
+                    </sources>
                 </configuration>
             </plugin>
         </plugins>

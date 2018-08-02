@@ -14,12 +14,12 @@ server:
   detailedJsonProcessingExceptionMapper: true
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: DEBUG
     "org.apache.http":
-      level: INFO
+      level: DEBUG
     "org.coursera.metrics.datadog.transport":
       level: INFO
 

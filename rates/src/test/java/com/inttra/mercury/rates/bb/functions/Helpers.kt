@@ -10,6 +10,10 @@ fun Any.toJson(): String {
     return TestUtil.toJson(this)
 }
 
+fun Any.toXml(): String {
+    return TestUtil.toXml(this)
+}
+
 fun String.toJsonTree(): JsonNode {
     return TestUtil.toTree(this)
 }

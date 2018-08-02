@@ -20,7 +20,7 @@ class CsvCurrencyReader {
                 .withIgnoreHeaderCase()
                 .withTrim();
         InputStream resourceAsStream = getClass().getClassLoader().getResourceAsStream(path);
-        CSVParser csvRecords = csvFormat.parse(new InputStreamReader(resourceAsStream));
+        CSVParser csvRecords = csvFormat.parse(new InputStreamReader(resourceAsStream, "UTF-8"));
 
         List<FxRate> rateList = new ArrayList<>();
         for (CSVRecord record : csvRecords) {

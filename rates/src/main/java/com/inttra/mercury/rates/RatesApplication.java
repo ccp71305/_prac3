@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates;
 
 import com.codahale.metrics.health.HealthCheck;
+import com.fasterxml.jackson.jaxrs.xml.JacksonJaxbXMLProvider;
 import com.fasterxml.jackson.jaxrs.xml.JacksonXMLProvider;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
@@ -13,6 +14,7 @@ import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
 import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
 import com.inttra.mercury.rates.resources.FxRatesResource;
 import com.inttra.mercury.rates.resources.RatesResource;
+import com.inttra.mercury.rates.resources.XmlRatesInboundResource;
 import io.dropwizard.Bundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -49,8 +51,8 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
 
     private static List<PostSetupHook<RatesApplicationConfig>> getPostSetupHooks() {
         return Arrays.asList((applicationConfig, environment, injector) -> {
-            JacksonXMLProvider provider = injector.getInstance(JacksonXMLProvider.class);
-            environment.jersey().getResourceConfig().register(provider);
+            JacksonJaxbXMLProvider provider = injector.getInstance(JacksonJaxbXMLProvider.class);
+            environment.jersey().register(provider);
             environment.jersey().getResourceConfig().register(MultiPartFeature.class);
         });
     }
@@ -92,6 +94,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     private static List<Class<?>> getResources() {
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(RatesResource.class);
+        resourceList.add(XmlRatesInboundResource.class);
         resourceList.add(FxRatesResource.class);
         return resourceList;
     }

@@ -3,8 +3,7 @@
            targetNamespace="http://api.inttra.com/rates/v1/Rate.xsd"
            elementFormDefault="qualified"
            xmlns="http://api.inttra.com/rates/v1/Rate.xsd"
-           xmlns:xs="http://www.w3.org/2001/XMLSchema"
->
+           xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:annotation>
     <xs:documentation>This schema defines the Rate entity for the purpose of
       digitization of the rates distribution process between the Carriers and NVOs
@@ -20,8 +19,8 @@
 
   <xs:element name="Rates">
       <xs:complexType>
-        <xs:sequence>
-          <xs:element name="RateItem" type="Rate"/>
+        <xs:sequence minOccurs="1" maxOccurs="unbounded">
+          <xs:element name="RateItems" type="Rate"/>
         </xs:sequence>
       </xs:complexType>
   </xs:element>
@@ -108,10 +107,10 @@
 
   <xs:complexType name="NetworkParticipant">
     <xs:sequence>
-      <xs:element name="Name" minOccurs="0"/>
-      <xs:element name="InttraCompanyId" minOccurs="0"/>
-      <xs:element name="Alias" minOccurs="1"/>
-      <xs:element name="Scac" minOccurs="0"/>
+      <xs:element name="Name" minOccurs="0" type="xs:string"/>
+      <xs:element name="InttraCompanyId" minOccurs="0" type="xs:integer"/>
+      <xs:element name="Alias" minOccurs="1" type="xs:string"/>
+      <xs:element name="Scac" minOccurs="0" type="xs:string"/>
     </xs:sequence>
   </xs:complexType>
 
@@ -121,7 +120,7 @@
     </xs:sequence>
   </xs:complexType>
 
-  <xs:complexType name = "CommodityCategory">
+  <xs:complexType name = "CommodityCategoryType">
     <xs:sequence maxOccurs="1">
       <xs:element name="CommodityCategoryKind" type="CommodityCategoryKindType"/>
       <xs:element name="IncludedCommodities" type="CommoditiesList" minOccurs="0"/>
@@ -230,196 +229,172 @@
 
   <xs:simpleType name="CurrencyTypeCode">
     <xs:restriction base="xs:string">
-      <xs:enumeration value="AED"/>	<!-- ("United Arab Emirates dirham"), -->
-      <xs:enumeration value="AFN"/>	<!-- ("Afghan afghani"), -->
-      <xs:enumeration value="ALL"/>	<!-- ("Albanian lek"), -->
-      <xs:enumeration value="AMD"/>	<!-- ("Armenian dram"), -->
-      <xs:enumeration value="ANG"/>	<!-- ("Netherlands Antillean guilder"), -->
-      <xs:enumeration value="AOA"/>	<!-- ("Angolan kwanza"), -->
-      <xs:enumeration value="ARS"/>	<!-- ("Argentine peso"), -->
-      <xs:enumeration value="AUD"/>	<!-- ("Australian dollar"), -->
-      <xs:enumeration value="AWG"/>	<!-- ("Aruban florin"), -->
-      <xs:enumeration value="AZN"/>	<!-- ("Azerbaijani manat"), -->
-      <xs:enumeration value="BAM"/>	<!-- ("Bosnia and Herzegovina convertible mark"), -->
-      <xs:enumeration value="BBD"/>	<!-- ("Barbados dollar"), -->
-      <xs:enumeration value="BDT"/>	<!-- ("Bangladeshi taka"), -->
-      <xs:enumeration value="BGN"/>	<!-- ("Bulgarian lev"), -->
-      <xs:enumeration value="BHD"/>	<!-- ("Bahraini dinar"), -->
-      <xs:enumeration value="BIF"/>	<!-- ("Burundian franc"), -->
-      <xs:enumeration value="BMD"/>	<!-- ("Bermudian dollar"), -->
-      <xs:enumeration value="BND"/>	<!-- ("Brunei dollar"), -->
-      <xs:enumeration value="BOB"/>	<!-- ("Boliviano"), -->
-      <xs:enumeration value="BOV"/>	<!-- ("Bolivian Mvdol (funds code)"), -->
-      <xs:enumeration value="BRL"/>	<!-- ("Brazilian real"), -->
-      <xs:enumeration value="BSD"/>	<!-- ("Bahamian dollar"), -->
-      <xs:enumeration value="BTN"/>	<!-- ("Bhutanese ngultrum"), -->
-      <xs:enumeration value="BWP"/>	<!-- ("Botswana pula"), -->
-      <xs:enumeration value="BYN"/>	<!-- ("Belarusian ruble"), -->
-      <xs:enumeration value="BZD"/>	<!-- ("Belize dollar"), -->
-      <xs:enumeration value="CAD"/>	<!-- ("Canadian dollar"), -->
-      <xs:enumeration value="CDF"/>	<!-- ("Congolese franc"), -->
-      <xs:enumeration value="CHE"/>	<!-- ("WIR Euro (complementary currency)"), -->
-      <xs:enumeration value="CHF"/>	<!-- ("Swiss franc"), -->
-      <xs:enumeration value="CHW"/>	<!-- ("WIR Franc (complementary currency)"), -->
-      <xs:enumeration value="CLF"/>	<!-- ("Unidad de Fomento (funds code)"), -->
-      <xs:enumeration value="CLP"/>	<!-- ("Chilean peso"), -->
-      <xs:enumeration value="CNY"/>	<!-- ("Chinese yuan"), -->
-      <xs:enumeration value="COP"/>	<!-- ("Colombian peso"), -->
-      <xs:enumeration value="COU"/>	<!-- ("Unidad de Valor Real (UVR) (funds code)[7]"), -->
-      <xs:enumeration value="CRC"/>	<!-- ("Costa Rican colon"), -->
-      <xs:enumeration value="CUC"/>	<!-- ("Cuban convertible peso"), -->
-      <xs:enumeration value="CUP"/>	<!-- ("Cuban peso"), -->
-      <xs:enumeration value="CVE"/>	<!-- ("Cape Verde escudo"), -->
-      <xs:enumeration value="CZK"/>	<!-- ("Czech koruna"), -->
-      <xs:enumeration value="DJF"/>	<!-- ("Djiboutian franc"), -->
-      <xs:enumeration value="DKK"/>	<!-- ("Danish krone"), -->
-      <xs:enumeration value="DOP"/>	<!-- ("Dominican peso"), -->
-      <xs:enumeration value="DZD"/>	<!-- ("Algerian dinar"), -->
-      <xs:enumeration value="EGP"/>	<!-- ("Egyptian pound"), -->
-      <xs:enumeration value="ERN"/>	<!-- ("Eritrean nakfa"), -->
-      <xs:enumeration value="ETB"/>	<!-- ("Ethiopian birr"), -->
-      <xs:enumeration value="EUR"/>	<!-- ("Euro"), -->
-      <xs:enumeration value="FJD"/>	<!-- ("Fiji dollar"), -->
-      <xs:enumeration value="FKP"/>	<!-- ("Falkland Islands pound"), -->
-      <xs:enumeration value="GBP"/>	<!-- ("Pound sterling"), -->
-      <xs:enumeration value="GEL"/>	<!-- ("Georgian lari"), -->
-      <xs:enumeration value="GHS"/>	<!-- ("Ghanaian cedi"), -->
-      <xs:enumeration value="GIP"/>	<!-- ("Gibraltar pound"), -->
-      <xs:enumeration value="GMD"/>	<!-- ("Gambian dalasi"), -->
-      <xs:enumeration value="GNF"/>	<!-- ("Guinean franc"), -->
-      <xs:enumeration value="GTQ"/>	<!-- ("Guatemalan quetzal"), -->
-      <xs:enumeration value="GYD"/>	<!-- ("Guyanese dollar"), -->
-      <xs:enumeration value="HKD"/>	<!-- ("Hong Kong dollar"), -->
-      <xs:enumeration value="HNL"/>	<!-- ("Honduran lempira"), -->
-      <xs:enumeration value="HRK"/>	<!-- ("Croatian kuna"), -->
-      <xs:enumeration value="HTG"/>	<!-- ("Haitian gourde"), -->
-      <xs:enumeration value="HUF"/>	<!-- ("Hungarian forint"), -->
-      <xs:enumeration value="IDR"/>	<!-- ("Indonesian rupiah"), -->
-      <xs:enumeration value="ILS"/>	<!-- ("Israeli new shekel"), -->
-      <xs:enumeration value="INR"/>	<!-- ("Indian rupee"), -->
-      <xs:enumeration value="IQD"/>	<!-- ("Iraqi dinar"), -->
-      <xs:enumeration value="IRR"/>	<!-- ("Iranian rial"), -->
-      <xs:enumeration value="ISK"/>	<!-- ("Icelandic króna"), -->
-      <xs:enumeration value="JMD"/>	<!-- ("Jamaican dollar"), -->
-      <xs:enumeration value="JOD"/>	<!-- ("Jordanian dinar"), -->
-      <xs:enumeration value="JPY"/>	<!-- ("Japanese yen"), -->
-      <xs:enumeration value="KES"/>	<!-- ("Kenyan shilling"), -->
-      <xs:enumeration value="KGS"/>	<!-- ("Kyrgyzstani som"), -->
-      <xs:enumeration value="KHR"/>	<!-- ("Cambodian riel"), -->
-      <xs:enumeration value="KMF"/>	<!-- ("Comoro franc"), -->
-      <xs:enumeration value="KPW"/>	<!-- ("North Korean won"), -->
-      <xs:enumeration value="KRW"/>	<!-- ("South Korean won"), -->
-      <xs:enumeration value="KWD"/>	<!-- ("Kuwaiti dinar"), -->
-      <xs:enumeration value="KYD"/>	<!-- ("Cayman Islands dollar"), -->
-      <xs:enumeration value="KZT"/>	<!-- ("Kazakhstani tenge"), -->
-      <xs:enumeration value="LAK"/>	<!-- ("Lao kip"), -->
-      <xs:enumeration value="LBP"/>	<!-- ("Lebanese pound"), -->
-      <xs:enumeration value="LKR"/>	<!-- ("Sri Lankan rupee"), -->
-      <xs:enumeration value="LRD"/>	<!-- ("Liberian dollar"), -->
-      <xs:enumeration value="LSL"/>	<!-- ("Lesotho loti"), -->
-      <xs:enumeration value="LYD"/>	<!-- ("Libyan dinar"), -->
-      <xs:enumeration value="MAD"/>	<!-- ("Moroccan dirham"), -->
-      <xs:enumeration value="MDL"/>	<!-- ("Moldovan leu"), -->
-      <xs:enumeration value="MGA"/>	<!-- ("Malagasy ariary"), -->
-      <xs:enumeration value="MKD"/>	<!-- ("Macedonian denar"), -->
-      <xs:enumeration value="MMK"/>	<!-- ("Myanmar kyat"), -->
-      <xs:enumeration value="MNT"/>	<!-- ("Mongolian tögrög"), -->
-      <xs:enumeration value="MOP"/>	<!-- ("Macanese pataca"), -->
-      <xs:enumeration value="MRO"/>	<!-- ("Mauritanian ouguiya"), -->
-      <xs:enumeration value="MUR"/>	<!-- ("Mauritian rupee"), -->
-      <xs:enumeration value="MVR"/>	<!-- ("Maldivian rufiyaa"), -->
-      <xs:enumeration value="MWK"/>	<!-- ("Malawian kwacha"), -->
-      <xs:enumeration value="MXN"/>	<!-- ("Mexican peso"), -->
-      <xs:enumeration value="MXV"/>	<!-- ("Mexican Unidad de Inversion (UDI) (funds code)"), -->
-      <xs:enumeration value="MYR"/>	<!-- ("Malaysian ringgit"), -->
-      <xs:enumeration value="MZN"/>	<!-- ("Mozambican metical"), -->
-      <xs:enumeration value="NAD"/>	<!-- ("Namibian dollar"), -->
-      <xs:enumeration value="NGN"/>	<!-- ("Nigerian naira"), -->
-      <xs:enumeration value="NIO"/>	<!-- ("Nicaraguan córdoba"), -->
-      <xs:enumeration value="NOK"/>	<!-- ("Norwegian krone"), -->
-      <xs:enumeration value="NPR"/>	<!-- ("Nepalese rupee"), -->
-      <xs:enumeration value="NZD"/>	<!-- ("New Zealand dollar"), -->
-      <xs:enumeration value="OMR"/>	<!-- ("Omani rial"), -->
-      <xs:enumeration value="PAB"/>	<!-- ("Panamanian balboa"), -->
-      <xs:enumeration value="PEN"/>	<!-- ("Peruvian Sol"), -->
-      <xs:enumeration value="PGK"/>	<!-- ("Papua New Guinean kina"), -->
-      <xs:enumeration value="PHP"/>	<!-- ("Philippine peso"), -->
-      <xs:enumeration value="PKR"/>	<!-- ("Pakistani rupee"), -->
-      <xs:enumeration value="PLN"/>	<!-- ("Polish złoty"), -->
-      <xs:enumeration value="PYG"/>	<!-- ("Paraguayan guaraní"), -->
-      <xs:enumeration value="QAR"/>	<!-- ("Qatari riyal"), -->
-      <xs:enumeration value="RON"/>	<!-- ("Romanian leu"), -->
-      <xs:enumeration value="RSD"/>	<!-- ("Serbian dinar"), -->
-      <xs:enumeration value="RUB"/>	<!-- ("Russian ruble"), -->
-      <xs:enumeration value="RWF"/>	<!-- ("Rwandan franc"), -->
-      <xs:enumeration value="SAR"/>	<!-- ("Saudi riyal"), -->
-      <xs:enumeration value="SBD"/>	<!-- ("Solomon Islands dollar"), -->
-      <xs:enumeration value="SCR"/>	<!-- ("Seychelles rupee"), -->
-      <xs:enumeration value="SDG"/>	<!-- ("Sudanese pound"), -->
-      <xs:enumeration value="SEK"/>	<!-- ("Swedish krona/kronor"), -->
-      <xs:enumeration value="SGD"/>	<!-- ("Singapore dollar"), -->
-      <xs:enumeration value="SHP"/>	<!-- ("Saint Helena pound"), -->
-      <xs:enumeration value="SLL"/>	<!-- ("Sierra Leonean leone"), -->
-      <xs:enumeration value="SOS"/>	<!-- ("Somali shilling"), -->
-      <xs:enumeration value="SRD"/>	<!-- ("Surinamese dollar"), -->
-      <xs:enumeration value="SSP"/>	<!-- ("South Sudanese pound"), -->
-      <xs:enumeration value="STD"/>	<!-- ("São Tomé and Príncipe dobra"), -->
-      <xs:enumeration value="SVC"/>	<!-- ("Salvadoran colón"), -->
-      <xs:enumeration value="SYP"/>	<!-- ("Syrian pound"), -->
-      <xs:enumeration value="SZL"/>	<!-- ("Swazi lilangeni"), -->
-      <xs:enumeration value="THB"/>	<!-- ("Thai baht"), -->
-      <xs:enumeration value="TJS"/>	<!-- ("Tajikistani somoni"), -->
-      <xs:enumeration value="TMT"/>	<!-- ("Turkmenistani manat"), -->
-      <xs:enumeration value="TND"/>	<!-- ("Tunisian dinar"), -->
-      <xs:enumeration value="TOP"/>	<!-- ("Tongan paʻanga"), -->
-      <xs:enumeration value="TRY"/>	<!-- ("Turkish lira"), -->
-      <xs:enumeration value="TTD"/>	<!-- ("Trinidad and Tobago dollar"), -->
-      <xs:enumeration value="TWD"/>	<!-- ("New Taiwan dollar"), -->
-      <xs:enumeration value="TZS"/>	<!-- ("Tanzanian shilling"), -->
-      <xs:enumeration value="UAH"/>	<!-- ("Ukrainian hryvnia"), -->
-      <xs:enumeration value="UGX"/>	<!-- ("Ugandan shilling"), -->
-      <xs:enumeration value="USD"/>	<!-- ("United States dollar"), -->
-      <xs:enumeration value="USN"/>	<!-- ("United States dollar (next day) (funds code)"), -->
-      <xs:enumeration value="UYI"/>	<!-- ("Uruguay Peso en Unidades Indexadas (URUIURUI) (funds code)"), -->
-      <xs:enumeration value="UYU"/>	<!-- ("Uruguayan peso"), -->
-      <xs:enumeration value="UZS"/>	<!-- ("Uzbekistan som"), -->
-      <xs:enumeration value="VEF"/>	<!-- ("Venezuelan bolívar"), -->
-      <xs:enumeration value="VND"/>	<!-- ("Vietnamese đồng"), -->
-      <xs:enumeration value="VUV"/>	<!-- ("Vanuatu vatu"), -->
-      <xs:enumeration value="WST"/>	<!-- ("Samoan tala"), -->
-      <xs:enumeration value="XAF"/>	<!-- ("CFA franc BEAC"), -->
-      <xs:enumeration value="XAG"/>	<!-- ("Silver (one troy ounce)"), -->
-      <xs:enumeration value="XAU"/>	<!-- ("Gold (one troy ounce)"), -->
-      <xs:enumeration value="XBA"/>	<!-- ("European Composite Unit (EURCO) (bond market unit)"), -->
-      <xs:enumeration value="XBB"/>	<!-- ("European Monetary Unit (E.M.U.-6) (bond market unit)"), -->
-      <xs:enumeration value="XBC"/>	<!-- ("European Unit of Account 9 (E.U.A.-9) (bond market unit)"), -->
-      <xs:enumeration value="XBD"/>	<!-- ("European Unit of Account 17 (E.U.A.-17) (bond market unit)"), -->
-      <xs:enumeration value="XCD"/>	<!-- ("East Caribbean dollar"), -->
-      <xs:enumeration value="XDR"/>	<!-- ("Special drawing rights"), -->
-      <xs:enumeration value="XOF"/>	<!-- ("CFA franc BCEAO"), -->
-      <xs:enumeration value="XPD"/>	<!-- ("Palladium (one troy ounce)"), -->
-      <xs:enumeration value="XPF"/>	<!-- ("CFP franc (franc Pacifique)"), -->
-      <xs:enumeration value="XPT"/>	<!-- ("Platinum (one troy ounce)"), -->
-      <xs:enumeration value="XSU"/>	<!-- ("SUCRE"), -->
-      <xs:enumeration value="XTS"/>	<!-- ("Code reserved for testing purposes"), -->
-      <xs:enumeration value="XUA"/>	<!-- ("ADB Unit of Account"), -->
-      <xs:enumeration value="XXX"/>	<!-- ("No currency"), -->
-      <xs:enumeration value="YER"/>	<!-- ("Yemeni rial"), -->
-      <xs:enumeration value="ZAR"/>	<!-- ("South African rand"), -->
-      <xs:enumeration value="ZMW"/>	<!-- ("Zambian kwacha"), -->
-      <xs:enumeration value="ZWL"/>	<!-- ("Zimbabwean dollar A/10"), -->
-      <xs:enumeration value="ZWD"/>	<!-- ("Zimbabwean Dollar"), -->
-      <xs:enumeration value="SPL"/>	<!-- ("Seborgan Luigino"), -->
-      <xs:enumeration value="JEP"/>	<!-- ("Jersey Pound"), -->
-      <xs:enumeration value="TVD"/>	<!-- ("Tuvaluan Dollar"), -->
-      <xs:enumeration value="IMP"/>	<!-- ("Isle of Man Pound"), -->
-      <xs:enumeration value="BYR"/>
-      <xs:enumeration value="EEK"/>
-      <xs:enumeration value="GGP"/>
-      <xs:enumeration value="LTL"/>
-      <xs:enumeration value="LVL"/>
-      <xs:enumeration value="ZMK"/>
-      <xs:enumeration value="MZM"/>
+      <xs:enumeration value="USD"/>	<!-- ("US Dollar") -->
+      <xs:enumeration value="EUR"/>	<!-- ("Euro") -->
+      <xs:enumeration value="GBP"/>	<!-- ("British Pound") -->
+      <xs:enumeration value="INR"/>	<!-- ("Indian Rupee") -->
+      <xs:enumeration value="AUD"/>	<!-- ("Australian Dollar") -->
+      <xs:enumeration value="CAD"/>	<!-- ("Canadian Dollar") -->
+      <xs:enumeration value="SGD"/>	<!-- ("Singapore Dollar") -->
+      <xs:enumeration value="CHF"/>	<!-- ("Swiss Franc") -->
+      <xs:enumeration value="MYR"/>	<!-- ("Malaysian Ringgit") -->
+      <xs:enumeration value="JPY"/>	<!-- ("Japanese Yen") -->
+      <xs:enumeration value="CNY"/>	<!-- ("Chinese Yuan Renminbi") -->
+      <xs:enumeration value="NZD"/>	<!-- ("New Zealand Dollar") -->
+      <xs:enumeration value="THB"/>	<!-- ("Thai Baht") -->
+      <xs:enumeration value="HUF"/>	<!-- ("Hungarian Forint") -->
+      <xs:enumeration value="AED"/>	<!-- ("Emirati Dirham") -->
+      <xs:enumeration value="HKD"/>	<!-- ("Hong Kong Dollar") -->
+      <xs:enumeration value="MXN"/>	<!-- ("Mexican Peso") -->
+      <xs:enumeration value="ZAR"/>	<!-- ("South African Rand") -->
+      <xs:enumeration value="PHP"/>	<!-- ("Philippine Piso") -->
+      <xs:enumeration value="SEK"/>	<!-- ("Swedish Krona") -->
+      <xs:enumeration value="IDR"/>	<!-- ("Indonesian Rupiah") -->
+      <xs:enumeration value="SAR"/>	<!-- ("Saudi Arabian Riyal") -->
+      <xs:enumeration value="BRL"/>	<!-- ("Brazilian Real") -->
+      <xs:enumeration value="TRY"/>	<!-- ("Turkish Lira") -->
+      <xs:enumeration value="KES"/>	<!-- ("Kenyan Shilling") -->
+      <xs:enumeration value="KRW"/>	<!-- ("South Korean Won") -->
+      <xs:enumeration value="EGP"/>	<!-- ("Egyptian Pound") -->
+      <xs:enumeration value="IQD"/>	<!-- ("Iraqi Dinar") -->
+      <xs:enumeration value="NOK"/>	<!-- ("Norwegian Krone") -->
+      <xs:enumeration value="KWD"/>	<!-- ("Kuwaiti Dinar") -->
+      <xs:enumeration value="RUB"/>	<!-- ("Russian Ruble") -->
+      <xs:enumeration value="DKK"/>	<!-- ("Danish Krone") -->
+      <xs:enumeration value="PKR"/>	<!-- ("Pakistani Rupee") -->
+      <xs:enumeration value="ILS"/>	<!-- ("Israeli Shekel") -->
+      <xs:enumeration value="PLN"/>	<!-- ("Polish Zloty") -->
+      <xs:enumeration value="QAR"/>	<!-- ("Qatari Riyal") -->
+      <xs:enumeration value="XAU"/>	<!-- ("Gold Ounce") -->
+      <xs:enumeration value="OMR"/>	<!-- ("Omani Rial") -->
+      <xs:enumeration value="COP"/>	<!-- ("Colombian Peso") -->
+      <xs:enumeration value="CLP"/>	<!-- ("Chilean Peso") -->
+      <xs:enumeration value="TWD"/>	<!-- ("Taiwan New Dollar") -->
+      <xs:enumeration value="ARS"/>	<!-- ("Argentine Peso") -->
+      <xs:enumeration value="CZK"/>	<!-- ("Czech Koruna") -->
+      <xs:enumeration value="VND"/>	<!-- ("Vietnamese Dong") -->
+      <xs:enumeration value="MAD"/>	<!-- ("Moroccan Dirham") -->
+      <xs:enumeration value="JOD"/>	<!-- ("Jordanian Dinar") -->
+      <xs:enumeration value="BHD"/>	<!-- ("Bahraini Dinar") -->
+      <xs:enumeration value="XOF"/>	<!-- ("CFA Franc") -->
+      <xs:enumeration value="LKR"/>	<!-- ("Sri Lankan Rupee") -->
+      <xs:enumeration value="UAH"/>	<!-- ("Ukrainian Hryvnia") -->
+      <xs:enumeration value="NGN"/>	<!-- ("Nigerian Naira") -->
+      <xs:enumeration value="TND"/>	<!-- ("Tunisian Dinar") -->
+      <xs:enumeration value="UGX"/>	<!-- ("Ugandan Shilling") -->
+      <xs:enumeration value="RON"/>	<!-- ("Romanian Leu") -->
+      <xs:enumeration value="BDT"/>	<!-- ("Bangladeshi Taka") -->
+      <xs:enumeration value="PEN"/>	<!-- ("Peruvian Sol") -->
+      <xs:enumeration value="GEL"/>	<!-- ("Georgian Lari") -->
+      <xs:enumeration value="XAF"/>	<!-- ("Central African CFA Franc BEAC") -->
+      <xs:enumeration value="FJD"/>	<!-- ("Fijian Dollar") -->
+      <xs:enumeration value="VEF"/>	<!-- ("Venezuelan Bolívar") -->
+      <xs:enumeration value="BYN"/>	<!-- ("Belarusian Ruble") -->
+      <xs:enumeration value="HRK"/>	<!-- ("Croatian Kuna") -->
+      <xs:enumeration value="UZS"/>	<!-- ("Uzbekistani Som") -->
+      <xs:enumeration value="BGN"/>	<!-- ("Bulgarian Lev") -->
+      <xs:enumeration value="DZD"/>	<!-- ("Algerian Dinar") -->
+      <xs:enumeration value="IRR"/>	<!-- ("Iranian Rial") -->
+      <xs:enumeration value="DOP"/>	<!-- ("Dominican Peso") -->
+      <xs:enumeration value="ISK"/>	<!-- ("Icelandic Krona") -->
+      <xs:enumeration value="XAG"/>	<!-- ("Silver Ounce") -->
+      <xs:enumeration value="CRC"/>	<!-- ("Costa Rican Colon") -->
+      <xs:enumeration value="SYP"/>	<!-- ("Syrian Pound") -->
+      <xs:enumeration value="LYD"/>	<!-- ("Libyan Dinar") -->
+      <xs:enumeration value="JMD"/>	<!-- ("Jamaican Dollar") -->
+      <xs:enumeration value="MUR"/>	<!-- ("Mauritian Rupee") -->
+      <xs:enumeration value="GHS"/>	<!-- ("Ghanaian Cedi") -->
+      <xs:enumeration value="AOA"/>	<!-- ("Angolan Kwanza") -->
+      <xs:enumeration value="UYU"/>	<!-- ("Uruguayan Peso") -->
+      <xs:enumeration value="AFN"/>	<!-- ("Afghan Afghani") -->
+      <xs:enumeration value="LBP"/>	<!-- ("Lebanese Pound") -->
+      <xs:enumeration value="XPF"/>	<!-- ("CFP Franc") -->
+      <xs:enumeration value="TTD"/>	<!-- ("Trinidadian Dollar") -->
+      <xs:enumeration value="TZS"/>	<!-- ("Tanzanian Shilling") -->
+      <xs:enumeration value="ALL"/>	<!-- ("Albanian Lek") -->
+      <xs:enumeration value="XCD"/>	<!-- ("East Caribbean Dollar") -->
+      <xs:enumeration value="GTQ"/>	<!-- ("Guatemalan Quetzal") -->
+      <xs:enumeration value="NPR"/>	<!-- ("Nepalese Rupee") -->
+      <xs:enumeration value="BOB"/>	<!-- ("Bolivian Bolíviano") -->
+      <xs:enumeration value="ZWD"/>	<!-- ("Zimbabwean Dollar") -->
+      <xs:enumeration value="BBD"/>	<!-- ("Barbadian or Bajan Dollar") -->
+      <xs:enumeration value="CUC"/>	<!-- ("Cuban Convertible Peso") -->
+      <xs:enumeration value="LAK"/>	<!-- ("Lao Kip") -->
+      <xs:enumeration value="BND"/>	<!-- ("Bruneian Dollar") -->
+      <xs:enumeration value="BWP"/>	<!-- ("Botswana Pula") -->
+      <xs:enumeration value="HNL"/>	<!-- ("Honduran Lempira") -->
+      <xs:enumeration value="PYG"/>	<!-- ("Paraguayan Guarani") -->
+      <xs:enumeration value="ETB"/>	<!-- ("Ethiopian Birr") -->
+      <xs:enumeration value="NAD"/>	<!-- ("Namibian Dollar") -->
+      <xs:enumeration value="PGK"/>	<!-- ("Papua New Guinean Kina") -->
+      <xs:enumeration value="SDG"/>	<!-- ("Sudanese Pound") -->
+      <xs:enumeration value="MOP"/>	<!-- ("Macau Pataca") -->
+      <xs:enumeration value="NIO"/>	<!-- ("Nicaraguan Cordoba") -->
+      <xs:enumeration value="BMD"/>	<!-- ("Bermudian Dollar") -->
+      <xs:enumeration value="KZT"/>	<!-- ("Kazakhstani Tenge") -->
+      <xs:enumeration value="PAB"/>	<!-- ("Panamanian Balboa") -->
+      <xs:enumeration value="BAM"/>	<!-- ("Bosnian Convertible Marka") -->
+      <xs:enumeration value="GYD"/>	<!-- ("Guyanese Dollar") -->
+      <xs:enumeration value="YER"/>	<!-- ("Yemeni Rial") -->
+      <xs:enumeration value="MGA"/>	<!-- ("Malagasy Ariary") -->
+      <xs:enumeration value="KYD"/>	<!-- ("Caymanian Dollar") -->
+      <xs:enumeration value="MZN"/>	<!-- ("Mozambican Metical") -->
+      <xs:enumeration value="RSD"/>	<!-- ("Serbian Dinar") -->
+      <xs:enumeration value="SCR"/>	<!-- ("Seychellois Rupee") -->
+      <xs:enumeration value="AMD"/>	<!-- ("Armenian Dram") -->
+      <xs:enumeration value="SBD"/>	<!-- ("Solomon Islander Dollar") -->
+      <xs:enumeration value="AZN"/>	<!-- ("Azerbaijan Manat") -->
+      <xs:enumeration value="SLL"/>	<!-- ("Sierra Leonean Leone") -->
+      <xs:enumeration value="TOP"/>	<!-- ("Tongan Pa'anga") -->
+      <xs:enumeration value="BZD"/>	<!-- ("Belizean Dollar") -->
+      <xs:enumeration value="MWK"/>	<!-- ("Malawian Kwacha") -->
+      <xs:enumeration value="GMD"/>	<!-- ("Gambian Dalasi") -->
+      <xs:enumeration value="BIF"/>	<!-- ("Burundian Franc") -->
+      <xs:enumeration value="SOS"/>	<!-- ("Somali Shilling") -->
+      <xs:enumeration value="HTG"/>	<!-- ("Haitian Gourde") -->
+      <xs:enumeration value="GNF"/>	<!-- ("Guinean Franc") -->
+      <xs:enumeration value="MVR"/>	<!-- ("Maldivian Rufiyaa") -->
+      <xs:enumeration value="MNT"/>	<!-- ("Mongolian Tughrik") -->
+      <xs:enumeration value="CDF"/>	<!-- ("Congolese Franc") -->
+      <xs:enumeration value="STD"/>	<!-- ("Sao Tomean Dobra") -->
+      <xs:enumeration value="TJS"/>	<!-- ("Tajikistani Somoni") -->
+      <xs:enumeration value="KPW"/>	<!-- ("North Korean Won") -->
+      <xs:enumeration value="MMK"/>	<!-- ("Burmese Kyat") -->
+      <xs:enumeration value="LSL"/>	<!-- ("Basotho Loti") -->
+      <xs:enumeration value="LRD"/>	<!-- ("Liberian Dollar") -->
+      <xs:enumeration value="KGS"/>	<!-- ("Kyrgyzstani Som") -->
+      <xs:enumeration value="GIP"/>	<!-- ("Gibraltar Pound") -->
+      <xs:enumeration value="XPT"/>	<!-- ("Platinum Ounce") -->
+      <xs:enumeration value="MDL"/>	<!-- ("Moldovan Leu") -->
+      <xs:enumeration value="CUP"/>	<!-- ("Cuban Peso") -->
+      <xs:enumeration value="KHR"/>	<!-- ("Cambodian Riel") -->
+      <xs:enumeration value="MKD"/>	<!-- ("Macedonian Denar") -->
+      <xs:enumeration value="VUV"/>	<!-- ("Ni-Vanuatu Vatu") -->
+      <xs:enumeration value="MRO"/>	<!-- ("Mauritanian Ouguiya") -->
+      <xs:enumeration value="ANG"/>	<!-- ("Dutch Guilder") -->
+      <xs:enumeration value="SZL"/>	<!-- ("Swazi Lilangeni") -->
+      <xs:enumeration value="CVE"/>	<!-- ("Cape Verdean Escudo") -->
+      <xs:enumeration value="SRD"/>	<!-- ("Surinamese Dollar") -->
+      <xs:enumeration value="XPD"/>	<!-- ("Palladium Ounce") -->
+      <xs:enumeration value="SVC"/>	<!-- ("Salvadoran Colon") -->
+      <xs:enumeration value="BSD"/>	<!-- ("Bahamian Dollar") -->
+      <xs:enumeration value="XDR"/>	<!-- ("IMF Special Drawing Rights") -->
+      <xs:enumeration value="RWF"/>	<!-- ("Rwandan Franc") -->
+      <xs:enumeration value="AWG"/>	<!-- ("Aruban or Dutch Guilder") -->
+      <xs:enumeration value="DJF"/>	<!-- ("Djiboutian Franc") -->
+      <xs:enumeration value="BTN"/>	<!-- ("Bhutanese Ngultrum") -->
+      <xs:enumeration value="KMF"/>	<!-- ("Comorian Franc") -->
+      <xs:enumeration value="WST"/>	<!-- ("Samoan Tala") -->
+      <xs:enumeration value="SPL"/>	<!-- ("Seborgan Luigino") -->
+      <xs:enumeration value="ERN"/>	<!-- ("Eritrean Nakfa") -->
+      <xs:enumeration value="FKP"/>	<!-- ("Falkland Island Pound") -->
+      <xs:enumeration value="SHP"/>	<!-- ("Saint Helenian Pound") -->
+      <xs:enumeration value="JEP"/>	<!-- ("Jersey Pound") -->
+      <xs:enumeration value="TMT"/>	<!-- ("Turkmenistani Manat") -->
+      <xs:enumeration value="TVD"/>	<!-- ("Tuvaluan Dollar") -->
+      <xs:enumeration value="IMP"/>	<!-- ("Isle of Man Pound") -->
+      <xs:enumeration value="GGP"/>	<!-- ("Guernsey Pound") -->
+      <xs:enumeration value="ZMW"/>	<!-- ("Zambian Kwacha") -->
     </xs:restriction>
   </xs:simpleType>
 

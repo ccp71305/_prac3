@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.google.inject.Guice;
+import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
 import lombok.SneakyThrows;
 
 import java.io.File;
@@ -17,11 +19,10 @@ import java.util.Map;
 public class TestUtil {
 
     private final static ObjectMapper JSON_MAPPER = new ObjectMapper();
-    private final static XmlMapper xmlMapper = new XmlMapper();
+    private final static XmlMapper XML_MAPPER = Guice.createInjector(new XmlMapperModule()).getInstance(XmlMapper.class);
 
     static {
         JSON_MAPPER.registerModule(new JavaTimeModule());
-        xmlMapper.findAndRegisterModules();
         JSON_MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
         JSON_MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
         JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
@@ -54,7 +55,12 @@ public class TestUtil {
 
     @SneakyThrows(IOException.class)
     public static <T> T fromXml(String xml, Class<T> classOfT) {
-        return xmlMapper.readValue(xml, classOfT);
+        return XML_MAPPER.readValue(xml, classOfT);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String toXml(Object o) {
+        return XML_MAPPER.writeValueAsString(o);
     }
 
     @SneakyThrows(IOException.class)

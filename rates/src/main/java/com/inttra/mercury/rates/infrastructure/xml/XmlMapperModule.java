@@ -1,18 +1,26 @@
 package com.inttra.mercury.rates.infrastructure.xml;
 
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.xml.JacksonXmlModule;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.jaxrs.xml.JacksonXMLProvider;
+import com.fasterxml.jackson.jaxrs.xml.JacksonJaxbXMLProvider;
+import com.fasterxml.jackson.module.jaxb.JaxbAnnotationModule;
 import com.google.inject.AbstractModule;
 
 public class XmlMapperModule extends AbstractModule {
     @Override
     protected void configure() {
-        JacksonXMLProvider provider = new JacksonXMLProvider();
-        XmlMapper xmlMapper = new XmlMapper();
-        xmlMapper.findAndRegisterModules();
+        JacksonXmlModule jacksonXmlModule = new JacksonXmlModule();
+        jacksonXmlModule.setDefaultUseWrapper(false);
+        XmlMapper xmlMapper = new XmlMapper(jacksonXmlModule);
+
+        xmlMapper.registerModule(new JaxbAnnotationModule());
+        xmlMapper.enable(SerializationFeature.INDENT_OUTPUT);
+
+        JacksonJaxbXMLProvider provider = new JacksonJaxbXMLProvider();
         provider.setMapper(xmlMapper);
 
-        bind(JacksonXMLProvider.class).toInstance(provider);
+        bind(JacksonJaxbXMLProvider.class).toInstance(provider);
         bind(XmlMapper.class).toInstance(xmlMapper);
     }
 }

@@ -16,26 +16,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class Charge {
-
-    @JsonProperty(value="Name")
     private String name;
-
-    @JsonProperty(value="Code")
     private String code;
-
-    @JsonProperty(value="Cost")
     private Money cost;
-
-    @JsonProperty(value="IsIncluded")
     private boolean isIncluded;
-
-    @JsonProperty(value="IsApplicable")
     private boolean isApplicable;
-
     @DynamoDBTypeConvertedEnum
     private RateBasis rateBasis;
-
     private double fxRate;
-
     private Money baseCurrencyCost;
 }
