@@ -43,7 +43,7 @@ echo -e \
 "cp /tmp/${config_name}/config.yaml ${app_home}/\n"\
 "rm -rf /tmp/${config_name}*\n"\
 "cd ${app_home}/\n"\
-"java -Xms128m -Xmx192m -jar ${rel_name}.jar server ./config.yaml\n"\
+"exec java -Xms128m -Xmx512m -jar ${rel_name}.jar server ./config.yaml\n"\
 > ${config_name}/install.sh
 
 for i in int qa stress cvt prod
