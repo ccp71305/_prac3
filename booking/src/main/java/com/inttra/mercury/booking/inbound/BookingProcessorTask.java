@@ -153,7 +153,7 @@ public class BookingProcessorTask {
                             // exit for legacy bookings
                             if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
                                 successCallback.accept(message);
-                                return;
+                                continue;
                             }
 
                             //Throw error for struct validations
@@ -193,7 +193,7 @@ public class BookingProcessorTask {
                             // exit for legacy bookings
                             if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
                                 successCallback.accept(message);
-                                return;
+                                continue;
                             }
 
                             if (carrierRequest.getBookingState() != null) {
@@ -270,6 +270,8 @@ public class BookingProcessorTask {
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
                     outboundService.processInternalError(null, internalException, metaData);
                 }
+                // Errors count as processed, no reason to retry message. 
+                successCallback.accept(message);
             }
         }
         
