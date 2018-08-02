@@ -50,7 +50,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
 
         this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
                     // TODO : Add more command below such as index, tables etc.
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, TokenWrapper.class);
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, TokenWrapper.class, config.getDynamoDbConfig().isSseEnabled());
                     addGsiIfNotExists(TokenWrapper.class, dynamoDBMapper, dynamoDBMapperConfig, client);
                 },
                 config.getDynamoDbConfig()

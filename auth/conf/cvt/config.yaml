@@ -29,6 +29,7 @@ database:
 
 dynamoDbConfig:
   environment: inttra2_test_auth
+  sseEnabled: true
 
 logging:
   level: INFO
