@@ -1,6 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.client.JestClient;
@@ -22,8 +26,10 @@ import java.io.InputStream;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 @Slf4j
@@ -95,13 +101,46 @@ public class ElasticSearchUtil {
             return carrierDateIndices;
         }
         filter = filter.toLowerCase();
-        String[][] indicesArray = result.getPlainText();
+        String[][] indicesArray = getPlainText(result);
         for (String[] elements : indicesArray) {
             if (elements.length > 2 && !Strings.isNullOrEmpty(elements[2]) && elements[2].contains(filter)) {
                 carrierDateIndices.add(elements[2]);
             }
         }
         return carrierDateIndices;
+    }
+
+    /**
+     * Replaces CatResult.getPlainText() to avoid null objects in response payload
+     */
+    private String[][] getPlainText(CatResult catResult) {
+        JsonObject jsonObject = catResult.getJsonObject();
+        String resultPath = catResult.getPathToResult();
+        if (jsonObject != null && resultPath != null && jsonObject.has(resultPath) && jsonObject.get(resultPath).isJsonArray()) {
+            JsonArray esResultRows = jsonObject.get(resultPath).getAsJsonArray();
+            if (!esResultRows.isJsonNull() && esResultRows.size() > 0 && !esResultRows.get(0).isJsonNull() && esResultRows.get(0).isJsonObject()) {
+                List<Map.Entry<String, JsonElement>> fieldsInFirstResponseRow = Lists.newArrayList(esResultRows.get(0).getAsJsonObject().entrySet());
+                String[][] result = new String[esResultRows.size() + 1][fieldsInFirstResponseRow.size()];
+                for(int i = 0; i < fieldsInFirstResponseRow.size(); i++) {
+                    result[0][i] = fieldsInFirstResponseRow.get(i).getKey();
+                }
+
+                int rowNum = 1;
+                for(JsonElement row: esResultRows) {
+                    JsonObject currentObj = row.getAsJsonObject();
+                    for (int colId = 0; colId < fieldsInFirstResponseRow.size(); colId++) {
+                        JsonElement currentElement = currentObj.get(result[0][colId]);
+                        if (currentElement != null && !currentElement.isJsonNull()) {
+                            result[rowNum][colId] = currentObj.get(result[0][colId]).getAsString();
+                        }
+                    }
+                    rowNum++;
+                }
+                return result;
+            }
+        }
+
+        return new String[0][0];
     }
 
     private void sortByAscendingOrder(List<String> list) {
@@ -274,3 +313,4 @@ public class ElasticSearchUtil {
     }
 
 }
+
