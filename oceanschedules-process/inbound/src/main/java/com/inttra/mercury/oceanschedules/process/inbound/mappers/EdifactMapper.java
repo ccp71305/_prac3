@@ -147,7 +147,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
     }
 
     private boolean invalidScheduleOrDeleted(EdifactSchedule edifactSchedule, List<EdifactSchedule> schedulesMarkedForDelete) {
-        if ((edifactSchedule.getActionType()==null) ||
+        if ((edifactSchedule.getActionType() == null) ||
                 (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType()))) {
             schedulesMarkedForDelete.add(edifactSchedule);
             return true;
