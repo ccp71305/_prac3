@@ -1,6 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
+import com.google.common.base.Strings;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
@@ -15,6 +19,8 @@ import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.SparkSession;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -28,6 +34,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 
@@ -93,35 +101,136 @@ public class ElasticSearchUtilTest {
     }
 
     /**
+     * test getPlainText - All indices are valid
+     */
+    @Test
+    public void testGetPlainTextAllValidIndices(@Mocked CatResult catResult) {
+        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-epir-20180801175800\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-gosu-20180801163256\",\"uuid\":\"3KkCQhd1Sdi9fot5XEfQ8g\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"55710\",\"docs.deleted\":\"0\",\"store.size\":\"39.6mb\",\"pri.store.size\":\"19.7mb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-wecc-20180802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
+        JsonParser parser = new JsonParser();
+        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
+        new Expectations() {{
+            catResult.getJsonObject();
+            result = jsonResponse;
+            catResult.getPathToResult();
+            result = "result";
+        }};
+
+        String[][] actualResult = Deencapsulation.invoke(elasticSearchUtil,
+                "getPlainText",
+                new Class<?>[] { CatResult.class },
+                catResult);
+        assertEquals(4, actualResult.length);
+        assertNotNull(actualResult[1][2]);
+        assertNotNull(actualResult[2][2]);
+        assertNotNull(actualResult[3][2]);
+    }
+
+    /**
+     * test getPlainText - One index is null
+     */
+    @Test
+    public void testGetPlainTextOneNullInex(@Mocked CatResult catResult) {
+        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-epir-20180801175800\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{},{\"health\":\"green\",\"status\":\"open\",\"index\":\"oceanschedulesdata-wecc-20180802130645\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
+        JsonParser parser = new JsonParser();
+        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
+        new Expectations() {{
+            catResult.getJsonObject();
+            result = jsonResponse;
+            catResult.getPathToResult();
+            result = "result";
+        }};
+
+        String[][] actualResult = Deencapsulation.invoke(elasticSearchUtil,
+                "getPlainText",
+                new Class<?>[] { CatResult.class },
+                catResult);
+        assertEquals(4, actualResult.length);
+        assertNotNull(actualResult[1][2]);
+        assertNull(actualResult[2][2]);
+        assertNotNull(actualResult[3][2]);
+    }
+
+    /**
      * test getMatchingIndices - found
      */
     @Test
-    public void getMatchingIndicesFound(@Mocked CatResult catResult,
-                                        @Mocked com.google.gson.JsonObject jsonObject) throws IOException {
-        int expectedResult = 1;
-        String[][] indexResults = new String[][]{
-                new String[]{"title 1", "title 2", "index"},
-                new String[]{"value 1", "value 1", key1},
-                new String[]{"value 2", "value 2", key2},
-                new String[]{"value 3", "value 3", key3},
-                new String[]{"value 4", "value 4", key4}};
+    public void getMatchingIndicesFound(@Mocked CatResult catResult) throws IOException {
+        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key1 + "\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key2 + "\",\"uuid\":\"3KkCQhd1Sdi9fot5XEfQ8g\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"55710\",\"docs.deleted\":\"0\",\"store.size\":\"39.6mb\",\"pri.store.size\":\"19.7mb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key3 + "\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
+        JsonParser parser = new JsonParser();
+        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
 
+        int expectedResult = 1;
         new Expectations() {{
             jestClient.execute((Action)any);
             result = catResult;
-            catResult.getJsonObject();
-            result = jsonObject;
-            jsonObject.entrySet().size();
-            result = 1;
             catResult.isSucceeded();
             result = true;
-            catResult.getPlainText();
-            result = indexResults;
+            catResult.getJsonObject();
+            result = jsonResponse;
+            catResult.getPathToResult();
+            result = "result";
         }};
 
-        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil
-                ,"getMatchingIndices"
-                , key4);
+        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil,
+                "getMatchingIndices",
+                new Class<?>[] { String.class },
+                key2);
+        assertEquals(expectedResult, actualResult.size());
+    }
+
+    /**
+     * test getMatchingIndices - not found
+     */
+    @Test
+    public void getMatchingIndicesNotFound(@Mocked CatResult catResult) throws IOException {
+        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key1 + "\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key2 + "\",\"uuid\":\"3KkCQhd1Sdi9fot5XEfQ8g\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"55710\",\"docs.deleted\":\"0\",\"store.size\":\"39.6mb\",\"pri.store.size\":\"19.7mb\"},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key3 + "\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
+        JsonParser parser = new JsonParser();
+        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
+
+        int expectedResult = 0;
+        new Expectations() {{
+            jestClient.execute((Action)any);
+            result = catResult;
+            catResult.isSucceeded();
+            result = true;
+            catResult.getJsonObject();
+            result = jsonResponse;
+            catResult.getPathToResult();
+            result = "result";
+        }};
+
+        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil,
+                "getMatchingIndices",
+                new Class<?>[] { String.class },
+                key4);
+        assertEquals(expectedResult, actualResult.size());
+    }
+
+    /**
+     * test getMatchingIndices - found, with null response
+     */
+    @Test
+    public void getMatchingIndicesFoundWithNullIndex(@Mocked CatResult catResult) throws IOException {
+        String response = "{\"result\":[{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key1 + "\",\"uuid\":\"OLO8Xd-RQK2V029uBnNtQQ\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"1884\",\"docs.deleted\":\"0\",\"store.size\":\"2mb\",\"pri.store.size\":\"933.2kb\"},{},{\"health\":\"green\",\"status\":\"open\",\"index\":\"" + key3 + "\",\"uuid\":\"PnQsa-uzSPOUtA5zZ3vGwA\",\"pri\":\"5\",\"rep\":\"1\",\"docs.count\":\"0\",\"docs.deleted\":\"0\",\"store.size\":\"1.2kb\",\"pri.store.size\":\"650b\"}]}";
+        JsonParser parser = new JsonParser();
+        JsonObject jsonResponse = parser.parse(response).getAsJsonObject();
+
+        int expectedResult = 1;
+        new Expectations() {{
+            jestClient.execute((Action)any);
+            result = catResult;
+            catResult.isSucceeded();
+            result = true;
+            catResult.getJsonObject();
+            result = jsonResponse;
+            catResult.getPathToResult();
+            result = "result";
+        }};
+
+        List<String> actualResult = Deencapsulation.invoke(elasticSearchUtil,
+                "getMatchingIndices",
+                new Class<?>[] { String.class },
+                key3);
         assertEquals(expectedResult, actualResult.size());
     }
 
