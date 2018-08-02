@@ -1,0 +1,10 @@
+package com.inttra.mercury.rates.infrastructure;
+
+public interface LocationAliasProvider {
+    /**
+     * @param ownerId - not null id of alias owner
+     * @param alias   - not null alais for location
+     * @return location for provided alias
+     */
+    String getLocationByAlias(Integer ownerId, String alias);
+}
