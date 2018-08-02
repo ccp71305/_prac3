@@ -14,8 +14,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.request.artifacts.BRHaulageParty;
-import com.inttra.mercury.booking.model.request.types.BRHaulagePartyType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -70,7 +68,7 @@ public class PartyValidations {
   public static final String ERROR_214002 = "214002";
   public static final String ERROR_221039 = "221039";
   public static final String ERROR_228008 = "228008";
-  public static final int MAX_NOTIFICATION_EMAIL_COUNT = 9;
+  public static final int MAX_CONTACT_COMM_COUNT = 9;
 
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
@@ -680,15 +678,21 @@ public class PartyValidations {
       }
   }
 
-  public List<ValidationError> checkForNotificationContactEmailsMaxOccurance(Contract contract, ValidationContext validationContext) {
+  public List<ValidationError> checkForContactMaxOccurance(Contract contract, ValidationContext validationContext) {
       List<ValidationError> errorList = new ArrayList<>();
       if(contract != null && contract.getTransactionParties() != null) {
         contract.getTransactionParties().stream().filter(Objects::nonNull).forEach(transactionParty -> {
-            if(transactionParty.getPushNotificationEmailAddresses().size() > MAX_NOTIFICATION_EMAIL_COUNT) {
-                errorList.add(ValidationError.builder(messages, ERROR_228008)
-                    .partyRole(transactionParty.calcPartyRole().getDescription())
-                    .actualLength(transactionParty.getPushNotificationEmailAddresses().size()).build());
-            }
+            transactionParty.getContacts().stream().filter(Objects::nonNull).forEach(contact -> {
+                int commsCount = (contact.getEmails() != null ? contact.getEmails().size(): 0) +
+                    (contact.getPhones() != null ? contact.getPhones().size(): 0)  +
+                    (contact.getFaxes() != null ? contact.getFaxes().size(): 0);
+                if(commsCount > MAX_CONTACT_COMM_COUNT) {
+                    errorList.add(ValidationError.builder(messages, ERROR_228008)
+                        .partyRole(transactionParty.calcPartyRole().getDescription())
+                        .actualLength(commsCount).build());
+                }
+            });
+
         });
       }
       return errorList;
