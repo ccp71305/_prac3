@@ -54,6 +54,15 @@
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/tools
   </#if>
 </#if>
+  - itemName: support
+    itemLabel: Support
+    childItems:
+      - itemName: liveChat
+        itemLabel: LiveChat
+        itemLinkUrl: http://inttra.force.com/liveagent
+      - itemName: customerService
+        itemLabel: Customer Service Center
+        itemLinkUrl: https://na8.salesforce.com/home/home.jsp
   - itemName: profile
     itemLabel: ${(userName)!}
     childItems: 
@@ -70,12 +79,3 @@
       - itemName: logout
         itemLabel: Logout
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/portal/login?logout=true
-  - itemName: support
-    itemLabel: Support
-    childItems: 
-      - itemName: liveChat
-        itemLabel: LiveChat
-        itemLinkUrl: http://inttra.force.com/liveagent
-      - itemName: customerService
-        itemLabel: Customer Service Center
-        itemLinkUrl: https://na8.salesforce.com/home/home.jsp

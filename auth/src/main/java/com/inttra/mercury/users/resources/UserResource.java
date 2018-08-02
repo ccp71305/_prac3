@@ -35,8 +35,10 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class UserResource {
-    public static final String ONE_TIME_USE = "OneTimeUse";
+
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+
+    public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String CARRIER_ROLES_CATEGORY = "CARRIER";
     private static final int DAY_IN_MS = 1000 * 60 * 60 * 24;
     public static final int INTTRA_COMPANY_ID = 1000;
@@ -77,12 +79,7 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         userService.validateUserBeforeAdd(user);
-        if (userService.checkLoginExists(user.getLoginName())) {
-            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-        }
-
         User newUser = userService.createUser(user);
-
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
@@ -91,7 +88,6 @@ public class UserResource {
             newUser.setLinkedCompanies(user.getLinkedCompanies());
             userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
         }
-
         return newUser;
     }
 
@@ -137,10 +133,6 @@ public class UserResource {
 
         if(!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-
-        if (userService.checkLoginExists(migrateUserRequest.getNewLoginName())) {
-            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
         userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());

@@ -16,6 +16,7 @@ public class EntitlementsService {
     public static final String AUTH = "auth";
     public static final String NETWORK = "network";
     public static final String OCEANSCHEDULES = "oceanschedules";
+    public static final String AUTH_ENTITLEMENT = "Auth";
 
     private final EntitlementsDao entitlementsDao;
 
@@ -62,6 +63,7 @@ public class EntitlementsService {
     public String getEntitlementsString(String inttraCompanyId) {
         List<Entitlement> entitlementsList = entitlementsDao.getEntitlements(inttraCompanyId);
         Set<String> entitlements = entitlementsList.stream().map(Entitlement::getModule).collect(Collectors.toSet());
+        entitlements.add(AUTH_ENTITLEMENT);
         return Joiner.on(" ").join(entitlements);
     }
 

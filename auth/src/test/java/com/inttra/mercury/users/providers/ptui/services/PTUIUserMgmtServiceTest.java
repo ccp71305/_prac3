@@ -45,7 +45,7 @@ public class PTUIUserMgmtServiceTest {
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
         Client client = ClientBuilder.newClient();
-       //instance = new PTUIUserMgmtService(applicationConfiguration, client);
+       //userResource = new PTUIUserMgmtService(applicationConfiguration, client);
     }
 
     @Test
@@ -57,10 +57,10 @@ public class PTUIUserMgmtServiceTest {
                 .emailAddress("test@user.com").primaryPhone("1234567890")
                 .legacyRoles(new HashSet<>(Arrays.asList("3009", "3030", "800149", "3024"))).build();
 
-        User user1 = instance.createUser(user);
-        List<UserRole> userRoleList = instance.getUserRoles(800676);
+        User user1 = userResource.createUser(user);
+        List<UserRole> userRoleList = userResource.getUserRoles(800676);
 
         System.out.println(userRoleList);
-  //      instance.updateUserRoles(802287, 1000, userRoleList);*/
+  //      userResource.updateUserRoles(802287, 1000, userRoleList);*/
     }
 }
