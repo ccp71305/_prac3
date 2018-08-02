@@ -42,7 +42,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-public class UserLegalAagreementResourceTest {
+public class UserLegalAgreementResourceTest {
 
     protected static UserResource userResource;
 
