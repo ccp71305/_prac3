@@ -6,12 +6,8 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
-import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
-import com.amazonaws.services.dynamodbv2.model.KeySchemaElement;
-import com.amazonaws.services.dynamodbv2.model.KeyType;
-import com.amazonaws.services.dynamodbv2.model.Projection;
-import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+
+import com.amazonaws.services.dynamodbv2.model.*;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.amazonaws.util.StringUtils;
 import com.google.common.base.Strings;
@@ -89,6 +85,28 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
         }
             
+        final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+        if (created) {
+            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
+        } else {
+            log.info("Table already exists for {} ", clazz.getName());
+        }
+        log.info("Processed resources: {}", createTableRequest);
+    }
+
+    protected void createTableAndWaitUntilActive(
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz, boolean sseEnabled) throws InterruptedException {
+
+        final ProvisionedThroughput throughput = new ProvisionedThroughput(100L, 100L);
+        final CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
+                .withProvisionedThroughput(throughput).withSSESpecification(new SSESpecification().withEnabled(sseEnabled));
+
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
+        }
+
         final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
         if (created) {
             TableUtils.waitUntilActive(client, createTableRequest.getTableName());
