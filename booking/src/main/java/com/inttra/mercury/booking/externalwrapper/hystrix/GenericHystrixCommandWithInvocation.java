@@ -21,7 +21,7 @@ public class GenericHystrixCommandWithInvocation<T> extends HystrixCommand<T> {
 
     private static final HystrixThreadPoolProperties.Setter THREAD_POOL =
             HystrixThreadPoolProperties.Setter().withMaxQueueSize(20).withQueueSizeRejectionThreshold(20);
-
+    
     public GenericHystrixCommandWithInvocation(String groupKey, String commandKey, MethodInvocation invocation) {
         super(Setter.withGroupKey(HystrixCommandGroupKey.Factory.asKey(groupKey))
                 .andCommandKey(HystrixCommandKey.Factory.asKey(commandKey))

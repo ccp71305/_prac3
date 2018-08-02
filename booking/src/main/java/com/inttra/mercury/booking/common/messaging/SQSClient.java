@@ -25,7 +25,6 @@ public class SQSClient {
         this.amazonSQS = amazonSQS;
     }
 
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
     public void sendMessage(String target, String content) {
         SendMessageRequest messageRequest = new SendMessageRequest();
         messageRequest.setQueueUrl(target);
@@ -44,7 +43,6 @@ public class SQSClient {
         }
     }
 
-    @ExternalCall
     public void deleteMessage(String queueUrl, String messageReceiptHandle) {
         amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
     }

@@ -36,7 +36,6 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param targetFileName
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void copyObject(String sourceBucket, String sourceFileName,
                            String targetBucket, String targetFileName) {
         try {
@@ -61,7 +60,6 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param content
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public PutObjectResult putObject(String bucket, String fileName, String content) {
         PutObjectResult putObjectResult;
         try {
@@ -88,7 +86,6 @@ public class S3WorkspaceService implements WorkspaceService {
      * @throws SdkClientException
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class, UnableToReadS3Object.class})
     public String getContent(String bucket, String fileName) {
         try {
             S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));

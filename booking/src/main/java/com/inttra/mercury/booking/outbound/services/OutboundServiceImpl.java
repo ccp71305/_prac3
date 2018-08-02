@@ -47,6 +47,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -75,6 +77,7 @@ public class OutboundServiceImpl implements OutboundService {
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
+    private final ExecutorService executorService;
 
 
     @Inject
@@ -102,6 +105,14 @@ public class OutboundServiceImpl implements OutboundService {
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
         this.bookingDetailDao = bookingDetailDao;
+        /**
+         * Cached thread pool bounds inbound to outbound. A succesful take means that a handoff has occurred between the 
+         * two. This prevents app from 'successfully' processing inbound while outbound cannot keep up with the requests
+         * leading to failure. This will throttle inbound by blocking requests and effectiely cascade back to requests.
+         *
+         */
+        
+        this.executorService = Executors.newCachedThreadPool();
     }
 
     @Override
@@ -109,9 +120,24 @@ public class OutboundServiceImpl implements OutboundService {
         CompletableFuture.runAsync(() -> {
             MetaData metaData = inMetaData;
             try {
-                if (metaData == null) {
-                    metaData = eventLogger.logStartRootWorkflowEvent(true);
-                }
+                process(booking, metaData);
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+                Contract inputContract = detail.getPayload();
+                processInternalError(inputContract,
+                        new InternalException("Error in Outbound Service", ex), null);
+                eventLogger.logCloseWorkflowEvent(metaData, false);
+            }
+        }, executorService);
+    }
+
+    @Override
+    public void processOutbound(Booking booking) {
+        CompletableFuture.runAsync(() -> {
+            MetaData metaData = null;
+            try {
+                metaData = eventLogger.logStartRootWorkflowEvent(true);
                 process(booking, metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, true);
             } catch (Exception ex) {
@@ -123,7 +149,7 @@ public class OutboundServiceImpl implements OutboundService {
                 eventLogger.logCloseWorkflowEvent(metaData, false);
 
             }
-        });
+        }, executorService);
     }
 
     @Timed

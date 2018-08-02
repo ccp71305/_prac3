@@ -21,7 +21,6 @@ public class SNSClient {
         this.amazonSNS = amazonSNS;
     }
 
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void sendMessage(String target, String content) {
         
         PublishRequest publishRequest = new PublishRequest();

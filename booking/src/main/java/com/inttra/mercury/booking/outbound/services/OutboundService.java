@@ -17,6 +17,8 @@ public interface OutboundService {
 
 	public void processOutbound(Booking booking, MetaData metaData);
 
+	public void processOutbound(Booking booking);
+	
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
 									  MultivaluedHashMap<String, String> errors, MetaData metaData);
 

@@ -85,12 +85,11 @@ public class BookingApplicationInjector extends AbstractModule {
 
         install(new JestModule(bookingConfig.getElasticsearchConfig()));
 
-        ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 
-        AmazonS3 s3 = AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build();
+        AmazonS3 s3 = AmazonS3ClientBuilder.defaultClient();
         bind(AmazonS3.class).toInstance(s3);
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
+        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.defaultClient());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.defaultClient());
 
         bind(Listener.class).to(SQSListener.class);
 
@@ -106,8 +105,6 @@ public class BookingApplicationInjector extends AbstractModule {
         	bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
-        
-        install(new ExternalWrapperModule());
         
         bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingConfig.getS3ArchiveBucket(), s3));
     }
