@@ -133,10 +133,9 @@ public class CanonicalPredicates {
 
     private static Predicate<CanonicalSchedule> isOriginDestinationPortPresent(InformationLogger informationLogger) {
         return p -> {
-            if(isOriginDestinationPort(p)) {
+            if (isOriginDestinationPort(p)) {
                 return true;
-            }
-            else {
+            } else {
                 informationLogger.addErrorLog(String.format("%s: %s", p.getConveyanceReferenceNumber(), ORIGIN_OR_DESTINATION_PORT_MISSING));
                 return false;
             }
@@ -148,16 +147,18 @@ public class CanonicalPredicates {
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         for (Port port : ports) {
-            if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
-                arrivalPortFlag = true;
-            }
-            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                    (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
-                departurePortFlag = true;
-            }
-            if (arrivalPortFlag && departurePortFlag) {
-                return true;
+            if (port.getPortType() != null) {
+                if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                        (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+                    arrivalPortFlag = true;
+                }
+                if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                        (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+                    departurePortFlag = true;
+                }
+                if (arrivalPortFlag && departurePortFlag) {
+                    return true;
+                }
             }
         }
         return false;
