@@ -191,7 +191,7 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
                             // exit for legacy bookings
-                            if (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14) {
+                            if (carrierRequest.getInttraReference() == null || (carrierRequest.getInttraReference() != null && carrierRequest.getInttraReference().length() < 14)) {
                                 successCallback.accept(message);
                                 continue;
                             }
