@@ -1,9 +1,9 @@
-package com.inttra.mercury.booking.networkservices.subscription;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.subscription;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;

@@ -1,10 +1,10 @@
-package com.inttra.mercury.booking.networkservices.subscription;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.subscription;
 
-import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
-import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
-import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
-import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
-import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Operator;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ValueType;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

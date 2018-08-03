@@ -1,7 +1,7 @@
-package com.inttra.mercury.booking.networkservices.subscription.model;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model;
 
-import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
-import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.ConditionEvaluator;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionHelper;
 import java.util.List;
 import java.util.Map;
 import lombok.AllArgsConstructor;

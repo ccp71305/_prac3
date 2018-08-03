@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import org.junit.Test;
@@ -57,9 +58,11 @@ public class OceanSchedulesOutboundProcessorConfigurationTest {
     public void testSetS3WorkspaceBucket() {
         System.out.println("setS3WorkspaceBucket");
         OceanSchedulesOutboundProcessorConfiguration instance = new OceanSchedulesOutboundProcessorConfiguration();
-        instance.setS3WorkspaceBucket("someWorkspaceBucket");
-        String setWorkspaceBucket = Deencapsulation.getField(instance, "s3WorkspaceBucket");
-        Assert.assertEquals("someWorkspaceBucket", setWorkspaceBucket);
+        S3Config s3Config = new S3Config();
+        s3Config.setS3Bucket("someWorkspaceBucket");
+        instance.setS3Config(s3Config);
+        S3Config s3ConfigActual = Deencapsulation.getField(instance, "s3Config");
+        Assert.assertEquals("someWorkspaceBucket", s3ConfigActual.getS3Bucket());
     }
 
     /**
@@ -102,8 +105,10 @@ public class OceanSchedulesOutboundProcessorConfigurationTest {
     public void testGetS3WorkspaceBucket() {
         System.out.println("getS3WorkspaceBucket");
         OceanSchedulesOutboundProcessorConfiguration instance = new OceanSchedulesOutboundProcessorConfiguration();
-        Deencapsulation.setField(instance, "s3WorkspaceBucket", "someWorkspaceBucket");
-        Assert.assertEquals("someWorkspaceBucket", instance.getS3WorkspaceBucket());
+        S3Config s3Config = new S3Config();
+        s3Config.setS3Bucket("someWorkspaceBucket");
+        Deencapsulation.setField(instance, "s3Config", s3Config);
+        Assert.assertEquals("someWorkspaceBucket", instance.getS3Config().getS3Bucket());
     }
 
 }

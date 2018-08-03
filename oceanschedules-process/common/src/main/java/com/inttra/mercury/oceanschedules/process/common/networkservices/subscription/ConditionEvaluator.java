@@ -1,7 +1,7 @@
-package com.inttra.mercury.booking.networkservices.subscription;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.subscription;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Operator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 

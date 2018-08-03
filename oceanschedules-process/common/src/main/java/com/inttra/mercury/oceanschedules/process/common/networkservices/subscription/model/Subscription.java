@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.networkservices.subscription.model;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.booking.networkservices.subscription.BookingSubscriptionPreferences.CONVERTCONTAINERCODES;
+import static com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.BookingSubscriptionPreferences.CONVERTCONTAINERCODES;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data

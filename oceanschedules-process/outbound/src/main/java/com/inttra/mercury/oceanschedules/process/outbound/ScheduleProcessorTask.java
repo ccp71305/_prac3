@@ -5,9 +5,6 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.io.IOException;
 import java.util.List;
@@ -26,7 +23,6 @@ public class ScheduleProcessorTask {
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     private final OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess;
-
 
     @Inject
     public ScheduleProcessorTask(OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess) {

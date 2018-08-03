@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.networkservices.subscription;
+package com.inttra.mercury.oceanschedules.process.common.networkservices.subscription;
 
 /**
  *
