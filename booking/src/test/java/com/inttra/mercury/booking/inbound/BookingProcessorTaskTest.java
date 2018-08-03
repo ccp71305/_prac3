@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.WireMockServerSupport;
 import org.mockito.Mockito;
 import org.testng.annotations.AfterClass;
@@ -120,6 +121,7 @@ public class BookingProcessorTaskTest {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.CONFIRM);
+        contract.setInttraReference("123456789123456");
 
         //When
         Message message = mock(Message.class);
@@ -151,6 +153,7 @@ public class BookingProcessorTaskTest {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.PENDING);
+        contract.setInttraReference("123456789123456");
 
         //When
         Message message = mock(Message.class);
@@ -224,6 +227,7 @@ public class BookingProcessorTaskTest {
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setInttraReference("123456789123456");
         
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
 
