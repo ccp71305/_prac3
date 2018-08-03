@@ -26,7 +26,7 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}
           - itemName: bookingTemplates
             itemLabel: Templates
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
     </#if>
           - itemName: bookingSearch
             itemLabel: Search
@@ -71,7 +71,7 @@
           - itemName: siSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/searchSi#/search/{ts}
-<#if roles?contains("3001") || roles?contains("3002") || roles?contains("3021") || roles?contains("3022") || roles?contains("3023") || roles?contains("3024") || roles?contains("3025") || roles?contains("3026") || roles?contains("3028")>
+<#if roles?contains("3001") || roles?contains("3002") || roles?contains("3021") || roles?contains("3022") || roles?contains("3023") || roles?contains("3024") || roles?contains("3025") || roles?contains("3026") || roles?contains("3027") || roles?contains("3028")>
       - itemName: billOfLading
         itemLabel: Bill Of Lading
         childItems:
@@ -83,9 +83,11 @@
           - itemName: blBillsOfLading
             itemLabel: My Bills Of Lading
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/workspace#/workspace/{ts}/myBL
+    <#if roles?contains("3027")>
           - itemName: blSharedBillsOfLading
             itemLabel: BLs Shared with Me
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/workspace#/workspace/{ts}/sharedBL
+    </#if>
           - itemName: blSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/search#/search/{ts}
@@ -105,7 +107,7 @@
             itemLabel: My eVGMs
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/workSpace
     </#if>
-    <#if roles?contains("800153")>
+    <#if roles?contains("800153") || roles?contains("800151")>
           - itemName: evgmSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/search

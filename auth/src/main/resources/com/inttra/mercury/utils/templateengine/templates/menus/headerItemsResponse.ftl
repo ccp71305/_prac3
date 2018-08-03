@@ -8,9 +8,6 @@
           - itemName: myCompanyAccount
             itemLabel: My Company's Account
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
-          - itemName: myCompanyUsers
-            itemLabel: Company Users
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/users/{ts}
           - itemName: childCompanies
             itemLabel: Child Companies
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/childCompanies/{ts}
@@ -73,9 +70,6 @@
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId
         itemLabel: INTTRA ID ${(inttraCompanyId)!}
-      - itemName: myAccount
-        itemLabel: My Account
-        itemLinkUrl: ${environmentConfig.myAccountPortalURL}
       - itemName: logout
         itemLabel: Logout
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/portal/login?logout=true
