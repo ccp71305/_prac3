@@ -3,10 +3,10 @@ package com.inttra.mercury.booking.networkservices.subscription;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import java.util.List;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -24,7 +24,7 @@ public class SubscriptionServiceImpl {
 
     @Inject
     public SubscriptionServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                   final NetworkServiceClient client) {
+            final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
     }
@@ -34,7 +34,8 @@ public class SubscriptionServiceImpl {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/" + inttraCompanyId.toString();
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
 
-        List<Subscription> subscriptions = client.get(serviceUri,params,new GenericType<List<Subscription>>(){});
+        List<Subscription> subscriptions = client.get(serviceUri, params, new GenericType<List<Subscription>>() {
+        });
         return subscriptions;
     }
 }
