@@ -34,3 +34,4 @@ serviceDefinitions:
 inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/pritesh_dev_sqs_ce_outbound_pu
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
+exitOnEmptyQueue: true

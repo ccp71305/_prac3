@@ -8,12 +8,15 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.outbound.ScheduleProcessorTask;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 
 import javax.ws.rs.client.Client;
@@ -49,6 +52,19 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
                     .toInstance(serviceDefinition);
         });
 
+    }
+
+    @Provides
+    @Singleton
+    public SQSListener sqsListener(final SQSClient sqsClient,
+                                   final ScheduleProcessorTask processorTask) {
+        return new SQSListener(
+                sqsClient,
+                oceanSchedulesOutboundProcessorConfiguration.getWaitTimeSeconds(),
+                oceanSchedulesOutboundProcessorConfiguration.getMaxNumberOfMessages(),
+                oceanSchedulesOutboundProcessorConfiguration.getInQueueUrl(),
+                processorTask::process,
+                oceanSchedulesOutboundProcessorConfiguration.getExitOnEmptyQueue());
     }
 
 }

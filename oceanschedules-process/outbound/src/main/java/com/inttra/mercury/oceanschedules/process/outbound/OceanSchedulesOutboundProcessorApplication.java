@@ -7,6 +7,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ParameterStoreLookup;
+import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import lombok.extern.slf4j.Slf4j;
@@ -26,15 +27,21 @@ public class OceanSchedulesOutboundProcessorApplication {
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
             throw new IllegalArgumentException("Must provide at most one configuration file");
         }
+        Listener sqsListener = null;
         try {
             oceanSchedulesOutboundProcessorConfiguration = loadConfig(args[0]);
             setAuthClientIdAndAuthClientSecret(oceanSchedulesOutboundProcessorConfiguration);
             final Injector injector = Guice.createInjector(new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration));
-            OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess = injector.getInstance(OceanSchedulesOutboundProcess.class);
-            oceanSchedulesOutboundProcess.loadOsData("scac");
+            sqsListener = injector.getInstance(Listener.class);
+            sqsListener.startup();
         } catch (Exception e) {
             log.error("PROCESS FAILED", e);
             System.exit(-1);
+        }
+        finally {
+            if (sqsListener != null) {
+                sqsListener.shutdown();
+            }
         }
         log.info("PROCESS COMPLETED SUCCESSFULLY");
     }
