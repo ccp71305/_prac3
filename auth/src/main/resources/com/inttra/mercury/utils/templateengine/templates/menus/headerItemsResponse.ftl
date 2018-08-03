@@ -15,7 +15,7 @@
         itemLabel: Connections
         childItems:
   <#if (companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")) && !(inttraCompanyId?contains("1000"))>
-    <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006"))>
+    <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3008"))>
           - itemName: customerConnections
             itemLabel: Customer Connections
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
