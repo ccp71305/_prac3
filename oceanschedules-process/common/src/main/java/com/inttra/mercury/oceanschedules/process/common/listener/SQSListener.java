@@ -80,7 +80,7 @@ public class SQSListener implements Listener {
         interrupted = true;
     }
 
-    private boolean isStop() {
+    protected boolean isStop() {
         return Thread.currentThread().isInterrupted() || interrupted;
     }
 
@@ -91,7 +91,7 @@ public class SQSListener implements Listener {
      *
      * @param messages - List of messages to be processed (assumed to be one)
      */
-    private void submitMessage(List<Message> messages) {
+    protected void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages);
             logger.debug("Deleting processed messages");
@@ -105,12 +105,12 @@ public class SQSListener implements Listener {
         }
     }
 
-    void pollAndExecute(ReceiveMessageRequest receiveMessageRequest) throws Exception {
+    protected void pollAndExecute(ReceiveMessageRequest receiveMessageRequest) throws Exception {
         List<Message> messages = sqs.receiveMessage(receiveMessageRequest).getMessages();
         submitMessage(messages);
     }
 
-    private ReceiveMessageRequest createRequestParams() {
+    protected ReceiveMessageRequest createRequestParams() {
         ReceiveMessageRequest receiveMessageRequest = new ReceiveMessageRequest(queueUrl);
         receiveMessageRequest.setWaitTimeSeconds(waitTimeSeconds);
         receiveMessageRequest.setMaxNumberOfMessages(maxNumberOfMessages);

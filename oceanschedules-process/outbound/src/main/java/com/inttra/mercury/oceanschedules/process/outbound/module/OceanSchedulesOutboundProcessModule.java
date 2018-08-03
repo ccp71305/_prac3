@@ -18,6 +18,8 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.outbound.ScheduleProcessorTask;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.listener.OutboundSQSListener;
+
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 
@@ -55,9 +57,9 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public SQSListener getSqsListener(final SQSClient sqsClient,
+    public OutboundSQSListener getSqsListener(final SQSClient sqsClient,
             final ScheduleProcessorTask processorTask) {
-        return new SQSListener(
+        return new OutboundSQSListener(
                 sqsClient,
                 oceanSchedulesOutboundProcessorConfiguration.getWaitTimeSeconds(),
                 oceanSchedulesOutboundProcessorConfiguration.getMaxNumberOfMessages(),
