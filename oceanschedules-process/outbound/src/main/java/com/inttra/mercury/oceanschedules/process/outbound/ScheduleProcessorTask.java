@@ -26,14 +26,11 @@ public class ScheduleProcessorTask {
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     private final OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess;
-    private final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
 
 
     @Inject
-    public ScheduleProcessorTask(OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess,
-                                 OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration) {
+    public ScheduleProcessorTask(OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess) {
         this.oceanSchedulesOutboundProcess = oceanSchedulesOutboundProcess;
-        this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
     }
 
     public void process(List<Message> messages) {
