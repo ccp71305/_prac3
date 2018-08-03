@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -33,7 +34,9 @@ public class ScheduleProcessorTask {
         for (Message message : messages) {
             try {
                 ScheduleExportRequest exportRequest = OBJECT_MAPPER.readValue(message.getBody(), ScheduleExportRequest.class);
-                oceanSchedulesOutboundProcess.loadOsData("scac");
+                String scac = "sudu";
+                List<String> inttraCompanyIds = new ArrayList<>();
+                oceanSchedulesOutboundProcess.exportCarrierScheduleData("sudu", inttraCompanyIds);
             } catch (IOException ex) {
                 Logger.getLogger(ScheduleProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
             }
