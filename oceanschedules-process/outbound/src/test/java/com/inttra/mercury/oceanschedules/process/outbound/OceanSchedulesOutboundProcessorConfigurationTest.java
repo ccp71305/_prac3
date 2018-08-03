@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
+import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import org.junit.Test;
