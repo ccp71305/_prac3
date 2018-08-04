@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.amazonaws.util.CollectionUtils;
+import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.Event;
@@ -139,6 +140,7 @@ public class OutboundServiceImpl implements OutboundService {
         });
     }
 
+    @Timed
     void process(Booking booking, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData);
 
