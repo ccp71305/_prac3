@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -9,17 +8,12 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
-import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import lombok.extern.slf4j.Slf4j;
-import scala.tools.cmd.Meta;
 
 /**
  *
@@ -43,23 +37,33 @@ public class ScheduleProcessorTask {
             try {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 Map<String, String> projections = extractProjections(metaData);
-                String scac = null;
-                if (projections.containsKey("scac")) {
-                    scac = projections.get("scac");
-                }
-                List<String> inttraCompanyIds = null;
-                if (projections.containsKey("inttraCompanyIds")) {
-                    String commaSeparatedInttraCompanyIds = projections.get("inttraCompanyIds");
-                    if (!Strings.isNullOrEmpty(commaSeparatedInttraCompanyIds)) {
-                        inttraCompanyIds = Lists.newArrayList(commaSeparatedInttraCompanyIds.split(","));
-                    }
-                }
+                String scac = extractScac(projections);
+                List<String> inttraCompanyIds = extractInttraCompanyIds(projections);
                 oceanSchedulesOutboundProcess.exportCarrierScheduleData(scac, inttraCompanyIds);
             } catch (Exception ex) {
                 Logger.getLogger(ScheduleProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
             }
 
         }
+    }
+
+    private List<String> extractInttraCompanyIds(Map<String, String> projections) {
+        List<String> inttraCompanyIds = null;
+        if (projections.containsKey("inttraCompanyIds")) {
+            String commaSeparatedInttraCompanyIds = projections.get("inttraCompanyIds");
+            if (!Strings.isNullOrEmpty(commaSeparatedInttraCompanyIds)) {
+                inttraCompanyIds = Lists.newArrayList(commaSeparatedInttraCompanyIds.split(","));
+            }
+        }
+        return inttraCompanyIds;
+    }
+
+    private String extractScac(Map<String, String> projections) {
+        String scac = null;
+        if (projections.containsKey("scac")) {
+            scac = projections.get("scac");
+        }
+        return scac;
     }
 
     private Map<String, String> extractProjections(MetaData metaData) {
