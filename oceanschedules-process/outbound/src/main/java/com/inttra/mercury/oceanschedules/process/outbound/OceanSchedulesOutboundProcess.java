@@ -2,14 +2,14 @@ package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.io.Serializable;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
@@ -23,12 +23,6 @@ public class OceanSchedulesOutboundProcess implements Serializable {
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private final SubscriptionServiceImpl subscriptionServiceImpl;
-    private final static Map<String, NetworkParticipant> networkParticipantByCarrierId = new HashMap<>();
-    private final static String CARRIER_VO = "Carrier_VO";
-    private final static String CARRIER_ID = "carrierId";
-    private final static String SCAC_CODE = "scacCode";
-    private final static String S3Prefix = "s3://";
-    private final static String FILE_DELIMITER = ";";
 
     @Inject
     public OceanSchedulesOutboundProcess(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -45,13 +39,15 @@ public class OceanSchedulesOutboundProcess implements Serializable {
         sparkConf.set("spark.driver.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
-
     }
 
     public void exportCarrierScheduleData(String scac, List<String> inttraCompanyIds) {
-        List<ScheduleExportRequest> scheduleExportRequests = buildScheduleExportRequests(inttraCompanyIds);
-        loadOsData(scheduleExportRequests);
-        log.info("Process Started");
+        if (scac != null) {
+            List<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
+            List<ScheduleExportRequest> exportRequests = buildScheduleExportRequests(subscriptions);
+            loadOsData(exportRequests);
+            log.info("Process Started");
+        }
     }
 
     private void loadOsData(List<ScheduleExportRequest> scheduleExportRequests) {
@@ -61,8 +57,23 @@ public class OceanSchedulesOutboundProcess implements Serializable {
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
     }
 
-    private List<ScheduleExportRequest> buildScheduleExportRequests(List<String> inttraCompanyIds) {
-        subscriptionServiceImpl.getSubscriptions(1);
+    private List<Subscription> findSubscriptions(List<String> inttraCompanyIds) {
+        List<Subscription> subscriptions;
+        if (inttraCompanyIds == null || inttraCompanyIds.isEmpty()) {
+            subscriptions = subscriptionServiceImpl.getAllSubscriptions();
+        } else {
+            subscriptions = inttraCompanyIds.stream()
+                    .map((String inttraCompanyId) -> {
+                        return subscriptionServiceImpl.getIndividualSubscription(inttraCompanyId);
+                    })
+                    .filter(Objects::nonNull)
+                    .flatMap((List<Subscription> subscriptionLists) -> subscriptionLists.stream())
+                    .collect(Collectors.toList());
+        }
+        return subscriptions;
+    }
+
+    private List<ScheduleExportRequest> buildScheduleExportRequests(List<Subscription> subscriptions) {
         return null;
     }
 }
