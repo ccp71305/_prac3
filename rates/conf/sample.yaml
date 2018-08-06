@@ -51,3 +51,5 @@ serviceDefinitions:
     uri: http://api-local.inttra.com
 
 dynamoDBPrefix: [name]_inttra_dev_rates_
+
+swaggerEnabled: true

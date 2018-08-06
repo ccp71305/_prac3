@@ -2,7 +2,6 @@ package com.inttra.mercury.rates;
 
 import com.codahale.metrics.health.HealthCheck;
 import com.fasterxml.jackson.jaxrs.xml.JacksonJaxbXMLProvider;
-import com.fasterxml.jackson.jaxrs.xml.JacksonXMLProvider;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
@@ -11,11 +10,15 @@ import com.inttra.mercury.rates.infrastructure.external.NetworkServicesModule;
 import com.inttra.mercury.rates.infrastructure.fxrates.FxRateModule;
 import com.inttra.mercury.rates.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
+import com.inttra.mercury.rates.resources.StaticSwaggerResource;
 import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
 import com.inttra.mercury.rates.resources.FxRatesResource;
 import com.inttra.mercury.rates.resources.RatesResource;
 import com.inttra.mercury.rates.resources.XmlRatesInboundResource;
 import io.dropwizard.Bundle;
+import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.bundles.redirect.PathRedirect;
+import io.dropwizard.bundles.redirect.RedirectBundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Environment;
@@ -58,7 +61,10 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<Bundle> getBundles() {
-        return new ArrayList<>();
+        return new ArrayList<Bundle>() {{
+            add(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/rates/swagger", "index.html"));
+            add(new RedirectBundle(new PathRedirect("/rates/swagger", "/rates/swagger/index.html?url=/rates/swagger.json")));
+        }};
     }
 
     private static List<ExceptionMapper> getExceptionMappers() {
@@ -96,6 +102,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         resourceList.add(RatesResource.class);
         resourceList.add(XmlRatesInboundResource.class);
         resourceList.add(FxRatesResource.class);
+        resourceList.add(StaticSwaggerResource.class);
         return resourceList;
     }
 }

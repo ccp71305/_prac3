@@ -11,4 +11,6 @@ public class RatesApplicationConfig extends ApplicationConfiguration {
 
     @NotBlank
     private String dynamoDBPrefix;
+
+    private boolean swaggerEnabled;
 }

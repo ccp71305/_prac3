@@ -53,3 +53,5 @@ serviceDefinitions:
     uri: http://localhost:100002 # to be overridden
 
 dynamoDBPrefix: test_
+
+swaggerEnabled: false

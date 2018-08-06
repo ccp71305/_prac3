@@ -5,6 +5,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.v1.Rates;
 import com.inttra.mercury.rates.application.RateApplicationService;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -25,6 +26,7 @@ import java.io.InputStream;
 @Slf4j
 @Consumes({MediaType.APPLICATION_JSON})
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Upload API")
 public class RatesResource {
     private final RateApplicationService rateApplicationService;
     private final XmlMapper xmlMapper;

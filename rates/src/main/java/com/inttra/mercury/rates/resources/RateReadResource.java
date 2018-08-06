@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.application.RateReadService;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -19,6 +20,7 @@ import java.util.List;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Rate read API")
 public class RateReadResource {
     private final RateReadService rateReadService;
     @Inject

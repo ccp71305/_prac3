@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.resources;
 
 
 import com.inttra.mercury.rates.api.v1.Rates;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -14,6 +15,7 @@ import javax.ws.rs.core.SecurityContext;
 
 @Path("/import")
 @Slf4j
+@Api(value = "Allocation/Ready to Book API")
 public class XmlRatesInboundResource {
 
     @POST

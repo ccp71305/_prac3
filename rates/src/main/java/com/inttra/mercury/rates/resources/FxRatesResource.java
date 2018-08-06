@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.resources;
 import com.inttra.mercury.rates.domain.model.Currency;
 import com.inttra.mercury.rates.infrastructure.FxRatesProvider;
 import com.inttra.mercury.rates.infrastructure.fxrates.FxRatesConfig;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -18,6 +19,7 @@ import java.util.Optional;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "FX API")
 public class FxRatesResource {
     private final FxRatesConfig fxRatesConfig;
     private final FxRatesProvider fxRatesProvider;
