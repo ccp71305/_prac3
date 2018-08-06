@@ -105,28 +105,13 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Override
-    public void processOutbound(Booking booking, MetaData metaData) {
+    public void processOutbound(Booking booking, MetaData inMetaData) {
         CompletableFuture.runAsync(() -> {
+            MetaData metaData = inMetaData;
             try {
-                process(booking, metaData);
-            } catch (Exception ex) {
-                log.error(ex.getMessage());
-                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
-                Contract inputContract = detail.getPayload();
-                processInternalError(inputContract,
-                        new InternalException("Error in Outbound Service", ex), null);
-                eventLogger.logCloseWorkflowEvent(metaData, false);
-
-            }
-        });
-    }
-
-    @Override
-    public void processOutbound(Booking booking) {
-        CompletableFuture.runAsync(() -> {
-            MetaData metaData = null;
-            try {
-                metaData = eventLogger.logStartRootWorkflowEvent(true);
+                if (metaData == null) {
+                    metaData = eventLogger.logStartRootWorkflowEvent(true);
+                }
                 process(booking, metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, true);
             } catch (Exception ex) {
@@ -136,6 +121,7 @@ public class OutboundServiceImpl implements OutboundService {
                 processInternalError(inputContract,
                         new InternalException("Error in Outbound Service", ex), metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, false);
+
             }
         });
     }
