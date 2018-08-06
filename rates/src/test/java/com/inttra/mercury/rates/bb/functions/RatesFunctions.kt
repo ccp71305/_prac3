@@ -1,7 +1,7 @@
 package com.inttra.mercury.rates.bb.functions
 
 import com.inttra.mercury.rates.bb.utils.XmlJacksonFactory
-import com.inttra.mercury.rates.resources.RateIngestionResponse
+import com.inttra.mercury.rates.resources.response.RateIngestionResponse
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.internal.mapping.Jackson2Mapper
@@ -17,7 +17,7 @@ object RatesFunctions {
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(ratesXml)
                 .`when`()
-                .post("/rates/import")
+                .post("/rates/xml")
                 .then()
 
         then.apply(assertBlock)

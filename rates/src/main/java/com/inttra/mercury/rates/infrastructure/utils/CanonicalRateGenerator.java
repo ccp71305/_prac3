@@ -61,7 +61,7 @@ public final class CanonicalRateGenerator {
 
         rate.setCharges(cList);
 
-        rate.setHashKey(UUID.randomUUID().toString());
+        rate.setUniqueId(UUID.randomUUID().toString());
         rate.setTransshipmentAllowed(false);
         rate.setCalculationType(CalculationType.FIXED);
 
@@ -111,13 +111,11 @@ public final class CanonicalRateGenerator {
         locationTo.setUnloCode(randomString(UPPER, 5));
 
         rate.setDestination(locationTo);
-        rate.setPortOfDischarge(locationTo);
-        rate.setPortOfLoad(locationFrom);
         rate.setOrigin(locationFrom);
 
         rate.setMoveType(MoveType.PORTTOPORT);
         rate.setTransitTimeInDays(21);
-        rate.setTradeLaneName(randomString(UPPER, 5));
+        rate.setTradeLane(randomString(UPPER, 5));
         rate.setServiceName(randomString(UPPER + DIGITS, 3));
         rate.setRateBasis(RateBasis.CONTAINER);
 
@@ -151,7 +149,7 @@ public final class CanonicalRateGenerator {
         cList.add(aCharge2);
         cList.add(aCharge3);
 
-        rate.setHashKey(UUID.randomUUID().toString());
+        rate.setUniqueId(UUID.randomUUID().toString());
         rate.setTransshipmentAllowed(false);
         aCharge1.setCost(new Money(3320.0, Currency.USD));
         rate.setCalculationType(CalculationType.FIXED);
@@ -201,13 +199,11 @@ public final class CanonicalRateGenerator {
         locationTo.setUnloCode("USNYC");
 
         rate.setDestination(locationTo);
-        rate.setPortOfDischarge(locationTo);
-        rate.setPortOfLoad(locationFrom);
         rate.setOrigin(locationFrom);
 
         rate.setMoveType(MoveType.PORTTOPORT);
         rate.setTransitTimeInDays(21);
-        rate.setTradeLaneName("EU-NA");
+        rate.setTradeLane("EU-NA");
         rate.setServiceName("AL1");
         rate.setRateBasis(RateBasis.CONTAINER);
 

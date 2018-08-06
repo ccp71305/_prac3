@@ -39,7 +39,7 @@ public class AuthClient {
     public synchronized Token getToken() {
         if (token == null || !token.isValid()) {
             try {
-                token = retryer.call(() -> generateNewToken());
+                token = retryer.call(this::generateNewToken);
             } catch (ExecutionException | RetryException e) {
                 log.error("Failed to get auth token after several attempts", e);
                 throw new RuntimeException(e);

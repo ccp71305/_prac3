@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class ViewParty {
+    private Integer id;
     private String name;
     private Integer inttraCompanyId;
     private String alias;

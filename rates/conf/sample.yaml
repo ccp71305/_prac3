@@ -39,7 +39,7 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: http://api-local.inttra.com
-    clientId: RATES_APP
+    clientId: rates_app
     clientSecret: UltraSecretKey
   - name: network-participant
     uri: http://api-local.inttra.com
@@ -50,6 +50,7 @@ serviceDefinitions:
   - name: reference-data-service
     uri: http://api-local.inttra.com
 
-dynamoDBPrefix: [name]_inttra_dev_rates_
+dynamoDbOptions:
+  tablesPrefix: [name]_inttra_dev_rates_
 
 swaggerEnabled: true

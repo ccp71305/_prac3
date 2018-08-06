@@ -31,25 +31,26 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  oauthTokenValidationUri: http://api-alpha.inttra.com/auth/validate
-  userInfoUri: http://api-alpha.inttra.com/auth/validate-user
-  userPrincipalUri: http://api-alpha.inttra.com/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 
 serviceDefinitions:
   - name: auth
-    uri: http://api-alpha.inttra.com
+    uri: https://api-alpha.inttra.com
     clientId: ${awsps:/inttra/int/rates/mercuryservices/authclientid}
     clientSecret: ${awsps:/inttra/int/rates/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: http://api-alpha.inttra.com
+    uri: https://api-alpha.inttra.com
   - name: geography
-    uri: http://api-alpha.inttra.com
+    uri: https://api-alpha.inttra.com
   - name: carrier-service
-    uri: http://api-alpha.inttra.com
+    uri: https://api-alpha.inttra.com
   - name: reference-data-service
-    uri: http://api-alpha.inttra.com
+    uri: https://api-alpha.inttra.com
 
-dynamoDBPrefix: inttra_int_rates_
+dynamoDbOptions:
+  tablesPrefix: inttra_int_rates_
 
-swaggerEnabled: false
+swaggerEnabled: true

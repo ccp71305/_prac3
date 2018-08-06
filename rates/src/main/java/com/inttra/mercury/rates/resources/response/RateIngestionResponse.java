@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.resources;
+package com.inttra.mercury.rates.resources.response;
 
 import lombok.Builder;
 import lombok.Data;

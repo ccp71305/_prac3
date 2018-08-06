@@ -1,37 +1,62 @@
 package com.inttra.mercury.rates.infrastructure.repository;
 
 
+import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
 import com.inttra.mercury.rates.infrastructure.RateRepository;
-import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
-import io.dropwizard.setup.Environment;
+import com.inttra.mercury.rates.infrastructure.dropwizard.DynamoDbOptions;
+
+import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class DynamoDbModule extends AbstractModule {
-    private final RatesApplicationConfig config;
-
-    public DynamoDbModule(RatesApplicationConfig config, Environment environment){
-        this.config = config;
-    }
-
 
     @Override
     protected void configure() {
-        final AmazonDynamoDB dynamoDbClient = AmazonDynamoDBClientBuilder.standard().build();
-
-        final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
-
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(dynamoDbClient, prefix);
-
-        DynamoDBMapper mapper = dynamoDbConfig.createMapper();
-        bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
-        bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
-        bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
-        bind(DynamoDBMapper.class).toInstance(mapper);
-
         bind(RateRepository.class).to(RateDao.class);
+    }
+
+    @Provides
+    @Singleton
+    AmazonDynamoDB createAmazonDDBClient(DynamoDbOptions dynamoDbOptions) {
+        return AmazonDynamoDBClientBuilder.standard()
+                .withEndpointConfiguration(getEndpointConfiguration(dynamoDbOptions))
+                .build();
+    }
+
+    @Provides
+    @Singleton
+    DynamoDBMapperConfig createDynamoConfig(DynamoDbOptions applicationConfig) {
+        final String prefix = (applicationConfig.getTablesPrefix() != null) ? applicationConfig.getTablesPrefix() : "";
+
+        return DynamoDBMapperConfig.builder()
+                .withTableNameOverride(withTableNamePrefix(prefix))
+                .build();
+    }
+
+    @Provides
+    @Singleton
+    DynamoDBMapper createMapper(AmazonDynamoDB dynamoDbClient, DynamoDBMapperConfig dynamoDBMapperConfig) {
+        return new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig);
+    }
+
+    @Provides
+    @Singleton
+    DynamoDB createDynamoDB(AmazonDynamoDB dynamoDbClient) {
+        return new DynamoDB(dynamoDbClient);
+    }
+
+
+    private AwsClientBuilder.EndpointConfiguration getEndpointConfiguration(DynamoDbOptions dynamoDbOptions) {
+        if (dynamoDbOptions.getServiceEndpoint() != null && dynamoDbOptions.getSigningRegion() != null) {
+            return new AwsClientBuilder.EndpointConfiguration(dynamoDbOptions.getServiceEndpoint(), dynamoDbOptions.getSigningRegion());
+        }
+        return null;
     }
 }

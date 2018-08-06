@@ -1,25 +1,24 @@
 package com.inttra.mercury.rates.bb;
 
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.client.builder.AwsClientBuilder;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.local.main.ServerRunner;
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer;
+import com.google.inject.Injector;
 import com.inttra.mercury.rates.bb.utils.SocketUtils;
+import com.inttra.mercury.rates.infrastructure.dropwizard.DynamoDbOptions;
+import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
+import com.inttra.mercury.rates.infrastructure.dropwizard.RatesBootstrapModule;
+import com.inttra.mercury.rates.infrastructure.repository.DynamoDbModule;
+import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
 import org.junit.rules.ExternalResource;
 
-import java.util.function.Consumer;
-
 public class LocalDynamoDBServerRule extends ExternalResource {
-    private final Consumer<AmazonDynamoDB> onDynamoDbReady;
     private DynamoDBProxyServer server;
     private String port;
     private String serviceEndpoint;
     private String signingRegion;
+    private Injector injector;
 
-    public LocalDynamoDBServerRule(Consumer<AmazonDynamoDB> onDynamoDbReady) {
-        this.onDynamoDbReady = onDynamoDbReady;
+    public LocalDynamoDBServerRule() {
         port = String.valueOf(SocketUtils.findFreePort());
         serviceEndpoint = "http://127.0.0.1:" + port;
         signingRegion = "us-east-1";
@@ -35,11 +34,17 @@ public class LocalDynamoDBServerRule extends ExternalResource {
             server = ServerRunner.createServerFromCommandLineArgs(localArgs);
             server.start();
 
-            AmazonDynamoDB amazonDynamoDB = AmazonDynamoDBClientBuilder.standard()
-                    .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration(serviceEndpoint, signingRegion))
-                    .withCredentials(new DefaultAWSCredentialsProviderChain())
+            DynamoDbOptions dynamoDbOptions = DynamoDbOptions.builder()
+                    .tablesPrefix("test_")
+                    .serviceEndpoint(serviceEndpoint)
+                    .signingRegion(signingRegion)
                     .build();
-            onDynamoDbReady.accept(amazonDynamoDB);
+
+            RatesApplicationConfig config = RatesApplicationConfig.builder()
+                    .dynamoDbOptions(dynamoDbOptions)
+                    .build();
+
+            injector = DynamoTableCommand.createResources(new RatesBootstrapModule(config, null), new DynamoDbModule());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -66,5 +71,9 @@ public class LocalDynamoDBServerRule extends ExternalResource {
 
     public String getSigningRegion() {
         return signingRegion;
+    }
+
+    public Injector getInjector() {
+        return injector;
     }
 }

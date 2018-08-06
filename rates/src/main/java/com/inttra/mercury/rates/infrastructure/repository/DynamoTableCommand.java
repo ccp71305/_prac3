@@ -1,15 +1,16 @@
 package com.inttra.mercury.rates.infrastructure.repository;
 
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.regions.Regions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Module;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
+import com.inttra.mercury.rates.infrastructure.dropwizard.RatesBootstrapModule;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +28,7 @@ import static java.util.stream.Collectors.toMap;
 public class DynamoTableCommand extends ConfiguredCommand<RatesApplicationConfig> {
 
     public DynamoTableCommand() {
-        super("create-table", "Create's Dynamo Tables based on dynamoDBPrefix and models.");
+        super("dynamo-create", "Create DynamoDb resources.");
     }
 
     @Override
@@ -39,33 +40,18 @@ public class DynamoTableCommand extends ConfiguredCommand<RatesApplicationConfig
     @Override
     protected void run(Bootstrap<RatesApplicationConfig> bootstrap,
                        Namespace namespace, RatesApplicationConfig config) {
-        try {
-            // DynamoDB client
-            AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
-                    .withRegion(Regions.US_EAST_1)
-                    .withCredentials(new DefaultAWSCredentialsProviderChain())
-                    .build();
-
-            final String prefix = (config.getDynamoDBPrefix() != null) ? config.getDynamoDBPrefix() : "";
-
-            final DynamoDbConfig dynamoDbConfig = new DynamoDbConfig(client, prefix);
-            Map<String, Boolean> resources = createResources(dynamoDbConfig);
-
-            log.info("Processed resources: " + resources);
-        } catch (Exception e) {
-            log.error("Unable to execute Dropwizard command", e);
-            throw e;
-        }
+        createResources(new RatesBootstrapModule(config, null), new DynamoDbModule());
     }
 
-    public static Map<String, Boolean> createResources(DynamoDbConfig dynamoDbConfig) {
-        DynamoDBMapper dynamoDBMapper = dynamoDbConfig.createMapper();
+    public static Injector createResources(Module... modules) {
+        Injector injector = Guice.createInjector(modules);
+        DynamoDBMapper dynamoDBMapper = injector.getInstance(DynamoDBMapper.class);
+        AmazonDynamoDB dynamoDB = injector.getInstance(AmazonDynamoDB.class);
 
         ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
         creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CanonicalRate.class, true));
-        AmazonDynamoDB dynamoDB = dynamoDbConfig.getClient();
 
         Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()
                 .map(createTableRequest -> {
@@ -83,7 +69,7 @@ public class DynamoTableCommand extends ConfiguredCommand<RatesApplicationConfig
 
         log.info("Create table results: " + tableNameToCreated);
 
-        return tableNameToCreated;
+        return injector;
     }
 
 

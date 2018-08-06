@@ -5,6 +5,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.v1.Rates;
 import com.inttra.mercury.rates.application.RateApplicationService;
+import com.inttra.mercury.rates.resources.response.RateIngestionResponse;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
@@ -22,24 +23,24 @@ import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.io.InputStream;
 
-@Path("/")
+@Path("/file")
 @Slf4j
 @Consumes({MediaType.APPLICATION_JSON})
 @Produces(MediaType.APPLICATION_JSON)
-@Api(value = "Upload API")
-public class RatesResource {
+@Api(value = "Rates File Upload API")
+public class RatesFileIngestionResource {
     private final RateApplicationService rateApplicationService;
     private final XmlMapper xmlMapper;
 
     @Inject
-    public RatesResource(RateApplicationService rateApplicationService, XmlMapper xmlMapper) {
+    public RatesFileIngestionResource(RateApplicationService rateApplicationService, XmlMapper xmlMapper) {
         this.rateApplicationService = rateApplicationService;
         this.xmlMapper = xmlMapper;
     }
 
     @POST
-    @Path("/upload")
     @Consumes({MediaType.MULTIPART_FORM_DATA})
+    @Produces(MediaType.APPLICATION_JSON)
     public RateIngestionResponse uploadFileWithData(@Context SecurityContext securityContext,
                                                     @FormDataParam("file") InputStream fileInputStream,
                                                     @FormDataParam("file") FormDataContentDisposition cdh) {
@@ -54,20 +55,6 @@ public class RatesResource {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
 
-        return RateIngestionResponse.builder()
-                .trackingId("trackingId")
-                .build();
-    }
-
-    @POST
-    @Path("/submit")
-    public RateIngestionResponse save(@Context SecurityContext securityContext, Rates rates) {
-        try {
-            log.debug("Received json rates " + rates);
-        } catch (Exception ex) {
-            log.error("Cannot save rate", ex);
-            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
-        }
         return RateIngestionResponse.builder()
                 .trackingId("trackingId")
                 .build();

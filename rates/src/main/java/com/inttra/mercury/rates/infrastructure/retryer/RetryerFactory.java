@@ -20,11 +20,12 @@ public final class RetryerFactory {
                 .retryIfExceptionOfType(IOException.class)
                 .retryIfRuntimeException()
                 .retryIfResult(Objects::isNull)
-                .withWaitStrategy(WaitStrategies.exponentialWait(100, 5, TimeUnit.SECONDS))
-                .withStopStrategy(StopStrategies.stopAfterDelay(30, TimeUnit.SECONDS))
+                .withWaitStrategy(WaitStrategies.exponentialWait(200, 2, TimeUnit.SECONDS))
+                .withStopStrategy(StopStrategies.stopAfterAttempt(3))
                 .withRetryListener(new RetryListener() {
                     @Override
                     public <V> void onRetry(Attempt<V> attempt) {
+                        log.info("Attempt {} with delay {}", attempt.getAttemptNumber(), attempt.getDelaySinceFirstAttempt());
                         if (attempt.hasException()) {
                             log.error(errorMessage, attempt.getExceptionCause());
                         }

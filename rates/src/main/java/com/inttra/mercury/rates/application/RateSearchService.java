@@ -7,13 +7,16 @@ import com.inttra.mercury.rates.infrastructure.utils.CanonicalRateGenerator;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.List;
+
 @Singleton
-public class RateReadService {
+public class RateSearchService {
     private final RateRepository rateRepository;
+
     @Inject
-    public RateReadService(RateRepository rateRepository) {
+    public RateSearchService(RateRepository rateRepository) {
         this.rateRepository = rateRepository;
     }
+
     public List<CanonicalRate> search(
             Integer originLocationId,
             Integer destinationLocationId,

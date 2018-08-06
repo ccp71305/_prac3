@@ -12,6 +12,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class NetworkParticipant {
+    private int id;
+
+    private Integer globalParentId;
+
     private String name;
 
     private Integer inttraCompanyId;

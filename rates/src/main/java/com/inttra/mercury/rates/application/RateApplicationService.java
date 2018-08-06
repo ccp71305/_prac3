@@ -41,9 +41,7 @@ public class RateApplicationService {
     }
 
     private boolean checkAndLogLocation(Set<String> cache, CanonicalRate rate) {
-        boolean correctUnloCodes = checkAndCache(cache, rate.getPortOfDischarge().getUnloCode())
-                && checkAndCache(cache, rate.getPortOfLoad().getUnloCode())
-                && checkAndCache(cache, rate.getDestination().getUnloCode())
+        boolean correctUnloCodes = checkAndCache(cache, rate.getDestination().getUnloCode())
                 && checkAndCache(cache, rate.getOrigin().getUnloCode());
 
         if (!correctUnloCodes) {

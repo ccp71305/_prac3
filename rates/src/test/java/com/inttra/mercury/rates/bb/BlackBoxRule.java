@@ -8,8 +8,6 @@ import com.github.tomakehurst.wiremock.standalone.JsonFileMappingsSource;
 import com.inttra.mercury.rates.RatesApplication;
 import com.inttra.mercury.rates.bb.utils.SocketUtils;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
-import com.inttra.mercury.rates.infrastructure.repository.DynamoDbConfig;
-import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
 import io.dropwizard.testing.ConfigOverride;
 import io.dropwizard.testing.junit.DropwizardAppRule;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +60,9 @@ public class BlackBoxRule implements TestRule {
         log.info("Endpoint info admin app: " + appAdminUrl);
 
         return new DropwizardAppRule<>(RatesApplication.class, "conf/apptest.yaml", Optional.empty(),
-                ConfigOverride.config("dynamoDBPrefix", TABLE_PREFIX),
+                ConfigOverride.config("dynamoDbOptions.tablesPrefix", TABLE_PREFIX),
+                ConfigOverride.config("dynamoDbOptions.serviceEndpoint", dynamoDbServerRule.getServiceEndpoint()),
+                ConfigOverride.config("dynamoDbOptions.signingRegion", dynamoDbServerRule.getSigningRegion()),
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
                 ConfigOverride.config("securityResources.userInfoUri", wireMockEndpoint + "/auth/validate-user"),
                 ConfigOverride.config("securityResources.userPrincipalUri", wireMockEndpoint + "/auth/principal"),
@@ -76,8 +76,7 @@ public class BlackBoxRule implements TestRule {
     }
 
     private LocalDynamoDBServerRule getDynamoDbServerRule() {
-        return new LocalDynamoDBServerRule((dynamoDb) ->
-                DynamoTableCommand.createResources(new DynamoDbConfig(dynamoDb, TABLE_PREFIX)));
+        return new LocalDynamoDBServerRule();
     }
 
     public String getAppUrl() {

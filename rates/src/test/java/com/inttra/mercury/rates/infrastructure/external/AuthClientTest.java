@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 public class AuthClientTest {
 
     private static final String AUTH_PATH = "/some/uri";
-    public static final String EXPECTED_RETRY_EXCEPTION_MESSAGE = "com.github.rholder.retry.RetryException: Retrying failed to complete successfully after 6 attempts.";
+    public static final String EXPECTED_RETRY_EXCEPTION_MESSAGE = "com.github.rholder.retry.RetryException: Retrying failed to complete successfully after 3 attempts.";
 
     @Mock
     private Client client;
@@ -98,10 +98,7 @@ public class AuthClientTest {
         given(client.target(anyString())).willReturn(webTarget);
         given(webTarget.request()).willReturn(invocation);
         given(invocation.header(any(), any())).will(InvocationOnMock::getMock);
-        given(invocation.get(eq(Token.class))).willAnswer((invocationMock) -> {
-            Thread.sleep(5000);
-            return null;
-        });
+        given(invocation.get(eq(Token.class))).willReturn(null);
 
         //when
         authClient.getToken();

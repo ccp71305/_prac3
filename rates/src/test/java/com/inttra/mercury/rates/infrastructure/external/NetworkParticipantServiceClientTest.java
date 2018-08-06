@@ -95,7 +95,12 @@ public class NetworkParticipantServiceClientTest {
     }
 
     private NetworkParticipant createNetworkParticipant(final int id) {
-        return new NetworkParticipant("NP" + id, id, null, "SCAC");
+        return NetworkParticipant.builder()
+                .id(id)
+                .globalParentId(id)
+                .name("NP" + id)
+                .alias("NP" + id)
+                .build();
     }
 
     private void initJerseyMocks() {

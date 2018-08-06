@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class RateOwner {
+    private Integer id;
+    private Integer globalParentId;
     private String name;
     private Integer inttraCompanyId;
     private String alias;
