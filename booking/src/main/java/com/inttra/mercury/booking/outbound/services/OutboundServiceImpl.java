@@ -105,10 +105,15 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Override
-    public void processOutbound(Booking booking, MetaData metaData) {
+    public void processOutbound(Booking booking, MetaData inMetaData) {
         CompletableFuture.runAsync(() -> {
+            MetaData metaData = inMetaData;
             try {
+                if (metaData == null) {
+                    metaData = eventLogger.logStartRootWorkflowEvent(true);
+                }
                 process(booking, metaData);
+                eventLogger.logCloseWorkflowEvent(metaData, true);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
