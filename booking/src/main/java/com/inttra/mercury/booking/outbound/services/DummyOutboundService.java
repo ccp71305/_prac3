@@ -24,11 +24,6 @@ public class DummyOutboundService implements OutboundService {
 	private static final Logger logger = LoggerFactory.getLogger(DummyOutboundService.class);
 
     @Override
-    public void processOutbound(Booking booking) {
-        logger.info("OutboundService disabled, not handling processBookingOutbound()");
-    }
-
-    @Override
     public void processOutbound(Booking booking, MetaData metaData) {
         logger.info("OutboundService disabled, not handling processBookingOutbound()");
     }

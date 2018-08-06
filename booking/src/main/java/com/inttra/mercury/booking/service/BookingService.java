@@ -211,7 +211,7 @@ public class BookingService {
             BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking());
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
             }
             return bookingResult;
         } else {
@@ -242,7 +242,7 @@ public class BookingService {
             BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking());
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
             }
             return bookingResult;
         } else {
@@ -278,7 +278,7 @@ public class BookingService {
                 BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
                 if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                     || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                    outboundService.processOutbound(bookingResult.getBooking());
+                    outboundService.processOutbound(bookingResult.getBooking(), metaData);
                 }
                 return bookingResult;
             }
@@ -308,7 +308,7 @@ public class BookingService {
         BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking());
+            outboundService.processOutbound(bookingResult.getBooking(), metaData);
         }
         return bookingResult;
     }
@@ -348,7 +348,7 @@ public class BookingService {
             BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking());
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
             }
 
             return bookingResult;
@@ -391,7 +391,7 @@ public class BookingService {
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking());
+            outboundService.processOutbound(bookingResult.getBooking(), metaData);
         }
         return bookingResult;
     }

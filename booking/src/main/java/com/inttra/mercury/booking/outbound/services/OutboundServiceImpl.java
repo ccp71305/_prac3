@@ -114,28 +114,9 @@ public class OutboundServiceImpl implements OutboundService {
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
-                        new InternalException("Error in Outbound Service", ex), null);
-                eventLogger.logCloseWorkflowEvent(metaData, false);
-
-            }
-        });
-    }
-
-    @Override
-    public void processOutbound(Booking booking) {
-        CompletableFuture.runAsync(() -> {
-            MetaData metaData = null;
-            try {
-                metaData = eventLogger.logStartRootWorkflowEvent(true);
-                process(booking, metaData);
-                eventLogger.logCloseWorkflowEvent(metaData, true);
-            } catch (Exception ex) {
-                log.error(ex.getMessage());
-                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
-                Contract inputContract = detail.getPayload();
-                processInternalError(inputContract,
                         new InternalException("Error in Outbound Service", ex), metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, false);
+
             }
         });
     }
