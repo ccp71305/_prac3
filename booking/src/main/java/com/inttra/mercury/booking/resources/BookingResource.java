@@ -1,6 +1,33 @@
 package com.inttra.mercury.booking.resources;
 
-import java.util.Collections;
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.ValidationService;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.containertracking.model.Container;
+import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
+import com.inttra.mercury.containertracking.service.ContainerTrackingService;
+
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -20,34 +47,6 @@ import javax.ws.rs.core.SecurityContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
-
-import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.booking.common.event.EventLogger;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.Address;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.service.ValidationService;
-import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.containertracking.model.Container;
-import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -415,5 +414,14 @@ public class BookingResource {
 							MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
 		}
 	}
-
+	
+	@POST
+	@Path("/containers")
+	@ApiOperation(value = "Add container tracking events")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public int addContainerTrackingEvents(@Context SecurityContext sc, List<ContainerTrackingEventMessage> payloads) throws Exception {
+		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+		payloads.forEach(x -> x.setZip("API"));
+		return containerTrackingService.addEvents(actor, payloads);
+	}
 }
