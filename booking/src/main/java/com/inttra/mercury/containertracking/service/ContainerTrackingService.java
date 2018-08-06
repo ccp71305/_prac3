@@ -1,18 +1,5 @@
 package com.inttra.mercury.containertracking.service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.ResourceBundle;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import javax.inject.Inject;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
@@ -27,6 +14,20 @@ import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.persistence.ContainerTrackingEventDao;
+
+import java.time.OffsetDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import javax.inject.Inject;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ContainerTrackingService {
 	
@@ -138,7 +139,8 @@ public class ContainerTrackingService {
 	
 	ContainerTrackingEvent newContainerTrackingEvent(InttraPrincipal actor, Audit audit, 
 			Map<String, Optional<NetworkParticipant>> byScac,
-			Map<String, Optional<Booking>> byHashKey, ContainerTrackingEventMessage payload) {
+			Map<String, Optional<Booking>> byHashKey, ContainerTrackingEventMessage payload,
+			OffsetDateTime now) {
 
 		String carrierScac = payload.getCarrierScac();
 
@@ -154,20 +156,20 @@ public class ContainerTrackingService {
 		
 		byHashKey.computeIfAbsent(hashKey, x -> getBooking(actor, carrierId, carrierReferenceNumber));
 		if (!byHashKey.containsKey(hashKey) || !byHashKey.get(hashKey).isPresent()) {
-			logger.info(String.format("Can't find booking for carrierId %s and carrierReferenceNumber %s, skipping event %s", carrierId, carrierReferenceNumber, payload));
-			return null;
+			logger.info(String.format("Can't find booking for carrierId %s and carrierReferenceNumber %s", carrierId, carrierReferenceNumber, payload));
 		}
 		
-		Booking booking = byHashKey.get(hashKey).get();
-		return new ContainerTrackingEvent(payload, booking.getExpiresOn());
+		Optional<Booking> booking = byHashKey.get(hashKey);
+		return booking.map(x -> new ContainerTrackingEvent(payload, x.getExpiresOn()))
+				.orElse(new ContainerTrackingEvent(payload, java.util.Date.from(now.plusDays(400).toInstant())));
 
 	}
 	
-	public void addEvents(InttraPrincipal actor, List<ContainerTrackingEventMessage> payloads) {
-		addEvents(actor, payloads.stream());
+	public int  addEvents(InttraPrincipal actor, List<ContainerTrackingEventMessage> payloads) {
+		return addEvents(actor, payloads.stream(), OffsetDateTime.now());
 	}
 		
-	public void addEvents(InttraPrincipal actor, Stream<ContainerTrackingEventMessage> payloads) {
+	public int addEvents(InttraPrincipal actor, Stream<ContainerTrackingEventMessage> payloads, OffsetDateTime now) {
 
 		Audit audit = new Audit(actor);
 		
@@ -176,12 +178,17 @@ public class ContainerTrackingService {
 		Map<String, Optional<Booking>> byHashKey = new HashMap<String, Optional<Booking>>();
 		
 		List<ContainerTrackingEvent> iterable = payloads
-				.map(x -> newContainerTrackingEvent(actor, audit, byScac, byHashKey, x))
+				.map(x -> newContainerTrackingEvent(actor, audit, byScac, byHashKey, x, now))
+				.filter(x -> x != null)
 				.collect(Collectors.toList());
 		
 		List<ContainerTrackingEvent> saved = containerTrackingEventDao.save(iterable);
 		
-		logger.info(String.format("Saved %d events", saved.size()));
+		int count = saved.size();
+		
+		logger.info(String.format("Saved %d events", count));
+		
+		return count;
 		
 	}
 	
