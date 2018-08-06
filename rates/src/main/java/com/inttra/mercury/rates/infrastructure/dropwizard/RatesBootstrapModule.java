@@ -3,6 +3,9 @@ package com.inttra.mercury.rates.infrastructure.dropwizard;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.rates.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.infrastructure.utils.CompactIntegerIdFactory;
+import com.inttra.mercury.rates.infrastructure.utils.RandomUniqueIdFactory;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
@@ -25,6 +28,7 @@ public final class RatesBootstrapModule extends AbstractModule {
         bind(RatesApplicationConfig.class).toInstance(config);
         bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
         bind(Clock.class).toInstance(initClock());
+        bind(UniqueIdFactory.class).to(getIdFactory());
 
         // configurable commands does not have environment
         if (environment != null) {
@@ -40,5 +44,13 @@ public final class RatesBootstrapModule extends AbstractModule {
         } else {
             return Clock.systemUTC();
         }
+    }
+
+    private Class<? extends UniqueIdFactory> getIdFactory() {
+        TestingPurposeConfig testingPurposeConfig = config.getTestingPurposeConfig();
+        if (testingPurposeConfig != null && testingPurposeConfig.isUseIntegerIdGenerator()) {
+            return CompactIntegerIdFactory.class;
+        }
+        return RandomUniqueIdFactory.class;
     }
 }

@@ -2,8 +2,9 @@ package com.inttra.mercury.rates.infrastructure.repository;
 
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -18,22 +19,29 @@ import java.util.Optional;
 
 @Slf4j
 @Singleton
-public class RateDao implements RateRepository {
+class RateDao implements RateRepository {
     private final DynamoDBMapper dynamoDBMapper;
 
     @Inject
-    public RateDao(DynamoDBMapper dynamoDBMapper) {
+    RateDao(DynamoDBMapper dynamoDBMapper) {
         this.dynamoDBMapper = dynamoDBMapper;
     }
 
     @Override
     public CanonicalRate save(CanonicalRate rate) {
-        dynamoDBMapper.save(rate);
+        try {
+            dynamoDBMapper.save(rate);
+        } catch (ConditionalCheckFailedException e) {
+            throw new StaleDataException(e);
+        }
         return rate;
     }
 
     @Override
     public List<CanonicalRate> saveAll(List<CanonicalRate> rates) {
+        rates.forEach(rate -> {
+            rate.setVersion(1);
+        });
         List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(rates);
 
         if (!failedBatches.isEmpty()) {
@@ -47,21 +55,21 @@ public class RateDao implements RateRepository {
     }
 
     @Override
-    public Optional<CanonicalRate> rateOfId(String rateId) {
-        CanonicalRate rate = dynamoDBMapper.load(CanonicalRate.class, rateId);
+    public Optional<CanonicalRate> findOne(String hashKey, String rangeKey) {
+        CanonicalRate rate = dynamoDBMapper.load(CanonicalRate.class, hashKey, rangeKey);
         return Optional.ofNullable(rate);
     }
 
     @Override
-    public List<CanonicalRate> ratesByPortPair(String pol, String pod) {
+    public List<CanonicalRate> findUpperRange(String hashKey, RangeKeyStartFrom startingRangeKey) {
         final Map<String, AttributeValue> eav = new HashMap<>();
-        eav.put(":pol", new AttributeValue().withS(pol));
-        eav.put(":pod", new AttributeValue().withS(pod));
+        eav.put(":hashKey", new AttributeValue().withS(hashKey));
+        eav.put(":rangeKey", new AttributeValue().withS(startingRangeKey.getRangeKeyPrefix()));
 
-        DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
-                .withFilterExpression("portOfLoadUnloCode = :pol and portOfDischargeUnloCode = :pod")
+        DynamoDBQueryExpression<CanonicalRate> scanExpression = new DynamoDBQueryExpression<CanonicalRate>()
+                .withKeyConditionExpression("hashKey = :hashKey and rangeKey >= :rangeKey")
                 .withExpressionAttributeValues(eav);
 
-        return dynamoDBMapper.scan(CanonicalRate.class, scanExpression);
+        return dynamoDBMapper.query(CanonicalRate.class, scanExpression);
     }
 }

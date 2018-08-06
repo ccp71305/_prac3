@@ -57,3 +57,4 @@ dynamoDbOptions:
 
 testingPurposeConfig:
   clockTime: 2018-08-06T10:15:30.001Z
+  useIntegerIdGenerator: true

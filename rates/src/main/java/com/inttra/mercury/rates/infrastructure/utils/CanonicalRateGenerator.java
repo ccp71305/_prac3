@@ -61,7 +61,6 @@ public final class CanonicalRateGenerator {
 
         rate.setCharges(cList);
 
-        rate.setUniqueId(UUID.randomUUID().toString());
         rate.setTransshipmentAllowed(false);
         rate.setCalculationType(CalculationType.FIXED);
 
@@ -149,7 +148,6 @@ public final class CanonicalRateGenerator {
         cList.add(aCharge2);
         cList.add(aCharge3);
 
-        rate.setUniqueId(UUID.randomUUID().toString());
         rate.setTransshipmentAllowed(false);
         aCharge1.setCost(new Money(3320.0, Currency.USD));
         rate.setCalculationType(CalculationType.FIXED);

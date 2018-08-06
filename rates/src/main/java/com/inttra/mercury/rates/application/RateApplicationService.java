@@ -64,12 +64,4 @@ public class RateApplicationService {
 
         return false;
     }
-
-    public List<CanonicalRate> getbyPOLandPOD(String POL, String POD) {
-        return rateRepository.ratesByPortPair(POL, POD);
-    }
-
-    public List<CanonicalRate> getAllRates() {
-        return CanonicalRateGenerator.generateListOfRates(3);
-    }
 }

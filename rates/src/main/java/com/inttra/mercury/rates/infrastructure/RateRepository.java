@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.infrastructure;
 
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.infrastructure.repository.RangeKeyStartFrom;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +11,7 @@ public interface RateRepository {
 
     List<CanonicalRate> saveAll(List<CanonicalRate> rates);
 
-    Optional<CanonicalRate> rateOfId(String rateId);
+    Optional<CanonicalRate> findOne(String hashKey, String rangeKey);
 
-    List<CanonicalRate> ratesByPortPair(String pol, String pod);
+    List<CanonicalRate> findUpperRange(String hashKey, RangeKeyStartFrom rangeKeyStart);
 }
