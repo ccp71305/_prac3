@@ -1,17 +1,25 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
 import lombok.extern.slf4j.Slf4j;
+import scala.tools.cmd.Meta;
 
 /**
  *
@@ -33,14 +41,35 @@ public class ScheduleProcessorTask {
     public void process(List<Message> messages) {
         for (Message message : messages) {
             try {
-                ScheduleExportRequest exportRequest = OBJECT_MAPPER.readValue(message.getBody(), ScheduleExportRequest.class);
-                String scac = "sudu";
-                List<String> inttraCompanyIds = new ArrayList<>();
-                oceanSchedulesOutboundProcess.exportCarrierScheduleData("sudu", inttraCompanyIds);
-            } catch (IOException ex) {
+                MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                Map<String, String> projections = extractProjections(metaData);
+                String scac = null;
+                if (projections.containsKey("scac")) {
+                    scac = projections.get("scac");
+                }
+                List<String> inttraCompanyIds = null;
+                if (projections.containsKey("inttraCompanyIds")) {
+                    String commaSeparatedInttraCompanyIds = projections.get("inttraCompanyIds");
+                    if (!Strings.isNullOrEmpty(commaSeparatedInttraCompanyIds)) {
+                        inttraCompanyIds = Lists.newArrayList(commaSeparatedInttraCompanyIds.split(","));
+                    }
+                }
+                oceanSchedulesOutboundProcess.exportCarrierScheduleData(scac, inttraCompanyIds);
+            } catch (Exception ex) {
                 Logger.getLogger(ScheduleProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
             }
 
         }
+    }
+
+    private Map<String, String> extractProjections(MetaData metaData) {
+        if (metaData == null) {
+            throw new IllegalArgumentException("No MetaData found");
+        }
+        Map<String, String> projections = metaData.getProjections();
+        if (projections == null) {
+            throw new IllegalArgumentException("No Projections found in Metadata");
+        }
+        return projections;
     }
 }

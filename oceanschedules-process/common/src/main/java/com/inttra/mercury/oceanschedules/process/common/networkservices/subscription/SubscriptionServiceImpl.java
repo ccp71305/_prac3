@@ -20,7 +20,7 @@ public class SubscriptionServiceImpl {
     private final ServiceDefinition serviceDefinition;
     private final String NETWORK_SERVICE_KEY = "subscription";
 
-    private final String MODULE_TYPE = "booking";
+    private final String MODULE_TYPE = "oceanschedules";
 
     @Inject
     public SubscriptionServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
