@@ -16,6 +16,7 @@ import java.util.Optional;
 
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class RateDaoTest {
@@ -178,8 +179,10 @@ public class RateDaoTest {
         canonicalRate2.setHashKey(rateKeyFactory.createHashKey(canonicalRate2));
         canonicalRate2.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate2));
 
-
-        rateDao.saveAll(asList(canonicalRate1, canonicalRate2));
+        //when/then
+        assertThatCode(() -> rateDao.saveAll(asList(canonicalRate1, canonicalRate2)))
+                .doesNotThrowAnyException();
+        assertThat(canonicalRate1.getRangeKey()).isNotEqualTo(canonicalRate2.getRangeKey());
     }
 
     @Test
