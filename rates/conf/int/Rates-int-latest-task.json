@@ -1,0 +1,50 @@
+ {
+    "family": "Rates-latest-dev-Task",
+    "taskRoleArn": "arn:aws:iam::081020446316:role/INTTRA-ECS-INT-Rates-Task",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "Rates-dev-Container",
+            "environment": [
+                            {
+                              "name": "s3_key",
+                              "value": "inttra-config/dev/Rates-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "int"
+                            }
+			],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3-jdk8_latest",
+             "command": [
+                          "init-s3.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 256,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+			"logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra-ecs-logs",
+				 "awslogs-region": "us-east-1",
+				 "awslogs-stream-prefix": "Rates-latest-dev-Task"
+			   }
+			}
+        }
+    ]
+ }
+
