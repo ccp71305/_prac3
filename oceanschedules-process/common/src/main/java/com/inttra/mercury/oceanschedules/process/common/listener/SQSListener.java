@@ -57,7 +57,7 @@ public class SQSListener implements Listener {
      * @throws IllegalArgumentException if the specified queueUrl is
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Consumer<List<Message>> taskProcessor, boolean exitOnEmptyQueue) {
+            String queueUrl, Consumer<List<Message>> taskProcessor, boolean exitOnEmptyQueue) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
@@ -96,7 +96,7 @@ public class SQSListener implements Listener {
             taskProcessor.accept(messages);
             logger.debug("Deleting processed messages");
             // Always delete all messages in list
-            for (Message message: messages) {
+            for (Message message : messages) {
                 logger.debug("Deleting message ID: {}", message.getMessageId());
                 sqs.deleteMessage(queueUrl, message.getReceiptHandle());
             }
