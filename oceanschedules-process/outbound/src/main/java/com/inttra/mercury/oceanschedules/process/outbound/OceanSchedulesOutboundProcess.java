@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
+import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.Function;
 import org.apache.spark.sql.Dataset;
@@ -39,8 +40,8 @@ public class OceanSchedulesOutboundProcess implements Serializable {
 
     @Inject
     public OceanSchedulesOutboundProcess(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-            NetworkParticipantServiceImpl networkParticipantServiceImpl,
-            SubscriptionServiceImpl subscriptionServiceImpl) {
+                                         NetworkParticipantServiceImpl networkParticipantServiceImpl,
+                                         SubscriptionServiceImpl subscriptionServiceImpl) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
@@ -70,11 +71,11 @@ public class OceanSchedulesOutboundProcess implements Serializable {
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(fileName);
         FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.get(0)));
-        Function filterPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
-            preference.getExportPreferenceFilter().test(row);
-            SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
-            return sparkPortPairSchedule;
+        Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
+            return setSparkPortPairSchedule(row);
         };
+        JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
+        JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule);
     }
 
     private List<Subscription> findSubscriptions(List<String> inttraCompanyIds) {
@@ -102,5 +103,42 @@ public class OceanSchedulesOutboundProcess implements Serializable {
 
     private ScheduleExportRequest buildScheduleExportRequest(Subscription subscription) {
         return null;
+    }
+
+    private static SparkPortPairSchedule setSparkPortPairSchedule(Row row) {
+        SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+        sparkPortPairSchedule.setShortenedScheduleId(row.getAs("shortenedScheduleId"));
+        sparkPortPairSchedule.setHashString(row.getAs("hashString"));
+        sparkPortPairSchedule.setInterchangeTimestamp(row.getAs("interchangeTimestamp"));
+        sparkPortPairSchedule.setActionType(row.getAs("actionType"));
+        sparkPortPairSchedule.setDocumentTimestamp(row.getAs("documentTimestamp"));
+        sparkPortPairSchedule.setScacCode(row.getAs("scacCode"));
+        sparkPortPairSchedule.setNetworkParticipantId(row.getAs("networkParticipantId"));
+        sparkPortPairSchedule.setCarrierId(row.getAs("carrierId"));
+        sparkPortPairSchedule.setCompanyName(row.getAs("companyName"));
+        sparkPortPairSchedule.setConveyanceReferenceNumber(row.getAs("conveyanceReferenceNumber"));
+        sparkPortPairSchedule.setVesselOwner(row.getAs("vesselOwner"));
+        sparkPortPairSchedule.setLloydsNumber(row.getAs("lloydsNumber"));
+        sparkPortPairSchedule.setVesselName(row.getAs("vesselName"));
+        sparkPortPairSchedule.setVoyageNumber(row.getAs("voyageNumber"));
+        sparkPortPairSchedule.setAlternateVoyageNumber(row.getAs("alternateVoyageNumber"));
+        sparkPortPairSchedule.setServiceName(row.getAs("serviceName"));
+        sparkPortPairSchedule.setLoadPortType(row.getAs("loadPortType"));
+        sparkPortPairSchedule.setLoadPortUnLocCode(row.getAs("loadPortUnLocCode"));
+        sparkPortPairSchedule.setLoadPortLocationId(row.getAs("loadPortLocationId"));
+        sparkPortPairSchedule.setLoadPortName(row.getAs("loadPortName"));
+        sparkPortPairSchedule.setLoadPortDepartureDate(row.getAs("loadPortDepartureDate"));
+        sparkPortPairSchedule.setLoadPortActualDepartureIndicator(row.getAs("loadPortActualDepartureIndicator"));
+        sparkPortPairSchedule.setLoadPortArrivalDate(row.getAs("loadPortArrivalDate"));
+        sparkPortPairSchedule.setLoadPortActualArrivalIndicator(row.getAs("loadPortActualArrivalIndicator"));
+        sparkPortPairSchedule.setDestinationPortType(row.getAs("destinationPortType"));
+        sparkPortPairSchedule.setDestinationPortUnLocCode(row.getAs("destinationPortUnLocCode"));
+        sparkPortPairSchedule.setDestinationPortLocationId(row.getAs("destinationPortLocationId"));
+        sparkPortPairSchedule.setDestinationPortName(row.getAs("destinationPortName"));
+        sparkPortPairSchedule.setDestinationPortDepartureDate(row.getAs("destinationPortDepartureDate"));
+        sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(row.getAs("destinationPortActualDepartureIndicator"));
+        sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
+        sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
+        return sparkPortPairSchedule;
     }
 }
