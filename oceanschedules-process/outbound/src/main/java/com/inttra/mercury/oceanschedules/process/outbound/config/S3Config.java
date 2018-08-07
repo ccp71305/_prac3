@@ -13,7 +13,7 @@ public class S3Config implements Serializable {
     private String s3Bucket;
 
     @JsonProperty
-    private String s3File;
+    private String s3InputPath;
 
     @JsonProperty
     private String s3OutputBucket;

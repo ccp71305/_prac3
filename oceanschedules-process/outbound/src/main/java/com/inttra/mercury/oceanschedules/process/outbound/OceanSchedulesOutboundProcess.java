@@ -1,20 +1,27 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaSparkContext;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Encoders;
+import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.types.StructType;
 
 @Slf4j
 public class OceanSchedulesOutboundProcess implements Serializable {
@@ -23,11 +30,15 @@ public class OceanSchedulesOutboundProcess implements Serializable {
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private final SubscriptionServiceImpl subscriptionServiceImpl;
+    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+    private static final String BACK_SLASH = "/";
+    private static final String STAR = "*";
+
 
     @Inject
     public OceanSchedulesOutboundProcess(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-            NetworkParticipantServiceImpl networkParticipantServiceImpl,
-            SubscriptionServiceImpl subscriptionServiceImpl) {
+                                         NetworkParticipantServiceImpl networkParticipantServiceImpl,
+                                         SubscriptionServiceImpl subscriptionServiceImpl) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
@@ -41,20 +52,21 @@ public class OceanSchedulesOutboundProcess implements Serializable {
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
     }
 
-    public void exportCarrierScheduleData(String scac, List<String> inttraCompanyIds) {
-        if (scac != null) {
+    public void exportCarrierScheduleData(String scac, List<String> inttraCompanyIds, String processDate) {
+        if (scac != null && processDate != null) {
             List<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
             List<ScheduleExportRequest> exportRequests = buildScheduleExportRequests(subscriptions);
-            loadOsData(exportRequests);
+            loadOsData(exportRequests, scac, processDate);
             log.info("Process Started");
         }
     }
 
-    private void loadOsData(List<ScheduleExportRequest> scheduleExportRequests) {
-        String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + "/" + oceanSchedulesOutboundProcessorConfiguration.
-                getS3Config().getS3File();
+    private void loadOsData(List<ScheduleExportRequest> scheduleExportRequests, String scac, String processDate) {
+        String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
+                getS3Config().getS3InputPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
         JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
+        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(fileName);
     }
 
     private List<Subscription> findSubscriptions(List<String> inttraCompanyIds) {

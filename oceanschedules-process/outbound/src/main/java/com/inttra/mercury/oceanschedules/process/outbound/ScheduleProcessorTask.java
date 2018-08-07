@@ -39,7 +39,8 @@ public class ScheduleProcessorTask {
                 Map<String, String> projections = extractProjections(metaData);
                 String scac = extractScac(projections);
                 List<String> inttraCompanyIds = extractInttraCompanyIds(projections);
-                oceanSchedulesOutboundProcess.exportCarrierScheduleData(scac, inttraCompanyIds);
+                String processDate = extractProcessDate(projections);
+                oceanSchedulesOutboundProcess.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
                 Logger.getLogger(ScheduleProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
             }
@@ -75,5 +76,13 @@ public class ScheduleProcessorTask {
             throw new IllegalArgumentException("No Projections found in Metadata");
         }
         return projections;
+    }
+
+    private String extractProcessDate(Map<String, String> projections) {
+        String processDate = null;
+        if(projections.containsKey("processDate")) {
+            processDate = projections.get("processDate");
+        }
+        return processDate;
     }
 }
