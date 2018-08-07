@@ -86,6 +86,13 @@ public class OceanSchedulesOutboundProcess implements Serializable {
     }
 
     private List<ScheduleExportRequest> buildScheduleExportRequests(List<Subscription> subscriptions) {
+        subscriptions.stream().map((Subscription subscription) -> {
+            return buildScheduleExportRequest(subscription);
+        }).filter(Objects::nonNull).collect(Collectors.toList());
+        return null;
+    }
+
+    private ScheduleExportRequest buildScheduleExportRequest(Subscription subscription) {
         return null;
     }
 }
