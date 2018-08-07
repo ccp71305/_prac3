@@ -21,7 +21,7 @@ public class LocalDynamoDBServerRule extends ExternalResource {
     public LocalDynamoDBServerRule() {
         port = String.valueOf(SocketUtils.findFreePort());
         serviceEndpoint = "http://127.0.0.1:" + port;
-        signingRegion = "us-east-1";
+        signingRegion = "us-east-x";
         // This one should be copied during test-compile time. If project's basedir does not contains a folder
         // named 'native-libs' please try '$ mvn clean install' from command line first
         System.setProperty("sqlite4java.library.path", "native-libs");

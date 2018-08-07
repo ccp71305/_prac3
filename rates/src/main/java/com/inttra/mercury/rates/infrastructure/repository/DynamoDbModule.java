@@ -1,6 +1,10 @@
 package com.inttra.mercury.rates.infrastructure.repository;
 
 
+import com.amazonaws.auth.AWSCredentialsProvider;
+import com.amazonaws.auth.AWSStaticCredentialsProvider;
+import com.amazonaws.auth.BasicAWSCredentials;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
@@ -26,6 +30,7 @@ public class DynamoDbModule extends AbstractModule {
     @Singleton
     AmazonDynamoDB createAmazonDDBClient(DynamoDbOptions dynamoDbOptions) {
         return AmazonDynamoDBClientBuilder.standard()
+                .withCredentials(getCredentialsProvider(dynamoDbOptions))
                 .withEndpointConfiguration(getEndpointConfiguration(dynamoDbOptions))
                 .build();
     }
@@ -58,5 +63,12 @@ public class DynamoDbModule extends AbstractModule {
             return new AwsClientBuilder.EndpointConfiguration(dynamoDbOptions.getServiceEndpoint(), dynamoDbOptions.getSigningRegion());
         }
         return null;
+    }
+
+    private AWSCredentialsProvider getCredentialsProvider(DynamoDbOptions dynamoDbOptions) {
+        if (dynamoDbOptions.getServiceEndpoint() != null && dynamoDbOptions.getSigningRegion() != null) {
+            return new AWSStaticCredentialsProvider(new BasicAWSCredentials("fake", "fake"));
+        }
+        return new DefaultAWSCredentialsProviderChain();
     }
 }
