@@ -6,6 +6,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.FutureDepartureDatePreference;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 
 import java.io.Serializable;
@@ -17,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaSparkContext;
+import org.apache.spark.api.java.function.Function;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
@@ -34,11 +37,10 @@ public class OceanSchedulesOutboundProcess implements Serializable {
     private static final String BACK_SLASH = "/";
     private static final String STAR = "*";
 
-
     @Inject
     public OceanSchedulesOutboundProcess(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                                         NetworkParticipantServiceImpl networkParticipantServiceImpl,
-                                         SubscriptionServiceImpl subscriptionServiceImpl) {
+            NetworkParticipantServiceImpl networkParticipantServiceImpl,
+            SubscriptionServiceImpl subscriptionServiceImpl) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
@@ -67,6 +69,12 @@ public class OceanSchedulesOutboundProcess implements Serializable {
         JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(fileName);
+        FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.get(0)));
+        Function filterPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
+            preference.getExportPreferenceFilter().test(row);
+            SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+            return sparkPortPairSchedule;
+        };
     }
 
     private List<Subscription> findSubscriptions(List<String> inttraCompanyIds) {
