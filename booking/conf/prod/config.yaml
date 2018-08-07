@@ -74,7 +74,7 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking-prod                      # Optional. Defaults to (empty)
+        - booking:prod                      # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
       #prefix: inttra.prod.booking          # Optional. Defaults to (none).
