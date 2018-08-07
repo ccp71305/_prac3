@@ -9,12 +9,10 @@ import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesO
 import com.inttra.mercury.oceanschedules.process.outbound.preference.FutureDepartureDatePreference;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
@@ -40,8 +38,8 @@ public class OceanSchedulesOutboundProcess implements Serializable {
 
     @Inject
     public OceanSchedulesOutboundProcess(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                                         NetworkParticipantServiceImpl networkParticipantServiceImpl,
-                                         SubscriptionServiceImpl subscriptionServiceImpl) {
+            NetworkParticipantServiceImpl networkParticipantServiceImpl,
+            SubscriptionServiceImpl subscriptionServiceImpl) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
@@ -72,10 +70,18 @@ public class OceanSchedulesOutboundProcess implements Serializable {
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(fileName);
         FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.get(0)));
         Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
-            return setSparkPortPairSchedule(row);
+            SparkPortPairSchedule portPair = setSparkPortPairSchedule(row);
+            boolean withinPreferences = preference.getExportPreferenceFilter().test(portPair);
+            if (withinPreferences) {
+                return portPair;
+            } else {
+                return null;
+            }
         };
         JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
-        JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule);
+        System.out.println("count of total port pairs - " + javaRDD.count());
+        JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+        System.out.println("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
     }
 
     private List<Subscription> findSubscriptions(List<String> inttraCompanyIds) {
