@@ -8,13 +8,15 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.subscrip
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.FutureDepartureDatePreference;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_ARRIVAL_DATE;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OS_OUTBOUND_CARRIERS;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.io.Serializable;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -58,19 +60,19 @@ public class ExportService implements Serializable {
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
     }
 
-    public void exportCarrierScheduleData(String scac, List<String> inttraCompanyIds, String processDate) {
+    public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String processDate) {
         if (scac != null && processDate != null) {
-            List<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
-            List<ScheduleExportRequest> exportRequests = buildScheduleExportRequests(subscriptions);
+            Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
+            Set<ScheduleExportRequest> exportRequests = buildScheduleExportRequests(scac, subscriptions);
             loadOsData(exportRequests, scac, processDate);
             log.info("Process Started");
         }
     }
 
-    private void loadOsData(List<ScheduleExportRequest> scheduleExportRequests, String scac, String processDate) {
+    private void loadOsData(Set<ScheduleExportRequest> scheduleExportRequests, String scac, String processDate) {
         String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
                 getS3Config().getS3InputPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
-        FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.get(0)));
+        FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.iterator().next()));
         Predicate<SparkPortPairSchedule> predicate = preference.getExportPreferenceFilter();
         JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
@@ -91,8 +93,8 @@ public class ExportService implements Serializable {
         System.out.println("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
     }
 
-    private List<Subscription> findSubscriptions(List<String> inttraCompanyIds) {
-        List<Subscription> subscriptions;
+    private Set<Subscription> findSubscriptions(Set<String> inttraCompanyIds) {
+        Set<Subscription> subscriptions;
         if (inttraCompanyIds == null || inttraCompanyIds.isEmpty()) {
             subscriptions = subscriptionServiceImpl.getAllSubscriptions();
         } else {
@@ -101,28 +103,37 @@ public class ExportService implements Serializable {
                         return subscriptionServiceImpl.getIndividualSubscription(inttraCompanyId);
                     })
                     .filter(Objects::nonNull)
-                    .flatMap((List<Subscription> subscriptionLists) -> subscriptionLists.stream())
-                    .collect(Collectors.toList());
+                    .flatMap((Set<Subscription> subscriptionSets) -> subscriptionSets.stream())
+                    .collect(Collectors.toSet());
         }
         return subscriptions;
     }
 
-    private List<ScheduleExportRequest> buildScheduleExportRequests(List<Subscription> subscriptions) {
+    private Set<ScheduleExportRequest> buildScheduleExportRequests(String scac, Set<Subscription> subscriptions) {
         return subscriptions.stream().map((Subscription subscription) -> {
-            return buildScheduleExportRequest(subscription);
-        }).filter(Objects::nonNull).collect(Collectors.toList());
+            return buildScheduleExportRequest(scac, subscription);
+        }).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
-    private ScheduleExportRequest buildScheduleExportRequest(Subscription subscription) {
+    private ScheduleExportRequest buildScheduleExportRequest(String scac, Subscription subscription) {
         if (subscription == null) {
             return null;
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
         if (preferencesMap != null && preferencesMap.containsKey(OS_OUTBOUND_CARRIERS.getName())) {
-            List<String> outBoundCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OS_OUTBOUND_CARRIERS.getName());
+            Set<String> outBoundCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OS_OUTBOUND_CARRIERS.getName());
+            if (outBoundCarriers != null && !outBoundCarriers.isEmpty()) {
+                String carrierFound = outBoundCarriers.stream().filter((outBoundCarrier) -> scac.equalsIgnoreCase(outBoundCarrier)).findFirst().orElse(null);
+                if (carrierFound != null) {
+                    ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
+                    scheduleExportRequest.setIncludeCarrierScacs(outBoundCarriers);
+                    scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
+                    scheduleExportRequest.setAcceptFutureArrivalDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_ARRIVAL_DATE.getName()));
+                    return scheduleExportRequest;
+                }
+            }
         }
-        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        return scheduleExportRequest;
+        return null;
     }
 
     private static SparkPortPairSchedule setSparkPortPairSchedule(Row row) {

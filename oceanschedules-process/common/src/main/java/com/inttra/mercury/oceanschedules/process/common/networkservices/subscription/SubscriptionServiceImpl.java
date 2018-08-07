@@ -7,7 +7,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
-import java.util.List;
+import java.util.Set;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
@@ -30,16 +30,16 @@ public class SubscriptionServiceImpl {
     }
 
     @ExternalCall
-    public List<Subscription> getIndividualSubscription(String inttraCompanyId) {
+    public Set<Subscription> getIndividualSubscription(String inttraCompanyId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        return client.get(serviceUri + BACK_SLASH + inttraCompanyId, params, new GenericType<List<Subscription>>() {
+        return client.get(serviceUri + BACK_SLASH + inttraCompanyId, params, new GenericType<Set<Subscription>>() {
         });
     }
 
     @ExternalCall
-    public List<Subscription> getAllSubscriptions() {
+    public Set<Subscription> getAllSubscriptions() {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        return client.get(serviceUri, params, new GenericType<List<Subscription>>() {
+        return client.get(serviceUri, params, new GenericType<Set<Subscription>>() {
         });
     }
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatte
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,7 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 Map<String, String> projections = extractProjections(metaData);
                 String scac = extractScac(projections);
-                List<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, "inttraCompanyIds");
+                Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, "inttraCompanyIds");
                 String processDate = extractProcessDate(projections);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {

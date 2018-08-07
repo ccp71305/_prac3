@@ -1,13 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.outbound.formatter;
 
 import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  *
@@ -29,14 +29,21 @@ public class DataFormatter {
         return LocalDateTime.parse(portPairDate, EXPORT_PREFERENCE_DATE_TIME_FORMATTER);
     }
 
-    public static List<String> extractCommaSeparatedValueFromMap(Map<String, String> map, String key) {
-        List<String> values = null;
+    public static Set<String> extractCommaSeparatedValueFromMap(Map<String, String> map, String key) {
+        Set<String> values = null;
         if (map.containsKey(key)) {
             String commaSeparatedValues = map.get(key);
             if (!Strings.isNullOrEmpty(commaSeparatedValues)) {
-                values = Lists.newArrayList(commaSeparatedValues.split(","));
+                values = Sets.newHashSet(commaSeparatedValues.split(","));
             }
         }
         return values;
+    }
+
+    public static Boolean extractBooleanValue(Map<String, String> preferencesMap, String key) {
+        if (preferencesMap.containsKey(key)) {
+            return Boolean.parseBoolean(preferencesMap.get(key));
+        }
+        return null;
     }
 }
