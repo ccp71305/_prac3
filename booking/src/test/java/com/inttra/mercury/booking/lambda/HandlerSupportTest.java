@@ -7,7 +7,6 @@ import org.testng.annotations.Test;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
-import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNSRecord;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -21,10 +20,7 @@ public class HandlerSupportTest {
 		SNS sns = Mockito.mock(SNS.class);
 		Mockito.when(sns.getMessage()).thenReturn(TestSupport.getResourceAsString("dynamo_lambda.json"));
 		
-		SNSRecord snsRecord = Mockito.mock(SNSRecord.class);
-		Mockito.when(snsRecord.getSNS()).thenReturn(sns);
-		
-		DynamodbEvent dynamoDbEvent = HandlerSupport.extractEvent(HandlerSupport.newObjectMapper(), snsRecord);
+		DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(HandlerSupport.newObjectMapper(), sns);
 		
 		Assert.assertNotNull(dynamoDbEvent);
 		Assert.assertNotNull(dynamoDbEvent.getRecords());
@@ -46,10 +42,7 @@ public class HandlerSupportTest {
 		SNS sns = Mockito.mock(SNS.class);
 		Mockito.when(sns.getMessage()).thenReturn(TestSupport.getResourceAsString("dynamo_lambda.json"));
 		
-		SNSRecord snsRecord = Mockito.mock(SNSRecord.class);
-		Mockito.when(snsRecord.getSNS()).thenReturn(sns);
-		
-		DynamodbEvent dynamoDbEvent = HandlerSupport.extractEvent(HandlerSupport.newObjectMapper(), snsRecord);
+		DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(HandlerSupport.newObjectMapper(), sns);
 		
 		Assert.assertNotNull(dynamoDbEvent);
 		Assert.assertNotNull(dynamoDbEvent.getRecords());
