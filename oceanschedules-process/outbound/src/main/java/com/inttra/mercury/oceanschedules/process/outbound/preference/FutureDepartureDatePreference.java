@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.outbound.formatter.DateHandler;
+import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
@@ -38,7 +38,7 @@ public class FutureDepartureDatePreference implements
         if (acceptFutureDepartureDate == null || acceptFutureDepartureDate) {
             return true;
         }
-        LocalDateTime loadPortDepartureDate = DateHandler.parsePortPairDateString(schedulePortPair.getLoadPortDepartureDate());
+        LocalDateTime loadPortDepartureDate = DataFormatter.parsePortPairDateString(schedulePortPair.getLoadPortDepartureDate());
         if (scheduleProcessingStartTime != null && scheduleProcessingStartTime.isAfter(loadPortDepartureDate)) {
             return true;
         } else {

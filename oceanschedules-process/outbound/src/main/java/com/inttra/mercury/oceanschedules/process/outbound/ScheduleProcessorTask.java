@@ -4,10 +4,9 @@ import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +37,7 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 Map<String, String> projections = extractProjections(metaData);
                 String scac = extractScac(projections);
-                List<String> inttraCompanyIds = extractInttraCompanyIds(projections);
+                List<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, "inttraCompanyIds");
                 String processDate = extractProcessDate(projections);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
@@ -46,17 +45,6 @@ public class ScheduleProcessorTask {
             }
 
         }
-    }
-
-    private List<String> extractInttraCompanyIds(Map<String, String> projections) {
-        List<String> inttraCompanyIds = null;
-        if (projections.containsKey("inttraCompanyIds")) {
-            String commaSeparatedInttraCompanyIds = projections.get("inttraCompanyIds");
-            if (!Strings.isNullOrEmpty(commaSeparatedInttraCompanyIds)) {
-                inttraCompanyIds = Lists.newArrayList(commaSeparatedInttraCompanyIds.split(","));
-            }
-        }
-        return inttraCompanyIds;
     }
 
     private String extractScac(Map<String, String> projections) {

@@ -6,8 +6,9 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.FutureDepartureDatePreference;
-import com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OS_OUTBOUND_CARRIERS;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.io.Serializable;
@@ -107,18 +108,19 @@ public class ExportService implements Serializable {
     }
 
     private List<ScheduleExportRequest> buildScheduleExportRequests(List<Subscription> subscriptions) {
-        subscriptions.stream().map((Subscription subscription) -> {
+        return subscriptions.stream().map((Subscription subscription) -> {
             return buildScheduleExportRequest(subscription);
         }).filter(Objects::nonNull).collect(Collectors.toList());
-        return null;
     }
 
     private ScheduleExportRequest buildScheduleExportRequest(Subscription subscription) {
         if (subscription == null) {
             return null;
         }
-        Map<String, String> preferences = subscription.getPreferences();
-        preferences.containsKey(OceanSchedulesOutboundPreference.OS_OUTBOUND_CARRIERS.getName());
+        Map<String, String> preferencesMap = subscription.getPreferences();
+        if (preferencesMap != null && preferencesMap.containsKey(OS_OUTBOUND_CARRIERS.getName())) {
+            List<String> outBoundCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OS_OUTBOUND_CARRIERS.getName());
+        }
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         return scheduleExportRequest;
     }
