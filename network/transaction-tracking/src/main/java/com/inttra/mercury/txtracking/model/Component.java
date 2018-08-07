@@ -17,6 +17,7 @@ public class Component {
     private List<Annotation> exceptions;
     private String startRunEventId;
     private String endRunEventId;
+    private String workspaceFileUrl;
     private List<KeyValue> tokens = new ArrayList<>();
 
     public void addTokens(KeyValue keyValue) {

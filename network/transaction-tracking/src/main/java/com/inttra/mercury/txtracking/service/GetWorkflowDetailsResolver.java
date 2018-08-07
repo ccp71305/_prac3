@@ -4,6 +4,7 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
+import com.google.inject.Inject;
 import com.inttra.mercury.txtracking.model.Annotations;
 import com.inttra.mercury.txtracking.model.Component;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
@@ -26,6 +27,12 @@ import java.util.stream.Collectors;
 
 @Log4j
 public class GetWorkflowDetailsResolver {
+    private S3SignatureService s3SignatureService;
+
+    @Inject
+    public GetWorkflowDetailsResolver(S3SignatureService s3SignatureService) {
+        this.s3SignatureService = s3SignatureService;
+    }
 
     private static String read(InputStream input) throws IOException {
         try (BufferedReader buffer = new BufferedReader(new InputStreamReader(input))) {
@@ -96,8 +103,16 @@ public class GetWorkflowDetailsResolver {
         Map map = (Map) hit.source.get(EventStoreConstants.META_DATA);
         if (map == null) {
             det.setExitStatus(EventStoreConstants.SUCCESS_EXIT_STATUS);
-        } else
+        } else {
             det.setExitStatus((String) map.get("exitStatus"));
+            String preSignedUrl = "";
+            try {
+                preSignedUrl = s3SignatureService.getPresignedUrl((String) map.get("bucket"), (String) map.get("fileName"));
+            } catch (Exception ex) {
+                log.error("Exception in S3 URL Signature " + ex);
+            }
+            det.setWorkspaceFileUrl(preSignedUrl);
+        }
 
         if ("failure".equals(det.getExitStatus())) {
             try {

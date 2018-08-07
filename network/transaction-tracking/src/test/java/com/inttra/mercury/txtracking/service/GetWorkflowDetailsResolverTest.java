@@ -4,6 +4,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.skyscreamer.jsonassert.JSONAssert;
 
@@ -14,14 +15,16 @@ import java.util.stream.Collectors;
 @RunWith(MockitoJUnitRunner.class)
 public class GetWorkflowDetailsResolverTest {
 
+    @Mock
+    private GetWorkflowDetailsResolver getWorkflowDetailsResolver;
+
     @Test
     public void shouldIncludeWorkflowInESRequest() throws Exception {
         //given
         GetWorkflowDetailsRequest request = new GetWorkflowDetailsRequest("workflowId");
-        GetWorkflowDetailsResolver resolver = new GetWorkflowDetailsResolver();
 
         //when
-        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowDetails(request);
+        SearchSourceBuilder searchSourceBuilder = getWorkflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);
 
         //then
         JSONAssert.assertEquals(getFileContents("GetWorkflowDetails.json"), searchSourceBuilder.toString(), true);

@@ -16,6 +16,7 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,11 +32,15 @@ public class TxTrackingService {
     private final GetEventDetailsResolver eventDetailsResolver;
 
     @Inject
-    public TxTrackingService(JestClient client) {
+    public TxTrackingService(JestClient client,
+                             GetWorkflowsResolver workflowResolver,
+                             GetWorkflowDetailsResolver workflowDetailsResolver,
+                             GetEventDetailsResolver eventDetailsResolver
+    ) {
         this.client = client;
-        this.workflowResolver = new GetWorkflowsResolver();
-        this.workflowDetailsResolver = new GetWorkflowDetailsResolver();
-        this.eventDetailsResolver = new GetEventDetailsResolver();
+        this.workflowResolver = workflowResolver;
+        this.workflowDetailsResolver = workflowDetailsResolver;
+        this.eventDetailsResolver = eventDetailsResolver;
     }
 
     public GetWorkflowsResult getWorkflows(GetWorkflowsRequest getWorkflowsRequest) {
@@ -64,8 +69,10 @@ public class TxTrackingService {
         SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
         List<Component> res = workflowDetailsResolver.buildGetWorkflowDetails(results);
 
-        workflowSummaryMap.put("components", res);
-        workflowDetailsResult.setWorkflow(workflowSummaryMap);
+        LinkedHashMap orderedMap = new LinkedHashMap();
+        orderedMap.putAll(workflowSummaryMap);
+        orderedMap.put("components", res);
+        workflowDetailsResult.setWorkflow(orderedMap);
         return workflowDetailsResult;
     }
 
@@ -101,5 +108,4 @@ public class TxTrackingService {
     private String getAggIndexNamePattern() {
         return TX_TRACKING_AGG_INDEX + "-*";
     }
-
 }
