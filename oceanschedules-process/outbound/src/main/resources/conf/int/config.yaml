@@ -5,11 +5,11 @@ s3Config:
   s3OutputPath: os/staging
 
 sparkConfig:
-  executorInstances: 4
+  executorInstances: 2
   executorCores: 5
-  executorMemory: 10g
-  driverMemory: 10g
-  driverMaxResultSize: 5g
+  executorMemory: 50g
+  driverMemory: 50g
+  driverMaxResultSize: 30g
   dynamicAllocation: false
 
 
@@ -24,7 +24,7 @@ serviceDefinitions:
   - name: network-participant
     uri: https://api-alpha.inttra.com
 
-inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/pritesh_dev_sqs_ce_outbound_pu
+inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_outbound
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
 exitOnEmptyQueue: true
