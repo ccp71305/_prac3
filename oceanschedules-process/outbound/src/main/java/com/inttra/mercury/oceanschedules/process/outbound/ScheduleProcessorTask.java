@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
+import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,10 +26,10 @@ public class ScheduleProcessorTask {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
-    private final OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess;
+    private final ExportService oceanSchedulesOutboundProcess;
 
     @Inject
-    public ScheduleProcessorTask(OceanSchedulesOutboundProcess oceanSchedulesOutboundProcess) {
+    public ScheduleProcessorTask(ExportService oceanSchedulesOutboundProcess) {
         this.oceanSchedulesOutboundProcess = oceanSchedulesOutboundProcess;
     }
 
