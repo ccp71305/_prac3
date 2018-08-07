@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.model.Sched
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
@@ -19,6 +20,7 @@ import org.apache.spark.SparkContext;
 import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.Function;
+import org.apache.spark.broadcast.Broadcast;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
@@ -32,9 +34,9 @@ public class OceanSchedulesOutboundProcess implements Serializable {
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private final SubscriptionServiceImpl subscriptionServiceImpl;
-    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
-    private static final String BACK_SLASH = "/";
-    private static final String STAR = "*";
+    private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+    private final static String BACK_SLASH = "/";
+    private final static String STAR = "*";
 
     @Inject
     public OceanSchedulesOutboundProcess(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -65,13 +67,15 @@ public class OceanSchedulesOutboundProcess implements Serializable {
     private void loadOsData(List<ScheduleExportRequest> scheduleExportRequests, String scac, String processDate) {
         String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
                 getS3Config().getS3InputPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
+        FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.get(0)));
+        Predicate<SparkPortPairSchedule> predicate = preference.getExportPreferenceFilter();
         JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(fileName);
-        FutureDepartureDatePreference preference = new FutureDepartureDatePreference(new ScheduleExportSummary(scheduleExportRequests.get(0)));
+        Broadcast<Predicate<SparkPortPairSchedule>> predicateBroadcast = jsc.broadcast(predicate);
         Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
             SparkPortPairSchedule portPair = setSparkPortPairSchedule(row);
-            boolean withinPreferences = preference.getExportPreferenceFilter().test(portPair);
+            boolean withinPreferences = predicateBroadcast.value().test(portPair);
             if (withinPreferences) {
                 return portPair;
             } else {
