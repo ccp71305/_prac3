@@ -88,7 +88,9 @@ public class PTUIUserMgmtService {
         Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(MediaType.APPLICATION_JSON).put(requestEntity);
 
         if (!(response.getStatus() == 200)) {
-            throw new WebApplicationException(response.getStatus());
+            int responseStatus = response.getStatus();
+            response.close();
+            throw new WebApplicationException(responseStatus);
         }
 
         PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
@@ -121,7 +123,9 @@ public class PTUIUserMgmtService {
             return userRoles;
         } else {
             log.error("Legacy Roles Access Error", response);
-            throw new WebApplicationException(response.getStatus());
+            int responseStatus = response.getStatus();
+            response.close();
+            throw new WebApplicationException(responseStatus);
         }
     }
 
@@ -144,8 +148,12 @@ public class PTUIUserMgmtService {
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);
 
         if (!(response.getStatus() == 200)) {
-            throw new WebApplicationException(response.getStatus());
+            int responseStatus = response.getStatus();
+            response.close();
+            throw new WebApplicationException(responseStatus);
         }
+
+        response.close();
     }
 
     private void validateToken() {
@@ -171,7 +179,9 @@ public class PTUIUserMgmtService {
         Entity requestEntity = Entity.entity(request, MediaType.APPLICATION_JSON);
         Response response = invocationBuilder.accept(MediaType.APPLICATION_JSON).post(requestEntity);
         if (!(response.getStatus() == 200)) {
-            throw new WebApplicationException(response.getStatus());
+            int responseStatus = response.getStatus();
+            response.close();
+            throw new WebApplicationException(responseStatus);
         }
         Token token = response.readEntity(Token.class);
         this.accessToken = token.getAccessToken();
@@ -187,8 +197,11 @@ public class PTUIUserMgmtService {
                 .header("rootPath", "network")
                 .get();
         if (!(response.getStatus() == 200)) {
-            throw new WebApplicationException(response.getStatus());
+            int responseStatus = response.getStatus();
+            response.close();
+            throw new WebApplicationException(responseStatus);
         }
+        response.close();
     }
 
 }
