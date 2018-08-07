@@ -77,7 +77,7 @@ metrics:
         - booking-prod                      # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.prod.booking          # Optional. Defaults to (none).
+      #prefix: inttra.prod.booking          # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
