@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
-import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,11 +8,11 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,11 +25,11 @@ public class ScheduleProcessorTask {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
-    private final ExportService oceanSchedulesOutboundProcess;
+    private final ExportService exportService;
 
     @Inject
     public ScheduleProcessorTask(ExportService oceanSchedulesOutboundProcess) {
-        this.oceanSchedulesOutboundProcess = oceanSchedulesOutboundProcess;
+        this.exportService = oceanSchedulesOutboundProcess;
     }
 
     public void process(List<Message> messages) {
@@ -41,7 +40,7 @@ public class ScheduleProcessorTask {
                 String scac = extractScac(projections);
                 List<String> inttraCompanyIds = extractInttraCompanyIds(projections);
                 String processDate = extractProcessDate(projections);
-                oceanSchedulesOutboundProcess.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
+                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
                 Logger.getLogger(ScheduleProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
             }
@@ -81,7 +80,7 @@ public class ScheduleProcessorTask {
 
     private String extractProcessDate(Map<String, String> projections) {
         String processDate = null;
-        if(projections.containsKey("processDate")) {
+        if (projections.containsKey("processDate")) {
             processDate = projections.get("processDate");
         }
         return processDate;
