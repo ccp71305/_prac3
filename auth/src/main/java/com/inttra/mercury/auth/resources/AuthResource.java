@@ -51,6 +51,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AuthResource {
 
+    public static final String USER_STATUS_ACTIVE = "ACTIVE";
     private static final String CLIENT_CREDENTIALS = "client_credentials";
     private static final String SESSION_KEY = "session_key";
     private static final String PASSWORD = "password";
@@ -315,6 +316,9 @@ public class AuthResource {
                 }
                 case AdminUserSwitch: { // Admin capability to switch to any user of any company
                     User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
+                    if (!switchUser.getUserStatus().equals(USER_STATUS_ACTIVE)) {
+                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    }
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
                 }
                 case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles) + Any Company if INTTRA SUDO ADMIN
@@ -373,7 +377,7 @@ public class AuthResource {
 
         if (inttraUser.isLegacyUser()) {
             List<String> migratedModules = userService.getMigratedModulesForCompany(inttraUser.getCompanyId());
-            if (migratedModules.contains("Booking")) {
+            if (migratedModules.contains("Booking") || inttraUser.getCompanyId().equals(1000)) {
                 token.setForceSecurityUpgrade(true);
             }
         }
