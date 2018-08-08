@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -54,6 +55,8 @@ public class RequestAmendEmailVariablesConverter {
 
         vars.put("ShowTransshipmentDetails", vars.get("RequestedTransshipmentLocation") != null
             && vars.get("ProhibitedTransshipmentLocation") != null);
+
+        vars.put("isChargePresent", isChargePresent(vars));
         return vars;
     }
     
@@ -112,5 +115,15 @@ public class RequestAmendEmailVariablesConverter {
             vars.put("FirstMainCarriage", mainCarriages.get(0));
             vars.put("LastMainCarriage", mainCarriages.get(mainCarriages.size() - 1));
         }
+    }
+
+    private Boolean isChargePresent(Map<String, Object> vars) {
+        BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
+        for (TransactionParty party : contract.getTransactionParties()) {
+            if (party.getCharges() != null && !party.getCharges().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

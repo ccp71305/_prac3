@@ -908,6 +908,7 @@ Not Provided
 --------------------------------------------------
 8. CHARGES:
 --------------------------------------------------
+{{~#if isChargePresent }}
 {{~#each Contract.parties }}
     {{~#each charges }}
     ----------------------------------------------
@@ -965,6 +966,9 @@ Not Provided
         {{~/if ~}}
     {{~/each ~}}
 {{~/each ~}}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
 {{!-- Clean line break --}}
 
 {{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}
