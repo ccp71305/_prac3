@@ -46,6 +46,8 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class UserPasswordResource {
+    public static final String USER_STATUS_ACTIVE = "ACTIVE";
+    private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
 
@@ -88,21 +90,25 @@ public class UserPasswordResource {
 
         User user = userService.getUserByLogin(userReq.getLoginName());
 
-        try {
-            tokenService.invalidateActiveOTTForUser(user.getUserId());
-            Token token = tokenService.generateOneTimeToken(user, resetTokenTTLSeconds);
+        if (user.getUserStatus().equals(USER_STATUS_ACTIVE) || user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
+            try {
+                tokenService.invalidateActiveOTTForUser(user.getUserId());
+                Token token = tokenService.generateOneTimeToken(user, resetTokenTTLSeconds);
 
-            String landingPage = shipLandingPage;
-            if (user.getEntitlements().contains(CFAST_ENTITLEMENT)) {
-                landingPage = cfastLandingPage;
+                String landingPage = shipLandingPage;
+                if (user.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+                    landingPage = cfastLandingPage;
+                }
+
+                String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+                emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
+                        user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+                        userMgmtCommEmailAddress);
+            } catch (Exception e) {
+                log.error("Reset Password Failure for user: " + user.getLoginName(), e);
             }
-
-            String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
-            emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
-                    user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
-                    userMgmtCommEmailAddress);
-        } catch (Exception e) {
-            log.error("Reset Password Failure for user: " + user.getLoginName(), e);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
