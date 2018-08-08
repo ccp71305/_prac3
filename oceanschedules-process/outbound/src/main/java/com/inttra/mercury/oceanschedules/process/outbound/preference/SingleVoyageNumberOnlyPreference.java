@@ -1,8 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -11,10 +12,9 @@ import java.util.regex.Pattern;
  * This preference filters schedule port pairs based on a single voyage number only are accepted by the trading partner
  *
  */
-public class SingleVoyageNumberOnlyPreference implements
-        ExportPreference<SchedulePortPair, ScheduleExportSummary> {
+public class SingleVoyageNumberOnlyPreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
 
-    private static final String EXPORT_PREFERENCE_NAME = SingleVoyageNumberOnlyPreference.class.getSimpleName();
+    private static final String EXPORT_PREFERENCE_NAME = OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY.getName();
     private static final String COMMA_PATTERN = Pattern.quote(",");
     private final ScheduleExportRequest scheduleExportRequest;
     private final List<String> messageLog;
@@ -27,11 +27,11 @@ public class SingleVoyageNumberOnlyPreference implements
     }
 
     @Override
-    public final Predicate<SchedulePortPair> getExportPreferenceFilter() {
-        return (SchedulePortPair schedulePortPair) -> checkSingleVoyageNumber(schedulePortPair);
+    public final Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
+        return (SparkPortPairSchedule schedulePortPair) -> checkSingleVoyageNumber(schedulePortPair);
     }
 
-    private boolean checkSingleVoyageNumber(SchedulePortPair schedulePortPair) {
+    private boolean checkSingleVoyageNumber(SparkPortPairSchedule schedulePortPair) {
         String voyageNumber = schedulePortPair.getVoyageNumber();
         if (voyageNumber != null) {
             if (acceptSingleVoyageNumber == null) {
@@ -43,7 +43,7 @@ public class SingleVoyageNumberOnlyPreference implements
                 }
             }
         }
-        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getId());
+        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
         return false;
     }
 

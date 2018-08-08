@@ -16,17 +16,23 @@ import java.util.Set;
 public class DataFormatter {
 
     private static final String EXPORT_PREFERENCE_DATE_FORMAT = "yyyy-MM-dd";
+    private static final String PORT_PAIR_DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
     private static final DateTimeFormatter EXPORT_PREFERENCE_DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
             .append(DateTimeFormatter.ofPattern(EXPORT_PREFERENCE_DATE_FORMAT))
             .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
             .toFormatter();
+    private static final DateTimeFormatter PORT_PAIR_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(PORT_PAIR_DATE_TIME_FORMAT);
 
     public static DateTimeFormatter getExportPreferenceDateTimeFormatter() {
         return EXPORT_PREFERENCE_DATE_TIME_FORMATTER;
     }
 
+    public static DateTimeFormatter getPortPairDateTimeFormatter() {
+        return PORT_PAIR_DATE_TIME_FORMATTER;
+    }
+
     public static LocalDateTime parsePortPairDateString(String portPairDate) {
-        return LocalDateTime.parse(portPairDate, EXPORT_PREFERENCE_DATE_TIME_FORMATTER);
+        return LocalDateTime.parse(portPairDate, PORT_PAIR_DATE_TIME_FORMATTER);
     }
 
     public static Set<String> extractCommaSeparatedValueFromMap(Map<String, String> map, String key) {
