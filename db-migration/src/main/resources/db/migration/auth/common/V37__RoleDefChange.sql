@@ -1,0 +1,1 @@
+UPDATE Network.`Role` SET description='OS API User Role', category='CUSTOMER' WHERE `role`='OCEANSCHEDULE_API_USER';

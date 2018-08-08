@@ -590,4 +590,9 @@ public class UserService {
         }
         userDao.setPasswordAndActivateUser(changePasswordRequest);
     }
+
+    public UserCompany getCompanyName(Integer inttraCompanyId) {
+        return userDao.getCompanyName(inttraCompanyId);
+    }
+
 }

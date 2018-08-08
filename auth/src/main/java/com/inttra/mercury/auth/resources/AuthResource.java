@@ -13,6 +13,7 @@ import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
@@ -316,7 +317,7 @@ public class AuthResource {
                 }
                 case AdminUserSwitch: { // Admin capability to switch to any user of any company
                     User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
-                    if (!switchUser.getUserStatus().equals(USER_STATUS_ACTIVE)) {
+                    if (!USER_STATUS_ACTIVE.equals(switchUser.getUserStatus())) {
                         throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                     }
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
@@ -364,8 +365,10 @@ public class AuthResource {
 
     private InttraPrincipal buildSwitchedPrincipal(Token token, List<Entitlement> entitlements, Set<String> readOnlyRoles) {
         User user = userService.getUserById(token.getUserId());
+        UserCompany userCompany = userService.getCompanyName(token.getSwitchCompanyId());
         user.setCompanyId(token.getSwitchCompanyId());
-        user.setNetworkParticipantId(entitlements.get(0).getNetworkParticipantId());
+        user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
+        user.setCompanyName(userCompany.getCompanyName());
         user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         user.setRoles(readOnlyRoles);
         return user;

@@ -180,4 +180,8 @@ public interface UserMapper {
 
     @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
     void setPasswordAndActivateUser(ChangePasswordRequest changePasswordRequest);
+
+    @Select("SELECT id as networkParticipantId, name as companyName FROM Network.NetworkParticipant where id = " +
+            "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId})")
+    UserCompany getCompanyName(Integer inttraCompanyId);
 }

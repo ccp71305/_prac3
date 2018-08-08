@@ -202,4 +202,8 @@ public class UserDao {
         mapper.setPasswordAndActivateUser(changePasswordRequest);
     }
 
+    public UserCompany getCompanyName(Integer inttraCompanyId) {
+        return mapper.getCompanyName(inttraCompanyId);
+    }
+
 }
