@@ -16,6 +16,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.model.Sched
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -38,7 +39,6 @@ public class PreferenceResolver implements Serializable {
             return null;
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
-        List<Condition> conditions = subscription.getConditions();
         if (preferencesMap != null && preferencesMap.containsKey(OS_OUTBOUND_CARRIERS.getName())) {
             Set<String> outBoundCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OS_OUTBOUND_CARRIERS.getName());
             if (outBoundCarriers != null && !outBoundCarriers.isEmpty()) {
@@ -55,7 +55,6 @@ public class PreferenceResolver implements Serializable {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
         scheduleExportRequest.setIncludeCarrierScacs(outBoundCarriers);
-        scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(conditions));
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
         if (preferencesMap.containsKey(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName())) {
             String weeksOut = preferencesMap.get(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName());
