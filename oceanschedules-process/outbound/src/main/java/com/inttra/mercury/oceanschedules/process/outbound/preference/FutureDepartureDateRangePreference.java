@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_RANGE;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.time.LocalDateTime;
@@ -15,7 +15,7 @@ import java.util.function.Predicate;
  */
 public class FutureDepartureDateRangePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
 
-    private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE_RANGE.getName();
+    private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName();
     private final ScheduleExportRequest scheduleExportRequest;
     private final List<String> messageLog;
     private final LocalDateTime latestFutureDepartureDate;
