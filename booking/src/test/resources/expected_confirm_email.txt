@@ -237,7 +237,7 @@ OUTER PACK 1 DETAILS:
    Canadian Cargo Control Number:  VALUE_MzCte4g
 
    OUT OF GAUGE CARGO DIMENSIONS
-      Cargo Length:  407.81579390505 Meter
+      Cargo Length:  9111111199.999 Meter
       Cargo Width:  702.3248847225 Meter
       Cargo Height:  392.16500750027 Meter
 
