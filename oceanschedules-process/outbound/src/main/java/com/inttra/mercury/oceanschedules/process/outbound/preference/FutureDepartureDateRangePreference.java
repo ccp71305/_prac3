@@ -5,6 +5,8 @@ import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatte
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Predicate;
@@ -13,7 +15,7 @@ import java.util.function.Predicate;
  * This preference filters schedule port pairs based on the future departure date range provided by the trading partner
  *
  */
-public class FutureDepartureDateRangePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
+public class FutureDepartureDateRangePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName();
     private final ScheduleExportRequest scheduleExportRequest;
@@ -29,7 +31,7 @@ public class FutureDepartureDateRangePreference implements ExportPreference<Spar
 
     @Override
     public final Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (SparkPortPairSchedule schedulePortPair) -> checkScheduleWithinValidDateRange(schedulePortPair);
+        return (Serializable & Predicate<SparkPortPairSchedule>)(SparkPortPairSchedule schedulePortPair) -> checkScheduleWithinValidDateRange(schedulePortPair);
     }
 
     private boolean checkScheduleWithinValidDateRange(SparkPortPairSchedule schedulePortPair) {

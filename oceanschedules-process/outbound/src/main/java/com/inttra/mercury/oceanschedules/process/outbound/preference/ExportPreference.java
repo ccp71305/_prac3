@@ -13,7 +13,7 @@ import java.util.function.Predicate;
  * @param <U> is a schedule export log object
  */
 @FunctionalInterface
-public interface ExportPreference<T, U extends ScheduleExportSummary> {
+public interface ExportPreference<T, U extends ScheduleExportSummary> extends Serializable {
 
     static final String PREFERENCE_NAME = ExportPreference.class.getSimpleName();
     static final String UNKNOWN_SCHEDULE_PORT_PAIR_ID = "unknown";

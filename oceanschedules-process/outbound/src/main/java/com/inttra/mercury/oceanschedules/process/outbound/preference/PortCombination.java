@@ -1,10 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
+import java.io.Serializable;
+
 /**
  * Holds a load port and destination port pair found in a subscribers export preferences
  *
  */
-public class PortCombination {
+public class PortCombination implements Serializable {
 
     private String loadPortUnloc;
     private String destinationPortUnloc;
@@ -33,4 +35,11 @@ public class PortCombination {
         this.destinationPortUnloc = destinationPortUnloc;
     }
 
+    @Override
+    public String toString() {
+        return "PortCombination{" +
+                "loadPortUnloc='" + loadPortUnloc + '\'' +
+                ", destinationPortUnloc='" + destinationPortUnloc + '\'' +
+                '}';
+    }
 }

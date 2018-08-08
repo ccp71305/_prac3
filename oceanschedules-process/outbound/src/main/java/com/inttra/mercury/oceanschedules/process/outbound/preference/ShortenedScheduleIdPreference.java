@@ -4,6 +4,8 @@ import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSched
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SHORTENED_SCHEDULE_ID;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
+import java.io.Serializable;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -12,7 +14,7 @@ import java.util.function.Predicate;
  * The shortened schedule Id will be no larger than 17 characters and correspond to the normal scheduleId of 35 characters
  *
  */
-public class ShortenedScheduleIdPreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
+public class ShortenedScheduleIdPreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName();
     private static final int SHORTENED_SCHEDULE_ID_LENGTH = 17;
@@ -28,7 +30,7 @@ public class ShortenedScheduleIdPreference implements ExportPreference<SparkPort
 
     @Override
     public final Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (SparkPortPairSchedule schedulePortPair) -> checkHasShortenedScheduleId(schedulePortPair);
+        return (Serializable & Predicate<SparkPortPairSchedule>)(SparkPortPairSchedule schedulePortPair) -> checkHasShortenedScheduleId(schedulePortPair);
     }
 
     private boolean checkHasShortenedScheduleId(SparkPortPairSchedule schedulePortPair) {

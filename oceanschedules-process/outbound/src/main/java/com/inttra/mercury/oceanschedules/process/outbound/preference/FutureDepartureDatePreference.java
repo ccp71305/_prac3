@@ -5,6 +5,8 @@ import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatte
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Predicate;
@@ -13,7 +15,7 @@ import java.util.function.Predicate;
  * This preference filters schedule port pairs based on whether or not future departure dates are accepted by the trading partner
  *
  */
-public class FutureDepartureDatePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
+public class FutureDepartureDatePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE.getName();
     private final Boolean acceptFutureDepartureDate;
@@ -30,7 +32,7 @@ public class FutureDepartureDatePreference implements ExportPreference<SparkPort
 
     @Override
     public Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (SparkPortPairSchedule schedulePortPair) -> checkFutureDepartureDate(schedulePortPair);
+        return (Serializable & Predicate<SparkPortPairSchedule>)(SparkPortPairSchedule schedulePortPair) -> checkFutureDepartureDate(schedulePortPair);
     }
 
     private boolean checkFutureDepartureDate(SparkPortPairSchedule schedulePortPair) {

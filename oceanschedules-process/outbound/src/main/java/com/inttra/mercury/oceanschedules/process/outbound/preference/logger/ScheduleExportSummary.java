@@ -41,4 +41,14 @@ public class ScheduleExportSummary implements Serializable {
             messageLog.add(message);
         }
     }
+
+
+    @Override
+    public String toString() {
+        return "ScheduleExportSummary{" +
+                "exportStartTime=" + exportStartTime +
+                ", scheduleExportRequest=" + scheduleExportRequest +
+                ", messageLog=" + messageLog +
+                '}';
+    }
 }

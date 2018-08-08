@@ -8,11 +8,14 @@ import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesO
 import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPreferenceValidatorBuilder;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
 import java.io.Serializable;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.SparkContext;
@@ -33,14 +36,15 @@ public class ExportService implements Serializable {
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final PreferenceResolver preferenceResolver;
-    private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
-    private static final String BACK_SLASH = "/";
-    private static final String STAR = "*";
+    private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+    private final static String BACK_SLASH = "/";
+    private final static String STAR = "*";
+    private final static String MOST_RECENT_PORT_PAIR = "most_recent_port_pair";
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-            SubscriptionServiceImpl subscriptionServiceImpl,
-            PreferenceResolver preferenceResolver) {
+                         SubscriptionServiceImpl subscriptionServiceImpl,
+                         PreferenceResolver preferenceResolver) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.preferenceResolver = preferenceResolver;
@@ -57,7 +61,7 @@ public class ExportService implements Serializable {
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String processDate) {
         if (scac != null && processDate != null) {
             Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
-            Set<ScheduleExportRequest> exportRequests = preferenceResolver.buildScheduleExportRequests(scac, subscriptions);
+            Set<ScheduleExportRequest> exportRequests = preferenceResolver.buildScheduleExportRequests(scac, subscriptions, processDate);
             loadOsData(exportRequests, scac, processDate);
             log.info("Process Started");
         }
@@ -67,32 +71,34 @@ public class ExportService implements Serializable {
         if (scheduleExportRequests == null || scac == null || processDate == null) {
             throw new IllegalArgumentException("ExportService -> loadOsData -> Missing data to process os export");
         }
-        scheduleExportRequests.forEach((ScheduleExportRequest scheduleExportRequest) -> {
-            String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH +
-                    oceanSchedulesOutboundProcessorConfiguration.
-                            getS3Config().getS3InputPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
+        String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
+                getS3Config().getS3InputPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
 
+        JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
+        SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
+        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json("s3://" + fileName);
+        JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
+        log.info("count of total port pairs - " + javaRDD.count());
+
+        for (ScheduleExportRequest scheduleExportRequest : scheduleExportRequests) {
             ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
-            Predicate<SparkPortPairSchedule> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
-
-            JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
-            SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
-            Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(fileName);
-            Broadcast<Predicate<SparkPortPairSchedule>> predicateBroadcast = jsc.broadcast(preferenceValidator);
-            Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule>) row -> {
+            log.info(scheduleExportSummary.toString());
+            List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
+            Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
+            Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {
                 SparkPortPairSchedule portPair = setSparkPortPairSchedule(row);
-                boolean withinPreferences = predicateBroadcast.value().test(portPair);
+                Predicate<SparkPortPairSchedule> finalPredicate = predicateBroadcast.value()
+                        .stream().reduce(Predicate::and).orElse(t -> false);
+                boolean withinPreferences = finalPredicate.test(portPair);
                 if (withinPreferences) {
                     return portPair;
                 } else {
                     return null;
                 }
             };
-            JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
-            System.out.println("count of total port pairs - " + javaRDD.count());
             JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-            System.out.println("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-        });
+            log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
+        }
     }
 
     private Set<Subscription> findSubscriptions(Set<String> inttraCompanyIds) {

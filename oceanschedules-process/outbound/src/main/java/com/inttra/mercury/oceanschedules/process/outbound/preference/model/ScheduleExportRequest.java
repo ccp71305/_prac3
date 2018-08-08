@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference.model;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -8,7 +10,7 @@ import java.util.Set;
  *
  *
  */
-public class ScheduleExportRequest {
+public class ScheduleExportRequest implements Serializable {
 
     private LocalDateTime scheduleProcessingStartTime;
     private Set<String> includeCarrierScacs;
@@ -84,5 +86,19 @@ public class ScheduleExportRequest {
 
     public void setAcceptOnlyShortenedScheduleIds(Boolean acceptOnlyShortenedScheduleIds) {
         this.acceptOnlyShortenedScheduleIds = acceptOnlyShortenedScheduleIds;
+    }
+
+    @Override
+    public String toString() {
+        return "ScheduleExportRequest{" +
+                "scheduleProcessingStartTime=" + scheduleProcessingStartTime +
+                ", includeCarrierScacs=" + includeCarrierScacs +
+                ", includePortCombinations=" + includePortCombinations +
+                ", acceptFutureDepartureDate=" + acceptFutureDepartureDate +
+                ", futureDepartureDateWeeksOut=" + futureDepartureDateWeeksOut +
+                ", acceptFutureArrivalDate=" + acceptFutureArrivalDate +
+                ", acceptSingleVoyageNumber=" + acceptSingleVoyageNumber +
+                ", acceptOnlyShortenedScheduleIds=" + acceptOnlyShortenedScheduleIds +
+                '}';
     }
 }
