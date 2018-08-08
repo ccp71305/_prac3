@@ -83,10 +83,14 @@ public class Booking {
 	public Party calcCarrier() {
 		String carrierId = getCarrierId();
 		if (carrierId != null) {
-			return SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName1(getCarrierName()).build();
+			return SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName1(getCarrierName()).partyScac(calcCarrierScac()).build();
 		} else {
 			return null;
 		}
+	}
+	
+	public String calcCarrierScac() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierScac);
 	}
 
 	public BookingState calcState() {

@@ -83,6 +83,12 @@ public class ContainerTrackingService {
 						.stream()
 						.map(x -> new Container(booking, x)).collect(Collectors.toList());
 			}
+			else {
+				logger.info(String.format("No events for booking %s", inttraReferenceNumber));
+			}
+		}
+		else {
+			logger.info(String.format("Can't find booking %s", inttraReferenceNumber));
 		}
 		return null;
 	}
