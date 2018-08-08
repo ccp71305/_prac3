@@ -5,5 +5,5 @@ import com.amazonaws.services.sqs.model.Message;
 import java.util.List;
 
 public interface MessagesHandler {
-    void onMessagesPolled(List<Message> messages);
+    void onMessagesPolled(MessageQueue sourceQueue, List<Message> messages);
 }

@@ -60,12 +60,12 @@ fileQueueConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_rates_inbound
   maxMessages: 1
   readVisibilityTimeout: 300
-  waitTime: 30
+  waitTime: 20 # valid [0, 20]
 
 dynamoBackpressureQueueConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_rates_dynamo
   maxMessages: 5
   readVisibilityTimeout: 60
-  waitTime: 1
+  waitTime: 20 # valid [0, 20]
 
 swaggerEnabled: true

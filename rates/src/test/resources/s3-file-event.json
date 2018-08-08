@@ -1,0 +1,38 @@
+{
+  "Records": [
+    {
+      "eventVersion": "2.0",
+      "eventSource": "aws:s3",
+      "awsRegion": "us-east-1",
+      "eventTime": "2018-08-08T12:19:05.152Z",
+      "eventName": "ObjectCreated:CompleteMultipartUpload",
+      "userIdentity": {
+        "principalId": "AWS:AIDAIJ7KK5J3I62G2FVHQ"
+      },
+      "requestParameters": {
+        "sourceIPAddress": "93.159.144.254"
+      },
+      "responseElements": {
+        "x-amz-request-id": "094419A7C3876DD3",
+        "x-amz-id-2": "DNXRr995ZCSz/jg2R2dgRthrkAOdiHSf2ySBdNnGcY7BvwB9Aym8KROHqdtQlIad2irVOjvJt+M="
+      },
+      "s3": {
+        "s3SchemaVersion": "1.0",
+        "configurationId": "rates",
+        "bucket": {
+          "name": "ibo001-dev-inbound-pickup",
+          "ownerIdentity": {
+            "principalId": "A2G0ZL15ZF0RZV"
+          },
+          "arn": "arn:aws:s3:::ibo001-dev-inbound-pickup"
+        },
+        "object": {
+          "key": "AGILITY+LOGISTICS_MAEU_E1W_FAK_7720083_1.csv",
+          "size": 21686625,
+          "eTag": "d1f05c24a53d4249fd6b028d1ff6ea22-2",
+          "sequencer": "005B6ADFB42645900B"
+        }
+      }
+    }
+  ]
+}

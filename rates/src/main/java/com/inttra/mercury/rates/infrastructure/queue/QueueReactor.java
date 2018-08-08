@@ -21,7 +21,7 @@ public class QueueReactor implements Runnable {
         while (mustGoOn()) {
             try {
                 while (mustGoOn()) {
-                    handler.onMessagesPolled(queue.poll());
+                    handler.onMessagesPolled(queue, queue.poll());
                 }
             } catch (InterruptedException e) {
                 log.error("Reactor thread interrupted.", e);
