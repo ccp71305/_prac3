@@ -21,7 +21,7 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 bld_dir=/tmp/${app}_tmp
 mkdir -p ${bld_dir}
 
-cp ${app_dir}/target/os-reporter-1.0.jar ${bld_dir}/${rel_name}.jar
+cp ${app_dir}/target/rates-1.0.jar ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine
 app_home=/app/${app}
