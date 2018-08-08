@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.infrastructure.dropwizard;
+package com.inttra.mercury.rates.infrastructure.repository;
 
 import lombok.Builder;
 import lombok.Data;

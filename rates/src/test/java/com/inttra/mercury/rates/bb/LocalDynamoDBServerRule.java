@@ -4,7 +4,7 @@ import com.amazonaws.services.dynamodbv2.local.main.ServerRunner;
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer;
 import com.google.inject.Injector;
 import com.inttra.mercury.rates.bb.utils.SocketUtils;
-import com.inttra.mercury.rates.infrastructure.dropwizard.DynamoDbOptions;
+import com.inttra.mercury.rates.infrastructure.repository.DynamoDbOptions;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesBootstrapModule;
 import com.inttra.mercury.rates.infrastructure.repository.DynamoDbModule;

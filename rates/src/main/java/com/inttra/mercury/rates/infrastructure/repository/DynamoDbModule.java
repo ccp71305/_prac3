@@ -15,7 +15,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.infrastructure.RateRepository;
-import com.inttra.mercury.rates.infrastructure.dropwizard.DynamoDbOptions;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
@@ -23,7 +22,7 @@ public class DynamoDbModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(RateRepository.class).to(RateDao.class);
+        bind(RateRepository.class).to(RateRepositoryFacade.class);
     }
 
     @Provides

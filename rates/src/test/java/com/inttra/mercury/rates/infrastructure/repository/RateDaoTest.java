@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static java.time.temporal.ChronoUnit.DAYS;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -127,7 +128,7 @@ public class RateDaoTest {
                 .destination(Location.builder()
                         .locationId(600977)
                         .build())
-                .effectiveDate(date)
+                .expirationDate(date)
                 .build();
         rateLate.setHashKey(rateKeyFactory.createHashKey(rateLate));
         rateLate.setRangeKey(rateKeyFactory.createRangeKey(rateLate));
@@ -135,9 +136,9 @@ public class RateDaoTest {
         rateDao.saveAll(asList(rateMin, rateLate));
 
         //when
-        List<CanonicalRate> ratesRangeFromMinDate = rateDao.findUpperRange(rateMin.getHashKey(), new RangeKeyStartFrom(rateMin.getEffectiveDate()));
+        List<CanonicalRate> ratesRangeFromMinDate = rateDao.findUpperRange(rateMin.getHashKey(), new RangeKeyStartFrom(null));
 
-        List<CanonicalRate> ratesRangeFromLateDate = rateDao.findUpperRange(rateMin.getHashKey(), new RangeKeyStartFrom(date));
+        List<CanonicalRate> ratesRangeFromLateDate = rateDao.findUpperRange(rateMin.getHashKey(), new RangeKeyStartFrom(date.minus(1, DAYS)));
 
         //then
         assertThat(ratesRangeFromMinDate).isNotEmpty()
@@ -198,7 +199,7 @@ public class RateDaoTest {
                 .destination(Location.builder()
                         .locationId(600977)
                         .build())
-                .effectiveDate(LocalDate.of(2018, 8, 2))
+                .expirationDate(LocalDate.of(2018, 8, 2))
                 .build();
         canonicalRate.setHashKey(rateKeyFactory.createHashKey(canonicalRate));
         canonicalRate.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate));

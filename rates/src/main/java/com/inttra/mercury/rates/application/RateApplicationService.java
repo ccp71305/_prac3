@@ -37,7 +37,7 @@ public class RateApplicationService {
 
         List<CanonicalRate> filteredRates = rates.stream().filter(rate -> checkAndLogLocation(cachedPorts, rate)).collect(Collectors.toList());
 
-        return rateRepository.saveAll(filteredRates);
+        return rateRepository.saveBatch(filteredRates);
     }
 
     private boolean checkAndLogLocation(Set<String> cache, CanonicalRate rate) {

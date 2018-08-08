@@ -4,6 +4,7 @@ package com.inttra.mercury.rates.infrastructure.dropwizard;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.rates.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.infrastructure.repository.DynamoDbOptions;
 import com.inttra.mercury.rates.infrastructure.utils.CompactIntegerIdFactory;
 import com.inttra.mercury.rates.infrastructure.utils.RandomUniqueIdFactory;
 import io.dropwizard.setup.Environment;

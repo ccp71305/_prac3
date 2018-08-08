@@ -54,7 +54,27 @@ serviceDefinitions:
 
 dynamoDbOptions:
   tablesPrefix: test_
+  serviceEndpoint: http://localhost:100005 # to be overridden
+  signingRegion: http://localhost:100006 # to be overridden
+
+fileStorageConfig:
+  bucket: test-workspace
+
+fileQueueConfig:
+  queueUrl: test_file_queue
+  maxMessages: 1
+  readVisibilityTimeout: 300
+  waitTime: 1
+
+dynamoBackpressureQueueConfig:
+  queueUrl: test_dynamo_queue
+  maxMessages: 5
+  readVisibilityTimeout: 60
+  waitTime: 1
+
 
 testingPurposeConfig:
   clockTime: 2018-08-06T10:15:30.001Z
   useIntegerIdGenerator: true
+  sqsServiceEndpoint: http://localhost:100007 # to be overridden
+  sqsSigningRegion: http://localhost:100008 # to be overridden

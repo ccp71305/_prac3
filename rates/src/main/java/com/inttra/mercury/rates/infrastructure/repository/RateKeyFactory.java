@@ -38,12 +38,12 @@ public class RateKeyFactory {
         return createHashKey(validityMarker, rateOwner.getGlobalParentId(), origin.getLocationId(), destination.getLocationId());
     }
 
-    private static String createHashKey(ValidityMarker validityMarker, int globalRateOwnerId, int originLocationId, int destinationLocationId) {
+    String createHashKey(ValidityMarker validityMarker, int globalRateOwnerId, int originLocationId, int destinationLocationId) {
         return Joiner.on(SEPARATOR).join(validityMarker.symbol, globalRateOwnerId, originLocationId, destinationLocationId);
     }
 
     String createRangeKey(CanonicalRate canonicalRate) {
-        RangeKeyStartFrom rangeKeyStartFrom = new RangeKeyStartFrom(canonicalRate.getEffectiveDate());
+        RangeKeyStartFrom rangeKeyStartFrom = new RangeKeyStartFrom(canonicalRate.getExpirationDate());
         return rangeKeyStartFrom.getRangeKeyPrefix() + SEPARATOR + uniqueIdFactory.createUniqueId();
     }
 }

@@ -12,7 +12,7 @@ server:
   detailedJsonProcessingExceptionMapper: true
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: INFO
@@ -52,5 +52,20 @@ serviceDefinitions:
 
 dynamoDbOptions:
   tablesPrefix: inttra_int_rates_
+
+fileStorageConfig:
+  bucket: inttra-int-rates-workspace
+
+fileQueueConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_rates_inbound
+  maxMessages: 1
+  readVisibilityTimeout: 300
+  waitTime: 30
+
+dynamoBackpressureQueueConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_rates_dynamo
+  maxMessages: 5
+  readVisibilityTimeout: 60
+  waitTime: 1
 
 swaggerEnabled: true

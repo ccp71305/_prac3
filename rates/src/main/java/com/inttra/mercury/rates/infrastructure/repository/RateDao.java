@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.infrastructure.RateRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -19,7 +18,7 @@ import java.util.Optional;
 
 @Slf4j
 @Singleton
-class RateDao implements RateRepository {
+class RateDao {
     private final DynamoDBMapper dynamoDBMapper;
 
     @Inject
@@ -27,8 +26,7 @@ class RateDao implements RateRepository {
         this.dynamoDBMapper = dynamoDBMapper;
     }
 
-    @Override
-    public CanonicalRate save(CanonicalRate rate) {
+    CanonicalRate save(CanonicalRate rate) {
         try {
             dynamoDBMapper.save(rate);
         } catch (ConditionalCheckFailedException e) {
@@ -37,11 +35,7 @@ class RateDao implements RateRepository {
         return rate;
     }
 
-    @Override
-    public List<CanonicalRate> saveAll(List<CanonicalRate> rates) {
-        rates.forEach(rate -> {
-            rate.setVersion(1);
-        });
+    List<CanonicalRate> saveAll(List<CanonicalRate> rates) {
         List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchSave(rates);
 
         if (!failedBatches.isEmpty()) {
@@ -54,14 +48,12 @@ class RateDao implements RateRepository {
         return rates;
     }
 
-    @Override
-    public Optional<CanonicalRate> findOne(String hashKey, String rangeKey) {
+    Optional<CanonicalRate> findOne(String hashKey, String rangeKey) {
         CanonicalRate rate = dynamoDBMapper.load(CanonicalRate.class, hashKey, rangeKey);
         return Optional.ofNullable(rate);
     }
 
-    @Override
-    public List<CanonicalRate> findUpperRange(String hashKey, RangeKeyStartFrom startingRangeKey) {
+    List<CanonicalRate> findUpperRange(String hashKey, RangeKeyStartFrom startingRangeKey) {
         final Map<String, AttributeValue> eav = new HashMap<>();
         eav.put(":hashKey", new AttributeValue().withS(hashKey));
         eav.put(":rangeKey", new AttributeValue().withS(startingRangeKey.getRangeKeyPrefix()));

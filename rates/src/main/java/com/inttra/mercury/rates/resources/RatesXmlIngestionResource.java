@@ -31,7 +31,7 @@ public class RatesXmlIngestionResource {
     @POST
     @Produces(MediaType.APPLICATION_XML)
     @Consumes(MediaType.APPLICATION_XML)
-    public RateIngestionResponse importRates(@Context SecurityContext securityContext, Rates rates) {
+    public RateIngestionResponse importXmlRates(@Context SecurityContext securityContext, Rates rates) {
         RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
         log.debug("Rates received " + rates + " with context = " + rateOwnerContext);
 
