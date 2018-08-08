@@ -16,7 +16,7 @@ public class CryptoLibTest {
 
     @Test
     public void verifyHash() throws Exception {
-        String hashedPassword = cryptoLib.hash("A6ejb4xaYR");
+        String hashedPassword = cryptoLib.hash("Password-1");
         System.out.println(hashedPassword);
         assertTrue(cryptoLib.verifyHash("Password-1", hashedPassword));
     }
