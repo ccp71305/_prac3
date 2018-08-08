@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+
+import java.io.Serializable;
 import java.util.List;
 import java.util.function.Predicate;
 

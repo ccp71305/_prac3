@@ -18,7 +18,7 @@ public class SubscriptionServiceImpl {
 
     private final NetworkServiceClient client;
     private final String NETWORK_SERVICE_KEY = "subscription";
-    private final String MODULE_TYPE = "oceanschedules";
+    private final String MODULE_TYPE = "OceanSchedule";
     private final String serviceUri;
     private static final String BACK_SLASH = "/";
 

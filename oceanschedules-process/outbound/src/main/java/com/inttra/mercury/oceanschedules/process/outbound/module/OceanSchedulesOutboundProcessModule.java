@@ -45,7 +45,7 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
 
         bind(MessageSender.class).to(SQSClient.class);
-        bind(Listener.class).to(SQSListener.class);
+        bind(Listener.class).to(OutboundSQSListener.class);
 
         this.oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)
