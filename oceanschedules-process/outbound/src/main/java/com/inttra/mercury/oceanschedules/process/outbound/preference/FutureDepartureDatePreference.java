@@ -13,8 +13,7 @@ import java.util.function.Predicate;
  * This preference filters schedule port pairs based on whether or not future departure dates are accepted by the trading partner
  *
  */
-public class FutureDepartureDatePreference implements
-        ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
+public class FutureDepartureDatePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary> {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE.getName();
     private final Boolean acceptFutureDepartureDate;
