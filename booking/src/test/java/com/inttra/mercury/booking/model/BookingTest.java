@@ -52,6 +52,7 @@ public class BookingTest {
         BookingDetail detail = new BookingDetail();
         detail.setCarrierId("carrierId");
         detail.setCarrierName("carrierName");
+        detail.setCarrierScac("carrierScac");
         
         Booking booking0 = new Booking(detail);
 
@@ -62,6 +63,7 @@ public class BookingTest {
         		.partyRole(PartyRole.Carrier)
         		.partyId("carrierId")
         		.partyName1("carrierName")
+        		.partyScac("carrierScac")
         		.build());
     }
 

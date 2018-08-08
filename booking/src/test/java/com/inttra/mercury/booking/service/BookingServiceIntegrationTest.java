@@ -2,16 +2,6 @@ package com.inttra.mercury.booking.service;
 
 
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.List;
-import java.util.ResourceBundle;
-
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -36,9 +26,19 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import com.inttra.mercury.util.JsonSupport;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 import io.searchbox.core.SearchResult;
 
@@ -788,6 +788,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         ContainerTrackingService containerTrackingService = getInstance(ContainerTrackingService.class);
         Booking booking = confirmResult.getBooking();
         List<Equipment> equipment = booking.calcEquipment();
+        int totalEvents = 0;
         for (int i = 0, ilen = equipment.size(); i < ilen; i++) {
         	List<ContainerTrackingEventMessage> messages = new ArrayList<ContainerTrackingEventMessage>();
         	int numEvents = TestSupport.genRandomInt(3, 8);
@@ -795,7 +796,17 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         		messages.add(genRandomContainerTrackngEventMessage(equipment.get(i), booking));
         	}
         	containerTrackingService.addEvents(booker, messages);
+        	totalEvents += numEvents;
         }
+        
+        List<Container> containers = containerTrackingService.getContainers(booker, confirmResult.getBooking().getInttraReferenceNumber());
+        Assert.assertNotNull(containers);
+        Assert.assertEquals(containers.size(), equipment.size());
+        int foundEvents = 0;
+        for (Container container : containers) {
+        	foundEvents += container.getEvents().size();
+        }
+        Assert.assertEquals(foundEvents, totalEvents);
 
     }
     
