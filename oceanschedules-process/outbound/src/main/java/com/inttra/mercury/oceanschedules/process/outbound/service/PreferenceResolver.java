@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 
@@ -37,6 +38,7 @@ public class PreferenceResolver implements Serializable {
             return null;
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
+        List<Condition> conditions = subscription.getConditions();
         if (preferencesMap != null && preferencesMap.containsKey(OS_OUTBOUND_CARRIERS.getName())) {
             Set<String> outBoundCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OS_OUTBOUND_CARRIERS.getName());
             if (outBoundCarriers != null && !outBoundCarriers.isEmpty()) {
@@ -53,7 +55,7 @@ public class PreferenceResolver implements Serializable {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
         scheduleExportRequest.setIncludeCarrierScacs(outBoundCarriers);
-        scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(preferencesMap));
+        scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(conditions));
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
         if (preferencesMap.containsKey(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName())) {
             String weeksOut = preferencesMap.get(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName());
@@ -73,7 +75,8 @@ public class PreferenceResolver implements Serializable {
         return scheduleExportRequest;
     }
 
-    private Set<PortCombination> extractAllowedPortCombinations(Map<String, String> preferencesMap) {
+    private Set<PortCombination> extractAllowedPortCombinations(List<Condition> conditions) {
+
         return null;
     }
 }
