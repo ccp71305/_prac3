@@ -72,9 +72,6 @@ public class ConfirmPendingMessage implements Contract {
     private String inttraReference;
     
     @JsonProperty
-    private String originalInttraReference;
-
-    @JsonProperty
     @Valid
     private BookingResponseType bookingResponseType;
 

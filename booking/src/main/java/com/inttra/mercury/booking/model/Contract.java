@@ -40,11 +40,6 @@ public interface Contract {
     public void setInttraReference(String inttraReference);
 	
 	@JsonIgnore
-	public default String getOriginalInttraReference() {
-		return null;
-	}
-
-	@JsonIgnore
     public BookingState getBookingStateValue();
 
 	@JsonIgnore

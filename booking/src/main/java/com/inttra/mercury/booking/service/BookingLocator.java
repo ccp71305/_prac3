@@ -90,17 +90,15 @@ public class BookingLocator {
     public Booking getBooking(String carrierId, String bookerId, Contract input) {
 
         String inttraReference = input.getInttraReference();
-        String originalInttraReference = input.getOriginalInttraReference();
-        String inttraReferenceToUse = inttraReference != null ? inttraReference : originalInttraReference;
         
-        if (inttraReferenceToUse != null) {
-            List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceToUse);
+        if (inttraReference != null) {
+            List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
             if (details != null && details.size() > 0) {
                 return new Booking(details);
             } else {
                 // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
                 throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
-                                MessageSupport.newELContext("inttraReference", inttraReferenceToUse)),
+                                MessageSupport.newELContext("inttraReference", inttraReference)),
                         input, null);
             }
         } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {

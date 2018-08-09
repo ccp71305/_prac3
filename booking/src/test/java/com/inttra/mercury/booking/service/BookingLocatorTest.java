@@ -39,38 +39,10 @@ public class BookingLocatorTest {
         Assert.assertNotNull(booking);
 
         Mockito.verify(input).getInttraReference();
-        Mockito.verify(input).getOriginalInttraReference();
         Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(Mockito.eq(inttraReference));
         Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
     }
 
-    @Test
-    public void testGetBookingWithOriginalInttraReference() throws Exception {
-
-    	String originalInttraReference = TestSupport.genRandomString("INTTRARef_");
-
-    	ConfirmPendingMessage input = Mockito.mock(ConfirmPendingMessage.class);
-    	Mockito.when(input.getOriginalInttraReference()).thenReturn(originalInttraReference);
-    	Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-
-    	BookingDetail detail = Mockito.mock(BookingDetail.class);
-
-    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-    	Mockito.when(bookingDetailDao.findByInttraReferenceNumber(Mockito.eq(originalInttraReference))).thenReturn(CollectionSupport.list(detail));
-
-    	BookingLocator locator = new BookingLocator(bookingDetailDao);
-
-    	Booking booking = locator.getBooking(null, null, input);
-
-    	Assert.assertNotNull(booking);
-
-    	Mockito.verify(input).getInttraReference();
-    	Mockito.verify(input).getOriginalInttraReference();
-    	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(Mockito.eq(originalInttraReference));
-    	Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
-
-    }
-    
     @Test(
         expectedExceptions = BookingNotFoundException.class,
         expectedExceptionsMessageRegExp =
@@ -92,28 +64,6 @@ public class BookingLocatorTest {
         locator.getBooking(null, null, input);
         
     }
-
-    @Test(
-            expectedExceptions = BookingNotFoundException.class,
-            expectedExceptionsMessageRegExp =
-                "Booking with INTTRA Reference Number '.*' does not exist in INTTRA."
-        )
-        public void testGetBookingWithOriginalInttraReferenceNotFound() throws Exception {
-
-            String originalInttraReference = TestSupport.genRandomString("INTTRARef_");
-
-            BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-            Mockito.when(bookingDetailDao.findByInttraReferenceNumber(Mockito.eq(originalInttraReference))).thenReturn(CollectionSupport.list());
-
-            ConfirmPendingMessage input = Mockito.mock(ConfirmPendingMessage.class);
-            Mockito.when(input.getOriginalInttraReference()).thenReturn(originalInttraReference);
-            Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
-
-            BookingLocator locator = new BookingLocator(bookingDetailDao);
-
-            locator.getBooking(null, null, input);
-            
-        }
 
     @Test
     public void testGetBookingWithCarrierIdAndCarrierReferenceNumber() throws Exception {
@@ -141,7 +91,6 @@ public class BookingLocatorTest {
         Assert.assertNotNull(booking);
 
         Mockito.verify(input).getInttraReference();
-        Mockito.verify(input).getOriginalInttraReference();
         Mockito.verify(input).getBookingStateValue();
         Mockito.verify(input).getCarrierReferenceNumber();
         Mockito.verify(input).getOriginalCarrierReferenceNumber();
@@ -178,7 +127,6 @@ public class BookingLocatorTest {
         Assert.assertNotNull(booking);
 
         Mockito.verify(input).getInttraReference();
-        Mockito.verify(input).getOriginalInttraReference();
         Mockito.verify(input).getBookingStateValue();
         Mockito.verify(input).getCarrierReferenceNumber();
         Mockito.verify(input).getOriginalCarrierReferenceNumber();
@@ -216,7 +164,6 @@ public class BookingLocatorTest {
         Assert.assertNull(booking);
 
         Mockito.verify(confirmContract).getInttraReference();
-        Mockito.verify(confirmContract).getOriginalInttraReference();
         Mockito.verify(confirmContract).getBookingStateValue();
         Mockito.verify(confirmContract).getCarrierReferenceNumber();
         Mockito.verify(confirmContract).getOriginalCarrierReferenceNumber();
