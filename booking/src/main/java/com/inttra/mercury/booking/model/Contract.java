@@ -38,6 +38,11 @@ public interface Contract {
 
 	@JsonIgnore
     public void setInttraReference(String inttraReference);
+	
+	@JsonIgnore
+	public default String getOriginalInttraReference() {
+		return null;
+	}
 
 	@JsonIgnore
     public BookingState getBookingStateValue();
@@ -65,6 +70,11 @@ public interface Contract {
     
     @JsonIgnore
     public Contact getTransactionContact();
+    
+    @JsonIgnore
+    public default String getOriginalCarrierReferenceNumber() {
+    	return null;
+    }
 
     /**
      * If this message expresses transaction references, return them. Otherwise

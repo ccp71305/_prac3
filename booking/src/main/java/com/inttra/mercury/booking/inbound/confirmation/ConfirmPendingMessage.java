@@ -70,6 +70,9 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     private String inttraReference;
+    
+    @JsonProperty
+    private String originalInttraReference;
 
     @JsonProperty
     @Valid
@@ -78,6 +81,10 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @JsonProperty
     private String carrierReferenceNumber;
+    
+    @Valid
+    @JsonProperty
+    private String originalCarrierReferenceNumber;
 
     @JsonProperty
     @Valid

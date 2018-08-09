@@ -90,23 +90,29 @@ public class BookingLocator {
     public Booking getBooking(String carrierId, String bookerId, Contract input) {
 
         String inttraReference = input.getInttraReference();
+        String originalInttraReference = input.getOriginalInttraReference();
+        String inttraReferenceToUse = inttraReference != null ? inttraReference : originalInttraReference;
         
-        if (inttraReference != null) {
-            List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
+        if (inttraReferenceToUse != null) {
+            List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceToUse);
             if (details != null && details.size() > 0) {
                 return new Booking(details);
             } else {
                 // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
                 throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
-                                MessageSupport.newELContext("inttraReference", input.getInttraReference())),
+                                MessageSupport.newELContext("inttraReference", inttraReferenceToUse)),
                         input, null);
             }
         } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
             String carrierReferenceNumber = input.getCarrierReferenceNumber();
-            if (carrierId != null && carrierReferenceNumber != null) {
-                List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+            String originalCarrierReferenceNumber = input.getOriginalCarrierReferenceNumber();
+            String carrierReferenceNumberToUse = carrierReferenceNumber != null ? carrierReferenceNumber : originalCarrierReferenceNumber;
+            if (carrierId != null && carrierReferenceNumberToUse != null) {
+                List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumberToUse);
                 if (bookings.isEmpty()) {
                     return null;
+                } else if (bookings.size() == 1) { 
+                	return bookings.get(0);
                 } else {
                     //the booking number provided must be checked when INTTRA Ref is not present.
                     //If the booking number is active and used in another booking, then the transaction must be failed with 224002
