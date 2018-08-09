@@ -22,6 +22,6 @@ public class Dimension {
     private DimensionType type;
 
     @Valid
-    @Size(max = 15, message = ERROR_999990)
-    private String value;
+    @DoubleLengthValidator(max = 15 , message = ERROR_999990)
+    private Double value;
 }
