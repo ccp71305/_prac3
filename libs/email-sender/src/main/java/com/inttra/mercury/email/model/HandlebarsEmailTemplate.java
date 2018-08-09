@@ -115,7 +115,7 @@ public class HandlebarsEmailTemplate {
                 if (value != null && Double.class.isAssignableFrom(value.getClass())) {
                     Double val = (Double) value;
                     NumberFormat format = new DecimalFormat("0", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
-                    // set maximum digits of fraction part - takes minimum of provided value and 10
+                    // set maximum digits of fraction part - takes minimum of provided value and 15
                     format.setMaximumFractionDigits(15);
                     return format.format(val);
                 } else {

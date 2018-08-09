@@ -41,7 +41,7 @@ public @interface DoubleLengthValidator {
         @Override
         public boolean isValid(Double value, ConstraintValidatorContext ctx) {
             NumberFormat format = new DecimalFormat("0", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
-            // set maximum digits of fraction part - takes minimum of provided value and 10
+            // set maximum digits of fraction part - takes minimum of provided value and 15
             format.setMaximumFractionDigits(15);
             String doubleString = format.format(value);
                 if (doubleString.length() > max) {
