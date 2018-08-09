@@ -3,17 +3,14 @@ package com.inttra.mercury.oceanschedules.process.outbound.service;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
-
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SHORTENED_SCHEDULE_ID;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_ARRIVAL_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OS_OUTBOUND_CARRIERS;
-
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,8 +39,9 @@ public class PreferenceResolver implements Serializable {
         if (preferencesMap != null && preferencesMap.containsKey(OS_OUTBOUND_CARRIERS.getName())) {
             Set<String> outBoundCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OS_OUTBOUND_CARRIERS.getName());
             if (outBoundCarriers != null && !outBoundCarriers.isEmpty()) {
-                String carrierFound = outBoundCarriers.stream().filter((outBoundCarrier) -> scac.equalsIgnoreCase(outBoundCarrier)).findFirst().orElse(null);
-                if (carrierFound != null) {
+                String excludedCarrierFound = outBoundCarriers.stream().filter((outBoundCarrier) -> scac.equalsIgnoreCase(outBoundCarrier)).findFirst().
+                        orElse(null);
+                if (excludedCarrierFound == null) {
                     return populateScheduleExportRequest(outBoundCarriers, preferencesMap, processDate);
                 }
             }
@@ -54,7 +52,7 @@ public class PreferenceResolver implements Serializable {
     private ScheduleExportRequest populateScheduleExportRequest(Set<String> outBoundCarriers, Map<String, String> preferencesMap, String processDate) {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
-        scheduleExportRequest.setIncludeCarrierScacs(outBoundCarriers);
+        scheduleExportRequest.setExcludeCarrierScacs(outBoundCarriers);
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
         if (preferencesMap.containsKey(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName())) {
             String weeksOut = preferencesMap.get(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName());
