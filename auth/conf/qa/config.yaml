@@ -32,7 +32,7 @@ dynamoDbConfig:
   sseEnabled: false
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
       level: INFO
@@ -61,7 +61,7 @@ jerseyClient:
   gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
+  timeout: 60s
 
 securityResources:
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
