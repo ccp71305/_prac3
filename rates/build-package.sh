@@ -14,7 +14,7 @@ app_dir=rates
 
 rel_name=${app}-${RELEASE}
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn clean package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
 
@@ -33,7 +33,7 @@ echo -e "#!/bin/bash\n"\
 "eval \"for f in *_\${ENV}_conf; do mv \\\$f ${app_home}/\\\${f/_\${ENV}_conf/}; done\"\n"\
 "ls -l ${app_home}\n"\
 "cd ${app_home}/\n"\
-"exec java -Xms128m -Xmx256m -jar ${rel_name}.jar server ./config.yaml\n"\
+"exec java -Xms128m -Xmx192m -jar ${rel_name}.jar server ./config.yaml\n"\
 > ${bld_dir}/install.sh
 chmod a+x ${bld_dir}/install.sh
 
