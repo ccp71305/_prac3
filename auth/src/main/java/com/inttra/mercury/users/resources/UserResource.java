@@ -113,6 +113,14 @@ public class UserResource {
         return userService.getUserById(userId);
     }
 
+    @DELETE
+    @Timed
+    @Path("/{userId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteUser(@PathParam("userId") Integer userId) {
+        userService.deleteUser(userId);
+    }
+
     @POST
     @Timed
     @Path("/migrate")

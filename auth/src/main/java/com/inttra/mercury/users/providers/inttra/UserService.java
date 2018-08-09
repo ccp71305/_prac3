@@ -42,6 +42,7 @@ import java.util.stream.Collectors;
 public class UserService {
 
     public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
+    public static final Integer INTTRA_COMPANY_ID = 1000;
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
@@ -53,15 +54,19 @@ public class UserService {
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
 
     public static final String NETWORK_USER_ROLE = "NETWORK_USER";
+    public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
     public static final String OCEANSCHEDULE_USER_ROLE = "OCEANSCHEDULE_USER";
+
+    public static final String BOOKING_CPD_ROLE = "BOOKING_CPD";
+    public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
 
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
     public static final String BOOKING_MODULE = "Booking";
-    public static final String BOOKING_CPD_ROLE = "BOOKING_CPD";
-    public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
+
     public static final String CARRIER_VO_FUNCTION = "CARRIER_VO";
     public static final String CARRIER_NVO_FUNCTION = "CARRIER_NVO";
+
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
     private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
     private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
@@ -339,20 +344,27 @@ public class UserService {
         }
     }
 
-    public HashSet<String> getRolesForMigratedUser(Integer companyId) {
+    public Set<String> getRolesForMigratedUser(Integer companyId) {
         List<String> migratedModules = getMigratedModulesForCompany(companyId);
+        Set<String> roles;
 
         if (migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) {
             List<String> companyFunctions = getUserCompanyFunctions(companyId);
             if (companyFunctions != null && companyFunctions.size() > 0
                     && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
-                return new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_CPD_ROLE));
+                roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_CPD_ROLE));
             } else {
-                return new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_RAC_ROLE));
+                roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_RAC_ROLE));
             }
         } else {
-            return new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
+            roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
         }
+
+        if (INTTRA_COMPANY_ID.equals(companyId)) {
+            roles.add(NETWORK_ADMIN_ROLE);
+        }
+
+        return roles;
     }
 
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
@@ -495,8 +507,19 @@ public class UserService {
         return userRoles;
     }
 
+    public List<UserRole> getLegacyRoleObjects(User user) {
+        List<UserRole> legacyRoles = new ArrayList<>();
+        if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
+            legacyRoles.addAll(ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId(), user.getCompanyId()));
+        }
+        return legacyRoles;
+    }
+
     public Set<String> getConsolidatedRoles(User user) {
-        return getConsolidatedRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
+        Set<String> legacyRoles = getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
+        Set<String> allRoles = user.getRoles();
+        allRoles.addAll(legacyRoles);
+        return allRoles;
     }
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
@@ -595,4 +618,7 @@ public class UserService {
         return userDao.getCompanyName(inttraCompanyId);
     }
 
+    public void deleteUser(Integer userId) {
+        userDao.deleteUser(userId);
+    }
 }
