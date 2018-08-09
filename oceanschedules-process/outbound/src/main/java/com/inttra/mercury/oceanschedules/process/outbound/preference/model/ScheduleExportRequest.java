@@ -20,6 +20,7 @@ public class ScheduleExportRequest implements Serializable {
     private Boolean acceptFutureArrivalDate;
     private Boolean acceptSingleVoyageNumber;
     private Boolean acceptOnlyShortenedScheduleIds;
+    private Integer transactionsPerFile;
 
     public ScheduleExportRequest() {
     }
@@ -86,6 +87,14 @@ public class ScheduleExportRequest implements Serializable {
 
     public void setAcceptOnlyShortenedScheduleIds(Boolean acceptOnlyShortenedScheduleIds) {
         this.acceptOnlyShortenedScheduleIds = acceptOnlyShortenedScheduleIds;
+    }
+
+    public Integer getTransactionsPerFile() {
+        return transactionsPerFile;
+    }
+
+    public void setTransactionsPerFile(Integer transactionsPerFile){
+        this.transactionsPerFile = transactionsPerFile;
     }
 
     @Override

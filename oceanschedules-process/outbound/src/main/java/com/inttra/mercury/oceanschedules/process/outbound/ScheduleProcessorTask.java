@@ -26,6 +26,9 @@ public class ScheduleProcessorTask {
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     private final ExportService exportService;
+    private final static String SCAC = "scac";
+    private final static String PROCESS_DATE = "processDate";
+    private final static String INTTRA_COMPANY_ID = "inttraCompanyIds";
 
     @Inject
     public ScheduleProcessorTask(ExportService oceanSchedulesOutboundProcess) {
@@ -38,7 +41,7 @@ public class ScheduleProcessorTask {
                 MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
                 Map<String, String> projections = extractProjections(metaData);
                 String scac = extractScac(projections);
-                Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, "inttraCompanyIds");
+                Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String processDate = extractProcessDate(projections);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
@@ -50,8 +53,8 @@ public class ScheduleProcessorTask {
 
     private String extractScac(Map<String, String> projections) {
         String scac = null;
-        if (projections.containsKey("scac")) {
-            scac = projections.get("scac");
+        if (projections.containsKey(SCAC)) {
+            scac = projections.get(SCAC);
         }
         return scac;
     }
@@ -69,8 +72,8 @@ public class ScheduleProcessorTask {
 
     private String extractProcessDate(Map<String, String> projections) {
         String processDate = null;
-        if (projections.containsKey("processDate")) {
-            processDate = projections.get("processDate");
+        if (projections.containsKey(PROCESS_DATE)) {
+            processDate = projections.get(PROCESS_DATE);
         }
         return processDate;
     }
