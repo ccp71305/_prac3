@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 
@@ -19,12 +20,12 @@ public class SingleVoyageNumberOnlyPreference implements ExportPreference<SparkP
     private static final String EXPORT_PREFERENCE_NAME = OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY.getName();
     private static final String COMMA_PATTERN = Pattern.quote(",");
     private final ScheduleExportRequest scheduleExportRequest;
-    private final List<String> messageLog;
+    private final LogContext logContext;
     private final Boolean acceptSingleVoyageNumber;
 
     public SingleVoyageNumberOnlyPreference(ScheduleExportSummary scheduleExportSummary) {
         this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
-        this.messageLog = scheduleExportSummary.getMessageLog();
+        this.logContext = scheduleExportSummary.getLogContext();
         this.acceptSingleVoyageNumber = scheduleExportRequest.getAcceptSingleVoyageNumber();
     }
 
@@ -45,7 +46,7 @@ public class SingleVoyageNumberOnlyPreference implements ExportPreference<SparkP
                 }
             }
         }
-        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
+        reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
         return false;
     }
 

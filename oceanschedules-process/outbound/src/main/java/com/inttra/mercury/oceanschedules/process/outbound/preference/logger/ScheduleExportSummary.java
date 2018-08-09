@@ -4,9 +4,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.model.Sched
 
 import java.io.Serializable;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import org.apache.commons.lang.StringUtils;
 
 /**
  * Summary of the preferences used and supporting logging during the export process which is to be stored after each export
@@ -16,11 +13,11 @@ public class ScheduleExportSummary implements Serializable {
 
     protected final ZonedDateTime exportStartTime;
     private final ScheduleExportRequest scheduleExportRequest;
-    private final List<String> messageLog;
+    private final LogContext logContext;
 
     public ScheduleExportSummary(ScheduleExportRequest scheduleExportRequest) {
         this.scheduleExportRequest = scheduleExportRequest;
-        this.messageLog = new ArrayList<>();
+        this.logContext = new LogContext();
         exportStartTime = ZonedDateTime.now();
     }
 
@@ -32,14 +29,8 @@ public class ScheduleExportSummary implements Serializable {
         return scheduleExportRequest;
     }
 
-    public List<String> getMessageLog() {
-        return messageLog;
-    }
-
-    public void addMessage(String message) {
-        if (!StringUtils.isBlank(message)) {
-            messageLog.add(message);
-        }
+    public LogContext getLogContext() {
+        return logContext;
     }
 
 

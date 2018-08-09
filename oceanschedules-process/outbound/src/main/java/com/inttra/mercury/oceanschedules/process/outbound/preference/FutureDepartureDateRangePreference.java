@@ -3,12 +3,12 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -19,12 +19,12 @@ public class FutureDepartureDateRangePreference implements ExportPreference<Spar
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName();
     private final ScheduleExportRequest scheduleExportRequest;
-    private final List<String> messageLog;
+    private final LogContext logContext;
     private final LocalDateTime latestFutureDepartureDate;
 
     public FutureDepartureDateRangePreference(ScheduleExportSummary scheduleExportSummary) {
         this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
-        this.messageLog = scheduleExportSummary.getMessageLog();
+        this.logContext = scheduleExportSummary.getLogContext();
         latestFutureDepartureDate = scheduleExportRequest.getScheduleProcessingStartTime()
                 .plusWeeks(scheduleExportRequest.getFutureDepartureDateWeeksOut());
     }
@@ -39,7 +39,7 @@ public class FutureDepartureDateRangePreference implements ExportPreference<Spar
         if (loadPortDepartureDate != null && loadPortDepartureDate.isBefore(latestFutureDepartureDate)) {
             return true;
         }
-        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
+        reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
         return false;
     }
 
