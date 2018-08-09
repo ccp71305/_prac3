@@ -507,8 +507,19 @@ public class UserService {
         return userRoles;
     }
 
+    public List<UserRole> getLegacyRoleObjects(User user) {
+        List<UserRole> legacyRoles = new ArrayList<>();
+        if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
+            legacyRoles.addAll(ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId(), user.getCompanyId()));
+        }
+        return legacyRoles;
+    }
+
     public Set<String> getConsolidatedRoles(User user) {
-        return getConsolidatedRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
+        Set<String> legacyRoles = getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
+        Set<String> allRoles = user.getRoles();
+        allRoles.addAll(legacyRoles);
+        return allRoles;
     }
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
