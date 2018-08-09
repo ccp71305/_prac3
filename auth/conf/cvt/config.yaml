@@ -61,7 +61,7 @@ jerseyClient:
   gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
+  timeout: 60s
 
 securityResources:
   ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session

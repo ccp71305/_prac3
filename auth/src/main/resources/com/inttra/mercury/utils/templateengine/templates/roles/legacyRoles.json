@@ -385,14 +385,14 @@
       "type":"legacy"
    },
    {
-      "role":800107,
+      "role":800122,
       "name":"XLOG Batch Reprocess user",
       "description":"User with permission to view and click Process Batch button on XLOG search results page",
       "category":"INTTRA",
       "type":"legacy"
    },
    {
-      "role":800106,
+      "role":800121,
       "name":"INTTRA Web Service Account Setup User",
       "description":"INTTRA Web Service Account Setup User",
       "category":"INTTRA",
@@ -469,59 +469,10 @@
       "type":"legacy"
    },
    {
-      "role":3045,
-      "name":"Ocean Metrics User",
-      "description":"Ocean Metrics User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
       "role":3051,
       "name":"Hierarchy User",
       "description":"Hierarchy User",
       "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":3046,
-      "name":"Single Carrier Ocean Metrics User",
-      "description":"Single Carrier Ocean Metrics User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":3050,
-      "name":"Ocean Metrics Opp Risk User",
-      "description":"Ocean Metrics Opp Risk User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":3049,
-      "name":"Ocean Metrics Trade Manager User",
-      "description":"Ocean Metrics Trade Manager User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":3048,
-      "name":"Ocean Metrics Inttra On Behalf Of User",
-      "description":"Ocean Metrics Inttra On Behalf Of User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":3047,
-      "name":"Ocean Metrics Admin User",
-      "description":"Ocean Metrics Admin User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":800125,
-      "name":"pb_test",
-      "description":"pb_test",
-      "category":"",
       "type":"legacy"
    },
    {
