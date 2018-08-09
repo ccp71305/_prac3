@@ -14,14 +14,16 @@ import java.util.stream.Collectors;
 @RunWith(MockitoJUnitRunner.class)
 public class GetWorkflowDetailsResolverTest {
 
+    private GetWorkflowDetailsResolver getWorkflowDetailsResolver;
+
     @Test
     public void shouldIncludeWorkflowInESRequest() throws Exception {
         //given
+        getWorkflowDetailsResolver = new GetWorkflowDetailsResolver(new S3SignatureService());
         GetWorkflowDetailsRequest request = new GetWorkflowDetailsRequest("workflowId");
-        GetWorkflowDetailsResolver resolver = new GetWorkflowDetailsResolver();
 
         //when
-        SearchSourceBuilder searchSourceBuilder = resolver.buildESRequestToGetWorkflowDetails(request);
+        SearchSourceBuilder searchSourceBuilder = getWorkflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);
 
         //then
         JSONAssert.assertEquals(getFileContents("GetWorkflowDetails.json"), searchSourceBuilder.toString(), true);

@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 public class GetWorkflowsResolver {
@@ -80,7 +81,7 @@ public class GetWorkflowsResolver {
     }
 
     GetWorkflowsResult buildResponse(SearchResult result) {
-        List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
+        List<SearchResult.Hit<TreeMap, Void>> hits = result.getHits(TreeMap.class);
         List<Map> workflowMap = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
         workflowMap.forEach(x -> x.keySet().remove("es_metadata_id"));
         return new GetWorkflowsResult(Optional.ofNullable(result.getTotal()).orElse(0), workflowMap);

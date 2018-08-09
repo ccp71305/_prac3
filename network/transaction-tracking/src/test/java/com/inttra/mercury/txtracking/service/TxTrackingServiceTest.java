@@ -7,9 +7,9 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.SearchResult;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -23,8 +23,15 @@ import static org.mockito.Mockito.when;
 public class TxTrackingServiceTest {
     @Mock
     private JestClient client;
-    @InjectMocks
+
     private TxTrackingService service;
+
+    @Before
+    public void setUp() {
+        service = new TxTrackingService(client, new GetWorkflowsResolver(),
+                new GetWorkflowDetailsResolver(new S3SignatureService()),
+                new GetEventDetailsResolver());
+    }
 
     @Test
     public void shouldReturnEmptyWorkflowList() throws Exception {
