@@ -4,7 +4,6 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.skyscreamer.jsonassert.JSONAssert;
 
@@ -15,12 +14,12 @@ import java.util.stream.Collectors;
 @RunWith(MockitoJUnitRunner.class)
 public class GetWorkflowDetailsResolverTest {
 
-    @Mock
     private GetWorkflowDetailsResolver getWorkflowDetailsResolver;
 
     @Test
     public void shouldIncludeWorkflowInESRequest() throws Exception {
         //given
+        getWorkflowDetailsResolver = new GetWorkflowDetailsResolver(new S3SignatureService());
         GetWorkflowDetailsRequest request = new GetWorkflowDetailsRequest("workflowId");
 
         //when
