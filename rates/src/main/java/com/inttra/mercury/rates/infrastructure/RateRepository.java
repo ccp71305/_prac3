@@ -1,7 +1,6 @@
 package com.inttra.mercury.rates.infrastructure;
 
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.infrastructure.repository.RangeKeyStartFrom;
 import com.inttra.mercury.rates.infrastructure.repository.RateKeyFactory;
 
 import java.time.LocalDate;

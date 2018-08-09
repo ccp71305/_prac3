@@ -4,7 +4,6 @@ import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.infrastructure.RateRepository;
 import com.inttra.mercury.rates.infrastructure.external.Geography;
-import com.inttra.mercury.rates.infrastructure.utils.CanonicalRateGenerator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;

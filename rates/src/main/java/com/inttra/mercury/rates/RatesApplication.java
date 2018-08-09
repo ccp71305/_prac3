@@ -7,16 +7,14 @@ import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesBootstrapModule;
-import com.inttra.mercury.rates.infrastructure.dropwizard.ReactorLaunchpadHook;
 import com.inttra.mercury.rates.infrastructure.external.NetworkServicesModule;
-import com.inttra.mercury.rates.infrastructure.filestorage.FileStorageModule;
 import com.inttra.mercury.rates.infrastructure.fxrates.FxRateModule;
-import com.inttra.mercury.rates.infrastructure.queue.QueuesModule;
 import com.inttra.mercury.rates.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
 import com.inttra.mercury.rates.infrastructure.tenancy.TenancyContextModule;
 import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
 import com.inttra.mercury.rates.resources.FxRatesResource;
+import com.inttra.mercury.rates.resources.RateSearchResource;
 import com.inttra.mercury.rates.resources.RatesFileIngestionResource;
 import com.inttra.mercury.rates.resources.RatesJsonIngestionResource;
 import com.inttra.mercury.rates.resources.RatesXmlIngestionResource;
@@ -35,8 +33,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiFunction;
-
-import static java.util.Arrays.asList;
 
 public class RatesApplication extends InttraServer<RatesApplicationConfig> {
 
@@ -58,7 +54,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<PostSetupHook<RatesApplicationConfig>> getPostSetupHooks() {
-        return asList(new JerseySetupHook(), new ReactorLaunchpadHook());
+        return Collections.singletonList(new JerseySetupHook());
     }
 
     private static List<Bundle> getBundles() {
@@ -95,8 +91,6 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         modules.add(new FxRateModule());
         modules.add(new NetworkServicesModule());
         modules.add(new TenancyContextModule());
-        modules.add(new QueuesModule());
-        modules.add(new FileStorageModule());
 
         return modules;
     }
@@ -107,6 +101,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         resourceList.add(RatesJsonIngestionResource.class);
         resourceList.add(RatesXmlIngestionResource.class);
         resourceList.add(FxRatesResource.class);
+        resourceList.add(RateSearchResource.class);
         resourceList.add(StaticSwaggerResource.class);
         return resourceList;
     }
