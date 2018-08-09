@@ -4,7 +4,7 @@ phases:
   build:
     commands:
       ${INIT}
-      - . oceanschedules-process/reporter/build-package.sh
+      - . oceanschedules-process/outbound/build-package.sh
       ${POST}
  
 artifacts:

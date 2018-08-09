@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_PORT_COMBINATIONS;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 
@@ -18,12 +19,12 @@ public class PortCombinationFilterPreference implements ExportPreference<SparkPo
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_ACCEPT_PORT_COMBINATIONS.getName();
     private final ScheduleExportRequest scheduleExportRequest;
-    private final List<String> messageLog;
+    private final LogContext logContext;
     private final Set<PortCombination> portCombinations;
 
     public PortCombinationFilterPreference(ScheduleExportSummary scheduleExportSummary) {
         this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
-        this.messageLog = scheduleExportSummary.getMessageLog();
+        this.logContext = scheduleExportSummary.getLogContext();
         this.portCombinations = scheduleExportRequest.getIncludePortCombinations();
     }
 
@@ -45,7 +46,7 @@ public class PortCombinationFilterPreference implements ExportPreference<SparkPo
                 return true;
             }
         }
-        reportFilteredSchedulePortPair(messageLog, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
+        reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
         return false;
     }
 

@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference.model;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
 
 import java.io.Serializable;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -13,7 +14,10 @@ import java.util.Set;
 public class ScheduleExportRequest implements Serializable {
 
     private LocalDateTime scheduleProcessingStartTime;
-    private Set<String> includeCarrierScacs;
+    private Boolean receiveDeltaSchedules;
+    private ExportTimeTable exportTimeTable;
+    private DayOfWeek dayOfWeek;
+    private Set<String> excludeCarrierScacs;
     private Set<PortCombination> includePortCombinations;
     private Boolean acceptFutureDepartureDate;
     private Integer futureDepartureDateWeeksOut;
@@ -33,12 +37,36 @@ public class ScheduleExportRequest implements Serializable {
         this.scheduleProcessingStartTime = scheduleProcessingStartTime;
     }
 
-    public Set<String> getIncludeCarrierScacs() {
-        return includeCarrierScacs;
+    public Boolean getReceiveDeltaSchedules() {
+        return receiveDeltaSchedules;
     }
 
-    public void setIncludeCarrierScacs(Set<String> includeCarrierScacs) {
-        this.includeCarrierScacs = includeCarrierScacs;
+    public void setReceiveDeltaSchedules(Boolean receiveDeltaSchedules) {
+        this.receiveDeltaSchedules = receiveDeltaSchedules;
+    }
+
+    public ExportTimeTable getExportTimeTable() {
+        return exportTimeTable;
+    }
+
+    public void setExportTimeTable(ExportTimeTable exportTimeTable) {
+        this.exportTimeTable = exportTimeTable;
+    }
+
+    public DayOfWeek getDayOfWeek() {
+        return dayOfWeek;
+    }
+
+    public void setDayOfWeek(DayOfWeek dayOfWeek) {
+        this.dayOfWeek = dayOfWeek;
+    }
+
+    public Set<String> getExcludeCarrierScacs() {
+        return excludeCarrierScacs;
+    }
+
+    public void setExcludeCarrierScacs(Set<String> excludeCarrierScacs) {
+        this.excludeCarrierScacs = excludeCarrierScacs;
     }
 
     public Set<PortCombination> getIncludePortCombinations() {
@@ -57,11 +85,11 @@ public class ScheduleExportRequest implements Serializable {
         this.acceptFutureDepartureDate = acceptFutureDepartureDate;
     }
 
-    public int getFutureDepartureDateWeeksOut() {
+    public Integer getFutureDepartureDateWeeksOut() {
         return futureDepartureDateWeeksOut;
     }
 
-    public void setFutureDepartureDateWeeksOut(int futureDepartureDateWeeksOut) {
+    public void setFutureDepartureDateWeeksOut(Integer futureDepartureDateWeeksOut) {
         this.futureDepartureDateWeeksOut = futureDepartureDateWeeksOut;
     }
 
@@ -93,21 +121,18 @@ public class ScheduleExportRequest implements Serializable {
         return transactionsPerFile;
     }
 
-    public void setTransactionsPerFile(Integer transactionsPerFile){
+    public void setTransactionsPerFile(Integer transactionsPerFile) {
         this.transactionsPerFile = transactionsPerFile;
     }
 
     @Override
     public String toString() {
-        return "ScheduleExportRequest{" +
-                "scheduleProcessingStartTime=" + scheduleProcessingStartTime +
-                ", includeCarrierScacs=" + includeCarrierScacs +
-                ", includePortCombinations=" + includePortCombinations +
-                ", acceptFutureDepartureDate=" + acceptFutureDepartureDate +
-                ", futureDepartureDateWeeksOut=" + futureDepartureDateWeeksOut +
-                ", acceptFutureArrivalDate=" + acceptFutureArrivalDate +
-                ", acceptSingleVoyageNumber=" + acceptSingleVoyageNumber +
-                ", acceptOnlyShortenedScheduleIds=" + acceptOnlyShortenedScheduleIds +
-                '}';
+        return "ScheduleExportRequest{" + "scheduleProcessingStartTime=" + scheduleProcessingStartTime + ", receiveDeltaSchedules=" + receiveDeltaSchedules +
+                ", exportTimeTable=" + exportTimeTable + ", dayOfWeek=" + dayOfWeek + ", excludeCarrierScacs=" + excludeCarrierScacs +
+                ", includePortCombinations=" + includePortCombinations + ", acceptFutureDepartureDate=" + acceptFutureDepartureDate +
+                ", futureDepartureDateWeeksOut=" + futureDepartureDateWeeksOut + ", acceptFutureArrivalDate=" + acceptFutureArrivalDate +
+                ", acceptSingleVoyageNumber=" + acceptSingleVoyageNumber + ", acceptOnlyShortenedScheduleIds=" + acceptOnlyShortenedScheduleIds +
+                ", transactionsPerFile=" + transactionsPerFile + '}';
     }
+
 }
