@@ -7,6 +7,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference.logger;
 public class LogContext {
 
     private String workflowId;
+    private String scac;
     private String inttraCompanyId;
 
     public String getWorkflowId() {
@@ -15,6 +16,14 @@ public class LogContext {
 
     public void setWorkflowId(String workflowId) {
         this.workflowId = workflowId;
+    }
+
+    public String getScac() {
+        return scac;
+    }
+
+    public void setScac(String scac) {
+        this.scac = scac;
     }
 
     public String getInttraCompanyId() {
