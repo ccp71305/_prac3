@@ -1,14 +1,12 @@
 package com.inttra.mercury.rates.domain.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.rates.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -93,16 +91,9 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private List<ViewParty> partiesWithViewRights;
 
-    /**
-     * Service info fields below
-     */
-    private List<String> validationErrors;
+    private boolean valid = true;
 
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isValid() {
-        return validationErrors == null || validationErrors.isEmpty();
-    }
+    private String errors;
 
     /**
      * DynamoDB specific declarations below
