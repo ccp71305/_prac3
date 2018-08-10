@@ -632,9 +632,9 @@ OUTER PACK {{ @index_1 }} DETAILS:
 
    OUT OF GAUGE CARGO DIMENSIONS
 {{~#if outerPackage.packageDetails.outOfGaugeDetails }}
-      Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
-      Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
-      Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
+      Cargo Length:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
+      Cargo Width:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
+      Cargo Height:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
 {{~else }}
    Not Provided
 {{/if ~}}
