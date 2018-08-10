@@ -27,7 +27,7 @@ public class OceanSchedulesOutboundProcessorApplication {
         }
         try {
             oceanSchedulesOutboundProcessorConfiguration = loadConfig(args[0]);
-            //setAuthClientIdAndAuthClientSecret(oceanSchedulesOutboundProcessorConfiguration);
+            setAuthClientIdAndAuthClientSecret(oceanSchedulesOutboundProcessorConfiguration);
             final Injector injector = Guice.createInjector(new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration));
             Listener sqsListener = injector.getInstance(Listener.class);
             sqsListener.startup();
