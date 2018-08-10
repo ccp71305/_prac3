@@ -53,4 +53,21 @@ serviceDefinitions:
 dynamoDbOptions:
   tablesPrefix: inttra_int_rates_
 
+enableIngestion: false
+
+fileStorageConfig:
+  bucket: inttra-int-rates-workspace
+
+fileQueueConfig:
+  queueName: inttra_int_sqs_rates_inbound
+  maxMessages: 1
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
+
+dynamoBackpressureQueueConfig:
+  queueName: inttra_int_sqs_rates_dynamo
+  maxMessages: 5
+  visibilityTimeoutSeconds: 60
+  waitTimeSeconds: 20 # valid [0, 20]
+
 swaggerEnabled: true
