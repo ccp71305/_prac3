@@ -10,18 +10,21 @@ import java.time.ZonedDateTime;
  */
 public class ScheduleExportSummary implements Serializable {
 
-    protected final ZonedDateTime exportStartTime;
+    private ZonedDateTime exportStartTime;
     private final ScheduleExportRequest scheduleExportRequest;
-    private final LogContext logContext;
+    private LogContext logContext;
 
     public ScheduleExportSummary(ScheduleExportRequest scheduleExportRequest) {
         this.scheduleExportRequest = scheduleExportRequest;
-        this.logContext = new LogContext();
         exportStartTime = ZonedDateTime.now();
     }
 
     public ZonedDateTime getExportStartTime() {
         return exportStartTime;
+    }
+
+    public void setExportStartTime(ZonedDateTime exportStartTime) {
+        this.exportStartTime = exportStartTime;
     }
 
     public ScheduleExportRequest getScheduleExportRequest() {
@@ -30,6 +33,10 @@ public class ScheduleExportSummary implements Serializable {
 
     public LogContext getLogContext() {
         return logContext;
+    }
+
+    public void setLogContext(LogContext logContext) {
+        this.logContext = logContext;
     }
 
     @Override

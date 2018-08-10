@@ -7,11 +7,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.subscrip
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPreferenceValidatorBuilder;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
-import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 
 import java.io.Serializable;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -62,16 +59,16 @@ public class ExportService implements Serializable {
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String processDate) {
         if (scac != null && processDate != null) {
             Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
-            Set<ScheduleExportRequest> exportRequests = preferenceResolver.buildScheduleExportRequests(scac, subscriptions, processDate);
-            loadOsData(exportRequests, scac, processDate);
+            Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, processDate);
+            loadOsData(exportSummaries, scac, processDate);
             log.info("Process Started");
         } else {
             throw new IllegalArgumentException("ExportService -> exportCarrierScheduleData -> Missing scac or processDate");
         }
     }
 
-    private void loadOsData(Set<ScheduleExportRequest> scheduleExportRequests, String scac, String processDate) {
-        if (scheduleExportRequests == null) {
+    private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String processDate) {
+        if (scheduleExportSummaries == null) {
             throw new IllegalArgumentException("ExportService -> loadOsData -> Missing data to process os export");
         }
         String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
@@ -83,8 +80,7 @@ public class ExportService implements Serializable {
         JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
         log.info("count of total port pairs - " + javaRDD.count());
 
-        for (ScheduleExportRequest scheduleExportRequest : scheduleExportRequests) {
-            ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
+        for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
             log.info(scheduleExportSummary.toString());
             List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
@@ -101,7 +97,7 @@ public class ExportService implements Serializable {
             };
             JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
             log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-            saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, jsc, processDate, scac, spark);
+            saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, jsc, processDate, spark);
         }
     }
 
@@ -162,10 +158,11 @@ public class ExportService implements Serializable {
                           ScheduleExportSummary scheduleExportSummary,
                           JavaSparkContext jsc,
                           String processDate,
-                          String scac,
                           SparkSession spark) {
+        String scac = scheduleExportSummary.getLogContext().getScac();
+        String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket() + BACK_SLASH + processDate + BACK_SLASH +
-                scheduleExportSummary.getLogContext().getInttraCompanyId() + BACK_SLASH + scac + BACK_SLASH;
+                inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
         if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
             List<SparkPortPairSchedule> sparkPortPairScheduleList = sparkPortPairScheduleJavaRDD.collect();
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
