@@ -164,7 +164,7 @@ public class ExportService implements Serializable {
         if (scheduleExportRequest.getTransactionsPerFile() != null) {
             List<SparkPortPairSchedule> sparkPortPairScheduleList = sparkPortPairScheduleJavaRDD.collect();
             int transactionsPerFile = scheduleExportRequest.getTransactionsPerFile();
-            while (sparkPortPairScheduleList.size() > transactionsPerFile) {
+            while (sparkPortPairScheduleList.size() >= transactionsPerFile) {
                 List<SparkPortPairSchedule> transactionList = sparkPortPairScheduleList.subList(0, transactionsPerFile);
                 JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(transactionList);
                 JavaRDD<SparkPortPairSchedule> singleRdd = finalRdd.repartition(1);
