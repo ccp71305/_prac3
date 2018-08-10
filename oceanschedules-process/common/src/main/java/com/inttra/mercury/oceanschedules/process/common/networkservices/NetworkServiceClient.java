@@ -3,23 +3,22 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.Token;
-import lombok.extern.slf4j.Slf4j;
-
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+import javax.ws.rs.core.MultivaluedMap;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class NetworkServiceClient {
+
     private final AuthClient authClient;
     private final Client client;
 
@@ -73,8 +72,8 @@ public class NetworkServiceClient {
     }
 
     private <T, P> T getInternal(final String path,
-                                 final MultivaluedMap<String, P> params,
-                                 final Function<Invocation.Builder, T> function) {
+            final MultivaluedMap<String, P> params,
+            final Function<Invocation.Builder, T> function) {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(path, params);
         int retry = 0;
@@ -99,8 +98,8 @@ public class NetworkServiceClient {
     }
 
     private int handleException(final WebTarget webTarget,
-                                 final WebApplicationException wae,
-                                 final String method) {
+            final WebApplicationException wae,
+            final String method) {
         final String url = webTarget.getUri().toString();
         int httpStatusCode = wae.getResponse().getStatus();
         if (httpStatusCode == 401) {
@@ -128,9 +127,9 @@ public class NetworkServiceClient {
     }
 
     private <P> WebTarget prepareWebTarget(final String url,
-                                           final MultivaluedMap<String, P> params) {
+            final MultivaluedMap<String, P> params) {
         WebTarget target = client.target(url);
-        
+
         if (params != null) {
             for (Map.Entry<String, List<P>> entry : params.entrySet()) {
                 if (entry.getKey() == null || entry.getValue() == null || entry.getValue().size() == 0) {

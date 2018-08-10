@@ -3,45 +3,43 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.subscri
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.SubscriptionRequest;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.SubscriptionsResponse;
+import java.util.Set;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import static java.util.Arrays.asList;
 
 @Slf4j
 @Singleton
-public class SubscriptionServiceImpl implements SubscriptionService {
+public class SubscriptionServiceImpl {
 
     private final NetworkServiceClient client;
-    private final String path;
+    private final String NETWORK_SERVICE_KEY = "subscription";
+    private final String MODULE_TYPE = "OceanSchedule";
+    private final String serviceUri;
+    private static final String BACK_SLASH = "/";
 
     @Inject
-    public SubscriptionServiceImpl(@Named(PATH_KEY) final String path,
-                                   final NetworkServiceClient client) {
+    public SubscriptionServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+            final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        serviceUri = serviceDefinition.getUri() + BACK_SLASH + MODULE_TYPE;
     }
 
-    @Override
     @ExternalCall
-    public List<Subscription> findSubscriptions(final String contextCode, final Integer... participants) {
-        final SubscriptionRequest request = SubscriptionRequest.builder()
-                .participantIds(asList(participants))
-                .contextCode(contextCode)
-                .build();
-
-        final SubscriptionsResponse response = client.post(path, request, SubscriptionsResponse.class);
-        return Optional.ofNullable(response)
-                .map(SubscriptionsResponse::getSubscriptions)
-                .orElse(Collections.emptyList());
+    public Set<Subscription> getIndividualSubscription(String inttraCompanyId) {
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        return client.get(serviceUri + BACK_SLASH + inttraCompanyId, params, new GenericType<Set<Subscription>>() {
+        });
     }
 
+    @ExternalCall
+    public Set<Subscription> getAllSubscriptions() {
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        return client.get(serviceUri, params, new GenericType<Set<Subscription>>() {
+        });
+    }
 }

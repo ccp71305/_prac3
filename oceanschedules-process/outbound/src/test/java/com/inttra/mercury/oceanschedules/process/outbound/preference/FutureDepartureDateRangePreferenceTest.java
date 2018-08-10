@@ -1,8 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import java.time.LocalDateTime;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -66,8 +67,8 @@ public class FutureDepartureDateRangePreferenceTest {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setDepartureDate(currentTime.plusHours(1));
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortDepartureDate(currentTime.plusHours(1).toString());
 
         FutureDepartureDateRangePreference futureDepartureDateRangePreference = new FutureDepartureDateRangePreference(scheduleExportSummary);
         boolean result = futureDepartureDateRangePreference.getExportPreferenceFilter().test(schedulePortPair);
@@ -99,8 +100,8 @@ public class FutureDepartureDateRangePreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
         scheduleExportRequest.setFutureDepartureDateWeeksOut(4);
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setDepartureDate(currentTime.plusWeeks(4).plusHours(1));
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortDepartureDate(currentTime.plusWeeks(4).plusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureDepartureDateRangePreference futureDepartureDateRangePreference = new FutureDepartureDateRangePreference(scheduleExportSummary);
         boolean result = futureDepartureDateRangePreference.getExportPreferenceFilter().test(schedulePortPair);
@@ -119,8 +120,8 @@ public class FutureDepartureDateRangePreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
         scheduleExportRequest.setFutureDepartureDateWeeksOut(4);
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setDepartureDate(currentTime.plusWeeks(4).minusHours(1));
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortDepartureDate(currentTime.plusWeeks(4).minusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureDepartureDateRangePreference futureDepartureDateRangePreference = new FutureDepartureDateRangePreference(scheduleExportSummary);
         boolean result = futureDepartureDateRangePreference.getExportPreferenceFilter().test(schedulePortPair);
@@ -139,8 +140,8 @@ public class FutureDepartureDateRangePreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
         scheduleExportRequest.setFutureDepartureDateWeeksOut(4);
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setDepartureDate(currentTime.minusHours(1));
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortDepartureDate(currentTime.minusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureDepartureDateRangePreference futureDepartureDateRangePreference = new FutureDepartureDateRangePreference(scheduleExportSummary);
         boolean result = futureDepartureDateRangePreference.getExportPreferenceFilter().test(schedulePortPair);

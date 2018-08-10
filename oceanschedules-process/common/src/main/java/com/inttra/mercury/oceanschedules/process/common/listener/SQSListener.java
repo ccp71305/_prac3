@@ -57,7 +57,7 @@ public class SQSListener implements Listener {
      * @throws IllegalArgumentException if the specified queueUrl is
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, Consumer<List<Message>> taskProcessor, boolean exitOnEmptyQueue) {
+            String queueUrl, Consumer<List<Message>> taskProcessor, boolean exitOnEmptyQueue) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
@@ -80,7 +80,7 @@ public class SQSListener implements Listener {
         interrupted = true;
     }
 
-    private boolean isStop() {
+    protected boolean isStop() {
         return Thread.currentThread().isInterrupted() || interrupted;
     }
 
@@ -91,12 +91,12 @@ public class SQSListener implements Listener {
      *
      * @param messages - List of messages to be processed (assumed to be one)
      */
-    private void submitMessage(List<Message> messages) {
+    protected void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages);
             logger.debug("Deleting processed messages");
             // Always delete all messages in list
-            for (Message message: messages) {
+            for (Message message : messages) {
                 logger.debug("Deleting message ID: {}", message.getMessageId());
                 sqs.deleteMessage(queueUrl, message.getReceiptHandle());
             }
@@ -105,12 +105,12 @@ public class SQSListener implements Listener {
         }
     }
 
-    void pollAndExecute(ReceiveMessageRequest receiveMessageRequest) throws Exception {
+    protected void pollAndExecute(ReceiveMessageRequest receiveMessageRequest) throws Exception {
         List<Message> messages = sqs.receiveMessage(receiveMessageRequest).getMessages();
         submitMessage(messages);
     }
 
-    private ReceiveMessageRequest createRequestParams() {
+    protected ReceiveMessageRequest createRequestParams() {
         ReceiveMessageRequest receiveMessageRequest = new ReceiveMessageRequest(queueUrl);
         receiveMessageRequest.setWaitTimeSeconds(waitTimeSeconds);
         receiveMessageRequest.setMaxNumberOfMessages(maxNumberOfMessages);

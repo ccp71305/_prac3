@@ -66,7 +66,7 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
     @Provides
     @Singleton
     public SQSListener sqsListener(final SQSClient sqsClient,
-            final OceanScheduleStagingProcessorTask processorTask) {
+                                   final OceanScheduleStagingProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
                 configuration.getAwsConfig().getWaitTimeSeconds(),
