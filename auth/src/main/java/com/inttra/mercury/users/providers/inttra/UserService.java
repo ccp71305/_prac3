@@ -56,6 +56,7 @@ public class UserService {
     public static final String NETWORK_USER_ROLE = "NETWORK_USER";
     public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
     public static final String OCEANSCHEDULE_USER_ROLE = "OCEANSCHEDULE_USER";
+    public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
 
     public static final String BOOKING_CPD_ROLE = "BOOKING_CPD";
     public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
@@ -362,6 +363,7 @@ public class UserService {
 
         if (INTTRA_COMPANY_ID.equals(companyId)) {
             roles.add(NETWORK_ADMIN_ROLE);
+            roles.add(SUDO_ADMIN_ROLE);
         }
 
         return roles;
