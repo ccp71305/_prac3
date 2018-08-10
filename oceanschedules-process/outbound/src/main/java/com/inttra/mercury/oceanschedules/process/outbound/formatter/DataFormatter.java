@@ -2,12 +2,16 @@ package com.inttra.mercury.oceanschedules.process.outbound.formatter;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -15,6 +19,7 @@ import java.util.Set;
  */
 public class DataFormatter {
 
+    private static final String COMMA = ",";
     private static final String EXPORT_PREFERENCE_DATE_FORMAT = "yyyy-MM-dd";
     private static final String PORT_PAIR_DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
     private static final DateTimeFormatter EXPORT_PREFERENCE_DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
@@ -46,9 +51,28 @@ public class DataFormatter {
         return values;
     }
 
+    public static Set<PortCombination> extractCommaSeparatedPortCombinations(List<String> combinations) {
+        if (combinations != null) {
+            return combinations.stream().map((String combination) -> {
+                return generatePortCombination(combination);
+            }).filter(Objects::nonNull).collect(Collectors.toSet());
+        }
+        return null;
+    }
+
     public static Boolean extractBooleanValue(Map<String, String> preferencesMap, String key) {
         if (preferencesMap.containsKey(key)) {
             return Boolean.parseBoolean(preferencesMap.get(key));
+        }
+        return null;
+    }
+
+    private static PortCombination generatePortCombination(String combination) {
+        if (combination != null && !combination.isEmpty()) {
+            String[] ports = combination.split(COMMA);
+            if (ports.length > 1) {
+                return new PortCombination(ports[0], ports[1]);
+            }
         }
         return null;
     }
