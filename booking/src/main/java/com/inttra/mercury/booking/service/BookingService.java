@@ -320,8 +320,6 @@ public class BookingService {
 
             BookingDetail detail = booking.getDetails().stream().findFirst().get();
             cancelMessage.setParties(detail.getPayload().getTransactionParties());
-            cancelMessage.setTransactionContact(detail.getPayload().getTransactionContact());
-            cancelMessage.setMessageDate(cancelMessage.getCreationDate());
         }
 
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);

@@ -11,11 +11,13 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -28,6 +30,7 @@ import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 
+import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -195,8 +198,14 @@ public class BookingResource {
     public Response cancel(@Context SecurityContext sc,
                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                 CancelMessage contract) {
-        contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        contract.setInttraReference(inttraReference);
+        contract.setMessageDate(contract.getCreationDate());
+        contract.setTransactionContact(new Contact(actor.calcFullName(),
+                ContactType.InformationContact,
+                Collections.singletonList(((User) actor).getPrimaryPhone()),
+                Collections.singletonList(((User) actor).getFax()),
+                Collections.singletonList(((User) actor).getEmailAddress())));
         return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
     }
 
