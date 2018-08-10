@@ -82,15 +82,4 @@ public class UserRolesResource {
         persistenceLayer.deleteRoles(userId);
     }
 
-    private boolean isRoleTypeMismatch(String roleType) {
-        if (Strings.isNullOrEmpty(roleType)) {
-            return true;
-        }
-
-        if (!(roleType.equals(NETWORK_ROLE_TYPE) || roleType.equals(LEGACY_ROLE_TYPE))) {
-            return true;
-        }
-
-        return false;
-    }
 }

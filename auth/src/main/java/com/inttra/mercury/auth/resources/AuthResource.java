@@ -318,7 +318,7 @@ public class AuthResource {
                 case AdminUserSwitch: { // Admin capability to switch to any user of any company
                     User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
                     if (!USER_STATUS_ACTIVE.equals(switchUser.getUserStatus())) {
-                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                        throw new WebApplicationException(Response.Status.FORBIDDEN);
                     }
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
                 }
@@ -330,15 +330,15 @@ public class AuthResource {
 
         if (contextSwitchRequest.getContextSwitchType().equals(ContextSwitchType.UserCompanySwitch)) {
             if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
             try {
                 return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
             } catch (IllegalArgumentException iae) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
         } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
 
