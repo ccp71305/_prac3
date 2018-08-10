@@ -168,22 +168,26 @@ public class ExportService implements Serializable {
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
             while (sparkPortPairScheduleList.size() >= transactionsPerFile) {
                 List<SparkPortPairSchedule> transactionList = sparkPortPairScheduleList.subList(0, transactionsPerFile);
-                JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(transactionList);
-                Dataset<Row> finalDataframe = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
-                Dataset<Row> singleDataframe = finalDataframe.repartition(1);
-                singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
+                convertToDataFrameAndWriteToS3(transactionList, jsc, outputFileName, spark);
                 sparkPortPairScheduleList.subList(0, transactionsPerFile).clear();
             }
             if (!sparkPortPairScheduleList.isEmpty()) {
-                JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
-                Dataset<Row> finalDataframe = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
-                Dataset<Row> singleDataframe = finalDataframe.repartition(1);
-                singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
+                convertToDataFrameAndWriteToS3(sparkPortPairScheduleList, jsc, outputFileName, spark);
             }
         } else {
             Dataset<Row> finalDataFrame = spark.createDataFrame(sparkPortPairScheduleJavaRDD, SparkPortPairSchedule.class);
             Dataset<Row> singleDataframe = finalDataFrame.repartition(1);
             singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
         }
+    }
+
+    private void convertToDataFrameAndWriteToS3(List<SparkPortPairSchedule> sparkPortPairScheduleList,
+                                                JavaSparkContext jsc,
+                                                String outputFileName,
+                                                SparkSession spark) {
+        JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
+        Dataset<Row> finalDataframe = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
+        Dataset<Row> singleDataframe = finalDataframe.repartition(1);
+        singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
     }
 }
