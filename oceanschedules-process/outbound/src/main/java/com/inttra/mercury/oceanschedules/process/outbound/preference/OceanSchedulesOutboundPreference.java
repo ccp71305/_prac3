@@ -6,7 +6,11 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
  */
 public enum OceanSchedulesOutboundPreference {
 
-    OS_OUTBOUND_CARRIERS("OS_Outbound_Carriers"),
+    OSOB_EXCLUDED_CARRIERS("OS_Outbound_Excluded_Carriers"),
+    OSOB_EXPORT_TIME_TABLE("OS_Outbound_Export_Time_Table"),
+    OSOB_RECEIVE_DELTA_SCHEDULES("OS_Outbound_Receive_Delta_Schedule"),
+    OSOB_EXPORT_DAY_OF_THE_WEEK("OS_Outbound_Export_Day_Of_The_Week"),
+    OSOB_TRANSACTIONS_PER_FILE("OS_Outbound_Transactions_Per_File"),
     OSOB_FUTURE_DEPARTURE_DATE("OS_Outbound_Future_Departure_Date"),
     OSOB_FUTURE_ARRIVAL_DATE("OS_Outbound_Future_Arrival_Date"),
     OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT("OS_Outbound_Future_Departure_Date_Weeks_Out"),
