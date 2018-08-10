@@ -2,7 +2,7 @@ s3Config:
   s3Bucket: inttra-int-osng-workspace
   s3InputPath: os/current
   s3OutputBucket: inttra-int-osng-workspace
-  s3OutputPath: os/staging
+  s3OutputPath: os/outbound
 
 sparkConfig:
   executorInstances: 4

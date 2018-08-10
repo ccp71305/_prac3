@@ -61,7 +61,7 @@ public class ExportService implements Serializable {
             Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
             Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, processDate);
             loadOsData(exportSummaries, scac, processDate);
-            log.info("Process Started");
+            log.info("Process Completed");
         } else {
             throw new IllegalArgumentException("ExportService -> exportCarrierScheduleData -> Missing scac or processDate");
         }
@@ -81,7 +81,6 @@ public class ExportService implements Serializable {
         log.info("count of total port pairs - " + javaRDD.count());
 
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
-            log.info(scheduleExportSummary.toString());
             List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {
