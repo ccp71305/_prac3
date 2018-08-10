@@ -195,7 +195,8 @@ public class BookingProcessorTask {
                                 successCallback.accept(message);
                                 continue;
                             }
-
+                            log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
+                            
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
