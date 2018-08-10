@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -24,10 +25,7 @@ import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.Function;
 import org.apache.spark.broadcast.Broadcast;
-import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.Encoders;
-import org.apache.spark.sql.Row;
-import org.apache.spark.sql.SparkSession;
+import org.apache.spark.sql.*;
 import org.apache.spark.sql.types.StructType;
 
 @Slf4j
@@ -42,6 +40,7 @@ public class ExportService implements Serializable {
     private final static String STAR = "*";
     private final static String MOST_RECENT_PORT_PAIR = "most_recent_port_pair";
     private final static String S3_Prefix = "s3://";
+    private final static String JSON = "json";
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -102,7 +101,7 @@ public class ExportService implements Serializable {
             };
             JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
             log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-            saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportRequest, jsc);
+            saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, jsc, processDate, scac, spark);
         }
     }
 
@@ -159,24 +158,35 @@ public class ExportService implements Serializable {
         return sparkPortPairSchedule;
     }
 
-    private void saveToS3(JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD, ScheduleExportRequest scheduleExportRequest, JavaSparkContext jsc) {
-        String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
-        if (scheduleExportRequest.getTransactionsPerFile() != null) {
+    private void saveToS3(JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD,
+                          ScheduleExportSummary scheduleExportSummary,
+                          JavaSparkContext jsc,
+                          String processDate,
+                          String scac,
+                          SparkSession spark) {
+        String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket() + BACK_SLASH + processDate + BACK_SLASH +
+                scheduleExportSummary.getLogContext().getInttraCompanyId() + BACK_SLASH + scac + BACK_SLASH;
+        if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
             List<SparkPortPairSchedule> sparkPortPairScheduleList = sparkPortPairScheduleJavaRDD.collect();
-            int transactionsPerFile = scheduleExportRequest.getTransactionsPerFile();
+            int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
             while (sparkPortPairScheduleList.size() >= transactionsPerFile) {
                 List<SparkPortPairSchedule> transactionList = sparkPortPairScheduleList.subList(0, transactionsPerFile);
                 JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(transactionList);
-                JavaRDD<SparkPortPairSchedule> singleRdd = finalRdd.repartition(1);
-                singleRdd.saveAsTextFile(outputFileName);
+                Dataset<Row> finalDataframe = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
+                Dataset<Row> singleDataframe = finalDataframe.repartition(1);
+                singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
                 sparkPortPairScheduleList.subList(0, transactionsPerFile).clear();
             }
-            JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
-            JavaRDD<SparkPortPairSchedule> singleRdd = finalRdd.repartition(1);
-            singleRdd.saveAsTextFile(outputFileName);
+            if (!sparkPortPairScheduleList.isEmpty()) {
+                JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
+                Dataset<Row> finalDataframe = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
+                Dataset<Row> singleDataframe = finalDataframe.repartition(1);
+                singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
+            }
         } else {
-            JavaRDD<SparkPortPairSchedule> finalRdd = sparkPortPairScheduleJavaRDD.repartition(1);
-            finalRdd.saveAsTextFile(outputFileName);
+            Dataset<Row> finalDataFrame = spark.createDataFrame(sparkPortPairScheduleJavaRDD, SparkPortPairSchedule.class);
+            Dataset<Row> singleDataframe = finalDataFrame.repartition(1);
+            singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
         }
     }
 }
