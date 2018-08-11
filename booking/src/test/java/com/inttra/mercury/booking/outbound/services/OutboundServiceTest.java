@@ -71,6 +71,7 @@ import org.testng.annotations.Test;
 import javax.ws.rs.core.MultivaluedHashMap;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -303,8 +304,8 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any());
-        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), eq(true), tokens.capture());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
@@ -380,8 +381,8 @@ public class OutboundServiceTest {
         
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any());
-        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), eq(false), tokens.capture());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
@@ -429,8 +430,8 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any());
-        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), eq(false), tokens.capture());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
+        Mockito.verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 

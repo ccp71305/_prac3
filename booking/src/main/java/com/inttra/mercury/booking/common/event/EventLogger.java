@@ -36,12 +36,12 @@ public class EventLogger {
         this.clock = Clock.systemUTC();
     }
 
-    public Event logStartRunEvent(final MetaData metaData) {
+    public Event logStartRunEvent(final MetaData metaData, final String componentSuffix) {
         final Event startRunEvent = eventGenerator.getStartRunEvent(
                 metaData,
                 UUID.randomUUID().toString(),
                 Json.toJsonString(metaData),
-                componentName);
+                componentName + componentSuffix);
         
         eventPublisher.publishEvent(Arrays.asList(startRunEvent));
 
@@ -50,10 +50,12 @@ public class EventLogger {
     }
 
     public void logCloseRunEvent(final Event startRunEvent,
+                                 final MetaData metadata,
                                  final boolean success,
                                  final Map<String, String> tokens) {
         final Event closeRunEvent = eventGenerator.getCloseRunEvent(
                 startRunEvent,
+                metadata,
                 success,
                 tokens
         );
