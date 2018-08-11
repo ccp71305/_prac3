@@ -525,7 +525,11 @@ public class UserService {
     }
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
-        return userDao.getUserCompanyFunctions(inttraCompanyId);
+        List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
+        if (INTTRA_COMPANY_ID.equals(inttraCompanyId)) {
+            userCompanyFunctions.add("INTTRA");
+        }
+        return userCompanyFunctions;
     }
 
     private String determineLandingPage(User newUser) {

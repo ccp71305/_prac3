@@ -10,10 +10,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.*;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,6 +45,8 @@ public class UserResource {
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
     public static final String OTHER_ROLES_CATEGORY = "OTHER";
     public static final String USER_STAGED_STATUS = "STAGED";
+    public static final String NEW_USER = "New";
+    public static final String MIGRATED_USER = "Migrated";
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -79,6 +79,7 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         userService.validateUserBeforeAdd(user);
+        user.setUserType(NEW_USER);
         User newUser = userService.createUser(user);
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
@@ -143,6 +144,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
+        userToMigrate.setUserType(MIGRATED_USER);
         userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
         userToMigrate.setPassword(migrateUserRequest.getNewPassword());
         userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId()));
@@ -224,9 +226,13 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
-        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals("STAGED")){
+        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
             tokenService.invalidateActiveOTTForUser(user.getUserId());
-            userService.sendActivationEmail(user);
+            if (MIGRATED_USER.equals(user.getUserType())) {
+                userService.sendMigrationEmail(user);
+            } else {
+                userService.sendActivationEmail(user);
+            }
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
