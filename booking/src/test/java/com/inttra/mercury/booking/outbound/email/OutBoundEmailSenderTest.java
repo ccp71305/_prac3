@@ -560,7 +560,7 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
-    public void test() throws Exception {
+    public void testOneThousandTimes() throws Exception {
 
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
