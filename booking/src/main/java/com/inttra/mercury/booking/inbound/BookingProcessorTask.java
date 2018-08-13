@@ -109,6 +109,7 @@ public class BookingProcessorTask {
                 TimeUnit.SECONDS, new LinkedBlockingQueue<>(parallelism), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
+    @Timed
     public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
