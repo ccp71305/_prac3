@@ -1,10 +1,12 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference.logger;
 
+import java.io.Serializable;
+
 /**
  * This class will hold the required attributes to generate a log context so assimilation of logs can be performed
  *
  */
-public class LogContext {
+public class LogContext implements Serializable {
 
     private String workflowId;
     private String scac;

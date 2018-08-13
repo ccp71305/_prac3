@@ -79,7 +79,6 @@ public class ExportService implements Serializable {
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
         JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
         log.info("count of total port pairs - " + javaRDD.count());
-
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
             List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
@@ -160,8 +159,10 @@ public class ExportService implements Serializable {
                           SparkSession spark) {
         String scac = scheduleExportSummary.getLogContext().getScac();
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
-        String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket() + BACK_SLASH + processDate + BACK_SLASH +
+        String outputFileName = S3_Prefix + oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket() + BACK_SLASH +
+                oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + processDate + BACK_SLASH +
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
+        log.info("Output File: " + outputFileName);
         if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
             List<SparkPortPairSchedule> sparkPortPairScheduleList = sparkPortPairScheduleJavaRDD.collect();
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
@@ -175,8 +176,10 @@ public class ExportService implements Serializable {
             }
         } else {
             Dataset<Row> finalDataFrame = spark.createDataFrame(sparkPortPairScheduleJavaRDD, SparkPortPairSchedule.class);
+            log.info("Dataframe count: " + finalDataFrame.count());
             Dataset<Row> singleDataframe = finalDataFrame.repartition(1);
-            singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
+            log.info("Writing Dataframe count: " + finalDataFrame.count());
+            singleDataframe.write().mode("append").format(JSON).save(outputFileName);
         }
     }
 
@@ -187,6 +190,6 @@ public class ExportService implements Serializable {
         JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
         Dataset<Row> finalDataframe = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
         Dataset<Row> singleDataframe = finalDataframe.repartition(1);
-        singleDataframe.write().mode(SaveMode.Append).format(JSON).save(outputFileName);
+        singleDataframe.write().mode("append").format(JSON).save(outputFileName);
     }
 }
