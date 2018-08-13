@@ -22,7 +22,7 @@ public enum ContractEnum {
 
     public static ContractEnum valueOf(Class clazz) {
         for (ContractEnum c : ContractEnum.values()) {
-            if (c.contractType == clazz) {
+            if (c.contractType.isAssignableFrom(clazz)) {
                 return c;
             }
         }

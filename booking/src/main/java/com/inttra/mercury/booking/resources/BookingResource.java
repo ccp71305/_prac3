@@ -132,6 +132,20 @@ public class BookingResource {
         return validationService.validate((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
     }
 
+    @Timed
+	@POST
+	@Path("/{originalInttraReferenceId}/split")
+    @RolesAllowed({"BOOKING_CPD"})
+    @ApiOperation(value = "Split a new booking from an existing one", notes = "Carrier operation", response = BookingResult.class)
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+    public Response split(@Context SecurityContext sc,
+                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReferenceId,
+                                 ConfirmPendingMessage contract) {
+        contract.setInttraReference(inttraReferenceId);
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return calcResponse(bookingService.split((InttraPrincipal) actor, contract, calcDefaultChannel(actor), null));
+    }
+
 
     @Timed
     @POST
@@ -433,4 +447,5 @@ public class BookingResource {
 		payloads.forEach(x -> x.setZip("API"));
 		return containerTrackingService.addEvents(actor, payloads);
 	}
+	
 }
