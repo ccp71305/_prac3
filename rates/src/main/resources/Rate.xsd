@@ -20,7 +20,7 @@
   <xs:element name="Rates">
       <xs:complexType>
         <xs:sequence minOccurs="1" maxOccurs="unbounded">
-          <xs:element name="RateItems" type="Rate"/>
+          <xs:element name="RateItem" type="Rate"/>
         </xs:sequence>
       </xs:complexType>
   </xs:element>
