@@ -130,6 +130,11 @@ public interface UserMapper {
     List<UserOfacStatus> getUserOfacStatusForUser(Integer userId);
 
     @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy " +
+            "from UserOfacStatus where userId=#{userId} and lastModifiedDate = (select max(lastModifiedDate) from UserOfacStatus where userId=#{userId})")
+    @ResultMap("UserOfacResult")
+    UserOfacStatus getLatestUserOfacStatusForUser(Integer userId);
+
+    @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy " +
             "from UserOfacStatus where id=#{id}")
     @ResultMap("UserOfacResult")
     UserOfacStatus getUserOfacStatusById(Integer id);

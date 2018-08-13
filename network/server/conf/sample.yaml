@@ -61,17 +61,6 @@ securityResources:
   userInfoUri: http://localhost:8095/auth/validate-user
   userPrincipalUri: http://localhost:8095/auth/principal
 
-oktaConfig:
-  oktaUrl: https://dev-369520.oktapreview.com
-  oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
-  oktaResetPwdURL: /api/v1/users/loginName/lifecycle/reset_password?sendEmail=true
-  oktaSuspendUserURL: /api/v1/users/loginName/lifecycle/suspend
-  oktaUnsuspendUserURL: /api/v1/users/loginName/lifecycle/unsuspend
-  oktaChangePwdURL: /api/v1/users/loginName/credentials/change_password
-  oktaSetPwdURL: /api/v1/users/loginName
-  oktaUnlockUserURL: /api/v1/authn/recovery/unlock
-  oktaActivateUserURL: /api/v1/users/loginName/lifecycle/activate?sendEmail=false
-
 mailConfig:
   senderEmailAddress: no-reply@developer-alpha.inttra.com
 

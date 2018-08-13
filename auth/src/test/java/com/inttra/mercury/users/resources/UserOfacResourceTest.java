@@ -5,8 +5,6 @@ import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.persistence.TokenDynamoDao;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.config.MailConfig;
@@ -14,11 +12,8 @@ import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.users.model.UserLegalAgreement;
-import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -31,12 +26,13 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import org.junit.*;
 
-import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -75,12 +71,7 @@ public class UserOfacResourceTest {
             true,
             Arrays.asList(TokenWrapper.class),
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
-            Arrays.asList(new AbstractModule() {
-                @Override
-                protected void configure() {
-                    bind(TokenDao.class).to(TokenDynamoDao.class);
-                }
-            }),
+            Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 

@@ -71,6 +71,7 @@ public class UserService {
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
     private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
     private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
+    private static final String USER_STATUS_STAGED = "STAGED" ;
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
@@ -320,8 +321,23 @@ public class UserService {
             userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
                     .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
                     .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
-            throw new WebApplicationException("User Created - OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+            throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         } else {
+            UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+
+            if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
+                unsuspendUser(user.getLoginName());
+                if (null != userOfacStatus) {
+                    userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+                    userDao.updateUserOfacStatus(userOfacStatus);
+                }
+            } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
+                sendActivationEmail(user);
+                if (null != userOfacStatus) {
+                    userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
+                    userDao.updateUserOfacStatus(userOfacStatus);
+                }
+            }
             return false;
         }
     }
@@ -534,7 +550,7 @@ public class UserService {
 
     private String determineLandingPage(User newUser) {
         String landingPage = shipLandingPage;
-        if (newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
             landingPage = cfastLandingPage;
         }
         return landingPage;
