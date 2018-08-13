@@ -323,18 +323,20 @@ public class UserService {
                     .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
             throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         } else {
-            UserOfacStatus userOfacStatus = UserOfacStatus.builder().userId(user.getUserId())
-                    .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                    .lastModifiedBy(requestingPrincipalId).build();
+            UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
 
             if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
                 unsuspendUser(user.getLoginName());
-                userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
-                userDao.addUserOfacStatus(userOfacStatus);
+                if (null != userOfacStatus) {
+                    userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+                    userDao.updateUserOfacStatus(userOfacStatus);
+                }
             } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
                 sendActivationEmail(user);
-                userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
-                userDao.addUserOfacStatus(userOfacStatus);
+                if (null != userOfacStatus) {
+                    userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
+                    userDao.updateUserOfacStatus(userOfacStatus);
+                }
             }
             return false;
         }
@@ -548,7 +550,7 @@ public class UserService {
 
     private String determineLandingPage(User newUser) {
         String landingPage = shipLandingPage;
-        if (newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
             landingPage = cfastLandingPage;
         }
         return landingPage;

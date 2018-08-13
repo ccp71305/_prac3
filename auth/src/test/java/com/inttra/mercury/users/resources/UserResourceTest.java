@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -108,7 +109,13 @@ public class UserResourceTest {
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123457).build());
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, ptuiUserMgmtService, tokenService,
+        Entitlement entitlement = Entitlement.builder().module("Network").build();
+        List<Entitlement> entitlements = Arrays.asList(entitlement);
+
+        EntitlementsService entitlementsService = mock(EntitlementsService.class);
+        when(entitlementsService.getEntitlements(new Integer(1000))).thenReturn(entitlements);
+
+        userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib());
 
         userResource = new UserResource(userDao, userService,
