@@ -1,4 +1,4 @@
-package com.inttra.mercury.messageRegister.support;
+package com.inttra.mercury.dynamodb;
 
 import java.util.Date;
 

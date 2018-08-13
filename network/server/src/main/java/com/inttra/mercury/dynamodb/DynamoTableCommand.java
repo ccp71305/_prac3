@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
@@ -16,8 +17,10 @@ import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.ScalarAttributeType;
 import com.amazonaws.services.dynamodbv2.model.TableDescription;
+import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
+import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.NetworkServicesConfig;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
@@ -115,10 +118,31 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                     addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, MessageRegister.class);
-
+                    updateTimeToLive(client, dynamoDBMapper, MessageRegister.class);
                 },
                 config.getDynamoDbConfig()
         );
+    }
+
+    private void updateTimeToLive(AmazonDynamoDB client,
+                                  DynamoDBMapper dynamoDBMapper,
+                                  Class clazz) {
+        try {
+            if (Expires.class.isAssignableFrom(clazz)) {
+                DynamoDBTableMapper<?, ?, ?> tableMapper = dynamoDBMapper.newTableMapper(clazz);
+                String tableName = tableMapper.describeTable().getTableName();
+                UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
+                updateTimeToLiveRequest.setTableName(tableName);
+                TimeToLiveSpecification timeToLiveSpecification = new TimeToLiveSpecification();
+                timeToLiveSpecification.setAttributeName(Expires.EXPIRES_ON_ATTRIBUTE_NAME);
+                timeToLiveSpecification.setEnabled(true);
+                updateTimeToLiveRequest.setTimeToLiveSpecification(timeToLiveSpecification);
+                client.updateTimeToLive(updateTimeToLiveRequest);
+                log.info(String.format("Set TTL on table %s", tableName));
+            }
+        } catch (Throwable e) {
+            log.error(String.format("Unable to set TTL on class %s", clazz));
+        }
     }
 
     private <T> Pair<String, String> getGsiName(Class<T> entityClass) {
