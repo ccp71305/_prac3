@@ -3,10 +3,7 @@ package com.inttra.mercury.booking.outbound.email;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -43,6 +40,8 @@ class SubjectLineGenerator {
         subjectDetails.add((String)vars.get("SubjectTitle"));
         if(!Strings.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
             subjectDetails.add("Carrier Booking Number=" + contract.getCarrierReferenceNumber());
+        } else if (!Strings.isNullOrEmpty((String) vars.get("CarrierBookingNumber"))) {
+            subjectDetails.add("Carrier Booking Number=" + vars.get("CarrierBookingNumber"));
         }
 
         String shipperReferenceNumber = getShipperReferenceNumber(vars);
@@ -107,6 +106,8 @@ class SubjectLineGenerator {
 
         if (StringUtils.isNotEmpty(contract.getCarrierReferenceNumber())) {
             subjectDetails.add("BN=" + contract.getCarrierReferenceNumber());
+        } else if (StringUtils.isNotEmpty((String) vars.get("CarrierBookingNumber"))) {
+            subjectDetails.add("BN=" + vars.get("CarrierBookingNumber"));
         }
 
         if (contract instanceof BookingRequestContract) {
