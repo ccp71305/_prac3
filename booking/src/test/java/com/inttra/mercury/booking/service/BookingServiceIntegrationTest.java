@@ -956,17 +956,17 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		IndexedLocation placeOfCarrierDelivery = indexedBooking.getPlaceOfCarrierDelivery();
 
 		Assert.assertNotNull(placeOfCarrierDelivery);
-		Assert.assertEquals(placeOfCarrierDelivery.getCity(), "Shanghai Hongqiao International Apt");
-		Assert.assertEquals(placeOfCarrierDelivery.getCountryName(), "CHINA");
-		Assert.assertEquals(placeOfCarrierDelivery.getSubdivision(), "Shanghai");
-		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeValue(), "CN");
+		Assert.assertEquals(placeOfCarrierDelivery.getCity(), "Savannah");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryName(), "UNITED STATES");
+		Assert.assertEquals(placeOfCarrierDelivery.getSubdivision(), "Georgia");
+		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeValue(), "US");
 		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
-		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierValue(), "CNSHA");
+		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierValue(), "USSAV");
 		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierType(), LocationIdentifierType.UNLOC);
 
 		LocalDateTime estimatedArrivalDate = indexedBooking.getPlaceOfCarrierDeliveryEstimatedArrivalDate();
 		Assert.assertNotNull(estimatedArrivalDate);
-		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2018-04-26T18:43:00"));
+		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2018-05-18T14:30:00"));
 
 		IndexedLocation portOfLoad = indexedBooking.getPortOfLoad();
 		
