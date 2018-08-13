@@ -93,14 +93,14 @@ public class OutboundEmailSender {
             case DECLINE:
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
-                populateDataFromLatestVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
-                populateDataFromLatestVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -144,7 +144,7 @@ public class OutboundEmailSender {
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLatestVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
@@ -152,7 +152,7 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLatestVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -330,12 +330,12 @@ public class OutboundEmailSender {
             : ExceptionUtils.getStackTrace(exception);
     }
 
-    private void populateDataFromLatestVersion(Contract currentContract,
-                                               BookingRequestContract latestCustomerContract,
-                                               ConfirmPendingMessage latestCarrierContract,
-                                               Channel channel,
-                                               int version,
-                                               Map<String, Object> vars) {
+    private void populateDataFromLastVersion(Contract currentContract,
+                                             BookingRequestContract latestCustomerContract,
+                                             ConfirmPendingMessage latestCarrierContract,
+                                             Channel channel,
+                                             int version,
+                                             Map<String, Object> vars) {
         if (latestCustomerContract != null) {
             // Use last customer version to generate subject
             Map<String, Object> subjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
