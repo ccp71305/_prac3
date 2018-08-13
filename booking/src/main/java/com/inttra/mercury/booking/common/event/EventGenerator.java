@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.common.event;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -105,11 +107,13 @@ public class EventGenerator {
 
 
     public Event getCloseRunEvent(final Event startRunEvent,
+                                  final MetaData metadata,
                                   final boolean success,
                                   final Map<String, String> tokens) {
         return eventFromWorkflowAware(startRunEvent)
                 .setCategory(SYSTEM)
                 .setComponent(startRunEvent.getComponent())
+                .setEventContentFromJsonString(Json.toJsonString(metadata))
                 .setRunTag(startRunEvent.getComponent() + RUN_POSTFIX)
                 .setRunId(startRunEvent.getRunId())
                 .setType(CLOSE_RUN)
