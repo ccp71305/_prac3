@@ -11,12 +11,9 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Address;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -200,7 +197,7 @@ public class BookingResource {
                                 CancelMessage contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setInttraReference(inttraReference);
-        contract.setMessageDate(contract.getCreationDate());
+        contract.setMessageDate(new Date(contract.getCreationDate().formatDate(DateFormat.CCYYMMDDHHMM.toString()), DateFormat.CCYYMMDDHHMM));
         contract.setTransactionContact(new Contact(actor.calcFullName(),
                 ContactType.InformationContact,
                 ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
