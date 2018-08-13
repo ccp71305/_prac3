@@ -93,14 +93,14 @@ public class OutboundEmailSender {
             case DECLINE:
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -144,7 +144,7 @@ public class OutboundEmailSender {
                 DeclineMessage decline = (DeclineMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
                 break;
 
@@ -152,7 +152,7 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLatestCustomerVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -330,21 +330,26 @@ public class OutboundEmailSender {
             : ExceptionUtils.getStackTrace(exception);
     }
 
-    private void populateDataFromLatestCustomerVersion(Contract currentContract,
-                                                       BookingRequestContract latestCustomerContract,
-                                                       ConfirmPendingMessage latestCarrierContract,
-                                                       Channel channel,
-                                                       int version,
-                                                       Map<String, Object> vars) {
+    private void populateDataFromLastVersion(Contract currentContract,
+                                             BookingRequestContract latestCustomerContract,
+                                             ConfirmPendingMessage latestCarrierContract,
+                                             Channel channel,
+                                             int version,
+                                             Map<String, Object> vars) {
         if (latestCustomerContract != null) {
             // Use last customer version to generate subject
             Map<String, Object> subjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
             subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
+            if (currentContract.getCarrierReferenceNumber() != null) {
+                vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
+            } else if (latestCarrierContract != null) {
+                vars.put("CarrierBookingNumber", latestCarrierContract.getCarrierReferenceNumber());
+            }
+
             boolean isPushNotification = vars.get("PushNotification") == null ? false : (boolean) vars.get("PushNotification");
             if(isPushNotification) {
                 subjectLineGenerator.populateShortSubject(subjectVars);
-            }
-            else {
+            } else {
                 subjectLineGenerator.populateSubject(subjectVars);
             }
 
@@ -353,12 +358,6 @@ public class OutboundEmailSender {
                 if (!vars.containsKey(entry.getKey()) || vars.get(entry.getKey()) == null) {
                     vars.put(entry.getKey(), entry.getValue());
                 }
-            }
-
-            if (currentContract.getCarrierReferenceNumber() != null) {
-                vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
-            } else if (latestCarrierContract != null) {
-                vars.put("CarrierBookingNumber", latestCarrierContract.getCarrierReferenceNumber());
             }
         }
     }
