@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
@@ -558,5 +559,27 @@ public class OutBoundEmailSenderTest {
         verify(amazonSimpleEmailService).sendEmail(request);
     }
 
+    @Test
+    public void test() throws Exception {
 
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        long last = System.currentTimeMillis();
+        System.out.println(last);
+        for (int i=0; i<1000; i++) {
+            // expected
+            Channel channel = Channel.WEB;
+
+            byte[] array = new byte[7]; // length is bounded by 7
+            new Random().nextBytes(array);
+            String generatedString = new String(array, Charset.forName("UTF-8"));
+            requestContract.setShipmentId(generatedString);
+
+            // Send email
+            outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3);
+
+        }
+
+        System.out.println((System.currentTimeMillis() - last)/1000 + "seconds");
+    }
 }
