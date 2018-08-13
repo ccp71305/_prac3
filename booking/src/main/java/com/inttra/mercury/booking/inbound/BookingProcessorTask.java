@@ -13,6 +13,8 @@ import java.util.function.Consumer;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import com.codahale.metrics.annotation.Metered;
+import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.BeanDescription;
@@ -107,6 +109,8 @@ public class BookingProcessorTask {
                 TimeUnit.SECONDS, new LinkedBlockingQueue<>(parallelism), new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
+    @Timed
+    @Metered
     public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
