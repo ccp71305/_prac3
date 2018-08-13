@@ -558,28 +558,4 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
     }
-
-    @Test
-    public void testOneThousandTimes() throws Exception {
-
-        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-
-        long last = System.currentTimeMillis();
-        System.out.println(last);
-        for (int i=0; i<1000; i++) {
-            // expected
-            Channel channel = Channel.WEB;
-
-            byte[] array = new byte[7]; // length is bounded by 7
-            new Random().nextBytes(array);
-            String generatedString = new String(array, Charset.forName("UTF-8"));
-            requestContract.setShipmentId(generatedString);
-
-            // Send email
-            outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3);
-
-        }
-
-        System.out.println((System.currentTimeMillis() - last)/1000 + "seconds");
-    }
 }
