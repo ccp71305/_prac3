@@ -43,7 +43,6 @@ public class UserResource {
     public static final String INTTRA_ROLES_CATEGORY = "INTTRA";
     public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
-    public static final String OTHER_ROLES_CATEGORY = "OTHER";
     public static final String USER_STAGED_STATUS = "STAGED";
     public static final String NEW_USER = "New";
     public static final String MIGRATED_USER = "Migrated";

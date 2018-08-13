@@ -1,9 +1,6 @@
 package com.inttra.mercury;
 
-import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.config.DynamoTableCommand;
-import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -16,11 +13,13 @@ import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
-import com.inttra.mercury.users.resources.*;
-import io.dropwizard.assets.AssetsBundle;
+import com.inttra.mercury.users.resources.UserLegalAgreementResource;
+import com.inttra.mercury.users.resources.UserOfacResource;
+import com.inttra.mercury.users.resources.UserPasswordResource;
+import com.inttra.mercury.users.resources.UserResource;
+import com.inttra.mercury.users.resources.UserRolesResource;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -61,12 +60,6 @@ public class AuthService {
                 .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                .moduleGenerator((c, e) -> new AbstractModule() {
-                    @Override
-                    protected void configure() {
-                        bind(TokenDao.class).to(TokenDynamoDao.class);      
-                    }
-                })
                 .build();
 
         server.run(args);

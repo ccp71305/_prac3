@@ -15,7 +15,6 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;

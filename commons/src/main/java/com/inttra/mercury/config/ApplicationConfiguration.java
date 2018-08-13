@@ -53,20 +53,7 @@ public class ApplicationConfiguration extends Configuration {
         this.serviceDefinitions = serviceDefinitions;
     }
 
-    //TODO: This needs to go when Auth is separated
-
-    @JsonProperty("oktaConfig")
-    private OktaConfig oktaConfig;
-
     private MailConfig mailConfig;
-
-    public OktaConfig getOktaConfig() {
-        return oktaConfig;
-    }
-
-    public void setOktaConfig(OktaConfig oktaConfig) {
-        this.oktaConfig = oktaConfig;
-    }
 
     public MailConfig getMailConfig() {
         return mailConfig;
