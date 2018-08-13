@@ -203,9 +203,9 @@ public class BookingResource {
         contract.setMessageDate(contract.getCreationDate());
         contract.setTransactionContact(new Contact(actor.calcFullName(),
                 ContactType.InformationContact,
-                Collections.singletonList(((User) actor).getPrimaryPhone()),
-                Collections.singletonList(((User) actor).getFax()),
-                Collections.singletonList(((User) actor).getEmailAddress())));
+                ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
+                ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
+                ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
         return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
     }
 
