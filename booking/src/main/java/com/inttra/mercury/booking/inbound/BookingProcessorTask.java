@@ -114,7 +114,6 @@ public class BookingProcessorTask {
     }
 
     @Timed
-    @Metered
     private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
