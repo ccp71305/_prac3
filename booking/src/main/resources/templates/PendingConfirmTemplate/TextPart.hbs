@@ -731,13 +731,13 @@ Container Number:  {{#if identifierValue ~}}
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
 {{~#if equipmentOutOfGaugeDetails }}
 {{~#if equipmentOutOfGaugeDetails.length.value }}
-      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+      Excess Length:  {{ formatDouble equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
 {{~/if ~}}
 {{~#if equipmentOutOfGaugeDetails.width.value }}
-      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+      Excess Width:  {{ formatDouble equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
 {{~/if ~}}
 {{~#if equipmentOutOfGaugeDetails.height.value }}
-      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+      Excess Height:  {{ formatDouble equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
 {{~/if ~}}
 {{~ else }}
       Not Provided
