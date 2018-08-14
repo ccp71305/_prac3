@@ -8,6 +8,9 @@
           - itemName: myCompanyAccount
             itemLabel: My Company's Account
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
+          - itemName: myCompanyUsers
+            itemLabel: Company Users
+            itemLinkUrl: ${environmentConfig.myAdminPortalURL}
           - itemName: childCompanies
             itemLabel: Child Companies
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/childCompanies/{ts}

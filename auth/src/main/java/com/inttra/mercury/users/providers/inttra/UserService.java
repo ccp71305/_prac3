@@ -550,7 +550,7 @@ public class UserService {
 
     private String determineLandingPage(User newUser) {
         String landingPage = shipLandingPage;
-        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT) && (!newUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
             landingPage = cfastLandingPage;
         }
         return landingPage;
