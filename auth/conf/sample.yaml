@@ -92,8 +92,8 @@ ptuiConfig:
   updateUserURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
   getRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
   updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/update
-  adminUserId: qaadmin
-  adminPassword: password
+  adminUserId: delphiAdmin
+  adminPassword: tfybEYUdYM
   networkAuthURL: https://api-alpha.inttra.com/auth
 
 accuityConfig:

@@ -103,7 +103,8 @@ public class UserResource {
         try {
             userService.checkOFACHit(updatedUser, loggedInUser.getId());
         } catch (WebApplicationException wae) {
-            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode()) {
+            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode() &&
+                    (!USER_STAGED_STATUS.equals(updatedUser.getUserStatus()))) {
                 suspendUser(updatedUser);
             } else {
                 throw wae;

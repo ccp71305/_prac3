@@ -35,7 +35,7 @@ public class AccuityValidationServiceTest {
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
-        when(applicationConfiguration.getAccuityConfig()).thenReturn(AccuityConfig.builder().accuityURL("https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService").accuityClientId("ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a").build());
+        when(applicationConfiguration.getAccuityConfig()).thenReturn(AccuityConfig.builder().accuityURL("https://www.compliance-link.com/ComplianceLinkWS/services/FilterService").accuityClientId("c5105a9e-046f-4aa7-b636-02dd12b68117").build());
 
         accuityValidationService = new AccuityValidationService(applicationConfiguration);
     }
