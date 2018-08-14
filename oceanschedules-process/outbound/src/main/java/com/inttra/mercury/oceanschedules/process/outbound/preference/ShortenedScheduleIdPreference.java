@@ -38,7 +38,7 @@ public class ShortenedScheduleIdPreference implements ExportPreference<SparkPort
         Long shortenedScheduleId = schedulePortPair.getShortenedScheduleId();
         if (acceptOnlyShortenedScheduleIds == null || !acceptOnlyShortenedScheduleIds) {
             return true;
-        } else if (shortenedScheduleId != null && shortenedScheduleId.toString().length() <= SHORTENED_SCHEDULE_ID_LENGTH) {
+        } else if (shortenedScheduleId != null) {
             schedulePortPair.setHashString(shortenedScheduleId.toString());
             return true;
         } else {

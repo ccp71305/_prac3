@@ -80,6 +80,7 @@ public class ExportService implements Serializable {
         JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
         log.info("count of total port pairs - " + javaRDD.count());
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
+            log.info(scheduleExportSummary.toString());
             List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {

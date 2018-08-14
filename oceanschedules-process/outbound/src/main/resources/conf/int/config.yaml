@@ -5,7 +5,7 @@ s3Config:
   s3OutputPath: os/outbound
 
 sparkConfig:
-  executorInstances: 4
+  executorInstances: 1
   executorCores: 5
   executorMemory: 10g
   driverMemory: 10g
