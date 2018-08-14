@@ -51,6 +51,16 @@ public class TokenService {
         return savedToken;
     }
 
+    public Token generateToken(User user, String grantType) {
+        Token token = Token.builder().userId(user.getUserId()).grantType(grantType)
+                .tokenExpiryType(INACTIVITY_TIMEOUT).tokenTtl(RESOURCE_OWNER_GRANT_TOKEN_TTL).tokenType(TOKEN_TYPE_BEARER)
+                .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
+                .tokenLastAccessUtc(new Date()).build();
+        Token savedToken = tokenDao.addToken(token);
+        savedToken.setTokenType(TOKEN_TYPE_BEARER);
+        return savedToken;
+    }
+
     public Token generateOneTimeToken(User user, int tokenTTLSeconds) {
         Token token = Token.builder().userId(user.getUserId()).grantType(PASSWORD)
                 .tokenExpiryType(ONE_TIME_USE).tokenTtl(tokenTTLSeconds).tokenType(TOKEN_TYPE_BEARER)
