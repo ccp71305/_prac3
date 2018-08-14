@@ -23,6 +23,7 @@ public class UserSearchRequest {
     private String middleName;
     private String emailAddress;
     private String status;
+    private String ofacStatus;
     private Integer daysSinceLastLogin;
 
 }

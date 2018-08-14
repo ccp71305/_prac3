@@ -329,15 +329,21 @@ public class UserResource {
     @Timed
     @Path("/list")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<User> listUsersForACompany(@QueryParam("inttraCompanyId") Integer inttraCompanyId,
+    public List<User> listUsersForACompany(@Context SecurityContext securityContext,
+                                           @QueryParam("inttraCompanyId") Integer inttraCompanyId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
                                            @QueryParam("login") String login,
                                            @QueryParam("emailAddress") String emailAddress,
                                            @QueryParam("status") String status,
-                                           @QueryParam("daysSinceLogin") Integer daysSinceLogin) {
+                                           @QueryParam("daysSinceLogin") Integer daysSinceLogin,
+                                           @QueryParam("ofacStatus") String ofacStatus) {
 
-        //TODO: Need to get requirements for Legacy Users & Mashup of User profile from IAM
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
+            inttraCompanyId = loggedInUser.getCompanyId();
+        }
 
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
@@ -345,15 +351,13 @@ public class UserResource {
                                                 .surName(padWildcard(surName))
                                                 .loginName(padWildcard(login))
                                                 .emailAddress(padWildcard(emailAddress))
+                                                .status(status)
+                                                .ofacStatus(ofacStatus)
                                                 .build();
 
         List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
         List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
         userList.addAll(legacyUserList);
-
-        if (!Strings.isNullOrEmpty(status)) {
-            userList = userList.stream().filter(user -> user.getUserStatus().equals(status)).collect(Collectors.toList());
-        }
 
         if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
             userList = userList.stream().filter(user -> {
