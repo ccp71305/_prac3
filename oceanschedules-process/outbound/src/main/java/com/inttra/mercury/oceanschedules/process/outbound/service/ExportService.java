@@ -73,11 +73,14 @@ public class ExportService implements Serializable {
         }
         String fileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
                 getS3Config().getS3InputPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
-
+        String deltaFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket() + BACK_SLASH + oceanSchedulesOutboundProcessorConfiguration.
+                getS3Config().getS3DeltaPath() + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
         JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
         JavaRDD<Row> javaRDD = outboundPortPairs.javaRDD();
+        Dataset<Row> deltaPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + deltaFileName);
+        JavaRDD<Row> deltaJavaRdd = deltaPortPairs.javaRDD();
         log.info("count of total port pairs - " + javaRDD.count());
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
             log.info(scheduleExportSummary.toString());
@@ -94,9 +97,16 @@ public class ExportService implements Serializable {
                     return null;
                 }
             };
-            JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-            log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-            saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, jsc, processDate, spark);
+            Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
+            if (delta != null && delta) {
+                JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = deltaJavaRdd.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
+                saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, jsc, processDate, spark);
+            } else {
+                JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
+                saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, jsc, processDate, spark);
+            }
         }
     }
 

@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.formatter;
 import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -12,6 +13,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_TRANSACTIONS_PER_FILE;
 
 /**
  *
@@ -72,6 +75,26 @@ public class DataFormatter {
             String[] ports = combination.split(COMMA);
             if (ports.length > 1) {
                 return new PortCombination(ports[0], ports[1]);
+            }
+        }
+        return null;
+    }
+
+    public static Integer extractWeeksOut(Map<String, String> preferencesMap, String key) {
+        if (preferencesMap.containsKey(key)) {
+            String weeksOut = preferencesMap.get(key);
+            if (weeksOut != null) {
+                return Integer.parseInt(preferencesMap.get(key));
+            }
+        }
+        return 0;
+    }
+
+    public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key) {
+        if (preferencesMap.containsKey(key)) {
+            String transactionsPerFile = preferencesMap.get(key);
+            if (transactionsPerFile != null) {
+                return Integer.parseInt(transactionsPerFile);
             }
         }
         return null;
