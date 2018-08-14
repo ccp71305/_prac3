@@ -93,7 +93,7 @@ ptuiConfig:
   getRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/{userId}
   updateRolesURL: https://www.alpha.inttra.com/portal/delphi/userRoles/update
   adminUserId: delphiAdmin
-  adminPassword: tfybEYUdYM
+  adminPassword: ${awsps:/inttra/int/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-alpha.inttra.com/auth
 
 accuityConfig:
