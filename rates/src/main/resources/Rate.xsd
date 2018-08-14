@@ -99,9 +99,9 @@
 
   <xs:complexType name="Location">
     <xs:sequence>
-      <xs:element name ="UNLOCODE" minOccurs="1"/>
-      <xs:element name ="CarrierLocationAlias" minOccurs="0"/>
-      <xs:element name ="LocationName" minOccurs="0"/>
+      <xs:element name ="UNLOCODE" type="xs:string" minOccurs="1"/>
+      <xs:element name ="CarrierLocationAlias" type="xs:string" minOccurs="0"/>
+      <xs:element name ="LocationName" type="xs:string" minOccurs="0"/>
     </xs:sequence>
   </xs:complexType>
 

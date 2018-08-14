@@ -1,5 +1,8 @@
 package com.inttra.mercury.rates.domain.model;
 
+import lombok.Getter;
+
+@Getter
 public enum CalculationType {
     UNITARY("Unitary"),
     PERCENTAGE("Percentage"),

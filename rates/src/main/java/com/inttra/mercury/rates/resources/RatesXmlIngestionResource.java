@@ -2,9 +2,10 @@ package com.inttra.mercury.rates.resources;
 
 
 import com.inttra.mercury.rates.api.v1.Rates;
+import com.inttra.mercury.rates.application.RateApplicationService;
+import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
-import com.inttra.mercury.rates.resources.response.RateIngestionResponse;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,27 +17,26 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.List;
 
-@Path("/xml")
+@Path("/import/xml")
 @Slf4j
 @Api(value = "Rates Xml Ingestion API")
 public class RatesXmlIngestionResource {
     private final RateOwnerContextFactory rateOwnerContextFactory;
+    private final RateApplicationService rateApplicationService;
 
     @Inject
-    public RatesXmlIngestionResource(RateOwnerContextFactory rateOwnerContextFactory) {
+    public RatesXmlIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApplicationService rateApplicationService) {
         this.rateOwnerContextFactory = rateOwnerContextFactory;
+        this.rateApplicationService = rateApplicationService;
     }
 
     @POST
     @Produces(MediaType.APPLICATION_XML)
     @Consumes(MediaType.APPLICATION_XML)
-    public RateIngestionResponse importXmlRates(@Context SecurityContext securityContext, Rates rates) {
+    public List<CanonicalRate> importXmlRates(@Context SecurityContext securityContext, Rates rates) {
         RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-        log.debug("Rates received " + rates + " with context = " + rateOwnerContext);
-
-        return RateIngestionResponse.builder()
-                .trackingId("trackingId")
-                .build();
+        return rateApplicationService.saveRates(rateOwnerContext, rates.getRateItem());
     }
 }

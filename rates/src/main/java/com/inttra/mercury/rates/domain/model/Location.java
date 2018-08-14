@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.domain.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.inttra.mercury.rates.infrastructure.external.Geography;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,11 +19,20 @@ public class Location {
 
     private int countryId;
 
-    private String continent;
-
     private String locationName;
 
     private String subdivisionName;
 
     private String countryName;
+
+    public static Location fromGeography(Geography geography) {
+        return Location.builder()
+                .locationId(geography.getLocationId())
+                .unloCode(geography.getUnLocode())
+                .countryId(geography.getCountryId())
+                .locationName(geography.getLocationName())
+                .subdivisionName(geography.getSubdivisionName())
+                .countryName(geography.getCountryName())
+                .build();
+    }
 }

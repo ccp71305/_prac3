@@ -1,8 +1,12 @@
 package com.inttra.mercury.rates.domain.model;
 
+import lombok.Getter;
+
+@Getter
 public enum CommodityCategory {
     FAK("FAK"),
-    NAC("NAC");
+    NAC("NAC"),
+    UNDEFINED("UNDEFINED");
 
     private final String description;
 

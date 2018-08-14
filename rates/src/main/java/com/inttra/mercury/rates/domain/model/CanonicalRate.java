@@ -1,7 +1,8 @@
 package com.inttra.mercury.rates.domain.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -23,7 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBTable(tableName = "rate")
 public class CanonicalRate implements RateOwnerSpecific {
-    private String trackingId;
+
     private String carrierRateId;
 
     private RateOwner rateOwner;
@@ -37,11 +38,11 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate effectiveDate;
+    private LocalDate effectiveFrom;
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate expirationDate;
+    private LocalDate effectiveUntil;
 
     private String containerType;
 
@@ -101,8 +102,11 @@ public class CanonicalRate implements RateOwnerSpecific {
     @DynamoDBHashKey
     private String hashKey;
 
-    @DynamoDBRangeKey
-    private String rangeKey;
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = "search-index")
+    private String searchHashKey;
+
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = "search-index")
+    private String searchRangeKey;
 
     @DynamoDBVersionAttribute
     private Integer version;

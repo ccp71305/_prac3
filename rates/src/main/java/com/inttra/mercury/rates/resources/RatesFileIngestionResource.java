@@ -5,7 +5,9 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.v1.Rates;
 import com.inttra.mercury.rates.application.RateApplicationService;
-import com.inttra.mercury.rates.resources.response.RateIngestionResponse;
+import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
+import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
@@ -22,18 +24,21 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 
-@Path("/file")
+@Path("/import/file")
 @Slf4j
 @Consumes({MediaType.APPLICATION_JSON})
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Rates File Upload API")
 public class RatesFileIngestionResource {
+    private final RateOwnerContextFactory rateOwnerContextFactory;
     private final RateApplicationService rateApplicationService;
     private final XmlMapper xmlMapper;
 
     @Inject
-    public RatesFileIngestionResource(RateApplicationService rateApplicationService, XmlMapper xmlMapper) {
+    public RatesFileIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApplicationService rateApplicationService, XmlMapper xmlMapper) {
+        this.rateOwnerContextFactory = rateOwnerContextFactory;
         this.rateApplicationService = rateApplicationService;
         this.xmlMapper = xmlMapper;
     }
@@ -41,22 +46,20 @@ public class RatesFileIngestionResource {
     @POST
     @Consumes({MediaType.MULTIPART_FORM_DATA})
     @Produces(MediaType.APPLICATION_JSON)
-    public RateIngestionResponse uploadFileWithData(@Context SecurityContext securityContext,
-                                                    @FormDataParam("file") InputStream fileInputStream,
-                                                    @FormDataParam("file") FormDataContentDisposition cdh) {
+    public List<CanonicalRate> uploadFileWithData(@Context SecurityContext securityContext,
+                                                  @FormDataParam("file") InputStream fileInputStream,
+                                                  @FormDataParam("file") FormDataContentDisposition cdh) {
         try {
             Rates rates = xmlMapper.readValue(fileInputStream, Rates.class);
 
-            log.debug("Rates imported: " + rates);
+            RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
+            return rateApplicationService.saveRates(rateOwnerContext, rates.getRateItem());
         } catch (IOException e) {
             log.error("Cannot read file", e);
-        } catch (Exception ex) {
-            log.error("Cannot save rate", ex);
-            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(e.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            log.error("Cannot import rate", e);
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
-
-        return RateIngestionResponse.builder()
-                .trackingId("trackingId")
-                .build();
     }
 }

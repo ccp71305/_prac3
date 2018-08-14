@@ -21,10 +21,12 @@ public class UnexpiredRateFinder {
         this.rateKeyFactory = rateKeyFactory;
     }
 
-    public List<CanonicalRate> findUnexpiredRates(RateOwnerContext context, RateKeyFactory.ValidityMarker validityMarker,
-                                                  int originLocationId, int destinationLocationId, LocalDate sinceDate) {
-        String hashKey = rateKeyFactory.createHashKey(validityMarker, context.getGlobalRateOwnerId(), originLocationId, destinationLocationId);
-        return rateDao.findUpperRange(hashKey, new RangeKeyStartFrom(sinceDate))
+    public List<CanonicalRate> findUnexpiredRates(RateOwnerContext context,
+                                                  String originUnloc,
+                                                  String destinationUnloc,
+                                                  LocalDate sinceDate) {
+        String hashKey = rateKeyFactory.createSearchHashKey(context.getGlobalRateOwnerId(), originUnloc, destinationUnloc);
+        return rateDao.findUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate))
                 .stream().filter(context).collect(toList());
     }
 }

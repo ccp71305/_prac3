@@ -2,9 +2,12 @@ package com.inttra.mercury.rates.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.rates.application.RateSearchService;
+import com.inttra.mercury.rates.application.search.RateSearchService;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
+import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
 import com.inttra.mercury.rates.resources.response.RatesSearchResponse;
+import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,10 +29,12 @@ import java.util.List;
 @Api(value = "Rates Search API")
 public class RateSearchResource {
     private final RateSearchService rateSearchService;
+    private final RateOwnerContextFactory rateOwnerContextFactory;
 
     @Inject
-    public RateSearchResource(RateSearchService rateSearchService) {
+    public RateSearchResource(RateSearchService rateSearchService, RateOwnerContextFactory rateOwnerContextFactory) {
         this.rateSearchService = rateSearchService;
+        this.rateOwnerContextFactory = rateOwnerContextFactory;
     }
 
     @GET
@@ -37,11 +42,12 @@ public class RateSearchResource {
     @Timed
     public RatesSearchResponse search(
             @Context SecurityContext securityContext,
-            @NotNull @QueryParam("origin") Integer originLocationId,
-            @NotNull @QueryParam("destination") Integer destinationLocationId,
-            @NotNull @QueryParam("effectiveDate") String effectiveDate,
-            @NotNull @QueryParam("expirationDate") String expirationDate) {
-        List<CanonicalRate> rates = rateSearchService.search(originLocationId, destinationLocationId, effectiveDate, expirationDate);
+            @NotNull @QueryParam("origin") String originUnloc,
+            @NotNull @QueryParam("destination") String destinationUnloc,
+            @NotNull @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
+            @NotNull @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
+        RateOwnerContext context = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
+        List<CanonicalRate> rates = rateSearchService.search(context, originUnloc, destinationUnloc, effectiveFrom.get(), effectiveUntil.get());
         return RatesSearchResponse.builder()
                 .rates(rates)
                 .build();

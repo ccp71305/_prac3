@@ -17,7 +17,8 @@ public class RateSaver {
 
     public CanonicalRate save(CanonicalRate rate) {
         rate.setHashKey(rateKeyFactory.createHashKey(rate));
-        rate.setRangeKey(rateKeyFactory.createRangeKey(rate));
+        rate.setSearchHashKey(rateKeyFactory.createSearchHashKey(rate));
+        rate.setSearchRangeKey(rateKeyFactory.createSearchRangeKey(rate));
         return rateDao.save(rate);
     }
 }
