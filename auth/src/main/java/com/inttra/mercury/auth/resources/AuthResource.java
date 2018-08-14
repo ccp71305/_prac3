@@ -259,7 +259,12 @@ public class AuthResource {
                     return getUserFromToken(token);
                 }
                 case PASSWORD: {
-                    User user = userService.getUserById(token.getUserId());
+                    User user;
+                    if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
+                        user = userService.getUserByLogin(token.getSwitchLoginName());
+                    } else {
+                        user = userService.getUserById(token.getUserId());
+                    }
                     if (null != token.getClientId()) {
                         Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
                         if (partnerDetail.isPresent()) {
@@ -374,7 +379,14 @@ public class AuthResource {
     }
 
     private Token generateTokenForUser(User inttraUser, String grantType) {
-        Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
+        Token token;
+
+        if (SESSION_KEY.equals(grantType)) {
+            token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
+        } else{
+            token = tokenService.generateToken(inttraUser, grantType);
+        }
+
         token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
 
         if (inttraUser.isLegacyUser()) {

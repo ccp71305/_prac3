@@ -31,8 +31,21 @@
           - itemName: bookingSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}
+    <#if companyFunction?contains("INTTRA")>
+      - itemName: bookingsub
+        itemLabel: Booking (New)
+        childItems:
+        <#if roles?contains("BOOKING_RAC")>
+          - itemName: bookingCreateNew
+            itemLabel: Create New
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
+        </#if>
+          - itemName: bookings
+            itemLabel: My Bookings
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
+    </#if>
 </#if>
-<#if (migratedModules?contains("Booking") && entitlements?contains("Booking")) || companyFunction?contains("INTTRA")>
+<#if (migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA"))>
   - itemName: bookingNew
     itemLabel: Book
     childItems: 
