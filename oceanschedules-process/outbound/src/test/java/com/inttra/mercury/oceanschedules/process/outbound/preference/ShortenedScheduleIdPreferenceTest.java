@@ -131,22 +131,6 @@ public class ShortenedScheduleIdPreferenceTest {
         Assert.assertFalse(result);
     }
 
-    /**
-     * Test of getExportPreferenceFilter method, of class ShortenedScheduleIdPreference
-     * accept true, shortened scheduleId greater than 17 characters
-     */
-    /*@Test()
-    public void testGetExportPreferenceFilterAcceptTrueShortenedScheduleIdGreater17Char() {
-        System.out.println("testGetExportPreferenceFilterAcceptTrueNullShortenedScheduleIdGreater17Char");
-        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
-        scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
-        ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
-        schedulePortPair.setShortenedScheduleId(123412341234123456L);
-        boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertFalse(result);
-    }*/
 
     /**
      * Test of getExportPreferenceFilter method, of class ShortenedScheduleIdPreference
