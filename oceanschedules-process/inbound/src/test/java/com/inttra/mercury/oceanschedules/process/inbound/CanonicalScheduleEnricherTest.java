@@ -95,7 +95,11 @@ public class CanonicalScheduleEnricherTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
@@ -145,7 +149,11 @@ public class CanonicalScheduleEnricherTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
@@ -195,7 +203,11 @@ public class CanonicalScheduleEnricherTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
