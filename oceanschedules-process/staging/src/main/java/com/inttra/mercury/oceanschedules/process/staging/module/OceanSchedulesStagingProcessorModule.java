@@ -10,6 +10,7 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
@@ -38,14 +39,9 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
-
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(
-                noRetriesConfig).build());
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(
-                noRetriesConfig).build());
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(
-                noRetriesConfig).build());
+        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_sender).build());
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
 
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
         bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
