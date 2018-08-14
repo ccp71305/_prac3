@@ -123,7 +123,7 @@ elasticsearchConfig:
   #password: changeme
 
   # uncommment this to enable indexing
-  indexingEnabled: true
+  indexingEnabled: false
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-cv-workspace
