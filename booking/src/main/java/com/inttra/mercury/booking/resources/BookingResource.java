@@ -197,12 +197,6 @@ public class BookingResource {
                                 CancelMessage contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setInttraReference(inttraReference);
-        contract.setMessageDate(new Date(contract.getCreationDate().formatDate(DateFormat.CCYYMMDDHHMM.toString()), DateFormat.CCYYMMDDHHMM));
-        contract.setTransactionContact(new Contact(actor.calcFullName(),
-                ContactType.InformationContact,
-                ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
-                ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
-                ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
         return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
     }
 
