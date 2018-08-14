@@ -1,21 +1,6 @@
 package com.inttra.mercury.booking.service;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -27,19 +12,21 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
-
 import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import java.time.OffsetDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Singleton
@@ -327,23 +314,6 @@ public class BookingService {
 
             BookingDetail detail = booking.getDetails().stream().findFirst().get();
             cancelMessage.setParties(detail.getPayload().getTransactionParties());
-
-            try {
-                SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyyMMddHHmm");
-                cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                        simpleDateFormat.parse(cancelMessage.getCreationDate().getDateValue()).toString() ,
-                        DateFormat.CCYYMMDDHHMM));
-            } catch (ParseException e) {
-                cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                        cancelMessage.getCreationDate().getDateValue(),
-                        DateFormat.CCYYMMDDHHMM));
-            }
-            cancelMessage.setTransactionContact(new Contact(actor.calcFullName(),
-                    ContactType.InformationContact,
-                    ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
-                    ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
-                    ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
-
         }
 
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
