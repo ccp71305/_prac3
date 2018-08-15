@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -46,6 +47,7 @@ public class BookingService {
     private OutboundService outboundService;
     private IdGenerator idGenerator;
     private EventLogger eventLogger;
+    private S3ArchiveHandler s3ArchiveHandler;
 
     @Inject
     public BookingService(
@@ -55,7 +57,8 @@ public class BookingService {
             ValidationService validationService,
             OutboundService outboundService,
             IdGenerator idGenerator,
-            EventLogger eventLogger) {
+            EventLogger eventLogger,
+            S3ArchiveHandler s3ArchiveHandler) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -63,6 +66,7 @@ public class BookingService {
         this.outboundService = outboundService;
         this.idGenerator = idGenerator;
         this.eventLogger = eventLogger;
+        this.s3ArchiveHandler = s3ArchiveHandler;
     }
 
     /**
@@ -409,6 +413,11 @@ public class BookingService {
 
     BookingLocator getBookingLocator() {
         return bookingLocator;
+    }
+    
+    public List<String> s3Archive(InttraPrincipal actor, String inttraReferenceNumber) {
+    	Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReferenceNumber);
+    	return s3ArchiveHandler.writeToS3(booking.getDetails());
     }
 
 }

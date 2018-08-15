@@ -27,6 +27,7 @@ import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dynamodb.CreateTables;
 import com.inttra.mercury.booking.dynamodb.DeleteTables;
+import com.inttra.mercury.booking.dynamodb.S3Archive;
 import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
@@ -159,6 +160,7 @@ public class BookingApplication {
 				.command(new com.inttra.mercury.containertracking.athena.DeleteTables())
 				.command(new ExtractEvents())
 				.command(new ImportEvents())
+				.command(new S3Archive())
 				// .tasks() // Custom Tasks.
 				// .bundle(Assets) // Include Asset Bundle
 				.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
