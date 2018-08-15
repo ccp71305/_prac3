@@ -83,7 +83,6 @@ public class ExportService implements Serializable {
         JavaRDD<Row> deltaJavaRdd = deltaPortPairs.javaRDD();
         log.info("count of total port pairs - " + javaRDD.count());
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
-            log.info(scheduleExportSummary.toString());
             List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {
@@ -187,9 +186,7 @@ public class ExportService implements Serializable {
             }
         } else {
             Dataset<Row> finalDataFrame = spark.createDataFrame(sparkPortPairScheduleJavaRDD, SparkPortPairSchedule.class);
-            log.info("Dataframe count: " + finalDataFrame.count());
             Dataset<Row> singleDataframe = finalDataFrame.repartition(1);
-            log.info("Writing Dataframe count: " + finalDataFrame.count());
             singleDataframe.write().mode("append").format(JSON).save(outputFileName);
         }
     }
