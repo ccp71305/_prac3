@@ -101,6 +101,7 @@ public class OceanScheduleStagingProcessorTask {
             MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
             log.info("Published Start Event");
             stagedPortPairProcessor.process(scac, processDate);
+            deltaProcessor.process(scac, processDate);
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {

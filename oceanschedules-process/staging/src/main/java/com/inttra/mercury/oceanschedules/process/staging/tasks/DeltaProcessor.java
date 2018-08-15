@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
+import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
@@ -18,6 +19,7 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
@@ -30,6 +32,61 @@ public class DeltaProcessor {
 
     private static final String PREVIOUS_VIEW = "previousPortPair";
     private static final String CURRENT_VIEW = "currentPortPair";
+
+    private static final String DELTA_VIEW = "deltaPortPair";
+    private static final String DELTA_SQL = "select " +
+            "   shortenedScheduleId, " +
+            "   hashString, " +
+            "   interchangeTimestamp, " +
+            "   actionType, " +
+            "   documentTimestamp, " +
+            "   scacCode, " +
+            "   networkParticipantId, " +
+            "   carrierId, " +
+            "   companyName, " +
+            "   conveyanceReferenceNumber, " +
+            "   vesselOwner, " +
+            "   lloydsNumber, " +
+            "   vesselName, " +
+            "   voyageNumber, " +
+            "   alternateVoyageNumber, " +
+            "   serviceName, " +
+            "   loadPortType, " +
+            "   loadPortUnLocCode, " +
+            "   loadPortLocationId, " +
+            "   loadPortName, " +
+            "   loadPortDepartureDate, " +
+            "   loadPortActualDepartureIndicator, " +
+            "   loadPortArrivalDate, " +
+            "   loadPortActualArrivalIndicator, " +
+            "   destinationPortType, " +
+            "   destinationPortUnLocCode, " +
+            "   destinationPortLocationId, " +
+            "   destinationPortName, " +
+            "   destinationPortDepartureDate, " +
+            "   destinationPortActualDepartureIndicator, " +
+            "   destinationPortArrivalDate, " +
+            "   destinationPortActualArrivalIndicator, " +
+            "   case when curkey = prvkey then 'U' " +
+            "          when curkey > prvkey then 'I' " +
+            "          when prvkey > curkey then 'D' " +
+            "   end deltaFlag " +
+            "from ( " +
+            "  select  " +
+            "     sum(case when vers = 1 then 1 else 0 end) over(partition by carrierId, vesselName, voyageNumber, loadPortLocationId, destinationPortLocationId, loadPortDepartureDate, destinationPortArrivalDate, lloydsNumber, loadPortType, destinationPortType) curdata, " +
+            "     sum(case when vers = 2 then 1 else 0 end) over(partition by carrierId, vesselName, voyageNumber, loadPortLocationId, destinationPortLocationId, loadPortDepartureDate, destinationPortArrivalDate, lloydsNumber, loadPortType, destinationPortType) prvdata, " +
+            "     sum(case when vers = 1 then 1 else 0 end) over(partition by hashString) curkey, " +
+            "     sum(case when vers = 2 then 1 else 0 end) over(partition by hashString) prvkey, " +
+            "     row_number() over(partition by hashString order by vers) rnum, " +
+            "     subq.* " +
+            "  from ( " +
+            "    select 1 as vers, c.* from currentPortPair c " +
+            "    union all " +
+            "    select 2 as vers, p.* from previousPortPair p " +
+            "  ) subq " +
+            ") delta " +
+            "where curdata <> prvdata " +
+            "and rnum = 1 ";
 
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
@@ -68,7 +125,6 @@ public class DeltaProcessor {
             }
 
             String deltaFolder = oceanSchedulesLoaderConfig.getS3Config().getS3DeltaPath();
-            String carrierDeltaFolder = concatenateByS3PathDelimiter(deltaFolder, scac);
             compareCurrent(s3WorkspaceBucket, carrierCurrentFolders, deltaFolder, scac, processDate);
 
             log.info("OS Delta - Completed Successfully");
@@ -91,7 +147,7 @@ public class DeltaProcessor {
         String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, carrierCurrentFolder);
         if (subFolders == null || subFolders.size() < 2) {
-            String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(bucket, carrierCurrentFolder);
+            String s3Location = createSparkPath(bucket, carrierCurrentFolder);
             log.warn("Could not find last 2 previously processed folders in S3 Path {}", s3Location);
             return null;
         }
@@ -130,20 +186,60 @@ public class DeltaProcessor {
     }
 
 
-    // Using Spark naming convention for S3 Path
+    // Create Spark path using naming convention for S3
     private String createSparkPath(String sourceBucket, String carrierSourceFolder) {
-        String path = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierSourceFolder);
+        return S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierSourceFolder);
+    }
+
+    // Using Spark naming convention for S3 Path
+    private String createSparkSearchPath(String sourceBucket, String carrierSourceFolder) {
+        String path = createSparkPath(sourceBucket, carrierSourceFolder);
         return concatenateByS3PathDelimiter(path, "*") + S3WorkspaceService.S3_PATH_DELIMITER;
     }
 
     // Get port pairs from S3 folder
     private Dataset<Row> getPortPairsFromFolder(SparkSession sparkSession, String sourceBucket, String sourceFolder, String viewName) {
-        String s3Folder = createSparkPath(sourceBucket, sourceFolder);
+        String s3Folder = createSparkSearchPath(sourceBucket, sourceFolder);
         Dataset<Row> portPairs = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(s3Folder);
         portPairs.persist(STORAGE_LEVEL);
         portPairs.createOrReplaceTempView(viewName);
         log.info(String.format("Port Pair Count %d loaded from folder %s", portPairs.count(), s3Folder));
         return portPairs;
+    }
+
+    // Create dataset from SQL
+    private Dataset<Row> createDatasetFromSQL(SparkSession sparkSession, String sqlCode, String viewName) {
+        Dataset<Row> dataset = sparkSession.sql(sqlCode);
+        dataset.persist(STORAGE_LEVEL);
+        dataset.createOrReplaceTempView(viewName);
+        log.info(String.format("%s view has %s Port Pairs", viewName, dataset.count()));
+        dataset.count();
+        return dataset;
+    }
+
+
+    // save delta file to S3
+    private void saveToS3(Dataset<Row> deltaDataset,
+                          String destinationBucket,
+                          String deltaFolder,
+                          String scac,
+                          String processDate) {
+
+        String s3OutputFile = createSparkPath(destinationBucket, deltaFolder);
+        s3OutputFile = concatenateByS3PathDelimiter(s3OutputFile, scac);
+        s3OutputFile = concatenateByS3PathDelimiter(s3OutputFile, processDate);
+        s3OutputFile += S3WorkspaceService.S3_PATH_DELIMITER;
+        log.info("Exporting to S3: {}", s3OutputFile);
+
+        int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
+        Dataset<Row> exportDataset = deltaDataset.repartition(partitionCount);
+        exportDataset.write().format("json").save(s3OutputFile);
+
+        //Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
+        //JavaRDD outputDataset = sparkPortPairDataset.javaRDD().repartition(partitionCount);
+        //outputDataset.saveAsTextFile(s3OutputFile);
+
+        log.info("Saved to S3 successfully");
     }
 
     private void compareCurrent(String bucket, List<String> carrierCurrentFolders, String deltaFolder, String scac, String processDate) {
@@ -157,10 +253,15 @@ public class DeltaProcessor {
                 // Load current port-pairs
                 Dataset<Row> currentPortPairs = getPortPairsFromFolder(sparkSession, bucket, carrierCurrentFolders.get(1), CURRENT_VIEW);
 
+                // Delta port-pairs
+                Dataset<Row> deltaPortPairs = createDatasetFromSQL(sparkSession, DELTA_SQL, DELTA_VIEW);
 
+                // Save output to S3
+                saveToS3(deltaPortPairs, bucket, deltaFolder, scac, processDate);
             }
         }
 
     }
+
 
 }
