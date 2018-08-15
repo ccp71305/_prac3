@@ -4,20 +4,16 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.subscrip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SHORTENED_SCHEDULE_ID;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXCLUDED_CARRIERS;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXPORT_DAY_OF_THE_WEEK;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXPORT_TIME_TABLE;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_ARRIVAL_DATE;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.*;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.daily;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
+
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
 import java.io.Serializable;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
@@ -76,25 +72,18 @@ public class PreferenceResolver implements Serializable {
     }
 
     private ScheduleExportRequest populateScheduleExportRequest(Set<String> excludedCarriers, Map<String, String> preferencesMap, String processDate,
-            Subscription subscription) {
+                                                                Subscription subscription) {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
         scheduleExportRequest.setExcludeCarrierScacs(excludedCarriers);
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
-        if (preferencesMap.containsKey(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName())) {
-            String weeksOut = preferencesMap.get(OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName());
-            if (weeksOut == null) {
-                scheduleExportRequest.setFutureDepartureDateWeeksOut(0);
-            } else {
-                scheduleExportRequest.setFutureDepartureDateWeeksOut(Integer.parseInt(weeksOut));
-            }
-        } else {
-            scheduleExportRequest.setFutureDepartureDateWeeksOut(0);
-        }
+        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName()));
         scheduleExportRequest.setAcceptFutureArrivalDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_ARRIVAL_DATE.getName()));
         scheduleExportRequest.setAcceptSingleVoyageNumber(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY.getName()));
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName()));
         scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(subscription.getConditions()));
+        scheduleExportRequest.setReceiveDeltaSchedules(DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName()));
+        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName()));
         return scheduleExportRequest;
     }
 
@@ -125,6 +114,10 @@ public class PreferenceResolver implements Serializable {
             if (daily.toString().equals(exportTimeTable)) {
                 return true;
             } else if (weekly.toString().equals(exportTimeTable)) {
+                Boolean delta = DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName());
+                if (delta != null && delta) {
+                    return false;
+                }
                 if (preferencesMap.containsKey(OSOB_EXPORT_DAY_OF_THE_WEEK.getName())) {
                     String dayOfWeekPreference = preferencesMap.get(OSOB_EXPORT_DAY_OF_THE_WEEK.getName());
                     ZonedDateTime parsedDate = ZonedDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
