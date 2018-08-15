@@ -184,8 +184,8 @@ public class UserService {
                         log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
                         userCompany.setUserId(requestingUser.getUserId());
                         requestingUser.setLoginName(requestingUserLogin);
-                        userDao.addUserCompany(userCompany);
                         createLegacyUserForCompany(requestingUser, userCompany);
+                        userDao.addUserCompany(userCompany);
                     }
                 }
             });
