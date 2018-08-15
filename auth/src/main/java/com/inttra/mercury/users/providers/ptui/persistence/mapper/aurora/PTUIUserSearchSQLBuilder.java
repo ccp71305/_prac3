@@ -15,11 +15,12 @@ public class PTUIUserSearchSQLBuilder {
                         "LU.FIRST_NAME as firstName, LU.SURNAME as surname, LU.MIDDLE_NAME as middleName, np.name as companyName, LU.EMAIL_ADDRESS as emailAddress, " +
                         "LU.PRIMARY_PHONE as primaryPhone, LU.MOBILE_PHONE as mobilePhone, LU.FAX as fax, LU.`POSITION` as position, " +
                         "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
-                        "npi.networkParticipantId as networkParticipantId ")
+                        "npi.networkParticipantId as networkParticipantId, uos.ofacStatus as userOfacStatus ")
 
                     .FROM ("Network.LEGACY_USERS LU ")
                     .LEFT_OUTER_JOIN ("Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' ")
-                    .LEFT_OUTER_JOIN("Network.NetworkParticipant np on np.id = npi.networkParticipantId ");
+                    .LEFT_OUTER_JOIN("Network.NetworkParticipant np on np.id = npi.networkParticipantId ")
+                    .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = LU.USER_ID and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = LU.USER_ID) ");
 
                 if (!Strings.isNullOrEmpty(userSearchRequest.getLoginName())) {
                     WHERE("LU.LOGIN_NAME like #{loginName}");
@@ -45,8 +46,18 @@ public class PTUIUserSearchSQLBuilder {
                     WHERE("LU.COMPANY_ID like #{companyId}");
                 }
 
+                if (!Strings.isNullOrEmpty(userSearchRequest.getStatus())) {
+                    WHERE("LU.USER_ACCOUNT_STATUS = #{status}");
+                }
+
+                if (!Strings.isNullOrEmpty(userSearchRequest.getOfacStatus())) {
+                    WHERE("uos.ofacStatus = #{ofacStatus}");
+                }
+
                 WHERE("LU.MIGRATED = 0");
 
+                ORDER_BY("LU.FIRST_NAME");
+                ORDER_BY("LU.SURNAME");
             }
         }.toString();
 

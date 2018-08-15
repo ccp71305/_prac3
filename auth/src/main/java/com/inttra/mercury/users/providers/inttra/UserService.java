@@ -331,12 +331,10 @@ public class UserService {
                     userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
                     userDao.updateUserOfacStatus(userOfacStatus);
                 }
-            } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
+            } else if (USER_STATUS_STAGED.equals(user.getUserStatus()) && null != userOfacStatus) {
                 sendActivationEmail(user);
-                if (null != userOfacStatus) {
-                    userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
-                    userDao.updateUserOfacStatus(userOfacStatus);
-                }
+                userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
+                userDao.updateUserOfacStatus(userOfacStatus);
             }
             return false;
         }

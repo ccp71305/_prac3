@@ -102,6 +102,7 @@ public class PTUIUserService {
     }
 
     public List<User> searchUsers(UserSearchRequest userSearchRequest) {
+        userSearchRequest.setStatus(getLegacyUserStatus(userSearchRequest.getStatus()));
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.searchUsers(userSearchRequest);
         List<User> userList = new ArrayList<>();
         ptuiUserDetailsList.forEach(ptuiUserDetails -> userList.add(buildUserFromLegacyUser(ptuiUserDetails)));
@@ -123,6 +124,7 @@ public class PTUIUserService {
                 .lastLogin(ptuiUserDetails.getLastAccess())
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .address(ptuiUserDetails.getAddress()).migrated(ptuiUserDetails.getMigrated())
+                .userOfacStatus(ptuiUserDetails.getUserOfacStatus())
                 .build();
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
@@ -144,6 +146,19 @@ public class PTUIUserService {
             return "SUSPENDED";
         }
         throw new InputMismatchException();
+    }
+
+    private String getLegacyUserStatus(String userAccountStatus) {
+        if ("ACTIVE".equals(userAccountStatus)) {
+            return LEGACY_USER_STATUS_ACTIVE;
+        }
+        if ("LOCKED_OUT".equals(userAccountStatus)) {
+            return LEGACY_USER_STATUS_LOCKED_OUT;
+        }
+        if ("SUSPENDED".equals(userAccountStatus)) {
+            return LEGACY_USER_STATUS_SUSPENDED;
+        }
+        return userAccountStatus;
     }
 
     public void setLastLogin(String loginName) {
