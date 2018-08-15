@@ -44,6 +44,7 @@ public class UserResource {
     public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
     public static final String USER_STAGED_STATUS = "STAGED";
+    public static final String USER_SUSPENDED_STATUS = "SUSPENDED";
     public static final String NEW_USER = "New";
     public static final String MIGRATED_USER = "Migrated";
 
@@ -100,14 +101,13 @@ public class UserResource {
         user.setLastModifiedBy(loggedInUser.getId());
         User updatedUser = userService.updateUser(userId, user);
 
-        try {
-            userService.checkOFACHit(updatedUser, loggedInUser.getId());
-        } catch (WebApplicationException wae) {
-            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode() &&
-                    (!USER_STAGED_STATUS.equals(updatedUser.getUserStatus()))) {
-                suspendUser(updatedUser);
-            } else {
-                throw wae;
+        if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
+            if (USER_STAGED_STATUS.equals(updatedUser.getUserStatus())) {
+                tokenService.invalidateActiveOTTForUser(user.getUserId());
+                userService.sendActivationEmail(updatedUser);
+            }
+            if (USER_SUSPENDED_STATUS.equals(updatedUser.getUserStatus())) {
+                unsuspendUser(updatedUser);
             }
         }
 
