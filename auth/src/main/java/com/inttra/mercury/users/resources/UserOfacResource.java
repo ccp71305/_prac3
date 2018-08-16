@@ -90,12 +90,8 @@ public class UserOfacResource {
         user.setSurName(userOfacStatus.getSurName());
         user.setMiddleName(userOfacStatus.getMiddleName());
 
-        try {
-            userService.checkOFACHit(user, loggedInUser.getId());
-            user = userService.updateUser(userId, user);
-        } catch (Exception e) {
-            throw new WebApplicationException("User Ofac Check Error", e);
-        }
+        userService.checkOFACHit(user, loggedInUser.getId());
+        user = userService.updateUser(userId, user);
 
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             userService.unsuspendUser(user.getLoginName());
