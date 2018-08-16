@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.infrastructure.filestorage;
 
-import com.inttra.mercury.rates.FileStorage;
+import com.inttra.mercury.rates.infrastructure.FileStorage;
 
 import java.util.HashMap;
 import java.util.Map;

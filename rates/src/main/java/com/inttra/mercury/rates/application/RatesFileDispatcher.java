@@ -42,6 +42,12 @@ public class RatesFileDispatcher implements MessagesHandler {
     private void handleNotification(S3EventNotification s3EventNotification) {
         if (s3EventNotification.getRecords() != null) {
             for (S3EventNotification.S3EventNotificationRecord s3EventNotificationRecord : s3EventNotification.getRecords()) {
+                Long sizeAsLong = s3EventNotificationRecord.getS3().getObject().getSizeAsLong();
+                if (sizeAsLong == null || sizeAsLong == 0) {
+                    // ignore in case directory added or no-size item
+                    continue;
+                }
+
                 FileStorageItem fileStorageItem = FileStorageItem.from(s3EventNotificationRecord);
                 log.info("Started processing item: {}", fileStorageItem);
                 ratesFileProcessor.process(fileStorageItem);
