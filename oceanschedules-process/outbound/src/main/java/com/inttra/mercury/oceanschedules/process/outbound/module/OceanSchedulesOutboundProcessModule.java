@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.outbound.module;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -12,8 +11,8 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
-import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.outbound.ScheduleProcessorTask;
@@ -38,11 +37,9 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
         Client client = ClientBuilder.newClient();
         bind(Client.class).toInstance(client);
 
-        ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
-
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
+        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_listener).build());
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
 
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(OutboundSQSListener.class);

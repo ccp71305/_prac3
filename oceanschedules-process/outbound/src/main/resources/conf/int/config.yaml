@@ -3,9 +3,10 @@ s3Config:
   s3InputPath: os/current
   s3OutputBucket: inttra-int-osng-workspace
   s3OutputPath: os/outbound
+  s3DeltaPath: os/delta
 
 sparkConfig:
-  executorInstances: 4
+  executorInstances: 1
   executorCores: 5
   executorMemory: 10g
   driverMemory: 10g

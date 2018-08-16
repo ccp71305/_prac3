@@ -70,9 +70,6 @@ public class StagedPortPairProcessorTest {
     @Mocked
     private SparkSession sparkSession;
 
-    @Mocked
-    private InformationLogger informationLogger;
-
     private StagedPortPairProcessor stagedPortPairProcessor;
 
     /**
@@ -80,7 +77,7 @@ public class StagedPortPairProcessorTest {
      */
     @Before
     public void setUp() throws Exception {
-        stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService, informationLogger);
+        stagedPortPairProcessor = new StagedPortPairProcessor(oceanSchedulesLoaderConfig, s3WorkspaceService);
     }
 
     /**

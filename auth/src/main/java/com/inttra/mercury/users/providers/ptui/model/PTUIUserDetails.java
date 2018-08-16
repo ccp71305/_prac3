@@ -78,4 +78,6 @@ public class PTUIUserDetails {
     private Integer networkParticipantId;
 
     private Address address;
+
+    private String userOfacStatus;
 }

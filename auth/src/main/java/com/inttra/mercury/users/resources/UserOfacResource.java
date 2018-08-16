@@ -85,25 +85,20 @@ public class UserOfacResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        userService.checkOFACHit(User.builder().userId(userOfacStatus.getUserId()).firstName(userOfacStatus.getFirstName())
-                .middleName(userOfacStatus.getMiddleName()).surName(userOfacStatus.getSurName()).build(), loggedInUser.getId());
-
         User user = userService.getUserById(userId);
         user.setFirstName(userOfacStatus.getFirstName());
         user.setSurName(userOfacStatus.getSurName());
         user.setMiddleName(userOfacStatus.getMiddleName());
-        userService.updateUser(userId, user);
+        user = userService.updateUser(userId, user);
+
+        userService.checkOFACHit(user, loggedInUser.getId());
 
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             userService.unsuspendUser(user.getLoginName());
-            userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
         } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
             userService.sendActivationEmail(user);
-            userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
         }
 
-        userOfacStatus.setLastModifiedBy(String.valueOf(loggedInUser.getId()));
-        persistenceLayer.updateUserOfacStatus(userOfacStatus);
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 

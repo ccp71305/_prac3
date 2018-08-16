@@ -1,49 +1,52 @@
 package com.inttra.mercury.rates.infrastructure.repository;
 
 import com.google.common.base.Joiner;
-import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.domain.model.Carrier;
+import com.inttra.mercury.rates.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.domain.model.Location;
 import com.inttra.mercury.rates.domain.model.RateOwner;
-import com.inttra.mercury.rates.infrastructure.UniqueIdFactory;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Singleton
 public class RateKeyFactory {
-    public static final String SEPARATOR = "_";
-
-    private final UniqueIdFactory uniqueIdFactory;
-
-    @Inject
-    public RateKeyFactory(UniqueIdFactory uniqueIdFactory) {
-        this.uniqueIdFactory = uniqueIdFactory;
-    }
-
-    public enum ValidityMarker {
-        VALID("V"), INVALID("X");
-        private final String symbol;
-
-        ValidityMarker(String symbol) {
-            this.symbol = symbol;
-        }
-    }
+    public static final String SEPARATOR = "|";
+    public static final String NO_VALUE = "X";
 
     String createHashKey(CanonicalRate canonicalRate) {
-        ValidityMarker validityMarker = canonicalRate.isValid() ? ValidityMarker.VALID : ValidityMarker.INVALID;
         RateOwner rateOwner = canonicalRate.getRateOwner();
         Location origin = canonicalRate.getOrigin();
         Location destination = canonicalRate.getDestination();
-        return createHashKey(validityMarker, rateOwner.getGlobalParentId(), origin.getLocationId(), destination.getLocationId());
+        Carrier carrier = canonicalRate.getCarrier();
+        String contractNumber = canonicalRate.getContractNumber();
+        String containerType = canonicalRate.getContainerType();
+        String serviceName = canonicalRate.getServiceName();
+        CommodityCategory commodityCategory = canonicalRate.getCommodityCategory();
+        return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(
+                rateOwner.getGlobalParentId(),
+                carrier.getScac(),
+                origin.getUnloCode(),
+                destination.getUnloCode(),
+                serviceName,
+                contractNumber,
+                commodityCategory,
+                containerType);
     }
 
-    String createHashKey(ValidityMarker validityMarker, int globalRateOwnerId, int originLocationId, int destinationLocationId) {
-        return Joiner.on(SEPARATOR).join(validityMarker.symbol, globalRateOwnerId, originLocationId, destinationLocationId);
+    String createSearchHashKey(CanonicalRate canonicalRate) {
+        RateOwner rateOwner = canonicalRate.getRateOwner();
+        Location origin = canonicalRate.getOrigin();
+        Location destination = canonicalRate.getDestination();
+        return createSearchHashKey(rateOwner.getGlobalParentId(), origin.getUnloCode(), destination.getUnloCode());
     }
 
-    String createRangeKey(CanonicalRate canonicalRate) {
-        RangeKeyStartFrom rangeKeyStartFrom = new RangeKeyStartFrom(canonicalRate.getExpirationDate());
-        return rangeKeyStartFrom.getRangeKeyPrefix() + SEPARATOR + uniqueIdFactory.createUniqueId();
+    String createSearchRangeKey(CanonicalRate canonicalRate) {
+        return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
+    }
+
+    String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode) {
+        return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(globalParentId, originUnloCode, destinationUnloCode);
     }
 }

@@ -38,14 +38,14 @@ class XmlMapperModuleTest {
         //then
         rates.toJson() shouldBe """
             {
-              "rateItems": [
+              "rateItem": [
                 {
                   "id": "d50b3961-ab3a-4833-905f-e470b0411c3b",
                   "carrierRateId": "56757557575757",
                   "contractNumber": "12345",
                   "amendmentVersion": "2",
-                  "effectiveFrom": "2018-01-01T00:00:00.000+0000",
-                  "effectiveUntil": "2018-12-31T00:00:00.000+0000",
+                  "effectiveFrom": "2018-01-01",
+                  "effectiveUntil": "2018-12-31",
                   "carrier": {
                     "name": "Mediterian Shipping Company",
                     "inttraCompanyId": 454545,

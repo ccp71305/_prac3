@@ -152,16 +152,6 @@ public class StagedPortPairProcessor {
             " and dupnum2 = 1";
     private static final String FINAL_VALID_PORT_PAIRS_VIEW = "finalValidPortPairs";
 
-    private static final String SQL_GET_INVALID_PORT_PAIRS = " select * " +
-            " from " + CATEGORIZED_PORTS_VIEW +
-            " where not (" +
-            "  dupnum = 1 " +
-            "  and voynum = 1 " +
-            "  and arrnum = 1 " +
-            "  and depnum = 1 " +
-            "  and dupnum2 = 1 )";
-    private static final String FINAL_INVALID_PORT_PAIRS_VIEW = "finalInvalidPortPairs";
-
     private static final String SQL_DUPLICATE_VOYAGE =
             " select carrierId, conveyanceReferenceNumber, vesselName, voyageNumber, loadPortUnLocCode, destinationPortUnLocCode " +
                     " from " + CATEGORIZED_PORTS_VIEW +
@@ -200,15 +190,12 @@ public class StagedPortPairProcessor {
     };
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
-    private final InformationLogger informationLogger;
 
     @Inject
     public StagedPortPairProcessor(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                                   S3WorkspaceService s3WorkspaceService,
-                                   InformationLogger informationLogger) {
+                                   S3WorkspaceService s3WorkspaceService) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
-        this.informationLogger = informationLogger;
     }
 
     /**
@@ -222,7 +209,7 @@ public class StagedPortPairProcessor {
             if (Strings.isNullOrEmpty(scac)) {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
-            informationLogger.addInfoLog("OS Stage File Processor - Started");
+            log.info("OS Staging - Started");
             final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
@@ -236,7 +223,7 @@ public class StagedPortPairProcessor {
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
             if (!moveFiles(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierStagingTempFolder)) {
-                informationLogger.addInfoLog("OS Stage File Processor - No files to process - Completed Successfully");
+                log.info("OS Staging - Completed Successfully (no files to process)");
                 return;
             }
 
@@ -244,9 +231,9 @@ public class StagedPortPairProcessor {
 
             moveFiles(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierStagingArchiveFolder);
 
-            informationLogger.addInfoLog("OS Stage File Processor - Completed Successfully");
+            log.info("OS Staging - Completed Successfully");
         } catch (Exception e) {
-            informationLogger.addWarnLog("OS Stage File Processor - Failed");
+            log.error("OS Staging - Failed");
             throw e;
         }
     }
@@ -292,9 +279,8 @@ public class StagedPortPairProcessor {
                 logInvalidPortPairs(sparkSession);
 
                 long countOfValidPortPair = valid_pp.count();
-                informationLogger.addInfoLog(String.format("Found %d valid port pairs. Exporting to S3.", countOfValidPortPair));
+                log.info(String.format("Found %d valid port pairs", countOfValidPortPair));
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
-                informationLogger.addInfoLog("Saved to S3 successfully");
             }
         }
     }
@@ -369,7 +355,7 @@ public class StagedPortPairProcessor {
         // Persist view
         stagedPortPair.persist(STORAGE_LEVEL);
         stagedPortPair.createOrReplaceTempView(PORT_PAIR_VIEW);
-        informationLogger.addInfoLog(String.format("Port pair count to be validated: %d", stagedPortPair.count()));
+        log.info(String.format("Port pair count to be validated: %d", stagedPortPair.count()));
         return stagedPortPair;
     }
 
@@ -402,14 +388,14 @@ public class StagedPortPairProcessor {
                                                      Dataset<Row> maxDates,
                                                      Dataset<Row> portPairs) {
         if (maxDates.count() > 0) {
-            informationLogger.addInfoLog("Removing old port pairs");
+            log.info("Removing old port pairs");
             Dataset<Row> dataset = createDatasetFromSQL(sparkSession, SQL_REMOVE_OLD_DATA, USABLE_PORT_PAIR_VIEW);
-            informationLogger.addInfoLog(String.format("Final usable port pair count: %d", dataset.count()));
+            log.info(String.format("Final usable port pair count: %d", dataset.count()));
             return dataset;
         } else {
-            informationLogger.addInfoLog("Using all port pairs");
+            log.info("Using all port pairs");
             portPairs.createOrReplaceTempView(USABLE_PORT_PAIR_VIEW);
-            informationLogger.addInfoLog(String.format("Final usable port pair count: %d", portPairs.count()));
+            log.info(String.format("Final usable port pair count: %d", portPairs.count()));
             return portPairs;
         }
     }
@@ -422,6 +408,7 @@ public class StagedPortPairProcessor {
         // Changed suffix from random file name ( UUID.randomUUID().toString() )
         // to fixed file name - should eliminate the need to remove previous output files
         // since they should be overwritten
+        log.info("Exporting to S3.");
         String suffix = FILE_NAME_SUFFIX;
 
         String sparkOutputFilename = createOutputName(destinationFolder, processDate, suffix);
@@ -432,8 +419,7 @@ public class StagedPortPairProcessor {
         JavaRDD outputDataset = sparkPortPairDataset.javaRDD().repartition(partitionCount);
 
         outputDataset.saveAsTextFile(s3aSparkFilename);
-        //copySparkOutputToS3(destinationBucket, sparkOutputFilename, baseName, outputDataset.getNumPartitions());
-
+        log.info("Saved to S3 successfully");
     }
 
     private String createOutputName(String destinationFolder,
@@ -461,31 +447,30 @@ public class StagedPortPairProcessor {
 
     private void logDifferenceCount(Dataset<Row> dataset1, Dataset<Row> dataset2, String tag) {
         if (dataset1 != null && dataset2 != null) {
-            informationLogger.addInfoLog(tag + " = " + Math.abs(dataset1.count() - dataset2.count()));
+            log.info(tag + " = " + Math.abs(dataset1.count() - dataset2.count()));
         }
     }
 
     private void logDifferenceRows(Dataset<Row> dataset1, Dataset<Row> dataset2, String tag) {
         if (dataset1 != null && dataset2 != null) {
-            //carrier id, conveyance reference number, vessel name, voyage number, load port UN Code, destination port UN Code
-            Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId", "conveyanceReferenceNumber", "vesselName", "voyageNumber",
-                    "loadPortUnLocCode", "destinationPortUnLocCode");
-            informationLogger.addInfoLog(tag + " -\n" + convertDatasetToString(filteredRows));
+            Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId","conveyanceReferenceNumber",
+                    "vesselName", "voyageNumber", "loadPortUnLocCode", "destinationPortUnLocCode");
+            log.info(tag + " -\n" + convertDatasetToString(filteredRows));
         }
     }
 
     private void logInvalidPortPairs(SparkSession sparkSession) {
         Dataset<Row> dataset = sparkSession.sql(SQL_DUPLICATE_VOYAGE);
-        informationLogger.addInfoLog("Count of invalid port pairs with duplicate voyages = " + dataset.count());
+        log.info("Count of invalid port pairs with duplicate voyages = " + dataset.count());
 
         dataset = sparkSession.sql(SQL_DUPLICATE_ARRIVAL_DATE);
-        informationLogger.addInfoLog("Count of invalid port pairs with duplicate arrival dates = " + dataset.count());
+        log.info("Count of invalid port pairs with duplicate arrival dates = " + dataset.count());
 
         dataset = sparkSession.sql(SQL_DUPLICATE_DEPARTURE_DATE);
-        informationLogger.addInfoLog("Count of invalid port pairs with duplicate departure dates = " + dataset.count());
+        log.info("Count of invalid port pairs with duplicate departure dates = " + dataset.count());
 
         dataset = sparkSession.sql(SQL_DUPLICATE_PORT_PAIR);
-        informationLogger.addInfoLog("Count of duplicate port pairs = " + dataset.count());
+        log.info("Count of duplicate port pairs = " + dataset.count());
     }
 
     private List<String> convertDatasetToString(Dataset<Row> dataset) {
@@ -510,12 +495,12 @@ public class StagedPortPairProcessor {
         List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, sourcePath);
         if (s3Objects.size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, sourcePath);
-            informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
+            log.warn(String.format("Could not find files in S3 Path %s", s3Location));
             return false;
         }
         int expectedDestinationObjectCount = s3WorkspaceService.getS3Objects(destinationBucket, destinationFolder).size() + s3Objects.size();
 
-        informationLogger.addInfoLog(String.format("Moving %d files from %s to %s", s3Objects.size(), sourceFolder, destinationFolder));
+        log.info(String.format("Moving %d files from %s to %s", s3Objects.size(), sourceFolder, destinationFolder));
         s3Objects.parallelStream().forEach( summary -> {
             String destinationKey = summary.getKey().replace(sourceFolder, destinationFolder);
             s3WorkspaceService.copyObject(summary.getBucketName(), summary.getKey(), destinationBucket, destinationKey);
@@ -536,7 +521,7 @@ public class StagedPortPairProcessor {
             }
         }
 
-        informationLogger.addInfoLog("Move completed");
+        log.info("Move completed");
         return true;
     }
 
@@ -549,7 +534,7 @@ public class StagedPortPairProcessor {
         }
         stagedPortPairs.persist(STORAGE_LEVEL);
         stagedPortPairs.createOrReplaceTempView(NEW_STAGED_PORT_PAIR_VIEW);
-        informationLogger.addInfoLog(String.format("Port Pair Count %d from staging folder %s", stagedPortPairs.count(), newInboundPortPairFolder));
+        log.info(String.format("Port Pair Count %d from staging folder %s", stagedPortPairs.count(), newInboundPortPairFolder));
         return stagedPortPairs;
     }
 
@@ -557,7 +542,7 @@ public class StagedPortPairProcessor {
     private Dataset<Row> getLatestStagedPortPair(SparkSession sparkSession) {
         Dataset<Row> crnMaxDates = createDatasetFromSQL(sparkSession, SQL_MAX_DATE_PER_CRN, STAGED_MAX_DATE_PER_CRN_VIEW);
         Dataset<Row> result = createDatasetFromSQL(sparkSession, SQL_NEWEST_STAGED_PORT_PAIR, STAGED_PORT_PAIR_VIEW);
-        informationLogger.addInfoLog(String.format("Port Pair Count after removing duplicates: %d", result.count()));
+        log.info(String.format("Port Pair Count after removing duplicates: %d", result.count()));
         crnMaxDates.unpersist();
         return result;
     }
@@ -569,14 +554,14 @@ public class StagedPortPairProcessor {
         String previouslyProcessedPortPairFolder = getLatestPreviouslyProcessedPortPairs(destinationBucket, carrierDestinationFolder);
         if (previouslyProcessedPortPairFolder != null) {
             previouslyProcessedPortPairFolder = createSparkPath(destinationBucket, previouslyProcessedPortPairFolder);
-            informationLogger.addInfoLog(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
+            log.info(String.format("Loading data from %s", previouslyProcessedPortPairFolder));
             Dataset<Row> previousDataset = sparkSession.read().schema(SPARK_PORT_PAIR_STRUCT).json(previouslyProcessedPortPairFolder);
             if (log.isDebugEnabled()) {
                 previousDataset.printSchema();
             }
             previousDataset.persist(STORAGE_LEVEL);
             previousDataset.createOrReplaceTempView(PREVIOUS_PORT_PAIR_VIEW);
-            informationLogger.addInfoLog(String.format("Port pair count from previous files: %s", previousDataset.count()));
+            log.info(String.format("Port pair count from previous files: %s", previousDataset.count()));
             return previousDataset;
         }
         return null;
@@ -587,7 +572,7 @@ public class StagedPortPairProcessor {
     private Dataset<Row> removeOldPortPairsFromStaged(SparkSession sparkSession) {
         Dataset<Row> previousMaxDates = createDatasetFromSQL(sparkSession, SQL_MAX_DATE_OF_PREVIOUS_PORT_PAIR, PREVIOUS_PORT_PAIR_MAX_DATE_VIEW);
         Dataset<Row> result = createDatasetFromSQL(sparkSession, SQL_STAGED_PORT_PAIR_NEWER_THEN_PREVIOUS_PORT_PAIR, CLEANED_STAGED_PORT_PAIR_VIEW);
-        informationLogger.addInfoLog(String.format("Staged Port Pair Count after removing older port-pairs: %d", result.count()));
+        log.info(String.format("Staged Port Pair Count after removing older port-pairs: %d", result.count()));
         previousMaxDates.unpersist();
         return result;
     }
@@ -599,13 +584,12 @@ public class StagedPortPairProcessor {
         Dataset<Row> stagedAddUpdDel = createDatasetFromSQL(sparkSession, SQL_GET_STAGED_ADD_UPD_DEL, STAGED_ADD_UPD_DEL_VIEW);
         long addUpdDelCount = stagedAddUpdDel.count();
         if (addUpdDelCount > 0) {
-            informationLogger.addInfoLog(String.format("Removing %d Add, Update, Delete from previous", addUpdDelCount));
+            log.info(String.format("Removing %d Add, Update, Delete from previous", addUpdDelCount));
             previousDataset = createDatasetFromSQL(sparkSession, SQL_PREVIOUS_PORT_PAIR_WITHOUT_ADD_UPD_DEL, CLEANED_PREVIOUS_PORT_PAIR_VIEW);
         }
-        informationLogger.addInfoLog(String.format("Count of Most Recent Port Pairs to be processed :%d", previousDataset.count()));
+        log.info(String.format("Count of Most Recent Port Pairs to be processed :%d", previousDataset.count()));
         stagedAddUpdDel.unpersist();
         return previousDataset;
     }
-
 
 }

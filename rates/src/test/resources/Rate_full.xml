@@ -1,5 +1,5 @@
 <rate:Rates xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
-    <rate:RateItems>
+    <rate:RateItem>
         <!--Optional:-->
         <rate:Id>d50b3961-ab3a-4833-905f-e470b0411c3b</rate:Id>
         <!--Optional:-->
@@ -130,5 +130,5 @@
             </rate:Item>
         </rate:FreeTimeExceptions>
         <rate:Version>1</rate:Version>
-    </rate:RateItems>
+    </rate:RateItem>
 </rate:Rates>

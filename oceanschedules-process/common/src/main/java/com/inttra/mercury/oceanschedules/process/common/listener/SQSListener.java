@@ -94,10 +94,8 @@ public class SQSListener implements Listener {
     protected void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages);
-            logger.debug("Deleting processed messages");
             // Always delete all messages in list
             for (Message message : messages) {
-                logger.debug("Deleting message ID: {}", message.getMessageId());
                 sqs.deleteMessage(queueUrl, message.getReceiptHandle());
             }
         } else if (exitOnEmptyQueue) {
@@ -126,10 +124,10 @@ public class SQSListener implements Listener {
     @Override
     public void startup() {
         logger.info("Listener " + getClass().getName() + " starting.");
-        ReceiveMessageRequest receiveMessageRequest = createRequestParams();
         while (!isStop()) {
             try {
                 while (!isStop()) {
+                    ReceiveMessageRequest receiveMessageRequest = createRequestParams();
                     pollAndExecute(receiveMessageRequest);
                 }
             } catch (com.amazonaws.AbortedException | InterruptedException ex) {

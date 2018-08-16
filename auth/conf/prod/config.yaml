@@ -96,8 +96,8 @@ ptuiConfig:
   updateUserURL: https://www.ship.inttra.com/portal/delphi/userRoles/{userId}
   getRolesURL: https://www.ship.inttra.com/portal/delphi/userRoles/{userId}
   updateRolesURL: https://www.ship.inttra.com/portal/delphi/userRoles/update
-  adminUserId: qaadmin
-  adminPassword: password
+  adminUserId: delphiAdmin
+  adminPassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api.inttra.com/auth
 
 

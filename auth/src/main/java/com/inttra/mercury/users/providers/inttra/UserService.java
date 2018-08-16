@@ -184,8 +184,8 @@ public class UserService {
                         log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
                         userCompany.setUserId(requestingUser.getUserId());
                         requestingUser.setLoginName(requestingUserLogin);
-                        userDao.addUserCompany(userCompany);
                         createLegacyUserForCompany(requestingUser, userCompany);
+                        userDao.addUserCompany(userCompany);
                     }
                 }
             });
@@ -318,22 +318,34 @@ public class UserService {
 
     public boolean checkOFACHit(User user, String requestingPrincipalId) {
         if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
-            userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
-                    .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                    .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
+            UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+            if (null == userOfacStatus) {
+                userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
+                        .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                        .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
+            } else {
+                if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
+                    tokenService.invalidateActiveOTTForUser(user.getUserId());
+                } else {
+                    if (!USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
+                        suspendUser(user.getLoginName());
+                    }
+                }
+                userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
+                userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                userOfacStatus.setLastModifiedDateUtc(new Date());
+                userDao.updateUserOfacStatus(userOfacStatus);
+            }
             throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
         } else {
             UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
-
-            if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
-                unsuspendUser(user.getLoginName());
-                if (null != userOfacStatus) {
+            if (null != userOfacStatus) {
+                userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                userOfacStatus.setLastModifiedDateUtc(new Date());
+                if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
                     userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
                     userDao.updateUserOfacStatus(userOfacStatus);
-                }
-            } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
-                sendActivationEmail(user);
-                if (null != userOfacStatus) {
+                } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
                     userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
                     userDao.updateUserOfacStatus(userOfacStatus);
                 }
@@ -550,7 +562,7 @@ public class UserService {
 
     private String determineLandingPage(User newUser) {
         String landingPage = shipLandingPage;
-        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT)) {
+        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT) && (!newUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
             landingPage = cfastLandingPage;
         }
         return landingPage;

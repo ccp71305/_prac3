@@ -20,7 +20,8 @@ public class BatchRateSaver {
     public List<CanonicalRate> batchSave(List<CanonicalRate> rates) {
         rates.forEach(rate -> {
             rate.setHashKey(rateKeyFactory.createHashKey(rate));
-            rate.setRangeKey(rateKeyFactory.createRangeKey(rate));
+            rate.setSearchHashKey(rateKeyFactory.createSearchHashKey(rate));
+            rate.setSearchRangeKey(rateKeyFactory.createSearchRangeKey(rate));
             rate.setVersion(1);
         });
         return rateDao.saveAll(rates);

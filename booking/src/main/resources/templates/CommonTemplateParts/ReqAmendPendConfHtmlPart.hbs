@@ -909,9 +909,9 @@
             {{~#if outerPackage.packageDetails.outOfGaugeDetails }}
             <strong>OUT OF GAUGE CARGO DIMENSIONS</strong><br/>
             <span class="data_nopad">
-                Cargo Length:  {{ outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}<br/>
-                Cargo Width:  {{ outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}<br/>
-                Cargo Height:  {{ outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}<br/>
+                Cargo Length:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}<br/>
+                Cargo Width:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}<br/>
+                Cargo Height:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}<br/>
             </span>
             {{~/if ~}}
         </td>
@@ -981,13 +981,13 @@
             <strong>OUT OF GAUGE CONTAINER EXCESS DIMENSIONS</strong><br/>
                 <span class="data_nopad">
                 {{~#if equipmentOutOfGaugeDetails.length.value }}
-                      Excess Length:  {{ equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}<br/>
+                      Excess Length:  {{ formatDouble equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}<br/>
                 {{~/if ~}}
                 {{~#if equipmentOutOfGaugeDetails.width.value }}
-                      Excess Width:  {{ equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}<br/>
+                      Excess Width:  {{ formatDouble equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}<br/>
                 {{~/if ~}}
                 {{~#if equipmentOutOfGaugeDetails.height.value }}
-                      Excess Height:  {{ equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}<br/>
+                      Excess Height:  {{ formatDouble equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}<br/>
                 {{~/if ~}}
                 </span>
             {{~/if~}}
