@@ -99,7 +99,7 @@ public class UserPasswordResource {
                 log.error("Reset Password Failure for user: " + user.getLoginName(), e);
             }
         } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
 
