@@ -22,7 +22,7 @@ public class ScheduleProcessorTaskTest {
     @Test(expected = NullPointerException.class)
     public void testProcessNullList() {
         System.out.println("testProcessNullMessageList");
-        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null);
+        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null, null, null);
         scheduleProcesorTask.process(null);
     }
 
@@ -33,7 +33,7 @@ public class ScheduleProcessorTaskTest {
     @Test
     public void testProcessEmptyList() {
         System.out.println("testProcessEmptyList");
-        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null);
+        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null, null, null);
         scheduleProcesorTask.process(new ArrayList<>());
     }
 }

@@ -110,7 +110,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
 
         new Expectations() {
             {
-                new ScheduleProcessorTask(null);
+                new ScheduleProcessorTask(null, null, null);
                 times = 1;
             }
         };
