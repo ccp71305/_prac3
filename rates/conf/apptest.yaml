@@ -57,20 +57,22 @@ dynamoDbOptions:
   serviceEndpoint: http://localhost:100005 # to be overridden
   signingRegion: http://localhost:100006 # to be overridden
 
+enableIngestion: false
+
 fileStorageConfig:
   bucket: test-workspace
 
 fileQueueConfig:
-  queueUrl: test_file_queue
+  queueName: test_file_queue
   maxMessages: 1
-  readVisibilityTimeout: 300
-  waitTime: 1
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
 
 dynamoBackpressureQueueConfig:
-  queueUrl: test_dynamo_queue
+  queueName: test_dynamo_queue
   maxMessages: 5
-  readVisibilityTimeout: 60
-  waitTime: 1
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
 
 
 testingPurposeConfig:

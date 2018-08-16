@@ -7,6 +7,7 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import io.dropwizard.setup.Environment;
 import junit.framework.Assert;
 import mockit.Deencapsulation;

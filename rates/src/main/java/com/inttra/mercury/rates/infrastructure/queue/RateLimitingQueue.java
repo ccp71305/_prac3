@@ -16,7 +16,7 @@ public class RateLimitingQueue implements MessageQueue {
     public RateLimitingQueue(MessageQueue messageQueue, QueueConfig queueConfig) {
         this.messageQueue = messageQueue;
         this.queueConfig = queueConfig;
-        rateLimiter = RateLimiter.create(1.0 / queueConfig.getWaitTime());
+        rateLimiter = RateLimiter.create(1.0 / queueConfig.getWaitTimeSeconds());
     }
 
     @Override
@@ -28,7 +28,7 @@ public class RateLimitingQueue implements MessageQueue {
     public List<Message> poll() throws InterruptedException {
         double waitTime = rateLimiter.acquire(1);
         if (waitTime > 0) {
-            log.info("Polling queue {} wait time: {}", queueConfig.getQueueUrl(), waitTime);
+            log.info("Polling queue {} wait time: {}", queueConfig.getQueueName(), waitTime);
         }
         return messageQueue.poll();
     }

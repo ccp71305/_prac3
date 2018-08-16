@@ -9,5 +9,5 @@ phases:
  
 artifacts:
   files:
-    - /app/*.gz
+    - /app/*.jar
   discard-paths: yes

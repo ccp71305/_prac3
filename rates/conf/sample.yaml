@@ -57,16 +57,16 @@ fileStorageConfig:
   bucket: inttra-[name]-rates-workspace
 
 fileQueueConfig:
-  queueUrl: inttra_[name]_sqs_rates_inbound
+  queueName: inttra_[name]_sqs_rates_inbound
   maxMessages: 1
-  readVisibilityTimeout: 300
-  waitTime: 1
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
 
 dynamoBackpressureQueueConfig:
-  queueUrl: inttra_[name]_sqs_rates_dynamo
+  queueName: inttra_[name]_sqs_rates_dynamo
   maxMessages: 5
-  readVisibilityTimeout: 60
-  waitTime: 1
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
 
 
 swaggerEnabled: true

@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.google.common.collect.Sets;
+import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-import com.inttra.mercury.oceanschedules.process.outbound.schedule.SchedulePortPair;
 import java.util.Set;
 import java.util.function.Predicate;
 import junit.framework.Assert;
@@ -43,11 +43,11 @@ public class PortCombinationFilterPreferenceTest {
         PortCombinationFilterPreference carrierPortFilterPreference =
                 new PortCombinationFilterPreference(new ScheduleExportSummary(scheduleExportRequest));
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -64,11 +64,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode(null);
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode(null);
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -85,11 +85,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode(null);
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode(null);
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -106,11 +106,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode(null);
-        schedulePortPair.setDestinationPortUnCode(null);
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode(null);
+        schedulePortPair.setDestinationPortUnLocCode(null);
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -127,11 +127,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertTrue(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -148,11 +148,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -169,11 +169,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("USNYC");
-        schedulePortPair.setDestinationPortUnCode("USFLL");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("USNYC");
+        schedulePortPair.setDestinationPortUnLocCode("USFLL");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -190,11 +190,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("USNYC");
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("USNYC");
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -211,11 +211,11 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode("USFLL");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode("USFLL");
 
-        Predicate<SchedulePortPair> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
+        Predicate<SparkPortPairSchedule> carrierPortFilter = carrierPortFilterPreference.getExportPreferenceFilter();
         Assert.assertFalse(carrierPortFilter.test(schedulePortPair));
     }
 
@@ -232,12 +232,12 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode("USFLL");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode("USFLL");
 
         boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
-                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SparkPortPairSchedule.class}, schedulePortPair);
         Assert.assertFalse(hasRequestedPortPair);
     }
 
@@ -254,12 +254,12 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("USNYC");
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("USNYC");
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
         boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
-                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SparkPortPairSchedule.class}, schedulePortPair);
         Assert.assertFalse(hasRequestedPortPair);
     }
 
@@ -276,12 +276,12 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("USNYC");
-        schedulePortPair.setDestinationPortUnCode("USFLL");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("USNYC");
+        schedulePortPair.setDestinationPortUnLocCode("USFLL");
 
         boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
-                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SparkPortPairSchedule.class}, schedulePortPair);
         Assert.assertFalse(hasRequestedPortPair);
     }
 
@@ -298,12 +298,12 @@ public class PortCombinationFilterPreferenceTest {
         scheduleExportRequest.setIncludePortCombinations(allowedPortCombinations);
         PortCombinationFilterPreference carrierPortFilterPreference = new PortCombinationFilterPreference(scheduleExportSummary);
 
-        SchedulePortPair schedulePortPair = new SchedulePortPair();
-        schedulePortPair.setLoadPortUnCode("BRPNG");
-        schedulePortPair.setDestinationPortUnCode("KRPUS");
+        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        schedulePortPair.setLoadPortUnLocCode("BRPNG");
+        schedulePortPair.setDestinationPortUnLocCode("KRPUS");
 
         boolean hasRequestedPortPair = Deencapsulation.invoke(carrierPortFilterPreference,
-                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SchedulePortPair.class}, schedulePortPair);
+                "checkScheduleHasRequestedPortPairs", new Class<?>[]{SparkPortPairSchedule.class}, schedulePortPair);
         Assert.assertTrue(hasRequestedPortPair);
     }
 }

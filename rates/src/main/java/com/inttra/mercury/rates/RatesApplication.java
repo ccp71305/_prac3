@@ -17,10 +17,12 @@ import com.inttra.mercury.rates.infrastructure.repository.DynamoTableCommand;
 import com.inttra.mercury.rates.infrastructure.tenancy.TenancyContextModule;
 import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
 import com.inttra.mercury.rates.resources.FxRatesResource;
+import com.inttra.mercury.rates.resources.RateSearchResource;
 import com.inttra.mercury.rates.resources.RatesFileIngestionResource;
 import com.inttra.mercury.rates.resources.RatesJsonIngestionResource;
 import com.inttra.mercury.rates.resources.RatesXmlIngestionResource;
 import com.inttra.mercury.rates.resources.StaticSwaggerResource;
+import com.inttra.mercury.rates.resources.response.RatesSearchResponse;
 import io.dropwizard.Bundle;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.bundles.redirect.PathRedirect;
@@ -107,6 +109,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         resourceList.add(RatesJsonIngestionResource.class);
         resourceList.add(RatesXmlIngestionResource.class);
         resourceList.add(FxRatesResource.class);
+        resourceList.add(RateSearchResource.class);
         resourceList.add(StaticSwaggerResource.class);
         return resourceList;
     }

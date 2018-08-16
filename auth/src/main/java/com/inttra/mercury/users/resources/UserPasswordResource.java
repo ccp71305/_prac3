@@ -9,33 +9,24 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.entitlements.model.Entitlement;
-import com.inttra.mercury.legalagreement.model.LegalAgreement;
-import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.UserLegalAgreement;
-import com.inttra.mercury.users.model.UserRole;
-import com.inttra.mercury.users.persistence.UserDao;
-import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.users.providers.okta.OktaUserService;
-import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
-import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.stream.Collectors;
+import java.util.List;
 
 /**
  * Resource for User Management
@@ -171,6 +162,7 @@ public class UserPasswordResource {
 
         if (user.isLegacyUser()) {
             ptuiUserService.setPassword(changePasswordRequest);
+            ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }

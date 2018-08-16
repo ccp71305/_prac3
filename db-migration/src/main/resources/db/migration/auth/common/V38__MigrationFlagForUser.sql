@@ -1,0 +1,1 @@
+ALTER TABLE User ADD COLUMN userType varchar(16) default null;

@@ -1,0 +1,99 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?scacCode=MSCU",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 125,
+        "name": "MSC",
+        "name1": "MSC",
+        "registered": true,
+        "headquarter": true,
+        "address": [
+          {
+            "id": 560,
+            "type": "Primary",
+            "street1": "Chemin Rieu 12-14",
+            "postalCode": "1208",
+            "city": "GENEVE",
+            "subdivision": "GENEVE",
+            "country": "SWITZERLAND",
+            "geoLocationId": "219492",
+            "lastModifiedDateUtc": "2018-06-15 22:28:41"
+          }
+        ],
+        "identifier": [
+          {
+            "type": "carrierId",
+            "value": "7",
+            "effectiveFromUtc": "2018-06-15 00:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "inttraCompanyId",
+            "value": "800541",
+            "effectiveFromUtc": "2018-06-15 00:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "scacCode",
+            "value": "MSCU",
+            "effectiveFromUtc": "2018-06-15 00:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "networkFunction": [
+          {
+            "functionCode": "Carrier_VO",
+            "lastModifiedDateUtc": "2018-06-15 22:36:53",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "contact": {
+          "id": 94,
+          "firstName": "MSC",
+          "surname": "Customer Support",
+          "emailAddress": "inttradocs@mscgva.ch",
+          "primaryPhone": "+41 22 703 8248",
+          "mobilePhone": "DELETE !",
+          "fax": "0"
+        },
+        "moduleStatus": [
+          {
+            "id": 5,
+            "module": "Booking",
+            "migrated": true,
+            "migratedDate": "2018-05-07 20:14:59",
+            "lastModifiedDateUtc": "2018-05-07 20:14:59"
+          }
+        ],
+        "status": "Active",
+        "createdDateUtc": "2017-08-18 12:00:00",
+        "createdBy": "Admin",
+        "lastModifiedDateUtc": "2018-06-15 22:36:53",
+        "lastModifiedBy": "Admin",
+        "inttraCompanyId": "800541",
+        "scacCode": "MSCU"
+      }
+    ]
+  }
+}
+
+

@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.bb.functions
 
 import com.inttra.mercury.rates.bb.utils.XmlJacksonFactory
+import com.inttra.mercury.rates.domain.model.CanonicalRate
 import com.inttra.mercury.rates.resources.response.RateIngestionResponse
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
@@ -10,18 +11,18 @@ import javax.ws.rs.core.HttpHeaders
 
 object RatesFunctions {
 
-    fun importRate(ratesXml: String, assertBlock: ValidatableResponse.() -> Unit = {}): RateIngestionResponse {
+    fun importRate(ratesXml: String, assertBlock: ValidatableResponse.() -> Unit = {}): Array<CanonicalRate> {
         val jackson2Mapper = Jackson2Mapper(XmlJacksonFactory())
         val then = RestAssured.given()
                 .contentType(ContentType.XML)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(ratesXml)
                 .`when`()
-                .post("/rates/xml")
+                .post("/rates/import/xml")
                 .then()
 
         then.apply(assertBlock)
 
-        return then.extract().body().`as`(RateIngestionResponse::class.java, jackson2Mapper)
+        return then.extract().body().`as`(Array<CanonicalRate>::class.java, jackson2Mapper)
     }
 }

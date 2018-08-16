@@ -84,6 +84,8 @@ public class User extends InttraPrincipal {
     @JsonIgnore
     private Boolean migrated;
 
+    private String userType;
+
     public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
                 String companyName, Integer networkParticipantId, Integer companyId, String loginName, String password,
                 String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
@@ -91,7 +93,7 @@ public class User extends InttraPrincipal {
                 Set<String> entitlements, Set<String> roles, Set<String> legacyRoles, Set<Integer> linkedCompanies,
                 int lastLegalAgreementId, Date lastLegalAgreementDate,
                 Date lastLogin, Integer loginFailure, Date firstFailure, String userStatus, String userOfacStatus, boolean legacyUser,
-                String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated) {
+                String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated, String userType) {
         this.userId = userId;
         this.legacyUserId = legacyUserId;
         this.firstName = firstName;
@@ -130,6 +132,7 @@ public class User extends InttraPrincipal {
         this.lastModifiedBy = lastModifiedBy;
         this.lastModifiedDateUtc = lastModifiedDateUtc;
         this.migrated = migrated;
+        this.userType = userType;
     }
 
     public User() {

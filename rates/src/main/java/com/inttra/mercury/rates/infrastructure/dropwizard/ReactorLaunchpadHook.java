@@ -19,22 +19,24 @@ public final class ReactorLaunchpadHook implements PostSetupHook<RatesApplicatio
 
     @Override
     public void apply(RatesApplicationConfig configuration, Environment environment, Injector injector) {
-        QueueReactor fileReactor = injector.getInstance(Key.get(QueueReactor.class, Bindings.FileQueueReactor.class));
-        QueueReactor dynamoReactor = injector.getInstance(Key.get(QueueReactor.class, Bindings.DynamoBackpressureReactor.class));
+        if (configuration.isEnableIngestion()) {
+            QueueReactor fileReactor = injector.getInstance(Key.get(QueueReactor.class, Bindings.FileQueueReactor.class));
+            QueueReactor dynamoReactor = injector.getInstance(Key.get(QueueReactor.class, Bindings.DynamoBackpressureReactor.class));
 
-        environment.lifecycle().manage(new Managed() {
-            @Override
-            public void start() {
-                ExecutorService executor = Executors.newFixedThreadPool(N_THREADS);
-                executor.submit(fileReactor);
-                executor.submit(dynamoReactor);
-            }
+            environment.lifecycle().manage(new Managed() {
+                @Override
+                public void start() {
+                    ExecutorService executor = Executors.newFixedThreadPool(N_THREADS);
+                    executor.submit(fileReactor);
+                    executor.submit(dynamoReactor);
+                }
 
-            @Override
-            public void stop() {
-                fileReactor.shutdown();
-                dynamoReactor.shutdown();
-            }
-        });
+                @Override
+                public void stop() {
+                    fileReactor.shutdown();
+                    dynamoReactor.shutdown();
+                }
+            });
+        }
     }
 }

@@ -29,16 +29,62 @@ class XmlRatesApiBBTest {
             statusCode(200)
         }
         assertThat(response.toXml()).isXmlEqualTo("""
-           <RateIngestionResponse>
-              <trackingId>trackingId</trackingId>
-           </RateIngestionResponse>
+           <CanonicalRates>
+                <item>
+                    <rateOwner>
+                        <globalParentId>119</globalParentId>
+                    </rateOwner>
+                    <carrier>
+                        <id>125</id>
+                        <name>MSC</name>
+                        <inttraCompanyId>800541</inttraCompanyId>
+                        <scac>MSCU</scac>
+                    </carrier>
+                    <origin>
+                        <locationId>211076</locationId>
+                        <unloCode>BEANR</unloCode>
+                        <countryId>1863</countryId>
+                        <locationName>Antwerpen</locationName>
+                        <subdivisionName>Antwerpen</subdivisionName>
+                        <countryName>BELGIUM</countryName>
+                    </origin>
+                    <destination>
+                        <locationId>304030</locationId>
+                        <unloCode>USNYC</unloCode>
+                        <countryId>2075</countryId>
+                        <locationName>New York</locationName>
+                        <subdivisionName>New York</subdivisionName>
+                        <countryName>UNITED STATES</countryName>
+                    </destination>
+                    <effectiveFrom>2018-01-01</effectiveFrom>
+                    <effectiveUntil>2018-12-31</effectiveUntil>
+                    <serviceId>0</serviceId>
+                    <transitTimeInDays>0</transitTimeInDays>
+                    <amountOfTransshipments>0</amountOfTransshipments>
+                    <totalRate>
+                        <amount>2000.0</amount>
+                        <currency>USD</currency>
+                    </totalRate>
+                    <dangerousGoodsIndicator>false</dangerousGoodsIndicator>
+                    <reeferDryUseIndicator>false</reeferDryUseIndicator>
+                    <calculationType>FIXED</calculationType>
+                    <commodityCategory>FAK</commodityCategory>
+                    <comments>string</comments>
+                    <valid>false</valid>
+                    <hashKey>119|MSCU|BEANR|USNYC|X|X|FAK|X</hashKey>
+                    <searchHashKey>119|BEANR|USNYC</searchHashKey>
+                    <searchRangeKey>2018-12-31</searchRangeKey>
+                    <version>1</version>
+                    <transshipmentAllowed>false</transshipmentAllowed>
+                </item>
+            </CanonicalRates>
         """)
     }
 
     private fun createRates(from: String = "BEANR", to: String = "USNYC"): String {
         return """
         <rate:Rates xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
-            <rate:RateItems>
+            <rate:RateItem>
                 <!--Optional:-->
                 <rate:Id>d50b3961-ab3a-4833-905f-e470b0411c3b</rate:Id>
                 <!--Optional:-->
@@ -169,7 +215,7 @@ class XmlRatesApiBBTest {
                     </rate:Item>
                 </rate:FreeTimeExceptions>
                 <rate:Version>1</rate:Version>
-            </rate:RateItems>
+            </rate:RateItem>
         </rate:Rates>
         """
     }

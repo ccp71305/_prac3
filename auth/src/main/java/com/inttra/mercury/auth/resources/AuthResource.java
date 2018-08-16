@@ -15,7 +15,6 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
@@ -260,7 +259,12 @@ public class AuthResource {
                     return getUserFromToken(token);
                 }
                 case PASSWORD: {
-                    User user = userService.getUserById(token.getUserId());
+                    User user;
+                    if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
+                        user = userService.getUserByLogin(token.getSwitchLoginName());
+                    } else {
+                        user = userService.getUserById(token.getUserId());
+                    }
                     if (null != token.getClientId()) {
                         Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
                         if (partnerDetail.isPresent()) {
@@ -318,7 +322,7 @@ public class AuthResource {
                 case AdminUserSwitch: { // Admin capability to switch to any user of any company
                     User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
                     if (!USER_STATUS_ACTIVE.equals(switchUser.getUserStatus())) {
-                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                        throw new WebApplicationException(Response.Status.FORBIDDEN);
                     }
                     return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
                 }
@@ -330,15 +334,15 @@ public class AuthResource {
 
         if (contextSwitchRequest.getContextSwitchType().equals(ContextSwitchType.UserCompanySwitch)) {
             if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
             try {
                 return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
             } catch (IllegalArgumentException iae) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
         } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
 
@@ -375,7 +379,14 @@ public class AuthResource {
     }
 
     private Token generateTokenForUser(User inttraUser, String grantType) {
-        Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
+        Token token;
+
+        if (SESSION_KEY.equals(grantType)) {
+            token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
+        } else{
+            token = tokenService.generateToken(inttraUser, grantType);
+        }
+
         token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
 
         if (inttraUser.isLegacyUser()) {

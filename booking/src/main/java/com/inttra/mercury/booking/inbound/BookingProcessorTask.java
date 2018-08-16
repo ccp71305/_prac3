@@ -13,6 +13,8 @@ import java.util.function.Consumer;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import com.codahale.metrics.annotation.Metered;
+import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.BeanDescription;
@@ -111,6 +113,8 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
+    @Timed
+    @Metered
     private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
@@ -195,7 +199,8 @@ public class BookingProcessorTask {
                                 successCallback.accept(message);
                                 continue;
                             }
-
+                            log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
+                            
                             if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:

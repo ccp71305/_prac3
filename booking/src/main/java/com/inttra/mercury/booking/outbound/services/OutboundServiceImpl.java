@@ -128,7 +128,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Timed
     void process(Booking booking, MetaData metaData) {
-        Event event = eventLogger.logStartRunEvent(metaData);
+        Event event = eventLogger.logStartRunEvent(metaData, "-oubound");
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
@@ -163,7 +163,7 @@ public class OutboundServiceImpl implements OutboundService {
         Set<Integer> inttraCompanyIdList = transactionPartyList.stream().filter(party -> StringUtils.isNumeric(party.getPartyId()))
             .map(party -> Integer.valueOf(party.getPartyId())).collect(Collectors.toSet());
 
-        eventLogger.logCloseRunEvent(event, true, tokenAccumalator);
+        eventLogger.logCloseRunEvent(event, metaData,true, tokenAccumalator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
@@ -176,7 +176,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             if (subscriptionList != null && !subscriptionList.isEmpty()) {
                 for (Subscription subscription : subscriptionList) {
-                    Event subscriptionEvent = eventLogger.logStartRunEvent(metaData);
+                    Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
                     Map<String, String> subscriptionTokens = new HashMap<>();
                     subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
@@ -207,14 +207,14 @@ public class OutboundServiceImpl implements OutboundService {
 
                     outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                         filteredRecipients, channel, emailReferences, booking.getDetails().size());
-                    eventLogger.logCloseRunEvent(subscriptionEvent, true, subscriptionTokens);
+                    eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
                 }
             }
         }
 
         // send notification(Push & NotifyMe).
         List<String> filteredRecipients = new ArrayList<>();
-        Event notificationEvent = eventLogger.logStartRunEvent(metaData);
+        Event notificationEvent = eventLogger.logStartRunEvent(metaData, "-notifcation");
         Map<String, String> notificationTokens = new HashMap<>();
         Contract latestCustomerContract = null;
 
@@ -290,7 +290,7 @@ public class OutboundServiceImpl implements OutboundService {
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
             latestCarrierContract, filteredRecipients, channel, getEmailReferences(inputContract), booking.getDetails().size());
 
-        eventLogger.logCloseRunEvent(notificationEvent, true, notificationTokens);
+        eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
 
     }
 
@@ -393,7 +393,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
     
     private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors) {
-        Event event = eventLogger.logStartRunEvent(metaData);
+        Event event = eventLogger.logStartRunEvent(metaData, "-error");
         Map<String, String> tokenAccumalator = new HashMap<>();
         if (inputContract != null) {
             tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, inputContract.getInttraReference());
@@ -404,7 +404,7 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, inputContract.getShipperId());
         }
         tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(errors));
-        eventLogger.logCloseRunEvent(event, false, tokenAccumalator);
+        eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
     }
 
     public void processAlert() {

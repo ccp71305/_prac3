@@ -80,7 +80,7 @@ public class PTUIUserMgmtService {
                                         .build())
                                 .build())
                 .build();
-
+        log.info(ptuiRequest.toString());
         Gson gson = new Gson();
 
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_CREATE_USER_SERVICE_URL).request();
@@ -94,6 +94,7 @@ public class PTUIUserMgmtService {
         }
 
         PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
+        log.info(ptuiResponse.toString());
         if(ptuiResponse.getStatus().equalsIgnoreCase(PTUI_STATUS_SUCCESS)) {
             return User.builder().legacyUserId(Integer.parseInt(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId())).build();
         } else {
@@ -167,6 +168,7 @@ public class PTUIUserMgmtService {
             validateAdminUser();
         } catch (WebApplicationException wae) {
             if (wae.getResponse().getStatus() == 401) {
+                log.info("Generating New Token");
                 authenticateAdminUser();
             } else {
                 log.error("Token Generation Error", wae);
@@ -199,6 +201,7 @@ public class PTUIUserMgmtService {
                 .header("rootPath", "network")
                 .get();
         if (!(response.getStatus() == 200)) {
+            log.info("Admin User Token Validation Failed");
             int responseStatus = response.getStatus();
             response.close();
             throw new WebApplicationException(responseStatus);

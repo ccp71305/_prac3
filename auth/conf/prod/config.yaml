@@ -61,7 +61,7 @@ jerseyClient:
   gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
+  timeout: 60s
 
 securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
@@ -75,17 +75,6 @@ securityResources:
   userMgmtCommEmailAddress: no-reply@login.inttra.com
   cfastLandingPage: https://cfast.inttra.com/#!/dashboard
   shipLandingPage: https://www.ship.inttra.com/portal/v1#/myINTTRA
-
-oktaConfig:
-  oktaUrl: https://inttra.okta.com
-  oktaAccessToken: 00koNcicbNy7_M3gW-F0EEybPdrK4id5IjPdw2i_IM
-  oktaResetPwdURL: /api/v1/users/loginName/lifecycle/reset_password?sendEmail=true
-  oktaSuspendUserURL: /api/v1/users/loginName/lifecycle/suspend
-  oktaUnsuspendUserURL: /api/v1/users/loginName/lifecycle/unsuspend
-  oktaChangePwdURL: /api/v1/users/loginName/credentials/change_password
-  oktaSetPwdURL: /api/v1/users/loginName
-  oktaUnlockUserURL: /api/v1/authn/recovery/unlock
-  oktaActivateUserURL: /api/v1/users/loginName/lifecycle/activate?sendEmail=false
 
 mailConfig:
   senderEmailAddress: no-reply@developer.inttra.com
@@ -107,8 +96,8 @@ ptuiConfig:
   updateUserURL: https://www.ship.inttra.com/portal/delphi/userRoles/{userId}
   getRolesURL: https://www.ship.inttra.com/portal/delphi/userRoles/{userId}
   updateRolesURL: https://www.ship.inttra.com/portal/delphi/userRoles/update
-  adminUserId: qaadmin
-  adminPassword: password
+  adminUserId: delphiAdmin
+  adminPassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api.inttra.com/auth
 
 

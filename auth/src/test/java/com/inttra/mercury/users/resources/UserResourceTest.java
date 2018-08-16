@@ -1,24 +1,20 @@
 package com.inttra.mercury.users.resources;
 
-import com.google.inject.AbstractModule;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
-import com.inttra.mercury.config.*;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
-import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
-import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -37,7 +33,11 @@ import javax.ws.rs.core.SecurityContext;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
@@ -84,12 +84,7 @@ public class UserResourceTest {
             true,
             Arrays.asList(TokenWrapper.class),
             Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, PTUIUserMapper.class),
-            Arrays.asList(new AbstractModule() {
-                @Override
-                protected void configure() {
-                    bind(TokenDao.class).to(TokenDynamoDao.class);
-                }
-            }),
+            Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
@@ -114,7 +109,13 @@ public class UserResourceTest {
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123457).build());
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, ptuiUserMgmtService, tokenService,
+        Entitlement entitlement = Entitlement.builder().module("Network").build();
+        List<Entitlement> entitlements = Arrays.asList(entitlement);
+
+        EntitlementsService entitlementsService = mock(EntitlementsService.class);
+        when(entitlementsService.getEntitlements(new Integer(1000))).thenReturn(entitlements);
+
+        userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib());
 
         userResource = new UserResource(userDao, userService,
@@ -266,7 +267,7 @@ public class UserResourceTest {
     @Test
     public void listUsers() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 1 user created in the before class.
-        Assert.assertEquals(8, userResource.listUsersForACompany(1000, null, null, null, null, null, null).size());
+        Assert.assertEquals(8, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.github.jknack.handlebars.EscapingStrategy;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
+import com.github.jknack.handlebars.cache.ConcurrentMapTemplateCache;
 import com.github.jknack.handlebars.helper.StringHelpers;
 import com.google.common.base.Objects;
 import lombok.Builder;
@@ -12,12 +13,13 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static java.util.stream.Collectors.joining;
@@ -26,7 +28,9 @@ import static java.util.stream.Collectors.joining;
 @Value
 public class HandlebarsEmailTemplate {
 
-    private final Handlebars HANDLEBARS = new Handlebars().with(EscapingStrategy.NOOP);
+    private final Handlebars HANDLEBARS = new Handlebars()
+        .with(new ConcurrentMapTemplateCache())
+        .with(EscapingStrategy.NOOP);
 
     private String templateName;
 
@@ -108,20 +112,21 @@ public class HandlebarsEmailTemplate {
             return options.inverse();
         }
 
-        public CharSequence formatDouble(String format, Options options) throws IOException {
+        public CharSequence formatDouble(Object value) throws IOException {
             try {
-                Object value = options.param(0);
                 if (value != null && Double.class.isAssignableFrom(value.getClass())) {
                     Double val = (Double) value;
-                    NumberFormat formatter = new DecimalFormat(format);
-                    return formatter.format(val);
+                    NumberFormat format = new DecimalFormat("0", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
+                    // set maximum digits of fraction part - takes minimum of provided value and 15
+                    format.setMaximumFractionDigits(15);
+                    return format.format(val);
                 } else {
                     return value.toString();
                 }
             } catch (Exception e) {
                 log.warn("Not able to format double", e);
             }
-            return options.inverse();
+            return "";
         }
 
 

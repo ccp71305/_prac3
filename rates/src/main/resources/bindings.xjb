@@ -1,8 +1,15 @@
 <?xml version="1.0" ?>
-<jaxb:bindings version="1.0" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb"
+<jaxb:bindings version="2.1" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb"
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
     xmlns="http://api.inttra.com/rates/v1/Rate.xsd">
-        <jaxb:bindings >
-            <jaxb:globalBindings typesafeEnumMaxMembers="1024"/>
+        <jaxb:bindings>
+            <jaxb:globalBindings typesafeEnumMaxMembers="1024">
+                <jaxb:javaType xmlType="xs:integer" name="java.lang.Integer"/>
+                <xjc:javaType xmlType="xs:date" name="java.time.LocalDate"
+                    adapter="com.migesok.jaxb.adapter.javatime.LocalDateXmlAdapter"/>
+                <xjc:javaType xmlType="xs:dateTime" name="java.time.LocalDateTime"
+                    adapter="com.migesok.jaxb.adapter.javatime.LocalDateTimeXmlAdapter"/>
+            </jaxb:globalBindings>
         </jaxb:bindings>
 </jaxb:bindings>

@@ -16,7 +16,7 @@ public class RateReader {
         this.rateDao = rateDao;
     }
 
-    public Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey, String rangeKey) {
-        return rateDao.findOne(hashKey, rangeKey).filter(context);
+    public Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey) {
+        return rateDao.findOne(hashKey).filter(context);
     }
 }

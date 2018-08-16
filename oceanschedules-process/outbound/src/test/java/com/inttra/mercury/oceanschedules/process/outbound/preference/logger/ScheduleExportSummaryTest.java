@@ -73,9 +73,9 @@ public class ScheduleExportSummaryTest {
     public void testGetIncludeCarrierScacs() {
         System.out.println("getIncludeCarrierScacs");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        scheduleExportRequest.setIncludeCarrierScacs(Sets.newHashSet("SUDU"));
+        scheduleExportRequest.setExcludeCarrierScacs(Sets.newHashSet("SUDU"));
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        Assert.assertEquals("Carrier scacs object should match", 1, summary.getScheduleExportRequest().getIncludeCarrierScacs().size());
+        Assert.assertEquals("Carrier scacs object should match", 1, summary.getScheduleExportRequest().getExcludeCarrierScacs().size());
     }
 
     /**
@@ -86,8 +86,8 @@ public class ScheduleExportSummaryTest {
         System.out.println("setIncludeCarrierScacs");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        scheduleExportRequest.setIncludeCarrierScacs(Sets.newHashSet("USNYC"));
-        Assert.assertEquals("Port combination object should match", 1, summary.getScheduleExportRequest().getIncludeCarrierScacs().size());
+        scheduleExportRequest.setExcludeCarrierScacs(Sets.newHashSet("USNYC"));
+        Assert.assertEquals("Port combination object should match", 1, summary.getScheduleExportRequest().getExcludeCarrierScacs().size());
     }
 
     /**
@@ -111,7 +111,7 @@ public class ScheduleExportSummaryTest {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setIncludePortCombinations(Sets.newHashSet(new PortCombination("USNYC", "USFLL")));
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        scheduleExportRequest.setIncludeCarrierScacs(Sets.newHashSet("USNYC"));
+        scheduleExportRequest.setExcludeCarrierScacs(Sets.newHashSet("USNYC"));
         Assert.assertEquals("Port combination object should match", 1, summary.getScheduleExportRequest().getIncludePortCombinations().size());
     }
 
@@ -147,7 +147,7 @@ public class ScheduleExportSummaryTest {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setFutureDepartureDateWeeksOut(8);
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        Assert.assertEquals("Future departure date weeks out must match", 8, summary.getScheduleExportRequest().getFutureDepartureDateWeeksOut());
+        Assert.assertEquals("Future departure date weeks out must match", (Integer) 8, summary.getScheduleExportRequest().getFutureDepartureDateWeeksOut());
     }
 
     /**
@@ -159,7 +159,7 @@ public class ScheduleExportSummaryTest {
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         scheduleExportRequest.setFutureDepartureDateWeeksOut(4);
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        Assert.assertEquals("Future departure date weeks out must match", 4, summary.getScheduleExportRequest().getFutureDepartureDateWeeksOut());
+        Assert.assertEquals("Future departure date weeks out must match", (Integer) 4, summary.getScheduleExportRequest().getFutureDepartureDateWeeksOut());
     }
 
     /**
@@ -229,52 +229,5 @@ public class ScheduleExportSummaryTest {
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         Assert.assertTrue(summary.getScheduleExportRequest().getAcceptOnlyShortenedScheduleIds());
-    }
-
-    /**
-     * Test of getMessages method, of class ScheduleExportSummary.
-     */
-    @Test
-    public void testGetMessagesSuccess() {
-        System.out.println("getMessages");
-        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        Assert.assertEquals("Empty messages", 0, summary.getMessageLog().size());
-    }
-
-    /**
-     * Test of addMessage method, of class ScheduleExportSummary.
-     */
-    @Test
-    public void testAddMessageSuccess() {
-        System.out.println("addMessageSuccess");
-        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        summary.addMessage("Hello");
-        Assert.assertEquals("Message should match", "Hello", summary.getMessageLog().get(0));
-    }
-
-    /**
-     * Test of addMessage method, of class ScheduleExportSummary.
-     */
-    @Test
-    public void testAddMessageEmpty() {
-        System.out.println("addMessageNull");
-        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        summary.addMessage(null);
-        Assert.assertEquals("Message should be empty", 0, summary.getMessageLog().size());
-    }
-
-    /**
-     * Test of addMessage method, of class ScheduleExportSummary.
-     */
-    @Test
-    public void testAddMessageNull() {
-        System.out.println("addMessageEmpty");
-        ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        summary.addMessage("");
-        Assert.assertEquals("Message should be empty", 0, summary.getMessageLog().size());
     }
 }

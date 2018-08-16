@@ -391,7 +391,7 @@ public class Booking {
 		case CONFIRM:
 			List<TransportLeg> legs = calcTransportLegs();
 			if (legs != null && !legs.isEmpty()) {
-				return legs.get(0).getEndLocation();
+				return legs.get(legs.size() - 1).getEndLocation();
 			}
 			else {
 				return calcPlaceOfDelivery(BookingState.REQUEST);

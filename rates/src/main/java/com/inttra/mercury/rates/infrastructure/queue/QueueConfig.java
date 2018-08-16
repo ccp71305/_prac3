@@ -8,11 +8,11 @@ import javax.validation.constraints.Min;
 @Data
 public class QueueConfig {
     @NotBlank
-    private String queueUrl;
+    private String queueName;
     @Min(1)
     private int maxMessages;
     @Min(1)
-    private int readVisibilityTimeout;
+    private int visibilityTimeoutSeconds;
     @Min(1)
-    private int waitTime;
+    private int waitTimeSeconds;
 }

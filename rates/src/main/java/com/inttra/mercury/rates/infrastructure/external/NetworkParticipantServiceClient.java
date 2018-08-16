@@ -58,4 +58,21 @@ public class NetworkParticipantServiceClient implements NetworkParticipantClient
             return Optional.empty();
         }
     }
+
+    public Optional<NetworkParticipant> findNetworkParticipantByScac(String scac) {
+        final Token token = authClient.getToken();
+        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_PATH)
+                .queryParam("scacCode", scac)
+                .request(MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
+
+        final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
+        });
+
+        if (networkParticipants != null && !networkParticipants.isEmpty()) {
+            return Optional.of(networkParticipants.get(0));
+        } else {
+            return Optional.empty();
+        }
+    }
 }

@@ -1,5 +1,5 @@
 <rate:Rates xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
-    <rate:RateItems>
+    <rate:RateItem>
         <rate:ContractNumber>xys12345</rate:ContractNumber>
         <rate:EffectiveFrom>2018-01-01</rate:EffectiveFrom>
         <rate:EffectiveUntil>2018-12-31</rate:EffectiveUntil>
@@ -33,5 +33,5 @@
         <rate:CalculationType>Fixed</rate:CalculationType>
         <rate:Comments>Placeholder for Comments</rate:Comments>
         <rate:Version>1</rate:Version>
-    </rate:RateItems>
+    </rate:RateItem>
 </rate:Rates>
