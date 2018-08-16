@@ -8,14 +8,15 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.HashSet;
-import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
@@ -23,6 +24,7 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 @Slf4j
 public class CarrierService {
 
+    private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
@@ -38,6 +40,18 @@ public class CarrierService {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
+        setCarrierPayloadForES();
+    }
+
+    private void setCarrierPayloadForES() {
+        Map<String, Object> field = new HashMap<>();
+        field.put("field", "CARRIER_ID");
+        Map<String, Object> terms = new HashMap<>();
+        terms.put("terms", field);
+        Map<String, Object> unique_carrier_id = new HashMap<>();
+        unique_carrier_id.put("unique_carrier_id", terms);
+        carrierListPayloadForES.put("size",0);
+        carrierListPayloadForES.put("aggs", unique_carrier_id);
     }
 
     public List<CarrierData> getCarriers() {
@@ -81,7 +95,8 @@ public class CarrierService {
     }
 
     private void getElasticCarriers(Set<String> carrierIds) {
-        ServiceDiscoveryConfig elasticCarrierResource = serviceLocator.getElasticCarrierResource();
+        ServiceDiscoveryConfig elasticCarrierResource = serviceLocator.getInttraScheduleResource();
+        elasticCarrierResource.setPayload(carrierListPayloadForES);
         List<Map> elasticResponse = oceanSchedulesRestExchangeService.exchange(elasticCarrierResource, Map.class);
         if (elasticResponse != null && !elasticResponse.isEmpty()) {
             Map elasticMap = elasticResponse.get(0);

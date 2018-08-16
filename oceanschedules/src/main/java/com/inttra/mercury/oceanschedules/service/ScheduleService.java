@@ -18,6 +18,10 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -31,9 +35,6 @@ import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 
 /**
  * This class handles the logic behind a call to the schedule resource. This includes reaching out
@@ -54,9 +55,9 @@ public class ScheduleService {
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
-            CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
-            TranslatorService translatorService, EnrichmentService enrichmentService,
-            GeographyClient geographyClient) {
+                           CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
+                           TranslatorService translatorService, EnrichmentService enrichmentService,
+                           GeographyClient geographyClient) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
@@ -80,7 +81,7 @@ public class ScheduleService {
                 originGeography);
         addSearchLocations(queryParams, originGeography, ScheduleSearchRequiredCriteria.ORIGIN_PORT.
                 getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.
-                        getAttribute());
+                getAttribute());
 
         Geography destinationGeography = getSearchPortAsGeography(queryParams,
                 ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
@@ -107,7 +108,7 @@ public class ScheduleService {
      * @return
      */
     private Geography getSearchPortAsGeography(Map<String, Object> queryParams,
-            String searchPortType) {
+                                               String searchPortType) {
         final String port = ScheduleSearchHelper.getQueryParameterValue(queryParams, searchPortType,
                 String.class);
         return geographyClient.getGeoLocationDataByCode(port).orElseGet(() -> {
@@ -128,9 +129,9 @@ public class ScheduleService {
      * @param searchPortType
      */
     private void addSearchLocations(Map<String, Object> queryParams,
-            Geography geography,
-            String searchPortType,
-            String includeNearbyType) {
+                                    Geography geography,
+                                    String searchPortType,
+                                    String includeNearbyType) {
         Set<String> unlocs = new HashSet<>();
         // 1. Add request un location code
         unlocs.add(geography.getUnLocode());
@@ -245,15 +246,15 @@ public class ScheduleService {
     }
 
     private void logScheduleListFutureException(String message, Throwable throwable,
-            ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        log.error("{}->{}",
-                message,
-                restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig),
-                throwable.getCause());
+                                                ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        log.error("{}->{}"
+                , message
+                , restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig)
+                , FunctionUtils.throwableToString(throwable));
     }
 
     private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
-            List<ServiceDiscoveryConfig> serviceDiscoveryApis, ExecutorService executorService) {
+                                                               List<ServiceDiscoveryConfig> serviceDiscoveryApis, ExecutorService executorService) {
         if (null != serviceDiscoveryApis) {
             ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
             if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(
@@ -274,7 +275,7 @@ public class ScheduleService {
     }
 
     private List<Map> handleFallback(ServiceDiscoveryConfig fallbackResourceApi,
-            ExecutorService executorService) {
+                                     ExecutorService executorService) {
         if (null == fallbackResourceApi) {
             log.debug("Falling back to inttra data -> no configuration set.");
             throw new MercuryOSServiceException(
