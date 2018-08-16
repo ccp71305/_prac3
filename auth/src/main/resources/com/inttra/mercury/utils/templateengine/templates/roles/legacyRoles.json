@@ -462,6 +462,20 @@
       "type":"legacy"
    },
    {
+      "role":800153,
+      "name":"VGM Viewer User",
+      "description":"VGM Viewer User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800151,
+      "name":"VGM Verifier User",
+      "description":"VGM Verifier User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
       "role":3000,
       "name":"INTTRA Security Administrator",
       "description":"INTTRA Security Administrator",

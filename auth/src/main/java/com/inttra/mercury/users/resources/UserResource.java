@@ -81,6 +81,7 @@ public class UserResource {
         userService.validateUserBeforeAdd(user);
         user.setUserType(NEW_USER);
         User newUser = userService.createUser(user);
+
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
