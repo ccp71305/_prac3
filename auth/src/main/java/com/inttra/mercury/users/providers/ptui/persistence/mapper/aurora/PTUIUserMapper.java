@@ -24,7 +24,7 @@ public interface PTUIUserMapper {
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
 
-    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LU.MIGRATED = 0")
     PTUIUserDetails getUserDetailsByLogin(String loginName);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
