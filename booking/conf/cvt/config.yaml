@@ -125,6 +125,8 @@ elasticsearchConfig:
   # uncommment this to enable indexing
   indexingEnabled: false
 
+s3ArchiveBucket: inttra2-cv-s3-bookingdetail-s3archive
+
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-cv-workspace
   transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_transformer_inbound

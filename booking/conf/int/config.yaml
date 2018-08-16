@@ -137,6 +137,7 @@ elasticsearchConfig:
 # uncomment to enable the Swagger UI for this environment
 enableSwaggerUI: true
 
+s3ArchiveBucket: inttra-int-s3-bookingdetail-s3archive
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra-int-workspace
