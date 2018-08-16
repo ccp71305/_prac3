@@ -22,5 +22,5 @@ public class NetworkParticipant {
 
     private String alias;
 
-    private String scac;
+    private String scacCode;
 }

@@ -18,7 +18,6 @@ import java.util.function.Predicate;
 public class ShortenedScheduleIdPreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName();
-    private static final int SHORTENED_SCHEDULE_ID_LENGTH = 17;
     private final ScheduleExportRequest scheduleExportRequest;
     private final LogContext logContext;
     private final Boolean acceptOnlyShortenedScheduleIds;
@@ -38,7 +37,7 @@ public class ShortenedScheduleIdPreference implements ExportPreference<SparkPort
         Long shortenedScheduleId = schedulePortPair.getShortenedScheduleId();
         if (acceptOnlyShortenedScheduleIds == null || !acceptOnlyShortenedScheduleIds) {
             return true;
-        } else if (shortenedScheduleId != null && shortenedScheduleId.toString().length() <= SHORTENED_SCHEDULE_ID_LENGTH) {
+        } else if (shortenedScheduleId != null) {
             schedulePortPair.setHashString(shortenedScheduleId.toString());
             return true;
         } else {

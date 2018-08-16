@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -30,6 +31,10 @@ import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 
@@ -214,12 +219,22 @@ public class BookingResource {
                                 CancelMessage contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setInttraReference(inttraReference);
-        contract.setMessageDate(contract.getCreationDate());
+        try {
+            SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
+            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    simpleDateFormat.parse(contract.getCreationDate().getDateValue()).toString() ,
+                    DateFormat.CCYYMMDDHHMM));
+        } catch (Exception e) {
+            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                    DateFormat.CCYYMMDDHHMM));
+        }
         contract.setTransactionContact(new Contact(actor.calcFullName(),
                 ContactType.InformationContact,
                 ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
+
         return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
     }
 

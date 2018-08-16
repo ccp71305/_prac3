@@ -40,12 +40,7 @@ public class TokenDaoTest {
             true,
             Arrays.asList(TokenWrapper.class),
             Arrays.asList(ClientMapper.class, TokenMapper.class, EntitlementsMapper.class),
-            Arrays.asList(new AbstractModule() {
-                @Override
-                protected void configure() {
-                    bind(TokenDao.class).to(TokenDynamoDao.class);
-                }
-            }),
+            Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 

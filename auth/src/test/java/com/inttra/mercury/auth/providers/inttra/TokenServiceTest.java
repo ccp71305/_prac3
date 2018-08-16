@@ -1,13 +1,16 @@
 package com.inttra.mercury.auth.providers.inttra;
 
-import com.google.inject.AbstractModule;
-import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.persistence.RolesDao;
-import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.persistence.TokenDynamoDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.config.PartnerDetail;
+import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.users.persistence.UserDao;
-import com.inttra.mercury.users.providers.okta.OktaUserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
@@ -20,13 +23,11 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.auth.providers.okta.OktaAuthenticator;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.config.*;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -36,10 +37,12 @@ import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
-import org.junit.*;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
 
 import javax.ws.rs.client.ClientBuilder;
-import java.util.*;
+import java.util.Arrays;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
@@ -65,12 +68,6 @@ public class TokenServiceTest {
 
     private static PtuiAuthenticator ptuiAuthenticator;
 
-    private static OktaAuthenticator oktaAuthenticator;
-
-    private static ApplicationConfiguration applicationConfiguration;
-
-    private static OktaConfig oktaConfig;
-
     private static javax.ws.rs.client.Client jerseyClient;
 
     private static EntitlementsService entitlementsService;
@@ -88,12 +85,7 @@ public class TokenServiceTest {
             true,
             Arrays.asList(TokenWrapper.class),
             Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
-            Arrays.asList(new AbstractModule() {
-                @Override
-                protected void configure() {
-                    bind(TokenDao.class).to(TokenDynamoDao.class);
-                }
-            }),
+            Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
 
@@ -108,9 +100,6 @@ public class TokenServiceTest {
 
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
-        OktaUserService oktaUserService = mock(OktaUserService.class);
-
-        when(oktaUserService.getUser("devtest@inttra.com")).thenReturn(User.builder().loginName("devtest@inttra.com").lastLogin(new Date()).userStatus("ACTIVE").build());
         rolesDao = databaseRule.getInstance(RolesDao.class);
 
         entitlementsDao = mock(EntitlementsDao.class);
@@ -126,14 +115,11 @@ public class TokenServiceTest {
         when(entitlementsDao.getEntitlements(1))
                 .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
-        oktaConfig = new OktaConfig("https://dev-369520.oktapreview.com", "00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV", "/api/v1/users/loginName/lifecycle/reset_password?sendEmail=true", "/api/v1/authn/recovery/unlock", "/api/v1/users/loginName/credentials/change_password", "/api/v1/users/loginName", "/api/v1/users/loginName/lifecycle/suspend", "/api/v1/users/loginName/lifecycle/unsuspend", "/api/v1/users/loginName/lifecycle/activate?sendEmail=false");
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
-        when(applicationConfiguration.getOktaConfig()).thenReturn(oktaConfig);
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         jerseyClient = ClientBuilder.newClient();
-        oktaAuthenticator = new OktaAuthenticator(applicationConfiguration, jerseyClient);
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib());

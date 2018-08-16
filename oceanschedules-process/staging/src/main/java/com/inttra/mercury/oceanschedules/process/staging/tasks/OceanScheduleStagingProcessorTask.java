@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import com.inttra.mercury.oceanschedules.process.staging.config.S3Config;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.MDC;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
@@ -40,7 +42,6 @@ public class OceanScheduleStagingProcessorTask {
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
     private final EventLogger eventLogger;
-    private final InformationLogger informationLogger;
     private final ExceptionEventHandler exceptionEventHandler;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
@@ -55,13 +56,11 @@ public class OceanScheduleStagingProcessorTask {
                                              OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
                                              StagedPortPairProcessor stagedPortPairProcessor,
                                              EventLogger eventLogger,
-                                             InformationLogger informationLogger,
                                              ExceptionEventHandler exceptionEventHandler) {
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
-        this.informationLogger = informationLogger;
         this.exceptionEventHandler = exceptionEventHandler;
     }
 
@@ -76,42 +75,37 @@ public class OceanScheduleStagingProcessorTask {
         Event startRunEvent = null;
         boolean result = false;
         boolean workflowResult = true;
-        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
         Map<String, String> projections = new HashMap<>();
         try {
             message = getMessage(messages);
             metaData = getMetaData(message);
             runId = UUID.randomUUID().toString();
             rootWorkflowId = UUID.randomUUID().toString();
+            MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
             if (metaData.getProjections() != null) {
                 projections = metaData.getProjections();
                 projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
             } else {
-                informationLogger.addErrorLog("No Projections found in Metadata");
+                log.error("No Projections found in Metadata");
                 throw new IllegalArgumentException("No Projections found in Metadata");
             }
             initialMetaData = buildInitialMetaData(rootWorkflowId, projections);
             startRunEvent = publishStartRunEvent(initialMetaData, message, runId);
-            informationLogger.addLog(String.format("Start Event - Staging Published with RunID: %s", runId));
             publishStartWorkflowEvent(initialMetaData, message, workflowResult);
-            informationLogger.addLog(String.format("Workflow Event - Staging Published with RootWorkflowID: %s", rootWorkflowId));
             messageId = getMessageId(metaData);
             scac = getScac(projections, messageId);
-            informationLogger.addLog(String.format("Processing scac: %s", scac));
+            MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
+            log.info("Published Start Event");
             stagedPortPairProcessor.process(scac);
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
-            informationLogger.addLog("Failed processed  OS staging");
-            log.error("Failure due to ", ex);
+            log.error("Failure due to exception: ", ex);
             exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
         } finally {
             if (metaData != null && startRunEvent != null) {
-                informationLogger.addLog(String.format("Close Event - Staging Published with RunID: %s", runId));
-                S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
-                String logPath = getLogPath(projections, processDate, s3Config.getS3LogPath());
-                String key = informationLogger.saveToS3(s3Config.getS3WorkspaceBucket(), logPath, true);
-                publishCloseRunEvent(initialMetaData, message, startRunEvent, result, key, scac);
+                publishCloseRunEvent(initialMetaData, message, startRunEvent, result, scac);
+                log.info("Published Close Event");
             }
         }
     }
@@ -157,7 +151,7 @@ public class OceanScheduleStagingProcessorTask {
     private void sendOsLoaderMessage(MetaData stagingMetaData) throws IOException {
         String content = OBJECT_MAPPER.writeValueAsString(stagingMetaData);
         sqsClient.sendMessage(oceanSchedulesLoaderConfig.getAwsConfig().getOsLoaderQueueUrl(), content);
-        informationLogger.addInfoLog("Submitted message to OS Loader");
+        log.info("Submitted message to OS Loader");
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
@@ -174,7 +168,6 @@ public class OceanScheduleStagingProcessorTask {
                                       final Message message,
                                       final Event startRunEvent,
                                       final boolean result,
-                                      final String key,
                                       final String scac) {
         String status;
         if (result) {
@@ -186,7 +179,6 @@ public class OceanScheduleStagingProcessorTask {
                 .put("scac", scac)
                 .put("osProcess", STAGING_AND_LOADER_PROCESS)
                 .put("osComponent", STAGING)
-                .put("processResultS3Location", key)
                 .put("osStagingStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
@@ -221,13 +213,4 @@ public class OceanScheduleStagingProcessorTask {
         );
     }
 
-    private String getLogPath(Map<String, String> projections, String processDate, String logPath) {
-        if (!Strings.isNullOrEmpty(processDate)) {
-            logPath = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
-        }
-        if (projections.containsKey(SCAC) && !Strings.isNullOrEmpty(projections.get(SCAC))) {
-            return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(SCAC);
-        }
-        return logPath;
-    }
 }

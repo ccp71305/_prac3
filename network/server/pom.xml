@@ -60,6 +60,11 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-client</artifactId>
+            <version>1.0</version>
+            </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>message-register</artifactId>
             <version>1.0</version>
         </dependency>

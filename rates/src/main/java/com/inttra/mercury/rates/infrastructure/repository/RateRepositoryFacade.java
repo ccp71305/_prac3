@@ -36,17 +36,15 @@ public class RateRepositoryFacade implements RateRepository {
     }
 
     @Override
-    public Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey, String rangeKey) {
-        return rateReader.loadOne(context, hashKey, rangeKey);
+    public Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey) {
+        return rateReader.loadOne(context, hashKey);
     }
 
     @Override
     public List<CanonicalRate> findUnexpired(RateOwnerContext context,
-                                             RateKeyFactory.ValidityMarker validityMarker,
-                                             int originLocationId,
-                                             int destinationLocationId,
+                                             String originUnloc,
+                                             String destinationUnloc,
                                              LocalDate sinceDate) {
-        return unexpiredRateFinder.findUnexpiredRates(context, validityMarker,
-                originLocationId, destinationLocationId, sinceDate);
+        return unexpiredRateFinder.findUnexpiredRates(context, originUnloc, destinationUnloc, sinceDate);
     }
 }

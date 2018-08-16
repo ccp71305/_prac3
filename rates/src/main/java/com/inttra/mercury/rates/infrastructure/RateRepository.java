@@ -1,8 +1,6 @@
 package com.inttra.mercury.rates.infrastructure;
 
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.infrastructure.repository.RangeKeyStartFrom;
-import com.inttra.mercury.rates.infrastructure.repository.RateKeyFactory;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -13,11 +11,10 @@ public interface RateRepository {
 
     List<CanonicalRate> saveBatch(List<CanonicalRate> rates);
 
-    Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey, String rangeKey);
+    Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey);
 
     List<CanonicalRate> findUnexpired(RateOwnerContext context,
-                                      RateKeyFactory.ValidityMarker validityMarker,
-                                      int originLocationId,
-                                      int destinationLocationId,
+                                      String originUnloc,
+                                      String destinationUnloc,
                                       LocalDate sinceDate);
 }

@@ -76,17 +76,6 @@ securityResources:
   cfastLandingPage: https://cfast-gamma.inttra.com/#!/dashboard
   shipLandingPage: https://www.gamma.inttra.com/portal/v1#/myINTTRA
 
-oktaConfig:
-  oktaUrl: https://dev-369520.oktapreview.com
-  oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
-  oktaResetPwdURL: /api/v1/users/loginName/lifecycle/reset_password?sendEmail=true
-  oktaSuspendUserURL: /api/v1/users/loginName/lifecycle/suspend
-  oktaUnsuspendUserURL: /api/v1/users/loginName/lifecycle/unsuspend
-  oktaChangePwdURL: /api/v1/users/loginName/credentials/change_password
-  oktaSetPwdURL: /api/v1/users/loginName
-  oktaUnlockUserURL: /api/v1/authn/recovery/unlock
-  oktaActivateUserURL: /api/v1/users/loginName/lifecycle/activate?sendEmail=false
-
 mailConfig:
   senderEmailAddress: no-reply@developer-gamma.inttra.com
 
@@ -107,8 +96,8 @@ ptuiConfig:
   updateUserURL: https://www.gamma.inttra.com/portal/delphi/userRoles/{userId}
   getRolesURL: https://www.gamma.inttra.com/portal/delphi/userRoles/{userId}
   updateRolesURL: https://www.gamma.inttra.com/portal/delphi/userRoles/update
-  adminUserId: qaadmin
-  adminPassword: password
+  adminUserId: delphiAdmin
+  adminPassword: ${awsps:/inttra2/stress/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-gamma.inttra.com/auth
 
 metrics:

@@ -442,6 +442,7 @@ public class BookingTest {
         	amendLeg.setEndLocation(new TransportLocation(endLocation));
     		return amendLeg;
     	case CONFIRM:
+    	case PENDING:
         	Leg confLeg = new Leg();
         	confLeg.setStage(stage);
         	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
@@ -526,9 +527,15 @@ public class BookingTest {
     @Test
     public void testCalcPlaceOfDeliveryPending() {
 
-    	Location placeOfReceipt0 = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "USSAV");
-    	Location placeOfDelivery0 = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
-    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0, placeOfDelivery0, null);
+    	Location placeOfReceipt0a = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180401", DateFormat.CCYYMMDD), "CNDAL");
+    	Location placeOfDelivery0b = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180402", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfReceipt1a = newLocation(LocationType.PlaceOfReceipt, new LocationDate(LocationDateType.EstimatedDepartureDate, "20180403", DateFormat.CCYYMMDD), "USSAV");
+    	Location placeOfDelivery1b = newLocation(LocationType.PlaceOfDelivery, new LocationDate(LocationDateType.EstimatedArrivalDate, "20180404", DateFormat.CCYYMMDD), "USERI");
+
+    	TransportLeg transportLeg0 = newTransportLeg(BookingState.PENDING, TransportStageType.MainCarriage, placeOfReceipt0a, placeOfDelivery0b);
+    	TransportLeg transportLeg1 = newTransportLeg(BookingState.PENDING, TransportStageType.MainCarriage, placeOfReceipt1a, placeOfDelivery1b);
+    	
+    	BookingDetail detail0 = newBookingDetailWithLocation(BookingState.REQUEST, placeOfReceipt0a, placeOfDelivery1b, transportLeg0, transportLeg1);
 
     	ConfirmPendingMessage pending = Mockito.mock(ConfirmPendingMessage.class);
     	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
@@ -540,12 +547,12 @@ public class BookingTest {
     	Location placeOfDelivery = booking.calcPlaceOfDelivery();
     	
     	Assert.assertNotNull(placeOfDelivery);
-    	Assert.assertEquals(placeOfDelivery, placeOfDelivery0);
+    	Assert.assertEquals(placeOfDelivery, placeOfDelivery1b);
     	
     	LocationDate estimatedArrivalDate = booking.calcPlaceOfDeliveryEstimatedArrivalDate();
     	
     	Assert.assertNotNull(estimatedArrivalDate);
-    	Assert.assertEquals(estimatedArrivalDate, placeOfDelivery0.getLocationDate());
+    	Assert.assertEquals(estimatedArrivalDate, placeOfDelivery1b.getLocationDate());
 
     }
 

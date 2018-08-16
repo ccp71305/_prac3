@@ -4,6 +4,7 @@ import com.github.jknack.handlebars.EscapingStrategy;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.Template;
+import com.github.jknack.handlebars.cache.ConcurrentMapTemplateCache;
 import com.github.jknack.handlebars.helper.StringHelpers;
 import com.google.common.base.Objects;
 import lombok.Builder;
@@ -18,7 +19,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -28,7 +28,9 @@ import static java.util.stream.Collectors.joining;
 @Value
 public class HandlebarsEmailTemplate {
 
-    private final Handlebars HANDLEBARS = new Handlebars().with(EscapingStrategy.NOOP);
+    private final Handlebars HANDLEBARS = new Handlebars()
+        .with(new ConcurrentMapTemplateCache())
+        .with(EscapingStrategy.NOOP);
 
     private String templateName;
 

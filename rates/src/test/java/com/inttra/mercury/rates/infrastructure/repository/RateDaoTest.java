@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.infrastructure.repository;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMappingException;
 import com.inttra.mercury.rates.bb.LocalDynamoDBServerRule;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.domain.model.Carrier;
 import com.inttra.mercury.rates.domain.model.Location;
 import com.inttra.mercury.rates.domain.model.RateOwner;
 import com.inttra.mercury.rates.infrastructure.utils.RandomUniqueIdFactory;
@@ -24,7 +25,7 @@ public class RateDaoTest {
     @Rule
     public LocalDynamoDBServerRule serverRule = new LocalDynamoDBServerRule();
 
-    private final RateKeyFactory rateKeyFactory = new RateKeyFactory(new RandomUniqueIdFactory());
+    private final RateKeyFactory rateKeyFactory = new RateKeyFactory();
     private RateDao rateDao;
 
     @Before
@@ -39,23 +40,22 @@ public class RateDaoTest {
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("MAEU").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
-                .effectiveDate(LocalDate.of(2018, 8, 2))
+                .effectiveFrom(LocalDate.of(2018, 8, 2))
                 .build();
         canonicalRate.setHashKey(rateKeyFactory.createHashKey(canonicalRate));
-        canonicalRate.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate));
 
         //when
         rateDao.save(canonicalRate);
 
         //then
         assertThat(canonicalRate.getHashKey()).isNotBlank();
-        assertThat(canonicalRate.getRangeKey()).isNotBlank();
         assertThat(canonicalRate.getVersion()).isOne();
     }
 
@@ -80,20 +80,20 @@ public class RateDaoTest {
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("MAEU").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
                 .build();
         canonicalRate.setHashKey(rateKeyFactory.createHashKey(canonicalRate));
-        canonicalRate.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate));
 
         rateDao.save(canonicalRate);
 
         //when
-        Optional<CanonicalRate> one = rateDao.findOne(canonicalRate.getHashKey(), canonicalRate.getRangeKey());
+        Optional<CanonicalRate> one = rateDao.findOne(canonicalRate.getHashKey());
 
         //then
         assertThat(one).isPresent()
@@ -107,38 +107,42 @@ public class RateDaoTest {
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("MAEU").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
                 .build();
         rateMin.setHashKey(rateKeyFactory.createHashKey(rateMin));
-        rateMin.setRangeKey(rateKeyFactory.createRangeKey(rateMin));
+        rateMin.setSearchHashKey(rateKeyFactory.createSearchHashKey(rateMin));
+        rateMin.setSearchRangeKey(rateKeyFactory.createSearchRangeKey(rateMin));
 
         LocalDate date = LocalDate.of(2018, 8, 2);
         CanonicalRate rateLate = CanonicalRate.builder()
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("SAFM").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
-                .expirationDate(date)
+                .effectiveUntil(date)
                 .build();
         rateLate.setHashKey(rateKeyFactory.createHashKey(rateLate));
-        rateLate.setRangeKey(rateKeyFactory.createRangeKey(rateLate));
+        rateLate.setSearchHashKey(rateKeyFactory.createSearchHashKey(rateLate));
+        rateLate.setSearchRangeKey(rateKeyFactory.createSearchRangeKey(rateLate));
 
         rateDao.saveAll(asList(rateMin, rateLate));
 
         //when
-        List<CanonicalRate> ratesRangeFromMinDate = rateDao.findUpperRange(rateMin.getHashKey(), new RangeKeyStartFrom(null));
+        List<CanonicalRate> ratesRangeFromMinDate = rateDao.findUpperRange(rateMin.getSearchHashKey(), new RangeKeyEffectiveUntil(null));
 
-        List<CanonicalRate> ratesRangeFromLateDate = rateDao.findUpperRange(rateMin.getHashKey(), new RangeKeyStartFrom(date.minus(1, DAYS)));
+        List<CanonicalRate> ratesRangeFromLateDate = rateDao.findUpperRange(rateMin.getSearchHashKey(), new RangeKeyEffectiveUntil(date.minus(1, DAYS)));
 
         //then
         assertThat(ratesRangeFromMinDate).isNotEmpty()
@@ -155,35 +159,34 @@ public class RateDaoTest {
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("MAEU").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
                 .build();
         canonicalRate1.setHashKey(rateKeyFactory.createHashKey(canonicalRate1));
-        canonicalRate1.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate1));
 
         CanonicalRate canonicalRate2 = CanonicalRate.builder()
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("MAEU").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
                 .comments("Almost the same")
                 .build();
         canonicalRate2.setHashKey(rateKeyFactory.createHashKey(canonicalRate2));
-        canonicalRate2.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate2));
 
         //when/then
         assertThatCode(() -> rateDao.saveAll(asList(canonicalRate1, canonicalRate2)))
-                .doesNotThrowAnyException();
-        assertThat(canonicalRate1.getRangeKey()).isNotEqualTo(canonicalRate2.getRangeKey());
+                .isInstanceOf(RuntimeException.class);
     }
 
     @Test
@@ -193,16 +196,16 @@ public class RateDaoTest {
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
+                .carrier(Carrier.builder().scac("MAEU").build())
                 .origin(Location.builder()
-                        .locationId(222000)
+                        .unloCode("CNHGH")
                         .build())
                 .destination(Location.builder()
-                        .locationId(600977)
+                        .unloCode("USLAX")
                         .build())
-                .expirationDate(LocalDate.of(2018, 8, 2))
+                .effectiveUntil(LocalDate.of(2018, 8, 2))
                 .build();
         canonicalRate.setHashKey(rateKeyFactory.createHashKey(canonicalRate));
-        canonicalRate.setRangeKey(rateKeyFactory.createRangeKey(canonicalRate));
 
         //when
         rateDao.save(canonicalRate);

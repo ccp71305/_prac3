@@ -43,8 +43,8 @@ public class UserResource {
     public static final String INTTRA_ROLES_CATEGORY = "INTTRA";
     public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
-    public static final String OTHER_ROLES_CATEGORY = "OTHER";
     public static final String USER_STAGED_STATUS = "STAGED";
+    public static final String USER_SUSPENDED_STATUS = "SUSPENDED";
     public static final String NEW_USER = "New";
     public static final String MIGRATED_USER = "Migrated";
 
@@ -101,13 +101,13 @@ public class UserResource {
         user.setLastModifiedBy(loggedInUser.getId());
         User updatedUser = userService.updateUser(userId, user);
 
-        try {
-            userService.checkOFACHit(updatedUser, loggedInUser.getId());
-        } catch (WebApplicationException wae) {
-            if (wae.getResponse().getStatus() == Response.Status.PRECONDITION_FAILED.getStatusCode()) {
-                suspendUser(updatedUser);
-            } else {
-                throw wae;
+        if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
+            if (USER_STAGED_STATUS.equals(updatedUser.getUserStatus())) {
+                tokenService.invalidateActiveOTTForUser(user.getUserId());
+                userService.sendActivationEmail(updatedUser);
+            }
+            if (USER_SUSPENDED_STATUS.equals(updatedUser.getUserStatus())) {
+                unsuspendUser(updatedUser);
             }
         }
 
@@ -329,15 +329,21 @@ public class UserResource {
     @Timed
     @Path("/list")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<User> listUsersForACompany(@QueryParam("inttraCompanyId") Integer inttraCompanyId,
+    public List<User> listUsersForACompany(@Context SecurityContext securityContext,
+                                           @QueryParam("inttraCompanyId") Integer inttraCompanyId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
                                            @QueryParam("login") String login,
                                            @QueryParam("emailAddress") String emailAddress,
                                            @QueryParam("status") String status,
-                                           @QueryParam("daysSinceLogin") Integer daysSinceLogin) {
+                                           @QueryParam("daysSinceLogin") Integer daysSinceLogin,
+                                           @QueryParam("ofacStatus") String ofacStatus) {
 
-        //TODO: Need to get requirements for Legacy Users & Mashup of User profile from IAM
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
+            inttraCompanyId = loggedInUser.getCompanyId();
+        }
 
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
@@ -345,15 +351,13 @@ public class UserResource {
                                                 .surName(padWildcard(surName))
                                                 .loginName(padWildcard(login))
                                                 .emailAddress(padWildcard(emailAddress))
+                                                .status(status)
+                                                .ofacStatus(ofacStatus)
                                                 .build();
 
         List<User> userList = persistenceLayer.searchUsers(userSearchRequest);
         List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
         userList.addAll(legacyUserList);
-
-        if (!Strings.isNullOrEmpty(status)) {
-            userList = userList.stream().filter(user -> user.getUserStatus().equals(status)).collect(Collectors.toList());
-        }
 
         if (daysSinceLogin != null && !daysSinceLogin.equals(0)) {
             userList = userList.stream().filter(user -> {

@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.infrastructure.repository;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.inject.Guice;
@@ -87,6 +88,13 @@ public class DynamoTableCommand extends ConfiguredCommand<RatesApplicationConfig
     private static CreateTableRequest createTableRequest(DynamoDBMapper dynamoDBMapper, ProvisionedThroughput throughput, Class model, boolean streamed) {
         CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(model);
         createTableRequest.setProvisionedThroughput(throughput);
+
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            for (final GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+                gsi.setProvisionedThroughput(throughput);
+            }
+        }
+
         return createTableRequest;
     }
 }
