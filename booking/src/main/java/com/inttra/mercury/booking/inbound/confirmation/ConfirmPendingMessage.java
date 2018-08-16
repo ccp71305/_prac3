@@ -181,6 +181,10 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @JsonProperty
     private List<Equipment> equipments = new ArrayList<>();
+    
+    @Valid
+    @JsonProperty
+    private Boolean split;
 
     @DynamoDBIgnore
     @JsonIgnore

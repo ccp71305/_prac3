@@ -104,7 +104,7 @@ public class BookingLocator {
         } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
             String carrierReferenceNumber = input.getCarrierReferenceNumber();
             String originalCarrierReferenceNumber = input.getOriginalCarrierReferenceNumber();
-            String carrierReferenceNumberToUse = carrierReferenceNumber != null ? carrierReferenceNumber : originalCarrierReferenceNumber;
+            String carrierReferenceNumberToUse = Boolean.valueOf(input.isSplit()) ? originalCarrierReferenceNumber : carrierReferenceNumber;
             if (carrierId != null && carrierReferenceNumberToUse != null) {
                 List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumberToUse);
                 if (bookings.isEmpty()) {

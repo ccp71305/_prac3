@@ -76,6 +76,7 @@ public class BookingLocatorTest {
         Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        Mockito.when(input.isSplit()).thenReturn(false);
 
         BookingDetail detail = Mockito.mock(BookingDetail.class);
         Mockito.when(detail.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
@@ -94,6 +95,7 @@ public class BookingLocatorTest {
         Mockito.verify(input).getBookingStateValue();
         Mockito.verify(input).getCarrierReferenceNumber();
         Mockito.verify(input).getOriginalCarrierReferenceNumber();
+        Mockito.verify(input).isSplit();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
@@ -106,10 +108,14 @@ public class BookingLocatorTest {
     	
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
         String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 
         ConfirmPendingMessage input = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         Mockito.when(input.getOriginalCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+        Mockito.when(input.isSplit()).thenReturn(true);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
 
@@ -130,6 +136,7 @@ public class BookingLocatorTest {
         Mockito.verify(input).getBookingStateValue();
         Mockito.verify(input).getCarrierReferenceNumber();
         Mockito.verify(input).getOriginalCarrierReferenceNumber();
+        Mockito.verify(input).isSplit();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(originalCarrierReferenceNumber));
@@ -156,6 +163,7 @@ public class BookingLocatorTest {
         Mockito.when(confirmContract.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
         Mockito.when(confirmContract.getCarrierId()).thenReturn(carrierId);
         Mockito.when(confirmContract.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(confirmContract.isSplit()).thenReturn(false);
 
         BookingLocator locator = new BookingLocator(bookingDetailDao);
 
@@ -167,6 +175,7 @@ public class BookingLocatorTest {
         Mockito.verify(confirmContract).getBookingStateValue();
         Mockito.verify(confirmContract).getCarrierReferenceNumber();
         Mockito.verify(confirmContract).getOriginalCarrierReferenceNumber();
+        Mockito.verify(confirmContract).isSplit();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));

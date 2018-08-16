@@ -70,6 +70,10 @@ public class DeclineMessage implements Contract {
     @Valid
     @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> generalComments = new ArrayList<>();
+    
+    @Valid
+    @JsonProperty
+    private Boolean split;
 
   @JsonIgnore
   @DynamoDBIgnore
