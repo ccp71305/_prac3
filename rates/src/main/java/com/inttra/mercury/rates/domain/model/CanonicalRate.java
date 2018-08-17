@@ -45,6 +45,7 @@ public class CanonicalRate implements RateOwnerSpecific {
     private LocalDate effectiveUntil;
 
     private String containerType;
+    private String containerTypeDescription;
 
     private int serviceId;
 
@@ -54,6 +55,7 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     @DynamoDBTypeConvertedEnum
     private MoveType moveType;
+    private String moveTypeDescription;
 
     private int transitTimeInDays;
 
@@ -91,10 +93,6 @@ public class CanonicalRate implements RateOwnerSpecific {
     private String comments;
 
     private List<ViewParty> partiesWithViewRights;
-
-    private boolean valid = true;
-
-    private String errors;
 
     /**
      * DynamoDB specific declarations below

@@ -70,7 +70,6 @@ class XmlRatesApiBBTest {
                     <calculationType>FIXED</calculationType>
                     <commodityCategory>FAK</commodityCategory>
                     <comments>string</comments>
-                    <valid>false</valid>
                     <hashKey>119|MSCU|BEANR|USNYC|X|X|FAK|X</hashKey>
                     <searchHashKey>119|BEANR|USNYC</searchHashKey>
                     <searchRangeKey>2018-12-31</searchRangeKey>
