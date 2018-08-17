@@ -322,19 +322,15 @@ public class UserService {
         try {
             if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
+                if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
+                    suspendUser(user.getLoginName());
+                }
                 UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
                 if (null == userOfacStatus) {
                     userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
                             .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
                             .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
                 } else {
-                    if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
-                        tokenService.invalidateActiveOTTForUser(user.getUserId());
-                    } else {
-                        if (!USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
-                            suspendUser(user.getLoginName());
-                        }
-                    }
                     userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
                     userOfacStatus.setLastModifiedBy(requestingPrincipalId);
                     userOfacStatus.setLastModifiedDateUtc(new Date());
