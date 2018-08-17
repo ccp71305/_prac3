@@ -15,6 +15,7 @@ import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
+import org.apache.spark.sql.SaveMode;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
@@ -233,11 +234,7 @@ public class DeltaProcessor {
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
         Dataset<Row> exportDataset = deltaDataset.repartition(partitionCount);
-        exportDataset.write().format("json").save(s3OutputFile);
-
-        //Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
-        //JavaRDD outputDataset = sparkPortPairDataset.javaRDD().repartition(partitionCount);
-        //outputDataset.saveAsTextFile(s3OutputFile);
+        exportDataset.write().mode(SaveMode.Overwrite).format("json").save(s3OutputFile);
 
         log.info("Saved to S3 successfully");
     }
