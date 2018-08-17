@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
-import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -25,12 +24,13 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 public class CarrierService {
 
     // Constants for Elasticsearch Unique Carrier List Request
-    private final static String FIELD = "field";
-    private final static String CARRIER_ID = "CARRIER_ID";
-    private final static String TERMS = "terms";
-    private final static String UNIQUE_CARRRIER_ID = "unique_carrier_id";
-    private final static String SIZE = "size";
-    private final static String AGGS = "aggs";
+    private final static String CARRIER_SEARCH_FIELD_LABEL = "field";
+    private final static String CARRIER_SEARCH_FIELD_VALUE = "CARRIER_ID";
+    private final static String CARRIER_SEARCH_TERMS_LABEL = "terms";
+    private final static String CARRIER_SEARCH_NAME = "unique_carrier_id";
+    private final static String CARRIER_SEARCH_RESULT_SIZE_LABEL = "size";
+    private final static int CARRIER_SEARCH_RESULT_SIZE_VALUE = 0;
+    private final static String CARRIER_SEARCH_QUERY_AGGREGATE_LABEL = "aggs";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -53,13 +53,13 @@ public class CarrierService {
 
     private void setCarrierPayloadForES() {
         Map<String, Object> field = new HashMap<>();
-        field.put(FIELD, CARRIER_ID);
+        field.put(CARRIER_SEARCH_FIELD_LABEL, CARRIER_SEARCH_FIELD_VALUE);
         Map<String, Object> terms = new HashMap<>();
-        terms.put(TERMS, field);
+        terms.put(CARRIER_SEARCH_TERMS_LABEL, field);
         Map<String, Object> unique_carrier_id = new HashMap<>();
-        unique_carrier_id.put(UNIQUE_CARRRIER_ID, terms);
-        carrierListPayloadForES.put(SIZE,0);
-        carrierListPayloadForES.put(AGGS, unique_carrier_id);
+        unique_carrier_id.put(CARRIER_SEARCH_NAME, terms);
+        carrierListPayloadForES.put(CARRIER_SEARCH_RESULT_SIZE_LABEL, CARRIER_SEARCH_RESULT_SIZE_VALUE);
+        carrierListPayloadForES.put(CARRIER_SEARCH_QUERY_AGGREGATE_LABEL, unique_carrier_id);
     }
 
     public List<CarrierData> getCarriers() {
