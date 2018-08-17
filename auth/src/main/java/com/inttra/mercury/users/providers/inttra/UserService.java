@@ -322,7 +322,7 @@ public class UserService {
         try {
             if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
-                if (!USER_STATUS_STAGED.equals(user.getUserStatus()) && !USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
+                if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
                     suspendUser(user.getLoginName());
                 }
                 UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
