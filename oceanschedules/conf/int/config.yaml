@@ -97,6 +97,7 @@ serviceDiscovery:
       headers:
       payload:
       authorizationRequired: true
+    #TODO: Change type from schedule to elasticsearch
     - type: schedule
       id: 0
       owner: inttra

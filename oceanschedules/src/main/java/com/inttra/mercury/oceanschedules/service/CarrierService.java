@@ -24,6 +24,14 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 @Slf4j
 public class CarrierService {
 
+    // Constants for Elasticsearch Unique Carrier List Request
+    private final static String FIELD = "field";
+    private final static String CARRIER_ID = "CARRIER_ID";
+    private final static String TERMS = "terms";
+    private final static String UNIQUE_CARRRIER_ID = "unique_carrier_id";
+    private final static String SIZE = "size";
+    private final static String AGGS = "aggs";
+
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
@@ -45,13 +53,13 @@ public class CarrierService {
 
     private void setCarrierPayloadForES() {
         Map<String, Object> field = new HashMap<>();
-        field.put("field", "CARRIER_ID");
+        field.put(FIELD, CARRIER_ID);
         Map<String, Object> terms = new HashMap<>();
-        terms.put("terms", field);
+        terms.put(TERMS, field);
         Map<String, Object> unique_carrier_id = new HashMap<>();
-        unique_carrier_id.put("unique_carrier_id", terms);
-        carrierListPayloadForES.put("size",0);
-        carrierListPayloadForES.put("aggs", unique_carrier_id);
+        unique_carrier_id.put(UNIQUE_CARRRIER_ID, terms);
+        carrierListPayloadForES.put(SIZE,0);
+        carrierListPayloadForES.put(AGGS, unique_carrier_id);
     }
 
     public List<CarrierData> getCarriers() {
