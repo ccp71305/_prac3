@@ -71,10 +71,8 @@ public class ScheduleResource {
         }
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
         if (null != schedules) {
-            log.info("Request responding with " + schedules.size() + " schedules found.");
             return Response.status(Response.Status.OK).entity(schedules).build();
         } else {
-            log.info("Request responding with 0 schedules found.");
             return Response.status(Response.Status.OK).entity(Collections.EMPTY_LIST).build();
         }
     }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
@@ -11,12 +12,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import mockit.Mock;
 import mockit.MockUp;
-import org.assertj.core.util.Lists;
 
 /**
  * handles initialization of mock ups for CarrierApiConfigurationServiceTest class
+ *
  */
 public class CarrierApiBuilderServiceMockUp extends MockUpBase {
 
@@ -126,7 +128,7 @@ public class CarrierApiBuilderServiceMockUp extends MockUpBase {
 
             @Mock
             Set<ServiceDiscoveryConfig> configureStaticElasticSearchRequestProperties(Map<String, Object> queryParams,
-                    ServiceDiscoveryConfig serviceDiscoveryConfig) {
+                                                                                      ServiceDiscoveryConfig serviceDiscoveryConfig) {
                 return Sets.newHashSet(serviceDiscoveryConfig);
             }
         };
