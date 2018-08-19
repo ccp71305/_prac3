@@ -340,6 +340,13 @@ public class UserResource {
                                            @QueryParam("daysSinceLogin") Integer daysSinceLogin,
                                            @QueryParam("ofacStatus") String ofacStatus) {
 
+        if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && Strings.isNullOrEmpty(surName)
+                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
+                && Strings.isNullOrEmpty(status)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         if (!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) {
