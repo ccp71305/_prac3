@@ -106,14 +106,13 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - auth-beta            # Optional. Defaults to (empty)
+        - auth:beta            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       excludes:
         - ch.qos
         - org.eclipse
         - p75
         - p999btab
-      prefix: inttra.beta.auth   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).

@@ -106,14 +106,13 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - auth-gamma            # Optional. Defaults to (empty)
+        - auth:gamma            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       excludes:
         - ch.qos
         - org.eclipse
         - p75
         - p999
-      prefix: inttra.gamma.auth   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
