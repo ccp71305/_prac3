@@ -5,5 +5,6 @@ public enum OfacStatusType {
     USER_DENIED,
     USER_REJECTED,
     USER_ACTIVATED,
-    USER_STAGED
+    USER_STAGED,
+    OFAC_CHECK_ERROR
 }

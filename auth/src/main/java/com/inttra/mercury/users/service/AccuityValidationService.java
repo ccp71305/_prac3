@@ -38,14 +38,14 @@ public class AccuityValidationService {
         accuityClientId = authServiceConfig.getAccuityConfig().getAccuityClientId();
     }
 
-    public boolean checkOFACHit(String firstName, String middleName, String lastName, Integer stagingUserId) {
+    public boolean checkOFACHit(String firstName, String middleName, String lastName, Integer stagingUserId) throws MalformedURLException, RemoteException {
         try {
             String requestXml = createAccuityRequestXml(firstName, middleName, lastName, stagingUserId);
             FilterServiceSoap11BindingStub wsStub = new FilterServiceSoap11BindingStub(new URL(accuityUrl), null);
             return checkAccuityResponseForHit(wsStub.filterDoc(requestXml));
         } catch (MalformedURLException | RemoteException ex) {
             log.error("Accuity Check Failure: ", ex);
-            return false;
+            throw ex;
         }
     }
 

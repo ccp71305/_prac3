@@ -86,7 +86,9 @@ public class PTUIUserService {
             }
 
             if (passwordMatch) {
-                resetLoginFailCounter(loginName);
+                if (ptuiUserDetails.getLoginFailure() > 0) {
+                    resetLoginFailCounter(loginName);
+                }
                 return ptuiUserDetails;
             } else {
                 incrementLoginFailCounterAndLockUser(loginName);

@@ -24,7 +24,7 @@ public interface PTUIUserMapper {
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
 
-    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LU.MIGRATED = 0")
     PTUIUserDetails getUserDetailsByLogin(String loginName);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
@@ -68,7 +68,7 @@ public interface PTUIUserMapper {
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'LKD' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LOGIN_FAILURE >= 10")
     void lockUser(String loginName);
 
-    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM', LOGIN_FAILURE = 0, USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
 
     @SelectProvider(type = PTUIUserSearchSQLBuilder.class, method = "buildUserSearchQuery")
@@ -84,7 +84,7 @@ public interface PTUIUserMapper {
     void insertUser(User user);
 
     @Update("UPDATE Network.LEGACY_USERS " +
-            "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, EMAIL_ADDRESS=#{emailAddress}, " +
+            "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, " +
             "PRIMARY_PHONE=#{primaryPhone}, MOBILE_PHONE=#{mobilePhone}, FAX=#{fax}, PREFERRED_LANGUAGE=#{preferredLanguage} " +
             "WHERE USER_ID=#{legacyUserId}")
     void updateUser(User user);

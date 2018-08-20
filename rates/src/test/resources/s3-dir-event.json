@@ -1,0 +1,38 @@
+{
+  "Records": [
+    {
+      "eventVersion": "2.0",
+      "eventSource": "aws:s3",
+      "awsRegion": "us-east-1",
+      "eventTime": "2018-08-08T13:51:31.774Z",
+      "eventName": "ObjectCreated:Put",
+      "userIdentity": {
+        "principalId": "AWS:AIDAIJ7KK5J3I62G2FVHQ"
+      },
+      "requestParameters": {
+        "sourceIPAddress": "93.159.144.254"
+      },
+      "responseElements": {
+        "x-amz-request-id": "34173DABE571CFE4",
+        "x-amz-id-2": "u3vKLZVGxqze8b8YANg3zpidAUuXatIO2S/kMaDjPj+L5F6Hi0A/70yE7GTw7SIfucQYuzdW98A="
+      },
+      "s3": {
+        "s3SchemaVersion": "1.0",
+        "configurationId": "rates",
+        "bucket": {
+          "name": "ibo001-dev-inbound-pickup",
+          "ownerIdentity": {
+            "principalId": "A2G0ZL15ZF0RZV"
+          },
+          "arn": "arn:aws:s3:::ibo001-dev-inbound-pickup"
+        },
+        "object": {
+          "key": "maersk/",
+          "size": 0,
+          "eTag": "d41d8cd98f00b204e9800998ecf8427e",
+          "sequencer": "005B6AF563B7F9C578"
+        }
+      }
+    }
+  ]
+}

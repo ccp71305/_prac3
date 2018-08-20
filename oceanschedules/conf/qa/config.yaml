@@ -42,8 +42,6 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
-    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
-      level: ERROR
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c{5}: %msg%n"
@@ -97,6 +95,7 @@ serviceDiscovery:
       headers:
       payload:
       authorizationRequired: true
+    #TODO: Change type from schedule to elasticsearch
     - type: schedule
       id: 0
       owner: inttra
@@ -137,21 +136,6 @@ serviceDiscovery:
       queryParams:
       headers:
       payload:
-      authorizationRequired: true
-    - type: carrier-id
-      id: 0
-      owner: inttra
-      method: POST
-      protocol: https
-      domain: search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
-      port:
-      baseUri: /oceanschedulesdata
-      path: /_search
-      queryParams:
-        startDate:
-        endDate:
-      headers:
-      payload: "{\"size\":\"0\",\"aggs\" : {\"unique_carrier_id\" : {\"terms\" : { \"field\" : \"CARRIER_ID\" }}}}"
       authorizationRequired: true
   carrierResources:
     - type: schedule

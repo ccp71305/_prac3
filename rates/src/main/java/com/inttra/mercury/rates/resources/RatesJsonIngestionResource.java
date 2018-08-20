@@ -3,7 +3,7 @@ package com.inttra.mercury.rates.resources;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.v1.Rates;
-import com.inttra.mercury.rates.application.RateApplicationService;
+import com.inttra.mercury.rates.application.RateApiService;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
@@ -24,12 +24,12 @@ import java.util.List;
 @Api("Rates JSON Ingestion API")
 public class RatesJsonIngestionResource {
     private final RateOwnerContextFactory rateOwnerContextFactory;
-    private final RateApplicationService rateApplicationService;
+    private final RateApiService rateApiService;
 
     @Inject
-    public RatesJsonIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApplicationService rateApplicationService) {
+    public RatesJsonIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApiService rateApiService) {
         this.rateOwnerContextFactory = rateOwnerContextFactory;
-        this.rateApplicationService = rateApplicationService;
+        this.rateApiService = rateApiService;
     }
 
     @POST
@@ -37,6 +37,6 @@ public class RatesJsonIngestionResource {
     @Produces(MediaType.APPLICATION_JSON)
     public List<CanonicalRate> save(@Context SecurityContext securityContext, Rates rates) {
         RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-        return rateApplicationService.saveRates(rateOwnerContext, rates.getRateItem());
+        return rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
     }
 }
