@@ -254,7 +254,7 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User user = userDao.getUserbyLogin(loginName);
+        User user = userDao.getUserForLogin(loginName);
 
         if (user == null) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
