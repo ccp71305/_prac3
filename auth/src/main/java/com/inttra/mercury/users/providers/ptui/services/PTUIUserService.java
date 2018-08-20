@@ -16,6 +16,7 @@ import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
@@ -85,16 +86,46 @@ public class PTUIUserService {
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
 
-            if (passwordMatch) {
-                if (ptuiUserDetails.getLoginFailure() > 0) {
-                    resetLoginFailCounter(loginName);
-                }
-                return ptuiUserDetails;
-            } else {
-                incrementLoginFailCounterAndLockUser(loginName);
+            return resetLoginFailureCounter(loginName, ptuiUserDetails, passwordMatch);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    public PTUIUserDetails validateLogin(String loginName, String password) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserForLogin(loginName);
+
+        if (null == ptuiUserDetails) {
+            throw new NotFoundException();
+        }
+
+        if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
+            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE))
+                    || (ptuiUserDetails.getLoginFailure() >= 10)
+                    || ptuiUserDetails.getMigrated()) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
+            boolean passwordMatch;
+            try {
+                passwordMatch = MD5Util.generateDigest(password).equals(ptuiUserDetails.getPassword());
+            } catch (Exception e) {
+                log.error("MD5 Parse Exception", e);
+                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            }
+            return resetLoginFailureCounter(loginName, ptuiUserDetails, passwordMatch);
         } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    private PTUIUserDetails resetLoginFailureCounter(String loginName, PTUIUserDetails ptuiUserDetails, boolean passwordMatch) {
+        if (passwordMatch) {
+            if (ptuiUserDetails.getLoginFailure() > 0) {
+                resetLoginFailCounter(loginName);
+            }
+            return ptuiUserDetails;
+        } else {
+            incrementLoginFailCounterAndLockUser(loginName);
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
@@ -128,6 +159,19 @@ public class PTUIUserService {
                 .address(ptuiUserDetails.getAddress()).migrated(ptuiUserDetails.getMigrated())
                 .userOfacStatus(ptuiUserDetails.getUserOfacStatus())
                 .build();
+        return prepareUser(inttraUser);
+    }
+
+    public User getUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
+        User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
+                .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
+                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
+                .build();
+        return prepareUser(inttraUser);
+    }
+
+    private User prepareUser(User inttraUser) {
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
         inttraUser.setLegacyUser(true);
