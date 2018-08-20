@@ -126,9 +126,9 @@ public class AuthResource {
 
         User user;
         try {
-            user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-        } catch (NotFoundException nfe) {
             user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
+        } catch (NotFoundException nfe) {
+            user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
         }
         return generateTokenForUser(user, PASSWORD);
     }
@@ -205,6 +205,7 @@ public class AuthResource {
                 entitlementsService.checkLegacyUserEntitlements(rootPath);
 
             } else {
+                //TODO: eliminate entitlements call for performance
                 entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
             }
         } else if (token.getGrantType().equals(SESSION_KEY)) {

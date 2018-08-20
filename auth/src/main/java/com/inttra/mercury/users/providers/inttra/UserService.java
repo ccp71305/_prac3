@@ -254,7 +254,7 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User user = userDao.getUserForLogin(loginName);
+        User user = userDao.getUserbyLogin(loginName);
 
         if (user == null) {
             PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
@@ -578,14 +578,8 @@ public class UserService {
         return landingPage;
     }
 
-
     public User validateUserLogin(String loginName, String password) {
-        User user = userDao.getUserbyLogin(loginName);
-
-        if (null == user) {
-            throw new NotFoundException();
-        }
-
+        User user = userDao.getUserForLogin(loginName);
         validateLogin(loginName, password, user);
 
         user.setId(user.getUserId().toString());

@@ -16,6 +16,7 @@ import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
@@ -93,6 +94,11 @@ public class PTUIUserService {
 
     public PTUIUserDetails validateLogin(String loginName, String password) {
         PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserForLogin(loginName);
+
+        if (null == ptuiUserDetails) {
+            throw new NotFoundException();
+        }
+
         if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
             if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE))
                     || (ptuiUserDetails.getLoginFailure() >= 10)
