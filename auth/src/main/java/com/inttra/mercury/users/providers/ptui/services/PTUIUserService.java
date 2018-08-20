@@ -93,7 +93,13 @@ public class PTUIUserService {
     }
 
     public PTUIUserDetails validateLogin(String loginName, String password) {
-        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserForLogin(loginName);
+        List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getUserForLogin(loginName);
+
+        if (null == ptuiUserDetailsList || ptuiUserDetailsList.size() == 0) {
+            throw new NotFoundException();
+        }
+
+        PTUIUserDetails ptuiUserDetails = ptuiUserDetailsList.stream().filter(pud -> pud.getLoginName().equals(loginName)).findFirst().orElse(null);
 
         if (null == ptuiUserDetails) {
             throw new NotFoundException();
