@@ -29,7 +29,7 @@ public interface PTUIUserMapper {
 
     @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, LU.COMPANY_ID as inttraCompanyId " +
-            "FROM Network.LEGACY_USERS LU  where LU.LOGIN_NAME COLLATE utf8mb4_bin = 'qaadmin' and LU.MIGRATED = 0")
+            "FROM Network.LEGACY_USERS LU  where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LU.MIGRATED = 0")
     PTUIUserDetails getUserForLogin(String loginName);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
