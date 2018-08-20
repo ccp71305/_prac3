@@ -32,7 +32,7 @@ dynamoDbConfig:
   sseEnabled: true
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
     "org.eclipse.jetty":
       level: ERROR

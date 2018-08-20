@@ -236,7 +236,13 @@ public class AuthResource {
         Token token = tokenService.validateToken(authorization);
         Client client = clientService.validateCredentials(partner, null, "");
         if (null != client && client.getStatus().equals("Active")) {
-            Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, token.getUserDetails());
+            String userDetails;
+            if (Strings.isNullOrEmpty(token.getUserDetails())) {
+                userDetails = getUserJson(userService.getUserById(token.getUserId()));
+            } else {
+                userDetails = token.getUserDetails();
+            }
+            Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, userDetails);
             final String redirectURL = partnerDetails.stream().filter(partnerDetail -> partner.equals(partnerDetail.getPartnerName())).findFirst().get().getPartnerURL();
             return "{\"partnerUrl\": \"" + redirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
         } else {
