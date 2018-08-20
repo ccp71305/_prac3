@@ -5,9 +5,12 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.networkservices.common.model.Condition;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -69,17 +72,35 @@ public class RapidReservationConfiguration implements DynamoHashAndSortKey<Strin
 
     @JsonIgnore
     @DynamoDBIgnore
-    public String getActiveRangeId() {
-        Range activeRange = getActiveRange();
-        if(activeRange != null) {
-            return activeRange.getRangeId();
-        }
-        return "";
+    public Range getActiveRange() {
+        return this.rangeList.stream().filter(Range::isActive).findFirst().orElse(null);
     }
 
     @JsonIgnore
     @DynamoDBIgnore
-    public Range getActiveRange() {
-        return this.rangeList.stream().filter(Range::isActive).findFirst().orElse(null);
+    public void updateRange(Range range) {
+        if(range.isActive()) {
+            // disable other ranges.
+            this.rangeList.forEach(r -> r.setActive(false));
+        }
+
+        if(!Strings.isNullOrEmpty(range.getRangeId())) {
+            Optional<Range> rangeOptional = this.rangeList.stream().filter(r -> r.getRangeId().equals(range.getRangeId())).findFirst();
+            if(rangeOptional.isPresent()) {
+                if(range.getStartingValue() != null) {
+                    rangeOptional.get().setStartingValue(range.getStartingValue());
+                }
+
+                if(range.getEndingValue() != null) {
+                    rangeOptional.get().setEndingValue(range.getEndingValue());
+                }
+                rangeOptional.get().setActive(range.isActive());
+            }
+        }
+        else {
+            range.setRangeId(UUID.randomUUID().toString());
+            this.rangeList.add(range);
+        }
+
     }
 }

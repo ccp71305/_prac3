@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.rapidreservation.model.RapidReservationConfigu
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +23,8 @@ public class RapidReservationDao extends DynamoDBCrudRepository<RapidReservation
     }
 
     public List<RapidReservationConfiguration> findByCarrierId(String carrierId) {
-        return this.query(carrierId, "carrierId = :hashKeyValue");
+        List<RapidReservationConfiguration> resultList = this.query(carrierId, "carrierId = :hashKeyValue");
+        return resultList != null ? resultList : Collections.emptyList();
     }
 
     public Optional<RapidReservationConfiguration> findByCarrierIdConditionId(String carrierId, String conditionId) {
