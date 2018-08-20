@@ -92,16 +92,27 @@ public class BookingLocator {
         String inttraReference = input.getInttraReference();
         
         if (inttraReference != null) {
+        	// if INTTRA ref is provided, use it to unambigously locate the booking.
+        	// Fail if the supplied reference doesn't match an existing booking.
             List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
             if (details != null && details.size() > 0) {
                 return new Booking(details);
             } else {
-                // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
                 throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
                                 MessageSupport.newELContext("inttraReference", inttraReference)),
                         input, null);
             }
         } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
+
+        	// TODO: need to revisit this once the specs for non-INTTRA are 
+        	// more fully developed; for now (8/2018) bookings w/o INTTRA ref are suppressed
+        	// by the BookingProcessorTask.
+        	
+        	// if no INTTRA ref is provided, and we're processing a carrier message, try to
+        	// locate a booking by the carrier reference number, or in the case of splits,
+        	// the original carrier reference number. Fail unless the supplied reference 
+        	// matches exactly one booking.
+        	
             String carrierReferenceNumber = input.getCarrierReferenceNumber();
             String originalCarrierReferenceNumber = input.getOriginalCarrierReferenceNumber();
             String carrierReferenceNumberToUse = Boolean.valueOf(input.isSplit()) ? originalCarrierReferenceNumber : carrierReferenceNumber;
