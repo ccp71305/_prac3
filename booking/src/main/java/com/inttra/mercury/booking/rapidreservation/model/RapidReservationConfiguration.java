@@ -6,7 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.networkservices.common.model.Condition;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import java.util.List;
 import java.util.Optional;

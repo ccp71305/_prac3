@@ -15,11 +15,11 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
-import com.inttra.mercury.booking.networkservices.common.model.Condition;
-import com.inttra.mercury.booking.networkservices.common.model.Operator;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
+import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import com.inttra.mercury.booking.networkservices.common.model.TargetType;
-import com.inttra.mercury.booking.networkservices.common.model.ValueType;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;

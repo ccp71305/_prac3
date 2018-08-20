@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.rapidreservation.service;
 import java.util.function.Function;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.networkservices.common.ConditionEvaluator;
+import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservationConfiguration;

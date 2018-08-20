@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.networkservices.common.model;
+package com.inttra.mercury.booking.networkservices.subscription.model;
 
 import lombok.Getter;
 

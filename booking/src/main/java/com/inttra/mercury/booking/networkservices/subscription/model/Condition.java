@@ -1,11 +1,11 @@
-package com.inttra.mercury.booking.networkservices.common.model;
+package com.inttra.mercury.booking.networkservices.subscription.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.networkservices.common.ConditionEvaluator;
+import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

@@ -1,8 +1,7 @@
-package com.inttra.mercury.booking.networkservices.common;
+package com.inttra.mercury.booking.networkservices.subscription;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.networkservices.common.model.Operator;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 

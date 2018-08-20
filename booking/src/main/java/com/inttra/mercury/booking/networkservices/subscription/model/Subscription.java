@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.networkservices.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.booking.networkservices.common.model.Condition;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
