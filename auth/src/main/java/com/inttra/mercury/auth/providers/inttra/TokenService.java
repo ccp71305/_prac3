@@ -41,11 +41,12 @@ public class TokenService {
         return savedToken;
     }
 
-    public Token generateToken(User user, String grantType, String userDetailsJSON) {
+    public Token generateToken(User user, String grantType, String userDetailsJSON, String scope) {
         Token token = Token.builder().userId(user.getUserId()).grantType(grantType)
                 .tokenExpiryType(INACTIVITY_TIMEOUT).tokenTtl(RESOURCE_OWNER_GRANT_TOKEN_TTL).tokenType(TOKEN_TYPE_BEARER)
                 .accessToken(generateRandomToken()).tokenGeneratedUtc(new Date())
-                .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON).build();
+                .tokenLastAccessUtc(new Date()).userDetails(userDetailsJSON)
+                .scope(scope).build();
         Token savedToken = tokenDao.addToken(token);
         savedToken.setTokenType(TOKEN_TYPE_BEARER);
         return savedToken;

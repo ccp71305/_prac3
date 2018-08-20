@@ -43,7 +43,7 @@ public class EntitlementsService {
         }
     }
 
-    public void checkLegacyUserEntitlements(int networkParticipantId, String rootPath) {
+    public void checkLegacyUserEntitlements(String rootPath) {
         if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }

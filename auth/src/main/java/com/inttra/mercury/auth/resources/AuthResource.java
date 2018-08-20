@@ -199,15 +199,14 @@ public class AuthResource {
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());
             entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
-            checkRoles(token, client);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            User user = userService.getUserById(token.getUserId());
+            User user = getUserFromToken(token);
             if (user.isLegacyUser()) {
-                entitlementsService.checkLegacyUserEntitlements(user.getNetworkParticipantId(), rootPath);
+                entitlementsService.checkLegacyUserEntitlements(rootPath);
+
             } else {
                 entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
             }
-            checkRoles(token, user);
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
@@ -376,15 +375,8 @@ public class AuthResource {
     }
 
     private Token generateTokenForUser(User inttraUser, String grantType) {
-        Token token;
-
-        if (SESSION_KEY.equals(grantType)) {
-            token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
-        } else{
-            token = tokenService.generateToken(inttraUser, grantType);
-        }
-
-        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
+        String scope = Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements());
+        Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser), scope);
 
         if (inttraUser.isLegacyUser()) {
             List<String> migratedModules = userService.getMigratedModulesForCompany(inttraUser.getCompanyId());
