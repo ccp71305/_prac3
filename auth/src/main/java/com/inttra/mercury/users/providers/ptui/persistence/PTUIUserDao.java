@@ -25,6 +25,10 @@ public class PTUIUserDao {
         return ptuiUserDetails;
     }
 
+    public PTUIUserDetails getUserForLogin(String loginName) {
+        return mapper.getUserForLogin(loginName);
+    }
+
     public PTUIUserDetails getUserDetailsForUserId(int userId) {
         PTUIUserDetails ptuiUserDetails = mapper.getUserDetailsById(userId);
         if (ptuiUserDetails != null && ptuiUserDetails.getNetworkParticipantId() != null) {

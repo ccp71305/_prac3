@@ -124,22 +124,13 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
+        User user;
         try {
-            User user = userService.getUserByLogin(authRequest.getUsername());
-            if (user.isLegacyUser()) {
-                PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-                Token token = generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
-                // ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
-                return token;
-            } else {
-                User inttraUser = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-                Token token = generateTokenForUser(user, PASSWORD);
-                // userService.setLastLogin(inttraUser.getLoginName());
-                return token;
-            }
-        } catch (WebApplicationException wae) {
-            throw new WebApplicationException(wae, Response.Status.UNAUTHORIZED);
+            user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
+        } catch (NotFoundException nfe) {
+            user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
         }
+        return generateTokenForUser(user, PASSWORD);
     }
 
     @GET

@@ -24,6 +24,7 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
@@ -580,26 +581,48 @@ public class UserService {
 
     public User validateUserLogin(String loginName, String password) {
         User user = userDao.getUserbyLogin(loginName);
+
+        if (null == user) {
+            throw new NotFoundException();
+        }
+
+        validateLogin(loginName, password, user);
+
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        return setUserEntitlementsAndRoles(user);
+    }
+
+    public User validateLogin(String loginName, String password) {
+        return validateLogin(loginName, password, userDao.getUserbyLogin(loginName));
+    }
+
+    private User validateLogin(String loginName, String password, User user) {
         if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
             if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
                     || (user.getLoginFailure() >= 10)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
+            Boolean passwordMatch;
             try {
-                if (cryptoLib.verifyHash(password, user.getPassword())) {
-                    if (user.getLoginFailure() > 0) {
-                        resetLoginFailCounter(loginName);
-                    }
-                    return user;
-                } else {
-                    incrementLoginFailCounterAndLockUser(loginName);
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
+                 passwordMatch = cryptoLib.verifyHash(password, user.getPassword());
             } catch (Exception e) {
                 log.error("Crypto Lib Exception", e);
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
+
+            if (passwordMatch) {
+                if (user.getLoginFailure() > 0) {
+                    resetLoginFailCounter(loginName);
+                }
+                return user;
+            } else {
+                incrementLoginFailCounterAndLockUser(loginName);
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
