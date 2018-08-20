@@ -129,12 +129,12 @@ public class AuthResource {
             if (user.isLegacyUser()) {
                 PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
                 Token token = generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
-                ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
+                // ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
                 return token;
             } else {
                 User inttraUser = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
                 Token token = generateTokenForUser(user, PASSWORD);
-                userService.setLastLogin(inttraUser.getLoginName());
+                // userService.setLastLogin(inttraUser.getLoginName());
                 return token;
             }
         } catch (WebApplicationException wae) {

@@ -587,9 +587,10 @@ public class UserService {
             }
 
             try {
-                System.out.println(password + " " + user.getPassword());
                 if (cryptoLib.verifyHash(password, user.getPassword())) {
-                    resetLoginFailCounter(loginName);
+                    if (user.getLoginFailure() > 0) {
+                        resetLoginFailCounter(loginName);
+                    }
                     return user;
                 } else {
                     incrementLoginFailCounterAndLockUser(loginName);
