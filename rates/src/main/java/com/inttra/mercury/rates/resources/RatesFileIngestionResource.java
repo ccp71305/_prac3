@@ -4,7 +4,7 @@ package com.inttra.mercury.rates.resources;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.v1.Rates;
-import com.inttra.mercury.rates.application.RateApplicationService;
+import com.inttra.mercury.rates.application.RateApiService;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
@@ -33,13 +33,13 @@ import java.util.List;
 @Api(value = "Rates File Upload API")
 public class RatesFileIngestionResource {
     private final RateOwnerContextFactory rateOwnerContextFactory;
-    private final RateApplicationService rateApplicationService;
+    private final RateApiService rateApiService;
     private final XmlMapper xmlMapper;
 
     @Inject
-    public RatesFileIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApplicationService rateApplicationService, XmlMapper xmlMapper) {
+    public RatesFileIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApiService rateApiService, XmlMapper xmlMapper) {
         this.rateOwnerContextFactory = rateOwnerContextFactory;
-        this.rateApplicationService = rateApplicationService;
+        this.rateApiService = rateApiService;
         this.xmlMapper = xmlMapper;
     }
 
@@ -53,7 +53,7 @@ public class RatesFileIngestionResource {
             Rates rates = xmlMapper.readValue(fileInputStream, Rates.class);
 
             RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-            return rateApplicationService.saveRates(rateOwnerContext, rates.getRateItem());
+            return rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
         } catch (IOException e) {
             log.error("Cannot read file", e);
             throw new WebApplicationException(e.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);

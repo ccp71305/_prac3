@@ -149,6 +149,7 @@
       <xs:element name="IsIncluded" type="xs:boolean"/>
       <xs:element name="IsApplicable" type="xs:boolean"/>
       <xs:element name="CurrencyCode" type="CurrencyTypeCode"/>
+      <xs:element name="RateBasis" type="RateBasis" minOccurs="1"/>
     </xs:sequence>
   </xs:complexType>
 

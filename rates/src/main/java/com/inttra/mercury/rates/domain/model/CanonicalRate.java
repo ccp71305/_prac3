@@ -5,9 +5,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.inttra.mercury.rates.application.validation.RateDataValidated;
 import com.inttra.mercury.rates.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -53,8 +53,7 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private String tradeLane;
 
-    @DynamoDBTypeConvertedEnum
-    private MoveType moveType;
+    private String moveType;
     private String moveTypeDescription;
 
     private int transitTimeInDays;
@@ -73,14 +72,9 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private boolean reeferDryUseIndicator;
 
-    @DynamoDBTypeConvertedEnum
-    private RateBasis rateBasis;
+    private String calculationType;
 
-    @DynamoDBTypeConvertedEnum
-    private CalculationType calculationType;
-
-    @DynamoDBTypeConvertedEnum
-    private CommodityCategory commodityCategory;
+    private String commodityCategory;
 
     private Customer nacCustomer;
 
@@ -93,6 +87,8 @@ public class CanonicalRate implements RateOwnerSpecific {
     private String comments;
 
     private List<ViewParty> partiesWithViewRights;
+
+    private List<String> rejectionReasons;
 
     /**
      * DynamoDB specific declarations below
@@ -108,4 +104,15 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     @DynamoDBVersionAttribute
     private Integer version;
+
+    public void onRateDataValidated(RateDataValidated validData) {
+        rateOwner = RateOwner.fromParticipant(validData.getRateOwner());
+        carrier = Carrier.fromParticipant(validData.getCarrier());
+        origin = Location.fromGeography(validData.getOrigin());
+        destination = Location.fromGeography(validData.getDestination());
+    }
+
+    public void onRateRejected(List<String> reasons) {
+        rejectionReasons = reasons;
+    }
 }

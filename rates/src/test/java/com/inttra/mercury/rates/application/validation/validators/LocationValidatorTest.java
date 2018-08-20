@@ -1,8 +1,9 @@
-package com.inttra.mercury.rates.infrastructure.validation.location;
+package com.inttra.mercury.rates.application.validation.validators;
 
 import com.inttra.mercury.rates.domain.model.Location;
 import com.inttra.mercury.rates.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.infrastructure.external.Geography;
+import com.inttra.mercury.rates.application.validation.Result;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,29 +17,31 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
-public class RatesLocationValidationTest {
+public class LocationValidatorTest {
     @Mock
     private GeographyClient geoClient;
 
-    private RatesLocationValidation validation;
+    private LocationValidator validation;
+    private Geography geography;
 
     @Before
     public void setUp() {
-        final Geography geography = Geography.builder()
+        geography = Geography.builder()
                 .countryId(123)
                 .countryName("US")
                 .locationId(321)
                 .unLocode("USNYC")
                 .build();
-        validation = new RatesLocationValidation(geoClient);
+        validation = new LocationValidator(geoClient);
         given(geoClient.getByUnlocCode(anyString())).willReturn(Optional.of(geography));
     }
 
     @Test
-    public void test() {
+    public void shouldValidateGeography() {
         Location location = Location.builder().unloCode("USNYC").build();
-        boolean valid = validation.validate(location);
+        Result<Geography> geographyResult = validation.validate(location);
 
-        assertThat(valid).isTrue();
+        assertThat(geographyResult.isSuccess()).isTrue();
+        assertThat(geographyResult.get()).isEqualTo(geography);
     }
 }

@@ -23,7 +23,7 @@ public class RateKeyFactory {
         String contractNumber = canonicalRate.getContractNumber();
         String containerType = canonicalRate.getContainerType();
         String serviceName = canonicalRate.getServiceName();
-        CommodityCategory commodityCategory = canonicalRate.getCommodityCategory();
+        String commodityCategory = canonicalRate.getCommodityCategory();
         return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(
                 rateOwner.getGlobalParentId(),
                 carrier.getScac(),

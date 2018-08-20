@@ -13,8 +13,8 @@ public enum MoveType {
     RAMPTORAMP("Ramp To Ramp", "RR"),
     RAMPTODOOR("Ramp To Door", "RD"),
     RAMPTOPORT("Ramp To Port", "RP");
-    private String description;
-    private String label;
+    private final String description;
+    private final String label;
 
     MoveType(String description, String label) {
         this.description = description;
