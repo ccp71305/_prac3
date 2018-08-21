@@ -200,9 +200,7 @@ public class BookingProcessorTask {
                                 continue;
                             }
                             log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
-                            //undo once sean's pr merged and delete the other if condition
-                           // if (carrierRequest.getBookingState() != null && !carrierRequest.split) {
-                            if (carrierRequest.getBookingState() != null) {
+                            if (carrierRequest.getBookingState() != null && !carrierRequest.getSplit()) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
                                         //Throw error for struct validations
@@ -244,16 +242,16 @@ public class BookingProcessorTask {
                                                 ", unrecognized message: " + responseString);
                                 }
                             }
-//undo once sean's pr merged
-//                            else {
-//                            if (isStructuralError) {
-//                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
-//                            }
-//                            if (!errors.isEmpty()) {
-//                                throw new BookingValidationException(responseString, errors, carrierRequest, null);
-//                            }
-//                                applyService(carrierRequest, PartyRole.Carrier, bookingService::split, null, metaData);
-//                            }
+                            else {
+                            if (isStructuralError) {
+                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
+                            }
+                            if (!errors.isEmpty()) {
+                                throw new BookingValidationException(responseString, errors, carrierRequest, null);
+                            }
+                            //un comment once sean's Split 2nd PR is merged
+                               // applyService(carrierRequest, PartyRole.Carrier, bookingService::s, null, metaData);
+                            }
                             break;
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
