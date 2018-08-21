@@ -41,6 +41,7 @@ public class OceanScheduleStagingProcessorTask {
     private final SQSClient sqsClient;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
+    private final DeltaProcessor deltaProcessor;
     private final EventLogger eventLogger;
     private final ExceptionEventHandler exceptionEventHandler;
     private final static String SUCCESS = "success";
@@ -56,12 +57,14 @@ public class OceanScheduleStagingProcessorTask {
                                              OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
                                              StagedPortPairProcessor stagedPortPairProcessor,
                                              EventLogger eventLogger,
-                                             ExceptionEventHandler exceptionEventHandler) {
+                                             ExceptionEventHandler exceptionEventHandler,
+                                             DeltaProcessor deltaProcessor) {
         this.sqsClient = sqsClient;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
         this.exceptionEventHandler = exceptionEventHandler;
+        this.deltaProcessor = deltaProcessor;
     }
 
     public void process(List<Message> messages) {
@@ -76,6 +79,7 @@ public class OceanScheduleStagingProcessorTask {
         boolean result = false;
         boolean workflowResult = true;
         Map<String, String> projections = new HashMap<>();
+        String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
         try {
             message = getMessage(messages);
             metaData = getMetaData(message);
@@ -96,7 +100,8 @@ public class OceanScheduleStagingProcessorTask {
             scac = getScac(projections, messageId);
             MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
             log.info("Published Start Event");
-            stagedPortPairProcessor.process(scac);
+            stagedPortPairProcessor.process(scac, processDate);
+            deltaProcessor.process(scac, processDate);
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {

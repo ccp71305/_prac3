@@ -81,6 +81,7 @@ public class UserResource {
         userService.validateUserBeforeAdd(user);
         user.setUserType(NEW_USER);
         User newUser = userService.createUser(user);
+
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser);
         log.info("User Created : " + newUser);
@@ -338,6 +339,13 @@ public class UserResource {
                                            @QueryParam("status") String status,
                                            @QueryParam("daysSinceLogin") Integer daysSinceLogin,
                                            @QueryParam("ofacStatus") String ofacStatus) {
+
+        if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && Strings.isNullOrEmpty(surName)
+                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
+                && Strings.isNullOrEmpty(status)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 

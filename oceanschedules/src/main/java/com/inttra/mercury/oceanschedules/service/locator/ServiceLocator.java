@@ -4,9 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
-
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * handles resolution of serviceDiscoveryConfig objects used by service classes
+ *
  */
 public class ServiceLocator {
 
@@ -22,7 +21,6 @@ public class ServiceLocator {
     private static final String GEOGRAPHY = ResourceType.GEOGRAPHY_BY_CODE.getType();
     private static final String CARRIER_DATA = ResourceType.CARRIER_DATA.getType();
     private static final String INTTRA_OAUTH = ResourceType.INTTRA_OAUTH.getType();
-    private static final String CARRIER_ID = ResourceType.CARRIER_ID.getType();
     private final List<ServiceDiscoveryConfig> inttraResources;
     private final List<ServiceDiscoveryConfig> allCarrierResources;
     private final Map<String, String> unlocCodeToPortGroupMapping;
@@ -52,13 +50,6 @@ public class ServiceLocator {
     public ServiceDiscoveryConfig getInttraScheduleResource() {
         return inttraResources.stream()
                 .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> SCHEDULE.equals(
-                        serviceDiscoveryConfig.getType()))
-                .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
-    }
-
-    public ServiceDiscoveryConfig getElasticCarrierResource() {
-        return inttraResources.stream()
-                .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) -> CARRIER_ID.equals(
                         serviceDiscoveryConfig.getType()))
                 .map(this::buildNewServiceDiscoveryConfig).findFirst().orElse(null);
     }

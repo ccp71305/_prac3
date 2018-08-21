@@ -2,7 +2,6 @@ package com.inttra.mercury.rates.domain.model;
 
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,8 +19,7 @@ public class Charge {
     private Money cost;
     private boolean isIncluded;
     private boolean isApplicable;
-    @DynamoDBTypeConvertedEnum
-    private RateBasis rateBasis;
+    private String rateBasis;
     private double fxRate;
     private Money baseCurrencyCost;
 }

@@ -42,6 +42,9 @@ public class OceanScheduleStagingProcessorTaskTest {
     private EventLogger eventLogger;
 
     @Mocked
+    private DeltaProcessor deltaProcessor;
+
+    @Mocked
     private ExceptionEventHandler exceptionEventHandler;
 
     private OceanScheduleStagingProcessorTask task;
@@ -50,7 +53,7 @@ public class OceanScheduleStagingProcessorTaskTest {
 
     @Before
     public void setup() {
-        task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler);
+        task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor);
         metaData = "{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
                 "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +

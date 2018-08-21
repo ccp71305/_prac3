@@ -19,6 +19,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Slf4j
 public class PTUIUserMgmtService {
@@ -41,6 +42,8 @@ public class PTUIUserMgmtService {
     public final String PTUI_ADMIN_USER;
     public final String PTUI_ADMIN_SECRET;
 
+    public Random random;
+
     @Inject
     public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient) {
         this.authServiceConfig = authServiceConfig;
@@ -55,6 +58,7 @@ public class PTUIUserMgmtService {
         this.AUTH_SERVICE_VALIDATE_URL = AUTH_SERVICE_URL + "/validate";
         this.PTUI_ADMIN_USER = authServiceConfig.getPtuiConfig().getAdminUserId();
         this.PTUI_ADMIN_SECRET = authServiceConfig.getPtuiConfig().getAdminPassword();
+        random = new Random();
     }
 
     public User createUser(User user) {
@@ -66,7 +70,12 @@ public class PTUIUserMgmtService {
         }
 
         ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
+                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).build();
+
+        String loginName = user.getCompanyId() + "_" + user.getLoginName();
+        if (loginName.length() > 59) {
+            loginName = loginName.substring(59);
+        }
 
         PTUIRequest ptuiRequest = PTUIRequest
                 .builder().userCreateRequest(
@@ -74,7 +83,7 @@ public class PTUIUserMgmtService {
                                 .loggedInUserId(String.valueOf(adminUserId)).loggedInCompanyId(String.valueOf(adminCompanyId))
                                 .user(PTUIUser.builder()
                                         .companyId(String.valueOf(user.getCompanyId())).companyName(user.getCompanyName())
-                                        .loginName(user.getCompanyId() + "_" + user.getLoginName()).roles(ptuiRoles).userAccountStatus("1")
+                                        .loginName(loginName).roles(ptuiRoles).userAccountStatus("1")
                                         .contactDetails(contactDetails)
                                         .roles(ptuiRoles)
                                         .build())
@@ -97,6 +106,9 @@ public class PTUIUserMgmtService {
         log.info(ptuiResponse.toString());
         if(ptuiResponse.getStatus().equalsIgnoreCase(PTUI_STATUS_SUCCESS)) {
             return User.builder().legacyUserId(Integer.parseInt(ptuiResponse.getContent().getUserEditViewResponse().getUser().getUserId())).build();
+        } else if (ptuiResponse.getErrordescription().equals("UserName already Exists")) {
+            user.setLoginName(user.getLoginName() + "_" + random.nextInt(10000));
+            return createUser(user);
         } else {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }

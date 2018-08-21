@@ -1,0 +1,29 @@
+package com.inttra.mercury.rates.application.parsing.maersk;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@EqualsAndHashCode
+class UnresolvedRateKey {
+    private String receipt;
+    private String portOfLoad;
+    private String portOfDischarge;
+    private String delivery;
+    private String effectiveDate;
+    private String expiryDate;
+    private String serviceMode;
+    private String commodityName;
+    private String inclusiveSurcharge;
+    private String quoteNumber;
+    private String customerName;
+    private String lastAcceptance;
+    private String contractNumber;
+    private String carrier;
+}

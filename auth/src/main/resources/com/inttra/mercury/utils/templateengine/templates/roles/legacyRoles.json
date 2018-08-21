@@ -7,13 +7,6 @@
       "type":"legacy"
    },
    {
-      "role":800152,
-      "name":"VGM Creator User",
-      "description":"VGM Creator User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
       "role":800151,
       "name":"VGM Verifier User",
       "description":"VGM Verifier User",
@@ -147,44 +140,9 @@
       "type":"legacy"
    },
    {
-      "role":800157,
-      "name":"Platinum OS User",
-      "description":"Platinum OS User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":800156,
-      "name":"Premium OS User",
-      "description":"Premium OS User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":800155,
-      "name":"Basic Plus OS User",
-      "description":"Basic Plus OS User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":800154,
-      "name":"Basic OS User",
-      "description":"Basic OS User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
       "role":800153,
       "name":"VGM Viewer User",
       "description":"VGM Viewer User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":800152,
-      "name":"VGM Creator User",
-      "description":"VGM Creator User",
       "category":"CUSTOMER",
       "type":"legacy"
    },
@@ -350,34 +308,6 @@
       "type":"legacy"
    },
    {
-      "role":800157,
-      "name":"Platinum OS User",
-      "description":"Platinum OS User",
-      "category":"INTTRA",
-      "type":"legacy"
-   },
-   {
-      "role":800156,
-      "name":"Premium OS User",
-      "description":"Premium OS User",
-      "category":"INTTRA",
-      "type":"legacy"
-   },
-   {
-      "role":800155,
-      "name":"Basic Plus OS User",
-      "description":"Basic Plus OS User",
-      "category":"INTTRA",
-      "type":"legacy"
-   },
-   {
-      "role":800154,
-      "name":"Basic OS User",
-      "description":"Basic OS User",
-      "category":"INTTRA",
-      "type":"legacy"
-   },
-   {
       "role":3053,
       "name":"eInvoice Automatch Manual Process User",
       "description":"eInvoice Automatch Manual Process User",
@@ -462,9 +392,51 @@
       "type":"legacy"
    },
    {
+      "role":800153,
+      "name":"VGM Viewer User",
+      "description":"VGM Viewer User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800151,
+      "name":"VGM Verifier User",
+      "description":"VGM Verifier User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
       "role":3000,
       "name":"INTTRA Security Administrator",
       "description":"INTTRA Security Administrator",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3020,
+      "name":"Reports User",
+      "description":"Reports User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3004,
+      "name":"Track and Trace User",
+      "description":"Track and Trace User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3009,
+      "name":"Booking User",
+      "description":"Booking User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800020,
+      "name":"Shipping Instructions User",
+      "description":"Shipping Instructions User",
       "category":"INTTRA",
       "type":"legacy"
    },

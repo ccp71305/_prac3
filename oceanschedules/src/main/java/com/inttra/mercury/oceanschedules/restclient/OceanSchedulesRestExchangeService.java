@@ -10,15 +10,12 @@ import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.controller.CarrierRequestTimerFilter;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
@@ -27,11 +24,16 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import lombok.extern.slf4j.Slf4j;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
  * This class is the entry point for handling restful api calls. It requires ServiceDiscoveryConfig
  * objects that describe an api request and will handle the flow of the exchange
+ *
  */
 @Slf4j
 @Singleton
@@ -53,9 +55,6 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                                              AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
         this.authorizationService = authorizationService;
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
-        CarrierRequestTimerFilter carrierRequestTimerFilter = new CarrierRequestTimerFilter();
-        carrierRequestTimerFilter.setSubscribedCarrierUris(oceanSchedulesConfig.getServiceDiscovery().getCarrierResources());
-        client.register(carrierRequestTimerFilter);
         this.client = client;
         for (ResourceOwner owner : ResourceOwner.values()) {
             authRequestOwnerLocks.put(owner.getOwner(), owner);
@@ -67,9 +66,9 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
      * This method is the entry point for exchanging a rest request configuration for an external
      * resource response
      *
-     * @param <T>                 is the type of class the requester would like returned
+     * @param <T> is the type of class the requester would like returned
      * @param serviceDiscoveryRTO holds the request configuration
-     * @param responseClass       tells the method what object the requester should return
+     * @param responseClass tells the method what object the requester should return
      * @return a list of rest objects resulting from the rest uri request
      */
     @Override
@@ -306,10 +305,6 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     private Response performPostRequest(Invocation.Builder request, Object payload) {
         try {
-            if (payload instanceof String) {
-                return request.post(Entity.json(payload),
-                        Response.class);
-            }
             return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)),
                     Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
@@ -342,7 +337,6 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     /**
      * Converts a serviceConfig object to a Request URL, as a string
-     *
      * @param serviceConfig - Service API configuration
      * @return String
      */

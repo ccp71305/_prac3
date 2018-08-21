@@ -124,22 +124,13 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
+        User user;
         try {
-            User user = userService.getUserByLogin(authRequest.getUsername());
-            if (user.isLegacyUser()) {
-                PTUIUserDetails ptuiUserDetails = ptuiUserService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-                Token token = generateTokenForUser(ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails), PASSWORD);
-                ptuiUserService.setLastLogin(ptuiUserDetails.getLoginName());
-                return token;
-            } else {
-                User inttraUser = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
-                Token token = generateTokenForUser(user, PASSWORD);
-                userService.setLastLogin(inttraUser.getLoginName());
-                return token;
-            }
-        } catch (WebApplicationException wae) {
-            throw new WebApplicationException(wae, Response.Status.UNAUTHORIZED);
+            user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
+        } catch (NotFoundException nfe) {
+            user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
         }
+        return generateTokenForUser(user, PASSWORD);
     }
 
     @GET
@@ -208,15 +199,15 @@ public class AuthResource {
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());
             entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
-            checkRoles(token, client);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
-            User user = userService.getUserById(token.getUserId());
+            User user = getUserFromToken(token);
             if (user.isLegacyUser()) {
-                entitlementsService.checkLegacyUserEntitlements(user.getNetworkParticipantId(), rootPath);
+                entitlementsService.checkLegacyUserEntitlements(rootPath);
+
             } else {
+                //TODO: eliminate entitlements call for performance
                 entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
             }
-            checkRoles(token, user);
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
@@ -236,7 +227,13 @@ public class AuthResource {
         Token token = tokenService.validateToken(authorization);
         Client client = clientService.validateCredentials(partner, null, "");
         if (null != client && client.getStatus().equals("Active")) {
-            Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, token.getUserDetails());
+            String userDetails;
+            if (Strings.isNullOrEmpty(token.getUserDetails())) {
+                userDetails = getUserJson(userService.getUserById(token.getUserId()));
+            } else {
+                userDetails = token.getUserDetails();
+            }
+            Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, userDetails);
             final String redirectURL = partnerDetails.stream().filter(partnerDetail -> partner.equals(partnerDetail.getPartnerName())).findFirst().get().getPartnerURL();
             return "{\"partnerUrl\": \"" + redirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
         } else {
@@ -379,15 +376,8 @@ public class AuthResource {
     }
 
     private Token generateTokenForUser(User inttraUser, String grantType) {
-        Token token;
-
-        if (SESSION_KEY.equals(grantType)) {
-            token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser));
-        } else{
-            token = tokenService.generateToken(inttraUser, grantType);
-        }
-
-        token.setScope(Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements()));
+        String scope = Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements());
+        Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser), scope);
 
         if (inttraUser.isLegacyUser()) {
             List<String> migratedModules = userService.getMigratedModulesForCompany(inttraUser.getCompanyId());

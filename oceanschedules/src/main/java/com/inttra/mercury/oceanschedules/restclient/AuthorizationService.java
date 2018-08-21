@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.restclient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -14,7 +13,6 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AuthorizationService {
 
-    private static final List<String> INTTRA_ELASTIC_TYPES = Lists.newArrayList(ResourceType.SCHEDULE.getType(), ResourceType.CARRIER_ID.getType());
+    private static final String SCHEDULE_TYPE = ResourceType.SCHEDULE.getType();
     private static final String AUTHORIZATION_HEADER = HttpHeaderEnum.AUTHORIZATION.getAttribute();
     private final ServiceLocator serviceLocator;
 
@@ -82,7 +80,8 @@ public class AuthorizationService {
      * if the there is no cached authorization available
      */
     public boolean applyCachedAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        if (isInttraElasticResource(serviceDiscoveryConfig)) {
+        if (ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner()) &&
+                !serviceDiscoveryConfig.getType().equals(SCHEDULE_TYPE)) {
             String authToken = AUTH_CACHE.get(ResourceOwner.INTTRA.getOwner());
             if (authToken != null) {
                 addAuthorizationHeader(serviceDiscoveryConfig, authToken);
@@ -105,9 +104,9 @@ public class AuthorizationService {
      * the authorizationResponse, ie. header, payload
      */
     public void applyAndStoreNewAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig,
-            Response authorizationResponse, ObjectMapper objectMapper) {
+                                              Response authorizationResponse, ObjectMapper objectMapper) {
         String owner = serviceDiscoveryConfig.getOwner();
-        if (isInttraElasticResource(serviceDiscoveryConfig)) {
+        if (ResourceOwner.INTTRA.getOwner().equals(owner)) {
             InttraAuthorization inttraAuthorization = getInttraAuthorization(objectMapper,
                     authorizationResponse);
             String authorizationHeader = buildInttraAuthorizationHeader(inttraAuthorization);
@@ -134,7 +133,7 @@ public class AuthorizationService {
     }
 
     private void addAuthorizationHeader(ServiceDiscoveryConfig serviceDiscoveryConfig,
-            String authorizationHeader) {
+                                        String authorizationHeader) {
         Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
         if (headers == null) {
             headers = new HashMap<>();
@@ -154,13 +153,8 @@ public class AuthorizationService {
     }
 
     private InttraAuthorization getInttraAuthorization(ObjectMapper objectMapper,
-            Response authorizationResponse) {
+                                                       Response authorizationResponse) {
         return RestClientResponseResolver.mapResponseEntity(objectMapper, authorizationResponse,
                 InttraAuthorization.class).get(0);
-    }
-
-    private boolean isInttraElasticResource(ServiceDiscoveryConfig serviceDiscoveryConfig){
-        return ResourceOwner.INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner()) &&
-                !INTTRA_ELASTIC_TYPES.contains(serviceDiscoveryConfig.getType());
     }
 }

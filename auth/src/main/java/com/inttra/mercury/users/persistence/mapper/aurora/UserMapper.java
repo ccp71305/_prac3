@@ -27,6 +27,9 @@ public interface UserMapper {
     @Select(SELECT_USER + "where u.login = #{loginName}")
     User getUserByLogin(String loginName);
 
+    @Select("SELECT u.userId, u.networkParticipantId, u.login as loginName, u.password, u.userStatus, u.loginFailure FROM `User` u where u.login = #{loginName}")
+    User getUserForLogin(String loginName);
+
     @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
             "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
             "where a.NetworkParticipantId = #{id}")
@@ -67,7 +70,7 @@ public interface UserMapper {
     void addUserRole(UserRole userRole);
 
     @Update("UPDATE `User` " +
-            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, emailAddress=#{emailAddress}, secondaryEmailAddress=#{secondaryEmailAddress}, " +
+            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, secondaryEmailAddress=#{secondaryEmailAddress}, " +
             "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
             "lastModifiedBy=#{lastModifiedBy} " +
             "WHERE userId=#{userId}")
@@ -180,7 +183,7 @@ public interface UserMapper {
     @Update("Update Network.User set userStatus = 'LOCKED_OUT' where login = #{loginName} and loginFailure >= 10")
     void lockUser(String loginName);
 
-    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
+    @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
 
     @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")

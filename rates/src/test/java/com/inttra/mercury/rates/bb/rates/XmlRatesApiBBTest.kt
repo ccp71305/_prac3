@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.bb.rates
 
 import com.inttra.mercury.rates.bb.BlackBoxRule
-import com.inttra.mercury.rates.bb.functions.RatesFunctions
-import com.inttra.mercury.rates.bb.functions.toXml
+import com.inttra.mercury.rates.bb.functions.*
+import com.inttra.mercury.rates.domain.model.CanonicalRate
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.parsing.Parser
@@ -28,57 +28,89 @@ class XmlRatesApiBBTest {
             contentType(ContentType.XML)
             statusCode(200)
         }
-        assertThat(response.toXml()).isXmlEqualTo("""
-           <CanonicalRates>
-                <item>
-                    <rateOwner>
-                        <globalParentId>119</globalParentId>
-                    </rateOwner>
-                    <carrier>
-                        <id>125</id>
-                        <name>MSC</name>
-                        <inttraCompanyId>800541</inttraCompanyId>
-                        <scac>MSCU</scac>
-                    </carrier>
-                    <origin>
-                        <locationId>211076</locationId>
-                        <unloCode>BEANR</unloCode>
-                        <countryId>1863</countryId>
-                        <locationName>Antwerpen</locationName>
-                        <subdivisionName>Antwerpen</subdivisionName>
-                        <countryName>BELGIUM</countryName>
-                    </origin>
-                    <destination>
-                        <locationId>304030</locationId>
-                        <unloCode>USNYC</unloCode>
-                        <countryId>2075</countryId>
-                        <locationName>New York</locationName>
-                        <subdivisionName>New York</subdivisionName>
-                        <countryName>UNITED STATES</countryName>
-                    </destination>
-                    <effectiveFrom>2018-01-01</effectiveFrom>
-                    <effectiveUntil>2018-12-31</effectiveUntil>
-                    <serviceId>0</serviceId>
-                    <transitTimeInDays>0</transitTimeInDays>
-                    <amountOfTransshipments>0</amountOfTransshipments>
-                    <totalRate>
+        response.toJson() shouldBe """
+        <CanonicalRates>
+            <item>
+                <rateOwner>
+                    <id>119</id>
+                    <globalParentId>119</globalParentId>
+                    <name>INTTRA</name>
+                    <inttraCompanyId>1000</inttraCompanyId>
+                </rateOwner>
+                <carrier>
+                    <id>125</id>
+                    <name>MSC</name>
+                    <inttraCompanyId>800541</inttraCompanyId>
+                    <scac>MSCU</scac>
+                </carrier>
+                <origin>
+                    <locationId>211076</locationId>
+                    <unloCode>BEANR</unloCode>
+                    <countryId>1863</countryId>
+                    <locationName>Antwerpen</locationName>
+                    <subdivisionName>Antwerpen</subdivisionName>
+                    <countryName>BELGIUM</countryName>
+                </origin>
+                <destination>
+                    <locationId>304030</locationId>
+                    <unloCode>USNYC</unloCode>
+                    <countryId>2075</countryId>
+                    <locationName>New York</locationName>
+                    <subdivisionName>New York</subdivisionName>
+                    <countryName>UNITED STATES</countryName>
+                </destination>
+                <effectiveFrom>2018-01-01</effectiveFrom>
+                <effectiveUntil>2018-12-31</effectiveUntil>
+                <containerType>22G0</containerType>
+                <serviceId>0</serviceId>
+                <serviceName>TA1</serviceName>
+                <moveType>PORT_TO_PORT</moveType>
+                <transitTimeInDays>21</transitTimeInDays>
+                <amountOfTransshipments>0</amountOfTransshipments>
+                <charges>
+                    <name>Bunker Charge</name>
+                    <code>BUC</code>
+                    <cost>
+                        <amount>320.0</amount>
+                        <currency>USD</currency>
+                    </cost>
+                    <fxRate>0.0</fxRate>
+                    <included>false</included>
+                    <applicable>true</applicable>
+                </charges>
+                <charges>
+                    <name>Base Ocean Freight</name>
+                    <code>BAS</code>
+                    <cost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
-                    </totalRate>
-                    <dangerousGoodsIndicator>false</dangerousGoodsIndicator>
-                    <reeferDryUseIndicator>false</reeferDryUseIndicator>
-                    <calculationType>FIXED</calculationType>
-                    <commodityCategory>FAK</commodityCategory>
-                    <comments>string</comments>
-                    <valid>false</valid>
-                    <hashKey>119|MSCU|BEANR|USNYC|X|X|FAK|X</hashKey>
-                    <searchHashKey>119|BEANR|USNYC</searchHashKey>
-                    <searchRangeKey>2018-12-31</searchRangeKey>
-                    <version>1</version>
-                    <transshipmentAllowed>false</transshipmentAllowed>
-                </item>
-            </CanonicalRates>
-        """)
+                    </cost>
+                    <rateBasis>CONTAINER</rateBasis>
+                    <fxRate>0.0</fxRate>
+                    <included>false</included>
+                    <applicable>true</applicable>
+                </charges>
+                <dangerousGoodsIndicator>false</dangerousGoodsIndicator>
+                <reeferDryUseIndicator>false</reeferDryUseIndicator>
+                <calculationType>FIXED</calculationType>
+                <commodityCategory>FAK</commodityCategory>
+                <nacCustomer>
+                    <name>Siemex Solutions HQ</name>
+                    <inttraCompanyId>4567</inttraCompanyId>
+                </nacCustomer>
+                <includedCommodities>Boats</includedCommodities>
+                <includedCommodities>Clay</includedCommodities>
+                <includedCommodities>Cotton</includedCommodities>
+                <excludedCommodities>Hazardous Fertilizers</excludedCommodities>
+                <comments>string</comments>
+                <hashKey>119|MSCU|BEANR|USNYC|TA1|X|FAK|22G0</hashKey>
+                <searchHashKey>119|BEANR|USNYC</searchHashKey>
+                <searchRangeKey>2018-12-31</searchRangeKey>
+                <version>1</version>
+                <transshipmentAllowed>false</transshipmentAllowed>
+            </item>
+        </CanonicalRates>
+        """.fromXml(Array<CanonicalRate>::class.java).toJson()
     }
 
     private fun createRates(from: String = "BEANR", to: String = "USNYC"): String {
@@ -96,19 +128,10 @@ class XmlRatesApiBBTest {
                 <rate:EffectiveUntil>2018-12-31</rate:EffectiveUntil>
                 <rate:Carrier>
                     <!--Optional:-->
-                    <rate:Name>Mediterian Shipping Company</rate:Name>
-                    <!--Optional:-->
-                    <rate:InttraCompanyId>454545</rate:InttraCompanyId>
-                    <rate:Alias>MSC</rate:Alias>
-                    <!--Optional:-->
                     <rate:Scac>MSCU</rate:Scac>
                 </rate:Carrier>
                 <rate:RateOwner>
-                    <!--Optional:-->
-                    <rate:Name>Worldwide NVO</rate:Name>
-                    <!--Optional:-->
-                    <rate:InttraCompanyId>4567</rate:InttraCompanyId>
-                    <rate:Alias>ABCD1</rate:Alias>
+                    <rate:InttraCompanyId>1000</rate:InttraCompanyId>
                 </rate:RateOwner>
                 <!--Optional:-->
                 <rate:NetworkParticipantsWithViewRights>

@@ -204,13 +204,12 @@ public class StagedPortPairProcessor {
      * @param scac - Scac code of the carrier to be processed
      * @throws Exception - Exception is thrown on error
      */
-    public void process(String scac) throws Exception {
+    public void process(String scac, String processDate) throws Exception {
         try {
             if (Strings.isNullOrEmpty(scac)) {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             log.info("OS Staging - Started");
-            final String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
             final String stagingTempFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingTempPath();

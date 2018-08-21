@@ -24,8 +24,13 @@ public interface PTUIUserMapper {
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
 
-    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LU.MIGRATED = 0")
     PTUIUserDetails getUserDetailsByLogin(String loginName);
+
+    @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, " +
+            "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, LU.COMPANY_ID as inttraCompanyId " +
+            "FROM Network.LEGACY_USERS LU  where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
+    List<PTUIUserDetails> getUserForLogin(String loginName);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
     PTUIUserDetails getUserDetailsById(int userId);
@@ -68,7 +73,7 @@ public interface PTUIUserMapper {
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'LKD' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LOGIN_FAILURE >= 10")
     void lockUser(String loginName);
 
-    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM', LOGIN_FAILURE = 0, USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
 
     @SelectProvider(type = PTUIUserSearchSQLBuilder.class, method = "buildUserSearchQuery")
@@ -84,7 +89,7 @@ public interface PTUIUserMapper {
     void insertUser(User user);
 
     @Update("UPDATE Network.LEGACY_USERS " +
-            "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, EMAIL_ADDRESS=#{emailAddress}, " +
+            "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, " +
             "PRIMARY_PHONE=#{primaryPhone}, MOBILE_PHONE=#{mobilePhone}, FAX=#{fax}, PREFERRED_LANGUAGE=#{preferredLanguage} " +
             "WHERE USER_ID=#{legacyUserId}")
     void updateUser(User user);

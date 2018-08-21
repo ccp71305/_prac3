@@ -32,7 +32,7 @@ dynamoDbConfig:
   sseEnabled: true
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -107,14 +107,13 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - auth-prod            # Optional. Defaults to (empty)
+        - auth:prod            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       excludes:
         - ch.qos
         - org.eclipse
         - p75
         - p999
-      prefix: inttra.prod.auth   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).

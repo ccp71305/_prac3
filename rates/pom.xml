@@ -456,7 +456,7 @@
                         <apiSource>
                             <springmvc>false</springmvc>
                             <locations>
-                                <location>com.inttra.mercury.rates</location>
+                                <location>com.inttra.mercury.rates.resources</location>
                             </locations>
                             <basePath>/rates</basePath>
                             <schemes>https</schemes>
@@ -466,7 +466,7 @@
                             </info>
                             <swaggerDirectory>${project.build.outputDirectory}/</swaggerDirectory>
                             <swaggerFileName>rates-1.0</swaggerFileName>
-                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
+                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.JaxrsReader</swaggerApiReader>
                         </apiSource>
                     </apiSources>
                 </configuration>

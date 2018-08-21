@@ -10,6 +10,7 @@ import com.inttra.mercury.rates.resources.response.RatesSearchResponse;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.validator.valuehandling.UnwrapValidatedValue;
 
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -44,8 +45,8 @@ public class RateSearchResource {
             @Context SecurityContext securityContext,
             @NotNull @QueryParam("origin") String originUnloc,
             @NotNull @QueryParam("destination") String destinationUnloc,
-            @NotNull @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
-            @NotNull @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
+            @UnwrapValidatedValue @NotNull @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
+            @UnwrapValidatedValue @NotNull @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
         RateOwnerContext context = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
         List<CanonicalRate> rates = rateSearchService.search(context, originUnloc, destinationUnloc, effectiveFrom.get(), effectiveUntil.get());
         return RatesSearchResponse.builder()

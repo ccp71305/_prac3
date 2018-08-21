@@ -12,7 +12,14 @@ import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssocia
 import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
@@ -59,15 +66,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<ScheduleService>() {
             @Mock
             Geography getSearchPortAsGeography(Map<String, Object> queryParams,
-                    String searchPortType) {
+                                               String searchPortType) {
                 return new Geography();
             }
         };
         new MockUp<ScheduleService>() {
             @Mock
             void addSearchLocations(Map<String, Object> queryParams,
-                    Geography geography,
-                    String searchPortType) {
+                                    Geography geography,
+                                    String searchPortType) {
             }
         };
 
@@ -106,15 +113,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<ScheduleService>() {
             @Mock
             Geography getSearchPortAsGeography(Map<String, Object> queryParams,
-                    String searchPortType) {
+                                               String searchPortType) {
                 return new Geography();
             }
         };
         new MockUp<ScheduleService>() {
             @Mock
             void addSearchLocations(Map<String, Object> queryParams,
-                    Geography geography,
-                    String searchPortType) {
+                                    Geography geography,
+                                    String searchPortType) {
                 return;
             }
         };
@@ -143,15 +150,15 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<ScheduleService>() {
             @Mock
             Geography getSearchPortAsGeography(Map<String, Object> queryParams,
-                    String searchPortType) {
+                                               String searchPortType) {
                 return new Geography();
             }
         };
         new MockUp<ScheduleService>() {
             @Mock
             void addSearchLocations(Map<String, Object> queryParams,
-                    Geography geography,
-                    String searchPortType) {
+                                    Geography geography,
+                                    String searchPortType) {
                 return;
             }
         };
@@ -241,8 +248,8 @@ public class ScheduleServiceMockUp extends MockUpBase {
 
             @Mock
             List<Map> handleCarrierResourceCompletionException(int index,
-                    List<ServiceDiscoveryConfig> serviceDiscoveryApis,
-                    Map<String, Object> queryParams, ExecutorService executorService) {
+                                                               List<ServiceDiscoveryConfig> serviceDiscoveryApis,
+                                                               Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
             }
         };
@@ -258,7 +265,7 @@ public class ScheduleServiceMockUp extends MockUpBase {
         new MockUp<ScheduleService>() {
             @Mock
             <T> List<T> exchange(Invocation inv, ServiceDiscoveryConfig serviceDiscoveryRTO,
-                    Class<T> responseClass) {
+                                 Class<T> responseClass) {
                 System.out.println("invocation index -> " + inv.getInvocationIndex());
                 if (inv.getInvocationIndex() == 0) {
                     throw new MercuryUuidException();
@@ -269,8 +276,8 @@ public class ScheduleServiceMockUp extends MockUpBase {
 
             @Mock
             List<Map> handleCarrierResourceCompletionException(int index,
-                    List<ServiceDiscoveryConfig> serviceDiscoveryApis,
-                    Map<String, Object> queryParams, ExecutorService executorService) {
+                                                               List<ServiceDiscoveryConfig> serviceDiscoveryApis,
+                                                               Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
             }
         };
@@ -291,8 +298,8 @@ public class ScheduleServiceMockUp extends MockUpBase {
 
             @Mock
             List<Map> handleCarrierResourceCompletionException(int index,
-                    List<ServiceDiscoveryConfig> serviceDiscoveryApis,
-                    Map<String, Object> queryParams, ExecutorService executorService) {
+                                                               List<ServiceDiscoveryConfig> serviceDiscoveryApis,
+                                                               Map<String, Object> queryParams, ExecutorService executorService) {
                 return buildResponseList();
             }
         };

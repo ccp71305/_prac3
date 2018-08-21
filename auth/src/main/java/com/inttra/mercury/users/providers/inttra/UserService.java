@@ -24,8 +24,11 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.net.MalformedURLException;
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -317,40 +320,52 @@ public class UserService {
     }
 
     public boolean checkOFACHit(User user, String requestingPrincipalId) {
-        if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
-            UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
-            if (null == userOfacStatus) {
-                userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
-                        .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                        .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
-            } else {
-                if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
-                    tokenService.invalidateActiveOTTForUser(user.getUserId());
+        try {
+            if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
+                tokenService.invalidateActiveOTTForUser(user.getUserId());
+                if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
+                    suspendUser(user.getLoginName());
+                }
+                UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+                if (null == userOfacStatus) {
+                    userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
+                            .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                            .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
                 } else {
-                    if (!USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
-                        suspendUser(user.getLoginName());
+                    userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
+                    userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                    userOfacStatus.setLastModifiedDateUtc(new Date());
+                    userDao.updateUserOfacStatus(userOfacStatus);
+                }
+                throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+            } else {
+                UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+                if (null != userOfacStatus) {
+                    userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                    userOfacStatus.setLastModifiedDateUtc(new Date());
+                    if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
+                        userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+                        userDao.updateUserOfacStatus(userOfacStatus);
+                    } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
+                        userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
+                        userDao.updateUserOfacStatus(userOfacStatus);
                     }
                 }
-                userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
-                userOfacStatus.setLastModifiedBy(requestingPrincipalId);
-                userOfacStatus.setLastModifiedDateUtc(new Date());
-                userDao.updateUserOfacStatus(userOfacStatus);
+                return false;
             }
-            throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-        } else {
+        } catch (MalformedURLException | RemoteException ex) {
             UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
             if (null != userOfacStatus) {
                 userOfacStatus.setLastModifiedBy(requestingPrincipalId);
                 userOfacStatus.setLastModifiedDateUtc(new Date());
-                if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
-                    userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
-                    userDao.updateUserOfacStatus(userOfacStatus);
-                } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
-                    userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
-                    userDao.updateUserOfacStatus(userOfacStatus);
-                }
+                userOfacStatus.setOfacStatus(OfacStatusType.OFAC_CHECK_ERROR);
+                userDao.updateUserOfacStatus(userOfacStatus);
+            } else {
+                userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
+                        .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                        .ofacStatus(OfacStatusType.OFAC_CHECK_ERROR).lastModifiedBy(requestingPrincipalId).build());
             }
-            return false;
+            throw new WebApplicationException("User OFAC Check Error", Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -377,7 +392,7 @@ public class UserService {
         List<String> migratedModules = getMigratedModulesForCompany(companyId);
         Set<String> roles;
 
-        if (migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) {
+        if ((migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) || (INTTRA_COMPANY_ID.equals(companyId))) {
             List<String> companyFunctions = getUserCompanyFunctions(companyId);
             if (companyFunctions != null && companyFunctions.size() > 0
                     && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
@@ -495,9 +510,7 @@ public class UserService {
 
     public void sendMigrationEmail(User newUser) {
         Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
-
         String landingPage = determineLandingPage(newUser);
-
         String activationLink = activateLink + "?token=" + token.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
 
@@ -507,11 +520,8 @@ public class UserService {
     }
 
     public void sendActivationEmail(User newUser) {
-        System.out.println(newUser);
         Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
-
         String landingPage = determineLandingPage(newUser);
-
         String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
 
@@ -568,28 +578,45 @@ public class UserService {
         return landingPage;
     }
 
-
     public User validateUserLogin(String loginName, String password) {
-        User user = userDao.getUserbyLogin(loginName);
+        User user = userDao.getUserForLogin(loginName);
+        validateLogin(loginName, password, user);
+
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        return setUserEntitlementsAndRoles(user);
+    }
+
+    public User validateLogin(String loginName, String password) {
+        return validateLogin(loginName, password, userDao.getUserbyLogin(loginName));
+    }
+
+    private User validateLogin(String loginName, String password, User user) {
         if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
             if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
                     || (user.getLoginFailure() >= 10)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
+            Boolean passwordMatch;
             try {
-                System.out.println(password + " " + user.getPassword());
-                if (cryptoLib.verifyHash(password, user.getPassword())) {
-                    resetLoginFailCounter(loginName);
-                    return user;
-                } else {
-                    incrementLoginFailCounterAndLockUser(loginName);
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
+                 passwordMatch = cryptoLib.verifyHash(password, user.getPassword());
             } catch (Exception e) {
                 log.error("Crypto Lib Exception", e);
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
+
+            if (passwordMatch) {
+                if (user.getLoginFailure() > 0) {
+                    resetLoginFailCounter(loginName);
+                }
+                return user;
+            } else {
+                incrementLoginFailCounterAndLockUser(loginName);
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }

@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptio
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
+import com.inttra.mercury.oceanschedules.resources.CarrierResource;
 import com.inttra.mercury.oceanschedules.resources.ProgressiveRenderTestResource;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
@@ -18,7 +19,6 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
-import com.inttra.mercury.oceanschedules.resources.CarrierResource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

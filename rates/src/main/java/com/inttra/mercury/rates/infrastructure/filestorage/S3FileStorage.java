@@ -6,7 +6,7 @@ import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.FileStorage;
+import com.inttra.mercury.rates.infrastructure.FileStorage;
 import com.inttra.mercury.rates.infrastructure.retryer.RetryablePredicate;
 
 import java.io.BufferedReader;

@@ -70,7 +70,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @JsonProperty
     private String inttraReference;
-
+    
     @JsonProperty
     @Valid
     private BookingResponseType bookingResponseType;
@@ -78,6 +78,10 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @JsonProperty
     private String carrierReferenceNumber;
+    
+    @Valid
+    @JsonProperty
+    private String originalCarrierReferenceNumber;
 
     @JsonProperty
     @Valid
@@ -177,6 +181,10 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @JsonProperty
     private List<Equipment> equipments = new ArrayList<>();
+    
+    @Valid
+    @JsonProperty
+    private Boolean split;
 
     @DynamoDBIgnore
     @JsonIgnore

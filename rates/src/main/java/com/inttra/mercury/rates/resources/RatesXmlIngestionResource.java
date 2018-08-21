@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.resources;
 
 
 import com.inttra.mercury.rates.api.v1.Rates;
-import com.inttra.mercury.rates.application.RateApplicationService;
+import com.inttra.mercury.rates.application.RateApiService;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
@@ -24,12 +24,12 @@ import java.util.List;
 @Api(value = "Rates Xml Ingestion API")
 public class RatesXmlIngestionResource {
     private final RateOwnerContextFactory rateOwnerContextFactory;
-    private final RateApplicationService rateApplicationService;
+    private final RateApiService rateApiService;
 
     @Inject
-    public RatesXmlIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApplicationService rateApplicationService) {
+    public RatesXmlIngestionResource(RateOwnerContextFactory rateOwnerContextFactory, RateApiService rateApiService) {
         this.rateOwnerContextFactory = rateOwnerContextFactory;
-        this.rateApplicationService = rateApplicationService;
+        this.rateApiService = rateApiService;
     }
 
     @POST
@@ -37,6 +37,6 @@ public class RatesXmlIngestionResource {
     @Consumes(MediaType.APPLICATION_XML)
     public List<CanonicalRate> importXmlRates(@Context SecurityContext securityContext, Rates rates) {
         RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-        return rateApplicationService.saveRates(rateOwnerContext, rates.getRateItem());
+        return rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
     }
 }

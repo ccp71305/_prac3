@@ -41,9 +41,8 @@ public class TranslatorService {
      * @return a list of translated schedule objects
      */
     public List<Schedule> translateCarrierSchedules(ServiceDiscoveryConfig serviceDiscoveryConfig, List<Map> scheduleData) {
-        List<Schedule> translatedSchedules = null;
-        String owner = serviceDiscoveryConfig.getOwner();
-        if (INTTRA.getOwner().equals(owner)) {
+        List<Schedule> translatedSchedules;
+        if (INTTRA.getOwner().equals(serviceDiscoveryConfig.getOwner())) {
             translatedSchedules = elasticSearchScheduleTranslator.translate(elasticSearchScheduleTranslator.extractPayloadResults(scheduleData));
             replaceCarrierIdWithScacCodes(translatedSchedules, serviceDiscoveryConfig.getCarrierDataMapping());
         } else {
@@ -56,11 +55,6 @@ public class TranslatorService {
                 throw new MercuryOSServiceException(MER_OSSVC_EX.SCHEDULE_TRANSLATOR_NOT_AVAILABLE);
             }
         }
-        if (translatedSchedules == null) {
-            log.info("Translated 0 schedules from source owner " + owner);
-        } else {
-            log.info("Translated " + translatedSchedules.size() + " schedules from source owner " + owner);
-        }
         return translatedSchedules;
     }
 
@@ -72,7 +66,7 @@ public class TranslatorService {
      * @param carrierToCarrierDataMapping
      */
     private void replaceCarrierIdWithScacCodes(List<Schedule> scheduleData,
-            Map<String, CarrierData> carrierToCarrierDataMapping) {
+                                               Map<String, CarrierData> carrierToCarrierDataMapping) {
         if (null != scheduleData && null != carrierToCarrierDataMapping) {
             scheduleData.stream().forEach((Schedule schedule) -> {
                 String carrierId = schedule.getScac();

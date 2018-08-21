@@ -1,0 +1,59 @@
+companyNameToId:
+  AGILITY LOGISTICS: 5000
+
+chargeCodeToDescription:
+  ASD: Algerian Stamp Destination
+  ASO: Algerian Stamp Origin
+  CFD: Congestion Fee Destination
+  IHE: Inland Haulage Export
+  IHI: Inland Haulage Import
+  IMO: Dangerous Cargo add on
+  SOC: Shipper's own container
+
+containerCodeToInttraCode:
+  20T5: 20T5
+  22G0: 22G0
+  22H0: 22H0
+  22K2: 22K2
+  42R1: 40DRY
+  45R1: 40HREF
+  4EG0: 40HDRY
+  L5G0: 45HDRY
+
+locationToUnlocCode:
+  AEAMN: AEAJM
+  AEAUH: AEAUH
+  AWAGU: AWORJ
+  BBBOW: BBBGI
+  BDCGP: BDCGP
+  BDDAC: BDDAC
+  BE5ZT: BEAAT
+  BEANT: BEANR
+  BEAUI: BEAVL
+  BEDEU: BEDEG
+  BEMEE: BEMEH
+  BEWBK: BEWLB
+  BEZEE: BEZEE
+  BGBOJ: BGBOJ
+  BGVAR: BGVAR
+  BHBAH: BHBAH
+  BJCOO: BJCOO
+  BNMUP: BNMUA
+  BR6D3: BRPEC
+  BRA4A: BRITJ
+  BRA5T: BRSFS
+  BRB3G: BRSUA
+  BRCMB: BRCOL
+  BRFOR: BRFOR
+  BRIOA: BRIOA
+  BRMAO: BRMAO
+  BRNAV: BRNVT
+  BRPNG: BRPNG
+  BRRIG: BRRIG
+  BRRIO: BRRIO
+  BRRSH: BRIGI
+  ZAPLZ: ZAPLZ
+  ZMIXF: ZMLUN
+  ZWBUL: ZWBUQ
+  ZWHAR: ZWHRE
+

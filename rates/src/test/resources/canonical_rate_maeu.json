@@ -1,0 +1,160 @@
+{
+  "rateOwner": {
+    "id": 119,
+    "globalParentId": 119,
+    "name": "INTTRA",
+    "inttraCompanyId": 1000
+  },
+  "carrier": {
+    "id": 120,
+    "name": "MAERSK LINE",
+    "inttraCompanyId": 800000,
+    "scac": "MAEU"
+  },
+  "origin": {
+    "locationId": 304030,
+    "locationName": "New York",
+    "subdivisionName": "New York",
+    "countryId": 2075,
+    "countryName": "UNITED STATES",
+    "unloCode": "USNYC"
+  },
+  "destination": {
+    "locationId": 211076,
+    "locationName": "Antwerpen",
+    "subdivisionName": "Antwerpen",
+    "countryId": 1863,
+    "countryName": "BELGIUM",
+    "unloCode": "BEANR"
+  },
+  "contractNumber": "string",
+  "contractAmendmentVersion": "string",
+  "effectiveFrom": "2018-05-18",
+  "effectiveUntil": "2018-06-18",
+  "containerType": "40B2",
+  "containerTypeDescription": "40 Dry Bulk (40B2)",
+  "serviceId": 221,
+  "serviceName": "Ocean 1",
+  "tradeLane": "NA-EU",
+  "moveType": "PORTTOPORT",
+  "moveTypeDescription": "Port to Port",
+  "transitTimeInDays": 29,
+  "amountOfTransshipments": 0,
+  "totalRate": {
+    "amount": 3188.0,
+    "currency": "USD"
+  },
+  "baseRate": {
+    "amount": 3100.0,
+    "currency": "USD"
+  },
+  "charges": [
+    {
+      "name": "Base Ocean Freight",
+      "code": "BAS",
+      "cost": {
+        "amount": 3100.0,
+        "currency": "USD"
+      },
+      "rateBasis": "CONTAINER",
+      "fxRate": 1.0,
+      "baseCurrencyCost": {
+        "amount": 3100.0,
+        "currency": "USD"
+      },
+      "applicable": true,
+      "included": false
+    },
+    {
+      "name": "Bunker Adjustment",
+      "code": "BAF",
+      "cost": {
+        "amount": 0.0,
+        "currency": "USD"
+      },
+      "rateBasis": "CONTAINER",
+      "fxRate": 1.0,
+      "baseCurrencyCost": {
+        "amount": 0.0,
+        "currency": "USD"
+      },
+      "applicable": true,
+      "included": true
+    },
+    {
+      "name": "Chassis Charge",
+      "code": "CUC",
+      "cost": {
+        "amount": 59.83,
+        "currency": "EUR"
+      },
+      "rateBasis": "CONTAINER",
+      "fxRate": 1.1699418032,
+      "baseCurrencyCost": {
+        "amount": 69.9976180855,
+        "currency": "USD"
+      },
+      "applicable": true,
+      "included": false
+    },
+    {
+      "name": "Port Security Fee",
+      "code": "PSS",
+      "cost": {
+        "amount": 15.38,
+        "currency": "EUR"
+      },
+      "rateBasis": "CONTAINER",
+      "fxRate": 1.1699418032,
+      "baseCurrencyCost": {
+        "amount": 17.9937049332,
+        "currency": "USD"
+      },
+      "applicable": true,
+      "included": false
+    },
+    {
+      "name": "Cargo Data Declaration Charge",
+      "cost": {
+        "amount": 30.0,
+        "currency": "USD"
+      },
+      "rateBasis": "DOCUMENT",
+      "fxRate": 1.0,
+      "baseCurrencyCost": {
+        "amount": 30.0,
+        "currency": "USD"
+      },
+      "applicable": true,
+      "included": false
+    }
+  ],
+  "dangerousGoodsIndicator": false,
+  "reeferDryUseIndicator": true,
+  "rateBasis": "CONTAINER",
+  "calculationType": "FIXED",
+  "commodityCategory": "NAC",
+  "nacCustomer": {
+    "name": "Tuff Metal Shipping Co, Inc.",
+    "inttraCompanyId": 1233242,
+    "alias": "n/a"
+  },
+  "includedCommodities": [
+    "Departments Store Merchandise",
+    "Toys & Games",
+    "Furniture",
+    "Sporting Goods"
+  ],
+  "excludedCommodities": [
+  ],
+  "freeTimeExceptions": [
+  ],
+  "comments": "10 Calendar Days Equipment Detection",
+  "partiesWithViewRights": [
+  ],
+  "hashKey": "1",
+  "searchHashKey": "119|USNYC|BEANR",
+  "searchRangeKey": "2018-06-18",
+  "version": 1,
+  "transshipmentAllowed": true
+}

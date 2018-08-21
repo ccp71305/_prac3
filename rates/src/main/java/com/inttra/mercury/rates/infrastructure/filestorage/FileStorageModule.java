@@ -3,7 +3,7 @@ package com.inttra.mercury.rates.infrastructure.filestorage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.rates.FileStorage;
+import com.inttra.mercury.rates.infrastructure.FileStorage;
 
 public class FileStorageModule extends AbstractModule {
 

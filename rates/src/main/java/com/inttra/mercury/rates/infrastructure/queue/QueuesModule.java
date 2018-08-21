@@ -10,7 +10,7 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.application.RatesDynamoWriter;
+import com.inttra.mercury.rates.application.persistence.RatesDynamoWriter;
 import com.inttra.mercury.rates.application.RatesFileDispatcher;
 import com.inttra.mercury.rates.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.infrastructure.dropwizard.RatesApplicationConfig;

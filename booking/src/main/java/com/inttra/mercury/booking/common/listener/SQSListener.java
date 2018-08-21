@@ -99,10 +99,10 @@ public class SQSListener implements Listener {
     @Override
     public void startup() {
         logger.info("Listener " + getClass().getName() + " starting.");
-        ReceiveMessageRequest receiveMessageRequest = createRequestParams();
         while (!isStop()) {
             try {
                 while (!isStop()) {
+                    ReceiveMessageRequest receiveMessageRequest = createRequestParams();
                     pollAndExecute(receiveMessageRequest);
                 }
             } catch (com.amazonaws.AbortedException | InterruptedException ex) {
