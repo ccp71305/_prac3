@@ -187,9 +187,8 @@ public class BookingService {
         }
     }
 
-    public BookingResult split(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
+    BookingResult doSplit(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
 
-    	final ValidationContext context = validationService.validate(actor, contract, channel);
     	EnrichedAttributes attributes = getEnrichedAttributes(context);
 
     	if (context.hasValidationError()) {
@@ -219,7 +218,7 @@ public class BookingService {
 
     		context.setBooking(split);
 
-    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingState(), channel);
+    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), channel);
 
     		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
     				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -237,6 +236,19 @@ public class BookingService {
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit() != null && contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doConfirm(actor, contract, channel, metaData, context);
+        	
+        }
+        
+    }
+    
+    BookingResult doConfirm(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
@@ -268,6 +280,18 @@ public class BookingService {
     public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit() != null && contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doPending(actor, contract, channel, metaData, context);
+        }
+        
+    }
+    
+    public BookingResult doPending(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
@@ -298,6 +322,18 @@ public class BookingService {
     public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit() != null && contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doDecline(actor, contract, channel, metaData, context);
+        }
+        
+    }
+    
+    BookingResult doDecline(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {

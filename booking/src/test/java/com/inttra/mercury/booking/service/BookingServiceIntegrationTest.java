@@ -1076,7 +1076,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         split.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         split.setCarrierReferenceNumber(splitCarrierReferenceNumber);
         
-        BookingResult res2 = bookingService.split(carrier, split, Channel.WEB, null);
+        BookingResult res2 = bookingService.confirm(carrier, split, Channel.WEB, null);
 
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }
