@@ -17,11 +17,6 @@ public class ConditionEvaluator {
     public static final String CONDITION_BOOKING_OFFICE_COUNTRY_CODE = "CONDITION_BO_CC";
     public static final String CONDITION_BOOKERS_LOCATION_COUNTRY_CODE = "CONDITION_BL_CC";
     public static final String CONDITION_BOOKERS_LOCATION_UNLOC = "CONDITION_BL_UNLOC";
-    public static final String CONDITION_BOOKERS_INTTRACOMPANYID = "CONDITION_BK_INTTRA_ID";
-
-    public static boolean inttraCompanyIdEvaluation(String inttraCompanyId, Operator operator, List<String> configuredValues) {
-        return evaluateValue(inttraCompanyId, operator, configuredValues);
-    }
 
     public static boolean contextCodeEvaluation(String contextCode, Operator operator, List<String> contextCodes) {
         return evaluateValue(contextCode, operator, contextCodes);
@@ -81,5 +76,4 @@ public class ConditionEvaluator {
                 return false;
         }
     }
-
 }
