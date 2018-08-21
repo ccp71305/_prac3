@@ -122,6 +122,8 @@ public class BookingProcessorTaskTest {
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.CONFIRM);
         contract.setInttraReference("123456789123456");
+        contract.setSplit(false);
+
 
         //When
         Message message = mock(Message.class);
@@ -154,6 +156,7 @@ public class BookingProcessorTaskTest {
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         contract.setBookingState(BookingState.PENDING);
         contract.setInttraReference("123456789123456");
+        contract.setSplit(false);
 
         //When
         Message message = mock(Message.class);
@@ -228,6 +231,7 @@ public class BookingProcessorTaskTest {
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setInttraReference("123456789123456");
+        confirm.setSplit(false);
         
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
 
