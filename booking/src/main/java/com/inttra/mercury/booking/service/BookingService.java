@@ -211,7 +211,7 @@ public class BookingService {
     		List<BookingDetail> details = original.getDetails()
     				.stream()
     				.filter(x -> x.getState().isActive())
-    				.map(x -> newBookingDetail(x.getPayload(), attributes, context, x.getState(), splitBookingId,
+    				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
     						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel))
     				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
     				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
