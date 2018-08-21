@@ -55,17 +55,17 @@ public class PTUIUserDao {
         return mapper.listUsersOfCompany(inttraCompanyId);
     }
 
-    public void updateLastLoginDate(String loginName) {
-        mapper.updateLastLoginDate(PTUIUserDetails.builder().loginName(loginName).lastAccess(new Date()).build());
+    public void updateLastLoginDate(Integer userId) {
+        mapper.updateLastLoginDate(PTUIUserDetails.builder().userId(userId).lastAccess(new Date()).build());
     }
 
-    public void incrementLoginFailCounterAndLockUser(String loginName) {
-        mapper.incrementLoginFailCounter(loginName);
-        mapper.lockUser(loginName);
+    public void incrementLoginFailCounterAndLockUser(Integer userId) {
+        mapper.incrementLoginFailCounter(userId);
+        mapper.lockUser(userId);
     }
 
-    public void resetLoginFailCounter(String loginName) {
-        mapper.resetLoginFailCounter(loginName);
+    public void resetLoginFailCounter(Integer userId) {
+        mapper.resetLoginFailCounter(userId);
     }
 
     public void suspendUser(String loginName) {
