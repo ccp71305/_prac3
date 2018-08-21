@@ -241,16 +241,15 @@ public class BookingProcessorTask {
                                         throw new InternalException("In context: " + contextCode +
                                                 ", unrecognized message: " + responseString);
                                 }
-                            }
-                            else {
-                            if (isStructuralError) {
-                                throw new StructuralValidationException(responseString, annotations, carrierRequest);
-                            }
-                            if (!errors.isEmpty()) {
-                                throw new BookingValidationException(responseString, errors, carrierRequest, null);
-                            }
-                            //un comment once sean's Split 2nd PR is merged
-                               // applyService(carrierRequest, PartyRole.Carrier, bookingService::s, null, metaData);
+                            } else {
+                                if (isStructuralError) {
+                                    throw new StructuralValidationException(responseString, annotations, carrierRequest);
+                                }
+                                if (!errors.isEmpty()) {
+                                    throw new BookingValidationException(responseString, errors, carrierRequest, null);
+                                }
+                                //un comment once sean's Split 2nd PR is merged
+                                // applyService(carrierRequest, PartyRole.Carrier, bookingService::split, null, metaData);
                             }
                             break;
                         default:
