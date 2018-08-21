@@ -24,8 +24,8 @@ public interface PTUIUserMapper {
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
 
-    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LU.MIGRATED = 0")
-    PTUIUserDetails getUserDetailsByLogin(String loginName);
+    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
+    List<PTUIUserDetails> getUserDetailsByLogin(String loginName);
 
     @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, LU.COMPANY_ID as inttraCompanyId " +
@@ -55,25 +55,25 @@ public interface PTUIUserMapper {
     @Select("SELECT LU.USER_ID as userId from Network.LEGACY_USERS LU where LU.COMPANY_ID = #{inttraCompanyId}")
     List<Integer> listUsersOfCompany(String inttraCompanyId);
 
-    @Update("Update Network.LEGACY_USERS set LAST_ACCESS = #{lastAccess} where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set LAST_ACCESS = #{lastAccess} where USER_ID = #{userId}")
     void updateLastLoginDate(PTUIUserDetails ptuiUserDetails);
 
-    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = LOGIN_FAILURE + 1 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
-    void incrementLoginFailCounter(String loginName);
+    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = LOGIN_FAILURE + 1 where USER_ID = #{userId}")
+    void incrementLoginFailCounter(Integer userId);
 
-    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
-    void resetLoginFailCounter(String loginName);
+    @Update("Update Network.LEGACY_USERS set LOGIN_FAILURE = 0 where USER_ID = #{userId}")
+    void resetLoginFailCounter(Integer userId);
 
-    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where LOGIN_NAME = #{loginName}")
     void activateUser(String loginName);
 
-    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'SUS' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'SUS' where LOGIN_NAME = #{loginName}")
     void suspendUser(String loginName);
 
-    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'LKD' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName} and LOGIN_FAILURE >= 10")
-    void lockUser(String loginName);
+    @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'LKD' where USER_ID = #{userId} and LOGIN_FAILURE >= 10")
+    void lockUser(Integer userId);
 
-    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM', LOGIN_FAILURE = 0, USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME COLLATE utf8mb4_bin = #{loginName}")
+    @Update("Update Network.LEGACY_USERS set PASSWORD = #{newPassword}, PW_STATUS_CODE = 'PERM', LOGIN_FAILURE = 0, USER_ACCOUNT_STATUS = 'ACT' where LOGIN_NAME = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
 
     @SelectProvider(type = PTUIUserSearchSQLBuilder.class, method = "buildUserSearchQuery")
