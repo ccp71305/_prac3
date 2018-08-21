@@ -146,18 +146,20 @@ public class CanonicalPredicates {
         List<Port> ports = canonicalSchedule.getPorts();
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
-        for (Port port : ports) {
-            if (port.getPortType() != null) {
-                if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                        (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
-                    arrivalPortFlag = true;
-                }
-                if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
-                        (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
-                    departurePortFlag = true;
-                }
-                if (arrivalPortFlag && departurePortFlag) {
-                    return true;
+        if (ports != null) {
+            for (Port port : ports) {
+                if (port.getPortType() != null) {
+                    if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                            (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+                        arrivalPortFlag = true;
+                    }
+                    if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(port.getPortType()) ||
+                            (CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(port.getPortType()))) {
+                        departurePortFlag = true;
+                    }
+                    if (arrivalPortFlag && departurePortFlag) {
+                        return true;
+                    }
                 }
             }
         }
