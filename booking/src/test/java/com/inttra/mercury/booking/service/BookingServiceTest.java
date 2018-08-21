@@ -1014,6 +1014,7 @@ public class BookingServiceTest {
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getInttraReferenceNumber().equals(originalCarrierReferenceNumber)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getCarrierReferenceNumber().equals(splitCarrierReferenceNumber)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getBookingId().equals(originalBookingId)));
+    	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalInttraReferenceNumber().equals(originalInttraReference)));
     	
     	Mockito.verify(bookingDetailDao).save(Mockito.eq(splitDetails.get(0)));
     	Mockito.verify(bookingDetailDao).save(Mockito.eq(splitDetails.get(1)));
