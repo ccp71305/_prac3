@@ -23,6 +23,10 @@ public class BookingConfig extends ApplicationConfiguration {
 	private ElasticsearchConfig elasticsearchConfig;
 	
 	private boolean enableSwaggerUI = false;
+	
+	@Valid
+	@NotNull
+	private String s3ArchiveBucket;
 
 	@Valid
     @NotNull

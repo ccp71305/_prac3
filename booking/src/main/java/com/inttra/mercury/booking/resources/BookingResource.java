@@ -448,4 +448,14 @@ public class BookingResource {
 		payloads.forEach(x -> x.setZip("API"));
 		return containerTrackingService.addEvents(actor, payloads);
 	}
+	
+	@POST
+	@Path("/{inttraReferenceNumber}/s3archive")
+	@ApiOperation(value = "Archive (or re-archive) all details for a given booking to S3")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public List<String> s3Archive(@Context SecurityContext sc, @PathParam("inttraReferenceNumber") String inttraReferenceNumber) {
+		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+		return bookingService.s3Archive(actor, inttraReferenceNumber);
+	}
+
 }

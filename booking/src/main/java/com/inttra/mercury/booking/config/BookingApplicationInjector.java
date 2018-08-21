@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
+import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
@@ -86,7 +87,8 @@ public class BookingApplicationInjector extends AbstractModule {
 
         ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
+        AmazonS3 s3 = AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build();
+        bind(AmazonS3.class).toInstance(s3);
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
 
@@ -106,6 +108,8 @@ public class BookingApplicationInjector extends AbstractModule {
         }
         
         install(new ExternalWrapperModule());
+        
+        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingConfig.getS3ArchiveBucket(), s3));
     }
 
 

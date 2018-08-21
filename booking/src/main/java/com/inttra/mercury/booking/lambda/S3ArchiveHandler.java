@@ -1,14 +1,5 @@
 package com.inttra.mercury.booking.lambda;
 
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoField;
-import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
@@ -19,8 +10,22 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.util.JsonSupport;
+
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoField;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import lombok.Getter;
 
 public class S3ArchiveHandler {
 	
@@ -36,6 +41,7 @@ public class S3ArchiveHandler {
 	
 	private ObjectMapper objectMapper;
 	
+	@Getter
 	private String s3ArchiveBucket;
 	
 	private AmazonS3 s3;
@@ -65,11 +71,36 @@ public class S3ArchiveHandler {
 				String inttraReferenceNumber = dynamoDbRecord.getDynamodb().getNewImage().get("inttraReferenceNumber").getS();
 				String key = calcKey(inttraReferenceNumber, bookingId, sequenceNumber);
 				String convertedPayload = HandlerSupport.extractPayload(JsonSupport.OBJECT_MAPPER, dynamoDbRecord);
-				s3.putObject(s3ArchiveBucket, key, convertedPayload);
-				logger.info(String.format("Wrote s3://%s/%s", s3ArchiveBucket, key));
+				writeToS3(key, convertedPayload);
 			}
 		}
 		return true;
+	}
+	
+	public List<String> writeToS3(List<BookingDetail> details) {
+		List<String> keys = new ArrayList<String>();
+		if (details != null && !details.isEmpty()) {
+			for (BookingDetail detail : details) {
+				keys.add(writeToS3(detail));
+			}
+		}
+		else {
+			logger.warn(String.format("No details found for booking"));
+		}
+		return keys;
+	}
+	
+	public String writeToS3(BookingDetail bookingDetail) {
+		String key = calcKey(bookingDetail.getInttraReferenceNumber(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+		String convertedPayload = JsonSupport.toJson(objectMapper, bookingDetail.getPayload());
+		return writeToS3(key, convertedPayload);
+	}
+	
+	public String writeToS3(String key, String convertedPayload) {
+		s3.putObject(s3ArchiveBucket, key, convertedPayload);
+		String url = String.format("s3://%s/%s", s3ArchiveBucket, key);
+		logger.info(String.format("Wrote %s", url));
+		return url;
 	}
 	
 	public static final String calcKey(String inttraReferenceNumber, String bookingId, String sequenceNumber) {

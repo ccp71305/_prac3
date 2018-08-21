@@ -125,6 +125,8 @@ elasticsearchConfig:
 # uncomment to enable the Swagger UI for this environment
 #enableSwaggerUI: true
 
+s3ArchiveBucket: inttra2-qa-s3-bookingdetail-s3archive
+
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-qa-workspace
   transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_transformer_inbound
