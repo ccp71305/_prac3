@@ -23,9 +23,9 @@ public class Range {
     private Long startingValue;
 
     @DynamoDBAttribute
-    private Long endingValue;
+    private Long replenishAt;
 
     @DynamoDBAttribute
-    private boolean isActive;
+    private Long endingValue;
 
 }

@@ -27,8 +27,8 @@ public class RapidReservationDao extends DynamoDBCrudRepository<RapidReservation
         return resultList != null ? resultList : Collections.emptyList();
     }
 
-    public Optional<RapidReservationConfiguration> findByCarrierIdConditionId(String carrierId, String conditionId) {
+    public Optional<RapidReservationConfiguration> findByCarrierIdConfigId(String carrierId, String configId) {
         return this.findOne(RapidReservationConfiguration.builder()
-            .carrierId(carrierId).conditionId(conditionId).build());
+            .carrierId(carrierId).configId(configId).build());
     }
 }
