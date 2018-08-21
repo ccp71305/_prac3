@@ -78,7 +78,7 @@ public class BookingService {
     /**
      * Generate a new booking ID as a 32 character hex string without dashes.
      */
-    private String calcBookingId() {
+    static final String calcBookingId() {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
@@ -190,10 +190,69 @@ public class BookingService {
             return new BookingResult();
         }
     }
+
+    BookingResult doSplit(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+
+    	EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+    	if (context.hasValidationError()) {
+    		throw new BookingValidationException("Validation errors in split.", context.getValidationErrors(),
+    				contract, attributes);
+    	}
+
+    	Booking original = context.getBooking();
+    	if (original != null) {
+
+    		String inttraReferenceNumber = idGenerator.getUniqueId();
+    		Audit a = new Audit(actor);
+    		contract.setInttraReference(inttraReferenceNumber);
+
+    		String splitBookingId = calcBookingId();
+    		List<BookingDetail> details = original.getDetails()
+    				.stream()
+    				.filter(x -> x.getState().isActive())
+    				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
+    						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel))
+    				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
+    				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
+    				.peek(x -> x.setAudit(a))
+    				.collect(Collectors.toList());
+
+    		Booking split = new Booking(details);
+
+    		context.setBooking(split);
+
+    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), channel);
+
+    		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+    				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+    			outboundService.processOutbound(split, metaData);
+    		}
+
+    		return bookingResult;
+
+    	} else {
+    		//Ignore non-inttra bookings for now. 
+    		return ignore(BookingState.CONFIRM, original);
+    	}
+    }
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit() != null && contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doConfirm(actor, contract, channel, metaData, context);
+        	
+        }
+        
+    }
+    
+    BookingResult doConfirm(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
@@ -225,6 +284,18 @@ public class BookingService {
     public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit() != null && contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doPending(actor, contract, channel, metaData, context);
+        }
+        
+    }
+    
+    public BookingResult doPending(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
@@ -255,6 +326,18 @@ public class BookingService {
     public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit() != null && contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doDecline(actor, contract, channel, metaData, context);
+        }
+        
+    }
+    
+    BookingResult doDecline(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {

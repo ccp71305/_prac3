@@ -137,7 +137,6 @@ public class BookingResource {
         return validationService.validate((InttraPrincipal) actor, contract, calcDefaultChannel(actor));
     }
 
-
     @Timed
     @POST
     @Path("{inttraReferenceId}/confirm")
