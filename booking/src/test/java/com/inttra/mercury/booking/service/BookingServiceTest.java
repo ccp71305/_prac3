@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidati
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
+import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -166,6 +167,9 @@ public class BookingServiceTest {
 
     @Mock
     private LocationValidations requestAmendLocationValidations;
+    
+    @Mock
+    private S3ArchiveHandler s3ArchiveHandler;
 
     @BeforeMethod
     public void setup() {
@@ -188,7 +192,8 @@ public class BookingServiceTest {
                 validationService,
                 outboundService,
                 idGenerator,
-                eventLogger);
+                eventLogger,
+                s3ArchiveHandler);
     }
 
     @Test(expectedExceptions = NullPointerException.class)

@@ -8,6 +8,7 @@ import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 
+import javax.ws.rs.NotFoundException;
 import java.util.Date;
 import java.util.List;
 
@@ -17,7 +18,13 @@ public class PTUIUserDao {
     private PTUIUserMapper mapper;
 
     public PTUIUserDetails getUserDetailsForLoginName(String loginName) {
-        PTUIUserDetails ptuiUserDetails = mapper.getUserDetailsByLogin(loginName);
+        List<PTUIUserDetails> ptuiUserDetailsList = mapper.getUserDetailsByLogin(loginName);
+        if (null == ptuiUserDetailsList || ptuiUserDetailsList.size() == 0) {
+            return null;
+        }
+
+        PTUIUserDetails ptuiUserDetails = ptuiUserDetailsList.stream().filter(pud -> pud.getLoginName().equals(loginName)).findFirst().orElse(null);
+
         if (ptuiUserDetails != null && ptuiUserDetails.getNetworkParticipantId() != null) {
             Address address = mapper.getAddress(ptuiUserDetails.getNetworkParticipantId());
             ptuiUserDetails.setAddress(address);
@@ -55,17 +62,17 @@ public class PTUIUserDao {
         return mapper.listUsersOfCompany(inttraCompanyId);
     }
 
-    public void updateLastLoginDate(String loginName) {
-        mapper.updateLastLoginDate(PTUIUserDetails.builder().loginName(loginName).lastAccess(new Date()).build());
+    public void updateLastLoginDate(Integer userId) {
+        mapper.updateLastLoginDate(PTUIUserDetails.builder().userId(userId).lastAccess(new Date()).build());
     }
 
-    public void incrementLoginFailCounterAndLockUser(String loginName) {
-        mapper.incrementLoginFailCounter(loginName);
-        mapper.lockUser(loginName);
+    public void incrementLoginFailCounterAndLockUser(Integer userId) {
+        mapper.incrementLoginFailCounter(userId);
+        mapper.lockUser(userId);
     }
 
-    public void resetLoginFailCounter(String loginName) {
-        mapper.resetLoginFailCounter(loginName);
+    public void resetLoginFailCounter(Integer userId) {
+        mapper.resetLoginFailCounter(userId);
     }
 
     public void suspendUser(String loginName) {

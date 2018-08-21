@@ -68,30 +68,6 @@ public class PTUIUserService {
         return buildUserFromLegacyUser(ptuiUserDetails);
     }
 
-    public PTUIUserDetails validateUserLogin(String loginName, String password) {
-        PTUIUserDetails ptuiUserDetails = ptuiUserDao.getUserDetailsForLoginName(loginName);
-        if (ptuiUserDetails != null && !(Strings.isNullOrEmpty(ptuiUserDetails.getPassword()))) {
-            if ((!ptuiUserDetails.getUserAccountStatus().equals(LEGACY_USER_STATUS_ACTIVE))
-                    || (ptuiUserDetails.getLoginFailure() >= 10)
-                    || ptuiUserDetails.getMigrated()) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-
-            boolean passwordMatch = false;
-
-            try {
-                passwordMatch = MD5Util.generateDigest(password).equals(ptuiUserDetails.getPassword());
-            } catch (Exception e) {
-                log.error("MD5 Parse Exception", e);
-                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-            }
-
-            return resetLoginFailureCounter(loginName, ptuiUserDetails, passwordMatch);
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-    }
-
     public PTUIUserDetails validateLogin(String loginName, String password) {
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getUserForLogin(loginName);
 
@@ -127,11 +103,11 @@ public class PTUIUserService {
     private PTUIUserDetails resetLoginFailureCounter(String loginName, PTUIUserDetails ptuiUserDetails, boolean passwordMatch) {
         if (passwordMatch) {
             if (ptuiUserDetails.getLoginFailure() > 0) {
-                resetLoginFailCounter(loginName);
+                resetLoginFailCounter(ptuiUserDetails.getUserId());
             }
             return ptuiUserDetails;
         } else {
-            incrementLoginFailCounterAndLockUser(loginName);
+            incrementLoginFailCounterAndLockUser(ptuiUserDetails.getUserId());
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
@@ -213,16 +189,16 @@ public class PTUIUserService {
         return userAccountStatus;
     }
 
-    public void setLastLogin(String loginName) {
-        ptuiUserDao.updateLastLoginDate(loginName);
+    public void setLastLogin(Integer userId) {
+        ptuiUserDao.updateLastLoginDate(userId);
     }
 
-    private void incrementLoginFailCounterAndLockUser (String loginName) {
-        ptuiUserDao.incrementLoginFailCounterAndLockUser(loginName);
+    private void incrementLoginFailCounterAndLockUser (Integer userId) {
+        ptuiUserDao.incrementLoginFailCounterAndLockUser(userId);
     }
 
-    private void resetLoginFailCounter(String loginName) {
-        ptuiUserDao.resetLoginFailCounter(loginName);
+    private void resetLoginFailCounter(Integer userId) {
+        ptuiUserDao.resetLoginFailCounter(userId);
     }
 
     public void suspendUser(String loginName) {

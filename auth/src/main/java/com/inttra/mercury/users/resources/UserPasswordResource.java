@@ -137,7 +137,7 @@ public class UserPasswordResource {
             }
             User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
             if (user.isLegacyUser()) {
-                ptuiUserService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
+                ptuiUserService.validateLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
                 ptuiUserService.setPassword(changePasswordRequest);
             } else {
                 userService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());

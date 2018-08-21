@@ -25,7 +25,7 @@ database:
   # Connection pool Settings
   initialSize: 5
   minSize: 5
-  maxSize: 35
+  maxSize: 50
 
 dynamoDbConfig:
   environment: inttra2_stress_auth
