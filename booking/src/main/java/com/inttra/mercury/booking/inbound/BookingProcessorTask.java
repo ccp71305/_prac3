@@ -200,7 +200,7 @@ public class BookingProcessorTask {
                                 continue;
                             }
                             log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
-                            if (carrierRequest.getBookingState() != null && !carrierRequest.getSplit()) {
+                            if (carrierRequest.getBookingState() != null) {
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
                                         //Throw error for struct validations
@@ -241,15 +241,6 @@ public class BookingProcessorTask {
                                         throw new InternalException("In context: " + contextCode +
                                                 ", unrecognized message: " + responseString);
                                 }
-                            } else {
-                                if (isStructuralError) {
-                                    throw new StructuralValidationException(responseString, annotations, carrierRequest);
-                                }
-                                if (!errors.isEmpty()) {
-                                    throw new BookingValidationException(responseString, errors, carrierRequest, null);
-                                }
-                                //un comment once sean's Split 2nd PR is merged
-                                // applyService(carrierRequest, PartyRole.Carrier, bookingService::split, null, metaData);
                             }
                             break;
                         default:
