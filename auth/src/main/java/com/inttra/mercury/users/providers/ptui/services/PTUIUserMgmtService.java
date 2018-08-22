@@ -68,14 +68,14 @@ public class PTUIUserMgmtService {
         if (user.getLegacyRoles() != null) {
             user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
         }
-        
+
+        ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
+
         String loginName = user.getCompanyId() + "_" + user.getLoginName();
         if (loginName.length() > 59) {
             loginName = loginName.substring(59);
         }
-
-        ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
 
         PTUIRequest ptuiRequest = PTUIRequest
                 .builder().userCreateRequest(
