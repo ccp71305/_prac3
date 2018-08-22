@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.inbound.confirmation.types;
 
-public enum BCSplitReason {
+public enum SplitReason {
     Documentation,
     ContainersRolled,
     PerContainerRelease

@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -153,6 +154,10 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> carrierReasonForChange = new ArrayList<>();
+
+    @Valid
+    @JsonProperty
+    private Split splitDetails;
 
     @Valid
     @JsonProperty
