@@ -2,8 +2,10 @@ package com.inttra.mercury.rates.application.validation;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.application.validation.validators.ContainerTypeValidator;
 import com.inttra.mercury.rates.application.validation.validators.EffectiveDatesValidator;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.infrastructure.external.ContainerType;
 import com.inttra.mercury.rates.infrastructure.external.Geography;
 import com.inttra.mercury.rates.application.validation.validators.CarrierValidator;
 import com.inttra.mercury.rates.application.validation.validators.LocationValidator;
@@ -23,9 +25,12 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
     private final CarrierValidator carrierValidator;
     private final EffectiveDatesValidator effectiveDatesValidator;
     private final LocationValidator locationValidator;
+    private final ContainerTypeValidator containerTypeValidator;
 
     @Inject
-    public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator, EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator) {
+    public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator,
+                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator, ContainerTypeValidator containerTypeValidator) {
+        this.containerTypeValidator = containerTypeValidator;
         this.rateOwnerValidator = rateOwnerValidator;
         this.carrierValidator = carrierValidator;
         this.effectiveDatesValidator = effectiveDatesValidator;
@@ -38,9 +43,10 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<NetworkParticipant> carrierResult = carrierValidator.validate(value.getCarrier());
         Result<Geography> originResult = locationValidator.validate(value.getOrigin());
         Result<Geography> destinationResult = locationValidator.validate(value.getDestination());
+        Result<ContainerType> containerTypeResult = containerTypeValidator.validate(value.getContainerType());
         Result<Void> effectivePeriod = effectiveDatesValidator.validate(value);
 
-        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult, destinationResult, effectivePeriod);
+        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult, destinationResult, containerTypeResult, effectivePeriod);
         boolean valid = allResults.stream()
                 .allMatch(Result::isSuccess);
         if (valid) {
@@ -48,6 +54,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .rateOwner(rateOwnerResult.get())
                     .carrier(carrierResult.get())
                     .origin(originResult.get())
+                    .containerType(containerTypeResult.get())
                     .destination(destinationResult.get())
                     .build();
             return Result.success(rateDataValidated);

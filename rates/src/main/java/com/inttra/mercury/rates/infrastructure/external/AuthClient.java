@@ -26,7 +26,7 @@ public class AuthClient {
     private final Client jerseyClient;
     private final ServiceDefinition authService;
     private Token token;
-    private final Retryer<Token> retryer = RetryerFactory.tokenRetryer(RETRYER_MESSAGE);
+    private final Retryer<Token> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
 
     @Inject
     public AuthClient(final Client jerseyClient,

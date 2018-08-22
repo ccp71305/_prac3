@@ -109,6 +109,7 @@ public class CanonicalRate implements RateOwnerSpecific {
         carrier = Carrier.fromParticipant(validData.getCarrier());
         origin = CanonicalLocation.fromGeography(validData.getOrigin());
         destination = CanonicalLocation.fromGeography(validData.getDestination());
+        containerTypeDescription = validData.getContainerType().getShortDescription();
     }
 
     public void onRateRejected(List<String> reasons) {

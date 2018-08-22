@@ -1,0 +1,110 @@
+package com.inttra.mercury.rates.infrastructure.external;
+
+import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.rest.ServiceLocator;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.ExpectedException;
+import org.junit.runner.RunWith;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mock;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MediaType;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+
+@RunWith(MockitoJUnitRunner.class)
+public class ContainerTypeServiceClientTest {
+
+    private static final String AUTH_PATH = "/some/uri";
+    private static final String CLIENT_ID = "clientId";
+    private static final String TOKEN_TYPE = "Bearer";
+
+    @Mock
+    private Client client;
+
+    @Mock
+    private ServiceLocator serviceLocator;
+
+    @Mock
+    private AuthClient authClient;
+
+    @Mock
+    private Invocation.Builder invocation;
+
+    @Rule
+    public ExpectedException expectedEx = ExpectedException.none();
+
+    private ContainerTypeServiceClient containerClient;
+
+    @Before
+    public void setUp() {
+        final ServiceDefinition service = new ServiceDefinition("auth", AUTH_PATH);
+        given(serviceLocator.findService(any())).willReturn(Optional.of(service));
+        containerClient = new ContainerTypeServiceClient(client, serviceLocator, authClient);
+        given(authClient.getToken()).willReturn(createToken());
+
+        //Jersey mocks
+        final WebTarget webTarget = mock(WebTarget.class);
+        given(client.target(anyString())).willReturn(webTarget);
+        given(webTarget.queryParam(anyString(), any())).will(InvocationOnMock::getMock);
+        given(webTarget.request(ArgumentMatchers.<MediaType>any())).willReturn(invocation);
+        given(invocation.header(any(), any())).will(InvocationOnMock::getMock);
+    }
+
+    @Test
+    public void shouldReturnNewTokenForNullOrInvalidOne() {
+        // given
+        final ContainerType ct1 = createContainerType(1, "20G1");
+        final ContainerType ct2 = createContainerType(2, "20G2");
+        given(invocation.get(any(GenericType.class))).willReturn(ImmutableList.of(ct1, ct2));
+
+        // when
+        final Optional<ContainerType> npOpt = containerClient.getContainerType("20G1");
+
+        // then
+        assertThat(npOpt).isPresent().hasValue(ct1);
+    }
+
+    @Test
+    public void getNetworkParticipantByInttraCompanyId_shouldReturnEmptyOptional() {
+        // given
+        given(invocation.get(any(GenericType.class))).willThrow(NotFoundException.class);
+
+        //when//then
+        assertThatThrownBy(() -> containerClient.getContainerType("20G1"))
+                .isInstanceOf(RuntimeException.class);
+    }
+
+    private Token createToken() {
+        final Token token = new Token();
+        token.setClientId(CLIENT_ID);
+        token.setTokenType(TOKEN_TYPE);
+        return token;
+    }
+
+    private ContainerType createContainerType(final int id, String typeCode) {
+        return ContainerType.builder()
+                .id(id)
+                .typeCode(typeCode)
+                .groupCode(typeCode)
+                .shortDescription("Description: " + typeCode)
+                .build();
+    }
+}

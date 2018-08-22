@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public final class RetryerFactory {
 
-    public static <T> Retryer<T> tokenRetryer(String errorMessage) {
+    public static <T> Retryer<T> httpRetryer(String errorMessage) {
         return RetryerBuilder.<T>newBuilder()
                 .retryIfExceptionOfType(IOException.class)
                 .retryIfRuntimeException()
