@@ -70,7 +70,7 @@ public class PTUIUserMgmtService {
         }
 
         ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).build();
+                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
 
         String loginName = user.getCompanyId() + "_" + user.getLoginName();
         if (loginName.length() > 59) {
