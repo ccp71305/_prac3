@@ -72,7 +72,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
     public void testSQSListener(
             @Mocked OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
             @Mocked SQSClient sqsClient,
-            @Mocked ScheduleProcessorTask task,
+            @Mocked OutboundProcessorTask task,
             @Mocked SQSListener sqsListener) {
         System.out.println("testSQSListener");
         OceanSchedulesOutboundProcessInjector instance = new OceanSchedulesOutboundProcessInjector(oceanSchedulesOutboundProcessorConfiguration, null);
@@ -88,7 +88,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
 
     /**
      * Test of configure method, of class OceanSchedulesOutboundProcessInjector
-     * new ScheduleProcessorTask
+     * new OutboundProcessorTask
      *
      * @param clientConfiguration mock object
      * @param osClientConfiguration
@@ -110,7 +110,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
 
         new Expectations() {
             {
-                new ScheduleProcessorTask(null, null, null);
+                new OutboundProcessorTask(null, null, null);
                 times = 1;
             }
         };
@@ -130,7 +130,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
      */
     @Test
     public void testConfigureNewClientConfiguration(
-            @Mocked ScheduleProcessorTask task,
+            @Mocked OutboundProcessorTask task,
             @Mocked OceanSchedulesOutboundProcessorConfiguration osClientConfiguration,
             @Mocked AbstractModule abstractModule,
             @Mocked AmazonS3ClientBuilder s3ClientBuilder,

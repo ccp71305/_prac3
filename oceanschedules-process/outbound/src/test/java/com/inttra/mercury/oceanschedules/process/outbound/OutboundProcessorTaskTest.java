@@ -10,30 +10,30 @@ import org.junit.runner.RunWith;
  *
  */
 @RunWith(JMockit.class)
-public class ScheduleProcessorTaskTest {
+public class OutboundProcessorTaskTest {
 
-    public ScheduleProcessorTaskTest() {
+    public OutboundProcessorTaskTest() {
     }
 
     /**
-     * Test of process method, of class ScheduleProcessorTask.
+     * Test of process method, of class OutboundProcessorTask.
      * null list
      */
     @Test(expected = NullPointerException.class)
     public void testProcessNullList() {
         System.out.println("testProcessNullMessageList");
-        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null, null, null);
+        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null);
         scheduleProcesorTask.process(null);
     }
 
     /**
-     * Test of process method, of class ScheduleProcessorTask.
+     * Test of process method, of class OutboundProcessorTask.
      * empty list
      */
     @Test
     public void testProcessEmptyList() {
         System.out.println("testProcessEmptyList");
-        ScheduleProcessorTask scheduleProcesorTask = new ScheduleProcessorTask(null, null, null);
+        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null);
         scheduleProcesorTask.process(new ArrayList<>());
     }
 }
