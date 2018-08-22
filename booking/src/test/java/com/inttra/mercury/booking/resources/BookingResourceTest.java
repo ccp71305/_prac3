@@ -14,7 +14,7 @@ import org.testng.annotations.Test;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -61,9 +61,9 @@ public class BookingResourceTest {
 				resource.acknowledge(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
 				resource.confirm(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
 				resource.cancel(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(CancelMessage.class)),
-				resource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineMessage.class)),
+				resource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineReplaceMessage.class)),
 				resource.amend(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(BookingRequestContract.class)),
-				resource.replace(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class))
+				resource.replace(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineReplaceMessage.class))
 		);
 		
 		for (Response response : responses) {

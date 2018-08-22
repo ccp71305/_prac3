@@ -31,7 +31,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class DeclineMessage implements Contract {
+public class DeclineReplaceMessage implements Contract {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 

@@ -14,7 +14,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
@@ -93,7 +93,7 @@ public class OutboundEmailSender {
                 break;
 
             case DECLINE:
-                DeclineMessage decline = (DeclineMessage) contract;
+                DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
@@ -145,7 +145,7 @@ public class OutboundEmailSender {
                 break;
 
             case DECLINE:
-                DeclineMessage decline = (DeclineMessage) contract;
+                DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
@@ -186,10 +186,10 @@ public class OutboundEmailSender {
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
             case DECLINE:
-                DeclineMessage declineMessage = (DeclineMessage) contract;
-                vars = declineEmailVariablesConverter.convert(declineMessage, null, null, null);
-                vars.put("subject", generateValidateEmailSubject(declineMessage));
-                vars.put("submitter", declineMessage.getCarrier());
+                DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
+                vars = declineEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
+                vars.put("subject", generateValidateEmailSubject(declineReplaceMessage));
+                vars.put("submitter", declineReplaceMessage.getCarrier());
                 break;
             default:
                 log.error("No Booking state matched when sending error email");
@@ -242,9 +242,9 @@ public class OutboundEmailSender {
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
                 case DECLINE:
-                    DeclineMessage declineMessage = (DeclineMessage) contract;
-                    vars = declineEmailVariablesConverter.convert(declineMessage, null, null, null);
-                    vars.put("submitter", declineMessage.getCarrier());
+                    DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
+                    vars = declineEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
+                    vars.put("submitter", declineReplaceMessage.getCarrier());
                     break;
                 case CANCEL:
                     CancelMessage cancelMessage = (CancelMessage) contract;

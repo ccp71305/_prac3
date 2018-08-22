@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.outbound.email;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
@@ -21,7 +21,7 @@ public class DeclineEmailVariablesConverter {
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public Map<String, Object> convert(DeclineMessage contract,
+    public Map<String, Object> convert(DeclineReplaceMessage contract,
                                        Channel channel,
                                        EmailReferences referenceNumberFromRequestAmend,
                                        Integer version) {

@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.model;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 
 /**
  *
@@ -12,7 +12,7 @@ public enum ContractEnum {
     RequestAmend(BookingRequestContract.class),
     Cancel(CancelMessage.class),
     ConfirmPending(ConfirmPendingMessage.class),
-    Decline(DeclineMessage.class);
+    Decline(DeclineReplaceMessage.class);
 
     private Class contractType;
 

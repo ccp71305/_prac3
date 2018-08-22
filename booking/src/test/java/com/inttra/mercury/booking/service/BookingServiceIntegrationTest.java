@@ -13,7 +13,7 @@ import com.inttra.mercury.booking.elasticsearch.IndexedLocation;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -744,10 +744,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
 
-        DeclineMessage declineMessage = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
-        declineMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
+        DeclineReplaceMessage declineReplaceMessage = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        declineReplaceMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
 
-        BookingResult declineResult = bookingService.decline(booker, declineMessage, Channel.WEB, null); // XXX should be sent as carrier
+        BookingResult declineResult = bookingService.decline(booker, declineReplaceMessage, Channel.WEB, null); // XXX should be sent as carrier
 
         Assert.assertNotNull(declineResult.getBooking());
         Assert.assertNotNull(declineResult.getBooking().getCarrierId());

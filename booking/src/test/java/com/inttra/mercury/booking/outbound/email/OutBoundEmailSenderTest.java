@@ -15,9 +15,13 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+<<<<<<< HEAD
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.inbound.confirmation.types.SplitReason;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+=======
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+>>>>>>> Replace Changes
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
@@ -303,9 +307,15 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+<<<<<<< HEAD
         DeclineMessage decline = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
         outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null,
             Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
+=======
+        DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null, Collections.singletonList("xin.wang@inttra.com"),
+            channel, emailReferences, 2);
+>>>>>>> Replace Changes
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -315,7 +325,7 @@ public class OutBoundEmailSenderTest {
     public void testPushNotificationDeclineEmail() throws Exception {
         String expectedSubject = "Your Booking Declined, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        DeclineMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+        DeclineReplaceMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
         testPushNotificationEmail("expected_decline_email.txt"

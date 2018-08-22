@@ -17,7 +17,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
@@ -1256,7 +1256,7 @@ public class BookingTest {
     	// decline
     	List<TransactionParty> declineParties = CollectionSupport.list(
     			TransactionParty.builder().partyINTTRACompanyId("888").build());
-    	DeclineMessage decline = new DeclineMessage();
+    	DeclineReplaceMessage decline = new DeclineReplaceMessage();
     	decline.setParties(declineParties);
 
     	List<Contract> contracts = CollectionSupport.list(req, pending, conf, amend, cancel, decline);
