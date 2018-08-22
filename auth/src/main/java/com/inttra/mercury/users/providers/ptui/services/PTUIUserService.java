@@ -147,6 +147,8 @@ public class PTUIUserService {
     public User getUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
+                .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname())
+                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).emailAddress(ptuiUserDetails.getEmailAddress())
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
                 .build();

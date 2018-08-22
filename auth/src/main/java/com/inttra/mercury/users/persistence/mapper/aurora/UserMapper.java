@@ -27,7 +27,9 @@ public interface UserMapper {
     @Select(SELECT_USER + "where u.login = #{loginName}")
     User getUserByLogin(String loginName);
 
-    @Select("SELECT u.userId, u.networkParticipantId, u.login as loginName, u.password, u.userStatus, u.loginFailure FROM `User` u where u.login = #{loginName}")
+    @Select("SELECT u.userId, u.networkParticipantId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
+            "u.firstName, u.surName, u.emailAddress, u.primaryPhone " +
+            "FROM `User` u where u.login = #{loginName}")
     User getUserForLogin(String loginName);
 
     @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
