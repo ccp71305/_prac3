@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -74,6 +75,10 @@ public class DeclineMessage implements Contract {
     @Valid
     @JsonProperty
     private Boolean split;
+
+    @Valid
+    @JsonProperty
+    private Split splitDetails;
 
   @JsonIgnore
   @DynamoDBIgnore
