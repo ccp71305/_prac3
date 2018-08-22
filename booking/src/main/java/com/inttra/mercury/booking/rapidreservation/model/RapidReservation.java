@@ -80,7 +80,7 @@ public class RapidReservation implements DynamoHashAndSortKey<String, String> {
     @JsonIgnore
     @DynamoDBIgnore
     public boolean hasConditions() {
-        return (this.conditionList != null || !this.conditionList.isEmpty());
+        return (this.conditionList != null && !this.conditionList.isEmpty());
     }
 
     @JsonIgnore

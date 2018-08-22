@@ -123,7 +123,7 @@ public class RapidReservationService {
                 .lastUsedValue(nextNumber)
                 .build();
             rapidReservationDao.save(updateReservationList, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
-            nextCarrierReferenceNumber = supplimentNextNumber(nextNumber, rapidReservation);
+            nextCarrierReferenceNumber = supplementNextNumber(nextNumber, rapidReservation);
         }
 
         return nextCarrierReferenceNumber;
@@ -171,8 +171,8 @@ public class RapidReservationService {
         return conditionValueMap;
     }
 
-    private String supplimentNextNumber(Long nextNumber, RapidReservation rrConfig) {
-        return String.join("",Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
+    private String supplementNextNumber(Long nextNumber, RapidReservation rrConfig) {
+        return String.join("", Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
     }
 
