@@ -1,12 +1,13 @@
 package com.inttra.mercury.booking.rapidreservation.service;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
-import com.inttra.mercury.booking.rapidreservation.model.RapidReservationConfiguration;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.RuleType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
 import java.time.Clock;
@@ -16,11 +17,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import static java.util.stream.Collectors.groupingBy;
 
@@ -28,18 +26,13 @@ import static java.util.stream.Collectors.groupingBy;
 public class RapidReservationService {
 
     private RapidReservationDao rapidReservationDao;
-    private static final String LAST_UPD_CONFIG_ID_FORMAT = "%s_%s";
 
     @Inject
     public RapidReservationService(RapidReservationDao rapidReservationDao) {
         this.rapidReservationDao = rapidReservationDao;
     }
 
-    public RapidReservationConfiguration createOrUpdateRapidReservationConfiguration(InttraPrincipal actor,
-                                                                                     RapidReservationConfiguration requestConfiguration) {
-        // Add RangeID
-        assignRangeId(requestConfiguration.getRange1());
-        assignRangeId(requestConfiguration.getRange2());
+    public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
 
         // Validate Ranges
         validateRangeList(Arrays.asList(requestConfiguration.getRange1(), requestConfiguration.getRange2())
@@ -49,29 +42,18 @@ public class RapidReservationService {
         return rapidReservationDao.save(requestConfiguration);
     }
 
-    public RapidReservationConfiguration addOrUpdateRange(InttraPrincipal actor , String carrierId, String configId,  Range range) {
-        // Add RangeId
-        assignRangeId(range);
+    public RapidReservation addRange(InttraPrincipal actor, String inttraCompanyId, String name, Range range) {
 
         // Validation Range
         validateRangeList(Arrays.asList(range));
 
-        RapidReservationConfiguration rrConfig = rapidReservationDao.findByCarrierIdConfigId(carrierId, configId).orElse(null);
+        RapidReservation rrConfig = rapidReservationDao.findByInttraCompanyId_Name(inttraCompanyId, name).orElse(null);
         if(rrConfig == null) {
-            throw  new IllegalArgumentException(String.format("Rapid reservation not found for carrierId: %s ; configId: %s", carrierId, configId));
+            throw  new IllegalArgumentException(String.format("Rapid reservation not found for inttraCompanyId: %s ; name: %s", inttraCompanyId, name));
         }
         else{
-            // check if the Range exists
-            if(rrConfig.getRange1().getRangeId().equals(range.getRangeId())) {
-                rrConfig.setRange1(range);
-            }
-            else if(rrConfig.getRange2().getRangeId().equals(range.getRangeId())) {
-                rrConfig.setRange2(range);
-            }
-            else {
-                rrConfig.setRange1(rrConfig.getRange2());
-                rrConfig.setRange2(range);
-            }
+            rrConfig.setRange1(rrConfig.getRange2());
+            rrConfig.setRange2(range);
 
             if(rrConfig.getAudit() != null) {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
@@ -83,89 +65,78 @@ public class RapidReservationService {
     }
 
 
-    public List<RapidReservationConfiguration> getRapidReservationConfigurationsForCarrier(String carrierId) {
-        return rapidReservationDao.findByCarrierId(carrierId);
+    public List<RapidReservation> getRapidReservationForInttraCompanyId(String inttraCompanyId) {
+        return rapidReservationDao.findByInttraCompanyId(inttraCompanyId);
     }
 
-    public void deleteRapidReservationConfigurationsForCarrier(String carrierId, String configId) {
-        rapidReservationDao.delete(RapidReservationConfiguration.builder()
-            .carrierId(carrierId).configId(configId).build());
+    public void deleteRapidReservation(String inttraCompanyId, String name) {
+        rapidReservationDao.delete(RapidReservation.builder().inttraCompanyId(inttraCompanyId).name(name).build());
     }
 
     public String getCarrierReferenceNumber(String carrierId, String bookerId, Geography placeOfReceipt) {
         String nextCarrierReferenceNumber = "";
 
         // Master List for Carrier
-        List<RapidReservationConfiguration> rrConfigurationMasterList = rapidReservationDao.findByCarrierId(carrierId);
+        List<RapidReservation> rrMasterList = rapidReservationDao.findByInttraCompanyId(carrierId);
 
         // Configurations with Conditions
-        List<RapidReservationConfiguration> rrConfigWithConditionsList = rrConfigurationMasterList.stream()
+        List<RapidReservation> rrWithConditionsList = rrMasterList.stream()
                 .filter(Objects::nonNull).filter(rrc -> rrc.hasConditions() && rrc.hasRange()).collect(Collectors.toList());
 
         // Configuration with no condition or restriction -- Open List.
-        RapidReservationConfiguration rrConfigWithNoConditions = rrConfigurationMasterList.stream().filter(Objects::nonNull)
+        RapidReservation rrWithNoConditions = rrMasterList.stream().filter(Objects::nonNull)
                 .filter(rrc -> !rrc.hasConditions() && rrc.hasRange()).findFirst().orElse(null);
 
         Map<RuleType, String> conditionValueMap = getRuleTypeValueMap(bookerId, placeOfReceipt);
-        for (RapidReservationConfiguration rrConfig : rrConfigWithConditionsList) {
+        for (RapidReservation rapidReservation : rrWithConditionsList) {
             // Evaluate Conditions.
-            boolean rrConditionStatus = rrConfig.getConditionList().stream().filter(Objects::nonNull)
+            boolean rrConditionStatus = rapidReservation.getConditionList().stream().filter(Objects::nonNull)
                     .map(condition -> condition.evaluateCondition(conditionValueMap))
                     .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
 
             if (rrConditionStatus) {
                 // Condition satisfied. get Next Number and persist the new number.
-                nextCarrierReferenceNumber = getNextNumber(carrierId, rrConfig);
+                nextCarrierReferenceNumber = getNextCarrierReferenceNumber(rapidReservation);
                 break;
             }
         }
 
         // fetch from the Open list
-        if(Strings.isNullOrEmpty(nextCarrierReferenceNumber) && rrConfigWithNoConditions != null) {
-            nextCarrierReferenceNumber = getNextNumber(carrierId, rrConfigWithNoConditions);
+        if(Strings.isNullOrEmpty(nextCarrierReferenceNumber) && rrWithNoConditions != null) {
+            nextCarrierReferenceNumber = getNextCarrierReferenceNumber(rrWithNoConditions);
         }
 
         return nextCarrierReferenceNumber;
     }
 
-    private String getNextNumber(String carrierId, RapidReservationConfiguration rrConfig) {
+    private String getNextCarrierReferenceNumber(RapidReservation rapidReservation) {
         String nextCarrierReferenceNumber = "";
-        String nextNumber = persistAndFetchNextNumber(carrierId, rrConfig.getRange1());
-        if (Strings.isNullOrEmpty(nextNumber)) {
-            nextNumber = persistAndFetchNextNumber(carrierId, rrConfig.getRange2());
+        Long nextNumber = getNextNumber(rapidReservation.getRange1(), rapidReservation.getLastUsedValue());
+        if (nextNumber == null) {
+            nextNumber = getNextNumber(rapidReservation.getRange2(), rapidReservation.getLastUsedValue());
         }
 
-        if (!Strings.isNullOrEmpty(nextNumber)) {
-            nextCarrierReferenceNumber = supplimentNextNumber(nextNumber, rrConfig);
+        if(nextNumber != null) {
+            RapidReservation updateReservationList = RapidReservation.builder()
+                .inttraCompanyId(rapidReservation.getInttraCompanyId())
+                .version(rapidReservation.getVersion())
+                .lastUsedValue(nextNumber)
+                .build();
+            rapidReservationDao.save(updateReservationList, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
+            nextCarrierReferenceNumber = supplimentNextNumber(nextNumber, rapidReservation);
         }
+
         return nextCarrierReferenceNumber;
     }
 
-    private String persistAndFetchNextNumber(String carrierId, Range range){
-        Long nextCarrierRefNumber = null;
+    private Long getNextNumber(Range range, Long lastUsedValue){
         if(range != null) {
-            String configID = String.format(LAST_UPD_CONFIG_ID_FORMAT, RapidReservationConfiguration.LAST_UPD_CONFIGID_PREFIX , range.getRangeId());
-            RapidReservationConfiguration rrConfigLastUpdated = rapidReservationDao.findByCarrierIdConfigId(carrierId, configID).orElse(null);
-
-            if(rrConfigLastUpdated == null) {
-                // New Entry
-                rrConfigLastUpdated =  RapidReservationConfiguration.builder().carrierId(carrierId)
-                    .configId(configID).lastUsedValue(range.getStartingValue()).build();
-                nextCarrierRefNumber = range.getStartingValue();
-                rapidReservationDao.save(rrConfigLastUpdated);
-            }
-            else{
-                // Existing entry
-                Long tempNumber = rrConfigLastUpdated.getLastUsedValue() + 1;
-                if(isNumberInRange(tempNumber, range)) {
-                    nextCarrierRefNumber = tempNumber;
-                    rrConfigLastUpdated.setLastUsedValue(nextCarrierRefNumber);
-                    rapidReservationDao.save(rrConfigLastUpdated);
-                }
+            Long nextNumber = lastUsedValue + 1;
+            if(isNumberInRange(nextNumber, range)) {
+                return nextNumber;
             }
         }
-        return nextCarrierRefNumber == null ? "" : nextCarrierRefNumber.toString();
-
+        return null;
     }
 
     private void validateRangeList(List<Range> rangeList) {
@@ -200,19 +171,12 @@ public class RapidReservationService {
         return conditionValueMap;
     }
 
-    private String supplimentNextNumber(String nextNumber, RapidReservationConfiguration rrConfig) {
-        return String.join("",Arrays.asList(rrConfig.getPrefix(), nextNumber, rrConfig.getSuffix())
+    private String supplimentNextNumber(Long nextNumber, RapidReservation rrConfig) {
+        return String.join("",Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
-    }
-
-    private void assignRangeId(Range range) {
-        if(range != null && Strings.isNullOrEmpty(range.getRangeId())) {
-            range.setRangeId(UUID.randomUUID().toString());
-        }
     }
 
     private boolean isNumberInRange(Long number, Range range) {
         return range.getStartingValue() <= number && number <= range.getEndingValue();
     }
-
 }

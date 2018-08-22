@@ -1,8 +1,7 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
-
-import com.inttra.mercury.booking.rapidreservation.model.RapidReservationConfiguration;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,6 @@ import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
-import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
@@ -64,7 +62,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class,
-            UniqueId.class, ContainerTrackingEvent.class, RapidReservationConfiguration.class);
+            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class);
 
         for (Class<?> table : tables) {
 

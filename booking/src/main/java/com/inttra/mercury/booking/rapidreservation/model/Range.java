@@ -17,9 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 public class Range {
 
     @DynamoDBAttribute
-    private String rangeId;
-
-    @DynamoDBAttribute
     private Long startingValue;
 
     @DynamoDBAttribute

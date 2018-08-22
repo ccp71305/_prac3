@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
-import com.inttra.mercury.booking.rapidreservation.model.RapidReservationConfiguration;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -41,10 +41,10 @@ public class RapidReservationResource {
     @RolesAllowed({"BOOKING_ADMIN"})
     @ApiOperation(value = "Configure a rapid reservation configuration for the specified carrier",
         notes = "BOOKING_ADMIN role is required")
-    public RapidReservationConfiguration createOrUpdateRapidReservationConfiguration(@Context SecurityContext secContxt,
-                                                                                     @Valid RapidReservationConfiguration rapidReservationConfiguration) {
+    public RapidReservation createOrUpdateRapidReservation(@Context SecurityContext secContxt,
+                                                           @Valid RapidReservation rapidReservation) {
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-        return rapidReservationService.createOrUpdateRapidReservationConfiguration(actor, rapidReservationConfiguration);
+        return rapidReservationService.createOrUpdateRapidReservation(actor, rapidReservation);
     }
 
     @POST
@@ -52,28 +52,28 @@ public class RapidReservationResource {
     @RolesAllowed({"BOOKING_ADMIN"})
     @ApiOperation(value = "Update a range list for the specified carrier & condition",
         notes = "BOOKING_ADMIN role is required")
-    @Path("/update/{carrierId}/{configId}")
-    public RapidReservationConfiguration addOrUpdateRange(@Context SecurityContext secContxt,
-                                                          @NotEmpty @PathParam("carrierId") String carrierId,
-                                                          @NotEmpty @PathParam("configId") String configId, Range range) {
+    @Path("/add/{inttraCompanyId}/{name}")
+    public RapidReservation addRange(@Context SecurityContext secContxt,
+                                             @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
+                                             @NotEmpty @PathParam("name") String name, Range range) {
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-        return rapidReservationService.addOrUpdateRange(actor, carrierId, configId, range);
+        return rapidReservationService.addRange(actor, inttraCompanyId, name, range);
     }
 
     @GET
     @Timed
-    @Path("/view/{carrierId}")
-    public List<RapidReservationConfiguration> getRapidReservationConfigurations(@Context SecurityContext secContxt,
-                                                                                 @NotEmpty @PathParam("carrierId") String carrierId) {
-        return rapidReservationService.getRapidReservationConfigurationsForCarrier(carrierId);
+    @Path("/get/{inttraCompanyId}")
+    public List<RapidReservation> getRapidReservation(@Context SecurityContext secContxt,
+                                                      @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId) {
+        return rapidReservationService.getRapidReservationForInttraCompanyId(inttraCompanyId);
     }
 
     @POST
     @Timed
-    @Path("/delete/{carrierId}")
+    @Path("/delete/{inttraCompanyId}")
     public void deleteRapidReservationConfigurations(@Context SecurityContext secContxt,
-                                                     @NotEmpty @PathParam("carrierId") String carrierId,
-                                                     @QueryParam("configId") String configId) {
-        rapidReservationService.deleteRapidReservationConfigurationsForCarrier(carrierId, configId);
+                                                     @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
+                                                     @QueryParam("name") String name) {
+        rapidReservationService.deleteRapidReservation(inttraCompanyId, name);
     }
 }
