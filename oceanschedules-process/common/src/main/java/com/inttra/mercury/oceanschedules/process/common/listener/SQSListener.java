@@ -136,6 +136,7 @@ public class SQSListener implements Listener {
                 logger.error("Abort Exception in SQS Listener :", ex);
             } catch (Throwable ex) {
                 logger.error("Exception in SQS Listener :", ex);
+                shutdown();
             }
         }
         logger.info("Listener " + getClass().getName() + " has been shut down.");
