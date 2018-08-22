@@ -104,7 +104,9 @@ public class BookingService {
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
     		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
+    	
     	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null);
+    	
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
