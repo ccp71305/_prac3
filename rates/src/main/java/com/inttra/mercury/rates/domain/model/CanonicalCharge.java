@@ -13,13 +13,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
-public class Charge {
+public class CanonicalCharge {
     private String name;
     private String code;
     private Money cost;
     private boolean isIncluded;
     private boolean isApplicable;
     private String rateBasis;
+
+    @EnrichedOnOutbound
     private double fxRate;
+    @EnrichedOnOutbound
     private Money baseCurrencyCost;
 }

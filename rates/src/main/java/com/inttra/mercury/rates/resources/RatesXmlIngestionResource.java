@@ -7,6 +7,7 @@ import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.infrastructure.RateOwnerContextFactory;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -35,7 +36,7 @@ public class RatesXmlIngestionResource {
     @POST
     @Produces(MediaType.APPLICATION_XML)
     @Consumes(MediaType.APPLICATION_XML)
-    public List<CanonicalRate> importXmlRates(@Context SecurityContext securityContext, Rates rates) {
+    public List<CanonicalRate> importXmlRates(@Context SecurityContext securityContext, @ApiParam Rates rates) {
         RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
         return rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
     }

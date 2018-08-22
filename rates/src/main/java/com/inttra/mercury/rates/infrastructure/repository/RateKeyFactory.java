@@ -4,8 +4,7 @@ import com.google.common.base.Joiner;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.domain.model.Carrier;
-import com.inttra.mercury.rates.domain.model.CommodityCategory;
-import com.inttra.mercury.rates.domain.model.Location;
+import com.inttra.mercury.rates.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.domain.model.RateOwner;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,8 +16,8 @@ public class RateKeyFactory {
 
     String createHashKey(CanonicalRate canonicalRate) {
         RateOwner rateOwner = canonicalRate.getRateOwner();
-        Location origin = canonicalRate.getOrigin();
-        Location destination = canonicalRate.getDestination();
+        CanonicalLocation origin = canonicalRate.getOrigin();
+        CanonicalLocation destination = canonicalRate.getDestination();
         Carrier carrier = canonicalRate.getCarrier();
         String contractNumber = canonicalRate.getContractNumber();
         String containerType = canonicalRate.getContainerType();
@@ -37,8 +36,8 @@ public class RateKeyFactory {
 
     String createSearchHashKey(CanonicalRate canonicalRate) {
         RateOwner rateOwner = canonicalRate.getRateOwner();
-        Location origin = canonicalRate.getOrigin();
-        Location destination = canonicalRate.getDestination();
+        CanonicalLocation origin = canonicalRate.getOrigin();
+        CanonicalLocation destination = canonicalRate.getDestination();
         return createSearchHashKey(rateOwner.getGlobalParentId(), origin.getUnloCode(), destination.getUnloCode());
     }
 

@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.inject.Guice;
 import com.inttra.mercury.rates.infrastructure.xml.XmlMapperModule;
+import io.dropwizard.jackson.Jackson;
 import lombok.SneakyThrows;
 
 import java.io.File;
@@ -18,11 +18,10 @@ import java.util.Map;
 
 public class TestUtil {
 
-    private final static ObjectMapper JSON_MAPPER = new ObjectMapper();
+    private final static ObjectMapper JSON_MAPPER = Jackson.newObjectMapper();
     private final static XmlMapper XML_MAPPER = Guice.createInjector(new XmlMapperModule()).getInstance(XmlMapper.class);
 
     static {
-        JSON_MAPPER.registerModule(new JavaTimeModule());
         JSON_MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
         JSON_MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
         JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);

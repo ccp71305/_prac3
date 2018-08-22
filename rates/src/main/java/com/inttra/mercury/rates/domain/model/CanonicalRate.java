@@ -30,8 +30,8 @@ public class CanonicalRate implements RateOwnerSpecific {
     private RateOwner rateOwner;
     private Carrier carrier;
 
-    private Location origin;
-    private Location destination;
+    private CanonicalLocation origin;
+    private CanonicalLocation destination;
 
     private String contractNumber;
     private String contractAmendmentVersion;
@@ -60,11 +60,10 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private int amountOfTransshipments;
 
+    @EnrichedOnOutbound
     private Money totalRate;
 
-    private Money baseRate;
-
-    private List<Charge> charges;
+    private List<CanonicalCharge> charges;
 
     private boolean isTransshipmentAllowed;
 
@@ -108,8 +107,8 @@ public class CanonicalRate implements RateOwnerSpecific {
     public void onRateDataValidated(RateDataValidated validData) {
         rateOwner = RateOwner.fromParticipant(validData.getRateOwner());
         carrier = Carrier.fromParticipant(validData.getCarrier());
-        origin = Location.fromGeography(validData.getOrigin());
-        destination = Location.fromGeography(validData.getDestination());
+        origin = CanonicalLocation.fromGeography(validData.getOrigin());
+        destination = CanonicalLocation.fromGeography(validData.getDestination());
     }
 
     public void onRateRejected(List<String> reasons) {

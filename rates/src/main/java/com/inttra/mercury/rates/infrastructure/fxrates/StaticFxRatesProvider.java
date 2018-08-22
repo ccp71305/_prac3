@@ -25,4 +25,9 @@ public class StaticFxRatesProvider implements FxRatesProvider {
                 .filter(rate -> rate.getCurrencyCode().equalsIgnoreCase(currencyCode.name()))
                 .findFirst().map(FxRate::getUsdPerUnit);
     }
+
+    @Override
+    public Currency getBaseCurrency() {
+        return Currency.USD;
+    }
 }

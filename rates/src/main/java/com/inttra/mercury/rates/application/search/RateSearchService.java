@@ -14,10 +14,12 @@ import java.util.stream.Collectors;
 @Singleton
 public class RateSearchService {
     private final RateRepository rateRepository;
+    private final RateOutboundEnricher outboundEnricher;
 
     @Inject
-    public RateSearchService(RateRepository rateRepository) {
+    public RateSearchService(RateRepository rateRepository, RateOutboundEnricher outboundEnricher) {
         this.rateRepository = rateRepository;
+        this.outboundEnricher = outboundEnricher;
     }
 
     public List<CanonicalRate> search(RateOwnerContext context,
@@ -31,6 +33,7 @@ public class RateSearchService {
         return unexpired.stream()
                 .filter(new DateRangePredicate(dateFrom, dateTo))
                 .sorted(sortingByPriceAsc)
+                .peek(outboundEnricher::enrich)
                 .collect(Collectors.toList());
     }
 }

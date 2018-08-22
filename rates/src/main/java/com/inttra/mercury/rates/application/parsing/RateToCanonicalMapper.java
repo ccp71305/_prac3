@@ -3,12 +3,12 @@ package com.inttra.mercury.rates.application.parsing;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.api.v1.CommodityCategoryType;
 import com.inttra.mercury.rates.api.v1.Rate;
+import com.inttra.mercury.rates.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.domain.model.Carrier;
-import com.inttra.mercury.rates.domain.model.Charge;
 import com.inttra.mercury.rates.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.domain.model.Customer;
-import com.inttra.mercury.rates.domain.model.Location;
+import com.inttra.mercury.rates.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.domain.model.Money;
 import com.inttra.mercury.rates.domain.model.RateBasis;
 import com.inttra.mercury.rates.domain.model.RateOwner;
@@ -24,7 +24,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
 
     @Override
     public CanonicalRate apply(Rate rate) {
-        List<Charge> charges = getCharges(rate);
+        List<CanonicalCharge> canonicalCharges = getCharges(rate);
         CommodityCategoryType commodityCategory = rate.getCommodityCategory();
         CanonicalRate canonicalRate = CanonicalRate.builder()
                 .effectiveFrom(rate.getEffectiveFrom())
@@ -39,19 +39,19 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                 .dangerousGoodsIndicator(rate.isDangerousGoodsIndicator())
                 .excludedCommodities(commodityCategory == null ? null : commodityCategory.getExcludedCommodities().getCommodity())
                 .includedCommodities(commodityCategory == null ? null : commodityCategory.getIncludedCommodities().getCommodity())
-                .charges(charges)
+                .charges(canonicalCharges)
                 .comments(rate.getComments())
                 .build();
 
         if (rate.getLocationFrom() != null) {
-            Location origin = Location.builder()
+            CanonicalLocation origin = CanonicalLocation.builder()
                     .unloCode(rate.getLocationFrom().getUNLOCODE())
                     .build();
             canonicalRate.setOrigin(origin);
         }
 
         if (rate.getLocationTo() != null) {
-            Location destination = Location.builder()
+            CanonicalLocation destination = CanonicalLocation.builder()
                     .unloCode(rate.getLocationTo().getUNLOCODE())
                     .build();
             canonicalRate.setDestination(destination);
@@ -84,12 +84,12 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
         return canonicalRate;
     }
 
-    private List<Charge> getCharges(Rate rate) {
+    private List<CanonicalCharge> getCharges(Rate rate) {
         if (rate.getCharges() == null || rate.getCharges().getItem() == null) {
             return Collections.emptyList();
         }
-        List<Charge> charges = rate.getCharges().getItem().stream()
-                .map(charge -> Charge.builder()
+        List<CanonicalCharge> canonicalCharges = rate.getCharges().getItem().stream()
+                .map(charge -> CanonicalCharge.builder()
                         .code(charge.getCode())
                         .name(charge.getName())
                         .cost(Money.builder()
@@ -103,7 +103,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                 .collect(Collectors.toList());
 
         if (rate.getBaseRate() != 0.0 && rate.getBaseRateCurrency() != null) {
-            Charge baseRate = Charge.builder()
+            CanonicalCharge baseRate = CanonicalCharge.builder()
                     .cost(Money.builder()
                             .currency((rate.getBaseRateCurrency().name()))
                             .amount(rate.getBaseRate())
@@ -113,10 +113,10 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                     .rateBasis(asString(RateBasis.CONTAINER))
                     .isApplicable(true)
                     .build();
-            charges.removeIf(charge -> ChargeCodes.BAS.name().equals(charge.getCode()));
-            charges.add(baseRate);
+            canonicalCharges.removeIf(canonicalCharge -> ChargeCodes.BAS.name().equals(canonicalCharge.getCode()));
+            canonicalCharges.add(baseRate);
         }
-        return charges;
+        return canonicalCharges;
     }
 
     private static String asString(Enum<?> enm) {

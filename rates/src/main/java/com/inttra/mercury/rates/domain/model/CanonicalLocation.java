@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
-public class Location {
+public class CanonicalLocation {
     private int locationId;
 
     private String unloCode;
@@ -25,8 +25,8 @@ public class Location {
 
     private String countryName;
 
-    public static Location fromGeography(Geography geography) {
-        return Location.builder()
+    public static CanonicalLocation fromGeography(Geography geography) {
+        return CanonicalLocation.builder()
                 .locationId(geography.getLocationId())
                 .unloCode(geography.getUnLocode())
                 .countryId(geography.getCountryId())

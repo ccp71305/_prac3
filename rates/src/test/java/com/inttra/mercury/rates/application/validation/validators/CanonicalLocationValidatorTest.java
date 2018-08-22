@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.application.validation.validators;
 
-import com.inttra.mercury.rates.domain.model.Location;
+import com.inttra.mercury.rates.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.infrastructure.external.Geography;
 import com.inttra.mercury.rates.application.validation.Result;
@@ -17,7 +17,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
-public class LocationValidatorTest {
+public class CanonicalLocationValidatorTest {
     @Mock
     private GeographyClient geoClient;
 
@@ -38,7 +38,7 @@ public class LocationValidatorTest {
 
     @Test
     public void shouldValidateGeography() {
-        Location location = Location.builder().unloCode("USNYC").build();
+        CanonicalLocation location = CanonicalLocation.builder().unloCode("USNYC").build();
         Result<Geography> geographyResult = validation.validate(location);
 
         assertThat(geographyResult.isSuccess()).isTrue();

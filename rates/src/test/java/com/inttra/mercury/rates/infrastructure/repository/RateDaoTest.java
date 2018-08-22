@@ -2,11 +2,10 @@ package com.inttra.mercury.rates.infrastructure.repository;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMappingException;
 import com.inttra.mercury.rates.bb.LocalDynamoDBServerRule;
+import com.inttra.mercury.rates.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.domain.model.Carrier;
-import com.inttra.mercury.rates.domain.model.Location;
 import com.inttra.mercury.rates.domain.model.RateOwner;
-import com.inttra.mercury.rates.infrastructure.utils.RandomUniqueIdFactory;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -41,10 +40,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .effectiveFrom(LocalDate.of(2018, 8, 2))
@@ -81,10 +80,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .build();
@@ -108,10 +107,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .build();
@@ -125,10 +124,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("SAFM").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .effectiveUntil(date)
@@ -160,10 +159,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .build();
@@ -174,10 +173,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .comments("Almost the same")
@@ -197,10 +196,10 @@ public class RateDaoTest {
                         .globalParentId(119)
                         .build())
                 .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(Location.builder()
+                .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())
-                .destination(Location.builder()
+                .destination(CanonicalLocation.builder()
                         .unloCode("USLAX")
                         .build())
                 .effectiveUntil(LocalDate.of(2018, 8, 2))

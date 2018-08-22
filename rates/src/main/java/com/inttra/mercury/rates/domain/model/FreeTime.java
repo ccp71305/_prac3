@@ -19,6 +19,6 @@ public class FreeTime {
     private FreeTimeType type;
     @DynamoDBTypeConvertedEnum
     private DayType dayKind;
-    private Location location;
+    private CanonicalLocation location;
     private String containerType;
 }

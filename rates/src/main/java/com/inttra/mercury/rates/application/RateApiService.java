@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.application;
 
 import com.inttra.mercury.rates.api.v1.Rate;
 import com.inttra.mercury.rates.application.parsing.RateToCanonicalMapper;
+import com.inttra.mercury.rates.application.search.RateOutboundEnricher;
 import com.inttra.mercury.rates.application.validation.RateDataValidated;
 import com.inttra.mercury.rates.application.validation.RatesValidator;
 import com.inttra.mercury.rates.application.validation.Result;
@@ -22,12 +23,14 @@ public class RateApiService {
     private final RateRepository rateRepository;
     private final RateToCanonicalMapper rateToCanonicalMapper;
     private final RatesValidator ratesValidator;
+    private final RateOutboundEnricher outboundEnricher;
 
     @Inject
-    public RateApiService(RateRepository rateRepository, RateToCanonicalMapper rateToCanonicalMapper, RatesValidator ratesValidator) {
+    public RateApiService(RateRepository rateRepository, RateToCanonicalMapper rateToCanonicalMapper, RatesValidator ratesValidator, RateOutboundEnricher outboundEnricher) {
         this.rateRepository = rateRepository;
         this.rateToCanonicalMapper = rateToCanonicalMapper;
         this.ratesValidator = ratesValidator;
+        this.outboundEnricher = outboundEnricher;
     }
 
     public List<CanonicalRate> saveRates(RateOwnerContext context, List<Rate> rates) {
@@ -40,6 +43,7 @@ public class RateApiService {
             if (validated.isSuccess()) {
                 canonicalRate.onRateDataValidated(validated.get());
                 rateRepository.save(canonicalRate);
+                outboundEnricher.enrich(canonicalRate);
             } else  {
                 canonicalRate.onRateRejected(validated.getErrors());
             }

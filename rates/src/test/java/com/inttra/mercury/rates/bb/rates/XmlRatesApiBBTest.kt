@@ -6,7 +6,6 @@ import com.inttra.mercury.rates.domain.model.CanonicalRate
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.parsing.Parser
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +23,7 @@ class XmlRatesApiBBTest {
     @Test
     fun `should accept rate as xml`() {
         val xmlRates = createRates()
-        val response = RatesFunctions.importRate(xmlRates) {
+        val response = RatesFunctions.importXmlRate(xmlRates) {
             contentType(ContentType.XML)
             statusCode(200)
         }
@@ -67,14 +66,22 @@ class XmlRatesApiBBTest {
                 <moveType>PORT_TO_PORT</moveType>
                 <transitTimeInDays>21</transitTimeInDays>
                 <amountOfTransshipments>0</amountOfTransshipments>
+                <totalRate>
+                    <amount>2374.381377024</amount>
+                    <currency>USD</currency>
+                </totalRate>
                 <charges>
                     <name>Bunker Charge</name>
                     <code>BUC</code>
                     <cost>
                         <amount>320.0</amount>
-                        <currency>USD</currency>
+                        <currency>EUR</currency>
                     </cost>
-                    <fxRate>0.0</fxRate>
+                    <baseCurrencyCost>
+                        <amount>374.381377024</amount>
+                        <currency>USD</currency>
+                    </baseCurrencyCost>
+                    <fxRate>1.1699418032</fxRate>
                     <included>false</included>
                     <applicable>true</applicable>
                 </charges>
@@ -85,8 +92,12 @@ class XmlRatesApiBBTest {
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </cost>
+                    <baseCurrencyCost>
+                        <amount>2000.0</amount>
+                        <currency>USD</currency>
+                    </baseCurrencyCost>
                     <rateBasis>CONTAINER</rateBasis>
-                    <fxRate>0.0</fxRate>
+                    <fxRate>1.0</fxRate>
                     <included>false</included>
                     <applicable>true</applicable>
                 </charges>
@@ -196,7 +207,7 @@ class XmlRatesApiBBTest {
                         <rate:Cost>320</rate:Cost>
                         <rate:IsIncluded>false</rate:IsIncluded>
                         <rate:IsApplicable>true</rate:IsApplicable>
-                        <rate:CurrencyCode>USD</rate:CurrencyCode>
+                        <rate:CurrencyCode>EUR</rate:CurrencyCode>
                     </rate:Item>
                 </rate:Charges>
                 <rate:ContainerType>22G0</rate:ContainerType>

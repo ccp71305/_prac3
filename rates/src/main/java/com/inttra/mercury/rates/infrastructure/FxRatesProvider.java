@@ -15,4 +15,6 @@ public interface FxRatesProvider {
      * @return optional fx rate
      */
     Optional<Double> getFxRate(Currency currencyCode);
+
+    Currency getBaseCurrency();
 }
