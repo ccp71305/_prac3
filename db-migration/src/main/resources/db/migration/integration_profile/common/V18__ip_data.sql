@@ -12,6 +12,7 @@
 INSERT INTO `Context` (`code`,`moduleCode`,`description`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) VALUES ('publishRate','Rates',NULL,'2018-08-16 12:00:00','Admin','2018-08-16 12:00:00','Admin');
 
 
+
 /*Data for the table `Format` */
 
 insert  into `Format`(`Id`,`code`,`format`,`directionCode`,`envelopeCode`,`contextCode`,`description`,`inttraVersion`,`envelopeVersion`,`grouped`,`active`,
