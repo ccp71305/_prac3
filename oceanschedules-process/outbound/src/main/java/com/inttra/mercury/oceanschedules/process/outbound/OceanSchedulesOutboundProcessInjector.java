@@ -49,7 +49,7 @@ public class OceanSchedulesOutboundProcessInjector extends AbstractModule {
     @Provides
     @Singleton
     public SQSListener sqsListener(final SQSClient sqsClient,
-            final ScheduleProcessorTask processorTask) {
+            final OutboundProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
                 configuration.getWaitTimeSeconds(),

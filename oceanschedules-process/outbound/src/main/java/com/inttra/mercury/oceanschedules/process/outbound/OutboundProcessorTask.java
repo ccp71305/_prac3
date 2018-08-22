@@ -1,16 +1,16 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -21,14 +21,12 @@ import java.util.logging.Logger;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- *
+ * Process Outbound requests from Outbound SQS
  */
 @Slf4j
-public class ScheduleProcessorTask {
+public class OutboundProcessorTask {
 
-    protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+    protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
 
     private final ExportService exportService;
     private final static String SCAC = "scac";
@@ -39,7 +37,7 @@ public class ScheduleProcessorTask {
     private final static String BACK_SLASH = "/";
 
     @Inject
-    public ScheduleProcessorTask(ExportService oceanSchedulesOutboundProcess,
+    public OutboundProcessorTask(ExportService oceanSchedulesOutboundProcess,
                                  S3WorkspaceService s3WorkspaceService,
                                  OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration) {
         this.exportService = oceanSchedulesOutboundProcess;
@@ -47,20 +45,37 @@ public class ScheduleProcessorTask {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
     }
 
+    /**
+     * Generates an outbound list of schedules per carrier, for all customers
+     * subscribed to OS outbound.
+     * SQS Message contains a required SCAC code identifying a carrier
+     * Optional fields are:<br>
+     * <LI>1. A list of customers containing one or more INTTRA Company IDs (or Network Participant ID)
+     * <LI>2. A processing date identifying a specific date to use
+     * <BR>Default behavior is to generate output files for all customers, for the most recent carrier data
+     *
+     * @param messages - List of SQS Messages, each containing an individual carrier
+     */
     public void process(List<Message> messages) {
         for (Message message : messages) {
             try {
-                MetaData metaData = OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+                log.info("Processing message: {}", message);
+                MetaData metaData = getMetaData(message);
                 Map<String, String> projections = extractProjections(metaData);
                 String scac = extractScac(projections);
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String processDate = extractProcessDate(projections, scac);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
-                Logger.getLogger(ScheduleProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(OutboundProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
             }
 
         }
+    }
+
+    //TODO: Update method once SNS message format is known
+    private MetaData getMetaData(Message message) throws IOException {
+        return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
     }
 
     private String extractScac(Map<String, String> projections) {
