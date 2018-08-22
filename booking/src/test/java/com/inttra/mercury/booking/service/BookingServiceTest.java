@@ -788,9 +788,7 @@ public class BookingServiceTest {
 
             case CONFIRM:
             case PENDING:
-            case REPLACE:
                 ConfirmPendingMessage confirm = new ConfirmPendingMessage();
-
                 confirm.setBookingState(state);
                 confirm.addTransactionParty(booker);
                 confirm.addTransactionParty(carrier);
@@ -798,8 +796,10 @@ public class BookingServiceTest {
                 confirm.setInttraReference(inttraReferenceNumber);
                 input = confirm;
                 break;
+            case REPLACE:
             case DECLINE:
                 DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
+                declineReplaceMessage.setBookingState(state);
                 declineReplaceMessage.addTransactionParty(booker);
                 declineReplaceMessage.addTransactionParty(carrier);
                 declineReplaceMessage.addTransactionParty(requestor);

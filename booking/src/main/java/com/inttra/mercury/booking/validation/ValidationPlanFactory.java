@@ -207,7 +207,7 @@ public class ValidationPlanFactory {
         return new ValidationPlan(rules);
     }
 
-    //added separate validation plan for decline
+    //added separate validation plan for decline/pending
 	public ValidationPlan newValidationPlan(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext)	{
 		List<ValidationRule<DeclineReplaceMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);

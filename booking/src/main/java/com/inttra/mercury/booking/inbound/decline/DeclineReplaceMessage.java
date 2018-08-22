@@ -38,7 +38,7 @@ public class DeclineReplaceMessage implements Contract {
     @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
-    private final BookingState bookingState = BookingState.DECLINE;
+    private BookingState bookingState;
 
     @JsonProperty
     private String senderID;

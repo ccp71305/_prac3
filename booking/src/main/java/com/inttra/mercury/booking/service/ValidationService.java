@@ -186,7 +186,7 @@ public class ValidationService {
         return context;
     }
 
-    //separated validate method for decline
+    //separated validate method for decline/pending
     public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, Channel channel) {
         log.debug("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
 
