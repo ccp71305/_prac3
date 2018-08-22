@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.dynamodb;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
@@ -35,5 +36,12 @@ public class ContractTypeConverterTest {
 		Assert.assertEquals(deserialized, initial);
 		
 	}
+
+    @Test
+    public void testLoadSplit() throws Exception {
+        ConfirmPendingMessage splitConfirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
+        Assert.assertNotNull(splitConfirm);
+        Assert.assertTrue(splitConfirm.isSplit());
+    }
 
 }

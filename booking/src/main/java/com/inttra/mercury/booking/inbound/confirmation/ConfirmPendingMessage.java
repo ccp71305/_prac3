@@ -387,4 +387,8 @@ public class ConfirmPendingMessage implements Contract {
     	return vgmDueDate;
     }
     
+    @Override
+    public Boolean isSplit() {
+    	return split;
+    }
 }

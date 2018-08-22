@@ -195,4 +195,9 @@ public class DeclineMessage implements Contract {
   @DynamoDBIgnore
   public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
 
+  @Override
+  public Boolean isSplit() {
+  	return split;
+  }
+
 }
