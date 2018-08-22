@@ -342,8 +342,7 @@ public class UserResource {
 
         if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
                 && Strings.isNullOrEmpty(surName)
-                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
-                && Strings.isNullOrEmpty(status)) {
+                && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
