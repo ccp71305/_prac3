@@ -23,7 +23,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import org.hibernate.validator.constraints.NotEmpty;
 
-@Path("/rapidreservation")
+@Path("/rapidReservation")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Rapid Reservation API")

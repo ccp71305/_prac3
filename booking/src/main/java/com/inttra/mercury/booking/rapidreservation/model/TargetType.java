@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.rapidreservation.model;
 
-import com.inttra.mercury.booking.rapidreservation.model.ValueType;
 import lombok.Getter;
 
 public enum TargetType {

@@ -152,7 +152,7 @@ public class RapidReservationService {
 
             boolean replenishInRange = range.getStartingValue() <= range.getReplenishAt()  && range.getReplenishAt() <= range.getEndingValue();
             if(!replenishInRange) {
-                throw new IllegalArgumentException(String.format("Replenish value is not invalid"));
+                throw new IllegalArgumentException(String.format("Replenish value is not valid"));
             }
         });
 

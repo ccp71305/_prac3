@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.SaveBehavior;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
@@ -90,6 +91,12 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     @Override
     public <S extends T> S save(S entity) {
         dynamoDBMapper.save(entity);
+        return entity;
+    }
+
+    public <S extends T> S save(S entity, SaveBehavior saveBehavior) {
+        DynamoDBMapperConfig newDynamoDBConfig = getClonedDynamoDBMapperConfigBuilder().withSaveBehavior(saveBehavior).build();
+        dynamoDBMapper.save(entity, newDynamoDBConfig);
         return entity;
     }
 
@@ -260,6 +267,22 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         if (!scanEnabled) {
             throw new RuntimeException("Scanning for " + methodName + "() queries is not enabled.");
         }
+    }
+
+    protected DynamoDBMapperConfig.Builder getClonedDynamoDBMapperConfigBuilder() {
+        return DynamoDBMapperConfig.builder()
+            .withSaveBehavior(dynamoDBMapperConfig.getSaveBehavior())
+            .withConsistentReads(dynamoDBMapperConfig.getConsistentReads())
+            .withTableNameOverride(dynamoDBMapperConfig.getTableNameOverride())
+            .withTableNameResolver(dynamoDBMapperConfig.getTableNameResolver())
+            .withConversionSchema(dynamoDBMapperConfig.getConversionSchema())
+            .withTypeConverterFactory(dynamoDBMapperConfig.getTypeConverterFactory())
+            .withBatchLoadRetryStrategy(dynamoDBMapperConfig.getBatchLoadRetryStrategy())
+            .withBatchWriteRetryStrategy(dynamoDBMapperConfig.getBatchWriteRetryStrategy())
+            .withObjectTableNameResolver(dynamoDBMapperConfig.getObjectTableNameResolver())
+            .withPaginationLoadingStrategy(dynamoDBMapperConfig.getPaginationLoadingStrategy())
+            .withRequestMetricCollector(dynamoDBMapperConfig.getRequestMetricCollector());
+
     }
 
 }
