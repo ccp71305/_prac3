@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -73,7 +74,7 @@ public class NetworkParticipantResource {
         boolean emptyStringParams = Stream.of(globalId, name, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
-            return networkParticipantService.getAllActiveNetworkParticipants();
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
             return networkParticipantService.searchNetworkParticipant(globalId, name, status, inttraCompanyId, carrierId,
                     scacCode, networkFunctionCode, globalParentId, includeUnregistered);
