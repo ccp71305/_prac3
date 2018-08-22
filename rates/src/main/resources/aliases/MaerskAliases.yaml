@@ -49,56 +49,15 @@ chargeCodeToDescription:
   IHI: Inland Haulage Import
   IMO: Dangerous Cargo add on
   SOC: Shipper's own container
+  BAS: Basic Ocean Freight
 
 containerCodeToInttraCode:
-  20T5: 20T5
-  22G0: 22G0
-  22H0: 22H0
-  22K2: 22K2
-  22KD: 22KD
-  22P1: 22P1
-  22PC: 22PC
-  22R9: 22R9
-  22T0: 22T0
-  22T5: 22T5
-  22T6: 22T6
-  22U0: 22U0
-  22U1: 22U1
-  22U6: 22U6
-  22UP: 22UP
-  22V0: 22V0
-  25G0: 25G0
-  25R1: 25R1
-  25T0: 25T0
-  25U1: 25U1
-  29P0: 29P0
-  2EG0: 2EG0
-  42G0: 42G0
-  42H0: 42H0
-  42P1: 42P1
-  42P3: 42P3
-  42R9: 42R9
-  42T0: 42T0
-  42U0: 42U0
-  42U6: 42U6
-  42V0: 42V0
-  45G0: 45G0
-  45P3: 45P3
-  45R9: 45R9
-  45U1: 45U1
-  45U6: 45U6
-  48T9: 48T9
-  49P0: 49P0
-  4EG1: 4EG1
-  L5R1: L5R1
-  M2G0: M2G0
-  P5G0: P5G0
-  PPG0: PPG0
-  22R1: 20REEF
-  42R1: 40DRY
-  45R1: 40HREF
-  4EG0: 40HDRY
-  L5G0: 45HDRY
+  20REEF: 22R1
+  20DRY: 22G3
+  40DRY: 42R1
+  40HREF: 45R1
+  40HDRY: 4EG0
+  45HDRY: L5G0
 
 locationToUnlocCode:
   AEAMN: AEAJM
@@ -977,4 +936,3 @@ locationToUnlocCode:
   ZMIXF: ZMLUN
   ZWBUL: ZWBUQ
   ZWHAR: ZWHRE
-

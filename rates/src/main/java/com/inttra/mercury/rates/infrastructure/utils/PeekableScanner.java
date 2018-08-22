@@ -1,8 +1,9 @@
 package com.inttra.mercury.rates.infrastructure.utils;
 
+import java.io.Closeable;
 import java.util.Scanner;
 
-public class PeekableScanner {
+public class PeekableScanner implements Closeable {
     private final Scanner scanner;
     private final Scanner peekingScanner;
     private String peekLine;
@@ -24,6 +25,12 @@ public class PeekableScanner {
 
     public String peekLine() {
         return peekLine;
+    }
+
+    @Override
+    public void close() {
+        scanner.close();
+        peekingScanner.close();
     }
 }
 

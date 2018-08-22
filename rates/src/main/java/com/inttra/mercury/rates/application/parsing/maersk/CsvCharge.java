@@ -5,8 +5,8 @@ import lombok.Value;
 
 @Value
 @Builder
-class Charge {
+class CsvCharge {
     private final String chargeCode;
     private final String rateBasis;
-    private final String cost;
+    private final CsvCost cost;
 }

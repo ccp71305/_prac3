@@ -37,7 +37,7 @@ public class CsvRecordToUnresolvedRateMapper {
     private List<UnresolvedRate> splitByContainerType(CsvRecord record) {
         List<UnresolvedRate> unresolvedRates = new ArrayList<>();
 
-        for (Container container : record.getContainers()) {
+        for (CsvContainer container : record.getContainers()) {
             UnresolvedRate unresolvedRate = createUnresolvedRate(
                     record.getKey(),
                     container,
@@ -51,13 +51,14 @@ public class CsvRecordToUnresolvedRateMapper {
 
     private UnresolvedRate createUnresolvedRate(
             UnresolvedRateKey key,
-            Container container,
+            CsvContainer container,
             String charge,
             String rateBasis) {
         return UnresolvedRate.builder()
                 .key(key)
                 .containerType(container.getContainerType())
-                .charges(Collections.singletonList(Charge.builder()
+                .isNonOperatingReefer(container.isNonOperatingReefer())
+                .charges(Collections.singletonList(CsvCharge.builder()
                         .rateBasis(rateBasis)
                         .chargeCode(charge)
                         .cost(container.getCost())
@@ -69,6 +70,7 @@ public class CsvRecordToUnresolvedRateMapper {
         return UnresolvedRate.builder()
                 .key(rates.get(0).getKey())
                 .containerType(rates.get(0).getContainerType())
+                .isNonOperatingReefer(rates.get(0).isNonOperatingReefer())
                 .charges(rates.stream()
                         .map(UnresolvedRate::getCharges)
                         .flatMap(Collection::stream)

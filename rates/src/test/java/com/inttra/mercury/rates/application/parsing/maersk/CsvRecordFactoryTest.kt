@@ -47,7 +47,10 @@ class CsvRecordFactoryTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
@@ -57,8 +60,12 @@ class CsvRecordFactoryTest {
             "charge": "BAS",
             "rateBasis": "PER_CONTAINER",
             "containers": [{
-                "containerType": "CNTR_40HDRY",
-                "cost": "2200 USD"
+                "containerType": "40HDRY",
+                "cost": {
+                    "amount": "2200",
+                    "currency": "USD"
+                },
+                "nonOperatingReefer": false
             }]
         }
         """

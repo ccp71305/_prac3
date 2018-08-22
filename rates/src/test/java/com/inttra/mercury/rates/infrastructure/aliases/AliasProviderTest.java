@@ -48,7 +48,7 @@ public class AliasProviderTest {
 
         //then
         assertThat(companyId).isPresent();
-        assertThat(companyId.get()).isEqualTo(5000);
+        assertThat(companyId.get()).isEqualTo(1000);
     }
 
     @Test
@@ -65,11 +65,11 @@ public class AliasProviderTest {
     public void shouldReturnInttraCodeForContainerCode() {
         //given
         //when
-        Optional<String> inttraContainerCode = aliasService.getContainerCode("20T5");
+        Optional<String> inttraContainerCode = aliasService.getContainerCode("20DRY");
 
         //then
         assertThat(inttraContainerCode).isPresent();
-        assertThat(inttraContainerCode.get()).isEqualTo("20T5");
+        assertThat(inttraContainerCode.get()).isEqualTo("22G3");
     }
 
     @Test

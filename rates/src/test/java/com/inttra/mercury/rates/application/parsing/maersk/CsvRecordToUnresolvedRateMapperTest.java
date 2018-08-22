@@ -21,13 +21,19 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("BAS")
                 .rateBasis("PER_CONTAINER")
                 .containers(Arrays.asList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_20DRY")
-                                .cost("1370 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("1370")
+                                        .currency("NOK")
+                                        .build())
                                 .build(),
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_40DRY")
-                                .cost("6954 EUR")
+                                .cost(CsvCost.builder()
+                                        .amount("6954")
+                                        .currency("EUR")
+                                        .build())
                                 .build()))
                 .build();
 
@@ -40,7 +46,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                         .key(csvRecord.getKey())
                         .containerType(csvRecord.getContainers().get(0).getContainerType())
                         .charges(Collections.singletonList(
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord.getContainers().get(0).getCost())
                                         .chargeCode(csvRecord.getCharge())
                                         .rateBasis(csvRecord.getRateBasis())
@@ -50,7 +56,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                         .key(csvRecord.getKey())
                         .containerType(csvRecord.getContainers().get(1).getContainerType())
                         .charges(Collections.singletonList(
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord.getContainers().get(1).getCost())
                                         .chargeCode(csvRecord.getCharge())
                                         .rateBasis(csvRecord.getRateBasis())
@@ -68,9 +74,12 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("BAS")
                 .rateBasis("PER_CONTAINER")
                 .containers(Collections.singletonList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_20DRY")
-                                .cost("1370 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("1370")
+                                        .currency("NOK")
+                                        .build())
                                 .build()))
                 .build();
         CsvRecord csvRecord2 = CsvRecord.builder()
@@ -78,9 +87,12 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("CFO")
                 .rateBasis("PER_DOC")
                 .containers(Collections.singletonList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_40DRY")
-                                .cost("152 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("152")
+                                        .currency("NOK")
+                                        .build())
                                 .build()))
                 .build();
 
@@ -93,7 +105,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                         .key(key)
                         .containerType(csvRecord1.getContainers().get(0).getContainerType())
                         .charges(Collections.singletonList(
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord1.getContainers().get(0).getCost())
                                         .chargeCode(csvRecord1.getCharge())
                                         .rateBasis(csvRecord1.getRateBasis())
@@ -103,7 +115,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                         .key(key)
                         .containerType(csvRecord2.getContainers().get(0).getContainerType())
                         .charges(Collections.singletonList(
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord2.getContainers().get(0).getCost())
                                         .chargeCode(csvRecord2.getCharge())
                                         .rateBasis(csvRecord2.getRateBasis())
@@ -120,9 +132,12 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("BAS")
                 .rateBasis("PER_CONTAINER")
                 .containers(Collections.singletonList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_20DRY")
-                                .cost("1370 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("1370")
+                                        .currency("NOK")
+                                        .build())
                                 .build()))
                 .build();
         CsvRecord csvRecord2 = CsvRecord.builder()
@@ -130,9 +145,12 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("CFO")
                 .rateBasis("PER_DOC")
                 .containers(Collections.singletonList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_40DRY")
-                                .cost("152 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("152")
+                                        .currency("NOK")
+                                        .build())
                                 .build()))
                 .build();
 
@@ -153,13 +171,19 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("BAS")
                 .rateBasis("PER_CONTAINER")
                 .containers(Arrays.asList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_20DRY")
-                                .cost("1370 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("1370")
+                                        .currency("NOK")
+                                        .build())
                                 .build(),
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_40DRY")
-                                .cost("6954 EUR")
+                                .cost(CsvCost.builder()
+                                        .amount("6954")
+                                        .currency("EUR")
+                                        .build())
                                 .build()))
                 .build();
         CsvRecord csvRecord2 = CsvRecord.builder()
@@ -167,13 +191,19 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("IHI")
                 .rateBasis("PER_DOC")
                 .containers(Arrays.asList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_20DRY")
-                                .cost("170 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("170")
+                                        .currency("NOK")
+                                        .build())
                                 .build(),
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_40DRY")
-                                .cost("624 EUR")
+                                .cost(CsvCost.builder()
+                                        .amount("624")
+                                        .currency("EUR")
+                                        .build())
                                 .build()))
                 .build();
         CsvRecord csvRecord3 = CsvRecord.builder()
@@ -181,13 +211,19 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .charge("ODF")
                 .rateBasis("PER_CONTAINER")
                 .containers(Arrays.asList(
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_20DRY")
-                                .cost("870 NOK")
+                                .cost(CsvCost.builder()
+                                        .amount("870")
+                                        .currency("NOK")
+                                        .build())
                                 .build(),
-                        Container.builder()
+                        CsvContainer.builder()
                                 .containerType("CNTR_40DRY")
-                                .cost("60954 EUR")
+                                .cost(CsvCost.builder()
+                                        .amount("60954")
+                                        .currency("EUR")
+                                        .build())
                                 .build()))
                 .build();
 
@@ -200,17 +236,17 @@ public class CsvRecordToUnresolvedRateMapperTest {
                         .key(key)
                         .containerType(csvRecord1.getContainers().get(0).getContainerType())
                         .charges(Arrays.asList(
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord1.getContainers().get(0).getCost())
                                         .chargeCode(csvRecord1.getCharge())
                                         .rateBasis(csvRecord1.getRateBasis())
                                         .build(),
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord2.getContainers().get(0).getCost())
                                         .chargeCode(csvRecord2.getCharge())
                                         .rateBasis(csvRecord2.getRateBasis())
                                         .build(),
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord3.getContainers().get(0).getCost())
                                         .chargeCode(csvRecord3.getCharge())
                                         .rateBasis(csvRecord3.getRateBasis())
@@ -220,17 +256,17 @@ public class CsvRecordToUnresolvedRateMapperTest {
                         .key(key)
                         .containerType(csvRecord1.getContainers().get(1).getContainerType())
                         .charges(Arrays.asList(
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord1.getContainers().get(1).getCost())
                                         .chargeCode(csvRecord1.getCharge())
                                         .rateBasis(csvRecord1.getRateBasis())
                                         .build(),
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord2.getContainers().get(1).getCost())
                                         .chargeCode(csvRecord2.getCharge())
                                         .rateBasis(csvRecord2.getRateBasis())
                                         .build(),
-                                Charge.builder()
+                                CsvCharge.builder()
                                         .cost(csvRecord3.getContainers().get(1).getCost())
                                         .chargeCode(csvRecord3.getCharge())
                                         .rateBasis(csvRecord3.getRateBasis())
@@ -249,7 +285,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .expiryDate("31-Jul-2018")
                 .serviceMode("CY / CY")
                 .commodityName("FAK")
-                .inclusiveSurcharge("DPA,ERS,OPA,SBF,")
+                .inclusiveSurcharges(Arrays.asList("DPA", "ERS", "OPA", "SBF"))
                 .quoteNumber("QT-MAEU-30521236-2")
                 .customerName("AGILITY LOGISTICS")
                 .lastAcceptance("07-20-2018 00:00:00")

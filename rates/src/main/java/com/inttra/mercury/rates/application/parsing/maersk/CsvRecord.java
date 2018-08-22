@@ -16,6 +16,6 @@ class CsvRecord {
     private UnresolvedRateKey key = new UnresolvedRateKey();
     private String charge;
     private String rateBasis;
-    private List<Container> containers = new ArrayList<>();
+    private List<CsvContainer> containers = new ArrayList<>();
 }
 

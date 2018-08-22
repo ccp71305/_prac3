@@ -2,35 +2,15 @@ package com.inttra.mercury.rates.application.parsing.maersk
 
 import com.inttra.mercury.rates.bb.functions.shouldBe
 import com.inttra.mercury.rates.bb.functions.toJson
-import com.inttra.mercury.rates.infrastructure.FileStorage
-import com.inttra.mercury.rates.infrastructure.filestorage.FileStorageItem
-import org.junit.Before
 import org.junit.Test
-import org.mockito.ArgumentMatchers.eq
-import org.mockito.BDDMockito.given
-import org.mockito.Mock
-import org.mockito.MockitoAnnotations
 import java.util.ArrayList
 
 class CsvReaderTest {
-    private val fileStorageItem = FileStorageItem.builder()
-            .bucket("rates_ingestion")
-            .path("AGILITY TRANSITARIOS, LDA_SAFM_E2E_FAK_8206755_14.csv")
-            .build()
-
-    @Mock
-    private val fileStorage: FileStorage? = null
-
-    @Before
-    fun setup() {
-        MockitoAnnotations.initMocks(this);
-    }
-
     @Test
     fun `should read csv and map to unresolved rate`() {
         //given
         val csv =
-                """Receipt;Port of Loading;Port Of Discharge;Delivery;Effective Date;Expiry Date;Service Mode;Commodity Name;Inclusive Surcharge;Charge;Rate Basis;CNTR_20DRY;CNTR_40DRY;CNTR_40HDRY;CNTR_45HDRY;Quote Number;Customer Name;Last Acceptance Date;Contract Number;Carrier
+                """Receipt;Port of Loading;Port Of Discharge;Delivery;Effective Date;Expiry Date;Service Mode;Commodity Name;Inclusive Surcharge;Charge;Rate Basis;CNTR_20DRY;CNTR_40DRY;CNTR_40HDRY;CNTR_20REEF   NOR;Quote Number;Customer Name;Last Acceptance Date;Contract Number;Carrier
                 "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;;;2200 USD;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFD;PER_CONTAINER;;;0 USD;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFO;PER_CONTAINER;;;0 USD;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
@@ -66,9 +46,7 @@ class CsvReaderTest {
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;60 USD;120 USD;120 USD;120 USD;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;230 MAD;860 MAD;860 MAD;860 MAD;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;9 MAD;34 MAD;34 MAD;34 MAD;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM""""
-        given(fileStorage?.get(eq(fileStorageItem.bucket), eq(fileStorageItem.path)))
-                .willReturn(csv)
-        val reader = CsvReader(fileStorage, fileStorageItem)
+        val reader = CsvReader(csv)
 
         //when
         val rates = readAllRates(reader)
@@ -85,69 +63,106 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_40HDRY",
+            "containerType": "40HDRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "2200 USD"
+                "cost": {
+                    "amount": "2200",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "3000 JPY"
+                "cost": {
+                    "amount": "3000",
+                    "currency": "JPY"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "48000 JPY"
+                "cost": {
+                    "amount": "48000",
+                    "currency": "JPY"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -159,74 +174,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_20DRY",
+            "containerType": "20DRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1155 USD"
+                "cost": {
+                    "amount": "1155",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "450 CNY"
+                "cost": {
+                    "amount": "450",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "625 CNY"
+                "cost": {
+                    "amount": "625",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "74 CNY"
+                "cost": {
+                    "amount": "74",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1110 MAD"
+                "cost": {
+                    "amount": "1110",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "60 USD"
+                "cost": {
+                    "amount": "60",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "230 MAD"
+                "cost": {
+                    "amount": "230",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "9 MAD"
-            }]
+                "cost": {
+                    "amount": "9",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -238,74 +293,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_45HDRY",
+            "containerType": "40DRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "2200 USD"
+                "cost": {
+                    "amount": "1700",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "450 CNY"
+                "cost": {
+                    "amount": "450",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1380 CNY"
+                "cost": {
+                    "amount": "980",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "111 CNY"
+                "cost": {
+                    "amount": "111",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -317,74 +412,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_40HDRY",
+            "containerType": "40HDRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1700 USD"
+                "cost": {
+                    "amount": "1700",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "450 CNY"
+                "cost": {
+                    "amount": "450",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "980 CNY"
+                "cost": {
+                    "amount": "980",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "111 CNY"
+                "cost": {
+                    "amount": "111",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -396,74 +531,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_40DRY",
+            "containerType": "20REEF",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1700 USD"
+                "cost": {
+                    "amount": "2200",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "450 CNY"
+                "cost": {
+                    "amount": "450",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "980 CNY"
+                "cost": {
+                    "amount": "1380",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "111 CNY"
+                "cost": {
+                    "amount": "111",
+                    "currency": "CNY"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": true
         },
         {
             "key": {
@@ -475,74 +650,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_20DRY",
+            "containerType": "20DRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1070 USD"
+                "cost": {
+                    "amount": "1070",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "1200 THB"
+                "cost": {
+                    "amount": "1200",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "2800 THB"
+                "cost": {
+                    "amount": "2800",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1950 THB"
+                "cost": {
+                    "amount": "1950",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1110 MAD"
+                "cost": {
+                    "amount": "1110",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "60 USD"
+                "cost": {
+                    "amount": "60",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "230 MAD"
+                "cost": {
+                    "amount": "230",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "9 MAD"
-            }]
+                "cost": {
+                    "amount": "9",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -554,74 +769,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_45HDRY",
+            "containerType": "40DRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1975 USD"
+                "cost": {
+                    "amount": "1475",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "1200 THB"
+                "cost": {
+                    "amount": "1200",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "4300 THB"
+                "cost": {
+                    "amount": "4300",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "3330 THB"
+                "cost": {
+                    "amount": "3330",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -633,74 +888,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_40HDRY",
+            "containerType": "40HDRY",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1475 USD"
+                "cost": {
+                    "amount": "1475",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "1200 THB"
+                "cost": {
+                    "amount": "1200",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "4300 THB"
+                "cost": {
+                    "amount": "4300",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "3330 THB"
+                "cost": {
+                    "amount": "3330",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": false
         },
         {
             "key": {
@@ -712,74 +1007,114 @@ class CsvReaderTest {
                 "expiryDate": "31-Aug-2018",
                 "serviceMode": "CY / CY",
                 "commodityName": "FAK",
-                "inclusiveSurcharge": "DPA,ERS,OPA,SBF,",
+                "inclusiveSurcharges": ["DPA",
+                "ERS",
+                "OPA",
+                "SBF"],
                 "quoteNumber": "QT-SAFM-30513238-2",
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
                 "carrier": "SAFM"
             },
-            "containerType": "CNTR_40DRY",
+            "containerType": "20REEF",
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1475 USD"
+                "cost": {
+                    "amount": "1975",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFD",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "CFO",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "DDF",
                 "rateBasis": "PER_DOC",
-                "cost": "1200 THB"
+                "cost": {
+                    "amount": "1200",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "DHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "4300 THB"
+                "cost": {
+                    "amount": "4300",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "IMP",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "3330 THB"
+                "cost": {
+                    "amount": "3330",
+                    "currency": "THB"
+                }
             },
             {
                 "chargeCode": "ODF",
                 "rateBasis": "PER_DOC",
-                "cost": "310 MAD"
+                "cost": {
+                    "amount": "310",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "PSS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "0 USD"
+                "cost": {
+                    "amount": "0",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "OHC",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "1205 MAD"
+                "cost": {
+                    "amount": "1205",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "EBS",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "120 USD"
+                "cost": {
+                    "amount": "120",
+                    "currency": "USD"
+                }
             },
             {
                 "chargeCode": "FRI",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "860 MAD"
+                "cost": {
+                    "amount": "860",
+                    "currency": "MAD"
+                }
             },
             {
                 "chargeCode": "GTE",
                 "rateBasis": "PER_CONTAINER",
-                "cost": "34 MAD"
-            }]
+                "cost": {
+                    "amount": "34",
+                    "currency": "MAD"
+                }
+            }],
+            "nonOperatingReefer": true
         }]"""
     }
 

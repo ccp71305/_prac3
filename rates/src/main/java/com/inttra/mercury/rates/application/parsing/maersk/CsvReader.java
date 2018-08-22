@@ -1,40 +1,28 @@
 package com.inttra.mercury.rates.application.parsing.maersk;
 
-import com.inttra.mercury.rates.infrastructure.FileStorage;
-import com.inttra.mercury.rates.infrastructure.filestorage.FileStorageItem;
 import com.inttra.mercury.rates.infrastructure.utils.PeekableScanner;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.Closeable;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Queue;
 
-public class CsvReader {
+public class CsvReader implements Closeable {
     private final PeekableScanner scanner;
     private final CsvRecordFactory csvRecordFactory;
     private final CsvHeaderFactory csvHeaderFactory = new CsvHeaderFactory();
     private final Queue<UnresolvedRate> unresolvedRatesQueue = new LinkedList<>();
     private final CsvRecordToUnresolvedRateMapper mapper = new CsvRecordToUnresolvedRateMapper();
 
-    public CsvReader(FileStorage fileStorage, FileStorageItem fileStorageItem) {
-        Objects.requireNonNull(fileStorage, "fileStorage");
-        Objects.requireNonNull(fileStorageItem, "fileStorageItem");
+    public CsvReader(String csvSource) {
+        Objects.requireNonNull(csvSource, "csvSource");
 
-        this.scanner = new PeekableScanner(
-                readCsv(
-                        fileStorage,
-                        fileStorageItem));
-
+        this.scanner = new PeekableScanner(csvSource);
         CsvHeader csvHeader = parseHeader();
         this.csvRecordFactory = new CsvRecordFactory(csvHeader);
-    }
-
-    private String readCsv(FileStorage fileStorage, FileStorageItem fileStorageItem) {
-        return fileStorage.get(
-                fileStorageItem.getBucket(),
-                fileStorageItem.getPath());
     }
 
     private CsvHeader parseHeader() {
@@ -82,5 +70,10 @@ public class CsvReader {
         }
         CsvRecord lastCsvRecord = csvRecords.get(csvRecords.size() - 1);
         return Objects.equals(lastCsvRecord.getKey(), csvRecord.getKey());
+    }
+
+    @Override
+    public void close() {
+        scanner.close();
     }
 }

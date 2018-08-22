@@ -7,8 +7,9 @@ import java.util.List;
 
 @Value
 @Builder
-class UnresolvedRate {
+public class UnresolvedRate {
     private final UnresolvedRateKey key;
     private final String containerType;
-    private final List<Charge> charges;
+    private final boolean isNonOperatingReefer;
+    private final List<CsvCharge> charges;
 }

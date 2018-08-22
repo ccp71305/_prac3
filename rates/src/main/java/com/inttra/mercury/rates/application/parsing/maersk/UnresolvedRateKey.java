@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -20,7 +23,7 @@ class UnresolvedRateKey {
     private String expiryDate;
     private String serviceMode;
     private String commodityName;
-    private String inclusiveSurcharge;
+    private List<String> inclusiveSurcharges;
     private String quoteNumber;
     private String customerName;
     private String lastAcceptance;

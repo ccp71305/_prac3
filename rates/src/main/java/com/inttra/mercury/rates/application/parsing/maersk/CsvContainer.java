@@ -5,7 +5,8 @@ import lombok.Value;
 
 @Value
 @Builder
-class Container {
+class CsvContainer {
     private final String containerType;
-    private final String cost;
+    private final CsvCost cost;
+    private final boolean isNonOperatingReefer;
 }
