@@ -33,25 +33,21 @@ public class RapidReservationService {
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
-
         // Validate Ranges
         validateRangeList(Arrays.asList(requestConfiguration.getRange1(), requestConfiguration.getRange2())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
-
         requestConfiguration.setAudit(new Audit(actor));
         return rapidReservationDao.save(requestConfiguration);
     }
 
     public RapidReservation addRange(InttraPrincipal actor, String inttraCompanyId, String name, Range range) {
-
         // Validation Range
         validateRangeList(Arrays.asList(range));
-
         RapidReservation rrConfig = rapidReservationDao.findByInttraCompanyId_Name(inttraCompanyId, name).orElse(null);
         if(rrConfig == null) {
             throw  new IllegalArgumentException(String.format("Rapid reservation not found for inttraCompanyId: %s ; name: %s", inttraCompanyId, name));
         }
-        else{
+        else {
             rrConfig.setRange1(rrConfig.getRange2());
             rrConfig.setRange2(range);
 
@@ -59,9 +55,8 @@ public class RapidReservationService {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
             }
-            return rapidReservationDao.save(rrConfig);
+            return rapidReservationDao.save(rrConfig, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
         }
-
     }
 
 
@@ -75,7 +70,6 @@ public class RapidReservationService {
 
     public String getCarrierReferenceNumber(String carrierId, String bookerId, Geography placeOfReceipt) {
         String nextCarrierReferenceNumber = "";
-
         // Master List for Carrier
         List<RapidReservation> rrMasterList = rapidReservationDao.findByInttraCompanyId(carrierId);
 
@@ -125,14 +119,14 @@ public class RapidReservationService {
             rapidReservationDao.save(updateReservationList, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
             nextCarrierReferenceNumber = supplementNextNumber(nextNumber, rapidReservation);
         }
-
         return nextCarrierReferenceNumber;
     }
 
     private Long getNextNumber(Range range, Long lastUsedValue){
         if(range != null) {
             Long nextNumber = lastUsedValue + 1;
-            if(isNumberInRange(nextNumber, range)) {
+            // check if number is in range
+            if(range.getStartingValue() <= lastUsedValue && lastUsedValue <= range.getEndingValue()) {
                 return nextNumber;
             }
         }
@@ -174,9 +168,5 @@ public class RapidReservationService {
     private String supplementNextNumber(Long nextNumber, RapidReservation rrConfig) {
         return String.join("", Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
-    }
-
-    private boolean isNumberInRange(Long number, Range range) {
-        return range.getStartingValue() <= number && number <= range.getEndingValue();
     }
 }
