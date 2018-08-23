@@ -12,6 +12,8 @@ public enum ContractEnum {
     RequestAmend(BookingRequestContract.class),
     Cancel(CancelMessage.class),
     ConfirmPending(ConfirmPendingMessage.class),
+    DeclineReplace(DeclineReplaceMessage.class),
+    @Deprecated
     Decline(DeclineReplaceMessage.class);
 
     private Class contractType;
