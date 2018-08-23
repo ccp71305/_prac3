@@ -48,6 +48,7 @@ public class OutboundProcessorTaskTest {
 
     @Test
     public void testSNSMessage() throws Exception {
+        System.out.println("testSNSMessage");
         Message message = new Message();
         message.setBody("{\n" +
                 "  \"Type\" : \"Notification\",\n" +
@@ -68,6 +69,7 @@ public class OutboundProcessorTaskTest {
 
     @Test(expected = NullPointerException.class)
     public void testSNSMessageBodyFailure() throws Exception {
+        System.out.println("testSNSMessageBodyFailure");
         Message message = new Message();
         SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
         MetaData metaData = OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
@@ -75,6 +77,7 @@ public class OutboundProcessorTaskTest {
 
     @Test(expected = NullPointerException.class)
     public void testSNSMessageFailure() throws Exception {
+        System.out.println("testSNSMessageFailure");
         Message message = new Message();
         message.setBody("{\n" +
                 "  \"Type\" : \"Notification\",\n" +
