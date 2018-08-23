@@ -1079,6 +1079,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingResult res2 = bookingService.confirm(carrier, split, Channel.WEB, null);
 
         Assert.assertNotEquals(res2.getBooking().getInttraReferenceNumber(), res0.getBooking().getInttraReferenceNumber());
+        Assert.assertEquals(res2.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
+        Assert.assertEquals(res2.getBooking().getOriginalCarrierReferenceNumber(), originalCarrierReferenceNumber);
+        Assert.assertEquals(res2.getBooking().calcCarrierReferenceNumber(), splitCarrierReferenceNumber);
         
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }

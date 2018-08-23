@@ -662,4 +662,8 @@ public class Booking {
 	public String getOriginalInttraReferenceNumber() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getOriginalInttraReferenceNumber);
 	}
+	
+	public String getOriginalCarrierReferenceNumber() {
+		return CollectionSupport.lastOrNull(details, BookingDetail::getOriginalCarrierReferenceNumber);
+	}
 }
