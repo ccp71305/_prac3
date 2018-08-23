@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.common.sns.model;
+package com.inttra.mercury.oceanschedules.process.common.listener.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

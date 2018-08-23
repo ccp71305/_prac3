@@ -7,7 +7,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import com.inttra.mercury.oceanschedules.process.common.sns.model.SNSNotification;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
@@ -17,8 +17,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import lombok.extern.slf4j.Slf4j;
 
