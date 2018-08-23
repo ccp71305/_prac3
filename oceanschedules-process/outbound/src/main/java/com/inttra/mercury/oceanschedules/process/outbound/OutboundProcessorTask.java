@@ -2,10 +2,12 @@ package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
@@ -15,8 +17,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -67,15 +67,21 @@ public class OutboundProcessorTask {
                 String processDate = extractProcessDate(projections, scac);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
-                Logger.getLogger(OutboundProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
+                log.error("Failure due to ", ex);
             }
 
         }
     }
 
-    //TODO: Update method once SNS message format is known
     private MetaData getMetaData(Message message) throws IOException {
-        return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+        if (Strings.isNullOrEmpty(message.getBody())) {
+            throw new IllegalArgumentException("No Message Body found");
+        }
+        SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
+        if (Strings.isNullOrEmpty(snsNotification.getMessage())) {
+            throw new IllegalArgumentException("No Metadata found in message");
+        }
+        return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
     private String extractScac(Map<String, String> projections) {
