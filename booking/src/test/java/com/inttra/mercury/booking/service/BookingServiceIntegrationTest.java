@@ -1072,12 +1072,14 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         ConfirmPendingMessage split = 
-                TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+                TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         split.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         split.setCarrierReferenceNumber(splitCarrierReferenceNumber);
         
         BookingResult res2 = bookingService.confirm(carrier, split, Channel.WEB, null);
 
+        Assert.assertNotEquals(res2.getBooking().getInttraReferenceNumber(), res0.getBooking().getInttraReferenceNumber());
+        
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }
 
