@@ -8,12 +8,15 @@ import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
+import com.inttra.mercury.booking.inbound.confirmation.types.SplitReason;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -141,8 +144,9 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, null, 3);
+        outboundEmailSender.sendSuccessEmail(requestContract, null,
+            null, Collections.singletonList("xin.wang@inttra.com"), channel,
+            null, null, 3);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -180,7 +184,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(amendContract, null, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, null, 2);
+            channel, null, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(amend);
@@ -199,8 +203,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testConfirmEmail() throws Exception {
         // expected
-        EmailReferences emailReferences = new EmailReferences("1",
-            "2", "3");
+        EmailReferences emailReferences = new EmailReferences("1", "2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
@@ -218,12 +221,13 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        outboundEmailSender.sendSuccessEmail(confirm, null, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, emailReferences, 2);
+        outboundEmailSender.sendSuccessEmail(confirm, null, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
     }
+
 
     @Test
     public void testPushNotificationConfirmEmail() throws Exception {
@@ -259,8 +263,8 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
-        outboundEmailSender.sendSuccessEmail(pending, null, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, emailReferences, 2);
+        outboundEmailSender.sendSuccessEmail(pending, null, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -300,8 +304,8 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         DeclineMessage decline = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
-        outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, emailReferences, 2);
+        outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -342,8 +346,8 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
-        outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, emailReferences, 2);
+        outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -549,8 +553,8 @@ public class OutBoundEmailSenderTest {
                     ));
         }
 
-        outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, emailReferences, versionNumber);
+        outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, versionNumber);
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
     }

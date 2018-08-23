@@ -102,7 +102,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>
-        Booking - {{ Contract.bookingStateValue.displayCode }}
+        {{#if Contract.split }}Split {{/if }}Booking - {{ Contract.bookingStateValue.displayCode }}
     </title>
     <style type="text/css">
         table.blBody {
@@ -218,7 +218,7 @@
           INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.<br/>
      </span><br/>
      <span class="h">
-         Booking - {{ Contract.bookingStateValue.displayCode }}
+         {{#if Contract.split }}Split {{/if }}Booking - {{ Contract.bookingStateValue.displayCode }}
      </span><br/>
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
@@ -231,7 +231,7 @@
             <span class="w">
      </span><br/><br/>
             <span class="t">
-            The following Booking {{ Contract.bookingStateValue.emailTitle }} was processed by INTTRA on {{ProcessedTimeInGMT }}
+            The following {{#if Contract.split }}Split {{/if }}Booking {{ Contract.bookingStateValue.emailTitle }} was processed by INTTRA on {{ProcessedTimeInGMT }}
      </span>
         </td>
     </tr>
@@ -337,6 +337,44 @@
 {{~/isNotEmpty~}}
 
 
+{{~#if Contract.splitDetails }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+        <tr valign="top">
+            <td>
+                <strong>SPLIT REASON / COMMENTS / SPECIFICS</strong>
+            </td>
+        </tr>
+        <tr valign="top">
+            <td>
+                {{~#isNotEmpty Contract.splitDetails.splitReason}}
+                <span class="data_nopad">
+                   {{~#each Contract.splitDetails.splitReason }}
+                   {{ this.description }}{{#if @last}}{{else }}, {{/if}}
+                   {{~/each}}
+                </span>
+                {{/isNotEmpty}}
+
+                {{~#if Contract.splitDetails.comments }}
+                <br/><br/>
+                <span class="data_nopad">
+                {{ Contract.splitDetails.comments }}
+                </span>
+                {{~/if }}
+
+                {{~#if Contract.splitDetails.description }}
+                <br/><br/>
+                <span class="data_nopad">
+                {{ Contract.splitDetails.description }}
+                </span>
+                {{~/if }}
+                <br/>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{{~/if~}}
+
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
     <tr valign="top">
@@ -366,6 +404,16 @@
             {{~ else }}
                 Not Provided<br/>
             {{~/if~}}
+
+            {{~#if OriginalInttraReferenceNumber }}
+            <br/><br/>
+            <strong>
+                PARENT INTTRA REFERENCE NUMBER
+            </strong><br/>
+            <span class="data_nopad">
+                {{ OriginalInttraReferenceNumber}}
+            </span>
+            {{~/if~}}
         </td>
     </tr>
     <tr valign="top">
@@ -383,6 +431,16 @@
                 </span>
             {{~ else }}
                 Not Provided<br/>
+            {{~/if~}}
+
+            {{~#if Contract.originalCarrierReferenceNumber }}
+            <br/><br/>
+            <strong>
+                PARENT BOOKING NUMBER
+            </strong><br/>
+            <span class="data_nopad">
+                {{ Contract.originalCarrierReferenceNumber }}
+            </span>
             {{~/if~}}
         </td>
         <td>

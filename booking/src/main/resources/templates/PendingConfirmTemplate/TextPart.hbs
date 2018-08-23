@@ -2,9 +2,9 @@
 
 {{!-- Clean line break --}}
 
-BOOKING {{#equals 'CONFIRM' Contract.bookingStateValue }}CONFIRMATION{{else equals 'PENDING' Contract.bookingStateValue }}PENDING{{/equals}}
+{{#if Contract.split }}SPLIT {{/if }}BOOKING {{#equals 'CONFIRM' Contract.bookingStateValue }}CONFIRMATION{{else equals 'PENDING' Contract.bookingStateValue }}PENDING{{/equals}}
 --------------------------------------------------
-The following Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmation{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following {{#if Contract.split }}Split {{/if }}Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmation{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -22,6 +22,12 @@ INTTRA Reference Number:  {{Contract.inttraReference}}
 {{~/if ~}}
 {{~#if Contract.carrierReferenceNumber}}
 Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+{{~#if OriginalInttraReferenceNumber}}
+Parent INTTRA Reference Number: {{ OriginalInttraReferenceNumber }}
+{{~/if ~}}
+{{~#if Contract.originalCarrierReferenceNumber}}
+Parent Booking Number: {{ Contract.originalCarrierReferenceNumber }}
 {{~/if ~}}
 {{~#if CarrierSourceBookingNumber }}
 Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
@@ -65,16 +71,38 @@ PENDING SUMMARY:
    {{ Contract.pendingDescription}}
 {{~/if ~}}
 
-{{!--Clean line break --}}
+{{~#if Contract.split }}
 
 --------------------------------------------------
 SPLIT SUMMARY:
 --------------------------------------------------
    SPLIT REASON
+   {{~#isNotEmpty Contract.splitDetails.splitReason}}
+   {{~#each Contract.splitDetails.splitReason }}
+   {{this.description}}
+   {{~else }}
    Not Provided
+   {{~/each}}
+   {{~else}}
+   Not Provided
+   {{/isNotEmpty}}
+
+   SPLIT COMMENTS
+   {{~#if Contract.splitDetails.comments }}
+   {{ Contract.splitDetails.comments }}
+   {{~ else }}
+   Not Provided
+   {{~/if }}
 
    SPLIT SPECIFICS
+   {{~#if Contract.splitDetails.description }}
+   {{ Contract.splitDetails.description }}
+   {{~ else }}
    Not Provided
+   {{~/if }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 BOOKING OFFICE
