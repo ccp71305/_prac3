@@ -6,27 +6,13 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.WireMockServerSupport;
-import org.mockito.Mockito;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
-
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -37,12 +23,26 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingDisposition;
+import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -366,6 +366,41 @@ public class BookingProcessorTaskTest {
             e.printStackTrace();
             fail();
         }
+    }
+    
+    @Test
+    public void testBookingServiceBookingNotFound() throws Exception {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_")); // needs to be > 14 chars long or will be silently dropped
+        
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        String expectedCode = TestSupport.genRandomString("CODE_");
+        String expectedMessage = TestSupport.genRandomString("MESSAGE_");
+        
+        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(bookingService.confirm(any(), eq(confirm), any(), eq(metaData)))
+        .thenThrow(new BookingNotFoundException(expectedCode, expectedMessage, confirm, null));
+
+        MultivaluedHashMap<String, String> expectedError = new MultivaluedHashMap<>(1);
+
+        expectedError.putSingle(expectedCode, expectedMessage);
+        
+        processor.process(Collections.singletonList(message), (m) -> {}).get();
+        
+        verify(outboundService).processBusinessErrors(eq(confirm), eq(null), eq(expectedError), eq(metaData));
+
     }
 
     @Test
