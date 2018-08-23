@@ -1,68 +1,142 @@
 package com.inttra.mercury.booking.rapidreservation.service;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.rapidreservation.model.Condition;
 import com.inttra.mercury.booking.rapidreservation.model.Operator;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
-import com.inttra.mercury.booking.rapidreservation.model.RapidReservationConfiguration;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.TargetType;
 import com.inttra.mercury.booking.rapidreservation.model.ValueType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
 import java.util.Arrays;
-import org.mockito.Mock;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import org.mockito.Mockito;
+import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-import static org.testng.Assert.*;
 
 public class RapidReservationServiceTest {
 
-    @Mock
-    private RapidReservationDao rapidReservationDao;
-    private RapidReservationConfiguration rrConfigWithConditions;
-    private RapidReservationConfiguration rrConfigNoRestriction;
-    private final String carrierID = "999999";
+  private final String carrierID = "999999";
+  private RapidReservationDao rapidReservationDao;
+  private RapidReservation rrConfigWithConditions;
+  private RapidReservation rrConfigWithExhaustedRange;
+  private RapidReservation rrConfigNoRestriction;
+  private RapidReservationService rapidReservationService;
+  private InttraPrincipal actor;
 
   @BeforeMethod
   public void setUp() {
 
-    Condition conditionA = Condition.builder()
-            .targetType(TargetType.PLACE_OF_RECEIPT).operator(Operator.IN)
-            .valueType(ValueType.COUNTRY_CODE).values(Arrays.asList("US","IN")).build();
+    rapidReservationDao = Mockito.mock(RapidReservationDao.class);
+    rapidReservationService = new RapidReservationService(rapidReservationDao);
+    actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
-      Condition conditionB = Condition.builder()
-          .targetType(TargetType.BOOKER).operator(Operator.IN)
-          .valueType(ValueType.INTTRA_COMPANY_ID).values(Arrays.asList("1000","2000")).build();
+    Condition conditionA = Condition.builder().targetType(TargetType.PLACE_OF_RECEIPT)
+            .operator(Operator.IN).valueType(ValueType.COUNTRY_CODE)
+            .values(Arrays.asList("US", "IN").stream().collect(Collectors.toSet())).build();
 
-      rrConfigWithConditions = RapidReservationConfiguration.builder()
-          .carrierId(carrierID)
-          .configName(TestSupport.genRandomString("TEST_NAME_"))
-          .suffix("SU")
-          .prefix("PR")
-          .conditionList(Arrays.asList(conditionA, conditionB))
-          .range1(Range.builder().startingValue(100L).endingValue(200L).replenishAt(150L).build())
-          .range2(Range.builder().startingValue(1000L).endingValue(2000L).replenishAt(150L).build())
-          .build();
+    Condition conditionB = Condition.builder().targetType(TargetType.BOOKER).operator(Operator.IN)
+            .valueType(ValueType.INTTRA_COMPANY_ID)
+            .values(Arrays.asList("1000", "2000", "802441").stream().collect(Collectors.toSet()))
+            .build();
 
-      rrConfigNoRestriction = RapidReservationConfiguration.builder()
-          .carrierId(carrierID)
-          .configName(TestSupport.genRandomString("TEST_NAME_"))
-          .suffix("SU1")
-          .prefix("PR2")
-          .range1(Range.builder().startingValue(10000L).endingValue(200000L).replenishAt(150000L).build())
-          .build();
+    rrConfigWithConditions = RapidReservation.builder().inttraCompanyId(carrierID)
+            .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU")
+            .prefix("PR").conditionList(Arrays.asList(conditionA, conditionB))
+            .range1(Range.builder().startingValue(100L).endingValue(200L).replenishAt(150L).build())
+            .range2(Range.builder().startingValue(1000L).endingValue(2000L).replenishAt(1500L).build())
+            .build();
 
+    rrConfigWithExhaustedRange = RapidReservation.builder().inttraCompanyId(carrierID)
+            .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU")
+            .prefix("PR").conditionList(Arrays.asList(conditionB)).lastUsedValue(200L)
+            .range1(Range.builder().startingValue(100L).endingValue(200L).replenishAt(150L).build())
+            .range2(Range.builder().startingValue(1001L).endingValue(2000L).replenishAt(1500L).build())
+            .build();
+
+    rrConfigNoRestriction = RapidReservation.builder().inttraCompanyId(carrierID)
+            .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU1").prefix("PR2")
+            .range1(Range.builder().startingValue(10000L).endingValue(200000L).replenishAt(150000L).build())
+            .build();
+
+    Mockito.when(rapidReservationDao.findByInttraCompanyId(carrierID))
+        .thenReturn(Arrays.asList(rrConfigWithConditions, rrConfigNoRestriction, rrConfigWithExhaustedRange));
+    Mockito.when(rapidReservationDao.save(Mockito.any(), Mockito.any())).thenReturn(RapidReservation.builder().build());
   }
 
   @Test
-  public void testCreateOrUpdateRapidReservationConfiguration() {}
+  public void testCreateOrUpdateRapidReservation() {
+    RapidReservation rrExpected = RapidReservation.builder().inttraCompanyId(rrConfigWithConditions.getInttraCompanyId())
+            .name(rrConfigWithConditions.getName()).suffix("SU").prefix("PR")
+            .conditionList(rrConfigWithConditions.getConditionList())
+            .range1(rrConfigWithConditions.getRange1()).range2(rrConfigWithConditions.getRange2())
+            .audit(new Audit(actor)).build();
+
+    Mockito.when(rapidReservationDao.save(rrConfigWithConditions)).thenReturn(rrExpected);
+    RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rrConfigWithConditions);
+    Assert.assertNotNull(result);
+    Assert.assertEquals(rrExpected, result);
+  }
+
+  @Test(expectedExceptions = {IllegalArgumentException.class})
+  public void testCreateOrUpdateRapidReservation_Invalid() {
+    RapidReservation rapidReservation = RapidReservation.builder()
+            .inttraCompanyId(rrConfigWithConditions.getInttraCompanyId()).name(rrConfigWithConditions.getName())
+            .suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
+            .audit(new Audit(actor)).build();
+
+    RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rapidReservation);
+    Assert.assertNotNull(result);
+    Assert.assertEquals(rapidReservation, result);
+  }
 
   @Test
-  public void testAddOrUpdateRange() {}
+  public void testAddRange() {
+    Range rangeNew = Range.builder().startingValue(2880L).endingValue(89389L).replenishAt(89300L).build();
+    RapidReservation rrExpected = RapidReservation.builder().inttraCompanyId(rrConfigWithConditions.getInttraCompanyId())
+            .name(rrConfigWithConditions.getName()).suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
+            .range1(rrConfigWithConditions.getRange2()).range2(rangeNew).audit(new Audit(actor))
+            .build();
+
+    String name = rrConfigWithConditions.getName();
+    Mockito.when(rapidReservationDao.save(rrConfigWithConditions,DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES)).thenReturn(rrExpected);
+    Mockito.when(rapidReservationDao.findByInttraCompanyId_Name(carrierID, name)).thenReturn(Optional.ofNullable(rrConfigWithConditions));
+    RapidReservation result = rapidReservationService.addRange(actor, carrierID, name, rangeNew);
+    Assert.assertNotNull(result);
+    Assert.assertEquals(rrExpected, result);
+  }
 
   @Test
-  public void testGetRapidReservationConfigurationsForCarrier() {}
+  public void testGetCarrierReferenceNumber_WithConditions() {
+    String bookerID = "802441";
+    Geography geography = Geography.builder().countryCode("US").build();
+    String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierID, bookerID, geography);
+    Assert.assertNotNull(carrierReferenceNumber);
+    Assert.assertEquals("PR100SU", carrierReferenceNumber);
+  }
 
   @Test
-  public void testGetCarrierReferenceNumber() {}
+  public void testGetCarrierReferenceNumber_WithOpenSeries() {
+    String bookerID = "80244144";
+    Geography geography = Geography.builder().countryCode("US").build();
+    String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierID, bookerID, geography);
+    Assert.assertNotNull(carrierReferenceNumber);
+    Assert.assertEquals("PR210000SU1", carrierReferenceNumber);
+  }
+
+  @Test
+  public void testGetCarrierReferenceNumber_WithExhaustedSeries() {
+    String bookerID = "802441";
+    Geography geography = Geography.builder().countryCode("ABC").build();
+    String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierID, bookerID, geography);
+    Assert.assertNotNull(carrierReferenceNumber);
+    Assert.assertEquals("PR1001SU", carrierReferenceNumber);
+  }
 }

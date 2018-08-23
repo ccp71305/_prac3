@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.rapidreservation.service;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.SaveBehavior;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -116,18 +117,39 @@ public class RapidReservationService {
 
     private String getNextCarrierReferenceNumber(RapidReservation rapidReservation) {
         String nextCarrierReferenceNumber = "";
-        Long nextNumber = getNextNumber(rapidReservation.getRange1(), rapidReservation.getLastUsedValue());
-        if (nextNumber == null) {
-            nextNumber = getNextNumber(rapidReservation.getRange2(), rapidReservation.getLastUsedValue());
+        Long nextNumber = null;
+        if (rapidReservation.getLastUsedValue() == null) {
+            if (rapidReservation.getRange1() != null) {
+                nextNumber = rapidReservation.getRange1().getStartingValue();
+            }
+            else if (rapidReservation.getRange2() != null) {
+                nextNumber = rapidReservation.getRange2().getStartingValue();
+            }
+        }
+        else {
+            // check for Range 1
+            if (isNumberInRange(rapidReservation.getLastUsedValue(), rapidReservation.getRange1())) {
+                // Last used number was in Range1
+                if (isNumberInRange(rapidReservation.getLastUsedValue() + 1, rapidReservation.getRange1())) {
+                    nextNumber = rapidReservation.getLastUsedValue() + 1;
+                }
+                else {
+                    nextNumber = rapidReservation.getRange2() != null ? rapidReservation.getRange2().getStartingValue() : null;
+                }
+            }
+            else if (isNumberInRange(rapidReservation.getLastUsedValue(), rapidReservation.getRange2())) {
+                // Last used number was in Range 2
+                if(isNumberInRange(rapidReservation.getLastUsedValue() + 1, rapidReservation.getRange2())) {
+                    nextNumber = rapidReservation.getLastUsedValue() + 1;
+                }
+            }
         }
 
         if(nextNumber != null) {
             RapidReservation updateReservationList = RapidReservation.builder()
                 .inttraCompanyId(rapidReservation.getInttraCompanyId())
-                .version(rapidReservation.getVersion())
-                .lastUsedValue(nextNumber)
-                .build();
-            rapidReservationDao.save(updateReservationList, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
+                .version(rapidReservation.getVersion()).lastUsedValue(nextNumber).build();
+            rapidReservationDao.save(updateReservationList, SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
             nextCarrierReferenceNumber = supplementNextNumber(nextNumber, rapidReservation);
         }
         return nextCarrierReferenceNumber;
@@ -135,17 +157,25 @@ public class RapidReservationService {
 
     private Long getNextNumber(Range range, Long lastUsedValue){
         if(range != null) {
-            Long nextNumber = lastUsedValue + 1;
+            Long nextNumber = lastUsedValue == null ? range.getStartingValue() : lastUsedValue + 1;
             // check if number is in range
-            if(range.getStartingValue() <= lastUsedValue && lastUsedValue <= range.getEndingValue()) {
+            if(range.getStartingValue() <= nextNumber && nextNumber <= range.getEndingValue()) {
                 return nextNumber;
             }
         }
         return null;
     }
 
+    private boolean isNumberInRange(Long number, Range range) {
+        return range.getStartingValue() <= number && number <= range.getEndingValue();
+    }
+
     private void validateRangeList(List<Range> rangeList) {
         rangeList.forEach(range -> {
+            if(range.getStartingValue() == null || range.getEndingValue() == null || range.getReplenishAt() == null) {
+                throw new IllegalArgumentException("Range values cannot be null.");
+            }
+
             if(range.getStartingValue() < 0) {
                 throw new IllegalArgumentException(String.format("Starting value '%s' for range cannot be less than 0", range.getStartingValue().toString()));
             }
@@ -165,6 +195,10 @@ public class RapidReservationService {
             .collect(groupingBy(Function.identity(), Collectors.counting()));
         if(groupedRangeValueMap.values().stream().anyMatch(x -> x > 1)){
             throw new IllegalArgumentException("Duplicate range found.");
+        }
+
+        if(rangeList == null || rangeList.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Atleast one range should be provided"));
         }
     }
 
