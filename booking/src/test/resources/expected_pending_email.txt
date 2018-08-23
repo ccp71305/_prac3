@@ -29,15 +29,6 @@ PENDING SUMMARY:
    PENDINGDESCRIPTION_oulBS6s
 
 --------------------------------------------------
-SPLIT SUMMARY:
---------------------------------------------------
-   SPLIT REASON
-   Not Provided
-
-   SPLIT SPECIFICS
-   Not Provided
-
---------------------------------------------------
 BOOKING OFFICE
 Not Provided
 

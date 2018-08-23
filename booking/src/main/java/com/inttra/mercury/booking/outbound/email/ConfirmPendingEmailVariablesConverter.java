@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -33,6 +34,7 @@ public class ConfirmPendingEmailVariablesConverter {
     public Map<String, Object> convert(ConfirmPendingMessage contract,
                                        Channel channel,
                                        EmailReferences referenceNumberFromRequestAmend,
+                                       String originalInttraReferenceNumber,
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
@@ -42,8 +44,15 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("Channel", channel);
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
+        vars.put("OriginalInttraReferenceNumber", originalInttraReferenceNumber);
         vars.put("Version", version);
-        vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
+
+        // TODO : multi-language, split pending/decline
+        if (contract.getSplit() != null && contract.getSplit() && contract.getBookingState() == BookingState.CONFIRM) {
+            vars.put("SubjectTitle", "Your Split Booking Confirmed");
+        } else {
+            vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
+        }
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
