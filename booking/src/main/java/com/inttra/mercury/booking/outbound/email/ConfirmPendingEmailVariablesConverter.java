@@ -47,8 +47,7 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("OriginalInttraReferenceNumber", originalInttraReferenceNumber);
         vars.put("Version", version);
 
-        // TODO : multi-language, split pending/decline
-        if (contract.getSplit() != null && contract.isSplit() && contract.getBookingState() == BookingState.CONFIRM) {
+        if (contract.getSplit() != null && contract.isSplit()) {
             vars.put("SubjectTitle", "Your Split Booking Confirmed");
         } else {
             vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
