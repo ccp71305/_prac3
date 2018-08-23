@@ -12,6 +12,7 @@ import java.util.List;
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -23,7 +24,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import org.hibernate.validator.constraints.NotEmpty;
 
-@Path("/rapidReservation")
+@Path("/rapid-reservation")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Rapid Reservation API")
@@ -52,7 +53,7 @@ public class RapidReservationResource {
     @RolesAllowed({"BOOKING_ADMIN"})
     @ApiOperation(value = "Update a range list for the specified carrier & condition",
         notes = "BOOKING_ADMIN role is required")
-    @Path("/add/{inttraCompanyId}/{name}")
+    @Path("/{inttraCompanyId}/{name}/add-range")
     public RapidReservation addRange(@Context SecurityContext secContxt,
                                              @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
                                              @NotEmpty @PathParam("name") String name, Range range) {
@@ -62,15 +63,17 @@ public class RapidReservationResource {
 
     @GET
     @Timed
-    @Path("/get/{inttraCompanyId}")
+    @Path("/{inttraCompanyId}/{name}")
     public List<RapidReservation> getRapidReservation(@Context SecurityContext secContxt,
-                                                      @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId) {
-        return rapidReservationService.getRapidReservationForInttraCompanyId(inttraCompanyId);
+                                                      @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
+                                                      @PathParam("name") String name) {
+        return rapidReservationService.getRapidReservationForInttraCompanyId(inttraCompanyId, name);
     }
 
-    @POST
+    @DELETE
     @Timed
-    @Path("/delete/{inttraCompanyId}")
+    @RolesAllowed({"BOOKING_ADMIN"})
+    @Path("/{inttraCompanyId}")
     public void deleteRapidReservationConfigurations(@Context SecurityContext secContxt,
                                                      @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
                                                      @QueryParam("name") String name) {

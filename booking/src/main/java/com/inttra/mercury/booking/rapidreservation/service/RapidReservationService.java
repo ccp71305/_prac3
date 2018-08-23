@@ -13,10 +13,12 @@ import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationD
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -60,7 +62,16 @@ public class RapidReservationService {
     }
 
 
-    public List<RapidReservation> getRapidReservationForInttraCompanyId(String inttraCompanyId) {
+    public List<RapidReservation> getRapidReservationForInttraCompanyId(String inttraCompanyId, String name) {
+        if(!Strings.isNullOrEmpty(name)) {
+           Optional<RapidReservation> rapidReservation = rapidReservationDao.findByInttraCompanyId_Name(inttraCompanyId, name);
+           if (rapidReservation.isPresent()) {
+               return Arrays.asList(rapidReservation.get());
+           }
+           else {
+              return Collections.emptyList();
+           }
+        }
         return rapidReservationDao.findByInttraCompanyId(inttraCompanyId);
     }
 

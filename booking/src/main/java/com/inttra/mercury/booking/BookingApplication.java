@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.outbound.resources.OutboundResource;
+import com.inttra.mercury.booking.rapidreservation.resource.RapidReservationResource;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
 import com.inttra.mercury.booking.resources.BookingResource;
@@ -29,23 +30,6 @@ import com.inttra.mercury.containertracking.athena.ExtractEvents;
 import com.inttra.mercury.containertracking.athena.ImportEvents;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-
-import org.eclipse.jetty.http.HttpStatus;
-import org.glassfish.jersey.server.ResourceConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.bundles.redirect.PathRedirect;
 import io.dropwizard.bundles.redirect.RedirectBundle;
@@ -58,6 +42,19 @@ import io.swagger.converter.ModelConverters;
 import io.swagger.jaxrs.config.SwaggerContextService;
 import io.swagger.models.Info;
 import io.swagger.models.Swagger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
+import org.eclipse.jetty.http.HttpStatus;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class BookingApplication {
 
@@ -181,7 +178,8 @@ public class BookingApplication {
 						BookingResource.class, 
 						ConfigurationResource.class,
 						SearchResource.class,
-						OutboundResource.class)) // Jersey Resources
+						OutboundResource.class,
+                        RapidReservationResource.class)) // Jersey Resources
 				.postSetupHook(BookingApplication::configureSwagger)
 				.postSetupHook(BookingApplication::startListener)
 				.build();
