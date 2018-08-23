@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import com.inttra.mercury.oceanschedules.process.common.sns.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
@@ -73,9 +74,9 @@ public class OutboundProcessorTask {
         }
     }
 
-    //TODO: Update method once SNS message format is known
     private MetaData getMetaData(Message message) throws IOException {
-        return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+        SNSNotification snsNotification =  OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
+        return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
     private String extractScac(Map<String, String> projections) {
