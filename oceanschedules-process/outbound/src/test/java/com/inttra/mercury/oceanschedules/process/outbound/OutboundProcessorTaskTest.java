@@ -67,10 +67,27 @@ public class OutboundProcessorTaskTest {
     }
 
     @Test(expected = NullPointerException.class)
-    public void testSNSMessageFailure() throws Exception {
+    public void testSNSMessageBodyFailure() throws Exception {
         Message message = new Message();
         SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
         MetaData metaData = OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
-        Assert.assertEquals("Expect messageId to be 25", "25", metaData.getMessageId());
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testSNSMessageFailure() throws Exception {
+        Message message = new Message();
+        message.setBody("{\n" +
+                "  \"Type\" : \"Notification\",\n" +
+                "  \"MessageId\" : \"a87b27cd-4198-5a09-b0cb-7434597d3b6b\",\n" +
+                "  \"TopicArn\" : \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader\",\n" +
+                "  \"Subject\" : \"os-Outbound\",\n" +
+                "  \"Timestamp\" : \"2018-08-23T20:18:45.180Z\",\n" +
+                "  \"SignatureVersion\" : \"1\",\n" +
+                "  \"Signature\" : \"Osn6z8CK62qYM2SFOVHmu7yWmWEMPiTHPYI1LO+21gmDY045Warq26rUKQ3lH5X5COmWj7T52rYtoSn8+xd9Jr6e707qQrF7Hff7ZtJRBoHyVK5Tw5IkcCY8ZbcP3vmgMDouiTvgWN2lrMjvN1x8aKOvcA/PyHXxZpo9th3d4gCKo4bsGW9zqPju63yj9MWEjrBODb+7WHUd+FjtniSyEfdwxINRAw8JXCUw9ckDhs9BCvxaENzanJD3wHZt4WWkgaeVXilHjeC4mDxww51LCBUKHxobxfQziZiqSUc5UbsUNu2fjmJ4J/z/GTnCDYTQQg8XEKrtMoeFSfvoYZ3E0A==\",\n" +
+                "  \"SigningCertURL\" : \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-eaea6120e66ea12e88dcd8bcbddca752.pem\",\n" +
+                "  \"UnsubscribeURL\" : \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader:76c92586-6a01-41f0-b04b-c76ead6e5c01\"\n" +
+                "}");
+        SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
+        MetaData metaData = OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 }
