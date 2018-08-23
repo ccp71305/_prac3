@@ -1,21 +1,5 @@
 package com.inttra.mercury.booking;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-
-import org.eclipse.jetty.http.HttpStatus;
-import org.glassfish.jersey.server.ResourceConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
@@ -32,6 +16,7 @@ import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.elasticsearch.RebuildIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.outbound.resources.OutboundResource;
@@ -44,6 +29,22 @@ import com.inttra.mercury.containertracking.athena.ExtractEvents;
 import com.inttra.mercury.containertracking.athena.ImportEvents;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.util.CollectionSupport;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
+
+import org.eclipse.jetty.http.HttpStatus;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.bundles.redirect.PathRedirect;
@@ -65,6 +66,13 @@ public class BookingApplication {
 	@SuppressWarnings("rawtypes")
 	static List<ExceptionMapper> getExceptionMappers() {
 		List<ExceptionMapper> exceptionMappers = new ArrayList<ExceptionMapper>();
+		exceptionMappers.add(
+				new BookingExceptionMapper<BookingNotFoundException>() {
+					@Override
+					public Response toResponse(BookingNotFoundException e) {
+						return genericToResponse(e, e.getCode(), HttpStatus.NOT_FOUND_404);
+					}
+				});
 		exceptionMappers.add(
 				new BookingExceptionMapper<NotFoundException>() {
 					@Override
