@@ -32,12 +32,12 @@ dynamoDbConfig:
   sseEnabled: false
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
       level: ERROR
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
