@@ -48,7 +48,11 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("Version", version);
 
         if (contract.getSplit() != null && contract.isSplit()) {
-            vars.put("SubjectTitle", "Your Split Booking Confirmed");
+            if (contract.getBookingState() == BookingState.CONFIRM) {
+                vars.put("SubjectTitle", "Your Split Booking Confirmed");
+            } else if (contract.getBookingState() == BookingState.PENDING) {
+                vars.put("SubjectTitle", "Your Split Booking is Pending");
+            }
         } else {
             vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
         }

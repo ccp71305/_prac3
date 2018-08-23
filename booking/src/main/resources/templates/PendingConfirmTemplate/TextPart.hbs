@@ -2,11 +2,7 @@
 
 {{!-- Clean line break --}}
 
-{{#equals 'CONFIRM' Contract.bookingStateValue ~}}
-    {{#if Contract.split ~}}SPLIT {{/if}}BOOKING CONFIRMATION
-{{~else equals 'PENDING' Contract.bookingStateValue ~}}
-    {{#if Contract.split ~}}SPLIT {{/if}}BOOKING {{#if Contract.split ~}}CONFIRMATION{{else}}PENDING{{/if}}
-{{~/equals}}
+{{#if Contract.split }}SPLIT {{/if }}BOOKING {{#equals 'CONFIRM' Contract.bookingStateValue }}CONFIRMATION{{else equals 'PENDING' Contract.bookingStateValue }}PENDING{{/equals}}
 --------------------------------------------------
 The following {{#if Contract.split }}Split {{/if }}Booking {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmation{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
 
@@ -14,7 +10,7 @@ The following {{#if Contract.split }}Split {{/if }}Booking {{#equals 'CONFIRM' C
 1. BOOKING SUMMARY:
 --------------------------------------------------
 
-Booking Status:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}{{#if Contract.split}}Confirmed{{else}}Pending{{/if}}{{/equals}}
+Booking Status:  {{#equals 'CONFIRM' Contract.bookingStateValue }}Confirmed{{else equals 'PENDING' Contract.bookingStateValue }}Pending{{/equals}}
 Carrier Response Type:  {{ Contract.bookingResponseType.description}}
 
 {{!-- Clean line break --}}
