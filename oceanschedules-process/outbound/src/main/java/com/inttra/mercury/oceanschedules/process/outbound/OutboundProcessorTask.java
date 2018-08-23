@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
@@ -75,11 +76,11 @@ public class OutboundProcessorTask {
     }
 
     private MetaData getMetaData(Message message) throws IOException {
-        if (message.getBody() == null) {
+        if (Strings.isNullOrEmpty(message.getBody())) {
             throw new IllegalArgumentException("No Message Body found");
         }
         SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
-        if (snsNotification.getMessage() == null) {
+        if (Strings.isNullOrEmpty(snsNotification.getMessage())) {
             throw new IllegalArgumentException("No Metadata found in message");
         }
         return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
