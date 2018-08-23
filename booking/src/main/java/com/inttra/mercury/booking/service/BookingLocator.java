@@ -20,11 +20,11 @@ import java.util.stream.Collectors;
 @Singleton
 public class BookingLocator {
 
-    public static final String CODE_206084 = "206084";
-    public static final String CODE_224002 = "224002";
-    public static final String CODE_224160 = "224160";
-    public static final String CODE_224003 = "224003";
-    public static final String CODE_206085 = "206085";
+    static final String CODE_206084 = "206084";
+    static final String CODE_224002 = "224002";
+    static final String CODE_224160 = "224160";
+    static final String CODE_224003 = "224003";
+    static final String CODE_206085 = "206085";
     
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     private BookingDetailDao bookingDetailDao;
