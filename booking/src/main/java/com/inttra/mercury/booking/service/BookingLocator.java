@@ -25,6 +25,7 @@ public class BookingLocator {
     static final String CODE_224160 = "224160";
     static final String CODE_224003 = "224003";
     static final String CODE_206085 = "206085";
+    static final String CODE_221005 = "221005";
     
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     private BookingDetailDao bookingDetailDao;
@@ -154,8 +155,8 @@ public class BookingLocator {
                     if (input.getBookingStateValue() == BookingState.REQUEST) {
                         return null;
                     } else {
-                        throw new BookingNotFoundException(CODE_206085, messages.resolveMessage(CODE_206085,
-                                MessageSupport.newELContext("bookerId", bookerId, "input", input)),
+                        throw new BookingNotFoundException(CODE_221005, messages.resolveMessage(CODE_221005,
+                                MessageSupport.newELContext("action", input.getBookingStateValue(), "shipmentId", shipmentId)),
                                 input, null);
                     }
                 } else {
