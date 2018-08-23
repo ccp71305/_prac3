@@ -228,42 +228,6 @@ public class OutBoundEmailSenderTest {
         verify(amazonSimpleEmailService).sendEmail(request);
     }
 
-    @Test
-    public void testConfirm1Email() throws Exception {
-        // expected
-        EmailReferences emailReferences = new EmailReferences("1", "2", "3");
-        Channel channel = Channel.WEB;
-        String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
-        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
-                    "REV=2, CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, " +
-                    "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent))));
-
-        // Send email
-        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        confirm.setSplit(true);
-        Split split = new Split();
-        split.setComments("c");
-        split.setDescription("d");
-        List<SplitReason> reasons = new ArrayList<>();
-        reasons.add(SplitReason.ContainersRolled);
-        split.setSplitReason(reasons);
-        confirm.setSplitDetails(split);
-        confirm.setOriginalCarrierReferenceNumber("2");
-        outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, "1", 2);
-
-        // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
-    }
 
     @Test
     public void testPushNotificationConfirmEmail() throws Exception {
