@@ -65,4 +65,12 @@ public class OutboundProcessorTaskTest {
         MetaData metaData = OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
         Assert.assertEquals("Expect messageId to be 25", "25", metaData.getMessageId());
     }
+
+    @Test(expected = NullPointerException.class)
+    public void testSNSMessageFailure() throws Exception {
+        Message message = new Message();
+        SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
+        MetaData metaData = OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
+        Assert.assertEquals("Expect messageId to be 25", "25", metaData.getMessageId());
+    }
 }
