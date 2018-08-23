@@ -2,10 +2,11 @@ s3Config:
   s3Bucket: inttra-int-osng-workspace
   s3InputPath: os/current
   s3OutputBucket: inttra-int-osng-workspace
-  s3OutputPath: os/staging
+  s3OutputPath: os/outbound
+  s3DeltaPath: os/delta
 
 sparkConfig:
-  executorInstances: 4
+  executorInstances: 1
   executorCores: 5
   executorMemory: 10g
   driverMemory: 10g
@@ -17,10 +18,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    #clientId: /inttra/int/oceanschedules/mercuryservices/authclientid
-    #clientSecret: /inttra/int/oceanschedules/mercuryservices/authclientsecret
-    clientId: oceanschedules
-    clientSecret: ossecret
+    clientId: /inttra/int/oceanschedules/mercuryservices/authclientid
+    clientSecret: /inttra/int/oceanschedules/mercuryservices/authclientsecret
   - name: subscription
     uri: https://api-alpha.inttra.com/network/subscription
   - name: network-participant
