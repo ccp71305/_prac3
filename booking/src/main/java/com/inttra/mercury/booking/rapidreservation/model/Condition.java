@@ -90,7 +90,7 @@ public class Condition {
     @DynamoDBIgnore
     private RuleType getRuleType() {
         String keyName = String.format(keyNameFormat, this.targetType, this.valueType);
-        return conditionRuleType.getOrDefault(keyName, RuleType.OTHERS);
+        return conditionRuleType.getOrDefault(keyName, null);
     }
 
     @DynamoDBIgnore
