@@ -10,7 +10,6 @@
     "dateValue": "201801041234",
     "dateFormat": "CCYYMMDDHHMM"
   },
-  "shipmentId":"shipmentId",
   "transactionContact": {
     "name": "NAME_hgcfR",
     "contactType": "NotificationContact",

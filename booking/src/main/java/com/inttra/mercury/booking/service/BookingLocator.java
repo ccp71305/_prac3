@@ -24,7 +24,6 @@ public class BookingLocator {
     static final String CODE_224002 = "224002";
     static final String CODE_224160 = "224160";
     static final String CODE_224003 = "224003";
-    static final String CODE_206085 = "206085";
     static final String CODE_221005 = "221005";
     
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
