@@ -68,14 +68,20 @@ public class OutboundProcessorTask {
                 String processDate = extractProcessDate(projections, scac);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
             } catch (Exception ex) {
-                Logger.getLogger(OutboundProcessorTask.class.getName()).log(Level.SEVERE, null, ex);
+                log.error("Failure due to ", ex);
             }
 
         }
     }
 
     private MetaData getMetaData(Message message) throws IOException {
-        SNSNotification snsNotification =  OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
+        if (message.getBody() == null) {
+            throw new IllegalArgumentException("No Message Body found");
+        }
+        SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
+        if (snsNotification.getMessage() == null) {
+            throw new IllegalArgumentException("No Metadata found in message");
+        }
         return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
