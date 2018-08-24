@@ -227,11 +227,10 @@ public class BookingService {
     				.stream()
     				.filter(x -> x.getState().isActive())
     				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
-    						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel, originalInttraReferenceNumber,
-    						originalCarrierReferenceNumber))
+    						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), x.getAudit(), x.getChannel(), 
+    						originalInttraReferenceNumber, originalCarrierReferenceNumber))
     				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
     				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
-    				.peek(x -> x.setAudit(a))
     				.collect(Collectors.toList());
 
     		Booking split = new Booking(details);
