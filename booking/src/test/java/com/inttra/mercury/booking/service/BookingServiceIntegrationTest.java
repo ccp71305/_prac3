@@ -505,7 +505,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeAmend() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
@@ -516,7 +516,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
-            TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
+                TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
         BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
@@ -530,7 +530,36 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAmended(bookingService, booker, request, amend, res2);
     }
-    
+
+    @Test(groups = { "integration" })
+    public void testRequestAcknowledgeAmendWithoutInttraRef() throws Exception {
+
+        User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
+
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        request.setShipmentId("shipmentId");
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+
+        ConfirmPendingMessage acknowledge =
+                TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
+        acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+
+        verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
+
+        BookingRequestContract amend = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+        amend.setShipmentId("shipmentId");
+        BookingResult res2 = bookingService.amend(booker, amend, Channel.WEB, null);
+
+        verifyAmended(bookingService, booker, request, amend, res2);
+    }
+
     private void verifyAmended(
             BookingService bookingService, InttraPrincipal booker, Contract request, Contract amend, BookingResult res)
             throws Exception {
