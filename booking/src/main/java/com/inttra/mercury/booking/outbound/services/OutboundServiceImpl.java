@@ -49,11 +49,16 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import io.dropwizard.lifecycle.setup.ExecutorServiceBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -72,12 +77,13 @@ public class OutboundServiceImpl implements OutboundService {
     private EventLogger eventLogger;
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private BookingDetailDao bookingDetailDao;
+    private final ExecutorService executorService;
+    
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
     private static final List<BookingState> confirmPendingStateList = Arrays.asList(BookingState.CONFIRM, BookingState.PENDING);
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
-    private final ExecutorService executorService;
 
 
     @Inject
@@ -105,14 +111,14 @@ public class OutboundServiceImpl implements OutboundService {
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
         this.bookingDetailDao = bookingDetailDao;
-        /**
-         * Cached thread pool bounds inbound to outbound. A succesful take means that a handoff has occurred between the 
-         * two. This prevents app from 'successfully' processing inbound while outbound cannot keep up with the requests
-         * leading to failure. This will throttle inbound by blocking requests and effectiely cascade back to requests.
-         *
-         */
         
-        this.executorService = Executors.newCachedThreadPool();
+        // Thraed pool for outbound calls, limit to number of cores available, use synbchronous queue with CallerRunsPolicy
+        // to push backpressure to request. 
+        // Scaling should be based on increasing latencies. Shutdown needs to be handled gracefully so TPE place in managed DW.
+        int parallelism = Runtime.getRuntime().availableProcessors();
+        this.executorService = new ThreadPoolExecutor(parallelism, parallelism, 0l, TimeUnit.SECONDS,
+                new SynchronousQueue<>(),
+                new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
     @Override
@@ -129,7 +135,7 @@ public class OutboundServiceImpl implements OutboundService {
                         new InternalException("Error in Outbound Service", ex), null);
                 eventLogger.logCloseWorkflowEvent(metaData, false);
             }
-        }, executorService);
+        });
     }
 
     @Override
@@ -149,7 +155,7 @@ public class OutboundServiceImpl implements OutboundService {
                 eventLogger.logCloseWorkflowEvent(metaData, false);
 
             }
-        }, executorService);
+        });
     }
 
     @Timed

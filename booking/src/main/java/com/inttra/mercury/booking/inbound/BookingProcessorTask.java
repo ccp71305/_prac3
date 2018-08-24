@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -90,7 +91,7 @@ public class BookingProcessorTask {
 
         int parallelism = 3;
         this.executor = new ThreadPoolExecutor(parallelism,parallelism, 30,
-                TimeUnit.SECONDS, new LinkedBlockingQueue<>(parallelism), new ThreadPoolExecutor.CallerRunsPolicy());
+                TimeUnit.SECONDS, new SynchronousQueue<>(), new ThreadPoolExecutor.CallerRunsPolicy());
     }
     
     @Inject

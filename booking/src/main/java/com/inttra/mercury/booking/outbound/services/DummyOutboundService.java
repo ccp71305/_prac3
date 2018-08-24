@@ -25,23 +25,28 @@ public class DummyOutboundService implements OutboundService {
 
     @Override
     public void processOutbound(Booking booking, MetaData metaData) {
-        logger.info("OutboundService disabled, not handling processBookingOutbound()");
+        logger.error("OutboundService disabled, not handling processOutbound()");
+    }
+
+    @Override
+    public void processOutbound(Booking booking) {
+        logger.error("OutboundService disabled, not handling processOutbound()");
     }
 
     @Override
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
 									  MultivaluedHashMap<String, String> list, MetaData metaData) {
-		logger.info("OutboundService disabled, not handling processBusinessErrors()");
+		logger.error("OutboundService disabled, not handling processBusinessErrors()");
 	}
 
     @Override
     public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
-        logger.info("OutboundService disabled, not handling processBookingOutbound()");
+        logger.error("OutboundService disabled, not handling processBookingOutbound()");
     }
 
     @Override
     public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber) {
-        logger.info("OutboundService disabled, not handling getBookingDetail()");
+        logger.error("OutboundService disabled, not handling getBookingDetail()");
         return null;
     }
 

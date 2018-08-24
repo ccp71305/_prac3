@@ -2,11 +2,15 @@ package com.inttra.mercury.booking.networkservices;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
+import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.ServerErrorException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
@@ -15,7 +19,10 @@ import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 
+import com.codahale.metrics.annotation.Timed;
+import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.networkservices.auth.AuthClient;
 import com.inttra.mercury.booking.networkservices.auth.Token;
 
@@ -48,51 +55,70 @@ public class NetworkServiceClient {
         return getInternal(url, params, (request) -> request.get(response));
     }
 
+    @Timed
     private <T> T postInternal(final String url, final Function<Invocation.Builder, T> function) {
-        long start = System.currentTimeMillis();
+        //college retry
         final WebTarget webTarget = prepareWebTarget(url, null);
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
-        try {
-            T response = function.apply(preparedRequest);
-            log.info("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
-            return response;
-        } catch (WebApplicationException wae) {
-            handleException(webTarget, wae, "POST");
-            throw wae;
+        Exception lastException;
+
+        for (int i = 0; i < 3; i++) {
+            try {
+                T response = function.apply(preparedRequest);
+                return response;
+            } catch (NotAuthorizedException wae) {
+                if (i > 1) {
+                    //Log when more than 1 time. 
+                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                }
+                authClient.newToken();
+            } catch (ServerErrorException wae) {
+                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                lastException = wae;
+            } catch (NotFoundException wae) {
+                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                lastException = wae;
+            } catch (WebApplicationException wae) {
+                log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
+                throw wae;
+            }
         }
+
+
+        //exhausted retries throw InternalServer Exception.
+        throw new InternalException("Could not connect / retrieve " + url  + " from network after 3 retries.", null, null);
     }
 
+    @Timed
     private <T, P> T getInternal(final String path,
                                  final MultivaluedMap<String, P> params,
                                  final Function<Invocation.Builder, T> function) {
-        long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(path, params);
-        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
-        try {
-            T response = function.apply(preparedRequest);
-            log.info("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
-            return response;
-        } catch (WebApplicationException wae) {
-            handleException(webTarget, wae, "GET");
-            throw wae;
-        }
-    }
 
-    private void handleException(final WebTarget webTarget,
-                                 final WebApplicationException wae,
-                                 final String method) {
-        final String url = webTarget.getUri().toString();
-        if (wae instanceof NotFoundException) {
-        	// don't print a full stack trace for this
-        	log.info("Exception occurred while calling " + method + " to following service: " + url + ": " + wae.getMessage());
+        //college retry
+        for (int i = 0; i < 3; i++) {
+            try {
+                final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
+                T response = function.apply(preparedRequest);
+                return response;
+            } catch (NotAuthorizedException wae) {
+                if (i > 1) {
+                    //Log when more than 1 time. 
+                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                }
+                authClient.newToken();
+            } catch (ServerErrorException wae) {
+                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+            } catch (NotFoundException wae) {
+                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+            } catch (WebApplicationException wae) {
+                log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
+                throw wae;
+            }
         }
-        else {
-        	log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
-        }
-        if (wae.getResponse().getStatus() == 401) {
-            // Get new token on auth error.
-            authClient.newToken();
-        }
+
+        //exhausted retries throw InternalServer Exception.
+        throw new InternalException("Could not connect / retrieve " + path  + " from network after 3 retries.", null, null);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
