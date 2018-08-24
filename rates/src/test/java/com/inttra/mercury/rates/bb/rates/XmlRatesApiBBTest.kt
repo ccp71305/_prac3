@@ -66,7 +66,6 @@ class XmlRatesApiBBTest {
                 <serviceName>TA1</serviceName>
                 <moveType>PORT_TO_PORT</moveType>
                 <transitTimeInDays>21</transitTimeInDays>
-                <amountOfTransshipments>0</amountOfTransshipments>
                 <totalRate>
                     <amount>2374.381377024</amount>
                     <currency>USD</currency>
@@ -115,11 +114,10 @@ class XmlRatesApiBBTest {
                 <includedCommodities>Cotton</includedCommodities>
                 <excludedCommodities>Hazardous Fertilizers</excludedCommodities>
                 <comments>string</comments>
-                <hashKey>119|MSCU|BEANR|USNYC|TA1|X|FAK|22G0</hashKey>
+                <hashKey>000</hashKey>
                 <searchHashKey>119|BEANR|USNYC</searchHashKey>
                 <searchRangeKey>2018-12-31</searchRangeKey>
                 <version>1</version>
-                <transshipmentAllowed>false</transshipmentAllowed>
             </item>
         </CanonicalRates>
         """.fromXml(Array<CanonicalRate>::class.java).toJson()

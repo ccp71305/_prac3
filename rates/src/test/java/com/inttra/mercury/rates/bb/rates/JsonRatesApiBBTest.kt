@@ -70,7 +70,6 @@ class JsonRatesApiBBTest {
             "serviceName": "string",
             "moveType": "PORT_TO_PORT",
             "transitTimeInDays": 0,
-            "amountOfTransshipments": 0,
             "totalRate": {
               "amount": 1169.9418031999999,
               "currency": "USD"
@@ -108,11 +107,10 @@ class JsonRatesApiBBTest {
               "Nuclear Parts"
             ],
             "comments": "string",
-            "hashKey": "119|MSCU|BEANR|USNYC|string|X|FAK|22G0",
+            "hashKey": "000",
             "searchHashKey": "119|BEANR|USNYC",
             "searchRangeKey": "2018-03-28",
-            "version": 1,
-            "transshipmentAllowed": false
+            "version": 1
           }
         ]
         """

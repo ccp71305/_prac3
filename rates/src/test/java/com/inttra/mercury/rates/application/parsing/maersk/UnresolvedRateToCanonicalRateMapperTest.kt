@@ -68,8 +68,6 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "containerType": "22G3",
             "serviceId": 0,
             "serviceName": "CY / CY",
-            "transitTimeInDays": 0,
-            "amountOfTransshipments": 0,
             "charges": [{
                 "name": "Basic Ocean Freight",
                 "code": "BAS",
@@ -94,14 +92,14 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 "included": true,
                 "applicable": true
             }],
-            "dangerousGoodsIndicator": false,
             "reeferDryUseIndicator": false,
             "commodityCategory": "FAK",
-            "includedCommodities": ["DPA",
-            "ERS",
-            "OPA",
-            "SBF"],
-            "transshipmentAllowed": false
+            "includedCommodities": [
+                "DPA",
+                "ERS",
+                "OPA",
+                "SBF"
+            ]
         }"""
     }
 

@@ -1,37 +1,48 @@
-<rate:Rates xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
-    <rate:RateItem>
-        <rate:ContractNumber>xys12345</rate:ContractNumber>
-        <rate:EffectiveFrom>2018-01-01</rate:EffectiveFrom>
-        <rate:EffectiveUntil>2018-12-31</rate:EffectiveUntil>
-        <rate:Carrier>
-            <rate:Alias>EGLV</rate:Alias>
-            <rate:Scac>EGLV</rate:Scac>
-        </rate:Carrier>
-        <rate:RateOwner>
-            <rate:Alias>SMNX1</rate:Alias>
-        </rate:RateOwner>
-        <rate:ServiceMode>PortToPort</rate:ServiceMode>
-        <rate:LocationFrom>
-            <rate:UNLOCODE>BEANR</rate:UNLOCODE>
-        </rate:LocationFrom>
-        <rate:PortOfLoad>
-            <rate:UNLOCODE>BEANR</rate:UNLOCODE>
-        </rate:PortOfLoad>
-        <rate:LocationTo>
-            <rate:UNLOCODE>USNYC</rate:UNLOCODE>
-        </rate:LocationTo>
-        <rate:PortOfDischarge>
-            <rate:UNLOCODE>USNYC</rate:UNLOCODE>
-        </rate:PortOfDischarge>
-        <rate:BaseRate>2000</rate:BaseRate>
-        <rate:BaseRateCurrency>USD</rate:BaseRateCurrency>
-        <rate:ContainerType>22G0</rate:ContainerType>
-        <rate:CommodityCategory>
-            <rate:CommodityCategoryKind>FAK</rate:CommodityCategoryKind>
-        </rate:CommodityCategory>
-        <rate:RateBasis>PerContainer</rate:RateBasis>
-        <rate:CalculationType>Fixed</rate:CalculationType>
-        <rate:Comments>Placeholder for Comments</rate:Comments>
-        <rate:Version>1</rate:Version>
-    </rate:RateItem>
-</rate:Rates>
+<Rates>
+    <RateItem>
+        <ContractNumber>xys12345</ContractNumber>
+        <EffectiveFrom>2018-01-01</EffectiveFrom>
+        <EffectiveUntil>2018-12-31</EffectiveUntil>
+        <Carrier>
+            <Scac>EGLV</Scac>
+        </Carrier>
+        <RateOwner>
+            <InttraCompanyId>1000</InttraCompanyId>
+        </RateOwner>
+        <ServiceMode>PortToPort</ServiceMode>
+        <LocationFrom>
+            <UNLOCODE>BEANR</UNLOCODE>
+        </LocationFrom>
+        <LocationTo>
+            <UNLOCODE>USNYC</UNLOCODE>
+        </LocationTo>
+        <ContainerType>22G0</ContainerType>
+        <BaseRate>2000</BaseRate>
+        <BaseRateCurrency>USD</BaseRateCurrency>
+        <Charges>
+            <Item>
+                <Name>Bunker Charge</Name>
+                <Code>BUC</Code>
+                <Cost>320</Cost>
+                <IsIncluded>false</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>EUR</CurrencyCode>
+            </Item>
+        </Charges>
+
+        <CommodityCategory>
+            <CommodityCategoryKind>FAK</CommodityCategoryKind>
+            <IncludedCommodities>
+                <Commodity>Boats</Commodity>
+                <Commodity>Clay</Commodity>
+                <Commodity>Cotton</Commodity>
+            </IncludedCommodities>
+            <ExcludedCommodities>
+                <Commodity>Hazardous Fertilizers</Commodity>
+            </ExcludedCommodities>
+        </CommodityCategory>
+        <RateBasis>PerContainer</RateBasis>
+        <CalculationType>Fixed</CalculationType>
+        <Comments>Placeholder for Comments</Comments>
+    </RateItem>
+</Rates>

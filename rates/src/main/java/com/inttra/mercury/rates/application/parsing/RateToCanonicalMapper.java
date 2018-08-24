@@ -37,8 +37,10 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                 .moveType(asString(rate.getServiceMode()))
                 .containerType(rate.getContainerType())
                 .dangerousGoodsIndicator(rate.isDangerousGoodsIndicator())
-                .excludedCommodities(commodityCategory == null ? null : commodityCategory.getExcludedCommodities().getCommodity())
-                .includedCommodities(commodityCategory == null ? null : commodityCategory.getIncludedCommodities().getCommodity())
+                .excludedCommodities(commodityCategory == null || commodityCategory.getExcludedCommodities() == null
+                        ? null : commodityCategory.getExcludedCommodities().getCommodity())
+                .includedCommodities(commodityCategory == null || commodityCategory.getIncludedCommodities() == null
+                        ? null : commodityCategory.getIncludedCommodities().getCommodity())
                 .charges(canonicalCharges)
                 .comments(rate.getComments())
                 .build();

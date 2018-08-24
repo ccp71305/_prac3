@@ -56,20 +56,20 @@ public class CanonicalRate implements RateOwnerSpecific {
     private String moveType;
     private String moveTypeDescription;
 
-    private int transitTimeInDays;
+    private Integer transitTimeInDays;
 
-    private int amountOfTransshipments;
+    private Integer amountOfTransshipments;
 
     @EnrichedOnOutbound
     private Money totalRate;
 
     private List<CanonicalCharge> charges;
 
-    private boolean isTransshipmentAllowed;
+    private Boolean isTransshipmentAllowed;
 
-    private boolean dangerousGoodsIndicator;
+    private Boolean dangerousGoodsIndicator;
 
-    private boolean reeferDryUseIndicator;
+    private Boolean reeferDryUseIndicator;
 
     private String calculationType;
 

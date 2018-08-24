@@ -6,6 +6,7 @@ import com.inttra.mercury.rates.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.domain.model.Carrier;
 import com.inttra.mercury.rates.domain.model.RateOwner;
+import com.inttra.mercury.rates.infrastructure.utils.CompactIntegerIdFactory;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -17,14 +18,13 @@ import java.util.Optional;
 import static java.time.temporal.ChronoUnit.DAYS;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class RateDaoTest {
     @Rule
     public LocalDynamoDBServerRule serverRule = new LocalDynamoDBServerRule();
 
-    private final RateKeyFactory rateKeyFactory = new RateKeyFactory();
+    private final RateKeyFactory rateKeyFactory = new RateKeyFactory(new CompactIntegerIdFactory());
     private RateDao rateDao;
 
     @Before
@@ -149,43 +149,6 @@ public class RateDaoTest {
 
         assertThat(ratesRangeFromLateDate).isNotEmpty()
                 .contains(rateLate);
-    }
-
-    @Test
-    public void shouldSaveRatesOfSameKeyValues() {
-        //given
-        CanonicalRate canonicalRate1 = CanonicalRate.builder()
-                .rateOwner(RateOwner.builder()
-                        .globalParentId(119)
-                        .build())
-                .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(CanonicalLocation.builder()
-                        .unloCode("CNHGH")
-                        .build())
-                .destination(CanonicalLocation.builder()
-                        .unloCode("USLAX")
-                        .build())
-                .build();
-        canonicalRate1.setHashKey(rateKeyFactory.createHashKey(canonicalRate1));
-
-        CanonicalRate canonicalRate2 = CanonicalRate.builder()
-                .rateOwner(RateOwner.builder()
-                        .globalParentId(119)
-                        .build())
-                .carrier(Carrier.builder().scac("MAEU").build())
-                .origin(CanonicalLocation.builder()
-                        .unloCode("CNHGH")
-                        .build())
-                .destination(CanonicalLocation.builder()
-                        .unloCode("USLAX")
-                        .build())
-                .comments("Almost the same")
-                .build();
-        canonicalRate2.setHashKey(rateKeyFactory.createHashKey(canonicalRate2));
-
-        //when/then
-        assertThatCode(() -> rateDao.saveAll(asList(canonicalRate1, canonicalRate2)))
-                .isInstanceOf(RuntimeException.class);
     }
 
     @Test
