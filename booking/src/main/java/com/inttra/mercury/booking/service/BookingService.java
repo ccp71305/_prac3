@@ -252,7 +252,7 @@ public class BookingService {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         
-        if (contract.isSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
         	return doSplit(actor, contract, channel, metaData, context);
         }
         else {
@@ -296,7 +296,7 @@ public class BookingService {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         
-        if (contract.isSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
         	return doSplit(actor, contract, channel, metaData, context);
         }
         else {
@@ -338,7 +338,7 @@ public class BookingService {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         
-        if (contract.isSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
         	return doSplit(actor, contract, channel, metaData, context);
         }
         else {

@@ -70,7 +70,7 @@ public class DeclineMessage implements Contract {
     
     @Valid
     @JsonProperty
-    private Boolean split;
+    private boolean split;
 
     @Valid
     @JsonProperty
@@ -197,7 +197,7 @@ public class DeclineMessage implements Contract {
   public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
 
   @Override
-  public Boolean isSplit() {
+  public boolean isSplit() {
   	return split;
   }
 
