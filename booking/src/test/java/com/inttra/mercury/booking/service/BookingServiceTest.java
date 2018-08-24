@@ -930,6 +930,7 @@ public class BookingServiceTest {
     	ConfirmPendingMessage pending = Mockito.mock(ConfirmPendingMessage.class);
     	Mockito.when(pending.getBookingState()).thenReturn(BookingState.PENDING);
     	Mockito.when(pending.getBookingStateValue()).thenReturn(BookingState.PENDING);
+    	Mockito.when(pending.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	
     	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, pending);
 
@@ -977,6 +978,7 @@ public class BookingServiceTest {
 
     	Mockito.when(original.getInttraReferenceNumber()).thenReturn(originalInttraReference);
     	Mockito.when(original.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+    	Mockito.when(original.calcCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(original.getDetails()).thenReturn(CollectionSupport.list(detail0, detail1, detail2));
         
     	Mockito.when(mockContract.getInttraReference()).thenReturn(originalInttraReference);
@@ -1011,10 +1013,11 @@ public class BookingServiceTest {
     	Assert.assertEquals(splitDetails.get(1).getState(), BookingState.CONFIRM);
     	Assert.assertEquals(splitDetails.get(2).getState(), expectedState);
 
-    	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getInttraReferenceNumber().equals(originalCarrierReferenceNumber)));
+    	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getInttraReferenceNumber().equals(originalInttraReference)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getCarrierReferenceNumber().equals(splitCarrierReferenceNumber)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getBookingId().equals(originalBookingId)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalInttraReferenceNumber().equals(originalInttraReference)));
+    	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalCarrierReferenceNumber().equals(originalCarrierReferenceNumber)));
     	
     	Mockito.verify(bookingDetailDao).save(Mockito.eq(splitDetails.get(0)));
     	Mockito.verify(bookingDetailDao).save(Mockito.eq(splitDetails.get(1)));
