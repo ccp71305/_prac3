@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -186,17 +186,17 @@ public class ValidationService {
         return context;
     }
 
-    //separated validate method for decline
-    public ValidationContext validate(InttraPrincipal actor, DeclineMessage declineMessage, Channel channel) {
-        log.debug("Validating the booking Decline message contract from companyId {}", actor.getCompanyId());
+    //separated validate method for decline/pending
+    public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, Channel channel) {
+        log.debug("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
 
-        ValidationContext context = buildValidationContext(actor, declineMessage, channel);
-        ValidationPlan<DeclineMessage> plan = validationPlanFactory.newValidationPlan(declineMessage, context);
-        plan.execute(declineMessage, context);
+        ValidationContext context = buildValidationContext(actor, declineReplaceMessage, channel);
+        ValidationPlan<DeclineReplaceMessage> plan = validationPlanFactory.newValidationPlan(declineReplaceMessage, context);
+        plan.execute(declineReplaceMessage, context);
 
         //TODO What is the authorization for NON-INTTRA? There is no prior booking so current checkAccess isn't useful.
         if (context.getBooking() != null) {
-            bookingAuthorizer.checkAccess(context, declineMessage);
+            bookingAuthorizer.checkAccess(context, declineReplaceMessage);
         }
         return context;
     }

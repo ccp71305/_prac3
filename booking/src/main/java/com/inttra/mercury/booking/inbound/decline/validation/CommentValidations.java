@@ -2,7 +2,7 @@ package com.inttra.mercury.booking.inbound.decline.validation;
 
 import com.google.common.base.Strings;
 import com.google.inject.Singleton;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -18,11 +18,11 @@ public class CommentValidations {
 
     public final static String ERROR_206800 = "206800";
 
-    public List<ValidationError> carrierCommentsMustExist(DeclineMessage declineMessage, ValidationContext context) {
+    public List<ValidationError> carrierCommentsMustExist(DeclineReplaceMessage declineReplaceMessage, ValidationContext context) {
         List<ValidationError> validationErrorList = new ArrayList<>();
-        if(declineMessage.getGeneralComments() == null ||
-            (declineMessage.getGeneralComments() != null && declineMessage.getGeneralComments().isEmpty()) ||
-            (declineMessage.getGeneralComments() != null && !declineMessage.getGeneralComments().stream().anyMatch(comment -> !Strings.isNullOrEmpty(comment)))) {
+        if(declineReplaceMessage.getGeneralComments() == null ||
+            (declineReplaceMessage.getGeneralComments() != null && declineReplaceMessage.getGeneralComments().isEmpty()) ||
+            (declineReplaceMessage.getGeneralComments() != null && !declineReplaceMessage.getGeneralComments().stream().anyMatch(comment -> !Strings.isNullOrEmpty(comment)))) {
             validationErrorList.add(ValidationError.builder(messages, ERROR_206800).build());
         }
         return validationErrorList;

@@ -7,7 +7,7 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidatio
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -207,9 +207,9 @@ public class ValidationPlanFactory {
         return new ValidationPlan(rules);
     }
 
-    //added separate validation plan for decline
-	public ValidationPlan newValidationPlan(DeclineMessage declineMessage, ValidationContext validationContext)	{
-		List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
+    //added separate validation plan for decline/pending
+	public ValidationPlan newValidationPlan(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext)	{
+		List<ValidationRule<DeclineReplaceMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(declineCommentValidations::carrierCommentsMustExist);
         rules.add(declineHeaderValidations::checkForMessageDate);

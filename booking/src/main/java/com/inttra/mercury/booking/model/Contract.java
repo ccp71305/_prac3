@@ -119,8 +119,8 @@ public interface Contract {
     public Date getMessageDate();
 
     @JsonIgnore
-    public default Boolean isSplit() {
-    	return null;
+    public default boolean isSplit() {
+    	return false;
     }
 
 }

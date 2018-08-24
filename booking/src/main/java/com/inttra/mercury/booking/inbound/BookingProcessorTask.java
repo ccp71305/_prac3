@@ -13,7 +13,6 @@ import java.util.function.Consumer;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
-import com.codahale.metrics.annotation.Metered;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
@@ -44,7 +43,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -223,11 +222,20 @@ public class BookingProcessorTask {
                                         applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
                                         break;
                                     case REPLACE:
-                                        applyService(carrierRequest, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
+                                        errors.clear();
+                                        DeclineReplaceMessage replaceMessage = customDeserialize(DeclineReplaceMessage.class, responseString, errors);
+                                        //Throw error for struct validations
+                                        if (isStructuralError) {
+                                            throw new StructuralValidationException(responseString, annotations, replaceMessage);
+                                        }
+                                        if (!errors.isEmpty()) {
+                                            throw new BookingValidationException(responseString, errors, replaceMessage, null);
+                                        }
+                                        applyService(replaceMessage, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
                                         break;
                                     case DECLINE:
                                         errors.clear();
-                                        DeclineMessage declineMessage = customDeserialize(DeclineMessage.class, responseString, errors);
+                                        DeclineReplaceMessage declineMessage = customDeserialize(DeclineReplaceMessage.class, responseString, errors);
                                         //Throw error for struct validations
                                         if (isStructuralError) {
                                             throw new StructuralValidationException(responseString, annotations, declineMessage);

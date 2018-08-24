@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.inbound.decline.validation;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.Arrays;
@@ -13,28 +13,28 @@ import org.testng.annotations.Test;
 public class CommentValidationsTest {
 
     private ValidationContext context;
-    private DeclineMessage declineMessage;
+    private DeclineReplaceMessage declineReplaceMessage;
     private CommentValidations commentValidations;
 
     @BeforeMethod
     public void setUp() {
         context = new ValidationContext();
-        declineMessage = new DeclineMessage();
+        declineReplaceMessage = new DeclineReplaceMessage();
         commentValidations = new CommentValidations();
     }
 
     @Test
     public void testCarrierCommentsExists() {
-        declineMessage.setGeneralComments(Arrays.asList(TestSupport.genRandomString("COMMENT1_"),
+        declineReplaceMessage.setGeneralComments(Arrays.asList(TestSupport.genRandomString("COMMENT1_"),
             TestSupport.genRandomString("COMMENT2_")));
-        List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineMessage, context);
+        List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineReplaceMessage, context);
         Assert.assertNotNull(errorList);
         Assert.assertTrue(errorList.isEmpty());
     }
 
     @Test
     public void testCarrierCommentsDoesNotExists() {
-        List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineMessage, context);
+        List<ValidationError> errorList = commentValidations.carrierCommentsMustExist(declineReplaceMessage, context);
         Assert.assertNotNull(errorList);
         Assert.assertEquals(1, errorList.size());
         Assert.assertEquals(CommentValidations.ERROR_206800,errorList.get(0).getKey());

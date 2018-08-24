@@ -19,7 +19,7 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidatio
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.Booking;
@@ -388,10 +388,10 @@ public class BookingServiceTest {
                 res = bookingService.pending(actor,(ConfirmPendingMessage)input, Channel.WEB, null);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineMessage)input, Channel.WEB, null);
+                res = bookingService.decline(actor,(DeclineReplaceMessage)input, Channel.WEB, null);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(ConfirmPendingMessage)input, Channel.WEB, null);
+                res = bookingService.replace(actor,(DeclineReplaceMessage)input, Channel.WEB, null);
                 break;
             case CANCEL:
                 res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
@@ -633,10 +633,10 @@ public class BookingServiceTest {
                 res = bookingService.pending(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineMessage) input, Channel.WEB, null);
+                res = bookingService.decline(actor,(DeclineReplaceMessage) input, Channel.WEB, null);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
+                res = bookingService.replace(actor,(DeclineReplaceMessage) input, Channel.WEB, null);
                 break;
             case AMEND:
                 res = bookingService.amend(actor,(BookingRequestContract) input, Channel.WEB, null);
@@ -788,9 +788,7 @@ public class BookingServiceTest {
 
             case CONFIRM:
             case PENDING:
-            case REPLACE:
                 ConfirmPendingMessage confirm = new ConfirmPendingMessage();
-
                 confirm.setBookingState(state);
                 confirm.addTransactionParty(booker);
                 confirm.addTransactionParty(carrier);
@@ -798,13 +796,15 @@ public class BookingServiceTest {
                 confirm.setInttraReference(inttraReferenceNumber);
                 input = confirm;
                 break;
+            case REPLACE:
             case DECLINE:
-                DeclineMessage declineMessage = new DeclineMessage();
-                declineMessage.addTransactionParty(booker);
-                declineMessage.addTransactionParty(carrier);
-                declineMessage.addTransactionParty(requestor);
-                declineMessage.setInttraReference(inttraReferenceNumber);
-                input = declineMessage;
+                DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
+                declineReplaceMessage.setBookingState(state);
+                declineReplaceMessage.addTransactionParty(booker);
+                declineReplaceMessage.addTransactionParty(carrier);
+                declineReplaceMessage.addTransactionParty(requestor);
+                declineReplaceMessage.setInttraReference(inttraReferenceNumber);
+                input = declineReplaceMessage;
                 break;
             case CANCEL:
                 CancelMessage cancel = new CancelMessage();
@@ -949,7 +949,7 @@ public class BookingServiceTest {
     	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
     	
-    	DeclineMessage decline = Mockito.mock(DeclineMessage.class);
+    	DeclineReplaceMessage decline = Mockito.mock(DeclineReplaceMessage.class);
     	Mockito.when(decline.getBookingState()).thenReturn(BookingState.DECLINE);
     	Mockito.when(decline.getBookingStateValue()).thenReturn(BookingState.DECLINE);
     	Mockito.when(decline.isSplit()).thenReturn(true);
@@ -972,7 +972,7 @@ public class BookingServiceTest {
     	BookingDetail detail1 = mockDetailAndPayload(ConfirmPendingMessage.class, originalInttraReference, BookingState.CONFIRM, "999999", "888999");
     	Mockito.when(detail1.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(detail1.getPayload().getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
-    	BookingDetail detail2 = mockDetailAndPayload(DeclineMessage.class, originalInttraReference, BookingState.DECLINE, "999999", "888999");
+    	BookingDetail detail2 = mockDetailAndPayload(DeclineReplaceMessage.class, originalInttraReference, BookingState.DECLINE, "999999", "888999");
     	Mockito.when(detail2.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(detail2.getPayload().getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
 
