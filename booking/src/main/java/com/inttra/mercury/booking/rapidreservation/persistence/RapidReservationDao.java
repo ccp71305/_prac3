@@ -24,8 +24,8 @@ public class RapidReservationDao extends DynamoDBCrudRepository<RapidReservation
                 .build());
     }
 
-    public List<RapidReservation> findByInttraCompanyId(String carrierId) {
-        List<RapidReservation> resultList = this.query(carrierId, "carrierId = :hashKeyValue");
+    public List<RapidReservation> findByInttraCompanyId(String inttraCompanyId) {
+        List<RapidReservation> resultList = this.query(inttraCompanyId, "inttraCompanyId = :hashKeyValue");
         return resultList != null ? resultList : Collections.emptyList();
     }
 

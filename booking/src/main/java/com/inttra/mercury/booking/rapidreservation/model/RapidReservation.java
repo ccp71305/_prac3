@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.rapidreservation.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -68,6 +69,7 @@ public class RapidReservation implements DynamoHashAndSortKey<String, String> {
     @Override
     @DynamoDBAttribute(attributeName = "name")
     @JsonIgnore
+    @DynamoDBRangeKey
     public String getSortKey() {
         return this.name;
     }
