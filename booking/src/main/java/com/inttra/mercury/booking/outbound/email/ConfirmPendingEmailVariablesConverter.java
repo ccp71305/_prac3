@@ -35,6 +35,7 @@ public class ConfirmPendingEmailVariablesConverter {
                                        Channel channel,
                                        EmailReferences referenceNumberFromRequestAmend,
                                        String originalInttraReferenceNumber,
+                                       String originalCarrierReferenceNumber,
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
@@ -45,6 +46,7 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("OriginalInttraReferenceNumber", originalInttraReferenceNumber);
+        vars.put("OriginalCarrierReferenceNumber", originalCarrierReferenceNumber);
         vars.put("Version", version);
 
         if (contract.getSplit() != null && contract.isSplit()) {
