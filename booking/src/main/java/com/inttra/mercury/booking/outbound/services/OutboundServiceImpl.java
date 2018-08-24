@@ -58,13 +58,14 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.lifecycle.setup.ExecutorServiceBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 @Singleton
 @Slf4j
-public class OutboundServiceImpl implements OutboundService {
+public class OutboundServiceImpl implements OutboundService, Managed {
 
     private EnrichmentService enrichmentService;
     private SubscriptionServiceImpl subscriptionService;
@@ -123,7 +124,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processOutbound(Booking booking, MetaData inMetaData) {
-        CompletableFuture.runAsync(() -> {
+        executorService.submit(() -> {
             MetaData metaData = inMetaData;
             try {
                 process(booking, metaData);
@@ -140,7 +141,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processOutbound(Booking booking) {
-        CompletableFuture.runAsync(() -> {
+        executorService.submit(() -> {
             MetaData metaData = null;
             try {
                 metaData = eventLogger.logStartRootWorkflowEvent(true);
@@ -588,4 +589,19 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
 
+    @Override
+    public void start() throws Exception {
+        
+    }
+
+    @Override
+    public void stop() throws Exception {
+        executorService.shutdown();
+        try {
+            executorService.awaitTermination(20, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("Failed to terminate OutboundService executor gracefully.");
+        }
+    }
 }
