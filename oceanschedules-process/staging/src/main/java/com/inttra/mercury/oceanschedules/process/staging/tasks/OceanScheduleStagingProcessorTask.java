@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
@@ -129,9 +130,13 @@ public class OceanScheduleStagingProcessorTask {
     private MetaData getMetaData(Message message) throws IOException {
         String body = message.getBody();
         if (Strings.isNullOrEmpty(body)) {
-            throw new NullPointerException("Meta data content is null or missing. Could not process SQS message ID " + message.getMessageId());
+            throw new NullPointerException("Body content is null or missing. Could not process SQS message ID " + message.getMessageId());
         }
-        return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
+        SNSNotification snsNotification = OBJECT_MAPPER.readValue(body, SNSNotification.class);
+        if (Strings.isNullOrEmpty(snsNotification.getMessage())) {
+            throw new NullPointerException("No Metadata found in message. Could not process SQS message ID " + message.getMessageId());
+        }
+        return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
     private String getMessageId(MetaData metaData) {
