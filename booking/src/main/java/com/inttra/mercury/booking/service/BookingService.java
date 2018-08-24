@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -13,25 +14,32 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Singleton
@@ -46,6 +54,7 @@ public class BookingService {
     private IdGenerator idGenerator;
     private EventLogger eventLogger;
     private S3ArchiveHandler s3ArchiveHandler;
+    private RapidReservationService rapidReservationService;
 
     @Inject
     public BookingService(
@@ -56,7 +65,8 @@ public class BookingService {
             OutboundService outboundService,
             IdGenerator idGenerator,
             EventLogger eventLogger,
-            S3ArchiveHandler s3ArchiveHandler) {
+            S3ArchiveHandler s3ArchiveHandler,
+            RapidReservationService rapidReservationService) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -65,6 +75,7 @@ public class BookingService {
         this.idGenerator = idGenerator;
         this.eventLogger = eventLogger;
         this.s3ArchiveHandler = s3ArchiveHandler;
+        this.rapidReservationService = rapidReservationService;
     }
 
     /**
@@ -488,6 +499,14 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in request.", context.getValidationErrors(),
                     contract, attributes);
         }
+
+        Optional<BRReference> carrierBookingNumberReference = contract.getReferences().stream()
+            .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.equals(reference.getReferenceType())).findFirst();
+
+        if(!carrierBookingNumberReference.isPresent()) {
+            contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
+        }
+
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -495,6 +514,32 @@ public class BookingService {
         }
         return bookingResult;
     }
+
+    public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {
+        Geography placeOfReceipt = null;
+        String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
+        String bookerId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse("");
+
+        try{
+            if (enrichedAttributes.getTransactionLocationInfoList() != null && !enrichedAttributes.getTransactionLocationInfoList().isEmpty()) {
+                placeOfReceipt = enrichedAttributes.getTransactionLocationInfoList().stream().filter(Objects::nonNull)
+                    .filter(locationAdditionalInfo -> LocationType.PlaceOfReceipt.equals(locationAdditionalInfo.getLocationType()))
+                    .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
+            }
+            String rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
+            if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
+                bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
+                bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
+                log.info(String.format("Rapid reserved carrier booking number assigned: %s", rrCarrierReferenceNumber));
+            }
+        }
+        catch (Exception ex) {
+            log.info("Error occured during rapid reservation process: ", ex);
+        }
+        return bookingRequestContract;
+    }
+
+
     
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
