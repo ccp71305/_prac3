@@ -63,10 +63,10 @@ public class RapidReservationResource {
 
     @GET
     @Timed
-    @Path("/{inttraCompanyId}/{name}")
+    @Path("/{inttraCompanyId}")
     public List<RapidReservation> getRapidReservation(@Context SecurityContext secContxt,
                                                       @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
-                                                      @PathParam("name") String name) {
+                                                      @QueryParam("name") String name) {
         return rapidReservationService.getRapidReservationForInttraCompanyId(inttraCompanyId, name);
     }
 
