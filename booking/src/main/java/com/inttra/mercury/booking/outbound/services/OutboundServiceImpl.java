@@ -55,6 +55,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
+import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 
@@ -62,10 +63,11 @@ import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.lifecycle.setup.ExecutorServiceBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.eclipse.jetty.util.annotation.Name;
 
 @Singleton
 @Slf4j
-public class OutboundServiceImpl implements OutboundService, Managed {
+public class OutboundServiceImpl implements OutboundService {
 
     private EnrichmentService enrichmentService;
     private SubscriptionServiceImpl subscriptionService;
@@ -99,7 +101,8 @@ public class OutboundServiceImpl implements OutboundService, Managed {
             BlacklistEmailService blacklistEmailService,
             EventLogger eventLogger,
             SubscriptionConditionEvaluator subscriptionConditionEvaluator,
-            BookingDetailDao bookingDetailDao) {
+            BookingDetailDao bookingDetailDao,
+            @Named("outbound") ExecutorService executor) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -112,14 +115,7 @@ public class OutboundServiceImpl implements OutboundService, Managed {
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
         this.bookingDetailDao = bookingDetailDao;
-        
-        // Thraed pool for outbound calls, limit to number of cores available, use synbchronous queue with CallerRunsPolicy
-        // to push backpressure to request. 
-        // Scaling should be based on increasing latencies. Shutdown needs to be handled gracefully so TPE place in managed DW.
-        int parallelism = Runtime.getRuntime().availableProcessors();
-        this.executorService = new ThreadPoolExecutor(parallelism, parallelism, 0l, TimeUnit.SECONDS,
-                new SynchronousQueue<>(),
-                new ThreadPoolExecutor.CallerRunsPolicy());
+        this.executorService = executor;
     }
 
     @Override
@@ -586,22 +582,5 @@ public class OutboundServiceImpl implements OutboundService, Managed {
             }
         }
         return transactionPartyMap.values().stream().collect(Collectors.toList());
-    }
-
-
-    @Override
-    public void start() throws Exception {
-        
-    }
-
-    @Override
-    public void stop() throws Exception {
-        executorService.shutdown();
-        try {
-            executorService.awaitTermination(20, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            log.error("Failed to terminate OutboundService executor gracefully.");
-        }
     }
 }

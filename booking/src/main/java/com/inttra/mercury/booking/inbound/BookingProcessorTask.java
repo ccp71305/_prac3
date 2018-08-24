@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.SynchronousQueue;
@@ -11,6 +12,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
+import javax.inject.Named;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
@@ -81,32 +83,23 @@ public class BookingProcessorTask {
     private EventLogger eventLogger;
     final ExecutorService executor;
 
+    //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
-                                PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger) {
-        this.s3WorkspaceService = s3WorkspaceService;
-        this.bookingService = bookingService;
-        this.partyLocator = partyLocator;
-        this.outboundService = outboundService;
-        this.eventLogger = eventLogger;
-
-        int parallelism = 3;
-        this.executor = new ThreadPoolExecutor(parallelism,parallelism, 30,
-                TimeUnit.SECONDS, new SynchronousQueue<>(), new ThreadPoolExecutor.CallerRunsPolicy());
+                                PartyLocator partyLocator, OutboundService outboundService,
+                                EventLogger eventLogger) {
+        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger, Executors.newSingleThreadExecutor());
     }
     
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
-                                PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
-                                AppianWayConfig config) {
+                                PartyLocator partyLocator, OutboundService outboundService, 
+                                EventLogger eventLogger, @Named("processor") ExecutorService executorService) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
         this.eventLogger = eventLogger;
-
-        int parallelism = (config.getParallelism() <= 0) ? 3 : config.getParallelism();
-        this.executor = new ThreadPoolExecutor(parallelism, parallelism, 30,
-                TimeUnit.SECONDS, new LinkedBlockingQueue<>(parallelism), new ThreadPoolExecutor.CallerRunsPolicy());
+        this.executor = executorService;
     }
 
     @Timed
