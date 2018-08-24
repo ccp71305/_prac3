@@ -8,16 +8,13 @@ import com.amazonaws.services.simpleemail.model.Message;
 import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
 import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
-import com.inttra.mercury.booking.inbound.confirmation.types.SplitReason;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
@@ -45,18 +42,10 @@ import org.testng.Assert;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
 import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @Slf4j
 public class OutBoundEmailSenderTest {
@@ -303,9 +292,9 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        DeclineMessage decline = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+         DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
         outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, null, 2);
+        Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, null, 2);
 
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
@@ -315,7 +304,7 @@ public class OutBoundEmailSenderTest {
     public void testPushNotificationDeclineEmail() throws Exception {
         String expectedSubject = "Your Booking Declined, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        DeclineMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineMessage.class);
+        DeclineReplaceMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
         testPushNotificationEmail("expected_decline_email.txt"

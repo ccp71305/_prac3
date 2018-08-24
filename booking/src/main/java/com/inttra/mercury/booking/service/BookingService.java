@@ -5,7 +5,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -256,7 +256,7 @@ public class BookingService {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         
-        if (contract.isSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
         	return doSplit(actor, contract, channel, metaData, context);
         }
         else {
@@ -300,7 +300,7 @@ public class BookingService {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         
-        if (contract.isSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
         	return doSplit(actor, contract, channel, metaData, context);
         }
         else {
@@ -338,11 +338,11 @@ public class BookingService {
         }
     }
             
-    public BookingResult decline(InttraPrincipal actor, DeclineMessage contract, Channel channel, MetaData metaData) {
+    public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         
-        if (contract.isSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
         	return doSplit(actor, contract, channel, metaData, context);
         }
         else {
@@ -455,7 +455,7 @@ public class BookingService {
         }
     }
 
-    public BookingResult replace(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
+    public BookingResult replace(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
 
         final ValidationContext context = validationService.validate(actor, contract, channel);
         EnrichedAttributes attributes = getEnrichedAttributes(context);

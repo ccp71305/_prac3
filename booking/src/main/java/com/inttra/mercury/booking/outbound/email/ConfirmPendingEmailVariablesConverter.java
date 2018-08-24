@@ -49,7 +49,7 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("OriginalCarrierReferenceNumber", originalCarrierReferenceNumber);
         vars.put("Version", version);
 
-        if (contract.getSplit() != null && contract.isSplit()) {
+        if (contract.isSplit()) {
             if (contract.getBookingState() == BookingState.CONFIRM) {
                 vars.put("SubjectTitle", "Your Split Booking Confirmed");
             } else if (contract.getBookingState() == BookingState.PENDING) {

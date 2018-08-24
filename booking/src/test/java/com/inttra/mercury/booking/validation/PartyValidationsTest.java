@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -586,9 +586,9 @@ public class PartyValidationsTest {
 
         String errorText = "Maximum occurrences for communication contact under Booker cannot exceed 9. Provided occurrence count is 10.";
         // Decline Contract with Notification emails count = 9
-        DeclineMessage contract = new DeclineMessage();
+        DeclineReplaceMessage contract = new DeclineReplaceMessage();
         contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
-        List<ValidationRule<DeclineMessage>> rules = new ArrayList<>();
+        List<ValidationRule<DeclineReplaceMessage>> rules = new ArrayList<>();
         rules.add(validations::checkForContactMaxOccurance);
         validationContext = new ValidationContext();
         new ValidationPlan(rules).execute(contract, validationContext);

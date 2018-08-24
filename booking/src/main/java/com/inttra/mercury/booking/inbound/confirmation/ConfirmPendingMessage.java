@@ -189,7 +189,7 @@ public class ConfirmPendingMessage implements Contract {
     
     @Valid
     @JsonProperty
-    private Boolean split;
+    private boolean split;
 
     @DynamoDBIgnore
     @JsonIgnore
@@ -393,7 +393,7 @@ public class ConfirmPendingMessage implements Contract {
     }
     
     @Override
-    public Boolean isSplit() {
+    public boolean isSplit() {
     	return split;
     }
 }
