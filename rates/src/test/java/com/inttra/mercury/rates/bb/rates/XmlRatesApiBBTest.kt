@@ -61,6 +61,7 @@ class XmlRatesApiBBTest {
                 <effectiveFrom>2018-01-01</effectiveFrom>
                 <effectiveUntil>2018-12-31</effectiveUntil>
                 <containerType>22G0</containerType>
+                <containerTypeDescription>20 Standard Dry (22G0)</containerTypeDescription>
                 <serviceId>0</serviceId>
                 <serviceName>TA1</serviceName>
                 <moveType>PORT_TO_PORT</moveType>
@@ -126,131 +127,131 @@ class XmlRatesApiBBTest {
 
     private fun createRates(from: String = "BEANR", to: String = "USNYC"): String {
         return """
-        <rate:Rates xmlns:rate="http://api.inttra.com/rates/v1/Rate.xsd">
-            <rate:RateItem>
+        <Rates>
+            <RateItem>
                 <!--Optional:-->
-                <rate:Id>d50b3961-ab3a-4833-905f-e470b0411c3b</rate:Id>
+                <Id>d50b3961-ab3a-4833-905f-e470b0411c3b</Id>
                 <!--Optional:-->
-                <rate:CarrierRateId>56757557575757</rate:CarrierRateId>
-                <rate:ContractNumber>12345</rate:ContractNumber>
+                <CarrierRateId>56757557575757</CarrierRateId>
+                <ContractNumber>12345</ContractNumber>
                 <!--Optional:-->
-                <rate:AmendmentVersion>2</rate:AmendmentVersion>
-                <rate:EffectiveFrom>2018-01-01</rate:EffectiveFrom>
-                <rate:EffectiveUntil>2018-12-31</rate:EffectiveUntil>
-                <rate:Carrier>
+                <AmendmentVersion>2</AmendmentVersion>
+                <EffectiveFrom>2018-01-01</EffectiveFrom>
+                <EffectiveUntil>2018-12-31</EffectiveUntil>
+                <Carrier>
                     <!--Optional:-->
-                    <rate:Scac>MSCU</rate:Scac>
-                </rate:Carrier>
-                <rate:RateOwner>
-                    <rate:InttraCompanyId>1000</rate:InttraCompanyId>
-                </rate:RateOwner>
+                    <Scac>MSCU</Scac>
+                </Carrier>
+                <RateOwner>
+                    <InttraCompanyId>1000</InttraCompanyId>
+                </RateOwner>
                 <!--Optional:-->
-                <rate:NetworkParticipantsWithViewRights>
-                    <rate:Party>
+                <NetworkParticipantsWithViewRights>
+                    <Party>
                         <!--Optional:-->
-                        <rate:Name>Descartes</rate:Name>
+                        <Name>Descartes</Name>
                         <!--Optional:-->
-                        <rate:InttraCompanyId>34555</rate:InttraCompanyId>
-                        <rate:Alias>DSCRS</rate:Alias>
-                    </rate:Party>
-                </rate:NetworkParticipantsWithViewRights>
+                        <InttraCompanyId>34555</InttraCompanyId>
+                        <Alias>DSCRS</Alias>
+                    </Party>
+                </NetworkParticipantsWithViewRights>
                 <!--Optional:-->
-                <rate:NACCustomer>
+                <NACCustomer>
                     <!--Optional:-->
-                    <rate:Name>Siemex Solutions HQ</rate:Name>
+                    <Name>Siemex Solutions HQ</Name>
                     <!--Optional:-->
-                    <rate:InttraCompanyId>4567</rate:InttraCompanyId>
-                    <rate:Alias>SMNX1</rate:Alias>
-                </rate:NACCustomer>
+                    <InttraCompanyId>4567</InttraCompanyId>
+                    <Alias>SMNX1</Alias>
+                </NACCustomer>
                 <!--Optional:-->
-                <rate:ServiceName>TA1</rate:ServiceName>
+                <ServiceName>TA1</ServiceName>
                 <!--Optional:-->
-                <rate:TradeLaneName>EU-NA</rate:TradeLaneName>
-                <rate:ServiceMode>PortToPort</rate:ServiceMode>
-                <rate:LocationFrom>
-                    <rate:UNLOCODE>${from}</rate:UNLOCODE>
+                <TradeLaneName>EU-NA</TradeLaneName>
+                <ServiceMode>PortToPort</ServiceMode>
+                <LocationFrom>
+                    <UNLOCODE>${from}</UNLOCODE>
                     <!--Optional:-->
-                    <rate:CarrierLocationAlias>${from}</rate:CarrierLocationAlias>
+                    <CarrierLocationAlias>${from}</CarrierLocationAlias>
                     <!--Optional:-->
-                    <rate:LocationName>ANTWERPEN, BE</rate:LocationName>
-                </rate:LocationFrom>
-                <rate:PortOfLoad>
-                    <rate:UNLOCODE>${from}</rate:UNLOCODE>
+                    <LocationName>ANTWERPEN, BE</LocationName>
+                </LocationFrom>
+                <PortOfLoad>
+                    <UNLOCODE>${from}</UNLOCODE>
                     <!--Optional:-->
-                    <rate:CarrierLocationAlias>${from}</rate:CarrierLocationAlias>
+                    <CarrierLocationAlias>${from}</CarrierLocationAlias>
                     <!--Optional:-->
-                    <rate:LocationName>ANTWERPEN, BE</rate:LocationName>
-                </rate:PortOfLoad>
-                <rate:LocationTo>
-                    <rate:UNLOCODE>${to}</rate:UNLOCODE>
+                    <LocationName>ANTWERPEN, BE</LocationName>
+                </PortOfLoad>
+                <LocationTo>
+                    <UNLOCODE>${to}</UNLOCODE>
                     <!--Optional:-->
-                    <rate:CarrierLocationAlias>${to}</rate:CarrierLocationAlias>
+                    <CarrierLocationAlias>${to}</CarrierLocationAlias>
                     <!--Optional:-->
-                    <rate:LocationName>NEW YORK, US</rate:LocationName>
-                </rate:LocationTo>
-                <rate:PortOfDischarge>
-                    <rate:UNLOCODE>${to}</rate:UNLOCODE>
+                    <LocationName>NEW YORK, US</LocationName>
+                </LocationTo>
+                <PortOfDischarge>
+                    <UNLOCODE>${to}</UNLOCODE>
                     <!--Optional:-->
-                    <rate:CarrierLocationAlias>${to}</rate:CarrierLocationAlias>
+                    <CarrierLocationAlias>${to}</CarrierLocationAlias>
                     <!--Optional:-->
-                    <rate:LocationName>NEW YORK, US</rate:LocationName>
-                </rate:PortOfDischarge>
+                    <LocationName>NEW YORK, US</LocationName>
+                </PortOfDischarge>
                 <!--Optional:-->
-                <rate:TransitTimeInDays>21</rate:TransitTimeInDays>
-                <rate:BaseRate>2000</rate:BaseRate>
-                <rate:BaseRateCurrency>USD</rate:BaseRateCurrency>
+                <TransitTimeInDays>21</TransitTimeInDays>
+                <BaseRate>2000</BaseRate>
+                <BaseRateCurrency>USD</BaseRateCurrency>
                 <!--Optional:-->
-                <rate:Charges>
-                    <rate:Item>
-                        <rate:Name>Bunker Charge</rate:Name>
-                        <rate:Code>BUC</rate:Code>
-                        <rate:Cost>320</rate:Cost>
-                        <rate:IsIncluded>false</rate:IsIncluded>
-                        <rate:IsApplicable>true</rate:IsApplicable>
-                        <rate:CurrencyCode>EUR</rate:CurrencyCode>
-                    </rate:Item>
-                </rate:Charges>
-                <rate:ContainerType>22G0</rate:ContainerType>
+                <Charges>
+                    <Item>
+                        <Name>Bunker Charge</Name>
+                        <Code>BUC</Code>
+                        <Cost>320</Cost>
+                        <IsIncluded>false</IsIncluded>
+                        <IsApplicable>true</IsApplicable>
+                        <CurrencyCode>EUR</CurrencyCode>
+                    </Item>
+                </Charges>
+                <ContainerType>22G0</ContainerType>
 
-                <rate:CommodityCategory>
-                    <rate:CommodityCategoryKind>FAK</rate:CommodityCategoryKind>
-                    <rate:IncludedCommodities>
-                        <rate:Commodity>Boats</rate:Commodity>
-                        <rate:Commodity>Clay</rate:Commodity>
-                        <rate:Commodity>Cotton</rate:Commodity>
-                    </rate:IncludedCommodities>
+                <CommodityCategory>
+                    <CommodityCategoryKind>FAK</CommodityCategoryKind>
+                    <IncludedCommodities>
+                        <Commodity>Boats</Commodity>
+                        <Commodity>Clay</Commodity>
+                        <Commodity>Cotton</Commodity>
+                    </IncludedCommodities>
                     <!--Optional:-->
-                    <rate:ExcludedCommodities>
-                        <rate:Commodity>Hazardous Fertilizers</rate:Commodity>
-                    </rate:ExcludedCommodities>
+                    <ExcludedCommodities>
+                        <Commodity>Hazardous Fertilizers</Commodity>
+                    </ExcludedCommodities>
                     <!--Optional:-->
-                </rate:CommodityCategory>
+                </CommodityCategory>
 
-                <rate:DangerousGoodsIndicator>false</rate:DangerousGoodsIndicator>
+                <DangerousGoodsIndicator>false</DangerousGoodsIndicator>
                 <!--Optional:-->
-                <rate:ReeferDryUseIndicator>false</rate:ReeferDryUseIndicator>
+                <ReeferDryUseIndicator>false</ReeferDryUseIndicator>
                 <!--Optional:-->
 
-                <rate:IsTransshipmentAllowed>false</rate:IsTransshipmentAllowed>
-                <rate:RateBasis>PerContainer</rate:RateBasis>
-                <rate:CalculationType>Fixed</rate:CalculationType>
+                <IsTransshipmentAllowed>false</IsTransshipmentAllowed>
+                <RateBasis>PerContainer</RateBasis>
+                <CalculationType>Fixed</CalculationType>
                 <!--Optional:-->
-                <rate:Comments>string</rate:Comments>
+                <Comments>string</Comments>
                 <!--Optional:-->
-                <rate:FreeTimeExceptions>
-                    <rate:Item>
-                        <rate:ValueInDays>10</rate:ValueInDays>
-                        <rate:Type>Detention</rate:Type>
-                        <rate:DayKind>Working</rate:DayKind>
-                        <rate:Location>
-                            <rate:UNLOCODE>BEANR</rate:UNLOCODE>
-                        </rate:Location>
-                        <rate:ContainerType>22G0</rate:ContainerType>
-                    </rate:Item>
-                </rate:FreeTimeExceptions>
-                <rate:Version>1</rate:Version>
-            </rate:RateItem>
-        </rate:Rates>
+                <FreeTimeExceptions>
+                    <Item>
+                        <ValueInDays>10</ValueInDays>
+                        <Type>Detention</Type>
+                        <DayKind>Working</DayKind>
+                        <Location>
+                            <UNLOCODE>BEANR</UNLOCODE>
+                        </Location>
+                        <ContainerType>22G0</ContainerType>
+                    </Item>
+                </FreeTimeExceptions>
+                <Version>1</Version>
+            </RateItem>
+        </Rates>
         """
     }
 }

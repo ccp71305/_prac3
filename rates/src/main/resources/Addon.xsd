@@ -41,14 +41,8 @@
 	  <xs:element name="ServiceMode" type="commons:ServiceModeType" minOccurs="1"/>
       <!-- Enumeration defined below: Port to Door, Door to Port ..., required-->
 	  <xs:element name="TradeLane" type="xs:string" minOccurs="1"/>
-      <xs:element name="Charges" type="Charges" minOccurs="0"/>
+      <xs:element name="Charges" type="commons:Charges" minOccurs="0"/>
       <xs:element name="Comments" type="xs:string" minOccurs="0"/>
-    </xs:sequence>
-  </xs:complexType>
-
-  <xs:complexType name="Charges">
-    <xs:sequence minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="Item" type="commons:Charge"/>
     </xs:sequence>
   </xs:complexType>
 </xs:schema>

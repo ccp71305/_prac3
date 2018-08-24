@@ -31,6 +31,12 @@
         </xs:sequence>
     </xs:complexType>
 
+    <xs:complexType name="Charges">
+        <xs:sequence minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="Item" type="Charge"/>
+        </xs:sequence>
+    </xs:complexType>
+
     <xs:simpleType name="RateBasis">
         <xs:restriction base="xs:string">
             <xs:enumeration value="PerContainer"/>

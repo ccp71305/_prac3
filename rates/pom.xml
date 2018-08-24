@@ -444,6 +444,7 @@
                     </xjbSources>
                     <sources>
                         <source>src/main/resources/Rate.xsd</source>
+                        <source>src/main/resources/Addon.xsd</source>
                     </sources>
                 </configuration>
             </plugin>

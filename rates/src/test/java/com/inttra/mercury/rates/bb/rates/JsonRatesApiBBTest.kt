@@ -64,7 +64,8 @@ class JsonRatesApiBBTest {
             },
             "effectiveFrom": "2018-03-26",
             "effectiveUntil": "2018-03-28",
-            "containerType": "20B0",
+            "containerType": "22G0",
+            "containerTypeDescription":"20 Standard Dry (22G0)",
             "serviceId": 0,
             "serviceName": "string",
             "moveType": "PORT_TO_PORT",
@@ -107,7 +108,7 @@ class JsonRatesApiBBTest {
               "Nuclear Parts"
             ],
             "comments": "string",
-            "hashKey": "119|MSCU|BEANR|USNYC|string|X|FAK|20B0",
+            "hashKey": "119|MSCU|BEANR|USNYC|string|X|FAK|22G0",
             "searchHashKey": "119|BEANR|USNYC",
             "searchRangeKey": "2018-03-28",
             "version": 1,
@@ -156,7 +157,7 @@ class JsonRatesApiBBTest {
                   }
                 ]
               },
-              "containerType": "20B0",
+              "containerType": "22G0",
               "commodityCategory": {
                 "commodityCategoryKind": "FAK",
                 "includedCommodities": {

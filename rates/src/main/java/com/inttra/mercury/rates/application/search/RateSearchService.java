@@ -32,8 +32,8 @@ public class RateSearchService {
         Comparator<CanonicalRate> sortingByPriceAsc = Comparator.comparingDouble(rate -> rate.getTotalRate().getAmount());
         return unexpired.stream()
                 .filter(new DateRangePredicate(dateFrom, dateTo))
-                .sorted(sortingByPriceAsc)
                 .peek(outboundEnricher::enrich)
+                .sorted(sortingByPriceAsc)
                 .collect(Collectors.toList());
     }
 }

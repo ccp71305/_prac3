@@ -73,7 +73,7 @@
         <xs:element name="TransitTimeInDays" type="xs:integer" minOccurs="0"/> <!-- transit time associated with the rate, not required -->
         <xs:element name="BaseRate" type="xs:double" minOccurs="1"/> <!-- value of the base rate, required -->
         <xs:element name="BaseRateCurrency" type="commons:CurrencyTypeCode" minOccurs="1"/> <!-- currency of the base rate, as defined in the enumeration below -->
-        <xs:element name="Charges" type="Charges" minOccurs="0"/>
+        <xs:element name="Charges" type="commons:Charges" minOccurs="0"/>
         <!-- any and all additional charges on this rate. Not required as only base rate might be provided -->
         <xs:element name="ContainerType" type="commons:ContainerTypeCode" minOccurs="1"/>
         <!-- ISO 6346 container type as defined in the enumeration below -->
@@ -135,13 +135,6 @@
   <xs:complexType name="CommoditiesList">
     <xs:sequence minOccurs="1" maxOccurs="unbounded">
       <xs:element name="Commodity" type="xs:string"/>
-    </xs:sequence>
-  </xs:complexType>
-
-
-  <xs:complexType name="Charges">
-    <xs:sequence minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="Item" type="commons:Charge"/>
     </xs:sequence>
   </xs:complexType>
 
