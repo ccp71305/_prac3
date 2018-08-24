@@ -1,12 +1,8 @@
 package com.inttra.mercury.booking.networkservices.geography;
 
-import com.google.common.base.Strings;
-import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
-import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import io.searchbox.core.Count;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import javax.ws.rs.NotFoundException;
@@ -51,26 +47,13 @@ public class GeographyService {
 
     @ExternalCall
     public Optional<Geography> getByLocationCode(String code) {
-        final List<Geography> geographyList = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
-        if (geographyList == null || geographyList.isEmpty()) {
+        final List<Geography> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
+
+        if (geography == null || geography.isEmpty()) {
             return Optional.empty();
         } else {
-            Optional<Geography> geography = Optional.ofNullable(geographyList.get(0));
-            if(geography.isPresent() && Strings.isNullOrEmpty(geography.get().getCountryCode())) {
-                geography.get().setCountryCode(getCountryISOCode(geography.get().getCountryId()));
-            }
-            return geography;
+            return Optional.ofNullable(geography.get(0));
         }
-    }
-
-    private String getCountryISOCode(Integer countryId) {
-        Optional<Country> countryOptional = getCountryById(countryId);
-        if(countryOptional.isPresent()) {
-            return countryOptional.get().getIdentifiers().stream().filter(Objects::nonNull)
-                .filter(identifier -> CountryIdentifierType.ISOAlpha2.equals(identifier.getType()))
-                .map(CountryIdentifier::getValue).findFirst().orElse("");
-        }
-        return "";
     }
 
     @ExternalCall

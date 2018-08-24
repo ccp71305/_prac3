@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -127,13 +128,29 @@ public class LocationEnrichment {
     }
 
     private Optional<Geography> getGeography(Location location, Integer ownerId) {
+        Optional<Geography> geography = null;
         if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
-            return geographyService.getByLocationCode(location.getIdentifierValue());
+            geography = geographyService.getByLocationCode(location.getIdentifierValue());
         } else if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
-            return geographyService.getByAlias(location.getIdentifierValue(), ownerId)
+            geography = geographyService.getByAlias(location.getIdentifierValue(), ownerId)
                     .flatMap(alias -> geographyService.getGeographyById(alias.getRefId()));
         } else {
-        	return Optional.empty();
+            geography = Optional.empty();
         }
+        if(geography.isPresent()){
+            geography.get().setCountryCode(getCountryCodeFromGeography(geography.get()));
+        }
+        return geography;
+    }
+
+    private String getCountryCodeFromGeography(Geography geography) {
+        if(geography != null) {
+            Country country = geographyService.getCountryById(geography.getCountryId()).orElse(null);
+            if(country != null && country.getIdentifiers() != null) {
+                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                    .map(CountryIdentifier::getValue).findFirst().orElse("");
+            }
+        }
+        return null;
     }
 }
