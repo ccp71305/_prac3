@@ -45,8 +45,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
         rate.toJson() shouldBe """
         {
             "rateOwner": {
-                "name": "AGILITY LOGISTICS",
-                "inttraCompanyId": 1000
+                "name": "Jas Forwarding",
+                "inttraCompanyId": 834286
             },
             "carrier": {
                 "id": 0,
@@ -115,7 +115,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 .commodityName("FAK")
                 .inclusiveSurcharges(Arrays.asList("DPA", "ERS", "OPA", "SBF"))
                 .quoteNumber("QT-MAEU-30521236-2")
-                .customerName("AGILITY LOGISTICS")
+                .customerName("Jas Forwarding")
                 .lastAcceptance("07-20-2018 00:00:00")
                 .contractNumber("7720083")
                 .carrier("MAEU")

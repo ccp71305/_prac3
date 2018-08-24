@@ -44,11 +44,11 @@ public class AliasProviderTest {
     public void shouldReturnIdForCompanyName() {
         //given
         //when
-        Optional<Integer> companyId = aliasService.getCompanyIdByName("AGILITY LOGISTICS");
+        Optional<Integer> companyId = aliasService.getCompanyIdByName("Jas Forwarding");
 
         //then
         assertThat(companyId).isPresent();
-        assertThat(companyId.get()).isEqualTo(1000);
+        assertThat(companyId.get()).isEqualTo(834286);
     }
 
     @Test
