@@ -1,5 +1,13 @@
 companyNameToId:
-  AGILITY LOGISTICS: 1000
+  Crane Worldwide Logistics LLC: 825598
+  Jas Forwarding: 834286
+  Savino del Bene: 847271
+  Kerry Logistics: 842081
+  JF Hillebrand: 803506
+  Rim Logistics: 970304
+  # Stub for this company name
+  AIT Worldwide Logistics Inc: 1000
+  Seko Worldwide LLC: 1001
 
 chargeCodeToDescription:
   ASD: Algerian Stamp Destination
