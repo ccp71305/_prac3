@@ -26,8 +26,8 @@ Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~#if OriginalInttraReferenceNumber}}
 Parent INTTRA Reference Number: {{ OriginalInttraReferenceNumber }}
 {{~/if ~}}
-{{~#if Contract.originalCarrierReferenceNumber}}
-Parent Booking Number: {{ Contract.originalCarrierReferenceNumber }}
+{{~#if OriginalCarrierReferenceNumber}}
+Parent Booking Number: {{ OriginalCarrierReferenceNumber }}
 {{~/if ~}}
 {{~#if CarrierSourceBookingNumber }}
 Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
