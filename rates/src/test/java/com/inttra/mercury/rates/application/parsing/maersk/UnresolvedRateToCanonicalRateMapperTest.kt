@@ -77,8 +77,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 },
                 "rateBasis": "PER_CONTAINER",
                 "fxRate": 0.0,
-                "included": true,
-                "applicable": true
+                "applicable": true,
+                "included": false
             },
             {
                 "name": "Documentation Fee Origin",
@@ -89,17 +89,11 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 },
                 "rateBasis": "PER_DOC",
                 "fxRate": 0.0,
-                "included": true,
-                "applicable": true
+                "applicable": true,
+                "included": true
             }],
             "reeferDryUseIndicator": false,
-            "commodityCategory": "FAK",
-            "includedCommodities": [
-                "DPA",
-                "ERS",
-                "OPA",
-                "SBF"
-            ]
+            "commodityCategory": "FAK"
         }"""
     }
 
@@ -113,7 +107,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 .expiryDate("31-Jul-2018")
                 .serviceMode("CY / CY")
                 .commodityName("FAK")
-                .inclusiveSurcharges(Arrays.asList("DPA", "ERS", "OPA", "SBF"))
+                .inclusiveSurcharges(Arrays.asList("DPA", "ERS", "OPA", "ODF"))
                 .quoteNumber("QT-MAEU-30521236-2")
                 .customerName("Jas Forwarding")
                 .lastAcceptance("07-20-2018 00:00:00")

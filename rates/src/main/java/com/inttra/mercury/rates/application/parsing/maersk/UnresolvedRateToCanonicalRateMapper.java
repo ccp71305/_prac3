@@ -7,7 +7,6 @@ import com.inttra.mercury.rates.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.domain.model.Carrier;
 import com.inttra.mercury.rates.domain.model.CommodityCategory;
-import com.inttra.mercury.rates.domain.model.Customer;
 import com.inttra.mercury.rates.domain.model.Money;
 import com.inttra.mercury.rates.domain.model.RateOwner;
 import com.inttra.mercury.rates.infrastructure.AliasService;
@@ -46,10 +45,8 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .commodityCategory(commodityCategoryFrom(key.getCommodityName()))
                 .serviceName(key.getServiceMode())
                 .containerType(containerCodeFrom(unresolvedRate.getContainerType()))
-                .includedCommodities(key.getInclusiveSurcharges())
                 .rateOwner(rateOwnerFrom(key.getCustomerName()))
-                .nacCustomer(customerFrom(key.getCommodityName()).orElse(null))
-                .charges(chargesFrom(unresolvedRate.getCharges()))
+                .charges(chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges()))
                 .origin(locationFrom(key.getReceipt()))
                 .destination(locationFrom(key.getDelivery()))
                 .reeferDryUseIndicator(unresolvedRate.isNonOperatingReefer())
@@ -74,15 +71,11 @@ public class UnresolvedRateToCanonicalRateMapper {
     }
 
     private String commodityCategoryFrom(String commodityName) {
-        if (StringUtils.isBlank(commodityName)) {
-            throw new RuntimeException("Commodity name cannot be blank");
-        }
-
-        if (commodityName.equalsIgnoreCase(CommodityCategory.FAK.name())) {
+        if (commodityName != null
+                && commodityName.equalsIgnoreCase(CommodityCategory.FAK.name())) {
             return CommodityCategory.FAK.name();
         }
-
-        return CommodityCategory.NAC.name();
+        return "Unknown Commodity";
     }
 
     private LocalDate localDateFrom(String date) {
@@ -119,26 +112,29 @@ public class UnresolvedRateToCanonicalRateMapper {
         return containerCode.get();
     }
 
-    private List<CanonicalCharge> chargesFrom(List<CsvCharge> csvCharges) {
+    private List<CanonicalCharge> chargesFrom(List<CsvCharge> csvCharges, List<String> inclusiveSurcharges) {
         return csvCharges.stream()
-                .map(this::chargeFrom)
+                .map(csvCharge -> chargeFrom(csvCharge, inclusiveSurcharges))
                 .collect(toList());
     }
 
-    private CanonicalCharge chargeFrom(CsvCharge csvCharge) {
-        Optional<String> chargeCodeDescription = aliasService.getChargeCodeDescription(csvCharge.getChargeCode());
+    private CanonicalCharge chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
+        String chargeCodeDescription = aliasService
+                .getChargeCodeDescription(csvCharge.getChargeCode())
+                .orElse(csvCharge.getChargeCode() + "description unknown.");
 
-        if (!chargeCodeDescription.isPresent()) {
-            throw new RuntimeException("No charge code description found for Maersk code " + csvCharge.getChargeCode());
-        }
+        boolean isIncluded = inclusiveSurcharges.stream()
+                .anyMatch(inclusiveSurcharge ->
+                        inclusiveSurcharge.equalsIgnoreCase(csvCharge.getChargeCode())
+                );
 
         return CanonicalCharge.builder()
                 .code(csvCharge.getChargeCode())
-                .name(chargeCodeDescription.get())
+                .name(chargeCodeDescription)
                 .cost(moneyFrom(csvCharge.getCost()))
                 .rateBasis(csvCharge.getRateBasis())
                 .isApplicable(true)
-                .isIncluded(true)
+                .isIncluded(isIncluded)
                 .build();
     }
 
@@ -147,20 +143,5 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .amount(Double.parseDouble(cost.getAmount()))
                 .currency(cost.getCurrency())
                 .build();
-    }
-
-    private Optional<Customer> customerFrom(String commodityName) {
-        if (StringUtils.isBlank(commodityName)) {
-            throw new RuntimeException("Commodity name cannot be blank");
-        }
-
-        if (commodityName.equalsIgnoreCase(CommodityCategory.FAK.name())) {
-            return Optional.empty();
-        }
-
-        Customer customer = Customer.builder()
-                .name(commodityName)
-                .build();
-        return Optional.of(customer);
     }
 }

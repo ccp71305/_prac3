@@ -27,7 +27,7 @@
       "token_type": "Bearer",
       "grant_type": "client_credentials",
       "token_expiry_type": "InactivityTimeout",
-      "token_ttl": 1200,
+      "token_ttl": 2147483647,
       "scope": "RATES_USER NETWORK_USER Network"
     }
   }
