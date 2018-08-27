@@ -1,9 +1,0 @@
-{
-  "Source": "{{ sourceEmail }}",
-  "Template": {
-    "TemplateName": "DeclineTemplate",
-    "SubjectPart": "{{{ Subject }}}",
-    "HtmlPart": "{{> templates/CommonTemplateParts/DeclineHtmlPart}}",
-    "TextPart": "{{> templates/DeclineTemplate/TextPart }}"
-  }
-}

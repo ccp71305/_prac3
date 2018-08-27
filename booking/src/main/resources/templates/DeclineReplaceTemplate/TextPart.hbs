@@ -2,14 +2,14 @@
 
 {{!-- Clean line break --}}
 
-BOOKING DECLINED
+BOOKING {{#equals 'DECLINE' Contract.bookingState }}DECLINED{{else equals 'REPLACE' Contract.bookingState }}REPLACED{{/equals}}
 --------------------------------------------------
-The following Booking Declined was processed by INTTRA on {{ProcessedTimeInGMT }}
+The following Booking {{ Contract.bookingState.displayCode }} was processed by INTTRA on {{ProcessedTimeInGMT }}
 
 --------------------------------------------------
-BOOKING DECLINED SUMMARY:
+BOOKING {{#equals 'DECLINE' Contract.bookingState }}DECLINED{{else equals 'REPLACE' Contract.bookingState }}REPLACED{{/equals}} SUMMARY:
 --------------------------------------------------
-Booking Status:  Declined
+Booking Status:  {{ Contract.bookingState.displayCode }}
 {{~#if ReferenceNumberFromRequestAmend.shipmentID }}
 Customer Shipment ID:  {{ReferenceNumberFromRequestAmend.shipmentID}}
 {{~/if ~}}
