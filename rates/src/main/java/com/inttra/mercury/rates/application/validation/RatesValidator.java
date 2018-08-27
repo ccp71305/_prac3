@@ -1,18 +1,22 @@
 package com.inttra.mercury.rates.application.validation;
 
+import com.google.common.collect.Streams;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.application.validation.validators.CarrierValidator;
 import com.inttra.mercury.rates.application.validation.validators.ContainerTypeValidator;
 import com.inttra.mercury.rates.application.validation.validators.EffectiveDatesValidator;
+import com.inttra.mercury.rates.application.validation.validators.LocationValidator;
+import com.inttra.mercury.rates.application.validation.validators.MoneyValidator;
+import com.inttra.mercury.rates.application.validation.validators.RateOwnerValidator;
+import com.inttra.mercury.rates.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.infrastructure.external.ContainerType;
 import com.inttra.mercury.rates.infrastructure.external.Geography;
-import com.inttra.mercury.rates.application.validation.validators.CarrierValidator;
-import com.inttra.mercury.rates.application.validation.validators.LocationValidator;
-import com.inttra.mercury.rates.application.validation.validators.RateOwnerValidator;
 import com.inttra.mercury.rates.infrastructure.external.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,15 +30,17 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
     private final EffectiveDatesValidator effectiveDatesValidator;
     private final LocationValidator locationValidator;
     private final ContainerTypeValidator containerTypeValidator;
+    private final MoneyValidator moneyValidator;
 
     @Inject
     public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator,
-                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator, ContainerTypeValidator containerTypeValidator) {
+                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator, ContainerTypeValidator containerTypeValidator, MoneyValidator moneyValidator) {
         this.containerTypeValidator = containerTypeValidator;
         this.rateOwnerValidator = rateOwnerValidator;
         this.carrierValidator = carrierValidator;
         this.effectiveDatesValidator = effectiveDatesValidator;
         this.locationValidator = locationValidator;
+        this.moneyValidator = moneyValidator;
     }
 
     @Override
@@ -46,8 +52,16 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<ContainerType> containerTypeResult = containerTypeValidator.validate(value.getContainerType());
         Result<Void> effectivePeriod = effectiveDatesValidator.validate(value);
 
+        List<Result<Void>> chargesResults = Collections.emptyList();
+        if (value.getCharges() != null) {
+            chargesResults = value.getCharges().stream()
+                    .map(CanonicalCharge::getCost)
+                    .map(moneyValidator::validate)
+                    .collect(Collectors.toList());
+        }
+
         List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult, destinationResult, containerTypeResult, effectivePeriod);
-        boolean valid = allResults.stream()
+        boolean valid = Streams.concat(allResults.stream(), chargesResults.stream())
                 .allMatch(Result::isSuccess);
         if (valid) {
             RateDataValidated rateDataValidated = RateDataValidated.builder()
