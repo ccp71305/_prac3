@@ -55,6 +55,7 @@ public class BookingService {
     private EventLogger eventLogger;
     private S3ArchiveHandler s3ArchiveHandler;
     private RapidReservationService rapidReservationService;
+    private static final int MAX_RR_ATTEMPTS = 3;
 
     @Inject
     public BookingService(
@@ -543,7 +544,7 @@ public class BookingService {
                 }
                 log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
             }
-            while (rrNumberAlreadyExists);
+            while (rrNumberAlreadyExists && attempt <= MAX_RR_ATTEMPTS); // attempt max of 3 times.
 
             if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
                 bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
