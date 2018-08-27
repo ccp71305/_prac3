@@ -93,7 +93,7 @@ public class BookerValidationsTest {
 
         BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
         Mockito.when(
-            bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
+            bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
             .thenReturn(CollectionSupport.list(booking));
 
