@@ -148,6 +148,7 @@ public class RapidReservationService {
         if(nextNumber != null) {
             RapidReservation updateReservationList = RapidReservation.builder()
                 .inttraCompanyId(rapidReservation.getInttraCompanyId())
+                .name(rapidReservation.getName())
                 .version(rapidReservation.getVersion()).lastUsedValue(nextNumber).build();
             rapidReservationDao.save(updateReservationList, SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
             nextCarrierReferenceNumber = supplementNextNumber(nextNumber, rapidReservation);

@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.CollectionSupport;
+import static org.mockito.Mockito.times;
 
 public class LocationEnrichmentTest extends AbstractIntegrationTest {
 
@@ -102,8 +103,8 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
       Mockito.verify(geographyService).getCountryByISOCode(countryCode1);
       Mockito.verify(geographyService).getCountryByISOCode(countryCode2);
-      Mockito.verify(geographyService).getCountryById(Mockito.eq(country1.getId()));
-      Mockito.verify(geographyService).getCountryById(Mockito.eq(country2.getId()));
+      Mockito.verify(geographyService, times(2)).getCountryById(Mockito.eq(country1.getId()));
+      Mockito.verify(geographyService, times(2)).getCountryById(Mockito.eq(country2.getId()));
       
       Mockito.verifyNoMoreInteractions(participantService, geographyService);
   }
