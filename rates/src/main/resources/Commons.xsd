@@ -55,7 +55,7 @@
     </xs:simpleType>
 
     <xs:simpleType name="ServiceModeType">
-        <xs:restriction base="xs:string"> <!-- add ramp -->
+        <xs:restriction base="xs:string"> 
             <xs:enumeration value="PortToPort"/>
             <xs:enumeration value="DoorToDoor"/>
             <xs:enumeration value="PortToDoor"/>
@@ -65,6 +65,14 @@
             <xs:enumeration value="RampToPort"/>
             <xs:enumeration value="PortToRamp"/>
             <xs:enumeration value="DoorToRamp"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ServiceModeLocationType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Port"/>
+            <xs:enumeration value="Door"/>
+            <xs:enumeration value="Ramp"/>
         </xs:restriction>
     </xs:simpleType>
 

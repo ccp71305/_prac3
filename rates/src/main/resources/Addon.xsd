@@ -38,7 +38,7 @@
 	  <!-- Cost of the addon, required -->
 	  <xs:element name="Currency" type="commons:CurrencyTypeCode" minOccurs="1"/>
 	  <!-- Currency of the addon cost, as defined in the enumeration below, required -->
-	  <xs:element name="ServiceMode" type="commons:ServiceModeType" minOccurs="1"/>
+	  <xs:element name="ServiceModeLocation" type="commons:ServiceModeLocationType" minOccurs="1"/>
       <!-- Enumeration defined below: Port to Door, Door to Port ..., required-->
 	  <xs:element name="TradeLane" type="xs:string" minOccurs="1"/>
       <xs:element name="Charges" type="commons:Charges" minOccurs="0"/>
