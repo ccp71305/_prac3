@@ -538,10 +538,8 @@ public class BookingService {
                 log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
 
                 // check if this carrierReferenceNumber is been used before.
-                List<Booking> bookingList = bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
-                if(bookingList != null && !bookingList.isEmpty()) {
-                    rrNumberAlreadyExists = bookingList.stream().filter(Objects::nonNull).map(Booking::calcState).anyMatch(state -> state.isActive());
-                }
+                List<Booking> bookingList = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
+                rrNumberAlreadyExists = bookingList != null && !bookingList.isEmpty();
                 log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
             }
             while (rrNumberAlreadyExists && attempt < MAX_RR_ATTEMPTS); // attempt max of 3 times.

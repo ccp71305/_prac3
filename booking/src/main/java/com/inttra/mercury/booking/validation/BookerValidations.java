@@ -61,25 +61,14 @@ public class BookerValidations {
     // 200065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
         BookingRequestContract contract, ValidationContext context) throws Exception {
-
         List<ValidationError> errors = new ArrayList<ValidationError>();
-
         if (StringUtils.isNotEmpty(contract.getCarrierReferenceNumber())) {
-            List<Booking> bookings =
-                bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
-                    context.getCarrier().getPartyId(), contract.getCarrierReferenceNumber());
-            if (bookings != null && bookings.size() > 0) {
-                if (bookings
-                    .stream()
-                    .filter(x -> x.calcState().isActive())
-                    .collect(Collectors.toList())
-                    .size()
-                    > 0) {
-                    errors.add(ValidationError.builder(messages, ERROR_200065).build());
-                }
+            List<Booking> bookings = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(),
+                contract.getCarrierReferenceNumber());
+            if (bookings != null && !bookings.isEmpty()) {
+                errors.add(ValidationError.builder(messages, ERROR_200065).build());
             }
         }
-
         return errors;
     }
 
