@@ -38,7 +38,7 @@ public class OutboundEmailSender {
     private TemplateEmailSender templateEmailSender;
     private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
-    private DeclineEmailVariablesConverter declineEmailVariablesConverter;
+    private DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter;
     private CancelEmailVariablesConverter cancelEmailVariablesConverter;
     private SubjectLineGenerator subjectLineGenerator;
     private MetadataVariableConverter metadataVariableConverter;
@@ -48,7 +48,7 @@ public class OutboundEmailSender {
     public OutboundEmailSender(TemplateEmailSender templateEmailSender,
                                RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
-                               DeclineEmailVariablesConverter declineEmailVariablesConverter,
+                               DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter,
                                CancelEmailVariablesConverter cancelEmailVariablesConverter,
                                SubjectLineGenerator subjectLineGenerator,
                                MetadataVariableConverter metadataVariableConverter,
@@ -56,7 +56,7 @@ public class OutboundEmailSender {
         this.templateEmailSender = templateEmailSender;
         this.requestAmendEmailVariablesConverter = requestAmendEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
-        this.declineEmailVariablesConverter = declineEmailVariablesConverter;
+        this.declineReplaceEmailVariablesConverter = declineReplaceEmailVariablesConverter;
         this.cancelEmailVariablesConverter = cancelEmailVariablesConverter;
         this.subjectLineGenerator = subjectLineGenerator;
         this.metadataVariableConverter = metadataVariableConverter;
@@ -93,11 +93,11 @@ public class OutboundEmailSender {
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
-            case DECLINE:
-                DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
-                vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
+            case DECLINE: case REPLACE:
+                DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
+                vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, emailReferences, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
-                templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
+                templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
@@ -105,9 +105,6 @@ public class OutboundEmailSender {
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
-                break;
-
-            case REPLACE:
                 break;
 
             default:
@@ -148,10 +145,10 @@ public class OutboundEmailSender {
 
             case DECLINE:
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
-                vars = declineEmailVariablesConverter.convert(decline, channel, emailReferences, version);
+                vars = declineReplaceEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
-                templateEmailSender.sendTemplateEmail("DeclineTemplate", recipients, vars);
+                templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
@@ -189,7 +186,7 @@ public class OutboundEmailSender {
                 break;
             case DECLINE:
                 DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
-                vars = declineEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
+                vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
                 vars.put("subject", generateValidateEmailSubject(declineReplaceMessage));
                 vars.put("submitter", declineReplaceMessage.getCarrier());
                 break;
@@ -245,7 +242,7 @@ public class OutboundEmailSender {
                     break;
                 case DECLINE:
                     DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
-                    vars = declineEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
+                    vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
                     vars.put("submitter", declineReplaceMessage.getCarrier());
                     break;
                 case CANCEL:

@@ -66,7 +66,7 @@ public class OutBoundEmailSenderTest {
 
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
 
-    private DeclineEmailVariablesConverter declineEmailVariablesConverter;
+    private DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter;
     
     private CancelEmailVariablesConverter cancelEmailVariablesConverter;
 
@@ -88,13 +88,13 @@ public class OutBoundEmailSenderTest {
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
-        declineEmailVariablesConverter = spy(new DeclineEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
+        declineReplaceEmailVariablesConverter = spy(new DeclineReplaceEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         cancelEmailVariablesConverter = spy(new CancelEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         metadataVariablesConverter = spy(new MetadataVariableConverter());
         outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender,
             requestAmendEmailVariablesConverter,
             confirmPendingEmailVariablesConverter,
-            declineEmailVariablesConverter,
+            declineReplaceEmailVariablesConverter,
             cancelEmailVariablesConverter,
             subjectLineGenerator,
             metadataVariablesConverter,
@@ -103,7 +103,7 @@ public class OutBoundEmailSenderTest {
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
-        when(declineEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
+        when(declineReplaceEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(cancelEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");

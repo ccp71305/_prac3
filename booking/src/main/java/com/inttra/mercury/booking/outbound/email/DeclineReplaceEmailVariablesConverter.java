@@ -13,11 +13,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
 
-public class DeclineEmailVariablesConverter {
+public class DeclineReplaceEmailVariablesConverter {
     private EmailSenderConfig emailSenderConfig;
 
     @Inject
-    public DeclineEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+    public DeclineReplaceEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
         this.emailSenderConfig = emailSenderConfig;
     }
 
