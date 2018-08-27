@@ -184,6 +184,7 @@ public class OutboundEmailSender {
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
+            case REPLACE:
             case DECLINE:
                 DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
@@ -240,6 +241,7 @@ public class OutboundEmailSender {
                     vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null, null, null);
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
+                case REPLACE:
                 case DECLINE:
                     DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
                     vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);

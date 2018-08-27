@@ -139,6 +139,7 @@ public class SubscriptionConditionEvaluator {
                 return getLocationFromTransportLegs(booking, Arrays.asList(bookingState));
 
             case CANCEL:
+            case REPLACE:
             case DECLINE:
                 return getLocationFromTransportLegs(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND));
 
