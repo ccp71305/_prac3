@@ -55,6 +55,7 @@ public class BookingService {
     private EventLogger eventLogger;
     private S3ArchiveHandler s3ArchiveHandler;
     private RapidReservationService rapidReservationService;
+    private static final int MAX_RR_ATTEMPTS = 3;
 
     @Inject
     public BookingService(
@@ -531,8 +532,24 @@ public class BookingService {
                     .filter(locationAdditionalInfo -> LocationType.PlaceOfReceipt.equals(locationAdditionalInfo.getLocationType()))
                     .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
             }
-            String rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
-            if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
+
+            String rrCarrierReferenceNumber;
+            boolean rrNumberAlreadyExists;
+            int attempt = 0;
+            do{
+                attempt++;
+                rrNumberAlreadyExists = false; // initiate to false;
+                rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
+                log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
+
+                // check if this carrierReferenceNumber is been used before.
+                List<Booking> bookingList = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
+                rrNumberAlreadyExists = bookingList != null && !bookingList.isEmpty();
+                log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
+            }
+            while (rrNumberAlreadyExists && attempt < MAX_RR_ATTEMPTS); // attempt max of 3 times.
+
+            if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber) && !rrNumberAlreadyExists) {
                 bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
                 bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
                 log.info(String.format("Rapid reserved carrier booking number assigned: %s", rrCarrierReferenceNumber));

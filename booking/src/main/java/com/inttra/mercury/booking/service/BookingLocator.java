@@ -72,6 +72,18 @@ public class BookingLocator {
 
     }
 
+    public List<Booking> findActiveBookingsByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) {
+        List<Booking> bookings = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber)
+            .stream()
+            .collect(Collectors.groupingBy(x -> x.getBookingId()))
+            .values()
+            .stream()
+            .map(details -> new Booking(details))
+            .filter(booking -> booking.calcState().isActive())
+            .collect(Collectors.toList());
+        return bookings;
+    }
+
     public Booking findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
         if (details.size() > 0) {
