@@ -526,7 +526,25 @@ public class BookingService {
                     .filter(locationAdditionalInfo -> LocationType.PlaceOfReceipt.equals(locationAdditionalInfo.getLocationType()))
                     .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
             }
-            String rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
+
+            String rrCarrierReferenceNumber;
+            boolean rrNumberAlreadyExists;
+            int attempt = 0;
+            do{
+                attempt++;
+                rrNumberAlreadyExists = false; // initiate to false;
+                rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
+                log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
+
+                // check if this carrierReferenceNumber is been used before.
+                List<Booking> bookingList = bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
+                if(bookingList != null && !bookingList.isEmpty()) {
+                    rrNumberAlreadyExists = bookingList.stream().filter(Objects::nonNull).map(Booking::calcState).anyMatch(state -> state.isActive());
+                }
+                log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
+            }
+            while (rrNumberAlreadyExists);
+
             if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
                 bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
                 bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
