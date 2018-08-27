@@ -4,5 +4,6 @@ public enum ContactType {
 	InformationContact,
 	AlternateContact,
 	NotificationContact,
-	ConfirmedWith
+	ConfirmedWith,
+	EquipmentContact
 }
