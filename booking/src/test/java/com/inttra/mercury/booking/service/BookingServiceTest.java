@@ -920,14 +920,6 @@ public class BookingServiceTest {
     
     static <E extends Contract> BookingDetail mockDetailAndPayload(E payload, String inttraReference, BookingState state, String bookerId, String carrierId) {
     	
-    	payload.setInttraReference(inttraReference);
-//    	E payload = Mockito.mock(payloadClass);
-//    	
-//    	Mockito.when(payload.getInttraReference()).thenReturn(inttraReference);
-//    	Mockito.when(payload.getBookingStateValue()).thenReturn(state);
-//    	Mockito.when(payload.getCarrierId()).thenReturn(carrierId);
-//    	Mockito.when(payload.getBookerId()).thenReturn(bookerId);
-//    	
     	BookingDetail detail = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail.getPayload()).thenReturn(payload);
     	Mockito.when(detail.getState()).thenReturn(state);
