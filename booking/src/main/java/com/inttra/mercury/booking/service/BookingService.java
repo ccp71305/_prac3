@@ -125,6 +125,8 @@ public class BookingService {
     		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel,
     		String originalInttraReferenceNumber, String originalCarrierReferenceNumber) {
     	
+    	contract.setInttraReference(inttraReferenceNumber);
+    	
         BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, contract, expiresOn);
 
         detail.setAudit(a);
