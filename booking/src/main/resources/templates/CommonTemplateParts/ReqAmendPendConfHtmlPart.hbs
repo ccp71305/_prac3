@@ -355,13 +355,6 @@
                 </span>
                 {{/isNotEmpty}}
 
-                {{~#if Contract.splitDetails.comments }}
-                <br/><br/>
-                <span class="data_nopad">
-                {{ Contract.splitDetails.comments }}
-                </span>
-                {{~/if }}
-
                 {{~#if Contract.splitDetails.description }}
                 <br/><br/>
                 <span class="data_nopad">
@@ -369,6 +362,13 @@
                 </span>
                 {{~/if }}
                 <br/>
+
+                {{~#if Contract.splitDetails.comments }}
+                <br/><br/>
+                <span class="data_nopad">
+                {{ Contract.splitDetails.comments }}
+                </span>
+                {{~/if }}
             </td>
         </tr>
     </tbody>
