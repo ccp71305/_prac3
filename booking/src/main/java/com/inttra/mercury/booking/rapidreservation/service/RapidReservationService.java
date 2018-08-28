@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.RuleType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -96,8 +97,12 @@ public class RapidReservationService {
         return rapidReservationDao.findByInttraCompanyId(inttraCompanyId);
     }
 
-    public void deleteRapidReservation(String inttraCompanyId, String name) {
-        rapidReservationDao.delete(RapidReservation.builder().inttraCompanyId(inttraCompanyId).name(name).build());
+    public void deleteRapidReservation(String inttraCompanyId, String name) throws DBRecordNotFoundException {
+        List<RapidReservation> rapidReservationList = getRapidReservationForInttraCompanyId(inttraCompanyId, name);
+        if(rapidReservationList == null || rapidReservationList.isEmpty()) {
+            throw new DBRecordNotFoundException("No Rapid reservation entity exists with the given id!");
+        }
+        rapidReservationDao.delete(rapidReservationList);
     }
 
     public String getCarrierReferenceNumber(String carrierId, String bookerId, Geography placeOfReceipt) {
