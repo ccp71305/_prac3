@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
+import com.inttra.mercury.oceanschedules.module.SNSModule;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -61,9 +62,9 @@ public class OceanSchedulesApplication {
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
+                .guiceModules(new ArrayList<>(Arrays.asList(new SNSModule())))
                 .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<>(c, e,
-                                myBatisMapperClasses))
+                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
                 )
                 .exceptionMappers(exceptionMappers)
                 .build();
