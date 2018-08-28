@@ -1,4 +1,5 @@
-package com.inttra.mercury.oceanschedules.restclient.services.auth;
+package com.inttra.mercury.oceanschedules.client.auth;
+
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -78,3 +79,4 @@ public class Token {
     }
 
 }
+
