@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.networkservices.participant.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,49 +12,29 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.Size;
 import java.util.Date;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class NetworkParticipant {
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties({"networkParticipantId"})
+public class ParticipantModule {
 
     private int id;
 
-    @Size(max = 35)
-    private String type;
+    @JsonIgnore
+    private int networkParticipantId;
 
-    @Size(max = 35)
-    private String globalId;
+    private String module;
 
-    @Size(max = 70)
-    private String name;
-
-    @Size(max = 35)
-    private String name1;
-
-    @Size(max = 35)
-    private String name2;
-
-    @Size(max = 35)
-    private String status;
+    private Boolean migrated;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date statusDateUtc;
-
-    @Size(max = 35)
-    private String statusBy;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDateUtc;
-
-    @Size(max = 35)
-    private String createdBy;
+    private Date migratedDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
 
     @Size(max = 35)
     private String lastModifiedBy;
-
 }

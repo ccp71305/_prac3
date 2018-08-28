@@ -2,20 +2,19 @@ package com.inttra.mercury.booking.inbound;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import javax.inject.Named;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import com.amazonaws.util.CollectionUtils;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
@@ -26,7 +25,6 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -36,6 +34,10 @@ import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantModule;
+import com.inttra.mercury.booking.service.BookingLocator;
 import org.apache.commons.lang3.StringUtils;
 
 import com.amazonaws.services.sqs.model.Message;
@@ -80,26 +82,34 @@ public class BookingProcessorTask {
     private BookingService bookingService;
     private PartyLocator partyLocator;
     private OutboundService outboundService;
+    private BookingLocator bookingLocator;
     private EventLogger eventLogger;
     final ExecutorService executor;
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger) {
-        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger, Executors.newSingleThreadExecutor());
+                                EventLogger eventLogger, BookingLocator bookingLocator) {
+        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger, Executors.newSingleThreadExecutor(), bookingLocator);
+        this.s3WorkspaceService = s3WorkspaceService;
+        this.bookingService = bookingService;
+        this.partyLocator = partyLocator;
+        this.outboundService = outboundService;
+        this.eventLogger = eventLogger;
+        this.bookingLocator = bookingLocator;
     }
-    
+
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
-                                PartyLocator partyLocator, OutboundService outboundService, 
-                                EventLogger eventLogger, @Named("processor") ExecutorService executorService) {
+                                PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
+                                @Named("processor") ExecutorService executorService, BookingLocator bookingLocator) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
         this.eventLogger = eventLogger;
         this.executor = executorService;
+        this.bookingLocator = bookingLocator;
     }
 
     @Timed
@@ -148,7 +158,7 @@ public class BookingProcessorTask {
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
                             // exit for legacy bookings
-                            if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
+                            if (!isMigrated(customerRequest)) {
                                 successCallback.accept(message);
                                 continue;
                             }
@@ -276,11 +286,11 @@ public class BookingProcessorTask {
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
                     outboundService.processInternalError(null, internalException, metaData);
                 }
-                // Errors count as processed, no reason to retry message. 
+                // Errors count as processed, no reason to retry message.
                 successCallback.accept(message);
             }
         }
-        
+
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
@@ -361,5 +371,32 @@ public class BookingProcessorTask {
         return mapper.readValue(parser, contractType);
     }
 
+    // TODO : to be removed after migration
+    private boolean isMigrated(BookingRequestContract request) {
+        boolean isNewBookingReference = request.getInttraReference() != null && request.getInttraReference().length() >= 14;
+        return (isNewBookingReference || isBookerShipperExists(request))&& isParticipantMigrated(request);
+    }
+
+    private boolean isBookerShipperExists(BookingRequestContract request) {
+        return request.getInttraReference() == null
+            && !CollectionUtils.isNullOrEmpty(bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(),
+            request.getShipmentId()));
+    }
+
+    private boolean isParticipantMigrated(BookingRequestContract request) {
+        // TODO : using booker or carrier to resolve?
+        TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
+        List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
+            .map(NetworkParticipant::getModuleStatus)
+            .orElse(Collections.emptyList());
+
+        return moduleStatus.stream()
+            .filter(m -> "Booking".equals(m.getModule()))
+            .findFirst()
+            .map(m -> m.getMigrated()
+                && m.getMigratedDate() != null
+                && new Date().after(m.getMigratedDate()))
+            .orElse(false);
+    }
 }
 

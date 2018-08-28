@@ -57,6 +57,7 @@ public class BookingProcessorTaskTest {
     private PartyLocator partyLocator;
     private BookingProcessorTask processor;
     private OutboundService outboundService;
+    private BookingLocator bookingLocator;
 
     @BeforeClass
     public void setup() {
@@ -64,9 +65,10 @@ public class BookingProcessorTaskTest {
         bookingService = mock(BookingService.class);
         partyLocator = mock(PartyLocator.class);
         outboundService = mock(OutboundService.class);
+        bookingLocator = mock(BookingLocator.class);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
-                partyLocator,outboundService, Mockito.mock(EventLogger.class));
+                partyLocator,outboundService, Mockito.mock(EventLogger.class), bookingLocator);
     }
 
     @BeforeMethod

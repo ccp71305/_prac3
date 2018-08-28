@@ -44,7 +44,7 @@ public class BookingLocator {
     }
 
 
-    private List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
+    public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
 
         List<Booking> bookings = bookingDetailDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId)
                 .stream()
