@@ -11,7 +11,7 @@ public class ClientModule  extends AbstractModule {
     private final OceanSchedulesConfig configuration;
     private final Environment environment;
 
-    private ClientModule(OceanSchedulesConfig configuration, Environment environment) {
+    public ClientModule(OceanSchedulesConfig configuration, Environment environment) {
         this.configuration = configuration;
         this.environment = environment;
     }
