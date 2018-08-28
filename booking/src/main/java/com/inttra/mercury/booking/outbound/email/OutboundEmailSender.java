@@ -143,7 +143,7 @@ public class OutboundEmailSender {
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
-            case DECLINE:
+            case REPLACE: case DECLINE:
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
@@ -157,9 +157,6 @@ public class OutboundEmailSender {
                 vars.put("PushNotification", true);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
-                break;
-
-            case REPLACE:
                 break;
 
             default:
