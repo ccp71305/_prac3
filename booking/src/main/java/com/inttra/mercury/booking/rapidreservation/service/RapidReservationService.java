@@ -42,7 +42,7 @@ public class RapidReservationService {
 
         // check for existing range.
         List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(requestConfiguration.getInttraCompanyId(), null);
-        if(existingList != null && !existingList.isEmpty()) {
+        if (existingList != null && !existingList.isEmpty()) {
             // check for deplicates.
             existingList.forEach(existingRR -> {
                 if (existingRR.getName().equals(requestConfiguration.getName())) {
