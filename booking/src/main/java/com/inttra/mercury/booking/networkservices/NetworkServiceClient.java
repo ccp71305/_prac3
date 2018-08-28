@@ -5,6 +5,7 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -47,11 +48,11 @@ public class NetworkServiceClient {
         return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
-    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
+    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
         return getInternal(url, params, (request) -> request.get(response));
     }
 
-    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
+    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
         return getInternal(url, params, (request) -> request.get(response));
     }
 
@@ -90,17 +91,17 @@ public class NetworkServiceClient {
     }
 
     @Timed
-    private <T, P> T getInternal(final String path,
+    private <T, P> Optional<T> getInternal(final String path,
                                  final MultivaluedMap<String, P> params,
                                  final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
-
+        Exception lastException = null;
         //college retry
         for (int i = 0; i < 3; i++) {
             try {
                 final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
                 T response = function.apply(preparedRequest);
-                return response;
+                return Optional.ofNullable(response);
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
@@ -109,8 +110,10 @@ public class NetworkServiceClient {
                 authClient.newToken();
             } catch (ServerErrorException wae) {
                 log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                lastException = wae;
             } catch (NotFoundException wae) {
                 log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                return Optional.empty();
             } catch (WebApplicationException wae) {
                 log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
                 throw wae;
@@ -118,7 +121,7 @@ public class NetworkServiceClient {
         }
 
         //exhausted retries throw InternalServer Exception.
-        throw new InternalException("Could not connect / retrieve " + path  + " from network after 3 retries.", null, null);
+        throw new InternalException("Could not connect / retrieve " + path  + " from network after 3 retries.", lastException, null);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {

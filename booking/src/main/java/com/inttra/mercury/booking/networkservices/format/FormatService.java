@@ -26,6 +26,6 @@ public class FormatService {
 
     @ExternalCall
     public Format findFormat(String id) {
-        return client.get(path + "/" + id, null, Format.class);
+        return client.get(path + "/" + id, null, Format.class).orElse(null);
     }
 }
