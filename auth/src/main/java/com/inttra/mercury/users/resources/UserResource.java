@@ -377,7 +377,7 @@ public class UserResource {
         }
 
         userList.sort(Comparator.comparing(user -> user.getFirstName() + user.getSurName(), Comparator.nullsFirst(Comparator.naturalOrder())));
-        return userList.stream().limit(100).collect(Collectors.toList());
+        return userList.stream().limit(250).collect(Collectors.toList());
     }
 
     @GET
