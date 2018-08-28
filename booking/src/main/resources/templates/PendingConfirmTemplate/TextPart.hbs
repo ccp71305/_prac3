@@ -88,18 +88,19 @@ SPLIT SUMMARY:
    {{/isNotEmpty}}
 
    SPLIT COMMENTS
+   {{~#if Contract.splitDetails.description }}
+   {{ Contract.splitDetails.description }}
+   {{~ else }}
+   Not Provided
+   {{~/if }}
+
+   SPLIT SPECIFICS
    {{~#if Contract.splitDetails.comments }}
    {{ Contract.splitDetails.comments }}
    {{~ else }}
    Not Provided
    {{~/if }}
 
-   SPLIT SPECIFICS
-   {{~#if Contract.splitDetails.description }}
-   {{ Contract.splitDetails.description }}
-   {{~ else }}
-   Not Provided
-   {{~/if }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
