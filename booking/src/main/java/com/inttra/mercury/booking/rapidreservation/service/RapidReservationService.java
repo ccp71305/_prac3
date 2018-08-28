@@ -43,7 +43,7 @@ public class RapidReservationService {
         // check for existing range.
         List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(requestConfiguration.getInttraCompanyId(), null);
         if (existingList != null && !existingList.isEmpty()) {
-            // check for deplicates.
+            // check for duplicates.
             existingList.forEach(existingRR -> {
                 if (existingRR.getName().equals(requestConfiguration.getName())) {
                     throw new IllegalArgumentException("Rapid reservation name needs to be unique for a given carrier.");
