@@ -144,6 +144,9 @@ public enum BookingState {
             new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.DECLINE),
             new Success(BookingState.DECLINE));
         transitions.put(
+                new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.REPLACE),
+                new Success(BookingState.REPLACE));
+        transitions.put(
         		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier_CounterParty, BookingState.AMEND),
         		new Failure(BookingState.CANCEL, BookingState.AMEND, ERROR_213001));
         transitions.put(
