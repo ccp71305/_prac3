@@ -36,7 +36,7 @@ public class RapidReservationService {
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
-        // Validate Rangese
+        // Validate Ranges
         validateRangeList(Arrays.asList(requestConfiguration.getRange1(), requestConfiguration.getRange2())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
 
