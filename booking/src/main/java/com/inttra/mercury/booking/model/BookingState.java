@@ -24,7 +24,7 @@ public enum BookingState {
     AMEND(true, false, "requestBooking", "Amended", "Booking Amended", "Amendment"),
     DECLINE(false, true, "confirmBooking", "Declined", "Your Booking Declined", "Decline"),
     CANCEL(false, false, "requestBooking", "Cancelled", "Booking Cancelled", "Cancellation"),
-    REPLACE(false, true, "confirmBooking", "Replaced", "Booking replaced", "Replace");
+    REPLACE(false, true, "confirmBooking", "Replaced", "Your Booking Replaced with Splits", "Replaced");
 
 	public static final String ERROR_213001 = "213001";
 	

@@ -70,6 +70,8 @@
         <xs:element name="PortOfDischarge" type="commons:Location" minOccurs="1"/>
         <!-- Port for Discharge for the Rate. If the Location To = Port of Discharge
          the port of discharge value will be repeated -->
+        <xs:element name="PortOfTransshipment" type="commons:Location" minOccurs="0" maxOccurs="unbounded"/>
+        <!-- optional; list of transshipments-->
         <xs:element name="TransitTimeInDays" type="xs:integer" minOccurs="0"/> <!-- transit time associated with the rate, not required -->
         <xs:element name="BaseRate" type="xs:double" minOccurs="1"/> <!-- value of the base rate, required -->
         <xs:element name="BaseRateCurrency" type="commons:CurrencyTypeCode" minOccurs="1"/> <!-- currency of the base rate, as defined in the enumeration below -->
