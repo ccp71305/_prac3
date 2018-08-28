@@ -73,16 +73,17 @@ public class RapidReservationServiceTest {
 
   @Test
   public void testCreateOrUpdateRapidReservation() {
-    RapidReservation rrExpected = RapidReservation.builder().inttraCompanyId(rrConfigWithConditions.getInttraCompanyId())
-            .name(rrConfigWithConditions.getName()).suffix("SU").prefix("PR")
-            .conditionList(rrConfigWithConditions.getConditionList())
-            .range1(rrConfigWithConditions.getRange1()).range2(rrConfigWithConditions.getRange2())
-            .audit(new Audit(actor)).build();
+      RapidReservation rrRequest = RapidReservation.builder().inttraCompanyId(rrConfigWithConditions.getInttraCompanyId())
+          .name(TestSupport.genRandomString("TEST_NAME")).suffix("SU").prefix("PR")
+          .conditionList(rrConfigWithConditions.getConditionList())
+          .range1(Range.builder().startingValue(1001L).endingValue(2001L).replenishAt(1501L).build())
+          .range2(Range.builder().startingValue(10002L).endingValue(20002L).replenishAt(15002L).build())
+          .audit(new Audit(actor)).build();
 
-    Mockito.when(rapidReservationDao.save(rrConfigWithConditions)).thenReturn(rrExpected);
-    RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rrConfigWithConditions);
+    Mockito.when(rapidReservationDao.save(rrRequest)).thenReturn(rrRequest);
+    RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rrRequest);
     Assert.assertNotNull(result);
-    Assert.assertEquals(rrExpected, result);
+    Assert.assertEquals(rrRequest, result);
   }
 
   @Test(expectedExceptions = {IllegalArgumentException.class})
