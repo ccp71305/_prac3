@@ -1,0 +1,69 @@
+package com.inttra.mercury.booking.inbound;
+
+import com.amazonaws.util.CollectionUtils;
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.service.BookingLocator;
+import com.inttra.mercury.booking.service.PartyLocator;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+@Slf4j
+@NoArgsConstructor
+public class MigrationLogic {
+
+    private static final String INTTRA_ID = "1000";
+    private BookingLocator bookingLocator;
+    private PartyLocator partyLocator;
+
+    @Inject
+    public MigrationLogic(BookingLocator bookingLocator, PartyLocator partyLocator) {
+        this.bookingLocator = bookingLocator;
+        this.partyLocator = partyLocator;
+    }
+
+    public boolean isRACMigrated(BookingRequestContract request) {
+        boolean isNewBookingReference = request.getInttraReference() != null && request.getInttraReference().length() >= 14;
+        boolean isRequestWithoutRef = request.getInttraReference() == null && request.getBookingStateValue() == BookingState.REQUEST;
+
+        return isParticipantMigrated(request) && (isNewBookingReference || isRequestWithoutRef || isBookerShipperExists(request));
+    }
+
+    private boolean isBookerShipperExists(BookingRequestContract request) {
+
+        if (request.getInttraReference() == null
+            && (request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)) {
+            if(!CollectionUtils.isNullOrEmpty(bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()))) {
+                return true;
+            } else {
+                // TODO : better log for drop message
+                log.info("Drop booker={} shipper={}", request.getBookerId(), request.getShipmentId());
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private boolean isParticipantMigrated(BookingRequestContract request) {
+        TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
+        List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
+            .map(NetworkParticipant::getModuleStatus)
+            .orElse(Collections.emptyList());
+
+        return moduleStatus.stream()
+            .filter(m -> "Booking".equals(m.getModule()))
+            .findFirst()
+            .map(m -> m.getMigrated()
+                && m.getMigratedDate() != null
+                && new Date().after(m.getMigratedDate()))
+            .orElse(false);
+    }
+}

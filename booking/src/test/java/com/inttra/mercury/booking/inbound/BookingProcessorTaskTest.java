@@ -23,7 +23,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateTy
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingDisposition;
-import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
@@ -57,7 +56,7 @@ public class BookingProcessorTaskTest {
     private PartyLocator partyLocator;
     private BookingProcessorTask processor;
     private OutboundService outboundService;
-    private BookingLocator bookingLocator;
+    private MigrationLogic migrationLogic;
 
     @BeforeClass
     public void setup() {
@@ -65,10 +64,10 @@ public class BookingProcessorTaskTest {
         bookingService = mock(BookingService.class);
         partyLocator = mock(PartyLocator.class);
         outboundService = mock(OutboundService.class);
-        bookingLocator = mock(BookingLocator.class);
+        migrationLogic = mock(MigrationLogic.class);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
-                partyLocator,outboundService, Mockito.mock(EventLogger.class), bookingLocator);
+                partyLocator,outboundService, Mockito.mock(EventLogger.class), migrationLogic);
     }
 
     @BeforeMethod

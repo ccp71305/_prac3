@@ -2,8 +2,6 @@ package com.inttra.mercury.booking.inbound;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -14,7 +12,6 @@ import javax.inject.Named;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 
-import com.amazonaws.util.CollectionUtils;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
@@ -34,10 +31,6 @@ import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
-import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.service.BookingLocator;
 import org.apache.commons.lang3.StringUtils;
 
 import com.amazonaws.services.sqs.model.Message;
@@ -82,28 +75,29 @@ public class BookingProcessorTask {
     private BookingService bookingService;
     private PartyLocator partyLocator;
     private OutboundService outboundService;
-    private BookingLocator bookingLocator;
+    private MigrationLogic migrationLogic;
     private EventLogger eventLogger;
     final ExecutorService executor;
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger, BookingLocator bookingLocator) {
-        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger, Executors.newSingleThreadExecutor(), bookingLocator);
+                                EventLogger eventLogger, MigrationLogic migrationLogic) {
+        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
+            Executors.newSingleThreadExecutor(), migrationLogic);
     }
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
-                                @Named("processor") ExecutorService executorService, BookingLocator bookingLocator) {
+                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
         this.eventLogger = eventLogger;
         this.executor = executorService;
-        this.bookingLocator = bookingLocator;
+        this.migrationLogic = migrationLogic;
     }
 
     @Timed
@@ -152,7 +146,7 @@ public class BookingProcessorTask {
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
                             // exit for legacy bookings
-                            if (!isMigrated(customerRequest)) {
+                            if (!migrationLogic.isRACMigrated(customerRequest)) {
                                 successCallback.accept(message);
                                 continue;
                             }
@@ -365,42 +359,6 @@ public class BookingProcessorTask {
         return mapper.readValue(parser, contractType);
     }
 
-    // TODO : to be removed after migration
-    private boolean isMigrated(BookingRequestContract request) {
-        boolean isNewBookingReference = request.getInttraReference() != null && request.getInttraReference().length() >= 14;
-        boolean isRequestWithoutRef = request.getInttraReference() == null && request.getBookingStateValue() == BookingState.REQUEST;
 
-        return isParticipantMigrated(request) && (isNewBookingReference || isRequestWithoutRef || isBookerShipperExists(request));
-    }
-
-    private boolean isBookerShipperExists(BookingRequestContract request) {
-
-        if (request.getInttraReference() == null
-            && (request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)) {
-            if(!CollectionUtils.isNullOrEmpty(bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()))) {
-                return true;
-            } else {
-                // TODO : better log for drop message
-                log.info("Drop booker={} shipper={}", request.getBookerId(), request.getShipmentId());
-                return false;
-            }
-        }
-        return false;
-    }
-
-    private boolean isParticipantMigrated(BookingRequestContract request) {
-        TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
-        List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
-            .map(NetworkParticipant::getModuleStatus)
-            .orElse(Collections.emptyList());
-
-        return moduleStatus.stream()
-            .filter(m -> "Booking".equals(m.getModule()))
-            .findFirst()
-            .map(m -> m.getMigrated()
-                && m.getMigratedDate() != null
-                && new Date().after(m.getMigratedDate()))
-            .orElse(false);
-    }
 }
 
