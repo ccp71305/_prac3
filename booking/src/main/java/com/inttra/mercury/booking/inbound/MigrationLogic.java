@@ -59,16 +59,19 @@ public class MigrationLogic {
 
     private boolean isParticipantMigrated(BookingRequestContract request) {
         TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
-        List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
-            .map(NetworkParticipant::getModuleStatus)
-            .orElse(Collections.emptyList());
+        if (party != null && !Strings.isNullOrEmpty(party.getPartyId())) {
+            List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
+                .map(NetworkParticipant::getModuleStatus)
+                .orElse(Collections.emptyList());
 
-        return moduleStatus.stream()
-            .filter(m -> BOOKING_MODULE.equals(m.getModule()))
-            .findFirst()
-            .map(m -> m.getMigrated()
-                && m.getMigratedDate() != null
-                && new Date().after(m.getMigratedDate()))
-            .orElse(false);
+            return moduleStatus.stream()
+                .filter(m -> BOOKING_MODULE.equals(m.getModule()))
+                .findFirst()
+                .map(m -> m.getMigrated()
+                    && m.getMigratedDate() != null
+                    && new Date().after(m.getMigratedDate()))
+                .orElse(false);
+        }
+        return false;
     }
 }
