@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import java.util.List;
@@ -76,7 +77,7 @@ public class RapidReservationResource {
     @Path("/{inttraCompanyId}")
     public void deleteRapidReservationConfigurations(@Context SecurityContext secContxt,
                                                      @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
-                                                     @QueryParam("name") String name) {
+                                                     @QueryParam("name") String name) throws DBRecordNotFoundException {
         rapidReservationService.deleteRapidReservation(inttraCompanyId, name);
     }
 }
