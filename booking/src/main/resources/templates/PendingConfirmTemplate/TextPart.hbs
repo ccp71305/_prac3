@@ -26,11 +26,8 @@ Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
 {{~#if OriginalInttraReferenceNumber}}
 Parent INTTRA Reference Number: {{ OriginalInttraReferenceNumber }}
 {{~/if ~}}
-{{~#if OriginalCarrierReferenceNumber}}
-Parent Booking Number: {{ OriginalCarrierReferenceNumber }}
-{{~/if ~}}
 {{~#if CarrierSourceBookingNumber }}
-Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+Parent Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
 {{~/if ~}}
 {{~#if Carrier}}
 Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
