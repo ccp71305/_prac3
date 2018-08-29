@@ -531,11 +531,6 @@ public class BookingServiceTest {
     }
 
     @Test
-    public void testCancelFromReplacedIsIgnored() throws Exception {
-        testIsIgnored(BookingState.REPLACE, BookingState.CANCEL);
-    }
-
-    @Test
     public void testIdGenerator() {
         int loopTimes = 1000;
         Set<String> set = new HashSet<>();
