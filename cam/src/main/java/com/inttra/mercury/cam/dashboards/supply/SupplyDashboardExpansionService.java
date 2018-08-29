@@ -38,7 +38,7 @@ public class SupplyDashboardExpansionService {
                 .filter(predicate)
                 .collect(Collectors.toList());
 
-        List<ExpansionRow> forecastExpansionRows = forecastExpansionRowsResolver.getExpansionRows(tenantContext, supplies);
+        List<ExpansionRow> forecastExpansionRows = forecastExpansionRowsResolver.getExpansionRows(tenantContext, filteredSupplies);
         List<ExpansionRow> bookingExpansionRows = bookingNoticesExpansionRowsResolver.getExpansionRows(tenantContext, filteredSupplies);
 
         List<ExpansionRow> expansionRows = new ArrayList<>(forecastExpansionRows);
