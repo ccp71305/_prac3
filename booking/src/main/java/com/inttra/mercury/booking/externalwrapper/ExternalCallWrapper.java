@@ -36,12 +36,8 @@ public class ExternalCallWrapper<T> {
     }
 
     public Object execute(MethodInvocation invocation) {
+        log.info("Wrapper: " + invocation.getMethod().getName());
         Supplier<HystrixCommand<T>> supplier = () -> new GenericHystrixCommandWithInvocation<>(settings.getHystrixGroupKey(), settings.getHystrixCommandKey(), invocation);
-        return executeCommand(supplier);
-    }
-
-    public T execute(Callable<T> callable) {
-        Supplier<HystrixCommand<T>> supplier = () -> new GenericHystrixCommandWithCallable<>(settings.getHystrixGroupKey(), settings.getHystrixCommandKey(), callable);
         return executeCommand(supplier);
     }
 

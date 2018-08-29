@@ -33,6 +33,12 @@ import com.inttra.mercury.module.JestModule;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 
 import io.dropwizard.setup.Environment;
+import io.dropwizard.util.Duration;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -85,32 +91,55 @@ public class BookingApplicationInjector extends AbstractModule {
 
         install(new JestModule(bookingConfig.getElasticsearchConfig()));
 
-        ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 
-        AmazonS3 s3 = AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build();
+        AmazonS3 s3 = AmazonS3ClientBuilder.defaultClient();
         bind(AmazonS3.class).toInstance(s3);
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(noRetriesConfig).build());
+        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.defaultClient());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.defaultClient());
 
         bind(Listener.class).to(SQSListener.class);
 
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
         
+        ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
+                .minThreads(3)
+                .maxThreads(3)
+                .keepAliveTime(Duration.seconds(0))
+                .workQueue(new SynchronousQueue<>())
+                .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
+                .build();
+        bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
+        
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
+
         if (appianWayConfig.isOutboundEnabled()) {
-        	bind(OutboundService.class).to(OutboundServiceImpl.class);
+            int noprocessors = Runtime.getRuntime().availableProcessors();
+            ExecutorService outboundExecutor = environment.lifecycle().executorService("outbound")
+                    .minThreads(noprocessors)
+                    .maxThreads(noprocessors)
+                    .keepAliveTime(Duration.seconds(0))
+                    .workQueue(new SynchronousQueue<>())
+                    .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
+                    .build();
+            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
+            bind(OutboundService.class).to(OutboundServiceImpl.class);
         	bind(EventPublisher.class).to(SNSEventPublisher.class);
+        	
         } else {
-        	bind(OutboundService.class).to(DummyOutboundService.class);
+            //Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
+            //disables Outbound.
+            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(environment.lifecycle()
+                    .executorService("outbound").maxThreads(1).build());
+            bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
         
-        install(new ExternalWrapperModule());
-        
         bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingConfig.getS3ArchiveBucket(), s3));
     }
+    
+    
 
 
 }

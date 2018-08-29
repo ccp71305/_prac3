@@ -47,13 +47,23 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
+import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import io.dropwizard.lifecycle.Managed;
+import io.dropwizard.lifecycle.setup.ExecutorServiceBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.eclipse.jetty.util.annotation.Name;
 
 @Singleton
 @Slf4j
@@ -70,6 +80,8 @@ public class OutboundServiceImpl implements OutboundService {
     private EventLogger eventLogger;
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private BookingDetailDao bookingDetailDao;
+    private final ExecutorService executorService;
+    
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
     private static final List<BookingState> confirmPendingStateList = Arrays.asList(BookingState.CONFIRM, BookingState.PENDING);
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
@@ -89,7 +101,8 @@ public class OutboundServiceImpl implements OutboundService {
             BlacklistEmailService blacklistEmailService,
             EventLogger eventLogger,
             SubscriptionConditionEvaluator subscriptionConditionEvaluator,
-            BookingDetailDao bookingDetailDao) {
+            BookingDetailDao bookingDetailDao,
+            @Named("outbound") ExecutorService executor) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -102,16 +115,32 @@ public class OutboundServiceImpl implements OutboundService {
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
         this.bookingDetailDao = bookingDetailDao;
+        this.executorService = executor;
     }
 
     @Override
     public void processOutbound(Booking booking, MetaData inMetaData) {
-        CompletableFuture.runAsync(() -> {
+        executorService.submit(() -> {
             MetaData metaData = inMetaData;
             try {
-                if (metaData == null) {
-                    metaData = eventLogger.logStartRootWorkflowEvent(true);
-                }
+                process(booking, metaData);
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+                Contract inputContract = detail.getPayload();
+                processInternalError(inputContract,
+                        new InternalException("Error in Outbound Service", ex), null);
+                eventLogger.logCloseWorkflowEvent(metaData, false);
+            }
+        });
+    }
+
+    @Override
+    public void processOutbound(Booking booking) {
+        executorService.submit(() -> {
+            MetaData metaData = null;
+            try {
+                metaData = eventLogger.logStartRootWorkflowEvent(true);
                 process(booking, metaData);
                 eventLogger.logCloseWorkflowEvent(metaData, true);
             } catch (Exception ex) {
@@ -554,6 +583,4 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return transactionPartyMap.values().stream().collect(Collectors.toList());
     }
-
-
 }

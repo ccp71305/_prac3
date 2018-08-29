@@ -41,21 +41,21 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
-        final List<NetworkParticipant> participants = client.get(
+        final Optional<List<NetworkParticipant>> participants = client.get(
                 serviceDefinition.getUri(),
                 params,
                 new GenericType<List<NetworkParticipant>>() {
                 });
-        return Optional.ofNullable(participants).orElse(Collections.emptyList());
+        return participants.orElse(Collections.emptyList());
     }
 
     @Override
     @ExternalCall
     public Optional<NetworkParticipant> getByNetworkParticipantId(int networkParticipantId) {
         try {
-            final NetworkParticipant networkParticipant = client.get(serviceDefinition.getUri()
+            final Optional<NetworkParticipant> networkParticipant = client.get(serviceDefinition.getUri()
                     + "/" + networkParticipantId, null, NetworkParticipant.class);
-            return  Optional.ofNullable(networkParticipant);
+            return  networkParticipant;
         } catch (NotFoundException e) {
             log.warn(e.getMessage());
             return Optional.empty();
@@ -137,12 +137,8 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         // This is a temp hack untill uri issue is fixed.
         String serviceUri = serviceDefinition.getUri().replace("reference/participants", "");
         serviceUri = serviceUri + "participants/" + String.valueOf(participantId) + "/aliases";
-        try {
-            final Alias alias = client.get(serviceUri, params, Alias.class);
-            return Optional.ofNullable(alias);
-        } catch (NotFoundException ex) {
-            return Optional.empty();
-        }
+        final Optional<Alias> alias = client.get(serviceUri, params, Alias.class);
+        return alias;
     }
 
 }

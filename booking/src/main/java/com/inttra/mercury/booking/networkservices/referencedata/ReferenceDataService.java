@@ -42,16 +42,17 @@ public class ReferenceDataService {
             .packageTypeCodeValue(packageTypeCodeValue)
             .build();
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>(packageTypeQuery.toMap());
-        List<PackageType> packageTypeList = client.get(packageTypeDefinition.getUri(), params, new GenericType<List<PackageType>>(){});
-        return packageTypeList.stream().findFirst();
+        Optional<List<PackageType>> packageTypeList = client.get(packageTypeDefinition.getUri(), params, new GenericType<List<PackageType>>(){});
+        
+        return packageTypeList.flatMap(ptl -> (ptl.isEmpty() || ptl.get(0) == null) ? Optional.empty() : Optional.of(ptl.get(0)));
     }
 
     @ExternalCall
     public Optional<ContainerType> getContainerGroupType(String typeCode){
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
         params.add("typeCode",typeCode);
-        List<ContainerType> containerTypeList = client.get(containerTypeDefinition.getUri(),params,new GenericType<List<ContainerType>>(){});
-        return containerTypeList.stream().findFirst();
+        Optional<List<ContainerType>> containerTypeList = client.get(containerTypeDefinition.getUri(),params,new GenericType<List<ContainerType>>(){});
+        return containerTypeList.flatMap(ctl -> (ctl.isEmpty() || ctl.get(0) == null) ? Optional.empty() : Optional.of(ctl.get(0)));
     }
 
 }

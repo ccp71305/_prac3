@@ -29,14 +29,9 @@ public class ParticipantsAliasService {
 
     @ExternalCall
     public Optional<Alias> getByAliasName(String aliasName, int aliasOwnerId) {
-        try {
-            final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
-            params.putSingle("participantId", aliasOwnerId);
-            Alias alias = client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
-            return  Optional.ofNullable(alias);
-        } catch (NotFoundException e) {
-            log.warn(e.getMessage());
-            return Optional.empty();
-        }
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
+        params.putSingle("participantId", aliasOwnerId);
+        Optional<Alias> alias = client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
+        return alias;
     }
 }

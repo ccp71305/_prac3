@@ -60,18 +60,16 @@ public class IntegrationProfileService {
         paramsMap.putSingle("ediId", params.getEdiId());
         paramsMap.putSingle("status", params.getStatus());
 
-        IntegrationProfileList profileList = client.get(path, paramsMap, IntegrationProfileList.class);
+        Optional<IntegrationProfileList> profileList = client.get(path, paramsMap, IntegrationProfileList.class);
 
-        log.debug("got response from the Network service");
-        List<IntegrationProfile> profiles = profileList.getIntegrationProfiles();
-        if (!profiles.isEmpty()) {
-            return Optional.of(profiles.get(0));
-        }
-        return Optional.empty();
+        return profileList.flatMap(pl -> (pl.getIntegrationProfiles() == null 
+                || pl.getIntegrationProfiles().isEmpty() 
+                || pl.getIntegrationProfiles().get(0) == null) 
+                        ? Optional.empty() : Optional.of(pl.getIntegrationProfiles().get(0)));
     }
 
     @ExternalCall
     public IntegrationProfile getIntegrationProfileById(String id) {
-        return client.get(path + "/" + id, null, IntegrationProfile.class);
+        return client.get(path + "/" + id, null, IntegrationProfile.class).orElse(null);
     }
 }

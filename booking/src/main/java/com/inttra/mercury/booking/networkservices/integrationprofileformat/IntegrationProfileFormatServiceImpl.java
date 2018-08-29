@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {
@@ -32,14 +33,14 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
         paramsMap.putSingle("envelopeVersion", params.getEnvelopeVersion());
         paramsMap.putSingle("active", params.isActive());
 
-        IntegrationProfileFormatList ret = client.get(path,
+        Optional<IntegrationProfileFormatList> ret = client.get(path,
                 paramsMap, IntegrationProfileFormatList.class);
-        return ret.getIntegrationProfileFormats();
+        return ret.orElse(new IntegrationProfileFormatList()).getIntegrationProfileFormats();
     }
 
     @Override
     @ExternalCall
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
-        return client.get(path + "/" + id, null, IntegrationProfileFormat.class);
+        return client.get(path + "/" + id, null, IntegrationProfileFormat.class).orElse(null);
     }
 }

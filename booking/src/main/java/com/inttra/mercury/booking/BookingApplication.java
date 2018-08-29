@@ -1,5 +1,11 @@
 package com.inttra.mercury.booking;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
@@ -263,6 +269,7 @@ public class BookingApplication {
 	}
 
 	public static void main(final String[] args) throws Exception {
+		logger.info("Cores available: " + Runtime.getRuntime().availableProcessors());
 		InttraServer<BookingConfig> server = newServer();
 		server.run(args);
 	}

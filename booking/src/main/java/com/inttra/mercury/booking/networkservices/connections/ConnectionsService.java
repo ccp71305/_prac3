@@ -67,6 +67,6 @@ public class ConnectionsService {
         params.add("module", ModuleType.Booking);
         params.add("targetId", targetParticipantId);
         return this.client.get(serviceDefinition.getUri() + "/verify", params, new GenericType<Map<Integer, Boolean>>(){})
-                .getOrDefault(targetParticipantId, false);
+                .orElse(Collections.emptyMap()).getOrDefault(targetParticipantId, false);
     }
 }

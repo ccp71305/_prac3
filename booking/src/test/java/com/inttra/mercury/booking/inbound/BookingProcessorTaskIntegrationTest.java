@@ -82,7 +82,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
             
-            outboundService = getInstance(OutboundServiceImpl.class);
+            outboundService = getInstance(DummyOutboundService.class);
             
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class));
 
@@ -121,7 +121,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
 
-            outboundService = getInstance(OutboundServiceImpl.class);
+            outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class));
             
@@ -157,7 +157,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
 
-            outboundService = getInstance(OutboundServiceImpl.class);
+            outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class));
 
