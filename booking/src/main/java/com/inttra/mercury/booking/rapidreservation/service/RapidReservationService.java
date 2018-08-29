@@ -40,6 +40,26 @@ public class RapidReservationService {
         // Validate Ranges
         validateRangeList(Arrays.asList(requestConfiguration.getRange1(), requestConfiguration.getRange2())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
+
+        // check for existing range.
+        List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(requestConfiguration.getInttraCompanyId(), null);
+        if (existingList != null && !existingList.isEmpty()) {
+            // check for duplicates.
+            existingList.forEach(existingRR -> {
+                if (existingRR.getName().equals(requestConfiguration.getName())) {
+                    throw new IllegalArgumentException("Rapid reservation name needs to be unique for a given carrier.");
+                }
+
+                String existingPattern = String.format("%s_%s", Strings.nullToEmpty(existingRR.getPrefix()), Strings.nullToEmpty(existingRR.getSuffix()));
+                String requestPattern = String.format("%s_%s", Strings.nullToEmpty(requestConfiguration.getPrefix()), Strings.nullToEmpty(requestConfiguration.getSuffix()));
+                Map<String, Long> groupedRangeValue = Arrays.asList(existingRR.getRange1(), existingRR.getRange2(), requestConfiguration.getRange1(), requestConfiguration.getRange2())
+                    .stream().filter(Objects::nonNull).map(range -> range.getStartingValue().toString() + "_" + range.getEndingValue().toString())
+                    .collect(groupingBy(Function.identity(), Collectors.counting()));
+                if (existingPattern.equals(requestPattern) && groupedRangeValue.values().stream().anyMatch(x -> x > 1)) {
+                    throw new IllegalArgumentException("Range already present in the system.");
+                }
+            });
+        }
         requestConfiguration.setAudit(new Audit(actor));
         return rapidReservationDao.save(requestConfiguration);
     }
