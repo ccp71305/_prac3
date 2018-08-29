@@ -401,6 +401,9 @@ public class BookingServiceTest {
             case REPLACE:
                 res = bookingService.replace(actor,(DeclineReplaceMessage)input, Channel.WEB, null);
                 break;
+            case CANCEL:
+                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
+                break;
         }
 
         Assert.assertNotNull(res);
