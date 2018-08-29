@@ -65,7 +65,8 @@ public class OutboundProcessorTask {
                 String scac = extractScac(projections);
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String processDate = extractProcessDate(projections, scac);
-                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate);
+                boolean deltaExists = checkDeltaExists(scac);
+                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
             } catch (Exception ex) {
                 log.error("Failure due to ", ex);
             }
@@ -121,5 +122,16 @@ public class OutboundProcessorTask {
             processDate = subFolderSplit[subFolderSplit.length - 1];
         }
         return processDate;
+    }
+
+    private boolean checkDeltaExists(String scac) {
+        String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
+        String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
+        List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
+        if (subFolders == null || subFolders.size() < 1) {
+            log.info("No Delta found in location");
+            return false;
+        }
+        return true;
     }
 }
