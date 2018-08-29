@@ -6,7 +6,7 @@ import com.google.common.io.Resources
 import com.google.inject.Guice
 import com.inttra.mercury.rates.api.bb.functions.shouldBe
 import com.inttra.mercury.rates.api.bb.functions.toJson
-import com.inttra.mercury.rates.api.v1.Rates
+import com.inttra.mercury.rates.commons.api.v1.Rates
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Ignore
 import org.junit.Test

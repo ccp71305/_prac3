@@ -3,10 +3,10 @@ package com.inttra.mercury.rates.api.resources;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.application.RateApiService;
-import com.inttra.mercury.rates.api.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.api.infrastructure.RateOwnerContext;
-import com.inttra.mercury.rates.api.infrastructure.RateOwnerContextFactory;
-import com.inttra.mercury.rates.api.v1.Rates;
+import com.inttra.mercury.rates.commons.api.v1.Rates;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;

@@ -1,14 +1,13 @@
 package com.inttra.mercury.rates.api.application;
 
-import com.inttra.mercury.rates.api.application.parsing.RateToCanonicalMapper;
-import com.inttra.mercury.rates.api.application.search.RateOutboundEnricher;
-import com.inttra.mercury.rates.api.application.validation.RateDataValidated;
-import com.inttra.mercury.rates.api.application.validation.RatesValidator;
-import com.inttra.mercury.rates.api.application.validation.Result;
-import com.inttra.mercury.rates.api.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.api.infrastructure.RateOwnerContext;
-import com.inttra.mercury.rates.api.infrastructure.RateRepository;
-import com.inttra.mercury.rates.api.v1.Rate;
+import com.inttra.mercury.rates.commons.api.v1.Rate;
+import com.inttra.mercury.rates.commons.application.RateToCanonicalMapper;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
+import com.inttra.mercury.rates.commons.domain.validation.RatesValidator;
+import com.inttra.mercury.rates.commons.domain.validation.Result;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
+import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;

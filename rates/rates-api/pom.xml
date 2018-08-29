@@ -37,15 +37,16 @@
         <aws-sdk.version>1.11.325</aws-sdk.version>
         <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
-        <kotlin.version>1.2.50</kotlin.version>
+        <kotlin.version>1.2.61</kotlin.version>
         <jackson.version>2.8.8</jackson.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>commons</artifactId>
+            <artifactId>rates-commons</artifactId>
             <version>1.0</version>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -335,14 +336,6 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
-                </configuration>
-            </plugin>
-            <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <excludes>
@@ -408,7 +401,7 @@
                 <executions>
                     <execution>
                         <id>compile</id>
-                        <phase>process-sources</phase>
+                        <phase>compile</phase>
                         <goals>
                             <goal>compile</goal>
                         </goals>
@@ -426,27 +419,27 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>jaxb2-maven-plugin</artifactId>
-                <version>2.2</version>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>xjc</id>
+                        <id>compile</id>
+                        <phase>compile</phase>
                         <goals>
-                            <goal>xjc</goal>
+                            <goal>compile</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>testCompile</id>
+                        <phase>test-compile</phase>
+                        <goals>
+                            <goal>testCompile</goal>
                         </goals>
                     </execution>
                 </executions>
                 <configuration>
-                    <packageName>com.inttra.mercury.rates.api.v1</packageName>
-                    <extension>true</extension>
-                    <xjbSources>
-                        <xjbSource>src/main/resources/bindings.xjb</xjbSource>
-                    </xjbSources>
-                    <sources>
-                        <source>src/main/resources/Rate.xsd</source>
-                        <source>src/main/resources/Addon.xsd</source>
-                    </sources>
+                    <source>1.8</source>
+                    <target>1.8</target>
                 </configuration>
             </plugin>
             <plugin>

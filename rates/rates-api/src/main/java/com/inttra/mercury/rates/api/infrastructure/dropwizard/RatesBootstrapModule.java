@@ -3,10 +3,11 @@ package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.rates.api.infrastructure.UniqueIdFactory;
-import com.inttra.mercury.rates.api.infrastructure.repository.DynamoDbOptions;
-import com.inttra.mercury.rates.api.infrastructure.utils.CompactIntegerIdFactory;
-import com.inttra.mercury.rates.api.infrastructure.utils.RandomUniqueIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
+import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.utils.RandomUniqueIdFactory;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;

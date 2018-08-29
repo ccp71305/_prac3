@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.api.resources.response;
 
-import com.inttra.mercury.rates.api.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import lombok.Builder;
 import lombok.Data;
 

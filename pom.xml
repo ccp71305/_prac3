@@ -45,5 +45,6 @@
         <module>rates/rates-commons</module>
         <module>rates/rates-api</module>
         <module>rates/rates-batch</module>
+        <module>rates/rates-integrationtests</module>
     </modules>
 </project>

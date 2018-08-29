@@ -2,11 +2,11 @@ package com.inttra.mercury.rates.api.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.rates.api.application.search.RateSearchService;
-import com.inttra.mercury.rates.api.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.api.infrastructure.RateOwnerContext;
-import com.inttra.mercury.rates.api.infrastructure.RateOwnerContextFactory;
+import com.inttra.mercury.rates.api.application.RateSearchService;
 import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;

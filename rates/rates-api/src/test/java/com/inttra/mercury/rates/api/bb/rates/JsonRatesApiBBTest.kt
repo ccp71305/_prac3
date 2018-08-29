@@ -5,7 +5,7 @@ import com.inttra.mercury.rates.api.bb.functions.RatesFunctions
 import com.inttra.mercury.rates.api.bb.functions.fromJson
 import com.inttra.mercury.rates.api.bb.functions.shouldBe
 import com.inttra.mercury.rates.api.bb.functions.toJson
-import com.inttra.mercury.rates.api.v1.Rates
+import com.inttra.mercury.rates.commons.api.v1.Rates
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.junit.Before

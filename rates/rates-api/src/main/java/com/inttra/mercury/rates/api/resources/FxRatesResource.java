@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.api.resources;
 
-import com.inttra.mercury.rates.api.domain.model.Currency;
 import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRatesConfig;
+import com.inttra.mercury.rates.commons.domain.model.Currency;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 

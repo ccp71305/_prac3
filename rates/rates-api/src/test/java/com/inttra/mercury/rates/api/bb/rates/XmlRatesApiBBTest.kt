@@ -5,7 +5,7 @@ import com.inttra.mercury.rates.api.bb.functions.RatesFunctions
 import com.inttra.mercury.rates.api.bb.functions.fromXml
 import com.inttra.mercury.rates.api.bb.functions.shouldBe
 import com.inttra.mercury.rates.api.bb.functions.toJson
-import com.inttra.mercury.rates.api.domain.model.CanonicalRate
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.parsing.Parser

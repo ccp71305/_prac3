@@ -1,9 +1,9 @@
 package com.inttra.mercury.rates.api.bb.functions
 
 import com.inttra.mercury.rates.api.bb.utils.XmlJacksonFactory
-import com.inttra.mercury.rates.api.domain.model.CanonicalRate
 import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse
-import com.inttra.mercury.rates.api.v1.Rates
+import com.inttra.mercury.rates.commons.api.v1.Rates
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.internal.mapping.Jackson2Mapper

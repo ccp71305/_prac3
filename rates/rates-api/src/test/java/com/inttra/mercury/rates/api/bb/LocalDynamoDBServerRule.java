@@ -6,9 +6,9 @@ import com.google.inject.Injector;
 import com.inttra.mercury.rates.api.bb.utils.SocketUtils;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesBootstrapModule;
-import com.inttra.mercury.rates.api.infrastructure.repository.DynamoDbModule;
-import com.inttra.mercury.rates.api.infrastructure.repository.DynamoDbOptions;
-import com.inttra.mercury.rates.api.infrastructure.repository.DynamoTableCommand;
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoResourceCreator;
 import org.junit.rules.ExternalResource;
 
 public class LocalDynamoDBServerRule extends ExternalResource {
@@ -44,7 +44,9 @@ public class LocalDynamoDBServerRule extends ExternalResource {
                     .dynamoDbOptions(dynamoDbOptions)
                     .build();
 
-            injector = DynamoTableCommand.createResources(new RatesBootstrapModule(config, null), new DynamoDbModule());
+            injector = new DynamoResourceCreator().createResources(
+                    new RatesBootstrapModule(config, null),
+                    new DynamoDbModule());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

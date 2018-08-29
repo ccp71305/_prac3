@@ -1,7 +1,7 @@
 package com.inttra.mercury.rates.api.infrastructure.fxrates;
 
-import com.inttra.mercury.rates.api.domain.model.Currency;
 import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
+import com.inttra.mercury.rates.commons.domain.model.Currency;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
