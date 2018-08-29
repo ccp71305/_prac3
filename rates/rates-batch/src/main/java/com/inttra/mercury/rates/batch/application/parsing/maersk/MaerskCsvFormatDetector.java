@@ -21,7 +21,7 @@ public class MaerskCsvFormatDetector implements FormatDetector {
 
     @Override
     public CarrierSpecificFormat detect(FileStorageItem fileStorageItem) {
-        String path = fileStorageItem.getPath();
+        String path = fileStorageItem.getOriginalFileName();
         if (path.endsWith(LOWER_CSV_EXT) || path.endsWith(UPPER_CSV_EXT)) {
             int beginIndex = path.lastIndexOf("/") + ONE_SYMBOL_LENGTH;
             int endIndex = path.length() - EXTENSION_LENGTH;
