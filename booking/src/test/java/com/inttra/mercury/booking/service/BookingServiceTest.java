@@ -15,6 +15,8 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidations;
@@ -940,7 +942,8 @@ public class BookingServiceTest {
     	
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
-    	
+    	confirm.setReferences(CollectionSupport.list(new BCReference(BCReferenceType.CarrierSourceBookingNumber, originalCarrierReferenceNumber)));
+
     	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm, null);
 
     	InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
@@ -948,6 +951,8 @@ public class BookingServiceTest {
     	BookingResult result = bookingService.doSplit(actor, confirm, Channel.WEB, null, context);
     	String splitInttraReference = result.getBooking().getInttraReferenceNumber();
     	
+    	Assert.assertEquals(result.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
+
     	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.CONFIRM);
     }
 
@@ -961,6 +966,7 @@ public class BookingServiceTest {
     	
     	ConfirmPendingMessage pending = new ConfirmPendingMessage();
     	pending.setBookingState(BookingState.PENDING);
+    	pending.setReferences(CollectionSupport.list(new BCReference(BCReferenceType.CarrierSourceBookingNumber, originalCarrierReferenceNumber)));
     	
     	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, pending, null);
 
@@ -969,6 +975,8 @@ public class BookingServiceTest {
     	BookingResult result = bookingService.doSplit(actor, pending, Channel.WEB, null, context);
     	String splitInttraReference = result.getBooking().getInttraReferenceNumber();
     	
+    	Assert.assertEquals(result.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
+
     	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.PENDING);
     }
     
@@ -977,19 +985,18 @@ public class BookingServiceTest {
     	
     	String originalBookingId = BookingService.calcBookingId();
     	String originalInttraReference = TestSupport.genRandomString("INTTRA_REFERENCE_");
-    	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
     	
     	DeclineReplaceMessage decline = new DeclineReplaceMessage();
     	decline.setBookingState(BookingState.DECLINE);
 
-    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, null, decline);
+    	setupSplit(originalBookingId, originalInttraReference, null, splitCarrierReferenceNumber, null, decline);
 
     	InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
     	BookingResult result = bookingService.decline(actor, decline, Channel.WEB, null);
     	String splitInttraReference = result.getBooking().getInttraReferenceNumber();
 
-    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.DECLINE);
+    	verifySplit(originalBookingId, originalInttraReference, null, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.DECLINE);
 
     }
     
@@ -1082,7 +1089,6 @@ public class BookingServiceTest {
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getCarrierReferenceNumber().equals(splitCarrierReferenceNumber)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getBookingId().equals(originalBookingId)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalInttraReferenceNumber().equals(originalInttraReference)));
-    	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalCarrierReferenceNumber().equals(originalCarrierReferenceNumber)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getPayload().getInttraReference().equals(splitInttraReference)),
     			String.format("Got %s, expected %s", splitDetails.stream().map(x -> x.getPayload().getInttraReference()).collect(Collectors.toList()), splitInttraReference));
     	

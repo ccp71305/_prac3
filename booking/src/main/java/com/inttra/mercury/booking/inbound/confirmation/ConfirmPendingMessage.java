@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -80,10 +81,6 @@ public class ConfirmPendingMessage implements Contract {
     @JsonProperty
     private String carrierReferenceNumber;
     
-    @Valid
-    @JsonProperty
-    private String originalCarrierReferenceNumber;
-
     @JsonProperty
     @Valid
     private Date siDueDate;
@@ -395,5 +392,16 @@ public class ConfirmPendingMessage implements Contract {
     @Override
     public boolean isSplit() {
     	return split;
+    }
+    
+    public String calcCarrierSourceBookingNumber() {
+    	if (references != null) {
+    		return references.stream()
+    				.filter(x -> String.valueOf(BCReferenceType.CarrierSourceBookingNumber).equals(x.getReferenceType()))
+    				.findFirst()
+    				.map(x -> x.getReferenceValue())
+    				.orElse(null);
+    	}
+    	return null;
     }
 }

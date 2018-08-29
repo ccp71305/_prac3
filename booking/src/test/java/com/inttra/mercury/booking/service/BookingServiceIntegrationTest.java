@@ -1089,7 +1089,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
-        String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
+        String originalCarrierReferenceNumber = "CarrierSorce Booking Number";
         ConfirmPendingMessage confirm =
             TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
@@ -1109,8 +1109,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         Assert.assertNotEquals(res2.getBooking().getInttraReferenceNumber(), res0.getBooking().getInttraReferenceNumber());
         Assert.assertEquals(res2.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
-        Assert.assertEquals(res2.getBooking().getOriginalCarrierReferenceNumber(), originalCarrierReferenceNumber);
         Assert.assertEquals(res2.getBooking().calcCarrierReferenceNumber(), splitCarrierReferenceNumber);
+        Assert.assertEquals(res2.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
         
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }

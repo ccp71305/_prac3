@@ -15,6 +15,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
@@ -31,6 +32,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @EqualsAndHashCode(exclude={"enrichedAttributes"})//XXX
 @DynamoDBStream(StreamViewType.NEW_IMAGE)
+@JsonIgnoreProperties(ignoreUnknown=true)
 public class BookingDetail implements Expires, DynamoHashAndSortKey<String, String> {
 
     public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX =
@@ -131,9 +133,6 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBAttribute
     private String originalInttraReferenceNumber;
     
-    @DynamoDBAttribute
-    private String originalCarrierReferenceNumber;
-
     public BookingDetail(String bookingId, String inttraReferenceNumber, Contract payload, Date expiresOn) {
         this.bookingId = bookingId;
         this.payload = payload;

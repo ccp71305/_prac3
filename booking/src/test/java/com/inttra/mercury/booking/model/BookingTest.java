@@ -1317,4 +1317,31 @@ public class BookingTest {
 
     }
     
+    @Test
+    public void testCalcCarrierSourceBookingNumber() {
+    	
+    	String carrierSourceBookingNumber = TestSupport.genRandomString("CARRIER_SOURCE_BOOOKING_NUMBER_");
+    	
+    	BCReference ref0 = new BCReference(BCReferenceType.ConsigneeReferenceNumber, TestSupport.genRandomString("XXX_"));
+    	BCReference ref1 = new BCReference(BCReferenceType.CarrierSourceBookingNumber, carrierSourceBookingNumber);
+    	BCReference ref2 = new BCReference(BCReferenceType.BillOfLadingNumber, TestSupport.genRandomString("XXX_"));
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setReferences(CollectionSupport.list(ref0, ref1, ref2));
+    	
+    	List<Contract> payloads = CollectionSupport.list(Mockito.mock(BookingRequestContract.class), 
+    			Mockito.mock(ConfirmPendingMessage.class),
+    			confirm,
+    			Mockito.mock(DeclineReplaceMessage.class));
+    	
+    	List<BookingDetail> details = payloads.stream()
+    			.map(x -> { BookingDetail detail = new BookingDetail(); detail.setPayload(x); return detail; })
+    			.collect(Collectors.toList());
+    	
+    	Booking booking = new Booking(details);
+    	
+    	Assert.assertEquals(booking.calcCarrierSourceBookingNumber(), carrierSourceBookingNumber);
+    	
+    }
+    
 }

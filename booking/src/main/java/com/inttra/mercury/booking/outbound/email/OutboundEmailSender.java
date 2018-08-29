@@ -70,7 +70,6 @@ public class OutboundEmailSender {
                                  Channel channel,
                                  EmailReferences emailReferences,
                                  String originalInttraReferenceNumber,
-                                 String originalCarrierReferenceNumber,
                                  int version) {
         if (recipients == null || recipients.isEmpty()) {
             return;
@@ -88,7 +87,7 @@ public class OutboundEmailSender {
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
-                    emailReferences, originalInttraReferenceNumber, originalCarrierReferenceNumber, version);
+                    emailReferences, originalInttraReferenceNumber, version);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
@@ -120,7 +119,6 @@ public class OutboundEmailSender {
                                  Channel channel,
                                  EmailReferences emailReferences,
                                  String originalInttraReferenceNumber,
-                                 String originalCarrierReferenceNumber,
                                  int version) {
         if (recipients == null || recipients.isEmpty()) {
             return;
@@ -138,7 +136,7 @@ public class OutboundEmailSender {
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
-                    emailReferences, originalInttraReferenceNumber, originalCarrierReferenceNumber, version);
+                    emailReferences, originalInttraReferenceNumber, version);
                 subjectLineGenerator.populateShortSubject(vars);
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
@@ -177,7 +175,7 @@ public class OutboundEmailSender {
             case PENDING:
             case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null, null, null);
+                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
@@ -235,7 +233,7 @@ public class OutboundEmailSender {
                 case PENDING:
                 case CONFIRM:
                     ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null, null, null);
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null, null);
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
                 case REPLACE:
