@@ -1,5 +1,12 @@
 package com.inttra.mercury.booking.service;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
@@ -21,14 +28,14 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -47,12 +54,15 @@ import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
+
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -61,12 +71,6 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
 
 public class BookingServiceTest {
 
@@ -914,13 +918,7 @@ public class BookingServiceTest {
 
     }
     
-    static <E extends Contract> BookingDetail mockDetailAndPayload(Class<E> payloadClass, String inttraReference, BookingState state, String bookerId, String carrierId) {
-    	
-    	E payload = Mockito.mock(payloadClass);
-    	Mockito.when(payload.getInttraReference()).thenReturn(inttraReference);
-    	Mockito.when(payload.getBookingStateValue()).thenReturn(state);
-    	Mockito.when(payload.getCarrierId()).thenReturn(carrierId);
-    	Mockito.when(payload.getBookerId()).thenReturn(bookerId);
+    static <E extends Contract> BookingDetail mockDetailAndPayload(E payload, String inttraReference, BookingState state, String bookerId, String carrierId) {
     	
     	BookingDetail detail = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail.getPayload()).thenReturn(payload);
@@ -940,17 +938,17 @@ public class BookingServiceTest {
     	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
     	
-    	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
-    	Mockito.when(confirm.getBookingState()).thenReturn(BookingState.CONFIRM);
-    	Mockito.when(confirm.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
     	
-    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm);
+    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm, null);
 
     	InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
     	ValidationContext context = validationService.validate(actor, confirm, Channel.WEB);
     	BookingResult result = bookingService.doSplit(actor, confirm, Channel.WEB, null, context);
+    	String splitInttraReference = result.getBooking().getInttraReferenceNumber();
     	
-    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, result, BookingState.CONFIRM);
+    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.CONFIRM);
     }
 
     @Test
@@ -961,18 +959,17 @@ public class BookingServiceTest {
     	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
     	
-    	ConfirmPendingMessage pending = Mockito.mock(ConfirmPendingMessage.class);
-    	Mockito.when(pending.getBookingState()).thenReturn(BookingState.PENDING);
-    	Mockito.when(pending.getBookingStateValue()).thenReturn(BookingState.PENDING);
-    	Mockito.when(pending.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+    	ConfirmPendingMessage pending = new ConfirmPendingMessage();
+    	pending.setBookingState(BookingState.PENDING);
     	
-    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, pending);
+    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, pending, null);
 
     	InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
     	ValidationContext context = validationService.validate(actor, pending, Channel.WEB);
     	BookingResult result = bookingService.doSplit(actor, pending, Channel.WEB, null, context);
+    	String splitInttraReference = result.getBooking().getInttraReferenceNumber();
     	
-    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, result, BookingState.PENDING);
+    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.PENDING);
     }
     
     @Test
@@ -983,44 +980,77 @@ public class BookingServiceTest {
     	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
     	
-    	DeclineReplaceMessage decline = Mockito.mock(DeclineReplaceMessage.class);
-    	Mockito.when(decline.getBookingState()).thenReturn(BookingState.DECLINE);
-    	Mockito.when(decline.getBookingStateValue()).thenReturn(BookingState.DECLINE);
-    	Mockito.when(decline.isSplit()).thenReturn(true);
-    	
-    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, decline);
+    	DeclineReplaceMessage decline = new DeclineReplaceMessage();
+    	decline.setBookingState(BookingState.DECLINE);
+
+    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, null, decline);
 
     	InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
     	BookingResult result = bookingService.decline(actor, decline, Channel.WEB, null);
-    	
-    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, result, BookingState.DECLINE);
+    	String splitInttraReference = result.getBooking().getInttraReferenceNumber();
+
+    	verifySplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.DECLINE);
 
     }
     
-    private void setupSplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitCarrierReferenceNumber, Contract mockContract) throws Exception {
+    private void setupSplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitCarrierReferenceNumber, 
+    		ConfirmPendingMessage confirm, DeclineReplaceMessage decline) throws Exception {
+
+    	TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
+    	TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+    	
+    	if (confirm != null) {
+    		confirm.setInttraReference(originalInttraReference);
+    		confirm.setCarrierReferenceNumber(splitCarrierReferenceNumber);
+    		confirm.addTransactionParties(carrier);
+    		confirm.addTransactionParties(booker);
+    		confirm.setSplit(true);
+    	}
+    	else if (decline != null) {
+    		decline.setInttraReference(originalInttraReference);
+    		decline.setCarrierReferenceNumber(splitCarrierReferenceNumber);
+    		decline.addTransactionParty(carrier);
+    		decline.addTransactionParty(booker);
+    		decline.setSplit(true);
+    	}
+    	setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, carrier, booker);
+    }
+
+    private void setupSplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitCarrierReferenceNumber, 
+    		TransactionParty carrier, TransactionParty booker) throws Exception {
     	
     	Booking original = Mockito.mock(Booking.class);
     	Mockito.when(original.getBookingId()).thenReturn(originalBookingId);
+    	
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.addTransactionParty(carrier);
+    	request.addTransactionParty(booker);
+    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	BookingDetail detail0 = mockDetailAndPayload(request, originalInttraReference, BookingState.REQUEST, "999999", "888999");
 
-    	BookingDetail detail0 = mockDetailAndPayload(BookingRequestContract.class, originalInttraReference, BookingState.REQUEST, "999999", "888999");
-    	BookingDetail detail1 = mockDetailAndPayload(ConfirmPendingMessage.class, originalInttraReference, BookingState.CONFIRM, "999999", "888999");
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.addTransactionParty(carrier);
+    	confirm.addTransactionParty(booker);
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setCarrierReferenceNumber(originalCarrierReferenceNumber);
+    	confirm.setInttraReference(originalInttraReference);
+    	BookingDetail detail1 = mockDetailAndPayload(confirm, originalInttraReference, BookingState.CONFIRM, "999999", "888999");
     	Mockito.when(detail1.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
-    	Mockito.when(detail1.getPayload().getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
-    	BookingDetail detail2 = mockDetailAndPayload(DeclineReplaceMessage.class, originalInttraReference, BookingState.DECLINE, "999999", "888999");
+
+    	DeclineReplaceMessage decline = new DeclineReplaceMessage();
+    	decline.addTransactionParty(carrier);
+    	decline.addTransactionParty(booker);
+    	decline.setBookingState(BookingState.DECLINE);
+    	decline.setCarrierReferenceNumber(originalCarrierReferenceNumber);
+    	decline.setInttraReference(originalInttraReference);
+    	BookingDetail detail2 = mockDetailAndPayload(decline, originalInttraReference, BookingState.DECLINE, "999999", "888999");
     	Mockito.when(detail2.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
-    	Mockito.when(detail2.getPayload().getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
 
     	Mockito.when(original.getInttraReferenceNumber()).thenReturn(originalInttraReference);
     	Mockito.when(original.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(original.calcCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(original.getDetails()).thenReturn(CollectionSupport.list(detail0, detail1, detail2));
         
-    	Mockito.when(mockContract.getInttraReference()).thenReturn(originalInttraReference);
-    	Mockito.when(mockContract.getCarrierReferenceNumber()).thenReturn(splitCarrierReferenceNumber);
-    	Mockito.when(mockContract.getCarrierId()).thenReturn("888999");
-    	Mockito.when(mockContract.getCarrier()).thenReturn(SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build());
-    	Mockito.when(mockContract.getBooker()).thenReturn(SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build());
-
         bookingLocator = Mockito.mock(BookingLocator.class);
         setup();
         Mockito.when(bookingLocator.getBooking(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(original);
@@ -1032,7 +1062,8 @@ public class BookingServiceTest {
         });
     }
     
-    private void verifySplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitCarrierReferenceNumber, BookingResult result, BookingState expectedState) throws Exception {
+    private void verifySplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitInttraReference,
+    		String splitCarrierReferenceNumber, BookingResult result, BookingState expectedState) throws Exception {
     	Assert.assertNotNull(result);
     	Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
     	Assert.assertNotNull(result.getBookingDetails());
@@ -1047,11 +1078,13 @@ public class BookingServiceTest {
     	Assert.assertEquals(splitDetails.get(1).getState(), BookingState.CONFIRM);
     	Assert.assertEquals(splitDetails.get(2).getState(), expectedState);
 
-    	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getInttraReferenceNumber().equals(originalInttraReference)));
+    	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getInttraReferenceNumber().equals(splitInttraReference)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getCarrierReferenceNumber().equals(splitCarrierReferenceNumber)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getBookingId().equals(originalBookingId)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalInttraReferenceNumber().equals(originalInttraReference)));
     	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalCarrierReferenceNumber().equals(originalCarrierReferenceNumber)));
+    	Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getPayload().getInttraReference().equals(splitInttraReference)),
+    			String.format("Got %s, expected %s", splitDetails.stream().map(x -> x.getPayload().getInttraReference()).collect(Collectors.toList()), splitInttraReference));
     	
     	Mockito.verify(bookingDetailDao).save(Mockito.eq(splitDetails.get(0)));
     	Mockito.verify(bookingDetailDao).save(Mockito.eq(splitDetails.get(1)));
