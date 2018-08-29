@@ -91,12 +91,6 @@ public class BookingProcessorTask {
                                 PartyLocator partyLocator, OutboundService outboundService,
                                 EventLogger eventLogger, BookingLocator bookingLocator) {
         this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger, Executors.newSingleThreadExecutor(), bookingLocator);
-        this.s3WorkspaceService = s3WorkspaceService;
-        this.bookingService = bookingService;
-        this.partyLocator = partyLocator;
-        this.outboundService = outboundService;
-        this.eventLogger = eventLogger;
-        this.bookingLocator = bookingLocator;
     }
 
     @Inject
