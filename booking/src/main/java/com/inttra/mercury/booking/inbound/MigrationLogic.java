@@ -21,6 +21,7 @@ import java.util.List;
 public class MigrationLogic {
 
     private static final String INTTRA_ID = "1000";
+    private static final String BOOKING_MODULE= "Booking";
     private BookingLocator bookingLocator;
     private PartyLocator partyLocator;
 
@@ -59,7 +60,7 @@ public class MigrationLogic {
             .orElse(Collections.emptyList());
 
         return moduleStatus.stream()
-            .filter(m -> "Booking".equals(m.getModule()))
+            .filter(m -> BOOKING_MODULE.equals(m.getModule()))
             .findFirst()
             .map(m -> m.getMigrated()
                 && m.getMigratedDate() != null
