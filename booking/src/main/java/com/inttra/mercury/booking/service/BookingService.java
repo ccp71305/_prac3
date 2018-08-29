@@ -545,9 +545,11 @@ public class BookingService {
                 log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
 
                 // check if this carrierReferenceNumber is been used before.
-                List<Booking> bookingList = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
-                rrNumberAlreadyExists = bookingList != null && !bookingList.isEmpty();
-                log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
+                if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
+                    List<Booking> bookingList = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
+                    rrNumberAlreadyExists = bookingList != null && !bookingList.isEmpty();
+                    log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
+                }
             }
             while (rrNumberAlreadyExists && attempt < MAX_RR_ATTEMPTS); // attempt max of 3 times.
 
@@ -558,7 +560,7 @@ public class BookingService {
             }
         }
         catch (Exception ex) {
-            log.info("Error occured during rapid reservation process: ", ex);
+            log.info("Error occurred during rapid reservation process: ", ex);
         }
         return bookingRequestContract;
     }
