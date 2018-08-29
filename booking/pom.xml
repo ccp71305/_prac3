@@ -31,6 +31,7 @@
         <vc.inreach.aws.version>0.0.20</vc.inreach.aws.version>
         <swagger.version>1.5.15</swagger.version>
         <swagger.compile.version>3.1.7</swagger.compile.version>
+	<surefire.excluded.groups>integration,canary</surefire.excluded.groups>
     </properties>
     <dependencies>
         <dependency>
@@ -344,6 +345,12 @@
             <version>2.18.0</version>
             <scope>test</scope>
         </dependency>
+	<dependency>
+	    <groupId>com.fasterxml.jackson.module</groupId>
+	    <artifactId>jackson-module-jsonSchema</artifactId>
+	    <version>2.9.6</version>
+	    <scope>test</scope>
+	</dependency>
     </dependencies>
     <build>
         <finalName>booking-${project.version}</finalName>
@@ -412,7 +419,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.20</version>
                 <configuration>
-                    <excludedGroups>integration</excludedGroups>
+                    <excludedGroups>${surefire.excluded.groups}</excludedGroups>
                 </configuration>
             </plugin>
             <plugin>
