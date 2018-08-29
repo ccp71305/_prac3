@@ -34,9 +34,9 @@ import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
+import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.participant.model.ParticipantModule;
 import com.inttra.mercury.booking.service.BookingLocator;
 import org.apache.commons.lang3.StringUtils;
 

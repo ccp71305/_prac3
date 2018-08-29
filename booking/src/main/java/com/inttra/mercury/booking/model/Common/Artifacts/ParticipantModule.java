@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.networkservices.participant.model;
+package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;

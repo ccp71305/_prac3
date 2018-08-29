@@ -6,7 +6,6 @@ import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.inttra.mercury.booking.networkservices.participant.model.ParticipantModule;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
