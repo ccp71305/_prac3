@@ -128,7 +128,11 @@ public class BookingApplicationInjector extends AbstractModule {
         	bind(EventPublisher.class).to(SNSEventPublisher.class);
         	
         } else {
-        	bind(OutboundService.class).to(DummyOutboundService.class);
+            //Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
+            //disables Outbound.
+            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(environment.lifecycle()
+                    .executorService("outbound").maxThreads(1).build());
+            bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
         
