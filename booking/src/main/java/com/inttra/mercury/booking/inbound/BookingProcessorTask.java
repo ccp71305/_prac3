@@ -374,17 +374,27 @@ public class BookingProcessorTask {
     // TODO : to be removed after migration
     private boolean isMigrated(BookingRequestContract request) {
         boolean isNewBookingReference = request.getInttraReference() != null && request.getInttraReference().length() >= 14;
-        return (isNewBookingReference || isBookerShipperExists(request))&& isParticipantMigrated(request);
+        boolean isRequestWithoutRef = request.getInttraReference() == null && request.getBookingStateValue() == BookingState.REQUEST;
+
+        return isParticipantMigrated(request) && (isNewBookingReference || isRequestWithoutRef || isBookerShipperExists(request));
     }
 
     private boolean isBookerShipperExists(BookingRequestContract request) {
-        return request.getInttraReference() == null
-            && !CollectionUtils.isNullOrEmpty(bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(),
-            request.getShipmentId()));
+
+        if (request.getInttraReference() == null
+            && (request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)) {
+            if(!CollectionUtils.isNullOrEmpty(bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()))) {
+                return true;
+            } else {
+                // TODO : better log for drop message
+                log.info("Drop booker={} shipper={}", request.getBookerId(), request.getShipmentId());
+                return false;
+            }
+        }
+        return false;
     }
 
     private boolean isParticipantMigrated(BookingRequestContract request) {
-        // TODO : using booker or carrier to resolve?
         TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
         List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
             .map(NetworkParticipant::getModuleStatus)
