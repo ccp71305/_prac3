@@ -225,7 +225,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     public void testValidMetaData() {
 
         Message message = new Message();
-        message.setBody(snsBody);
+        message.setBody(metaData);
         MetaData actualMetaData = Deencapsulation.invoke(
                 task,
                 "getMetaData",

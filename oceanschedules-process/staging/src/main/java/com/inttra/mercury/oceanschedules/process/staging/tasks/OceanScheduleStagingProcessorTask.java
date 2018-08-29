@@ -102,7 +102,7 @@ public class OceanScheduleStagingProcessorTask {
             MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
             log.info("Published Start Event");
             stagedPortPairProcessor.process(scac, processDate);
-            deltaProcessor.process(scac, processDate);
+            //deltaProcessor.process(scac, processDate);
             sendOsLoaderMessage(initialMetaData);
             result = true;
         } catch (Exception ex) {
@@ -132,11 +132,12 @@ public class OceanScheduleStagingProcessorTask {
         if (Strings.isNullOrEmpty(body)) {
             throw new NullPointerException("Body content is null or missing. Could not process SQS message ID " + message.getMessageId());
         }
-        SNSNotification snsNotification = OBJECT_MAPPER.readValue(body, SNSNotification.class);
-        if (Strings.isNullOrEmpty(snsNotification.getMessage())) {
-            throw new NullPointerException("No Metadata found in message. Could not process SQS message ID " + message.getMessageId());
-        }
-        return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
+        return OBJECT_MAPPER.readValue(body, MetaData.class);
+        //SNSNotification snsNotification = OBJECT_MAPPER.readValue(body, SNSNotification.class);
+        //if (Strings.isNullOrEmpty(snsNotification.getMessage())) {
+        //    throw new NullPointerException("No Metadata found in message. Could not process SQS message ID " + message.getMessageId());
+        //}
+        //return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
     private String getMessageId(MetaData metaData) {
