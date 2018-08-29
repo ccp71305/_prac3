@@ -65,6 +65,7 @@ public class BookingProcessorTaskTest {
         partyLocator = mock(PartyLocator.class);
         outboundService = mock(OutboundService.class);
         migrationLogic = mock(MigrationLogic.class);
+        when(migrationLogic.isRACMigrated(any())).thenReturn(true);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
                 partyLocator,outboundService, Mockito.mock(EventLogger.class), migrationLogic);

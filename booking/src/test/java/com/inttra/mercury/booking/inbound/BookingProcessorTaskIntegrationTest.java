@@ -52,6 +52,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             service = getInstance(BookingService.class);
             outboundService = getInstance(DummyOutboundService.class);
             migrationLogic = mock(MigrationLogic.class);
+            when(migrationLogic.isRACMigrated(any())).thenReturn(true);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService,
                 mock(EventLogger.class), migrationLogic);
@@ -83,7 +84,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             s3WorkspaceService = mock(S3WorkspaceService.class);
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
-            
+            migrationLogic = mock(MigrationLogic.class);
+            when(migrationLogic.isRACMigrated(any())).thenReturn(true);
             outboundService = getInstance(DummyOutboundService.class);
             
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class), migrationLogic);
@@ -122,7 +124,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             s3WorkspaceService = mock(S3WorkspaceService.class);
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
-
+            migrationLogic = mock(MigrationLogic.class);
+            when(migrationLogic.isRACMigrated(any())).thenReturn(true);
             outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator,
@@ -159,7 +162,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             s3WorkspaceService = mock(S3WorkspaceService.class);
             partyLocator = mock(PartyLocator.class);
             service = getInstance(BookingService.class);
-
+            migrationLogic = mock(MigrationLogic.class);
+            when(migrationLogic.isRACMigrated(any())).thenReturn(true);
             outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator,
