@@ -45,7 +45,7 @@ public class ScheduleExportSummary implements Serializable {
     }
 
     public void setIntegrationProfileFormatId(String integrationProfileFormatId) {
-        integrationProfileFormatId = integrationProfileFormatId;
+        this.integrationProfileFormatId = integrationProfileFormatId;
     }
 
     @Override

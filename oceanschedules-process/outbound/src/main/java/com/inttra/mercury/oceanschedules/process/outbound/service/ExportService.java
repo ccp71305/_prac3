@@ -98,7 +98,7 @@ public class ExportService implements Serializable {
             log.info("count of total delta port pairs - " + deltaJavaRDD.count());
         }
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
-            log.info("Processing Company - ", scheduleExportSummary.getLogContext().getInttraCompanyId());
+            log.info("Processing Company - " + scheduleExportSummary.getLogContext().getInttraCompanyId());
             List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {
@@ -190,36 +190,40 @@ public class ExportService implements Serializable {
         String outputFileName = S3_Prefix + oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket() + BACK_SLASH +
                 oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + processDate + BACK_SLASH +
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
-        log.info("Output File: " + outputFileName);
         if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
             List<SparkPortPairSchedule> sparkPortPairScheduleList = sparkPortPairScheduleJavaRDD.collect();
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
             while (sparkPortPairScheduleList.size() >= transactionsPerFile) {
                 List<SparkPortPairSchedule> transactionList = sparkPortPairScheduleList.subList(0, transactionsPerFile);
+                String transformerOutputFileName = getOutputFileName();
                 JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(transactionList);
-                convertToDataFrameAndWriteToS3(finalRdd, outputFileName);
-                createMetaDataAndSendSQSMessage(scheduleExportSummary);
+                convertToDataFrameAndWriteToS3(finalRdd, outputFileName, transformerOutputFileName);
+                createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
                 sparkPortPairScheduleList.subList(0, transactionsPerFile).clear();
             }
             if (!sparkPortPairScheduleList.isEmpty()) {
+                String transformerOutputFileName = getOutputFileName();
                 JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
-                convertToDataFrameAndWriteToS3(finalRdd, outputFileName);
-                createMetaDataAndSendSQSMessage(scheduleExportSummary);
+                convertToDataFrameAndWriteToS3(finalRdd, outputFileName, transformerOutputFileName);
+                createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
             }
         } else {
-            convertToDataFrameAndWriteToS3(sparkPortPairScheduleJavaRDD, outputFileName);
-            createMetaDataAndSendSQSMessage(scheduleExportSummary);
+            String transformerOutputFileName = getOutputFileName();
+            convertToDataFrameAndWriteToS3(sparkPortPairScheduleJavaRDD, outputFileName, transformerOutputFileName);
+            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
         }
 
     }
 
     private void convertToDataFrameAndWriteToS3(JavaRDD<SparkPortPairSchedule> finalRdd,
-                                                String outputFileName) {
-        //JavaRDD<String> javaRDD = finalRdd.flatMap(sparkPortPairSchedule -> Arrays.asList(OBJECT_MAPPER.writeValueAsString(sparkPortPairSchedule)).iterator());
-        //javaRDD.saveAsTextFile(outputFileName);
+                                                String outputFileName, String transformerOutputFileName) {
+        JavaRDD<String> javaRDD = finalRdd.flatMap(sparkPortPairSchedule -> Arrays.asList(OBJECT_MAPPER.writeValueAsString(sparkPortPairSchedule)).iterator()).repartition(1);
+        javaRDD.saveAsTextFile(transformerOutputFileName);
+        log.info("File Written to Transformer");
         Dataset<Row> finalDataFrame = spark.createDataFrame(finalRdd, SparkPortPairSchedule.class);
         Dataset<Row> singleDataFrame = finalDataFrame.repartition(1);
         singleDataFrame.write().mode("append").json(outputFileName);
+        log.info("File Written to Outbound");
     }
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate) {
@@ -228,10 +232,11 @@ public class ExportService implements Serializable {
         return outboundPortPairs.javaRDD();
     }
 
-    private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary) {
+    private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName) {
         try {
-            MetaData metaData = buildMetaData(scheduleExportSummary);
+            MetaData metaData = buildMetaData(scheduleExportSummary, transformerOutputFileName);
             String content = OBJECT_MAPPER.writeValueAsString(metaData);
+            log.info("Metadata - " + content);
             sqsClient.sendMessage(oceanSchedulesOutboundProcessorConfiguration.getOutQueueUrl(), content);
             log.info("Submitted message to Transformer");
         } catch (Exception ex) {
@@ -239,23 +244,30 @@ public class ExportService implements Serializable {
         }
     }
 
-    private MetaData buildMetaData(ScheduleExportSummary scheduleExportSummary) {
+    private MetaData buildMetaData(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName) {
         Map<String, String> projections = new HashMap<>();
         projections.put(TARGET_ID, scheduleExportSummary.getIntegrationProfileFormatId());
         projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
         projections.put(TARGET_TYPE, INTEGRATION_PROFILE_FORMAT);
         projections.put(SCAC, scheduleExportSummary.getLogContext().getScac());
-        String rootWorkflowId = scheduleExportSummary.getLogContext().getWorkflowId();
+        String rootWorkflowId = UUID.randomUUID().toString();
         MetaData metaData = new MetaData(
                 UUID.randomUUID().toString(),
                 rootWorkflowId,
                 rootWorkflowId,
                 rootWorkflowId,
                 oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket(),
-                rootWorkflowId + BACK_SLASH + PART_00000,
+                transformerOutputFileName + PART_00000,
                 null,
                 projections
         );
         return metaData;
+    }
+
+    private String getOutputFileName() {
+        String transformerOutputFileName = S3_Prefix + oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket() + BACK_SLASH +
+                UUID.randomUUID().toString() + BACK_SLASH;
+        log.info("Output File: " + transformerOutputFileName);
+        return transformerOutputFileName;
     }
 }
