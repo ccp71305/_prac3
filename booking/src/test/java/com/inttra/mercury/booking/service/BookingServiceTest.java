@@ -401,9 +401,6 @@ public class BookingServiceTest {
             case REPLACE:
                 res = bookingService.replace(actor,(DeclineReplaceMessage)input, Channel.WEB, null);
                 break;
-            case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
-                break;
         }
 
         Assert.assertNotNull(res);
@@ -528,11 +525,6 @@ public class BookingServiceTest {
     @Test
     public void testCancelFromDeclinedIsIgnored() throws Exception {
         testIsIgnored(BookingState.DECLINE, BookingState.CANCEL);
-    }
-
-    @Test
-    public void testCancelFromReplacedIsIgnored() throws Exception {
-        testIsIgnored(BookingState.REPLACE, BookingState.CANCEL);
     }
 
     @Test
