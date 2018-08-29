@@ -24,4 +24,8 @@ public class S3Config implements Serializable {
     @JsonProperty
     private String s3DeltaPath;
 
+    @JsonProperty
+    private String s3TransformerBucket;
+
+
 }

@@ -25,5 +25,6 @@ public class OceanSchedulesOutboundProcessorConfiguration implements Serializabl
     private int waitTimeSeconds;
     private int maxNumberOfMessages;
     private Boolean exitOnEmptyQueue;
+    private String outQueueUrl;
 
 }
