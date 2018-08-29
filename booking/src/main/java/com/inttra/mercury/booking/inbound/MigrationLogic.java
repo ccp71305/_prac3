@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.inbound;
 
 import com.amazonaws.util.CollectionUtils;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -41,14 +42,17 @@ public class MigrationLogic {
     private boolean isBookerShipperExists(BookingRequestContract request) {
 
         if (request.getInttraReference() == null
-            && (request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)) {
-            if(!CollectionUtils.isNullOrEmpty(bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()))) {
-                return true;
-            } else {
+            && (request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)
+            && !Strings.isNullOrEmpty(request.getBookerId())
+            && !Strings.isNullOrEmpty(request.getShipmentId())) {
+
+            boolean found = !CollectionUtils.isNullOrEmpty(
+                bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()));
+            if(!found) {
                 // TODO : better log for drop message
                 log.info("Drop booker={} shipper={}", request.getBookerId(), request.getShipmentId());
-                return false;
             }
+            return found;
         }
         return false;
     }
