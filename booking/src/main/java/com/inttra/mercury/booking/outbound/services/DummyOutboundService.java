@@ -29,11 +29,6 @@ public class DummyOutboundService implements OutboundService {
     }
 
     @Override
-    public void processOutbound(Booking booking) {
-        logger.error("OutboundService disabled, not handling processOutbound()");
-    }
-
-    @Override
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
 									  MultivaluedHashMap<String, String> list, MetaData metaData) {
 		logger.error("OutboundService disabled, not handling processBusinessErrors()");
