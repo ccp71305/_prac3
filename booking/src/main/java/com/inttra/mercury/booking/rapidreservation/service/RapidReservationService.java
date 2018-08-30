@@ -55,7 +55,7 @@ public class RapidReservationService {
             validateRapidReservation(rrConfig, false);
 
             // if the number is not in Range1 (Previously Range2), reset it null.
-            if(!isNumberInRange(rrConfig.getLastUsedValue(), rrConfig.getRange1())) {
+            if(rrConfig.getLastUsedValue() != null && !isNumberInRange(rrConfig.getLastUsedValue(), rrConfig.getRange1())) {
                 rrConfig.setLastUsedValue(null);
             }
             if(rrConfig.getAudit() != null) {
