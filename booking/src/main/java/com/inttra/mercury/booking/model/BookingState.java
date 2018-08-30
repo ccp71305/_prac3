@@ -27,7 +27,9 @@ public enum BookingState {
     REPLACE(false, true, "confirmBooking", "Replaced", "Your Booking Replaced with Splits", "Replaced");
 
 	public static final String ERROR_213001 = "213001";
-	
+
+	public static final String ERROR_000200 = "000200";
+
 	private static final MessageSupport messages = new MessageSupport("BookingState");
 	
     public static final Set<BookingState> ACTIVE =
@@ -236,8 +238,12 @@ public enum BookingState {
         Transition bst = new Transition(fromState, pr, toState);
         TransitionResult result = transitions.get(bst);
         if (result == null) {
-            throw new IllegalArgumentException(
-                String.format("No transition from %s to %s for (%s)", fromState, toState, pr));
+    		throw new StateTransitionException(ERROR_000200, 
+    				messages.resolveMessage(ERROR_000200, 
+    						MessageSupport.newELContext("fromState", fromState.map(x -> x.getDisplayCode()).orElse(""), 
+    								"toState", toState.getDisplayCode())),
+    				contract,
+    				enrichedAttributes);
         } else {
             return result.calcState(contract, enrichedAttributes);
         }
