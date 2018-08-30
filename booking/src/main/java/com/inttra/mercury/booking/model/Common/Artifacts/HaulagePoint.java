@@ -1,29 +1,29 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.request.types.BRHaulagePartyType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+import javax.validation.Valid;
+
+import org.apache.commons.lang3.StringUtils;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
-
-import javax.validation.Valid;
-import java.util.Locale;
-import java.util.Objects;
 
 @Data
 @NoArgsConstructor
@@ -124,4 +124,19 @@ public class HaulagePoint {
     private String getHaulageLocationTypeDescription(String locationType) {
         return haulageLocationTypes.getString(locationType, Locale.getDefault(), "");
     }
+    
+    public HaulageDate calcEmptyPositioningDate() {
+    	if (dates != null) {
+    		return dates.stream().filter(x -> x.getDateType().equals(HaulageDateType.EmptyPositioningDate)).findFirst().orElse(null);
+    	}
+    	else {
+    		return null;
+    	}
+    }
+    
+    @JsonIgnore
+    public boolean isShipFrom() {
+    	return haulageParty != null && String.valueOf(PartyRole.ShipFrom).equals(haulageParty.getPartyRole());
+    }
+    
 }

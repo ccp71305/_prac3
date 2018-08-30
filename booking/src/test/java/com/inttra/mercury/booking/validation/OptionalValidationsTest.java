@@ -1,27 +1,14 @@
 package com.inttra.mercury.booking.validation;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.function.Consumer;
-
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
-import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Condition;
-import com.inttra.mercury.booking.model.ConditionOperator;
-import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
@@ -29,15 +16,22 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import com.inttra.mercury.booking.service.BookingDisposition;
-import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
 
-public class OptionalValidationsTest extends AbstractIntegrationTest {
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class OptionalValidationsTest {
 
 	@Test
 	public void testContractOrTariffNumberRequired() {
@@ -260,179 +254,6 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 		}
 	}
 	
-	private void createRuleIfNecessary(String ruleName) throws Exception {
-
-		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
-		
-		ConfigurationService configService = getInstance(ConfigurationService.class);
-		
-		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
-				.stream()
-				.filter(x -> x.getRuleName().equals(ruleName))
-				.findFirst();
-
-		if (!rule.isPresent()) {
-			
-			configService.createCarrierRule(admin, 
-					"888999", 
-					ruleName,
-					CollectionSupport.list(
-							Condition.builder()
-							.target(ConditionTarget.CHANNEL)
-							.operator(ConditionOperator.IN)
-							.value(String.valueOf(Channel.WEB))
-							.build(),
-							Condition.builder()
-							.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
-							.operator(ConditionOperator.IN)
-							.value("1844")
-							.value("1845")
-							.build()));
-		}
-		
-	}	
-	
-	private void deleteRuleIfNecessary(String ruleName) throws Exception {
-		
-		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
-		
-		ConfigurationService configService = getInstance(ConfigurationService.class);
-		
-		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
-				.stream()
-				.filter(x -> x.getRuleName().equals(ruleName))
-				.findFirst();
-
-		if (rule.isPresent()) {
-			configService.deleteCarrierRule(admin, "888999", rule.get().getRuleId());
-		}
-		
-	}
-	
-	@Test(groups = {"integration"})
-	public void testAmendWithContractOrTariffNumberRequiredValid() throws Exception {
-		testAmendValid("contractOrTariffNumberRequired");
-	}
-	
-	@Test(groups = {"integration"})
-	public void testAmendWithContractOrTariffNumberRequiredInvalid() throws Exception {
-		testAmendInvalid("contractOrTariffNumberRequired", (amend) -> { if (amend.getReferences() != null) { amend.getReferences().forEach(y -> y.setReferenceValue(null)); } } );
-	}
-
-	@Test(groups = {"integration"})
-	public void testAmendWithHsCodeRequiredValid() throws Exception {
-		testAmendValid("hsCodeRequired");
-	}
-	
-	@Test(groups = {"integration"})
-	public void testAmendWithHsCodeRequiredInvalid() throws Exception {
-		testAmendInvalid("hsCodeRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
-	}
-
-	@Test(groups = {"integration"})
-	public void testAmendWithCargoWeightRequiredValid() throws Exception {
-		testAmendValid("cargoWeightRequired");
-	}
-	
-	@Test(groups = {"integration"})
-	public void testAmendWithCargoWeightRequiredInvalid() throws Exception {
-		testAmendInvalid("cargoWeightRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
-	}
-	
-	@SuppressWarnings("rawtypes")
-	private void testAmendInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
-		
-		try {
-			
-			createRuleIfNecessary(ruleName);
-			
-			User booker = Mockito.mock(User.class);
-			Mockito.when(booker.getCompanyId()).thenReturn(999999);
-
-			BookingService bookingService = getInstance(BookingService.class);
-
-			// valid request; rule is triggered and passes as each cargo line has a weight
-			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
-
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
-			Assert.assertNotNull(res0);
-			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
-
-			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-			bookingService.confirm(booker, confirm, Channel.EDI, null);
-			
-			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
-			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-			fn.accept(amend2);
-
-			try {
-				bookingService.amend(booker, amend2, Channel.WEB, null);
-				Assert.fail(String.format("Expected validation error for %s", ruleName));
-			}
-			catch (BookingValidationException e) {
-				List<ValidationError> errors = e.getErrors();
-				Assert.assertNotNull(errors);
-				Assert.assertTrue(errors.size() > 0);
-			}
-
-		}
-		finally {
-			
-			deleteRuleIfNecessary(ruleName);
-		}
-
-
-	}
-
-	private void testAmendValid(String ruleName) throws Exception {
-		
-		try {
-			
-			createRuleIfNecessary(ruleName);
-			
-			User booker = Mockito.mock(User.class);
-			Mockito.when(booker.getCompanyId()).thenReturn(999999);
-
-			BookingService bookingService = getInstance(BookingService.class);
-
-			// valid request; rule is triggered and passes as each cargo line has a weight
-			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
-
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
-			Assert.assertNotNull(res0);
-			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
-
-			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-			bookingService.confirm(booker, confirm, Channel.EDI, null);
-			
-			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
-			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-
-			BookingResult res2 = bookingService.amend(booker, amend2, Channel.WEB, null);
-			Assert.assertNotNull(res2);
-			Assert.assertEquals(res2.getDisposition(), BookingDisposition.APPLIED);
-			
-		}
-		finally {
-			
-			deleteRuleIfNecessary(ruleName);
-		}
-
-
-	}
-	
-	@Test(groups = {"integration"})
-	public void testRequestWithCargoWeightRequired() throws Exception {
-		testRequestValidAndInvalid("cargoWeightRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
-	}		
 	
 	@Test
 	public void testCheckHsCode() {
@@ -528,51 +349,67 @@ public class OptionalValidationsTest extends AbstractIntegrationTest {
 
 		}
 	}
+	
+	@Test
+	public void testEmptyPositioningDateRequiredWithShipFromValid() {
+		
+		Equipment equipment0 = new Equipment();
+		EquipmentHaulage haulage0 = new EquipmentHaulage();
+		HaulagePoint point0 = new HaulagePoint(
+				TransactionParty.builder().partyRole(String.valueOf(PartyRole.ShipFrom)).build(),
+				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPositioningDate)));
+		haulage0.setPoints(CollectionSupport.list(point0));
+		equipment0.setHaulage(haulage0);
+		
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setEquipments(CollectionSupport.list(equipment0));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-	@Test(groups = {"integration"})
-	public void testRequestWithHsCodeRequired() throws Exception {
-		testRequestValidAndInvalid("hsCodeRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFromDoor(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
 	}
 	
-	@SuppressWarnings("rawtypes")
-	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
+	@Test
+	public void testEmptyPositioningDateRequiredWithShipFromInvalid() {
 		
-		try {
-			
-			createRuleIfNecessary(ruleName);
-			
-			User booker = Mockito.mock(User.class);
-			Mockito.when(booker.getCompanyId()).thenReturn(999999);
+		Equipment equipment0 = new Equipment();
+		EquipmentHaulage haulage0 = new EquipmentHaulage();
+		HaulagePoint point0 = new HaulagePoint(
+				TransactionParty.builder().partyRole(String.valueOf(PartyRole.ShipFrom)).build(),
+				Collections.emptyList());
+		haulage0.setPoints(CollectionSupport.list(point0));
+		equipment0.setHaulage(haulage0);
 
-			BookingService bookingService = getInstance(BookingService.class);
+		Equipment equipment1 = new Equipment();
+		EquipmentHaulage haulage1 = new EquipmentHaulage();
+		HaulagePoint point1 = new HaulagePoint(
+				TransactionParty.builder().partyRole(String.valueOf(PartyRole.ShipFrom)).build(),
+				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPickupDate)));
+		haulage1.setPoints(CollectionSupport.list(point1));
+		equipment1.setHaulage(haulage1);
 
-			// valid request; rule is triggered and passes as each cargo line has a schedule B code
-			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
-			Assert.assertNotNull(res0);
-			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+		OptionalValidations optional = new OptionalValidations();
 
-			// invalid request; rule is triggered and fails
-			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-			fn.accept(req1);
+		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFromDoor(contract, context);
 
-			try {
-				bookingService.request(booker, req1, Channel.WEB, null);
-				Assert.fail();
-			}
-			catch (BookingValidationException e) {
-				List<ValidationError> errors = e.getErrors();
-				Assert.assertNotNull(errors);
-				Assert.assertEquals(errors.size(), 2);
-			}
-
-		}
-		finally {
-			
-			deleteRuleIfNecessary(ruleName);
-		}
- 
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 2);
+		Assert.assertTrue(errors.stream().allMatch(x -> x.getCode().equals(OptionalValidations.ERROR_201232)));
 	}
+
 
 }
