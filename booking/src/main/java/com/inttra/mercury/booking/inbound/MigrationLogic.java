@@ -50,7 +50,7 @@ public class MigrationLogic {
                 bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()));
             if(!found) {
                 // TODO : better log for drop message
-                log.info("Drop booker={} shipper={}", request.getBookerId(), request.getShipmentId());
+                log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
             }
             return found;
         }
