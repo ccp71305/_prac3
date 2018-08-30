@@ -49,7 +49,6 @@ public class MigrationLogic {
             boolean found = !CollectionUtils.isNullOrEmpty(
                 bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()));
             if(!found) {
-                // TODO : better log for drop message
                 log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
             }
             return found;
