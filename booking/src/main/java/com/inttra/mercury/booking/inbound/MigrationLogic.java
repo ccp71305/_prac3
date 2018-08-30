@@ -41,8 +41,7 @@ public class MigrationLogic {
             } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 14) {
                 return true;
             } else {  /// reference is null
-                boolean isRequest = request.getBookingStateValue() == BookingState.REQUEST;
-                return isParticipantMigrated && (isRequest || isBookerShipperExistsForAmendCancel(request));
+                return request.getBookingStateValue() == BookingState.REQUEST || isBookerShipperExistsForAmendCancel(request);
             }
         } else {
             log.info("Dropping non-migrated booker {}", request.getBookerId());
