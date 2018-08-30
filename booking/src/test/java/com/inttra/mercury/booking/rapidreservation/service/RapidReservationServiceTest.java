@@ -50,25 +50,24 @@ public class RapidReservationServiceTest {
     rrConfigWithConditions = RapidReservation.builder().inttraCompanyId(carrierID)
             .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU")
             .prefix("PR").conditionList(Arrays.asList(conditionA, conditionB))
-            .range1(Range.builder().startingValue(100L).endingValue(200L).replenishAt(150L).build())
-            .range2(Range.builder().startingValue(1000L).endingValue(2000L).replenishAt(1500L).build())
+            .range1(Range.builder().startingValue(1L).endingValue(100L).replenishAt(90L).build())
+            .range2(Range.builder().startingValue(101L).endingValue(200L).replenishAt(150L).build())
             .build();
 
     rrConfigWithExhaustedRange = RapidReservation.builder().inttraCompanyId(carrierID)
             .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU")
-            .prefix("PR").conditionList(Arrays.asList(conditionB)).lastUsedValue(200L)
-            .range1(Range.builder().startingValue(100L).endingValue(200L).replenishAt(150L).build())
-            .range2(Range.builder().startingValue(1001L).endingValue(2000L).replenishAt(1500L).build())
+            .prefix("PR").conditionList(Arrays.asList(conditionB)).lastUsedValue(210L)
+            .range1(Range.builder().startingValue(201L).endingValue(250L).replenishAt(245L).build())
+            .range2(Range.builder().startingValue(251L).endingValue(300L).replenishAt(290L).build())
             .build();
 
     rrConfigNoRestriction = RapidReservation.builder().inttraCompanyId(carrierID)
             .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU1").prefix("PR2")
-            .range1(Range.builder().startingValue(10000L).endingValue(200000L).replenishAt(150000L).build())
+            .range1(Range.builder().startingValue(300L).endingValue(1000L).replenishAt(950L).build())
             .build();
 
-    Mockito.when(rapidReservationDao.findByInttraCompanyId(carrierID))
-        .thenReturn(Arrays.asList(rrConfigWithConditions, rrConfigNoRestriction, rrConfigWithExhaustedRange));
-    Mockito.when(rapidReservationDao.save(Mockito.any(), Mockito.any())).thenReturn(RapidReservation.builder().build());
+      Mockito.when(rapidReservationDao.findByInttraCompanyId(carrierID))
+          .thenReturn(Arrays.asList(rrConfigWithConditions, rrConfigNoRestriction, rrConfigWithExhaustedRange));
   }
 
   @Test
@@ -89,22 +88,54 @@ public class RapidReservationServiceTest {
   @Test(expectedExceptions = {IllegalArgumentException.class})
   public void testCreateOrUpdateRapidReservation_Invalid() {
     RapidReservation rapidReservation = RapidReservation.builder()
-            .inttraCompanyId(rrConfigWithConditions.getInttraCompanyId()).name(rrConfigWithConditions.getName())
-            .suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
-            .audit(new Audit(actor)).build();
+        .inttraCompanyId(rrConfigWithConditions.getInttraCompanyId()).name(rrConfigWithConditions.getName())
+        .suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
+        .audit(new Audit(actor)).build();
 
+    Mockito.when(rapidReservationDao.save(rapidReservation)).thenReturn(rapidReservation);
     RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rapidReservation);
-    Assert.assertNotNull(result);
-    Assert.assertEquals(rapidReservation, result);
+  }
+
+  @Test(expectedExceptions = {IllegalArgumentException.class}, expectedExceptionsMessageRegExp = "Range overlap exists.")
+  public void testCreateOrUpdateRapidReservation_WithOverLappingRangeInRequest() {
+    RapidReservation rapidReservation = RapidReservation.builder()
+        .inttraCompanyId(rrConfigWithConditions.getInttraCompanyId()).name(rrConfigWithConditions.getName())
+        .suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
+        .range1(Range.builder().startingValue(8888L).endingValue(10000L).replenishAt(9900L).build())
+        .range2(Range.builder().startingValue(8888L).endingValue(10000L).replenishAt(9900L).build())
+        .audit(new Audit(actor)).build();
+
+    Mockito.when(rapidReservationDao.save(rapidReservation)).thenReturn(rapidReservation);
+    rapidReservationService.createOrUpdateRapidReservation(actor, rapidReservation);
+  }
+
+  @Test(expectedExceptions = {IllegalArgumentException.class}, expectedExceptionsMessageRegExp = "Range overlap exists.")
+  public void testCreateOrUpdateRapidReservation_WithOverLappingRangeInSystem() {
+    RapidReservation rapidReservation = RapidReservation.builder()
+        .inttraCompanyId(rrConfigWithConditions.getInttraCompanyId()).name(TestSupport.genRandomString("TEST_NAME_"))
+        .suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
+        .range1(Range.builder().startingValue(110L).endingValue(125L).replenishAt(120L).build())
+        .audit(new Audit(actor)).build();
+
+    Mockito.when(rapidReservationDao.save(rapidReservation)).thenReturn(rapidReservation);
+    RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rapidReservation);
+  }
+
+  @Test(expectedExceptions = {IllegalArgumentException.class}, expectedExceptionsMessageRegExp = "Range overlap exists.")
+  public void testAddRange_WithRangeOverlap() {
+    Range rangeNew = Range.builder().startingValue(110L).endingValue(125L).replenishAt(120L).build();
+    String name = rrConfigWithConditions.getName();
+    Mockito.when(rapidReservationDao.findByInttraCompanyId_Name(carrierID, name)).thenReturn(Optional.ofNullable(rrConfigWithConditions));
+    rapidReservationService.addRange(actor, carrierID, name, rangeNew);
   }
 
   @Test
   public void testAddRange() {
     Range rangeNew = Range.builder().startingValue(2880L).endingValue(89389L).replenishAt(89300L).build();
     RapidReservation rrExpected = RapidReservation.builder().inttraCompanyId(rrConfigWithConditions.getInttraCompanyId())
-            .name(rrConfigWithConditions.getName()).suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
-            .range1(rrConfigWithConditions.getRange2()).range2(rangeNew).audit(new Audit(actor))
-            .build();
+        .name(rrConfigWithConditions.getName()).suffix("SU").prefix("PR").conditionList(rrConfigWithConditions.getConditionList())
+        .range1(rrConfigWithConditions.getRange2()).range2(rangeNew).audit(new Audit(actor))
+        .build();
 
     String name = rrConfigWithConditions.getName();
     Mockito.when(rapidReservationDao.save(rrConfigWithConditions,DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES)).thenReturn(rrExpected);
@@ -120,7 +151,7 @@ public class RapidReservationServiceTest {
     Geography geography = Geography.builder().countryCode("US").build();
     String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierID, bookerID, geography);
     Assert.assertNotNull(carrierReferenceNumber);
-    Assert.assertEquals("PR100SU", carrierReferenceNumber);
+    Assert.assertEquals(carrierReferenceNumber, "PR1SU");
   }
 
   @Test
@@ -129,7 +160,7 @@ public class RapidReservationServiceTest {
     Geography geography = Geography.builder().countryCode("US").build();
     String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierID, bookerID, geography);
     Assert.assertNotNull(carrierReferenceNumber);
-    Assert.assertEquals("PR210000SU1", carrierReferenceNumber);
+    Assert.assertEquals(carrierReferenceNumber, "PR2300SU1");
   }
 
   @Test
@@ -138,6 +169,6 @@ public class RapidReservationServiceTest {
     Geography geography = Geography.builder().countryCode("ABC").build();
     String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierID, bookerID, geography);
     Assert.assertNotNull(carrierReferenceNumber);
-    Assert.assertEquals("PR1001SU", carrierReferenceNumber);
+    Assert.assertEquals(carrierReferenceNumber, "PR211SU");
   }
 }
