@@ -50,7 +50,7 @@ public class FutureArrivalDatePreferenceTest {
      * Test of getExportPreferenceFilter method, of class FutureArrivalDatePreference.
      * null start time, null port pair, accept true
      */
-    @Test
+    @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptTrue() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptTrue");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
@@ -66,7 +66,6 @@ public class FutureArrivalDatePreferenceTest {
      * Test of getExportPreferenceFilter method, of class FutureArrivalDatePreference.
      * null start time, null port pair, accept false
      */
-    @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptFalse() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptFalse");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
@@ -74,7 +73,8 @@ public class FutureArrivalDatePreferenceTest {
         scheduleExportRequest.setAcceptFutureArrivalDate(false);
         FutureArrivalDatePreference futureArrivalDatePreference =
                 new FutureArrivalDatePreference(scheduleExportSummary);
-        futureArrivalDatePreference.getExportPreferenceFilter().test(null);
+        boolean result = futureArrivalDatePreference.getExportPreferenceFilter().test(null);
+        Assert.assertTrue(result);
     }
 
     /**
@@ -96,7 +96,7 @@ public class FutureArrivalDatePreferenceTest {
         FutureArrivalDatePreference futureArrivalDatePreference =
                 new FutureArrivalDatePreference(scheduleExportSummary);
         boolean result = futureArrivalDatePreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertTrue(result);
+        Assert.assertFalse(result);
     }
 
     /**
@@ -162,7 +162,7 @@ public class FutureArrivalDatePreferenceTest {
         FutureArrivalDatePreference futureArrivalDatePreference =
                 new FutureArrivalDatePreference(scheduleExportSummary);
         boolean result = futureArrivalDatePreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertFalse(result);
+        Assert.assertTrue(result);
     }
 
 }

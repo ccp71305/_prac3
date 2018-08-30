@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
+
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
+
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
@@ -13,7 +15,6 @@ import java.util.regex.Pattern;
 
 /**
  * This preference filters schedule port pairs based on a single voyage number only are accepted by the trading partner
- *
  */
 public class SingleVoyageNumberOnlyPreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
 
@@ -31,15 +32,15 @@ public class SingleVoyageNumberOnlyPreference implements ExportPreference<SparkP
 
     @Override
     public final Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (Serializable & Predicate<SparkPortPairSchedule>)(SparkPortPairSchedule schedulePortPair) -> checkSingleVoyageNumber(schedulePortPair);
+        return (Serializable & Predicate<SparkPortPairSchedule>) (SparkPortPairSchedule schedulePortPair) -> checkSingleVoyageNumber(schedulePortPair);
     }
 
     private boolean checkSingleVoyageNumber(SparkPortPairSchedule schedulePortPair) {
         String voyageNumber = schedulePortPair.getVoyageNumber();
         if (voyageNumber != null) {
-            if (acceptSingleVoyageNumber == null) {
+            if (acceptSingleVoyageNumber == null || !acceptSingleVoyageNumber) {
                 return true;
-            } else if (acceptSingleVoyageNumber) {
+            } else {
                 String[] voyageNumbers = voyageNumber.split(COMMA_PATTERN);
                 if (voyageNumbers.length == 1) {
                     return true;

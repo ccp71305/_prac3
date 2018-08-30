@@ -4,7 +4,9 @@ import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSched
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+
 import java.time.LocalDateTime;
+
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -12,7 +14,6 @@ import org.junit.runner.RunWith;
 
 /**
  * Test class for the FutureDepartureDatePreference class
- *
  */
 @RunWith(JMockit.class)
 public class FutureDepartureDatePreferenceTest {
@@ -50,7 +51,7 @@ public class FutureDepartureDatePreferenceTest {
      * Test of getExportPreferenceFilter method, of class FutureDepartureDatePreference.
      * null start time, null port pair, accept true
      */
-    @Test
+    @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptTrue() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptTrue");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
@@ -66,7 +67,6 @@ public class FutureDepartureDatePreferenceTest {
      * Test of getExportPreferenceFilter method, of class FutureDepartureDatePreference.
      * null start time, null port pair, accept false
      */
-    @Test(expected = NullPointerException.class)
     public void testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptFalse() {
         System.out.println("testGetExportPreferenceFilterNullStartTimeNullPortPairAcceptFalse");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
@@ -74,7 +74,8 @@ public class FutureDepartureDatePreferenceTest {
         scheduleExportRequest.setAcceptFutureDepartureDate(false);
         FutureDepartureDatePreference futureDepartureDatePreference =
                 new FutureDepartureDatePreference(scheduleExportSummary);
-        futureDepartureDatePreference.getExportPreferenceFilter().test(null);
+        boolean result = futureDepartureDatePreference.getExportPreferenceFilter().test(null);
+        Assert.assertTrue(result);
     }
 
     /**
@@ -96,7 +97,7 @@ public class FutureDepartureDatePreferenceTest {
         FutureDepartureDatePreference futureDepartureDatePreference =
                 new FutureDepartureDatePreference(scheduleExportSummary);
         boolean result = futureDepartureDatePreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertTrue(result);
+        Assert.assertFalse(result);
     }
 
     /**
@@ -162,6 +163,6 @@ public class FutureDepartureDatePreferenceTest {
         FutureDepartureDatePreference futureDepartureDatePreference =
                 new FutureDepartureDatePreference(scheduleExportSummary);
         boolean result = futureDepartureDatePreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertFalse(result);
+        Assert.assertTrue(result);
     }
 }
