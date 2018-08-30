@@ -53,6 +53,11 @@ public class RapidReservationService {
             rrConfig.setRange2(range);
             // Validate RR
             validateRapidReservation(rrConfig, false);
+
+            // if the number is not in Range1 (Previously Range2), reset it null.
+            if(!isNumberInRange(rrConfig.getLastUsedValue(), rrConfig.getRange1())) {
+                rrConfig.setLastUsedValue(null);
+            }
             if(rrConfig.getAudit() != null) {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
