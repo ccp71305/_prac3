@@ -6,10 +6,6 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import javax.inject.Named;
@@ -26,7 +22,6 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -80,26 +75,29 @@ public class BookingProcessorTask {
     private BookingService bookingService;
     private PartyLocator partyLocator;
     private OutboundService outboundService;
+    private MigrationLogic migrationLogic;
     private EventLogger eventLogger;
     final ExecutorService executor;
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger) {
-        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger, Executors.newSingleThreadExecutor());
+                                EventLogger eventLogger, MigrationLogic migrationLogic) {
+        this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
+            Executors.newSingleThreadExecutor(), migrationLogic);
     }
-    
+
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
-                                PartyLocator partyLocator, OutboundService outboundService, 
-                                EventLogger eventLogger, @Named("processor") ExecutorService executorService) {
+                                PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
+                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
         this.outboundService = outboundService;
         this.eventLogger = eventLogger;
         this.executor = executorService;
+        this.migrationLogic = migrationLogic;
     }
 
     @Timed
@@ -148,7 +146,7 @@ public class BookingProcessorTask {
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
                             // exit for legacy bookings
-                            if (customerRequest.getInttraReference() != null && customerRequest.getInttraReference().length() < 14) {
+                            if (!migrationLogic.isRACMigrated(customerRequest)) {
                                 successCallback.accept(message);
                                 continue;
                             }
@@ -276,11 +274,11 @@ public class BookingProcessorTask {
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
                     outboundService.processInternalError(null, internalException, metaData);
                 }
-                // Errors count as processed, no reason to retry message. 
+                // Errors count as processed, no reason to retry message.
                 successCallback.accept(message);
             }
         }
-        
+
     }
 
     private <T extends Contract> void applyService(T message, PartyRole role,
@@ -360,6 +358,7 @@ public class BookingProcessorTask {
         JsonParser parser = factory.createParser(receivedMessage);
         return mapper.readValue(parser, contractType);
     }
+
 
 }
 

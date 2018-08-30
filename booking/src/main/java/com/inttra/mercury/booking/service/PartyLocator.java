@@ -14,7 +14,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -31,6 +30,11 @@ public class PartyLocator {
   public PartyLocator(NetworkParticipantServiceImpl participantService, ParticipantsAliasService aliasService) {
     this.networkParticipantService = participantService;
     this.aliasService = aliasService;
+  }
+
+  // TODO : temp method to expose networkParticipant, removed after migration.
+  public Optional<NetworkParticipant> findNetworkParticipant(String inttraCompanyId) {
+    return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
   }
 
   public TransactionParty resolveParty(Party party, String ownerId) {
