@@ -33,20 +33,21 @@ public class MigrationLogic {
     }
 
     public boolean isRACMigrated(BookingRequestContract request) {
-        if (request.getInttraReference() != null && request.getInttraReference().length() < 14) {
-            log.info("Dropping old booking reference {}", request.getInttraReference());
-            return false;
-        } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 14) {
-            return true;
-        } else {
-            boolean isRequestWithoutRef = request.getInttraReference() == null && request.getBookingStateValue() == BookingState.REQUEST;
-            boolean isParticipantMigrated = isParticipantMigrated(request);
-            if (!isParticipantMigrated) {
-                log.info("Dropping non-migrated booker {}", request.getBookerId());
+        boolean isParticipantMigrated = isParticipantMigrated(request);
+        if (isParticipantMigrated) {
+             if (request.getInttraReference() != null && request.getInttraReference().length() < 14) {
+                log.info("Dropping old booking reference {}", request.getInttraReference());
+                return false;
+            } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 14) {
+                return true;
+            } else {
+                boolean isRequestWithoutRef = request.getInttraReference() == null && request.getBookingStateValue() == BookingState.REQUEST;
+                return isParticipantMigrated && (isRequestWithoutRef || isBookerShipperExists(request));
             }
-            return isParticipantMigrated && (isRequestWithoutRef || isBookerShipperExists(request));
+        } else {
+            log.info("Dropping non-migrated booker {}", request.getBookerId());
+            return false;
         }
-
     }
 
     private boolean isBookerShipperExists(BookingRequestContract request) {
