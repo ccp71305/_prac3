@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.commons.domain.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
@@ -19,7 +20,7 @@ import java.util.List;
 
 
 @Data
-@Builder
+@Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBTable(tableName = "rate")
@@ -58,7 +59,12 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private Integer transitTimeInDays;
 
-    private Integer amountOfTransshipments;
+    private List<CanonicalLocation> transshipments;
+
+    @DynamoDBIgnore
+    public Integer getAmountOfTransshipments() {
+        return transshipments == null ? 0 : transshipments.size();
+    }
 
     @EnrichedOnOutbound
     private Money totalRate;

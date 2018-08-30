@@ -58,6 +58,16 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                     .build();
             canonicalRate.setDestination(destination);
         }
+        
+        if (rate.getPortOfTransshipment() != null) {
+            List<CanonicalLocation> transhipments = rate.getPortOfTransshipment().stream()
+                    .filter(Objects::nonNull)
+                    .map(ts -> CanonicalLocation.builder()
+                            .unloCode(ts.getUNLOCODE())
+                            .build())
+                    .collect(Collectors.toList());
+            canonicalRate.setTransshipments(transhipments);
+        }
 
         if (rate.getRateOwner() != null) {
             RateOwner rateOwner = RateOwner.builder()

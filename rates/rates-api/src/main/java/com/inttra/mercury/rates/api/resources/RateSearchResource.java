@@ -48,7 +48,8 @@ public class RateSearchResource {
             @UnwrapValidatedValue @NotNull @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
             @UnwrapValidatedValue @NotNull @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
         RateOwnerContext context = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-        List<CanonicalRate> rates = rateSearchService.search(context, originUnloc, destinationUnloc, effectiveFrom.get(), effectiveUntil.get());
+        List<CanonicalRate> rates = rateSearchService.search(context, originUnloc, destinationUnloc,
+                effectiveFrom.get(), effectiveUntil.get());
         return RatesSearchResponse.builder()
                 .rates(rates)
                 .build();

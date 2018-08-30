@@ -59,7 +59,8 @@ public class RatesFileDispatcher implements MessagesHandler {
     private MetaData getMetaData(Message message) throws IOException {
         String body = message.getBody();
         if (Strings.isNullOrEmpty(body)) {
-            throw new NullPointerException("Meta data content is null or missing. Could not process SQS message ID " + message.getMessageId());
+            throw new NullPointerException("Meta data content is null or missing. Could not process SQS message ID "
+                    + message.getMessageId());
         }
         return mapper.readValue(message.getBody(), MetaData.class);
     }

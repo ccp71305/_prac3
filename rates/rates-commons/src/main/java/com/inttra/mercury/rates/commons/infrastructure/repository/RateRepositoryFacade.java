@@ -18,7 +18,8 @@ public class RateRepositoryFacade implements RateRepository {
     private final UnexpiredRateFinder unexpiredRateFinder;
 
     @Inject
-    public RateRepositoryFacade(RateSaver rateSaver, BatchRateSaver batchRateSaver, RateReader rateReader, UnexpiredRateFinder unexpiredRateFinder) {
+    public RateRepositoryFacade(RateSaver rateSaver, BatchRateSaver batchRateSaver,
+                                RateReader rateReader, UnexpiredRateFinder unexpiredRateFinder) {
         this.rateSaver = rateSaver;
         this.batchRateSaver = batchRateSaver;
         this.rateReader = rateReader;

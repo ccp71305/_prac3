@@ -75,24 +75,26 @@ public abstract class Result<T> {
 
     public <U> Optional<U> map(Function<? super T, ? extends U> mapper) {
         Objects.requireNonNull(mapper);
-        if (!isPresent())
+        if (!isPresent()) {
             return empty();
-        else {
+        } else {
             return Optional.ofNullable(mapper.apply(value));
         }
     }
 
     public Result<T> filter(Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate);
-        if (!isPresent())
+        if (!isPresent()) {
             return this;
-        else
+        } else {
             return predicate.test(value) ? this : Result.success();
+        }
     }
 
     public void ifSuccess(Consumer<? super T> consumer) {
-        if (isPresent())
+        if (isPresent()) {
             consumer.accept(value);
+        }
     }
 
     public static class SuccessfulResult<T> extends Result<T> {

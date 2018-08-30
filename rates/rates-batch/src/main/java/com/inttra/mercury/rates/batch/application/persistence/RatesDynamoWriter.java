@@ -6,6 +6,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
+import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
+import com.inttra.mercury.rates.commons.application.persistence.QueueCommandHandler;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;

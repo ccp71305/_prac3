@@ -14,7 +14,7 @@ and provides API for searching the rates.
  for Intellij Idea go to `Settings -> Editor -> Code Style -> Java -> Imports` and check `Use single imports`,
   increase wildcard imports count to big number.
   
- ![idea settings](readme-assets/idea-import-settings.png)
+ ![idea settings](rates-api/readme-assets/idea-import-settings.png)
  
 ## Thank you!
  

@@ -7,6 +7,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.queue.Bindings;
+import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import lombok.extern.slf4j.Slf4j;
 

@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.commons.infrastructure.tenancy;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantClient;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
@@ -32,6 +33,13 @@ public class NetworkRateOwnerContextFactory implements RateOwnerContextFactory {
 
         return GlobalRateOwnerContext.builder()
                 .globalRateOwnerId(globalParticipantId)
+                .build();
+    }
+
+    @Override
+    public RateOwnerContext createContext(RateOwner rateOwner) {
+        return GlobalRateOwnerContext.builder()
+                .globalRateOwnerId(rateOwner.getGlobalParentId())
                 .build();
     }
 

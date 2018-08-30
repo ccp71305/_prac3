@@ -56,7 +56,8 @@ public class QueuesModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.DynamoBackpressureReactor
-    QueueReactor createDynamoBackpressureQueueReactor(@Bindings.DynamoBackpressureQueue MessageQueue queue, RatesDynamoWriter dynamoWriter) {
+    QueueReactor createDynamoBackpressureQueueReactor(@Bindings.DynamoBackpressureQueue MessageQueue queue,
+                                                      RatesDynamoWriter dynamoWriter) {
         return new QueueReactor(queue, dynamoWriter);
     }
 
@@ -72,6 +73,6 @@ public class QueuesModule extends AbstractModule {
         if (config != null && config.getSqsServiceEndpoint() != null && config.getSqsServiceEndpoint() != null) {
             return new AWSStaticCredentialsProvider(new BasicAWSCredentials("fake", "fake"));
         }
-        return new DefaultAWSCredentialsProviderChain();
+        return null;
     }
 }

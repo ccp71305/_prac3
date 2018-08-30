@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.batch.application.persistence;
+package com.inttra.mercury.rates.commons.application.persistence;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;

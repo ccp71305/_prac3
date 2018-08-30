@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.application;
+package com.inttra.mercury.rates.commons.application;
 
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 
@@ -15,9 +15,9 @@ public class DateRangePredicate implements Predicate<CanonicalRate> {
     }
 
     @Override
-    public boolean test(CanonicalRate o) {
-        LocalDate effectiveFrom = o.getEffectiveFrom();
-        LocalDate effectiveUntil = o.getEffectiveUntil();
+    public boolean test(CanonicalRate canonicalRate) {
+        LocalDate effectiveFrom = canonicalRate.getEffectiveFrom();
+        LocalDate effectiveUntil = canonicalRate.getEffectiveUntil();
 
         // during rate invalidation end date can be set before start
         if (effectiveFrom == null || effectiveUntil == null || effectiveUntil.isBefore(effectiveFrom)) {

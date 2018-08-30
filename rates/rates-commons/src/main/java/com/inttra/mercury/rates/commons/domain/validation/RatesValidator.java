@@ -34,7 +34,8 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
 
     @Inject
     public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator,
-                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator, ContainerTypeValidator containerTypeValidator, MoneyValidator moneyValidator) {
+                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator,
+                          ContainerTypeValidator containerTypeValidator, MoneyValidator moneyValidator) {
         this.containerTypeValidator = containerTypeValidator;
         this.rateOwnerValidator = rateOwnerValidator;
         this.carrierValidator = carrierValidator;
@@ -60,7 +61,8 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .collect(Collectors.toList());
         }
 
-        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult, destinationResult, containerTypeResult, effectivePeriod);
+        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult,
+                destinationResult, containerTypeResult, effectivePeriod);
         boolean valid = Streams.concat(allResults.stream(), chargesResults.stream())
                 .allMatch(Result::isSuccess);
         if (valid) {

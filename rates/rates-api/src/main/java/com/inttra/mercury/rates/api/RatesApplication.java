@@ -35,6 +35,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiFunction;
 
+import static java.util.Arrays.asList;
+
 public class RatesApplication extends InttraServer<RatesApplicationConfig> {
 
     public static void main(String[] args) throws Exception {
@@ -59,10 +61,10 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<Bundle> getBundles() {
-        return new ArrayList<Bundle>() {{
-            add(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/rates/swagger", "index.html"));
-            add(new RedirectBundle(new PathRedirect("/rates/swagger", "/rates/swagger/index.html?url=/rates/swagger.json")));
-        }};
+        return asList(
+                new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/rates/swagger", "index.html"),
+                new RedirectBundle(new PathRedirect("/rates/swagger", "/rates/swagger/index.html?url=/rates/swagger.json"))
+        );
     }
 
     private static List<ExceptionMapper> getExceptionMappers() {

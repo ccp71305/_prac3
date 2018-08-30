@@ -1,5 +1,7 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
+import com.inttra.mercury.rates.commons.domain.model.RateOwner;
+
 import java.security.Principal;
 
 /**
@@ -8,4 +10,6 @@ import java.security.Principal;
 public interface RateOwnerContextFactory {
 
     RateOwnerContext createContext(Principal userPrincipal);
+
+    RateOwnerContext createContext(RateOwner rateOwner);
 }

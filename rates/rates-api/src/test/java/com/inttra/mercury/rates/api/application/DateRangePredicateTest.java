@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.api.application;
 
 
+import com.inttra.mercury.rates.commons.application.DateRangePredicate;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import org.junit.Test;
 

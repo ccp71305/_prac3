@@ -33,11 +33,11 @@ public class RateKeyFactory {
         return createSearchHashKey(rateOwner.getGlobalParentId(), origin.getUnloCode(), destination.getUnloCode());
     }
 
-    String createSearchRangeKey(CanonicalRate canonicalRate) {
-        return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
-    }
-
     String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode) {
         return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(globalParentId, originUnloCode, destinationUnloCode);
+    }
+
+    String createSearchRangeKey(CanonicalRate canonicalRate) {
+        return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
     }
 }
