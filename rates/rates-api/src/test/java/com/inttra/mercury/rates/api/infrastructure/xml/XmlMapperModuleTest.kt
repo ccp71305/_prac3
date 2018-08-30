@@ -38,116 +38,104 @@ class XmlMapperModuleTest {
         //then
         rates.toJson() shouldBe """
             {
-              "rateItem": [
-                {
-                  "id": "d50b3961-ab3a-4833-905f-e470b0411c3b",
-                  "carrierRateId": "56757557575757",
-                  "contractNumber": "12345",
-                  "amendmentVersion": "2",
-                  "effectiveFrom": "2018-01-01",
-                  "effectiveUntil": "2018-12-31",
-                  "carrier": {
-                    "name": "Mediterian Shipping Company",
-                    "inttraCompanyId": 454545,
-                    "alias": "MSC",
-                    "scac": "MSCU"
-                  },
-                  "rateOwner": {
-                    "name": "Worldwide NVO",
-                    "inttraCompanyId": 4567,
-                    "alias": "ABCD1"
-                  },
-                  "networkParticipantsWithViewRights": {
-                    "party": [
-                      {
-                        "name": "Descartes",
-                        "inttraCompanyId": 34555,
-                        "alias": "DSCRS"
-                      }
-                    ]
-                  },
-                  "serviceName": "TA1",
-                  "tradeLaneName": "EU-NA",
-                  "serviceMode": "PORT_TO_PORT",
-                  "locationFrom": {
-                    "unlocode": "BEANR",
-                    "carrierLocationAlias": "BEANR",
-                    "locationName": "ANTWERPEN, BE"
-                  },
-                  "portOfLoad": {
-                    "unlocode": "BEANR",
-                    "carrierLocationAlias": "BEANR",
-                    "locationName": "ANTWERPEN, BE"
-                  },
-                  "locationTo": {
-                    "unlocode": "USNYC",
-                    "carrierLocationAlias": "USNYC",
-                    "locationName": "NEW YORK, US"
-                  },
-                  "portOfDischarge": {
-                    "unlocode": "USNYC",
-                    "carrierLocationAlias": "USNYC",
-                    "locationName": "NEW YORK, US"
-                  },
-                  "transitTimeInDays": 21,
-                  "baseRate": 2000.0,
-                  "baseRateCurrency": "USD",
-                  "charges": {
-                    "item": [
-                      {
-                        "name": "Bunker Charge",
-                        "code": "BUC",
-                        "cost": 320.0,
-                        "isIncluded": false,
-                        "isApplicable": true,
-                        "currencyCode": "USD"
-                      }
-                    ]
-                  },
-                  "containerType": "22G0",
-                  "commodityCategory": {
-                    "commodityCategoryKind": "FAK",
-                    "includedCommodities": {
-                      "commodity": [
-                        "Boats",
-                        "Clay",
-                        "Cotton"
-                      ]
+                "rateItem": [{
+                    "id": "d50b3961-ab3a-4833-905f-e470b0411c3b",
+                    "carrierRateId": "56757557575757",
+                    "contractNumber": "12345",
+                    "amendmentVersion": "2",
+                    "effectiveFrom": "2018-01-01",
+                    "effectiveUntil": "2018-12-31",
+                    "carrier": {
+                        "name": "Mediterian Shipping Company",
+                        "inttraCompanyId": 454545,
+                        "alias": "MSC",
+                        "scac": "MSCU"
                     },
-                    "excludedCommodities": {
-                      "commodity": [
-                        "Hazardous Fertilizers"
-                      ]
-                    }
-                  },
-                  "dangerousGoodsIndicator": false,
-                  "reeferDryUseIndicator": false,
-                  "isTransshipmentAllowed": false,
-                  "rateBasis": "PER_CONTAINER",
-                  "calculationType": "FIXED",
-                  "comments": "string",
-                  "freeTimeExceptions": {
-                    "item": [
-                      {
-                        "valueInDays": 10,
-                        "type": "DETENTION",
-                        "dayKind": "WORKING",
-                        "location": {
-                          "unlocode": "BEANR"
+                    "rateOwner": {
+                        "name": "Worldwide NVO",
+                        "inttraCompanyId": 4567,
+                        "alias": "ABCD1"
+                    },
+                    "networkParticipantsWithViewRights": {
+                        "party": [{
+                            "name": "Descartes",
+                            "inttraCompanyId": 34555,
+                            "alias": "DSCRS"
+                        }]
+                    },
+                    "serviceName": "TA1",
+                    "tradeLaneName": "EU-NA",
+                    "serviceMode": "PORT_TO_PORT",
+                    "locationFrom": {
+                        "unlocode": "BEANR",
+                        "carrierLocationAlias": "BEANR",
+                        "locationName": "ANTWERPEN, BE"
+                    },
+                    "portOfLoad": {
+                        "unlocode": "BEANR",
+                        "carrierLocationAlias": "BEANR",
+                        "locationName": "ANTWERPEN, BE"
+                    },
+                    "locationTo": {
+                        "unlocode": "USNYC",
+                        "carrierLocationAlias": "USNYC",
+                        "locationName": "NEW YORK, US"
+                    },
+                    "portOfDischarge": {
+                        "unlocode": "USNYC",
+                        "carrierLocationAlias": "USNYC",
+                        "locationName": "NEW YORK, US"
+                    },
+                    "portOfTransshipment": [],
+                    "transitTimeInDays": 21,
+                    "baseRate": 2000.0,
+                    "baseRateCurrency": "USD",
+                    "charges": {
+                        "item": [{
+                            "name": "Bunker Charge",
+                            "code": "BUC",
+                            "cost": 320.0,
+                            "isIncluded": false,
+                            "isApplicable": true,
+                            "currencyCode": "USD"
+                        }]
+                    },
+                    "containerType": "22G0",
+                    "commodityCategory": {
+                        "commodityCategoryKind": "FAK",
+                        "includedCommodities": {
+                            "commodity": ["Boats",
+                            "Clay",
+                            "Cotton"]
                         },
-                        "containerType": "22G0"
-                      }
-                    ]
-                  },
-                  "version": 1,
-                  "naccustomer": {
-                    "name": "Siemex Solutions HQ",
-                    "inttraCompanyId": 4567,
-                    "alias": "SMNX1"
-                  }
-                }
-              ]
-            }
-        """
+                        "excludedCommodities": {
+                            "commodity": ["Hazardous Fertilizers"]
+                        }
+                    },
+                    "dangerousGoodsIndicator": false,
+                    "reeferDryUseIndicator": false,
+                    "isTransshipmentAllowed": false,
+                    "rateBasis": "PER_CONTAINER",
+                    "calculationType": "FIXED",
+                    "comments": "string",
+                    "freeTimeExceptions": {
+                        "item": [{
+                            "valueInDays": 10,
+                            "type": "DETENTION",
+                            "dayKind": "WORKING",
+                            "location": {
+                                "unlocode": "BEANR"
+                            },
+                            "containerType": "22G0"
+                        }]
+                    },
+                    "version": 1,
+                    "naccustomer": {
+                        "name": "Siemex Solutions HQ",
+                        "inttraCompanyId": 4567,
+                        "alias": "SMNX1"
+                    }
+                }]
+            }"""
     }
 }

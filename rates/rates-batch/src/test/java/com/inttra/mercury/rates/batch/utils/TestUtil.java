@@ -1,8 +1,10 @@
 package com.inttra.mercury.rates.batch.utils;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import io.dropwizard.jackson.Jackson;
 import lombok.SneakyThrows;
 
@@ -11,6 +13,12 @@ import java.io.IOException;
 
 public class TestUtil {
     private final static ObjectMapper JSON_MAPPER = Jackson.newObjectMapper();
+
+    static {
+        JSON_MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        JSON_MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
+        JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    }
 
     @SneakyThrows(IOException.class)
     public static JsonNode toTree(String json) {

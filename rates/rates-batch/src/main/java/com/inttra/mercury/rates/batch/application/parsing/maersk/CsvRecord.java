@@ -13,11 +13,9 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 class CsvRecord {
-    @Builder.Default
     private UnresolvedRateKey key = new UnresolvedRateKey();
     private String charge;
     private String rateBasis;
-    @Builder.Default
     private List<CsvContainer> containers = new ArrayList<>();
 }
 
