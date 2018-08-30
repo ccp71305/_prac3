@@ -167,7 +167,9 @@ public class BookingLocator {
                         return null;
                     } else {
                         throw new BookingNotFoundException(CODE_221005, messages.resolveMessage(CODE_221005,
-                                MessageSupport.newELContext("action", input.getBookingStateValue().getEmailTitle(), "shipmentId", shipmentId)),
+                                MessageSupport.newELContext("action",
+                                        input.getBookingStateValue() == null ? "" : input.getBookingStateValue().getEmailTitle(),
+                                        "shipmentId", shipmentId)),
                                 input, null);
                     }
                 } else {
