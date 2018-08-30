@@ -147,7 +147,6 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
-                                log.info("Dropping non-migrated booker {}", customerRequest.getBookerId());
                                 successCallback.accept(message);
                                 continue;
                             }
