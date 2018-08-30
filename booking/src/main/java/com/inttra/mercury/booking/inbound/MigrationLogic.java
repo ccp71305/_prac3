@@ -40,9 +40,9 @@ public class MigrationLogic {
                 return false;
             } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 14) {
                 return true;
-            } else {
-                boolean isRequestWithoutRef = request.getInttraReference() == null && request.getBookingStateValue() == BookingState.REQUEST;
-                return isParticipantMigrated && (isRequestWithoutRef || isBookerShipperExists(request));
+            } else {  /// reference is null
+                boolean isRequest = request.getBookingStateValue() == BookingState.REQUEST;
+                return isParticipantMigrated && (isRequest || isBookerShipperExistsForAmendCancel(request));
             }
         } else {
             log.info("Dropping non-migrated booker {}", request.getBookerId());
@@ -50,10 +50,9 @@ public class MigrationLogic {
         }
     }
 
-    private boolean isBookerShipperExists(BookingRequestContract request) {
+    private boolean isBookerShipperExistsForAmendCancel(BookingRequestContract request) {
 
-        if (request.getInttraReference() == null
-            && (request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)
+        if ((request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)
             && !Strings.isNullOrEmpty(request.getBookerId())
             && !Strings.isNullOrEmpty(request.getShipmentId())) {
 
