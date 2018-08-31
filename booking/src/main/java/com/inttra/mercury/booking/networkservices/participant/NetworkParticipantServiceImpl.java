@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Singleton
@@ -30,11 +33,23 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                                         final NetworkServiceClient client,
-                                         final ParticipantCacheFactory participantCacheFactory) {
+                                         final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        this.companyIdToParticipantCache = participantCacheFactory.createCompanyIdToParticipantCache();
+
+        final NetworkParticipantServiceImpl networkParticipantService = this;
+        this.companyIdToParticipantCache = new ServiceCache<>(CacheBuilder.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES) // Force to expire after 5 min creation
+            .build(new CacheLoader<String, Optional<NetworkParticipant>>() {
+                @Override
+                public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
+                    NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                            .inttraCompanyId(inttraCompanyId)
+                            .build();
+                    final List<NetworkParticipant> networkParticipants = networkParticipantService.getNetworkParticipants(query);
+                    return networkParticipantService.getSingleResult(networkParticipants);
+                }
+            }));
     }
 
     @Override
