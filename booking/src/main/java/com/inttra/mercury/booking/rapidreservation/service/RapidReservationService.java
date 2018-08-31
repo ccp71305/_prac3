@@ -49,8 +49,14 @@ public class RapidReservationService {
             throw  new IllegalArgumentException(String.format("Rapid reservation not found for inttraCompanyId: %s ; name: %s", inttraCompanyId, name));
         }
         else {
-            rrConfig.setRange1(rrConfig.getRange2());
-            rrConfig.setRange2(range);
+            if(rrConfig.getRange2() == null) {
+                rrConfig.setRange2(range);
+            }
+            else {
+                rrConfig.setRange1(rrConfig.getRange2());
+                rrConfig.setRange2(range);
+            }
+
             // Validate RR
             validateRapidReservation(rrConfig, false);
 
