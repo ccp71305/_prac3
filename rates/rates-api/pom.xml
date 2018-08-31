@@ -454,7 +454,7 @@
                             <locations>
                                 <location>com.inttra.mercury.rates.api.resources</location>
                             </locations>
-                            <basePath>/rates-api</basePath>
+                            <basePath>/rates</basePath>
                             <schemes>https</schemes>
                             <info>
                                 <title>RATES API</title>

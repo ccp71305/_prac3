@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.commons.infrastructure;
 
 import java.util.Optional;
 
-public interface  AliasService {
+public interface AliasService {
     Optional<Integer> getCompanyIdByName(String name);
 
     Optional<String> getUnlocCodeByAlias(String unlocCode);

@@ -24,7 +24,7 @@ import java.net.URL;
 @Consumes(MediaType.APPLICATION_JSON)
 @Path("/swagger.json")
 public class StaticSwaggerResource {
-    private static final String SWAGGER_FILENAME = "rates-1.0.json";
+    private static final String SWAGGER_FILENAME = "rates-api-1.0.json";
     private final RatesApplicationConfig ratesApplicationConfig;
 
     @Inject

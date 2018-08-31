@@ -13,7 +13,7 @@ public class MaerskCsvFormatDetectorTest {
     public void shouldDetectByFilenamePattern() {
         //given
         FileStorageItem fileStorageItem = FileStorageItem.builder()
-                .path("Customer Name_Carrier_Route_Commodity_ContractNumber_123.CSV")
+                .originalFileName("Customer Name_Carrier_Route_Commodity_ContractNumber_123.CSV")
                 .build();
 
         //when
@@ -27,7 +27,7 @@ public class MaerskCsvFormatDetectorTest {
     public void shouldDetectByExampleFilename() {
         //given
         FileStorageItem fileStorageItem = FileStorageItem.builder()
-                .path("abc/xyz/AGILITY LOGISTICS_MAEU_E1W_FAK_7720083_1.csv")
+                .originalFileName("abc/xyz/AGILITY LOGISTICS_MAEU_E1W_FAK_7720083_1.csv")
                 .build();
 
         //when
@@ -41,7 +41,7 @@ public class MaerskCsvFormatDetectorTest {
     public void shouldNotSupportNotCsvExtension() {
         //given
         FileStorageItem fileStorageItem = FileStorageItem.builder()
-                .path("abc/xyz/AGILITY LOGISTICS_MAEU_E1W_FAK_7720083_1")
+                .originalFileName("abc/xyz/AGILITY LOGISTICS_MAEU_E1W_FAK_7720083_1")
                 .build();
 
         //when
@@ -55,7 +55,7 @@ public class MaerskCsvFormatDetectorTest {
     public void shouldNotSupportNotMatchingNamePattern() {
         //given
         FileStorageItem fileStorageItem = FileStorageItem.builder()
-                .path("abc/xyz/AGILITY LOGISTICS_E1W_FAK_7720083.csv")
+                .originalFileName("abc/xyz/AGILITY LOGISTICS_E1W_FAK_7720083.csv")
                 .build();
 
         //when

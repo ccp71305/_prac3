@@ -1,0 +1,68 @@
+server:
+  type: default
+  rootPath: /rates/batch
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8070
+  adminConnectors:
+    - type: http
+      port: 8071
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com
+    clientId: ${awsps:/inttra/int/rates/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/int/rates/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: geography
+    uri: https://api-alpha.inttra.com
+  - name: carrier-service
+    uri: https://api-alpha.inttra.com
+  - name: reference-data-service
+    uri: https://api-alpha.inttra.com
+
+fileQueueConfig:
+  queueName: inttra_int_rates_file_queue
+  maxMessages: 1
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
+
+dynamoBackpressureQueueConfig:
+  queueName: inttra_int_rates_dynamo_queue
+  maxMessages: 5
+  visibilityTimeoutSeconds: 300
+  waitTimeSeconds: 20 # valid [0, 20]
+
+dynamoDbOptions:
+  tablesPrefix: inttra_int_rates_
+
+fileStorageConfig:
+  bucket: inttra-int-rates-workspace

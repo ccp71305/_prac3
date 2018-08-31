@@ -5,6 +5,11 @@ import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
+import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchBootstrapModule;
+import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
+import com.inttra.mercury.rates.commons.infrastructure.external.NetworkServicesModule;
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
+import com.inttra.mercury.rates.commons.infrastructure.tenancy.TenancyContextModule;
 import io.dropwizard.Bundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -61,11 +66,15 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
     }
 
     private static List<BiFunction<? super RatesBatchApplicationConfig, Environment, Module>> getModuleGenerators() {
-        return Collections.emptyList();
+        return new ArrayList<>(Collections.singletonList(RatesBatchBootstrapModule::new));
     }
 
     private static List<Module> getGuiceModules() {
         List<Module> modules = new ArrayList<>();
+        modules.add(new DynamoDbModule());
+        modules.add(new AliasModule());
+        modules.add(new NetworkServicesModule());
+        modules.add(new TenancyContextModule());
         return modules;
     }
 
