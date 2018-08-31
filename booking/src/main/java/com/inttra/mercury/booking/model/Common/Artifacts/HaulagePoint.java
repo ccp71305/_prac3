@@ -124,10 +124,10 @@ public class HaulagePoint {
     private String getHaulageLocationTypeDescription(String locationType) {
         return haulageLocationTypes.getString(locationType, Locale.getDefault(), "");
     }
-    
-    public HaulageDate calcEmptyPositioningDate() {
+
+    public HaulageDate calcDate(HaulageDateType haulageDateType) {
     	if (dates != null) {
-    		return dates.stream().filter(x -> x.getDateType().equals(HaulageDateType.EmptyPositioningDate)).findFirst().orElse(null);
+    		return dates.stream().filter(x -> x.getDateType().equals(haulageDateType)).findFirst().orElse(null);
     	}
     	else {
     		return null;

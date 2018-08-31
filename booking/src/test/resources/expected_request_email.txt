@@ -401,6 +401,9 @@ Container Number:  20B0 (Actual)
       EMPTY CONTAINER REQUESTED POSITIONING DATE
          2018-01-04 00:00
 
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         2018-01-04 17:30
+
    --------------------------------------------------
    SHIP FROM
       Company Pass Thru Code:  PASSTHROUGHCODE_iaIEj4
@@ -437,6 +440,9 @@ Container Number:  20B0 (Actual)
 
       REQUESTED DOOR DELIVERY DATE
          2018-01-04 00:00
+
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         2018-01-04 17:30
 
 --------------------------------------------------
 7. PARTIES:

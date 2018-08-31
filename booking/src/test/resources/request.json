@@ -765,6 +765,10 @@
           "dateValue": "20180104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
+        }, {
+          "dateValue": "20180104173000",
+          "dateFormat": "CCYYMMDDHHMMSS",
+          "haulageDateType": "FullPickUpDateTime"
         }
         ]
       }, {
@@ -814,6 +818,10 @@
           "dateValue": "20180104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedDoorDeliveryDate"
+        }, {
+          "dateValue": "20180104173000",
+          "dateFormat": "CCYYMMDDHHMMSS",
+          "haulageDateType": "FullPickUpDateTime"
         }
         ]
       }
