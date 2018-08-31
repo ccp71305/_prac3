@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -32,6 +34,8 @@ public class OptionalValidations {
 	static final String ERROR_201228 = "201228";
 	
 	static final String ERROR_201232 = "201232";
+	
+	static final String ERROR_201233 = "201233";
 	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
@@ -160,31 +164,45 @@ public class OptionalValidations {
 				.orElse(false);
 	}
 
-	@SuppressWarnings("unchecked")
-	@ValidationRuleInfo(ruleName = "emptyPositioningDateRequiredWithShipFromDoor")
-	public List<ValidationError<BookingRequestContract>> emptyPositioningDateRequiredWithShipFromDoor(Contract contract, ValidationContext context) {
+	@ValidationRuleInfo(ruleName = "emptyPositioningDateRequiredWithShipFrom")
+	public List<ValidationError<BookingRequestContract>> emptyPositioningDateRequiredWithShipFrom(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
-			List<Equipment> equipments = request.getEquipments();
-			if (equipments != null) {
-				for (int i = 0, len = equipments.size(); i < len; i++) {
-					Equipment equipment = equipments.get(i);
-					EquipmentHaulage haulage = equipment.getHaulage();
-					if (haulage != null) {
-						List<HaulagePoint> haulagePoints = haulage.getPoints();
-						if (haulagePoints != null) {
-							for (HaulagePoint haulagePoint : haulagePoints) {
-								if (haulagePoint.isShipFrom() && haulagePoint.calcEmptyPositioningDate() == null) {
-									errors.add(ValidationError.builder(messages, ERROR_201232).equipmentLineNumber(i + 1).build());
-								}
+			assessHaulagePoints(request, errors, x -> x.isShipFrom() && x.calcDate(HaulageDateType.EmptyPositioningDate) == null, ERROR_201232);
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "fullPickUpDateTimeRequiredWithShipFrom")
+	public List<ValidationError<BookingRequestContract>> fullPickUpDateTimeRequiredWithShipFrom(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			assessHaulagePoints(request, errors, x -> x.isShipFrom() && x.calcDate(HaulageDateType.FullPickUpDateTime) == null, ERROR_201233);
+		}
+		return errors;
+	}
+	
+	@SuppressWarnings("unchecked")
+	private void assessHaulagePoints(BookingRequestContract request, List<ValidationError<BookingRequestContract>> errors, Predicate<HaulagePoint> p, String errorCode) {
+		List<Equipment> equipments = request.getEquipments();
+		if (equipments != null) {
+			for (int i = 0, len = equipments.size(); i < len; i++) {
+				Equipment equipment = equipments.get(i);
+				EquipmentHaulage haulage = equipment.getHaulage();
+				if (haulage != null) {
+					List<HaulagePoint> haulagePoints = haulage.getPoints();
+					if (haulagePoints != null) {
+						for (HaulagePoint haulagePoint : haulagePoints) {
+							if (p.test(haulagePoint)) {
+								errors.add(ValidationError.builder(messages, errorCode).equipmentLineNumber(i + 1).build());
 							}
 						}
 					}
 				}
 			}
 		}
-		return errors;
 	}
 	
 

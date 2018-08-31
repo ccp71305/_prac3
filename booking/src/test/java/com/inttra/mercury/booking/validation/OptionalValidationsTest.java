@@ -350,16 +350,22 @@ public class OptionalValidationsTest {
 		}
 	}
 	
-	@Test
-	public void testEmptyPositioningDateRequiredWithShipFromValid() {
-		
+	private Equipment newEquipmentWithHaulagePoint(List<HaulageDate> haulageDates) {
 		Equipment equipment0 = new Equipment();
 		EquipmentHaulage haulage0 = new EquipmentHaulage();
 		HaulagePoint point0 = new HaulagePoint(
 				TransactionParty.builder().partyRole(String.valueOf(PartyRole.ShipFrom)).build(),
-				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPositioningDate)));
+				haulageDates);
 		haulage0.setPoints(CollectionSupport.list(point0));
 		equipment0.setHaulage(haulage0);
+		return equipment0;
+	}
+	
+	@Test
+	public void testEmptyPositioningDateRequiredWithShipFromValid() {
+		
+		Equipment equipment0 = newEquipmentWithHaulagePoint(
+				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPositioningDate)));
 		
 		BookingRequestContract contract = new BookingRequestContract();
 		contract.setBookingState(BookingRequestStateType.BookingRequest);
@@ -370,30 +376,40 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations();
 
-		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFromDoor(contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
 	}
-	
+
+	@Test
+	public void testFullPickUpDateTimeRequiredWithShipFromValid() {
+		
+		Equipment equipment0 = newEquipmentWithHaulagePoint(
+				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.FullPickUpDateTime)));
+		
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setEquipments(CollectionSupport.list(equipment0));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+	}
+
 	@Test
 	public void testEmptyPositioningDateRequiredWithShipFromInvalid() {
 		
-		Equipment equipment0 = new Equipment();
-		EquipmentHaulage haulage0 = new EquipmentHaulage();
-		HaulagePoint point0 = new HaulagePoint(
-				TransactionParty.builder().partyRole(String.valueOf(PartyRole.ShipFrom)).build(),
-				Collections.emptyList());
-		haulage0.setPoints(CollectionSupport.list(point0));
-		equipment0.setHaulage(haulage0);
+		Equipment equipment0 = newEquipmentWithHaulagePoint(Collections.emptyList());
 
-		Equipment equipment1 = new Equipment();
-		EquipmentHaulage haulage1 = new EquipmentHaulage();
-		HaulagePoint point1 = new HaulagePoint(
-				TransactionParty.builder().partyRole(String.valueOf(PartyRole.ShipFrom)).build(),
+		Equipment equipment1 = newEquipmentWithHaulagePoint(
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPickupDate)));
-		haulage1.setPoints(CollectionSupport.list(point1));
-		equipment1.setHaulage(haulage1);
 
 		BookingRequestContract contract = new BookingRequestContract();
 		contract.setBookingState(BookingRequestStateType.BookingRequest);
@@ -404,12 +420,35 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations();
 
-		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFromDoor(contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);
 		Assert.assertTrue(errors.stream().allMatch(x -> x.getCode().equals(OptionalValidations.ERROR_201232)));
 	}
 
+	@Test
+	public void testFullPickUpDateTimeRequiredWithShipFromInvalid() {
+		
+		Equipment equipment0 = newEquipmentWithHaulagePoint(Collections.emptyList());
+
+		Equipment equipment1 = newEquipmentWithHaulagePoint(
+				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPickupDate)));
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 2);
+		Assert.assertTrue(errors.stream().allMatch(x -> x.getCode().equals(OptionalValidations.ERROR_201233)));
+	}
 
 }

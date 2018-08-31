@@ -207,8 +207,15 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	}
 	
 	@Test(groups = {"integration"})
+	public void testRequestWithFullPickUpDateTimeRequiredWithShipFromInvalid() throws Exception {
+		testRequestValidAndInvalid("fullPickUpDateTimeRequiredWithShipFrom", 
+				req -> req.getEquipments()
+				.forEach(x -> x.getHaulage().getPoints().forEach(y -> { if (y.isShipFrom()) { y.setDates(null); }})));
+	}
+
+	@Test(groups = {"integration"})
 	public void testRequestWithEmptyPositioningDateRequiredWithShipFromInvalid() throws Exception {
-		testRequestValidAndInvalid("emptyPositioningDateRequiredWithShipFromDoor", 
+		testRequestValidAndInvalid("emptyPositioningDateRequiredWithShipFrom", 
 				req -> req.getEquipments()
 				.forEach(x -> x.getHaulage().getPoints().forEach(y -> { if (y.isShipFrom()) { y.setDates(null); }})));
 	}
