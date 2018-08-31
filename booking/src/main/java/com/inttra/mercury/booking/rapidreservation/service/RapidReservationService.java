@@ -49,15 +49,21 @@ public class RapidReservationService {
             throw  new IllegalArgumentException(String.format("Rapid reservation not found for inttraCompanyId: %s ; name: %s", inttraCompanyId, name));
         }
         else {
-            rrConfig.setRange1(rrConfig.getRange2());
-            rrConfig.setRange2(range);
+            if(rrConfig.getRange2() == null) {
+                rrConfig.setRange2(range);
+            }
+            else {
+                rrConfig.setRange1(rrConfig.getRange2());
+                rrConfig.setRange2(range);
+
+                // if the number is not in Range1 (Previously Range2), reset it null.
+                if(rrConfig.getLastUsedValue() != null && !isNumberInRange(rrConfig.getLastUsedValue(), rrConfig.getRange1())) {
+                    rrConfig.setLastUsedValue(null);
+                }
+            }
+
             // Validate RR
             validateRapidReservation(rrConfig, false);
-
-            // if the number is not in Range1 (Previously Range2), reset it null.
-            if(rrConfig.getLastUsedValue() != null && !isNumberInRange(rrConfig.getLastUsedValue(), rrConfig.getRange1())) {
-                rrConfig.setLastUsedValue(null);
-            }
             if(rrConfig.getAudit() != null) {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
