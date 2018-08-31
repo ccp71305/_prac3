@@ -1,16 +1,10 @@
 package com.inttra.mercury.booking.validation;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import org.apache.commons.lang3.StringUtils;
-
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
@@ -21,6 +15,14 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.StringUtils;
+
 public class OptionalValidations {
 	
 	static final String ERROR_201202 = "201202";
@@ -28,6 +30,8 @@ public class OptionalValidations {
 	static final String ERROR_201229 = "201229";
 	
 	static final String ERROR_201228 = "201228";
+	
+	static final String ERROR_201232 = "201232";
 	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
@@ -155,5 +159,33 @@ public class OptionalValidations {
 				.map(x -> x.getGoodsClassificationType() != null && !StringUtils.isBlank(x.getGoodsClassificationValue()))
 				.orElse(false);
 	}
+
+	@SuppressWarnings("unchecked")
+	@ValidationRuleInfo(ruleName = "emptyPositioningDateRequiredWithShipFromDoor")
+	public List<ValidationError<BookingRequestContract>> emptyPositioningDateRequiredWithShipFromDoor(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			List<Equipment> equipments = request.getEquipments();
+			if (equipments != null) {
+				for (int i = 0, len = equipments.size(); i < len; i++) {
+					Equipment equipment = equipments.get(i);
+					EquipmentHaulage haulage = equipment.getHaulage();
+					if (haulage != null) {
+						List<HaulagePoint> haulagePoints = haulage.getPoints();
+						if (haulagePoints != null) {
+							for (HaulagePoint haulagePoint : haulagePoints) {
+								if (haulagePoint.isShipFrom() && haulagePoint.calcEmptyPositioningDate() == null) {
+									errors.add(ValidationError.builder(messages, ERROR_201232).equipmentLineNumber(i + 1).build());
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		return errors;
+	}
+	
 
 }
