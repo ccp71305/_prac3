@@ -7,6 +7,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.domain.IntegrationProfileFormat;
 import com.inttra.mercury.oceanschedules.domain.IntegrationProfileFormatList;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 
@@ -24,6 +25,18 @@ public class IntegrationProfileFormatClient implements NetworkClientInterface {
 
     public List<IntegrationProfileFormat> getIntegrationProfileFormatList() {
         IntegrationProfileFormatList profileFormatList = client.get(url, null, IntegrationProfileFormatList.class);
+        if (profileFormatList != null) {
+            return profileFormatList.getIntegrationProfileFormats();
+        }
+        return Collections.emptyList();
+    }
+
+    public List<IntegrationProfileFormat> getOSInboundIntegrationProfileFormatList() {
+        final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
+
+        paramsMap.putSingle("archiveFormatType", "323_IFTSAI");
+
+        IntegrationProfileFormatList profileFormatList = client.get(url, paramsMap, IntegrationProfileFormatList.class);
         if (profileFormatList != null) {
             return profileFormatList.getIntegrationProfileFormats();
         }
