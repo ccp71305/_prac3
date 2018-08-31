@@ -1,9 +1,8 @@
-package com.inttra.mercury.oceanschedules.client.integrationProfile;
+package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.NetworkClientInterface;
-import com.inttra.mercury.oceanschedules.client.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.domain.IntegrationProfile;
 import com.inttra.mercury.oceanschedules.domain.IntegrationProfileList;
