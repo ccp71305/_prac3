@@ -93,7 +93,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 "included": true
             }],
             "reeferDryUseIndicator": false,
-            "commodityCategory": "FAK"
+            "commodityCategory": "FAK",
+            "amountOfTransshipments": 0
         }"""
     }
 
