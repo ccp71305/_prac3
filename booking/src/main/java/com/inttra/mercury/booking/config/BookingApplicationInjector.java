@@ -115,7 +115,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
         if (appianWayConfig.isOutboundEnabled()) {
-            int noprocessors = Runtime.getRuntime().availableProcessors();
+            int noprocessors = Runtime.getRuntime().availableProcessors() * 4;
             ExecutorService outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)
                     .maxThreads(noprocessors)
