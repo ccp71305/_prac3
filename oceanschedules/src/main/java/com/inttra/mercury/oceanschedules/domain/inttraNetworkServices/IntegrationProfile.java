@@ -1,9 +1,10 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.domain.inttraNetworkServices;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.oceanschedules.domain.Status;
 import lombok.Data;
 
 import java.util.HashMap;

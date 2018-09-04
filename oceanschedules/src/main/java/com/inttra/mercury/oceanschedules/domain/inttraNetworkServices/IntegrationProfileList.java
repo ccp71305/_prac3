@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.domain.inttraNetworkServices;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;

@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
 
 import com.inttra.mercury.oceanschedules.client.auth.InttraNetworkAuthClient;
 import com.inttra.mercury.oceanschedules.client.auth.Token;
-import com.inttra.mercury.oceanschedules.domain.IntegrationProfile;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfile;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
