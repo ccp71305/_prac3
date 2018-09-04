@@ -2,8 +2,6 @@ package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
 
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfile;
-import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormat;
-import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormatList;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileList;
 import mockit.Deencapsulation;
 import mockit.Expectations;
@@ -46,6 +44,7 @@ public class IntegrationProfileClientTest {
         IntegrationProfile integrationProfile = new IntegrationProfile();
         integrationProfile.setIntegrationProfileId(1);
         integrationProfile.setName("name");
+        integrationProfiles.add(integrationProfile);
         integrationProfileList.setIntegrationProfiles(integrationProfiles);
     }
 

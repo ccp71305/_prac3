@@ -165,6 +165,19 @@ serviceDiscovery:
       headers:
       payload:
       authorizationRequired: true
+    - type: format
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-alpha.inttra.com
+      port:
+      baseUri: /network/message/format
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
   carrierResources:
     - type: schedule
       id: 3
