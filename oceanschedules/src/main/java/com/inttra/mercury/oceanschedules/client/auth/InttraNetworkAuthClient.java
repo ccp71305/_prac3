@@ -16,7 +16,7 @@ import java.util.Map;
 @Slf4j
 public class InttraNetworkAuthClient implements NetworkClientInterface {
     // copied from ResourceType.INTTRA_OAUTH
-    private static final String CONFIG_NAME = "inttra-oauth";
+    private static final String INTTRA_AUTH = "inttra-oauth";
     private static final int RETRY_LIMIT = 4;
 
     private final Client client;
@@ -25,7 +25,7 @@ public class InttraNetworkAuthClient implements NetworkClientInterface {
     private Token token;
 
     @Inject
-    public InttraNetworkAuthClient(Client client, @Named(CONFIG_NAME) ServiceDiscoveryConfig serviceDiscoveryConfig) {
+    public InttraNetworkAuthClient(Client client, @Named(INTTRA_AUTH) ServiceDiscoveryConfig serviceDiscoveryConfig) {
         this.client = client;
         this.token = null;
         this.serviceDiscoveryConfig = serviceDiscoveryConfig;

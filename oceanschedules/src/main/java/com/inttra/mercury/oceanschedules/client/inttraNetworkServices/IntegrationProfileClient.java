@@ -13,13 +13,13 @@ import java.util.List;
 
 @Slf4j
 public class IntegrationProfileClient implements NetworkClientInterface {
-    private static final String CONFIG_NAME = "integration-profile";
+    private static final String INTEGRATION_PROFILE = "integration-profile";
 
     private final NetworkServiceClient client;
     private final String url;
 
     @Inject
-    public IntegrationProfileClient(NetworkServiceClient client, @Named(CONFIG_NAME) ServiceDiscoveryConfig serviceDiscoveryConfig) {
+    public IntegrationProfileClient(NetworkServiceClient client, @Named(INTEGRATION_PROFILE) ServiceDiscoveryConfig serviceDiscoveryConfig) {
         this.client = client;
         this.url = getUrlFromServiceDiscoveryConfig(serviceDiscoveryConfig);
     }
