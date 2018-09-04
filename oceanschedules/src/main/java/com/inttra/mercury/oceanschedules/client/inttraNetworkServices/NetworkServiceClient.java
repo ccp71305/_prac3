@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.client;
+package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.auth.InttraNetworkAuthClient;

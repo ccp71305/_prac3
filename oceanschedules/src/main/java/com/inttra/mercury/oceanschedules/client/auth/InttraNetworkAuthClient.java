@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.client.auth;
 
-import com.google.common.base.Strings;
+import com.inttra.mercury.oceanschedules.client.NetworkClientInterface;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,34 +14,22 @@ import java.util.Map;
 
 @Singleton
 @Slf4j
-public class InttraNetworkAuthClient {
+public class InttraNetworkAuthClient implements NetworkClientInterface {
     // copied from ResourceType.INTTRA_OAUTH
-    private static final String CONFIG_NAME = "inttra-oauth";
+    private static final String INTTRA_AUTH = "inttra-oauth";
     private static final int RETRY_LIMIT = 4;
 
     private final Client client;
-    private final ServiceDiscoveryConfig inttraAuthConfig;
-    private String url;
+    private final ServiceDiscoveryConfig serviceDiscoveryConfig;
+    private final String url;
     private Token token;
 
     @Inject
-    public InttraNetworkAuthClient(Client client, @Named(CONFIG_NAME) ServiceDiscoveryConfig serviceDiscoveryConfig) {
+    public InttraNetworkAuthClient(Client client, @Named(INTTRA_AUTH) ServiceDiscoveryConfig serviceDiscoveryConfig) {
         this.client = client;
         this.token = null;
-        this.url = null;
-        this.inttraAuthConfig = serviceDiscoveryConfig;
-        if (!Strings.isNullOrEmpty(inttraAuthConfig.getProtocol()) &&
-                !Strings.isNullOrEmpty(inttraAuthConfig.getDomain()) &&
-                !Strings.isNullOrEmpty(inttraAuthConfig.getBaseUri())) {
-            url = inttraAuthConfig.getProtocol() + "://" + inttraAuthConfig.getDomain();
-            if (!Strings.isNullOrEmpty(inttraAuthConfig.getPort())) {
-                url = url + ":" + inttraAuthConfig.getPort();
-            }
-            url = url + inttraAuthConfig.getBaseUri();
-            if (!Strings.isNullOrEmpty(inttraAuthConfig.getPath())) {
-                url = url + inttraAuthConfig.getPath();
-            }
-        }
+        this.serviceDiscoveryConfig = serviceDiscoveryConfig;
+        this.url = getUrlFromServiceDiscoveryConfig(this.serviceDiscoveryConfig);
     }
 
     public Token getToken() {
@@ -59,7 +47,7 @@ public class InttraNetworkAuthClient {
                     long start = System.currentTimeMillis();
                     WebTarget target = client.target(url);
                     Invocation.Builder request = target.request();
-                    for (Map.Entry<String, String> header : inttraAuthConfig.getHeaders().entrySet()) {
+                    for (Map.Entry<String, String> header : serviceDiscoveryConfig.getHeaders().entrySet()) {
                         if (header.getKey() != null) {
                             request = request.header(header.getKey(), header.getValue());
                         }

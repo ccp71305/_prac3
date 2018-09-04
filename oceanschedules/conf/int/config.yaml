@@ -139,6 +139,19 @@ serviceDiscovery:
       headers:
       payload:
       authorizationRequired: true
+    - type: integration-profile
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-alpha.inttra.com
+      port:
+      baseUri: /network/participant/integrationProfile
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
   carrierResources:
     - type: schedule
       id: 3
