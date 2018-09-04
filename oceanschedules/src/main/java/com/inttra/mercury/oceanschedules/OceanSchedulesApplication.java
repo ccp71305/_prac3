@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
 import com.inttra.mercury.oceanschedules.module.ClientModule;
-import com.inttra.mercury.oceanschedules.module.SNSModule;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -26,7 +25,6 @@ import io.dropwizard.setup.Environment;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.BiFunction;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -68,7 +66,6 @@ public class OceanSchedulesApplication {
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
-                .guiceModules(new ArrayList<>(Arrays.asList(new SNSModule())))
                 .moduleGenerators(getModuleGenerators(myBatisMapperClasses))
                 .exceptionMappers(exceptionMappers)
                 .build();
