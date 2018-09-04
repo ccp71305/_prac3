@@ -25,7 +25,7 @@ public class IntegrationProfileFormatClient implements NetworkClientInterface {
 
     public List<IntegrationProfileFormat> getIntegrationProfileFormatList() {
         IntegrationProfileFormatList profileFormatList = client.get(url, null, IntegrationProfileFormatList.class);
-        if (profileFormatList != null) {
+        if (profileFormatList != null && profileFormatList.getIntegrationProfileFormats() != null) {
             return profileFormatList.getIntegrationProfileFormats();
         }
         return Collections.emptyList();

@@ -27,7 +27,7 @@ public class IntegrationProfileClient implements NetworkClientInterface {
 
     public List<IntegrationProfile> getIntegrationProfileList() {
         IntegrationProfileList profileList = client.get(url, null, IntegrationProfileList.class);
-        if (profileList != null ) {
+        if (profileList != null && profileList.getIntegrationProfiles() != null ) {
             return profileList.getIntegrationProfiles();
         }
         return Collections.emptyList();
@@ -39,7 +39,7 @@ public class IntegrationProfileClient implements NetworkClientInterface {
         paramsMap.putSingle("networkParticipantId", networkParticipantId);
 
         IntegrationProfileList profileList = client.get(url, paramsMap, IntegrationProfileList.class);
-        if (profileList != null ) {
+        if (profileList != null && profileList.getIntegrationProfiles() != null && profileList.getIntegrationProfiles().size() > 0) {
             return profileList.getIntegrationProfiles().get(0);
         }
         return null;
