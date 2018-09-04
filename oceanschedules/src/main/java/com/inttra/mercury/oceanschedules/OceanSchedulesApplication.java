@@ -9,8 +9,7 @@ import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
-import com.inttra.mercury.oceanschedules.module.ClientModule;
-import com.inttra.mercury.oceanschedules.module.SNSModule;
+import com.inttra.mercury.oceanschedules.module.OceanschedulesModule;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -26,7 +25,6 @@ import io.dropwizard.setup.Environment;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.BiFunction;
 import javax.ws.rs.ext.ExceptionMapper;
@@ -68,7 +66,6 @@ public class OceanSchedulesApplication {
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
-                .guiceModules(new ArrayList<>(Arrays.asList(new SNSModule())))
                 .moduleGenerators(getModuleGenerators(myBatisMapperClasses))
                 .exceptionMappers(exceptionMappers)
                 .build();
@@ -79,7 +76,7 @@ public class OceanSchedulesApplication {
     private static List<BiFunction<? super OceanSchedulesConfig, Environment, Module>> getModuleGenerators(List<Class<?>> myBatisMapperClasses) {
         List<BiFunction<? super OceanSchedulesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
         moduleGenerators.add((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)));
-        moduleGenerators.add((c, e) -> (new ClientModule(c, e)));
+        moduleGenerators.add((c, e) -> (new OceanschedulesModule(c, e)));
         return moduleGenerators;
     }
 

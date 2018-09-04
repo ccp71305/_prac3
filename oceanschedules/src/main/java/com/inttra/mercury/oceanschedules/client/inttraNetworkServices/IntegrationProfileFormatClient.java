@@ -6,10 +6,13 @@ import com.inttra.mercury.oceanschedules.client.NetworkClientInterface;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormat;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormatList;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 
+@Slf4j
 public class IntegrationProfileFormatClient implements NetworkClientInterface {
     private static final String INTEGRATION_PROFILE_FORMAT = "integration-profile-format";
 
@@ -24,7 +27,15 @@ public class IntegrationProfileFormatClient implements NetworkClientInterface {
 
     public List<IntegrationProfileFormat> getIntegrationProfileFormatList() {
         IntegrationProfileFormatList profileFormatList = client.get(url, null, IntegrationProfileFormatList.class);
-        if (profileFormatList != null) {
+        if (profileFormatList != null && profileFormatList.getIntegrationProfileFormats() != null) {
+            return profileFormatList.getIntegrationProfileFormats();
+        }
+        return Collections.emptyList();
+    }
+
+    public List<IntegrationProfileFormat> getFilteredIntegrationProfileFormatList(MultivaluedHashMap<String, Object> paramsMap) {
+        IntegrationProfileFormatList profileFormatList = client.get(url, paramsMap, IntegrationProfileFormatList.class);
+        if (profileFormatList != null && profileFormatList.getIntegrationProfileFormats() != null) {
             return profileFormatList.getIntegrationProfileFormats();
         }
         return Collections.emptyList();

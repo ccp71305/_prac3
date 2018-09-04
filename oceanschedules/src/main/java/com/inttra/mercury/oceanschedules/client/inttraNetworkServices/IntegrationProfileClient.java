@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.Integratio
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileList;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,10 +27,21 @@ public class IntegrationProfileClient implements NetworkClientInterface {
 
     public List<IntegrationProfile> getIntegrationProfileList() {
         IntegrationProfileList profileList = client.get(url, null, IntegrationProfileList.class);
-        if (profileList != null ) {
+        if (profileList != null && profileList.getIntegrationProfiles() != null ) {
             return profileList.getIntegrationProfiles();
         }
         return Collections.emptyList();
     }
 
+    public IntegrationProfile getIntegrationProfileByNetworkParticipant(int networkParticipantId) {
+        final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
+
+        paramsMap.putSingle("networkParticipantId", networkParticipantId);
+
+        IntegrationProfileList profileList = client.get(url, paramsMap, IntegrationProfileList.class);
+        if (profileList != null && profileList.getIntegrationProfiles() != null && profileList.getIntegrationProfiles().size() > 0) {
+            return profileList.getIntegrationProfiles().get(0);
+        }
+        return null;
+    }
 }
