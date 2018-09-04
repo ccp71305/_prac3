@@ -8,9 +8,11 @@ import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -36,6 +38,8 @@ public class OptionalValidations {
 	static final String ERROR_201232 = "201232";
 	
 	static final String ERROR_201233 = "201233";
+	
+	static final String ERROR_201236 = "201236";
 	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
@@ -205,5 +209,21 @@ public class OptionalValidations {
 		}
 	}
 	
+	@ValidationRuleInfo(ruleName = "bookingOfficeRequired")
+	@SuppressWarnings("unchecked")
+	public List<ValidationError<BookingRequestContract>> bookingOfficeRequired(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			Optional<Location> bookingOffice = request.getTransactionLocations()
+					.stream()
+					.filter(x -> x.getLocationType() == LocationType.BookingOffice)
+					.findFirst();
+			if (!bookingOffice.isPresent()) {
+				errors.add(ValidationError.builder(messages, ERROR_201236).build());
+			}
+		}
+		return errors;
+	}
 
 }
