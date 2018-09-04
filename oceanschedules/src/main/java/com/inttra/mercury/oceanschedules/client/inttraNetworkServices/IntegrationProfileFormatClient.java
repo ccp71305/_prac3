@@ -11,13 +11,13 @@ import java.util.Collections;
 import java.util.List;
 
 public class IntegrationProfileFormatClient implements NetworkClientInterface {
-    private static final String CONFIG_NAME = "integration-profile-format";
+    private static final String INTEGRATION_PROFILE_FORMAT = "integration-profile-format";
 
     private final NetworkServiceClient client;
     private final String url;
 
     @Inject
-    public IntegrationProfileFormatClient(NetworkServiceClient client, @Named(CONFIG_NAME) ServiceDiscoveryConfig serviceDiscoveryConfig) {
+    public IntegrationProfileFormatClient(NetworkServiceClient client, @Named(INTEGRATION_PROFILE_FORMAT) ServiceDiscoveryConfig serviceDiscoveryConfig) {
         this.client = client;
         this.url = getUrlFromServiceDiscoveryConfig(serviceDiscoveryConfig);
     }
