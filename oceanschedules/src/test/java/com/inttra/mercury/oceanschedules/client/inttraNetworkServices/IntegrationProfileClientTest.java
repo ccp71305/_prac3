@@ -1,0 +1,73 @@
+package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
+
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfile;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormat;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormatList;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileList;
+import mockit.Deencapsulation;
+import mockit.Expectations;
+import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+
+@RunWith(JMockit.class)
+public class IntegrationProfileClientTest {
+
+    @Mocked
+    NetworkServiceClient networkServiceClient;
+
+    private ServiceDiscoveryConfig integrationProfileConfig = new ServiceDiscoveryConfig();
+    private IntegrationProfileClient integrationProfileClient;
+    private IntegrationProfileList integrationProfileList;
+    private List<IntegrationProfile> integrationProfiles;
+
+    @Before
+    public void setUp() {
+        integrationProfileConfig.setType("integration-profile");
+        integrationProfileConfig.setId("0");
+        integrationProfileConfig.setOwner("inttra");
+        integrationProfileConfig.setMethod("GET");
+        integrationProfileConfig.setProtocol("https");
+        integrationProfileConfig.setDomain("api-alpha.inttra.com");
+        integrationProfileConfig.setBaseUri("/network/participant/integrationProfile");
+        integrationProfileConfig.setAuthorizationRequired(true);
+        integrationProfileClient = new IntegrationProfileClient(networkServiceClient, integrationProfileConfig);
+
+        integrationProfileList = new IntegrationProfileList();
+        integrationProfiles = new ArrayList<>();
+        IntegrationProfile integrationProfile = new IntegrationProfile();
+        integrationProfile.setIntegrationProfileId(1);
+        integrationProfile.setName("name");
+        integrationProfileList.setIntegrationProfiles(integrationProfiles);
+    }
+
+    /**
+     * verify URL is set correctly
+     */
+    @Test
+    public void validUrl() {
+        String expectedUrl = "https://api-alpha.inttra.com/network/participant/integrationProfile";
+        String actualUrl = Deencapsulation.getField(integrationProfileClient, "url");
+        assertEquals(expectedUrl, actualUrl);
+    }
+
+
+    @Test
+    public void getIntegrationProfileFormatList() {
+        String expectedUrl = "https://api-alpha.inttra.com/network/participant/integrationProfile";
+        new Expectations() {{
+            networkServiceClient.get(expectedUrl, null, IntegrationProfileList.class);
+            result = integrationProfileList;
+        }};
+        List<IntegrationProfile> returnedList = integrationProfileClient.getIntegrationProfileList();
+        assertEquals(integrationProfiles, returnedList);
+    }
+}

@@ -1,8 +1,10 @@
 package com.inttra.mercury.oceanschedules.domain.inttraNetworkServices;
 
 import mockit.Deencapsulation;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,6 +16,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(JMockit.class)
 public class IntegrationProfileFormatTest {
 
     private IntegrationProfileFormat integrationProfileFormat;
