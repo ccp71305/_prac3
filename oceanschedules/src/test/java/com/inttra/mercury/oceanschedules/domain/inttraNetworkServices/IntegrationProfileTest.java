@@ -1,5 +1,6 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.domain.inttraNetworkServices;
 
+import com.inttra.mercury.oceanschedules.domain.Status;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;

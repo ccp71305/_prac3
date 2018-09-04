@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.NetworkClientInterface;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.domain.IntegrationProfileFormat;
-import com.inttra.mercury.oceanschedules.domain.IntegrationProfileFormatList;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormat;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormatList;
 
 import java.util.Collections;
 import java.util.List;

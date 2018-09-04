@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.domain.inttraNetworkServices;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -7,24 +7,20 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
-public class IntegrationProfileFormat {
+public class IntegrationProfileFormatAttribute {
 
-    public Integer integrationProfileFormatId;
-    public Integer integrationProfileId;
-    public Integer formatId;
-    public String transformer;
-    public boolean active;
+    private Integer integrationProfileFormatAttributeId;
+    private String code;
+    private String value;
     private String createdBy;
     private String createdDateUtc;
     private String lastModifiedBy;
     private String lastModifiedByDateUtc;
 
-    public List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes = null;
 
     @JsonIgnore
     private Map<String, Object> additionalProperties = new HashMap<>();

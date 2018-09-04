@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.domain.inttraNetworkServices;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -12,19 +12,19 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
-public class IntegrationProfile {
+public class IntegrationProfileFormat {
 
-    private Integer integrationProfileId;
-    private String networkParticipantId;
-    private String name;
-    private String integrationProtocolCode;
-    private List<IntegrationProfileAttribute> integrationProfileAttributes = null;
-    private Status status;
+    public Integer integrationProfileFormatId;
+    public Integer integrationProfileId;
+    public Integer formatId;
+    public String transformer;
+    public boolean active;
     private String createdBy;
     private String createdDateUtc;
     private String lastModifiedBy;
     private String lastModifiedByDateUtc;
-    private String version;
+
+    public List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes = null;
 
     @JsonIgnore
     private Map<String, Object> additionalProperties = new HashMap<>();
