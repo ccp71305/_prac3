@@ -9,7 +9,7 @@ import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
-import com.inttra.mercury.oceanschedules.module.ClientModule;
+import com.inttra.mercury.oceanschedules.module.OceanschedulesModule;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -76,7 +76,7 @@ public class OceanSchedulesApplication {
     private static List<BiFunction<? super OceanSchedulesConfig, Environment, Module>> getModuleGenerators(List<Class<?>> myBatisMapperClasses) {
         List<BiFunction<? super OceanSchedulesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
         moduleGenerators.add((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)));
-        moduleGenerators.add((c, e) -> (new ClientModule(c, e)));
+        moduleGenerators.add((c, e) -> (new OceanschedulesModule(c, e)));
         return moduleGenerators;
     }
 

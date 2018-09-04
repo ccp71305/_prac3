@@ -9,11 +9,11 @@ import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import io.dropwizard.setup.Environment;
 
-public class ClientModule  extends AbstractModule {
+public class OceanschedulesModule  extends AbstractModule {
     private final OceanSchedulesConfig configuration;
     private final Environment environment;
 
-    public ClientModule(OceanSchedulesConfig configuration, Environment environment) {
+    public OceanschedulesModule(OceanSchedulesConfig configuration, Environment environment) {
         this.configuration = configuration;
         this.environment = environment;
     }
