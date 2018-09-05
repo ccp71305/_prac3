@@ -124,7 +124,7 @@ public class BookingApplicationInjector extends AbstractModule {
                     .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                     .build();
             bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
-            bind(OutboundService.class).to(OutboundServiceImpl.class);
+            bind(OutboundService.class).to(DummyOutboundService.class);
         	bind(EventPublisher.class).to(SNSEventPublisher.class);
         	
         } else {

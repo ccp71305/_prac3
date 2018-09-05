@@ -6,7 +6,7 @@ execution:
 
 scenarios:
   bkreq:
-    requests:        
+    requests:
       - url: http://localhost:8080/booking/request
         method: POST
         label: booking-request
