@@ -117,43 +117,51 @@ public class SearchResource {
 	@Timed
 	private SearchResponse newSearchResponse(SearchResult result, long from) {
 		
-		SearchResultSummary summary = null;
+		if (result != null) {
 
-		if (result.getTotal() > 0) {
-			
-			summary = new SearchResultSummary(); // only return when results found
+			SearchResultSummary summary = null;
 
-			MetricAggregation aggregations = result.getAggregations();
+			if (result.getTotal() > 0) {
 
-			summary.setState(aggregations.getTermsAggregation(Searcher.STATE_AGGREGATION_NAME)
-					.getBuckets()
-					.stream()
-					.map(x -> new SearchResultSummaryEntry(x))
-					.collect(Collectors.toList()));
+				summary = new SearchResultSummary(); // only return when results found
 
-			summary.setCarrierId(aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
-					.getBuckets()
-					.stream()
-					.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
-					.collect(Collectors.toList()));
+				MetricAggregation aggregations = result.getAggregations();
 
-			summary.setLastModifiedDateUtc(aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME)
-					.getBuckets()
-					.stream()
-					.map(x -> new SearchResultSummaryEntry(x, Searcher.calcDateRangeExpression(x.getKey()), x.getKeyAsString()))
-					.collect(Collectors.toList()));
-			
-			summary.setCreatedBy(aggregations.getTermsAggregation(Searcher.CREATED_BY_AGGREGATION_NAME)
-					.getBuckets()
-					.stream()
-					.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
-					.collect(Collectors.toList()));
-			
+				summary.setState(aggregations.getTermsAggregation(Searcher.STATE_AGGREGATION_NAME)
+						.getBuckets()
+						.stream()
+						.map(x -> new SearchResultSummaryEntry(x))
+						.collect(Collectors.toList()));
+
+				summary.setCarrierId(aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
+						.getBuckets()
+						.stream()
+						.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
+						.collect(Collectors.toList()));
+
+				summary.setLastModifiedDateUtc(aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME)
+						.getBuckets()
+						.stream()
+						.map(x -> new SearchResultSummaryEntry(x, Searcher.calcDateRangeExpression(x.getKey()), x.getKeyAsString()))
+						.collect(Collectors.toList()));
+
+				summary.setCreatedBy(aggregations.getTermsAggregation(Searcher.CREATED_BY_AGGREGATION_NAME)
+						.getBuckets()
+						.stream()
+						.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
+						.collect(Collectors.toList()));
+
+			}
+
+			List<String> source = result.getSourceAsStringList();
+
+			return new SearchResponse(from, result.getTotal(), source.size(), summary, result.getSourceAsString());
+		
 		}
-		
-		List<String> source = result.getSourceAsStringList();
-		
-		return new SearchResponse(from, result.getTotal(), source.size(), summary, result.getSourceAsString());
+		else {
+			
+			return new SearchResponse(from, 0, 0, null, "[]");
+		}
 	}
 
 }
