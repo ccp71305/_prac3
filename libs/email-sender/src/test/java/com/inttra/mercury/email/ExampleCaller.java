@@ -4,11 +4,14 @@ import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClient;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.email.service.RawEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -19,8 +22,9 @@ public class ExampleCaller {
     AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClient.builder()
         .build();
     SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
+    RawEmailSender rawEmailSender = new RawEmailSender(amazonSimpleEmailService);
     EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
-    TemplateEmailSender templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
+    TemplateEmailSender templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, rawEmailSender, emailTemplatesLoader);
 
     public ExampleCaller() throws Exception {
     }
@@ -43,7 +47,11 @@ public class ExampleCaller {
 
         vars.put("friends", Arrays.asList(jacky, jet, bruce));
 
-        templateEmailSender.sendTemplateEmail("ExampleTemplate", "xin.wang@inttra.com", "xin", vars);
+        List<String> s = new ArrayList<>();
+        s.add("xin.wang@inttra.com");
+        s.add("wangxin_85@hotmail.com");
+
+        templateEmailSender.sendTemplateEmail("ExampleTemplate", s, vars);
     }
 
 //    public static void main(String[] args) throws Exception {

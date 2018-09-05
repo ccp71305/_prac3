@@ -9,8 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class EmailContent {
 
-    protected String toEmail;
-    protected String toName;
+    protected String[] toEmail;
     protected String source; // Example: Sender Name <sender@example.com>
     protected String subject;
     protected String contentHtml;

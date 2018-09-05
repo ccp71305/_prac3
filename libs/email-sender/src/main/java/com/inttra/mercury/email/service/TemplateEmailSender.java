@@ -13,9 +13,9 @@ public interface TemplateEmailSender {
                                       Map<String, Object> vars);
 
     /**
-     * Send same email one for each recipient
+     * Send same email one for each recipient using bulk send
      */
-    List<EmailSendResult> sendTemplateEmail(String templateName,
+    EmailSendResult sendTemplateEmail(String templateName,
                                       List<String> toEmails,
                                       Map<String, Object> vars);
 

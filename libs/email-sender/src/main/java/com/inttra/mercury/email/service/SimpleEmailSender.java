@@ -19,11 +19,10 @@ import java.io.UnsupportedEncodingException;
 
 @Slf4j
 @Singleton
+@Deprecated
 public class SimpleEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;
-
-    // TODO : blacklist
 
     @Inject
     public SimpleEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
@@ -32,6 +31,12 @@ public class SimpleEmailSender {
 
     public EmailSendResult sendEmail(EmailContent content) {
         log.info("Subject Line: {}", content.getSubject());
+        if (content.getToEmail() == null || content.getToEmail().length == 0) {
+            log.error("No email recipient is set");
+            return null;
+        }
+
+        String toEmail = content.getToEmail()[0];
         Body body = new Body();
         if (content.getContentHtml() != null) {
             body.withHtml(new Content().withData(content.getContentHtml()));
@@ -42,7 +47,7 @@ public class SimpleEmailSender {
         SendEmailRequest request = new SendEmailRequest()
             .withSource(content.getSource())
             .withDestination(new Destination()
-                .withToAddresses(new String[]{toAddress(content.getToEmail(), content.getToName())}))
+                .withToAddresses(new String[]{toAddress(toEmail, null)}))
             .withMessage(new Message()
                 .withSubject(new Content().withData(replaceLinebreak(content.getSubject())))
                 .withBody(body));
@@ -50,11 +55,10 @@ public class SimpleEmailSender {
         try {
             String messageId = amazonSimpleEmailService.sendEmail(request).getMessageId();
             log.info("Sent email to {} from {} with id {}", content.getToEmail(), content.getSource(), messageId);
-            return EmailSendResult.builder().messageId(messageId).emailAddress(content.getToEmail()).build();
+            return EmailSendResult.builder().messageId(messageId).emailAddress(toEmail).build();
         } catch (RuntimeException e) {
-            // TODO : error handling
             log.error("Unable to send email: ", e);
-            return EmailSendResult.builder().emailAddress(Strings.nullToEmpty(content.getToEmail()))
+            return EmailSendResult.builder().emailAddress(Strings.nullToEmpty(toEmail))
                 .exception(e).build();
         }
     }
