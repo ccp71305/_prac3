@@ -3,9 +3,10 @@ execution:
   ramp-up: 5s
   hold-for: 2m
   scenario: bkreq
+
 scenarios:
   bkreq:
-    requests:
+    requests:        
       - url: http://localhost:8080/booking/request
         method: POST
         label: booking-request
