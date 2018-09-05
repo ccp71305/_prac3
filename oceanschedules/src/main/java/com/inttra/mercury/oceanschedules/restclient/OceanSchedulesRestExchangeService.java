@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.restclient;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.exception.MercurySecurityException.MER_SEC_EX;
@@ -12,6 +13,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.ResourceType;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.HttpMethod;
@@ -50,7 +52,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
 
     @Inject
     public OceanSchedulesRestExchangeService(Client client,
-            AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
+                                             AuthorizationService authorizationService, OceanSchedulesConfig oceanSchedulesConfig) {
         this.authorizationService = authorizationService;
         client.register(authorizationService.getElasticSearchAuthorizationFilter());
         this.client = client;
@@ -80,7 +82,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> doPerformRestRequestWithRetry(ServiceDiscoveryConfig serviceDiscoveryRTO,
-            Class<T> responseClass) {
+                                                      Class<T> responseClass) {
         for (int r = 0; r <= retryCount; r++) {
             try {
                 if (serviceDiscoveryRTO.isAuthorizationRequired() && !SCHEDULE_TYPE.equals(
@@ -138,7 +140,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> doPerformRestRequest(ServiceDiscoveryConfig serviceDiscoveryRTO,
-            Class<T> responseClass) {
+                                             Class<T> responseClass) {
         WebTarget webTarget = buildWebTarget(serviceDiscoveryRTO);
         if (webTarget == null) {
             throw new MercuryOSServiceException(
@@ -175,7 +177,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleRestRequest(String httpMethod, WebTarget webTarget,
-            Map<String, String> headers, Object payload, Class<T> responseClass) {
+                                          Map<String, String> headers, Object payload, Class<T> responseClass) {
         if (httpMethod == null) {
             log.error("Request details not provided to perform request");
             throw new MercuryOSServiceException(
@@ -196,7 +198,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
                                 MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_UNKNOWN_METHOD_REQUEST);
                 }
             } catch (ProcessingException | IllegalStateException pex) {
-                log.error("Rest client exception", pex);
+                log.error("handleRestRequest-> {}", FunctionUtils.throwableToString(pex));
                 throw new MercuryOSServiceException(
                         MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_REQUEST_FAILURE);
             }
@@ -204,7 +206,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleGetRequest(WebTarget webTarget, Map<String, String> headers,
-            Class<T> responseClass) {
+                                         Class<T> responseClass) {
         Invocation.Builder request = buildGetRequest(webTarget, headers);
         Response responseEntity = performGetRequest(request);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -214,7 +216,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handlePostRequest(WebTarget webTarget, Map<String, String> headers,
-            Object payload, Class<T> responseClass) {
+                                          Object payload, Class<T> responseClass) {
         Invocation.Builder request = buildPostRequest(webTarget, headers);
         Response responseEntity = performPostRequest(request, payload);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -224,7 +226,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handlePutRequest(WebTarget webTarget, Map<String, String> headers,
-            Object payload, Class<T> responseClass) {
+                                         Object payload, Class<T> responseClass) {
         Invocation.Builder request = buildPutRequest(webTarget, headers);
         Response responseEntity = performPutRequest(request, payload);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -234,7 +236,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
     }
 
     private <T> List<T> handleDeleteRequest(WebTarget webTarget, Map<String, String> headers,
-            Class<T> responseClass) {
+                                            Class<T> responseClass) {
         Invocation.Builder request = buildDeleteRequest(webTarget, headers);
         Response responseEntity = performDeleteRequest(request);
         restClientErrorResolver.checkErrorResponse(responseEntity);
@@ -295,7 +297,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         try {
             return request.get(Response.class);
         } catch (ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performGetRequest-> {}", FunctionUtils.throwableToString(ex));
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -306,7 +308,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             return request.post(Entity.json((String) OBJECT_MAPPER.writeValueAsString(payload)),
                     Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performPostRequest-> {}", FunctionUtils.throwableToString(ex));
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
@@ -317,7 +319,7 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
             return request.put(Entity.entity(OBJECT_MAPPER.writeValueAsString(payload),
                     MediaType.APPLICATION_JSON), Response.class);
         } catch (JsonProcessingException | ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performPutRequest-> {}", FunctionUtils.throwableToString(ex));
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_PUT_FAILURE);
         }
@@ -327,9 +329,45 @@ public class OceanSchedulesRestExchangeService implements RestExchangeService {
         try {
             return request.delete(Response.class);
         } catch (ProcessingException ex) {
-            log.error("Rest client exception ", ex);
+            log.error("performDeleteRequest-> {}", FunctionUtils.throwableToString(ex));
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.REST_CLIENT_POST_FAILURE);
         }
+    }
+
+    /**
+     * Converts a serviceConfig object to a Request URL, as a string
+     * @param serviceConfig - Service API configuration
+     * @return String
+     */
+    public String convertServiceConfigToRequestString(ServiceDiscoveryConfig serviceConfig) {
+        if (serviceConfig == null) {
+            return "MISSING API CONFIGURATION";
+        }
+        StringBuilder sb = new StringBuilder(256);
+        sb.append(serviceConfig.getProtocol())
+                .append("://")
+                .append(serviceConfig.getDomain());
+        if (!Strings.isNullOrEmpty(serviceConfig.getPort())) {
+            sb.append(":").append(serviceConfig.getPort());
+        }
+        sb.append(serviceConfig.getBaseUri());
+        if (!Strings.isNullOrEmpty(serviceConfig.getPath())) {
+            sb.append(serviceConfig.getPath());
+        }
+        Map<String, Object> queryParameters = serviceConfig.getQueryParams();
+        if (null != queryParameters) {
+            sb.append("?");
+            for (Map.Entry queryParam : queryParameters.entrySet()) {
+                sb.append(queryParam.getKey().toString())
+                        .append("=")
+                        .append(queryParam.getValue())
+                        .append("&");
+            }
+            if (sb.length() > 1) {
+                sb.setLength(sb.length() - 1);
+            }
+        }
+        return sb.toString();
     }
 }

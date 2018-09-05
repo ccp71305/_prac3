@@ -3,7 +3,6 @@ package com.inttra.mercury.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.dropwizard.Configuration;
 import io.dropwizard.client.JerseyClientConfiguration;
-import io.dropwizard.db.DataSourceFactory;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -22,7 +21,7 @@ public class ApplicationConfiguration extends Configuration {
     @JsonProperty("securityResources")
     private SecurityResources securityResources;
 
-    private PartnerDetails partnerDetails;
+    private List<PartnerDetail> partnerDetails;
 
     @Valid
     @JsonProperty
@@ -46,14 +45,6 @@ public class ApplicationConfiguration extends Configuration {
         this.securityResources = securityResources;
     }
 
-    public PartnerDetails getPartnerDetails() {
-        return partnerDetails;
-    }
-
-    public void setPartnerDetails(PartnerDetails partnerDetails) {
-        this.partnerDetails = partnerDetails;
-    }
-
     public List<ServiceDefinition> getServiceDefinitions() {
         return serviceDefinitions;
     }
@@ -62,20 +53,7 @@ public class ApplicationConfiguration extends Configuration {
         this.serviceDefinitions = serviceDefinitions;
     }
 
-    //TODO: This needs to go when Auth is separated
-
-    @JsonProperty("oktaConfig")
-    private OktaConfig oktaConfig;
-
     private MailConfig mailConfig;
-
-    public OktaConfig getOktaConfig() {
-        return oktaConfig;
-    }
-
-    public void setOktaConfig(OktaConfig oktaConfig) {
-        this.oktaConfig = oktaConfig;
-    }
 
     public MailConfig getMailConfig() {
         return mailConfig;
@@ -85,4 +63,11 @@ public class ApplicationConfiguration extends Configuration {
         this.mailConfig = mailConfig;
     }
 
+    public List<PartnerDetail> getPartnerDetails() {
+        return partnerDetails;
+    }
+
+    public void setPartnerDetails(List<PartnerDetail> partnerDetails) {
+        this.partnerDetails = partnerDetails;
+    }
 }

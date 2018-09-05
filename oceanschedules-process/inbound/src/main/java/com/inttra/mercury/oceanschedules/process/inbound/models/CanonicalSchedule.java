@@ -1,0 +1,33 @@
+package com.inttra.mercury.oceanschedules.process.inbound.models;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/**
+ * Holds a Canonical Schedule Object POJO
+ */
+@Getter
+@Setter
+@NoArgsConstructor
+public class CanonicalSchedule implements Serializable {
+
+    private LocalDateTime interchangeTimestamp;
+    private String actionType;
+    private LocalDateTime documentTimestamp;
+    private String scacCode;
+    private Integer networkParticipantId;
+    private Integer carrierId;
+    private String companyName;
+    private String conveyanceReferenceNumber;
+    private String vesselOwner;
+    private String lloydsNumber;
+    private String vesselName;
+    private String voyageNumber;
+    private String alternateVoyageNumber;
+    private String serviceName;
+    private List<Port> ports;
+}

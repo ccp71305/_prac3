@@ -1,0 +1,534 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+BOOKING AMENDMENT
+--------------------------------------------------
+The following Booking Amendment was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Provided Via:  INTTRA Web
+
+Carrier/NVOCC/Booking Agent:  QATest-Booking-Carrier2 QATest-Booking-Carrier2
+
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CUSTOMER CHANGE SUMMARY
+   Not Provided
+
+BOOKING OFFICE
+    Not Provided
+
+PLACE OF RECEIPT
+    City:  AEDAS/AEDAS_CITY_gepRaqP
+    Country:  AE/AEDAS_CNTRY_NAME
+
+    EARLIEST DEPARTURE DATE
+       2018-01-04
+
+PLACE OF DELIVERY
+    City:  ADCAN/CITY_gepRaqP
+    Country:  DE/TEST_CNTRY_NAME
+
+    LATEST DELIVERY DATE
+       2018-01-08
+
+BOOKER
+    Company:  999999/QATest-Booking-Booker1
+    Postal Code:  POSTALCODE_dQ
+    Country Code:  DE
+    Country Name:  TEST_CNTRY_NAME
+
+    BOOKER INFORMATION CONTACT
+       Not Provided
+
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+Move Type:  Door To Port
+Customer Transaction Assembled Date:  2018-01-08
+NVOCC Filing US Customs AMS:  FILE
+
+CUSTOMER PREFERENCES
+   Customer to Perform AMS Filing
+
+CUSTOMER COMMENTS
+   _2VpgLla
+   _0ep3PAte0
+
+--------------------------------------------------
+PLACE OF RECEIPT
+   UNLOC:  AEDAS
+   Name:  AEDAS_CITY_gepRaqP
+   Country Code:  AE
+   Subdivision Name:  AEDAS_SUBDIVISION_SjKtkVfK
+
+   EARLIEST DEPARTURE DATE
+      2018-01-04
+
+--------------------------------------------------
+PLACE OF DELIVERY
+   UNLOC:  ADCAN
+   Name:  CITY_gepRaqP
+   Country Code:  DE
+   Subdivision Name:  SUBDIVISION_SjKtkVfK
+
+   LATEST DELIVERY DATE
+      2018-01-08
+
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+Contract Number:  NUMBER_123
+   Issue Date:  2018-04-20
+   Expiry Date:  2019-10-28
+
+--------------------------------------------------
+SHIPPER'S REFERENCE NUMBER(S)
+NUMBER_234
+
+
+--------------------------------------------------
+4. TRANSPORT PLAN DETAILS:
+--------------------------------------------------
+Not Provided
+
+--------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+OUTER PACK 1 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  2888
+   Package Type:  TYPEVALUE_12345
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 1):
+   --------------------------------------------------
+   GOODSDESCRIPTION_kh4oRzSpo
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  617.094 Pounds
+   Gross Volume:  504.3678 CubicFeet
+   Export License Number:  VALUE_aY2lPWm
+      Issue Date:  2018-04-20
+      Expiry Date:  2019-10-28
+   SKU Number:  VALUE_KBwOD9uFR
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  863.61046897852 Feet
+      Cargo Width:  545.76940348122 Feet
+      Cargo Height:  348.72886982739 Feet
+
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_F7YV48WSZ (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  4601
+      Cargo Weight (Excluding Tare):  669.526 Pounds
+      Gross Volume:  45.3454 CubicFeet
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  3334
+      Cargo Weight (Excluding Tare):  752.234 Pounds
+      Gross Volume:  489.3454 CubicFeet
+
+--------------------------------------------------
+OUTER PACK 2 DETAILS:
+--------------------------------------------------
+   Cargo Item:  2
+   Number of Packages:  5690
+   Package Type:  TYPEVALUE_12345
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 2):
+   --------------------------------------------------
+   GOODSDESCRIPTION_myKOrRPX
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  152.319 Pounds
+   Gross Volume:  208.3454 CubicFeet
+   Vehicle Identification Number(s):  VALUE_PHcOt
+   Export License Number:  VALUE_C0wDiekax
+      Issue Date:  2018-04-20
+      Expiry Date:  2019-10-28
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  232.31989892135 Meter
+      Cargo Width:  251.21209229183 Feet
+      Cargo Height:  334.12309783238 Meter
+
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_DVAGNI (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  1957
+      Cargo Weight (Excluding Tare):  273.436 Kilograms
+      Gross Volume:  216.3454 CubicMeters
+   --------------------------------------------------
+   EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  4984
+      Cargo Weight (Excluding Tare):  772.785 Pounds
+      Gross Volume:  506.3454 CubicFeet
+
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+Container Number:  20A0 (Actual)
+--------------------------------------------------
+   Size/Type Code:  20A0
+   Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
+
+   Number of Containers:  1
+   Net Weight:  17.9131125861565 Pounds
+   Net Volume:  294.3454 CubicMeters
+   Equipment Supplier:  Shipper Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  278.64716958216 Feet
+      Excess Width:  579.29093637114 Meter
+      Excess Height:  267.89473997747 Meter
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Below Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+      Equipment Substituted
+
+   ADDITIONAL CONTAINER REFERENCES
+      Customer Load Reference(s):  EQUIPMENTREFERENCEVALUE_t4IvHNf6
+      Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_9mzatk
+
+   CONTAINER COMMENTS
+   _ZAzZu2wi
+   _vlt4Soj7D
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_Ktcq5N
+      Company Name:  PARTYNAME_4IrvOi8
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_8YPULpAkf
+         UNSTRUCTUREDADDRESS02_IeDmlAF5
+         UNSTRUCTUREDADDRESS03_4iVfuiY
+         UNSTRUCTUREDADDRESS04_iEkPO
+         STREET01_C6gPwU
+         STREET02_2GlDr
+
+      City:  CITY_ZLy5F
+      State:  STATE_p7WO55
+      Postal Code:  POSTALCODE_BM
+      Country Code:  DE
+
+      EMPTY CONTAINER PICK-UP CONTACT
+
+         Name:  NAME_z65nmmAG
+         Email Address:  _amVdttF, _zl5XVKNlt
+         Phone Number:  _skuDMJ, _HpVTvKP
+         Fax Number:  _GTyOzSLj, _N0xPbX0hB
+
+         Name:  NAME_MdHbR9hD8
+         Email Address:  _HUGTAmai, _e5XZLo8A
+         Phone Number:  _byTUbap, _gZGPhAvP
+         Fax Number:  _xdGA4XP, _LwfA6
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         2018-01-04 00:00
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-04 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  PASSTHROUGHCODE_AfWHYpWal
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_oKEjl
+      Company Name:  PARTYNAME_YcXlO
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_AiS1p
+         UNSTRUCTUREDADDRESS02_xhdf9L0
+         UNSTRUCTUREDADDRESS03_s3T26jfrX
+         UNSTRUCTUREDADDRESS04_OrKyWP3w
+         STREET01_9quBFY
+         STREET02_f7Hfs
+
+      City:  CITY_QQ1nelW
+      State:  STATE_5Dd7s
+      Postal Code:  POSTALCODE_7n
+      Country Code:  DE
+
+      SHIP TO CONTACT
+
+         Name:  NAME_2acp1h
+         Email Address:  _wqYrD3c, _HQ4GF
+         Phone Number:  _RdhzVR8, _GrHa3Nh
+         Fax Number:  _Q6CtHKeip, _aWwQWs
+
+         Name:  NAME_zx0GM
+         Email Address:  _wxCpBMn, _8TsPHzp6O
+         Phone Number:  _w8wEn, _ccg914
+         Fax Number:  _BOFKgr5Mg, _tDpwmXw
+
+      REQUESTED POSITION STOP-OFF DATE
+         2018-01-04 00:00
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-04 00:00
+
+--------------------------------------------------
+Container Number:  20B0 (Actual)
+--------------------------------------------------
+   Size/Type Code:  20B0
+   Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
+
+   Number of Containers:  1
+   Net Weight:  477.283 Kilograms
+   Net Volume:  7.3454 CubicMeters
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Merchant haulage at Origin, Carrier haulage at Destination (MC)
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  6.7897411239068 Meter
+      Excess Width:  650.27393253072 Feet
+      Excess Height:  229.5485525894 Feet
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Above Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+      Equipment Substituted
+
+   ADDITIONAL CONTAINER REFERENCES
+      Unique Consignment Number:  EQUIPMENTREFERENCEVALUE_9i453u
+      Canadian Cargo Control Number:  EQUIPMENTREFERENCEVALUE_Td6Bj
+
+   CONTAINER COMMENTS
+   _l3gfvC
+   _KIEDx
+
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_gaYPPGke
+      Company Name:  PARTYNAME_E84XkXW
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_PI9Dhh
+         UNSTRUCTUREDADDRESS02_PP1qNjuz
+         UNSTRUCTUREDADDRESS03_7qz03pJ
+         UNSTRUCTUREDADDRESS04_8hWeKu4R
+         STREET01_ZusooFJ
+         STREET02_EoVgW04
+
+      City:  CITY_YDM8E
+      State:  STATE_WX7XJild
+      Postal Code:  POSTALCODE_5W
+      Country Code:  DE
+
+      INTERMEDIATE EXPORT STOP OFF CONTACT
+
+         Name:  NAME_r5zKu0vt
+         Email Address:  _Zee1pxeQ, _zTNwPuUvR
+         Phone Number:  _W8JoQkp, _DCMLGLbx
+         Fax Number:  _xJHCr, _nE86WIva
+
+         Name:  NAME_QjBHSTQ
+         Email Address:  _OmSSAwL, _wz5tBYVJe
+         Phone Number:  _2WcSKA, _l7qlf
+         Fax Number:  _p3eN1Xqx, _4TSOL
+
+      FULL CONTAINER REQUESTED PICK-UP DATE
+         2018-01-04 00:00
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-04 00:00
+
+   --------------------------------------------------
+   SHIP FROM
+      Company Pass Thru Code:  PASSTHROUGHCODE_iaIEj4
+      Company ID (INTTRA):  PARTYINTTRACOMPANYID_z5dm36Ou
+      Company Name:  PARTYNAME_3vl7fXvCO
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_RZXRfaP
+         UNSTRUCTUREDADDRESS02_1Mfw7
+         UNSTRUCTUREDADDRESS03_JESStJQ
+         UNSTRUCTUREDADDRESS04_zX7l4
+         STREET01_o5xL80
+         STREET02_VTRfNrIz
+
+      City:  CITY_HQL0b
+      State:  STATE_OMsslt
+      Postal Code:  POSTALCODE_IC
+      Country Code:  DE
+
+      SHIP FROM CONTACT
+
+         Name:  NAME_FfpSyH
+         Email Address:  _f6OwP, _FRLH43N8
+         Phone Number:  _CFHWUhI, _9ilZgg
+         Fax Number:  _r5RZs87VW, _F0tz9aH
+
+         Name:  NAME_1z6NQu
+         Email Address:  _n7ACRA, _2O5g41uQ
+         Phone Number:  _DIF9ziA, _Lvl6ok
+         Fax Number:  _tF2dCi9, _DrBZQrRm
+
+      EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-04 00:00
+
+      REQUESTED DOOR DELIVERY DATE
+         2018-01-04 00:00
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+
+--------------------------------------------------
+CARRIER
+   Company Pass Through Code:  PASSTHROUGHCODE_SeQvh9Tv
+   Company DUNS Number:  DUNSNUMBER_jxXlxaR
+   Company ID (INTTRA):  888999
+   Company Name:  QATest-Booking-Carrier2
+
+   COMPANY ADDRESS
+      QATest-Booking-Carrier2
+      UNSTRUCTUREDADDRESS02_qUc0sMoX
+      UNSTRUCTUREDADDRESS03_ELCpA
+      UNSTRUCTUREDADDRESS04_JyC6Y
+      1 Autobhan
+      S
+
+      City:  Meerbusch
+      State:  Berlin
+      Postal Code:  POSTALCODE_dQ
+      Country Code:  DE
+
+   CARRIER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+BOOKER
+   Company Pass Through Code:  PASSTHROUGHCODE_SeQvh9Tv
+   Company DUNS Number:  DUNSNUMBER_jxXlxaR
+   Company ID (INTTRA):  999999
+   Company Name:  QATest-Booking-Booker1
+
+   COMPANY ADDRESS
+      QATest-Booking-Shipper
+      UNSTRUCTUREDADDRESS02_qUc0sMoX
+      UNSTRUCTUREDADDRESS03_ELCpA
+      UNSTRUCTUREDADDRESS04_JyC6Y
+      1 Autobhan
+      S
+
+      City:  Meerbusch
+      State:  Berlin
+      Postal Code:  POSTALCODE_dQ
+      Country Code:  DE
+
+   BOOKER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+SHIPPER
+   Company Pass Through Code:  PASSTHROUGHCODE_SeQvh9Tv
+   Company DUNS Number:  DUNSNUMBER_jxXlxaR
+   Company ID (INTTRA):  999999
+   Company Name:  QATest-Booking-Shipper
+
+   COMPANY ADDRESS
+      QATest-Booking-Shipper
+      UNSTRUCTUREDADDRESS02_qUc0sMoX
+      UNSTRUCTUREDADDRESS03_ELCpA
+      UNSTRUCTUREDADDRESS04_JyC6Y
+      1 Autobhan
+      S
+
+      City:  Meerbusch
+      State:  Berlin
+      Postal Code:  POSTALCODE_dQ
+      Country Code:  DE
+
+   SHIPPER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+    ----------------------------------------------
+    CHARGE DETAILS:
+    ----------------------------------------------
+        Charge Type:  Origin Haulage Charges
+        Payment Term:  Collect
+        Payer: SHIPPER
+        PAYMENT LOCATION: CITY_2Cmlg
+    ----------------------------------------------
+    CHARGE DETAILS:
+    ----------------------------------------------
+        Charge Type:  Destination Haulage Charges
+        Payment Term:  Collect
+        Payer: SHIPPER
+        PAYMENT LOCATION: CITY_BU3KU
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy

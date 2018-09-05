@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "PendingConfirmTemplate",
+    "SubjectPart": "{{{ Subject }}}",
+    "HtmlPart": "{{> templates/CommonTemplateParts/ReqAmendPendConfHtmlPart}}",
+    "TextPart": "{{> templates/PendingConfirmTemplate/TextPart}}"
+  }
+}

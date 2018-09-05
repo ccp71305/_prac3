@@ -2,8 +2,8 @@ package com.inttra.mercury.cam.forecast.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
@@ -14,6 +14,8 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.resources.HttpStatus;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -42,6 +44,7 @@ import java.util.List;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Forecast API")
 public class ForecastResource {
     private final ForecastService forecastService;
     private final ForecastImportService forecastImportService;
@@ -94,11 +97,13 @@ public class ForecastResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             forecast.setUniqueId(uniqueId);
-            return forecastService.save(user, forecast);
+            return forecastService.update(user, forecast);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
         }
     }
 
@@ -135,6 +140,4 @@ public class ForecastResource {
             throw new BadRequestException(e.getMessage(), e);
         }
     }
-
-
 }

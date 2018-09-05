@@ -22,10 +22,8 @@ import java.util.Set;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -68,16 +66,6 @@ public class BookingLoaderServiceTest {
 
         //then
         assertThat(notices).hasSize(2);
-    }
-
-    @Test
-    public void shouldLoadCompanyIdsOnlyOnce() {
-        //when
-        bookingLoaderService.loadBookings(asList(1, 2, 3));
-        bookingLoaderService.loadBookings(asList(1, 2, 3));
-
-        //then
-        verify(networkParticipantClientMock, times(1)).findNetworkParticipantsByGlobalParentId(anyInt());
     }
 
     @Test

@@ -22,25 +22,32 @@ import java.util.List;
  */
 public interface GeographyMapper {
 
-    String GEOGRAPHY_PROJECTION = "select l.id as id, c.Id as countryId, c.standardname as countryName, s.standardName as subdivisionName, l.standardName as locationName, " +
-          "l.statusCode as status, li.value as unLocode from Network.Location l " +
-          "Left Join Network.Country c ON l.countryReferenceId = c.Id " +
-          "Left Join Network.Subdivision s ON l.subdivisionReferenceId = s.Id " +
-          "Left Join Network.LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
+    String GEOGRAPHY_PROJECTION = "select l.id as id, c.Id as countryId, ci.value as countryCode, c.standardname as countryName, " +
+            "si.value as subdivisionCode, s.standardName as subdivisionName, l.standardName as locationName, " +
+            "l.statusCode as status, li.value as unLocode from Location l " +
+            "Left Join Country c ON l.countryReferenceId = c.Id " +
+            "Left Join CountryIdentifier ci on l.countryReferenceId = ci.countryReferenceId and ci.type = 'ISOAlpha2' " +
+            "Left Join Subdivision s ON l.subdivisionReferenceId = s.Id " +
+            "Left Join SubdivisionIdentifier si on l.subdivisionReferenceId = si.subdivisionReferenceId and ci.type = 'ISO3166_2' " +
+            "Left Join LocationIdentifier li ON li.locationReferenceId = l.Id and li.type = 'UNLOCODE' and li.effectiveUntil is null";
 
     @Select(GEOGRAPHY_PROJECTION + " where l.Id = #{id} LIMIT 1")
     @Results(id = "GeographyResult", value = {
             @Result(column = "id", property = "locationId", id = true),
             @Result(column = "locationName", property = "locationName"),
+            @Result(column = "subdivisionCode", property = "subdivisionCode"),
             @Result(column = "subdivisionName", property = "subdivisionName"),
             @Result(column = "countryId", property = "countryId"),
+            @Result(column = "countryCode", property = "countryCode"),
             @Result(column = "countryName", property = "countryName"),
             @Result(column = "identifierId", property = "identifiers", javaType = List.class,
                     many = @Many(select = "getIdentifier")),
             @Result(column = "id", property = "aka", javaType = List.class,
                 many = @Many(select = "getAka")),
             @Result(column = "id", property = "identifierAssociations", javaType = List.class,
-                many = @Many(select = "getLocationIdentifierAssociation"))
+                many = @Many(select = "getLocationIdentifierAssociation")),
+            @Result(column = "id", property = "functions", javaType = List.class,
+                    many = @Many(select = "getLocationFunctions"))
     })
     Geography selectById(int id);
 
@@ -48,8 +55,10 @@ public interface GeographyMapper {
     @Results(id = "GeographyResults", value = {
           @Result(column = "id", property = "locationId", id = true),
           @Result(column = "locationName", property = "locationName"),
-          @Result(column = "subdivisionName", property = "subdivisionName"),
-          @Result(column = "countryName", property = "countryName"),
+            @Result(column = "subdivisionCode", property = "subdivisionCode"),
+            @Result(column = "subdivisionName", property = "subdivisionName"),
+            @Result(column = "countryCode", property = "countryCode"),
+            @Result(column = "countryName", property = "countryName"),
           @Result(column = "unLocode", property = "unLocode")
     })
     List<Geography> selectAll();
@@ -66,7 +75,9 @@ public interface GeographyMapper {
             @Result(column = "id", property = "aka", javaType = List.class,
                 many = @Many(select = "getAka")),
             @Result(column = "id", property = "identifierAssociations", javaType = List.class,
-                many = @Many(select = "getLocationIdentifierAssociation"))
+                many = @Many(select = "getLocationIdentifierAssociation")),
+            @Result(column = "id", property = "functions", javaType = List.class,
+                    many = @Many(select = "getLocationFunctions"))
     })
     List<Geography> selectByLocationCode(String locationCode, LocalDate effectiveDate);
 
@@ -81,18 +92,16 @@ public interface GeographyMapper {
             @Result(column = "id", property = "aka", javaType = List.class,
                 many = @Many(select = "getAka")),
             @Result(column = "id", property = "identifierAssociations", javaType = List.class,
-                many = @Many(select = "getLocationIdentifierAssociation"))
+                many = @Many(select = "getLocationIdentifierAssociation")),
+            @Result(column = "id", property = "functions", javaType = List.class,
+                    many = @Many(select = "getLocationFunctions"))
     })
     List<Geography> selectByLocationCodes(@Param("locationCodes") List<String> locationCodes);
 
     @Select(GEOGRAPHY_PROJECTION +
-            " Left Join Network.LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
+            " Left Join LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
     @ResultMap("GeographyResults")
     List<Geography> selectAllByFunction(String function);
-
-    @SelectProvider(type = GeographySqlBuilder.class, method = "buildCompositeSearchQuery")
-    @ResultMap("GeographyResult")
-    List<Geography> select(String standardName, String status, String unlocode, String alternativeName);
 
     @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
             "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
@@ -142,4 +151,7 @@ public interface GeographyMapper {
             "a.lastModifiedBy from LocationFunction a where a.locationReferenceId = #{id}"})
     List<LocationFunction> getLocationFunctions(int id);
 
+    @Select({"select a.id, a.locationReferenceId, a.functionCode, a.active, a.createdDate as createdDateUtc, a.createdBy, a.lastModifiedDate as lastModifiedDateUtc,",
+            "a.lastModifiedBy from LocationFunction a"})
+    List<LocationFunction> getAllLocationFunctions();
 }

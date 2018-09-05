@@ -1,0 +1,846 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/continents/countries",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "countryId": 1844,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1845,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1846,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1847,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1849,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1850,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1851,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1853,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1855,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1856,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 1859,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1860,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1861,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1862,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1863,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1864,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1865,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1866,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1867,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1868,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1871,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1872,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1874,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1875,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1876,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1877,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1878,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1879,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1880,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1882,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1883,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1884,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1885,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1886,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1888,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1889,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1890,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1891,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1892,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1893,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1894,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1897,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1898,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1899,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1900,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1901,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1902,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1903,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1904,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1905,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1906,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1907,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1909,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1910,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1911,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1912,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1913,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 1915,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 1917,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1918,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1919,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1920,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1921,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1922,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1924,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1925,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1927,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1928,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1929,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1930,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1931,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1933,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1935,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1936,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 1937,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1939,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1940,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1941,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1942,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1943,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1944,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1945,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1947,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1949,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1950,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1951,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1952,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1954,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1955,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1956,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1957,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1958,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1959,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1960,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 1961,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1962,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1964,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1965,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1967,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1968,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1969,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1970,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1971,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1972,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1973,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1974,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1975,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1976,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1977,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1978,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1979,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1980,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1981,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1982,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1984,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1985,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 1986,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1987,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1988,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1989,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1992,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 1993,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1995,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 1996,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1997,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 1998,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 1999,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2000,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2001,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2002,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2003,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2004,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2006,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2007,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2008,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2009,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2010,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2011,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2013,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2014,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2015,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2016,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 2017,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2018,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2019,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2020,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2021,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2024,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2026,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2027,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2028,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 2029,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2030,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2031,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2032,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2033,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2034,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2035,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2036,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2037,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2038,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2039,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2040,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2042,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2044,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2045,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2046,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2047,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2048,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2049,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 2051,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2052,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2053,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2054,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2055,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2057,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2059,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2060,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2061,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2063,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2064,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2065,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2066,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2067,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2068,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2069,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2070,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2071,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2072,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2073,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2075,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2076,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 2077,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2078,
+        "continentCode": "EU"
+      },
+      {
+        "countryId": 2079,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2080,
+        "continentCode": "SA"
+      },
+      {
+        "countryId": 2081,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2082,
+        "continentCode": "NA"
+      },
+      {
+        "countryId": 2083,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2084,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2086,
+        "continentCode": "OC"
+      },
+      {
+        "countryId": 2088,
+        "continentCode": "AS"
+      },
+      {
+        "countryId": 2089,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2090,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2091,
+        "continentCode": "AF"
+      },
+      {
+        "countryId": 2092,
+        "continentCode": "AF"
+      }
+    ]
+  }
+}

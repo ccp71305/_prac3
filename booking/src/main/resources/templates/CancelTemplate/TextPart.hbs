@@ -1,0 +1,149 @@
+{{> templates/CommonTemplateParts/HeaderPart ~}}
+
+{{!-- Clean line break --}}
+
+BOOKING CANCELLATION
+--------------------------------------------------
+The following Booking Cancellation was processed by INTTRA on {{ProcessedTimeInGMT }}
+
+--------------------------------------------------
+BOOKING CANCELLATION SUMMARY:
+--------------------------------------------------
+Booking Status:  Cancelled
+{{~#if ReferenceNumberFromRequestAmend.shipmentID }}
+Customer Shipment ID:  {{ReferenceNumberFromRequestAmend.shipmentID}}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.creationDate.dateValue }}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
+{{~/if ~}}
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+{{~#if CarrierBookingNumber }}
+Carrier Booking Number:  {{CarrierBookingNumber}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+CARRIER
+{{~#if Carrier }}
+{{~#if Carrier.partyResolvedAlias }}
+   Company ID (Alias):  {{ Carrier.partyResolvedAlias }}{{~#if Carrier.partyScac}}/{{Carrier.partyScac}}{{/if ~}}
+{{~ else if Carrier.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{Carrier.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if Carrier.partyName }}
+   Company Name:  {{ Carrier.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+   COMPANY ADDRESS
+{{~#if Carrier.address.unstructuredAddress01 }}
+      {{ Carrier.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress02 }}
+      {{ Carrier.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress03 }}
+      {{ Carrier.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress04 }}
+      {{ Carrier.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if Carrier.address.street01 }}
+      {{ Carrier.address.street01 }}
+{{~/if ~}}
+{{~#if Carrier.address.street02 }}
+      {{ Carrier.address.street02 }}
+{{~/if ~}}
+
+{{~#if Carrier.address.postalCode }}
+
+   Postal Code:  {{ Carrier.address.postalCode }}
+{{~/if ~}}
+{{~#if  Carrier.address.country.countryCodeValue }}
+   Country Code:  {{ Carrier.address.country.countryCodeValue }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+CUSTOMER COMMENTS
+{{~#each Contract.generalComments }}
+   {{ this }}
+{{~else }}
+   Not Provided
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
+BOOKER
+{{~#if Booker }}
+{{~#if Booker.partyResolvedAlias }}
+   Company ID (Alias):  {{ Booker.partyResolvedAlias }}{{~#if Booker.partyScac}}/{{Booker.partyScac}}{{/if ~}}
+{{~ else if Booker.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{Booker.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if Booker.partyName }}
+   Company Name:  {{ Booker.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+   COMPANY ADDRESS
+{{~#if Booker.address.unstructuredAddress01 }}
+      {{ Booker.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if Booker.address.unstructuredAddress02 }}
+      {{ Booker.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if Booker.address.unstructuredAddress03 }}
+      {{ Booker.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if Booker.address.unstructuredAddress04 }}
+      {{ Booker.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if Booker.address.street01 }}
+      {{ Booker.address.street01 }}
+{{~/if ~}}
+{{~#if Booker.address.street02 }}
+      {{ Booker.address.street02 }}
+{{~/if ~}}
+
+{{~#if Booker.address.postalCode }}
+
+   Postal Code:  {{ Booker.address.postalCode }}
+{{~/if ~}}
+{{~#if  Booker.address.country.countryCodeValue }}
+   Country Code:  {{ Booker.address.country.countryCodeValue }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+MESSAGE CONTACT(S)
+{{~#if transactionContact }}
+{{~#if transactionContact.name}}
+   Name:  {{transactionContact.name}}
+{{~/if ~}}
+{{~#isNotEmpty transactionContact.emails }}
+   Email Address:  {{join transactionContact.emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty transactionContact.phones }}
+   Phone Number:  {{join transactionContact.phones ", " }}
+{{~/isNotEmpty ~}}
+{{#isNotEmpty transactionContact.faxes }}
+   Fax Number:  {{join transactionContact.faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

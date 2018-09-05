@@ -1,357 +1,587 @@
 package com.inttra.mercury.booking.service;
 
-import java.security.Principal;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.inttra.mercury.booking.dao.BookingDao;
+import com.google.common.base.Strings;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingAction;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Input;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.PartyRole;
-import com.inttra.mercury.booking.resources.BookingView;
-import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
+import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.booking.validation.ValidationPlan;
-import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import com.inttra.mercury.util.CollectionSupport;
+import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import lombok.extern.slf4j.Slf4j;
+
 
 @Singleton
+@Slf4j
 public class BookingService {
-	
-	private static final Logger logger = LoggerFactory.getLogger(BookingService.class);
-	
-	private static final MessageSupport messages = new MessageSupport("messages");
 
-	private PlatformService platformService;
-	
-	private BookingDao bookingDao;
-	
-	private BookingDetailDao bookingDetailDao;
-	
-	private PartyLocator carrierLocator;
-	
-	private PartyLocator submitterLocator;
-	
-	private BookingLocator bookingLocator;
-	
-	private BookingEventRelay relay;
-	
-	private ValidationPlanFactory validationPlanFactory;
-		
-	@Inject
-	public BookingService(PlatformService platformService, BookingDao bookingDao, BookingDetailDao bookingDetailDao, 
-			CarrierLocator carrierLocator, SubmitterLocator submitterLocator, BookingLocator bookingLocator, 
-			BookingEventRelay relay, ValidationPlanFactory validationPlanFactory) {
-		this.platformService = platformService;
-		this.bookingDao = bookingDao;
-		this.bookingDetailDao = bookingDetailDao;
-		this.carrierLocator = carrierLocator;
-		this.submitterLocator = submitterLocator;
-		this.bookingLocator = bookingLocator;
-		this.relay = relay;
-		this.validationPlanFactory = validationPlanFactory;
-	}
-	
-	Audit newAudit(Principal actor, OffsetDateTime now) {
-		Audit a = new Audit();
-		a.setCreatedBy(actor.getName());
-		a.setCreatedDateUtc(now.toLocalDate());
-		a.setLastModifiedBy(actor.getName());
-		a.setLastModifiedDateUtc(now.toLocalDate());
-		return a;
-	}
-	
-	/**
-	 * Compute a 400 day expiry date from the given instant.
-	 */
-	public static final Date calcExpiresOn(OffsetDateTime odt) {
-		OffsetDateTime expiresOn = odt.plusDays(400);
-		return Date.from(expiresOn.toInstant());
-	}
-	
-	public BookingView getBooking(Principal actor, String bookingId) throws Exception {
-		Optional<Booking> b = bookingDao.findOne(bookingId);
-		if (b.isPresent()) {
-			return new BookingView(b.get(), bookingDetailDao.findByBookingId(bookingId));
-		}
-		else {
-			return null;
-		}
-	}
-	
-	BookingResult create(Input input, ValidationContext context, BookingState to) throws Exception {
+    private BookingDetailDao bookingDetailDao;
+    private BookingLocator bookingLocator;
+    private BookingEventRelay relay;
+    private ValidationService validationService;
+    private OutboundService outboundService;
+    private IdGenerator idGenerator;
+    private EventLogger eventLogger;
+    private S3ArchiveHandler s3ArchiveHandler;
+    private RapidReservationService rapidReservationService;
+    private static final int MAX_RR_ATTEMPTS = 3;
 
-		OffsetDateTime now = OffsetDateTime.now();
-				
-		Audit a = newAudit(context.getActor(), now);
-		
-		Booking booking = new Booking();
-		booking.setCarrierId(context.getCarrier().getPartyId());
-		booking.setSubmitterId(context.getSubmitter().getPartyId());
-		booking.setCarrierReferenceNumber(input.getCarrierReferenceNumber());
-		booking.setShipmentId(input.getShipmentId());
-		booking.setShipperId(input.getShipperId());
-		booking.setForwarderId(input.getForwarderId());
-		booking.setAudit(a);
-		booking.setState(to);
-		booking.setExpiresOn(calcExpiresOn(now));
+    @Inject
+    public BookingService(
+            BookingDetailDao bookingDetailDao,
+            BookingLocator bookingLocator,
+            BookingEventRelay relay,
+            ValidationService validationService,
+            OutboundService outboundService,
+            IdGenerator idGenerator,
+            EventLogger eventLogger,
+            S3ArchiveHandler s3ArchiveHandler,
+            RapidReservationService rapidReservationService) {
+        this.bookingDetailDao = bookingDetailDao;
+        this.bookingLocator = bookingLocator;
+        this.relay = relay;
+        this.validationService = validationService;
+        this.outboundService = outboundService;
+        this.idGenerator = idGenerator;
+        this.eventLogger = eventLogger;
+        this.s3ArchiveHandler = s3ArchiveHandler;
+        this.rapidReservationService = rapidReservationService;
+    }
 
-		bookingDao.save(booking);
+    /**
+     * Compute a 400 day expiry date from the given instant.
+     */
+    static final Date calcExpiresOn(OffsetDateTime odt) {
+        OffsetDateTime expiresOn = odt.plusDays(400);
+        return Date.from(expiresOn.toInstant());
+    }
 
-		BookingDetail detail = new BookingDetail();
-		detail.setBookingId(booking.getBookingId());
-		detail.setSequenceNumber(0);
-		detail.setAudit(a);
-		detail.setPayload(input);
-		detail.setExpiresOn(booking.getExpiresOn());
-		
-		bookingDetailDao.save(detail);
-		
-		relay.bookingWasCreated(booking, detail);
-		
-		logger.info(String.format("Created new booking %s in state %s", booking.getBookingId(), booking.getState()));
-		
-		return new BookingResult(booking, detail);
-	}
-	
-	BookingResult update(Principal actor, Input input, Booking booking, BookingState to) throws Exception {
-		
-		OffsetDateTime now = OffsetDateTime.now();
-		
-		Audit a = newAudit(actor, now);
-		
-		booking.setAudit(a);
-		booking.setState(to);
-		
-		String carrierReferenceNumber = input.getCarrierReferenceNumber();
-		if (carrierReferenceNumber != null) {
-			booking.setCarrierReferenceNumber(carrierReferenceNumber);
-		}
-		
-		bookingDao.save(booking);
-		
-		List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
+    /**
+     * Generate a new booking ID as a 32 character hex string without dashes.
+     */
+    static final String calcBookingId() {
+        return UUID.randomUUID().toString().replaceAll("\\-", "");
+    }
 
-		BookingDetail detail = new BookingDetail();
-		detail.setBookingId(booking.getBookingId());
-		detail.setSequenceNumber(details.size());
-		detail.setAudit(a);
-		detail.setPayload(input);
-		detail.setExpiresOn(booking.getExpiresOn());
-		bookingDetailDao.save(detail);
-		
-		details = new ArrayList<BookingDetail>(details);
-		details.add(detail);
-		
-		relay.bookingWasUpdated(booking, detail);
-		
-		logger.info(String.format("Applied action %s to booking %s, current state is %s", input.getAction(), booking.getBookingId(), booking.getState()));
-		
-		return new BookingResult(booking, details);
-	}
-	
-	BookingResult ignore(BookingAction action, Booking booking) {
-		if (booking != null) {
-			logger.info(String.format("Ignoring action %s on booking %s in state %s", action, booking.getBookingId(), booking.getState()));
-			return new BookingResult();
-		}
-		else {
-			logger.info(String.format("Ignoring action %s on non-existent booking", action));
-			return new BookingResult();
-		}
-	}
-	
-	BookingResult confirm(Input input, ValidationContext context) throws Exception {
-		Booking booking = context.getBooking();
-		if (booking != null) {
-			Optional<BookingState> to = BookingState.calcTransition(booking.getState(), PartyRole.CARRIER, input.getAction());
-			return update(context.getActor(), input, booking, to.get());
-		}
-		else {
-			return create(input, context, BookingState.CONFIRMED);
-		}
-	}
-	
-	BookingResult acknowledge(Input input, ValidationContext context) throws Exception {
-		Booking booking = context.getBooking();
-		if (booking != null) {
-			Optional<BookingState> to = BookingState.calcTransition(booking.getState(), PartyRole.CARRIER, input.getAction());
-			return update(context.getActor(), input, booking, to.get());
-		}
-		else {
-			return ignore(BookingAction.ACKNOWLEDGE, booking);
-		}
-	}
-	
-	BookingResult decline(Input input, ValidationContext context) throws Exception {
-		Booking booking = context.getBooking();
-		if (booking != null) {
-			if (booking.getState() == BookingState.DECLINED || booking.getState() == BookingState.CANCELLED) {
-				return ignore(BookingAction.DECLINE, booking);
-			}
-			else {
-				Optional<BookingState> to = BookingState.calcTransition(booking.getState(), PartyRole.CARRIER, input.getAction());
-				return update(context.getActor(), input, booking, to.get());
-			}
-		}
-		else {
-			return ignore(BookingAction.DECLINE, booking);
-		}
-	}
-	
-	BookingResult amend(Input input, ValidationContext context) throws Exception {
-		Booking booking = context.getBooking();
-		Optional<BookingState> to = BookingState.calcTransition(booking.getState(), PartyRole.CARRIER_COUNTERPARTY, input.getAction());
-		return update(context.getActor(), input, booking, to.get());
-	}
-	
-	BookingResult cancel(Input input, ValidationContext context) throws Exception {
-		Booking booking = context.getBooking();
-		Optional<BookingState> to = BookingState.calcTransition(booking.getState(), PartyRole.CARRIER_COUNTERPARTY, input.getAction());
-		if (booking.getState() == BookingState.CANCELLED || booking.getState() == BookingState.DECLINED || booking.getState() == BookingState.REPLACED) {
-			return ignore(BookingAction.CANCEL, booking);
-		}
-		else {
-			return update(context.getActor(), input, booking, to.get());	
-		}
-	}
-	
-	BookingResult replace(Input input, ValidationContext context) throws Exception {
-		Booking booking = context.getBooking();
-		if (booking != null) {
-			Optional<BookingState> to = BookingState.calcTransition(booking.getState(), PartyRole.CARRIER, input.getAction());
-			return update(context.getActor(), input, booking, to.get());
-		}
-		else {
-			return ignore(BookingAction.REPLACE, booking);
-		}
-	}
+    public Booking getBooking(InttraPrincipal actor, String inttraReference) {
+        Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
+        if (booking != null && booking.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))) {
+        	return booking;
+        }
+        else {
+        	return null;
+        }
+    }
+    
+    public List<Booking> getBookings(InttraPrincipal actor, String carrierId, String carrierReferenceNumber) {
+    	List<Booking> bookings = bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+    	if (bookings != null) {
+    		return bookings.stream().filter(x -> x.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))).collect(Collectors.toList());
+    	}
+    	else {
+    		return Collections.emptyList();
+    	}
+    }
 
-	BookingResult split(Input input, ValidationContext context) throws Exception {
-		return replace(input, context);
-	}
-	
-	BookingResult request(Input input, ValidationContext context) throws Exception {
-		return create(input, context, BookingState.REQUESTED);
-	}
-	
-	ValidationContext buildValidationContext(Principal actor, Input input) throws Exception {
-		
-		// Party P would like to take action A on booking B with input I
+    BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
+    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
+    	
+    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null);
+    	
+    }
 
-		BookingAction action = input.getAction();
-		
-		if (action == null) {
-			throw new IllegalArgumentException(String.format("Can't determine action for input %s", input));
-		}
-		
-		Party submitter = submitterLocator.getParty(input);
-		
-		Party carrier = carrierLocator.getParty(input);
-		
-		Booking booking = bookingLocator.getBooking(carrier != null ? carrier.getPartyId() : null, submitter != null ? submitter.getPartyId() : null, input);
-		
-		ValidationContext context = new ValidationContext(this, actor, booking, CollectionSupport.list(submitter, carrier));
-		
-		return context;
-	}
-	
-	public MessageSupport getMessages() {
-		return messages;
-	}
-	
-	/**
-	 * Generic entry point.
-	 */
-	public BookingResult handle(Principal actor, Input input) throws Exception {
+    BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
+    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel,
+    		String originalInttraReferenceNumber) {
+    	
+    	contract.setInttraReference(inttraReferenceNumber);
+    	
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, contract, expiresOn);
 
-		ValidationContext context = buildValidationContext(actor, input);
-		
-		ValidationPlan plan = validationPlanFactory.newValidationPlan(input, context);
-		
-		List<ValidationError> errors = plan.apply(input, context);
-		
-		if (errors.isEmpty()) {
-			
-			BookingAction action = input.getAction();
-			
-			switch (action) {
+        detail.setAudit(a);
+        detail.setState(to);
+        detail.setChannel(channel);
+        detail.setEnrichedAttributes(enrichedAttributes);
+        detail.setCarrierId(context.getCarrier().getPartyId());
+        detail.setCarrierName(context.getCarrier().getPartyName());
+        detail.setCarrierScac(context.getCarrier().getPartyScac());
+        detail.setBookerId(context.getBooking() == null ? context.getBooker().getPartyId() : context.getBooking().getBookerId());
+        detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
+        detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
+        detail.setOriginalInttraReferenceNumber(originalInttraReferenceNumber);
 
-			case ACKNOWLEDGE:
-				return acknowledge(input, context);
+        if (!contract.getBookingStateValue().isCarrierStatus()) {
+            detail.setShipmentId(contract.getShipmentId());
+        }
 
-			case AMEND:
-				return amend(input, context);
+        Party shipper = context.getShipper(contract);
+        if (shipper != null) {
+            detail.setShipperId(shipper.getPartyId());
+            detail.setShipperName(shipper.getPartyName());
+        }
 
-			case CANCEL:
-				return amend(input, context);
+        Party forwarder = context.getForwarder(contract);
+        if (forwarder != null) {
+            detail.setForwarderId(forwarder.getPartyId());
+            detail.setForwarderName(forwarder.getPartyName());
+        }
+        
+        Party consignee = context.getConsignee(contract);
+        if (consignee != null) {
+        	detail.setConsigneeName(consignee.getPartyName());
+        	detail.setConsigneeId(consignee.getPartyId());
+        }
 
-			case DECLINE:
-				return decline(input, context);
+        Party contractParty = context.getContractParty(contract);
+        if (contractParty != null) {
+        	detail.setContractPartyName(contractParty.getPartyName());
+        	detail.setContractPartyId(contractParty.getPartyId());
+        }
 
-			case REPLACE:
-				return replace(input, context);
+        bookingDetailDao.save(detail);
 
-			case REQUEST:
-				return request(input, context);
+        return detail;
+    }
 
-			case CONFIRM:
-				return confirm(input, context);
+    BookingResult create(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
+    	
+    	log.debug("Creating booking in state {}", to);
+        Audit a = new Audit(context.getActor());
+        String inttraReferenceNumber = idGenerator.getUniqueId();
+        contract.setInttraReference(inttraReferenceNumber);
+        BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
+                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel);
+        Booking booking = new Booking(detail);
+        relay.bookingWasCreated(booking, context);
+        log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
 
-			default:
-				throw new IllegalStateException(String.format("Unkown action %s", action));
-				
-			}
+        return new BookingResult(booking, detail);
+    }
 
-		}
-		else {
-			return new BookingResult(errors, BookingDisposition.REJECTED);
-		}
-		
-	}
-	
-	PlatformService getPlatformService() {
-		return platformService;
-	}
-	
-	PartyLocator getCarrierLocator() {
-		return carrierLocator;
-	}
-	
-	PartyLocator getSubmitterLocator() {
-		return submitterLocator;
-	}
-	
-	BookingDao getBookingDao() {
-		return bookingDao;
-	}
-	
-	BookingDetailDao getBookingDetailDao() {
-		return bookingDetailDao;
-	}
-	
-	BookingLocator getBookingLocator() {
-		return bookingLocator;
-	}
-	
-	BookingEventRelay getBookingEventRelay() {
-		return relay;
-	}
-	
+    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
+
+        Audit a = new Audit(context.getActor());
+        Booking booking = context.getBooking();
+        String inttraReferenceNumber = booking.getInttraReferenceNumber();
+        contract.setInttraReference(inttraReferenceNumber);
+        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
+                inttraReferenceNumber, booking.getExpiresOn(), a, channel, booking.getOriginalInttraReferenceNumber());
+        booking.addDetail(detail);
+        relay.bookingWasUpdated(booking, context);
+        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
+                booking.getBookingId(), booking.calcState());
+
+        return new BookingResult(booking, booking.getDetails());
+    }
+
+    BookingResult ignore(BookingState state, Booking booking) {
+        if (booking != null) {
+            log.info("Ignoring action {} on booking {} in state {}", state, booking.getBookingId(), booking.calcState());
+            return new BookingResult();
+        } else {
+            log.info("Ignoring action {} on non-existent booking", state);
+            return new BookingResult();
+        }
+    }
+
+    BookingResult doSplit(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+
+    	EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+    	if (context.hasValidationError()) {
+    		throw new BookingValidationException("Validation errors in split.", context.getValidationErrors(),
+    				contract, attributes);
+    	}
+
+    	Booking original = context.getBooking();
+    	if (original != null) {
+
+    		String originalInttraReferenceNumber = original.getInttraReferenceNumber();
+    		
+    		String inttraReferenceNumber = idGenerator.getUniqueId();
+    		Audit a = new Audit(actor);
+    		contract.setInttraReference(inttraReferenceNumber);
+
+    		String splitBookingId = calcBookingId();
+    		List<BookingDetail> details = original.getDetails()
+    				.stream()
+    				.filter(x -> x.getState().isActive())
+    				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
+    						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), x.getAudit(), x.getChannel(), 
+    						originalInttraReferenceNumber))
+    				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
+    				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
+    				.collect(Collectors.toList());
+
+    		Booking split = new Booking(details);
+
+    		context.setBooking(split);
+
+    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), channel);
+
+    		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+    				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+    			outboundService.processOutbound(split, metaData);
+    		}
+
+    		return bookingResult;
+
+    	} else {
+    		//Ignore non-inttra bookings for now. 
+    		return ignore(BookingState.CONFIRM, original);
+    	}
+    }
+    
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
+
+        final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doConfirm(actor, contract, channel, metaData, context);
+        	
+        }
+        
+    }
+    
+    BookingResult doConfirm(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in confirm.", context.getValidationErrors(),
+                    contract, attributes);
+        }
+
+        Booking booking = context.getBooking();
+        if (booking != null) {
+            Optional<BookingState> to =
+                    BookingState.calcTransition(
+                            booking.calcState(), 
+                            PartyRole.Carrier, 
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
+            BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            }
+            return bookingResult;
+        } else {
+            //Ignore non-inttra bookings for now. 
+            return ignore(BookingState.CONFIRM, booking);
+        }
+    }
+    
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
+
+        final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doPending(actor, contract, channel, metaData, context);
+        }
+        
+    }
+    
+    public BookingResult doPending(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in pending.", context.getValidationErrors(),
+                    contract, attributes);
+        }
+
+        Booking booking = context.getBooking();
+        if (booking != null) {
+            Optional<BookingState> to =
+                    BookingState.calcTransition(
+                            booking.calcState(), 
+                            PartyRole.Carrier, 
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
+            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            }
+            return bookingResult;
+        } else {
+            return ignore(BookingState.PENDING, booking);
+        }
+    }
+            
+    public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
+
+        final ValidationContext context = validationService.validate(actor, contract, channel);
+        
+        if (contract.isSplit()) {
+        	return doSplit(actor, contract, channel, metaData, context);
+        }
+        else {
+        	return doDecline(actor, contract, channel, metaData, context);
+        }
+        
+    }
+    
+    BookingResult doDecline(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    	
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in decline.", context.getValidationErrors(),
+                    contract, attributes);
+        }
+
+        Booking booking = context.getBooking();
+        if (booking != null) {
+            BookingState state = booking.calcState();
+            if (state == BookingState.DECLINE
+                    || state == BookingState.CANCEL
+                    || state == BookingState.REPLACE) {
+                return ignore(BookingState.DECLINE, booking);
+            } else {
+                Optional<BookingState> to =
+                        BookingState.calcTransition(
+                        		state, 
+                        		PartyRole.Carrier, 
+                        		contract.getBookingStateValue(),
+                        		contract,
+                        		attributes);
+                BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+                if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+                }
+                return bookingResult;
+            }
+        } else {
+            return ignore(BookingState.DECLINE, booking);
+        }
+    }
+
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
+        ValidationContext context = validationService.validate(actor, contract, channel);
+
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in amend.", context.getValidationErrors(),
+                    contract, attributes);
+        }
+
+        Booking booking = context.getBooking();
+        Optional<BookingState> to =
+                BookingState.calcTransition(
+                        booking.calcState(), 
+                        PartyRole.Carrier_CounterParty, 
+                        contract.getBookingStateValue(),
+                        contract,
+                        attributes);
+        BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+
+        if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+            outboundService.processOutbound(bookingResult.getBooking(), metaData);
+        }
+        return bookingResult;
+    }
+
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel, MetaData metaData) {
+
+        if (channel == Channel.WEB) {
+            final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
+
+            BookingDetail detail = booking.getDetails().stream().findFirst().get();
+            cancelMessage.setParties(detail.getPayload().getTransactionParties());
+        }
+
+        ValidationContext context = validationService.validate(actor, cancelMessage, channel);
+        Booking booking = context.getBooking();
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in cancel.", context.getValidationErrors(),
+                    cancelMessage, attributes);
+        }
+
+        BookingState state = booking.calcState();
+        Optional<BookingState> to =
+                BookingState.calcTransition(
+                		state, 
+                		PartyRole.Carrier_CounterParty, 
+                		cancelMessage.getBookingStateValue(),
+                		cancelMessage,
+                		attributes);
+
+        if (state == BookingState.CANCEL
+                || state == BookingState.DECLINE
+                || state == BookingState.REPLACE) {
+            return ignore(BookingState.CANCEL, booking);
+        } else {
+            BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
+
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            }
+
+            return bookingResult;
+        }
+    }
+
+    public BookingResult replace(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
+
+        final ValidationContext context = validationService.validate(actor, contract, channel);
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in replace.", context.getValidationErrors(),
+                    contract, attributes);
+        }
+        Booking booking = context.getBooking();
+        if (booking != null) {
+            Optional<BookingState> to =
+                    BookingState.calcTransition(
+                            booking.calcState(), 
+                            PartyRole.Carrier, 
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
+            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            }
+            return bookingResult;
+        } else {
+            return ignore(BookingState.REPLACE, booking);
+        }
+    }
+    
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
+        final ValidationContext context = validationService.validate(actor, contract, channel);
+
+        EnrichedAttributes attributes = getEnrichedAttributes(context);
+
+        if (context.hasValidationError()) {
+            throw new BookingValidationException("Validation errors in request.", context.getValidationErrors(),
+                    contract, attributes);
+        }
+
+        Optional<BRReference> carrierBookingNumberReference = contract.getReferences().stream()
+            .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.equals(reference.getReferenceType())).findFirst();
+
+        if(!carrierBookingNumberReference.isPresent()) {
+            contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
+        }
+
+        BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
+
+        if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+            outboundService.processOutbound(bookingResult.getBooking(), metaData);
+        }
+        return bookingResult;
+    }
+
+    public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {
+        Geography placeOfReceipt = null;
+        String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
+        String bookerId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse("");
+
+        try{
+            if (enrichedAttributes.getTransactionLocationInfoList() != null && !enrichedAttributes.getTransactionLocationInfoList().isEmpty()) {
+                placeOfReceipt = enrichedAttributes.getTransactionLocationInfoList().stream().filter(Objects::nonNull)
+                    .filter(locationAdditionalInfo -> LocationType.PlaceOfReceipt.equals(locationAdditionalInfo.getLocationType()))
+                    .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
+            }
+
+            String rrCarrierReferenceNumber;
+            boolean rrNumberAlreadyExists;
+            int attempt = 0;
+            do{
+                attempt++;
+                rrNumberAlreadyExists = false; // initiate to false;
+                rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
+                log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
+
+                // check if this carrierReferenceNumber is been used before.
+                if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
+                    List<Booking> bookingList = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
+                    rrNumberAlreadyExists = bookingList != null && !bookingList.isEmpty();
+                    log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
+                }
+            }
+            while (rrNumberAlreadyExists && attempt < MAX_RR_ATTEMPTS); // attempt max of 3 times.
+
+            if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber) && !rrNumberAlreadyExists) {
+                bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
+                bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
+                log.info(String.format("Rapid reserved carrier booking number assigned: %s", rrCarrierReferenceNumber));
+            }
+        }
+        catch (Exception ex) {
+            log.info("Error occurred during rapid reservation process: ", ex);
+        }
+        return bookingRequestContract;
+    }
+
+
+    
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
+        enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        return enrichedAttributes;
+    }
+
+    BookingDetailDao getBookingDetailDao() {
+        return bookingDetailDao;
+    }
+
+    BookingLocator getBookingLocator() {
+        return bookingLocator;
+    }
+    
+    public List<String> s3Archive(InttraPrincipal actor, String inttraReferenceNumber) {
+    	Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReferenceNumber);
+    	return s3ArchiveHandler.writeToS3(booking.getDetails());
+    }
+
 }

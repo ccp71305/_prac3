@@ -1,72 +1,97 @@
 package com.inttra.mercury.txtracking.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
-import com.inttra.mercury.txtracking.model.GetRootWorkflowsRequest;
-import com.inttra.mercury.txtracking.model.GetRootWorkflowsResult;
+import com.inttra.mercury.txtracking.model.Component;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
+import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 public class TxTrackingService {
-    private static final String TX_TRACKING_INDEX = "txtracking";
+    private static final String TX_TRACKING_EVENT_INDEX = "txtrack-event";
+    private static final String TX_TRACKING_AGG_INDEX = "txtrack-agg";
     private static final String EVENT_STORE_TYPE = "event";
     private static final String SEARCH_ATTRIBUTE_TYPE = "aggregate";
     private final JestClient client;
-    private final GetRootWorkflowsResolver rootWorkflowResolver;
     private final GetWorkflowsResolver workflowResolver;
-    private final GetChildWorkflowsResolver childWorkflowResolver;
     private final GetWorkflowDetailsResolver workflowDetailsResolver;
+    private final GetEventDetailsResolver eventDetailsResolver;
 
     @Inject
-    public TxTrackingService(JestClient client) {
+    public TxTrackingService(JestClient client,
+                             GetWorkflowsResolver workflowResolver,
+                             GetWorkflowDetailsResolver workflowDetailsResolver,
+                             GetEventDetailsResolver eventDetailsResolver
+    ) {
         this.client = client;
-        this.rootWorkflowResolver = new GetRootWorkflowsResolver();
-        this.workflowResolver = new GetWorkflowsResolver();
-        this.childWorkflowResolver = new GetChildWorkflowsResolver();
-        this.workflowDetailsResolver = new GetWorkflowDetailsResolver();
+        this.workflowResolver = workflowResolver;
+        this.workflowDetailsResolver = workflowDetailsResolver;
+        this.eventDetailsResolver = eventDetailsResolver;
     }
 
-    public GetRootWorkflowsResult getRootWorkflows(GetRootWorkflowsRequest request) {
-        SearchSourceBuilder searchSourceBuilder = rootWorkflowResolver.buildESRequest(request);
-        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
-        return rootWorkflowResolver.buildResponse(results);
-    }
-
-    public GetWorkflowsResult getWorkflows(GetWorkflowsRequest request) {
-        SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowList(request);
-        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
+    public GetWorkflowsResult getWorkflows(GetWorkflowsRequest getWorkflowsRequest) {
+        SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowList(getWorkflowsRequest);
+        SearchResult results = invoke(searchSourceBuilder, getAggIndexNamePattern(), SEARCH_ATTRIBUTE_TYPE);
         return workflowResolver.buildResponse(results);
     }
 
-
-    public GetWorkflowsResult getChildWorkflows(GetChildWorkflowsRequest request) {
-        SearchSourceBuilder searchSourceBuilder = childWorkflowResolver.buildESRequestGetChildWorkflows(request);
-        SearchResult results = invoke(searchSourceBuilder, SEARCH_ATTRIBUTE_TYPE);
-        return childWorkflowResolver.buildResponse(results);
+    public GetWorkflowsResult getWorkflowsByFullText(GetWorkflowsTextSearchRequest getWorkflowsTextSearchRequest) {
+        SearchSourceBuilder searchSourceBuilder = workflowResolver.buildESRequestToGetWorkflowListFullTextSearch(getWorkflowsTextSearchRequest);
+        SearchResult results = invoke(searchSourceBuilder, getAggIndexNamePattern(), SEARCH_ATTRIBUTE_TYPE);
+        return workflowResolver.buildResponse(results);
     }
-
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) {
+        GetWorkflowDetailsResult workflowDetailsResult = new GetWorkflowDetailsResult();
+
+        GetWorkflowsResult workflowSummaryResult = getWorkflowSummary(request);
+
+        if (workflowSummaryResult.getWorkflows() == null || workflowSummaryResult.getWorkflows().size() == 0) {
+            return workflowDetailsResult;
+        }
+        Map workflowSummaryMap = (Map) workflowSummaryResult.getWorkflows().get(0);
+
         SearchSourceBuilder searchSourceBuilder = workflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);
-        SearchResult results = invoke(searchSourceBuilder, EVENT_STORE_TYPE);
-        GetWorkflowDetailsResult result = workflowDetailsResolver.buildGetWorkflowDetails(results);
-        result.getWorkflow().setWorkflowId(request.getWorkflowId());
-        return result;
+        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
+        List<Component> res = workflowDetailsResolver.buildGetWorkflowDetails(results);
+
+        LinkedHashMap orderedMap = new LinkedHashMap();
+        orderedMap.putAll(workflowSummaryMap);
+        orderedMap.put("components", res);
+        workflowDetailsResult.setWorkflow(orderedMap);
+        return workflowDetailsResult;
     }
 
-    private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String type) {
+    private GetWorkflowsResult getWorkflowSummary(GetWorkflowDetailsRequest request) {
+        final MultivaluedMap<String, String> multiMap = new MultivaluedHashMap<>();
+        multiMap.add("workflowId", request.getWorkflowId());
+        GetWorkflowsRequest getWorkflowsRequest = new GetWorkflowsRequest(multiMap);
+        return getWorkflows(getWorkflowsRequest);
+    }
+
+    public Map getEventDetails(String id) {
+        SearchSourceBuilder searchSourceBuilder = eventDetailsResolver.buildESRequestToGetEventDetails(id);
+        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
+        return eventDetailsResolver.buildResponse(results);
+    }
+
+    private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index, String type) {
         Search search = new Search.Builder(searchSourceBuilder.toString())
-                .addIndex(getIndexNamePattern())
+                .addIndex(index)
                 .addType(type)
                 .build();
         try {
@@ -76,8 +101,11 @@ public class TxTrackingService {
         }
     }
 
-    private String getIndexNamePattern() {
-        return TX_TRACKING_INDEX + "-*";
+    private String getEventIndexNamePattern() {
+        return TX_TRACKING_EVENT_INDEX + "-*";
     }
 
+    private String getAggIndexNamePattern() {
+        return TX_TRACKING_AGG_INDEX + "-*";
+    }
 }

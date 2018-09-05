@@ -1,13 +1,20 @@
 package com.inttra.mercury.cam.core.rules;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreams;
+import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.local.embedded.DynamoDBEmbedded;
 import com.amazonaws.services.dynamodbv2.local.shared.access.AmazonDynamoDBLocal;
+import com.inttra.mercury.cam.config.DynamoDbConfig;
 import org.junit.rules.ExternalResource;
 
 public class LocalDynamoDBCreationRule extends ExternalResource {
     
     private AmazonDynamoDBLocal amazonDynamoDBLocal;
+
+    private DynamoDB dynamoDB;
+
+    private DynamoDbConfig dynamoDbConfig;
 
     public LocalDynamoDBCreationRule() {
         // This one should be copied during test-compile time. If project's basedir does not contains a folder
@@ -28,7 +35,7 @@ public class LocalDynamoDBCreationRule extends ExternalResource {
     }
 
     @Override
-    protected void before() throws Throwable {
+    protected void before() {
         try {
             amazonDynamoDBLocal = DynamoDBEmbedded.create();
         } catch (Exception e) {
@@ -49,5 +56,23 @@ public class LocalDynamoDBCreationRule extends ExternalResource {
 
     public AmazonDynamoDB getAmazonDynamoDB() {
         return amazonDynamoDBLocal.amazonDynamoDB();
+    }
+
+    public DynamoDB getDynamoDB() {
+        if (dynamoDB == null) {
+            dynamoDB = new DynamoDB(this.getAmazonDynamoDB());
+        }
+        return dynamoDB;
+    }
+
+    public DynamoDbConfig getDynamoDbConfig() {
+        if (dynamoDbConfig == null) {
+            return new DynamoDbConfig(this.getAmazonDynamoDB(), "test_");
+        }
+        return dynamoDbConfig;
+    }
+
+    public AmazonDynamoDBStreams getAmazonDynamoDBStreams() {
+        return amazonDynamoDBLocal.amazonDynamoDBStreams();
     }
 }

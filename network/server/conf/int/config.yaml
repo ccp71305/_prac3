@@ -27,6 +27,9 @@ database:
   minSize: 5
   maxSize: 35
 
+dynamoDbConfig:
+  environment: inttra_int_network_service
+
 logging:
   level: DEBUG
   loggers:
@@ -40,11 +43,15 @@ logging:
       level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 partnerDetails:
-  partnerName: odex
-  partnerURL: https://testvgm.odex.co/inttra.do
+  - partnerName: odex
+    partnerURL: https://testvgm.odex.co/inttra.do
+    responseType: simple
+  - partnerName: shop
+    partnerURL: https://shop.inttra.com/inttra.do
+    responseType: all
 
 jerseyClient:
   minThreads: 32
@@ -56,17 +63,10 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
-
-oktaConfig:
-  oktaUrl: https://dev-931225.oktapreview.com
-  oktaAccessToken: 00KLFCs2_d1ru4n8c6oIpj2ZVM8ka9dOY-gN24-IGG
-
-mailConfig:
-  senderEmailAddress: no-reply@developer-alpha.inttra.com
+  ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/

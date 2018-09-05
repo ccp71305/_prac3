@@ -4,11 +4,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -19,10 +15,7 @@ import org.junit.experimental.categories.Category;
 import java.io.IOException;
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static com.google.common.primitives.Ints.asList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -104,6 +97,7 @@ public class NetworkParticipantDaoTest {
         System.out.println(networkParticipants.size());
         NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
         assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
+        System.out.println(actualNetworkParticipant.getModuleStatus().get(0).getMigrated());
         assertThat(actualNetworkParticipant.isRegistered()).isTrue();
     }
 
@@ -170,6 +164,13 @@ public class NetworkParticipantDaoTest {
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+                .lastModifiedBy("Admin").build();
+
+        ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(true).build();
+        List<ParticipantModule> participantModules = Arrays.asList(participantModule);
+
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();
         networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier1.setLastModifiedBy("Admin");
@@ -198,8 +199,10 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant np = new NetworkParticipant();
         np.setName(name);
         np.setAddress(addresses);
+        np.setContact(contact);
         np.setIdentifier(identifiers);
         np.setNetworkFunction(networkFunctions);
+        np.setModuleStatus(participantModules);
         np.setStatus("Active");
         np.setRegistered(true);
         return np;

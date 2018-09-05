@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedulesloader.config.OceanSchedulesLoaderConfig;
-import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.model.ElasticSearchOSRecord;
+import com.inttra.mercury.oceanschedulesloader.model.OSRecord;
 import com.inttra.mercury.oceanschedulesloader.model.OSRecordFieldIndex;
 import com.inttra.mercury.oceanschedulesloader.model.ServicesTransshipmentPort;
 import com.inttra.mercury.oceanschedulesloader.utility.CSVReader;
@@ -28,7 +28,6 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * This class will manage the loading of OS data file into Elasticsearch index
@@ -142,10 +141,6 @@ public class OceanSchedulesLoaderTask implements Serializable {
             JavaRDD<OSRecord> os_rdd_records = jsc.textFile(osSourceFile).map(fileToOSRecord);
             log.info("Created OS RDD");
 
-            // Get list of excluded carriers
-            Set<String> excludedCarriers = oceanSchedulesS3FileGrabberTask.getExcludedCarriers(oceanSchedulesLoaderConfig.getS3Config());
-            log.info("Excluded Carrier List: {}", excludedCarriers);
-
             try (SparkSession ss = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
                 MapFunction sqlResultsToOSRecord = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
                     List<Map<String, Object>> legs = new ArrayList<>();
@@ -244,6 +239,9 @@ public class OceanSchedulesLoaderTask implements Serializable {
                 allServicesFilter.show(1);
                 log.info("Created Services TS RDD");
 
+                List<String> includeCarriers = allServicesFilter.select("carrierId").distinct().as(Encoders.STRING()).collectAsList();
+                log.debug("includeCarriers {}, {}", includeCarriers, includeCarriers.size());
+
                 Dataset<Row> osData = ss.createDataFrame(os_rdd_records, OSRecord.class);
                 osData.persist();
                 osData.createOrReplaceTempView("os");
@@ -274,7 +272,7 @@ public class OceanSchedulesLoaderTask implements Serializable {
                     JavaRDD<ElasticSearchOSRecord> es_upload;
 
                     // Only process (find transhipment) for carrier which are not excluded
-                    if (!excludedCarriers.contains(carrier)) {
+                    if (includeCarriers.contains(carrier)) {
                         Dataset<Row> services_filter = allServicesFilter.filter("carrierId = " + carrier);
                         services_filter.createOrReplaceTempView("services_ts_filter");
 

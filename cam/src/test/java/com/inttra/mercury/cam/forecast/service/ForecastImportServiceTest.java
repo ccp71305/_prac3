@@ -1,19 +1,13 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
-import com.inttra.mercury.cam.excel.forecast.ExcelRowToForecastMapper;
-import com.inttra.mercury.cam.excel.forecast.ForecastRecordParser;
-import com.inttra.mercury.cam.forecast.model.AllocationPreference;
-import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
+import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -38,20 +32,19 @@ public class ForecastImportServiceTest {
     @Mock
     private ForecastImportService forecastImportService;
     @Mock
-    private ExcelRowToForecastMapper forecastMapperMock;
-    @Mock
-    private ForecastExternalDataValidator externalDataValidatorMock;
-    @Mock
-    private ForecastExternalDataReceiver externalDataReceiverMock;
-    @Mock
-    private ForecastRecordParser recordParserMock;
+    private MultiForecastMapper forecastMapperMock;
     @Mock
     private NetworkParticipantServiceClient networkParticipantClientMock;
     @Mock
     private ForecastPersistenceHelper persistenceHelperMock;
+    @Mock
+    private User userMock;
+    @Mock
+    private ErrorMessagesService errorMessagesService;
+
     @Before
     public void setUp() {
-        forecastImportService = new ForecastImportService(persistenceHelperMock, forecastMapperMock, externalDataValidatorMock, externalDataReceiverMock, recordParserMock, networkParticipantClientMock);
+        forecastImportService = new ForecastImportService(persistenceHelperMock, forecastMapperMock, networkParticipantClientMock, errorMessagesService);
     }
 
     @Test
@@ -64,7 +57,7 @@ public class ForecastImportServiceTest {
         workbook.setWorksheets(singletonList(worksheet));
 
         //when
-        ImportResult importResult = forecastImportService.importForecasts(workbook, null);
+        ImportResult importResult = forecastImportService.importForecasts(workbook, userMock);
 
         //then
         assertThat(importResult.getValidationErrors())
@@ -78,10 +71,10 @@ public class ForecastImportServiceTest {
     @Test
     public void shouldNotProceedIfUserHasNoGlobalParticipantAssigned() {
         //given
-        given(networkParticipantClientMock.getGlobalParticipantId(any())).willThrow(new NotFoundException());
+        given(networkParticipantClientMock.getGlobalParticipantId(any(Integer.class))).willThrow(new NotFoundException());
 
         //when
-        ImportResult importResult = forecastImportService.importForecasts(createFilledWorkbook(), new User());
+        ImportResult importResult = forecastImportService.importForecasts(createFilledWorkbook(), userMock);
 
         //then
         assertThat(importResult.getValidationErrors())
@@ -90,15 +83,6 @@ public class ForecastImportServiceTest {
 
         assertThat(importResult.getValidationErrors().get(-1))
                 .contains("User lacks sufficient permissions to create forecasts.");
-    }
-
-    private MultiForecast createValidMultiforecast() {
-        MultiForecast multiForecast = new MultiForecast();
-        multiForecast.setForecasts(singletonList(new WeeklyQuantity(201701, 1)));
-        AllocationPreference allocationPreference = new AllocationPreference();
-        allocationPreference.setRateType(RateType.FAK);
-        multiForecast.setDetails(new ForecastDetails(1, "name", new Seaport(1), new Seaport(2), "22P1", "22P1 description", "commetns...", singletonList(allocationPreference)));
-        return multiForecast;
     }
 
     private ExcelWorkbook createFilledWorkbook() {

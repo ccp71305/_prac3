@@ -16,7 +16,7 @@ import javax.ws.rs.client.WebTarget;
 public class AuthClient {
 
     private static final String SERVICE_NAME = "auth";
-    static final String GET_TOKEN_PATH = "/network/auth";
+    static final String GET_TOKEN_PATH = "/auth";
 
     private final Client jerseyClient;
     private final ServiceDefinition authService;

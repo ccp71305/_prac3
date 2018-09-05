@@ -1,0 +1,457 @@
+[
+   {
+      "role":800153,
+      "name":"VGM Viewer User",
+      "description":"VGM Viewer User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":800151,
+      "name":"VGM Verifier User",
+      "description":"VGM Verifier User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3043,
+      "name":"eInvoice Dispute Submission User",
+      "description":"eInvoice Dispute Submission User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3042,
+      "name":"eInvoice Dispute Viewer User",
+      "description":"eInvoice Dispute Viewer User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3041,
+      "name":"eInvoice Viewer User",
+      "description":"eInvoice Viewer User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3052,
+      "name":"eInvoice Transaction History Viewer User",
+      "description":"eInvoice Transaction History Viewer User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":800149,
+      "name":"Dual Portal User",
+      "description":"Role to control the users access to New Pilot Portal",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3020,
+      "name":"Reports User",
+      "description":"Reports User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3004,
+      "name":"Track and Trace User",
+      "description":"Track and Trace User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3044,
+      "name":"eInvoice Dispute Response User",
+      "description":"eInvoice Dispute Response User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3038,
+      "name":"Business Rule Viewer User",
+      "description":"Business Rule Viewer User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3037,
+      "name":"Business Rule Manager User",
+      "description":"Business Rule Manager User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3035,
+      "name":"Carrier Account Approval View",
+      "description":"Carrier Account Approval View",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3034,
+      "name":"Carrier Account Approval",
+      "description":"Carrier Account Approval",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3028,
+      "name":"Carrier Web BL Recall User Role",
+      "description":"Carrier Web BL Recall User Role",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3026,
+      "name":"Carrier Web BL Upload User Role",
+      "description":"Carrier Web BL Upload User Role",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3025,
+      "name":"Carrier Web BL Interactive User Role",
+      "description":"Carrier Web BL Interactive User Role",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3008,
+      "name":"Carrier Staff",
+      "description":"Carrier Staff",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3007,
+      "name":"Carrier Super User",
+      "description":"Carrier Super User",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":3006,
+      "name":"Carrier Security Administrator",
+      "description":"Carrier Security Administrator",
+      "category":"CARRIER",
+      "type":"legacy"
+   },
+   {
+      "role":800153,
+      "name":"VGM Viewer User",
+      "description":"VGM Viewer User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":800151,
+      "name":"VGM Verifier User",
+      "description":"VGM Verifier User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3043,
+      "name":"eInvoice Dispute Submission User",
+      "description":"eInvoice Dispute Submission User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3042,
+      "name":"eInvoice Dispute Viewer User",
+      "description":"eInvoice Dispute Viewer User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3041,
+      "name":"eInvoice Viewer User",
+      "description":"eInvoice Viewer User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3052,
+      "name":"eInvoice Transaction History Viewer User",
+      "description":"eInvoice Transaction History Viewer User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":800149,
+      "name":"Dual Portal User",
+      "description":"Role to control the users access to New Pilot Portal",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3020,
+      "name":"Reports User",
+      "description":"Reports User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3004,
+      "name":"Track and Trace User",
+      "description":"Track and Trace User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":800148,
+      "name":"Visibility User",
+      "description":"Role to control the users access to Visibility Integration",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3032,
+      "name":"Container Mgt View Role",
+      "description":"Container Mgt View Role",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3031,
+      "name":"Container Mgt Update Role",
+      "description":"Container Mgt Update Role",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3030,
+      "name":"Container Mgt Admin Role",
+      "description":"Container Mgt Admin Role",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3027,
+      "name":"Share User role",
+      "description":"Share User role",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3024,
+      "name":"Customer Web BL View User",
+      "description":"Customer Web BL View User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3023,
+      "name":"Customer Web BL Edit User",
+      "description":"Customer Web BL Edit User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3022,
+      "name":"Customer Web BL Share User",
+      "description":"Customer Web BL Share User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3021,
+      "name":"Customer Web BL Approval User",
+      "description":"Customer Web BL Approval User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":800020,
+      "name":"Shipping Instructions User",
+      "description":"Shipping Instructions User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":800102,
+      "name":"Platinum Booking User",
+      "description":"Platinum Booking User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3010,
+      "name":"Customer Parent\/Child Admin",
+      "description":"Customer Parent\/Child Admin",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3009,
+      "name":"Booking User",
+      "description":"Booking User",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":3003,
+      "name":"Customer Security Administrator",
+      "description":"Customer Security Administrator",
+      "category":"CUSTOMER",
+      "type":"legacy"
+   },
+   {
+      "role":800158,
+      "name":"INTTRA Master Data Admin User",
+      "description":"INTTRA Master Data Admin User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3053,
+      "name":"eInvoice Automatch Manual Process User",
+      "description":"eInvoice Automatch Manual Process User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800122,
+      "name":"XLOG Batch Reprocess user",
+      "description":"User with permission to view and click Process Batch button on XLOG search results page",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800121,
+      "name":"INTTRA Web Service Account Setup User",
+      "description":"INTTRA Web Service Account Setup User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3040,
+      "name":"Inttra Announcement Administrator",
+      "description":"Inttra Announcement Administrator",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3039,
+      "name":"Inttra Notification Administrator",
+      "description":"Inttra Notification Administrator",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3036,
+      "name":"INTTRA Master Data Manager User",
+      "description":"Master Data Management",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3033,
+      "name":"Billing Finance Role",
+      "description":"Billing Finance Role",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3029,
+      "name":"INTTRA Portal Admin User",
+      "description":"INTTRA Portal Admin User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800101,
+      "name":"Inttra EDI User",
+      "description":"Inttra EDI User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800100,
+      "name":"Inttra Developer Administrator",
+      "description":"Inttra Developer Administrator",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3002,
+      "name":"INTTRA Staff",
+      "description":"INTTRA Staff",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3001,
+      "name":"INTTRA Support User",
+      "description":"INTTRA Support User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800153,
+      "name":"VGM Viewer User",
+      "description":"VGM Viewer User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800151,
+      "name":"VGM Verifier User",
+      "description":"VGM Verifier User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3000,
+      "name":"INTTRA Security Administrator",
+      "description":"INTTRA Security Administrator",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3020,
+      "name":"Reports User",
+      "description":"Reports User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3004,
+      "name":"Track and Trace User",
+      "description":"Track and Trace User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3009,
+      "name":"Booking User",
+      "description":"Booking User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":800020,
+      "name":"Shipping Instructions User",
+      "description":"Shipping Instructions User",
+      "category":"INTTRA",
+      "type":"legacy"
+   },
+   {
+      "role":3051,
+      "name":"Hierarchy User",
+      "description":"Hierarchy User",
+      "category":"UNKNOWN",
+      "type":"legacy"
+   },
+   {
+      "role":800150,
+      "name":"Schedules User",
+      "description":"Role to control the user access to OceanSchedule ",
+      "category":"",
+      "type":"legacy"
+   }
+]

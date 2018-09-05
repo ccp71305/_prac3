@@ -89,7 +89,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>RELEASE</version>
+            <version>1.16.18</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -97,6 +97,11 @@
             <artifactId>integration-test-commons</artifactId>
             <version>1.0</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-client</artifactId>
+            <version>1.0</version>
         </dependency>
     </dependencies>
     <repositories>

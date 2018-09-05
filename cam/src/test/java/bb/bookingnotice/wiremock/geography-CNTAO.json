@@ -1,0 +1,85 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/CNTAO",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 221999,
+        "locationName": "Qingdao Liuting International Apt",
+        "subdivisionName": "Shandong",
+        "countryId": 1890,
+        "countryName": "CHINA",
+        "unLocode": "CNTAO",
+        "identifiers": [
+          {
+            "id": 1195478,
+            "type": "UNLOCODE",
+            "value": "CNTAO",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:06:04",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:06:04",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [
+          {
+            "id": 1286370,
+            "type": "UNLOCODE",
+            "value": "CNQDG",
+            "active": true,
+            "createdDateUtc": "2017-09-15 12:00:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-15 12:00:00",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 1286371,
+            "type": "UNLOCODE",
+            "value": "CNQIN",
+            "active": true,
+            "createdDateUtc": "2017-09-15 12:00:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-15 12:00:00",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "aka": [],
+        "functions": [
+          {
+            "id": 284683,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:06:04",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:06:04",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 402875,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

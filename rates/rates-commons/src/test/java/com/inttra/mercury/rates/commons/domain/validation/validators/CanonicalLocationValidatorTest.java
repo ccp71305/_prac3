@@ -1,0 +1,47 @@
+package com.inttra.mercury.rates.commons.domain.validation.validators;
+
+import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
+import com.inttra.mercury.rates.commons.domain.validation.Result;
+import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+
+@RunWith(MockitoJUnitRunner.class)
+public class CanonicalLocationValidatorTest {
+    @Mock
+    private GeographyClient geoClient;
+
+    private LocationValidator validation;
+    private Geography geography;
+
+    @Before
+    public void setUp() {
+        geography = Geography.builder()
+                .countryId(123)
+                .countryName("US")
+                .locationId(321)
+                .unLocode("USNYC")
+                .build();
+        validation = new LocationValidator(geoClient);
+        given(geoClient.getByUnlocCode(anyString())).willReturn(Optional.of(geography));
+    }
+
+    @Test
+    public void shouldValidateGeography() {
+        CanonicalLocation location = CanonicalLocation.builder().unloCode("USNYC").build();
+        Result<Geography> geographyResult = validation.validate(location);
+
+        assertThat(geographyResult.isSuccess()).isTrue();
+        assertThat(geographyResult.get()).isEqualTo(geography);
+    }
+}

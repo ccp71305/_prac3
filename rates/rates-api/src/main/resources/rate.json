@@ -1,0 +1,63 @@
+{
+  "contractNumber": "SUDU1",
+  "contractAmendmentVersion": "1",
+  "effectiveFrom": "2018-01-20",
+  "effectiveUntil": "2018-11-20",
+  "carrier": {
+    "alias": "SUDU",
+    "scac": "SUDU"
+  },
+  "rateOwner": {
+    "name": "Speedy and Timely",
+    "inttraCompanyId": 310,
+    "alias": "ST1"
+  },
+  "serviceName": "AL1",
+  "tradeLaneName": "EU-NA",
+  "serviceMode": "PORTTOPORT",
+  "locationFrom": {
+    "unloCode": "BEANR"
+  },
+  "portOfLoad": {
+    "unloCode": "BEANR"
+  },
+  "portOfDischarge": {
+    "unloCode": "USNYC"
+  },
+  "locationTo": {
+    "unloCode": "USNYC"
+  },
+  "transitTimeInDays": 21,
+  "baseRate": 3320,
+  "baseRateCurrency": "USD",
+  "charges": [
+    {
+      "name": "Bunker Adjustment",
+      "code": "BAF",
+      "cost": 328,
+      "currencyCode": "USD",
+      "applicable": true,
+      "included": false
+    },
+    {
+      "name": "Chasis Charge",
+      "code": "CUC",
+      "cost": 70,
+      "currencyCode": "USD",
+      "applicable": true,
+      "included": false
+    },
+    {
+      "name": "Port Security Fee",
+      "code": "PSS",
+      "cost": 70,
+      "currencyCode": "USD",
+      "applicable": true,
+      "included": false
+    }
+  ],
+  "containerType": "22G0",
+  "rateBasis": "CONTAINER",
+  "calculationType": "FIXED",
+  "comments": "Comments"
+}

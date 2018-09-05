@@ -1,318 +1,410 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.ArrayList;
-import java.util.Optional;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.util.CollectionSupport;
 
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.util.CollectionSupport;
-
 public class BookingLocatorTest {
 
-	
-	@Test
-	public void testGetBookingWithBookingId() throws Exception {
+    @Test
+    public void testGetBookingWithInttraReference() throws Exception {
 
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-				
-		String bookingId = TestSupport.genRandomString("BOOKING_");
-		
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findOne(Mockito.eq(bookingId))).thenReturn(Optional.of(new Booking()));
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getBookingId()).thenReturn(bookingId);
-		Mockito.when(input.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		Booking booking = locator.getBooking(carrierId, null, input);
-		
-		Assert.assertNotNull(booking);
-		
-		Mockito.verify(input).getBookingId();
-		Mockito.verify(bookingDao).findOne(Mockito.eq(bookingId));
-		Mockito.verifyNoMoreInteractions(bookingDao, input);
-		
-	}
-	
-	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "The INTTRA Reference .* provided with the incoming transaction is invalid.")
-	public void testGetBookingWithBookingIdNotFound() throws Exception {
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		
-		String bookingId = TestSupport.genRandomString("BOOKING_");
-		
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findOne(Mockito.anyString())).thenReturn(Optional.empty());
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getBookingId()).thenReturn(bookingId);
-		Mockito.when(input.getAction()).thenReturn(BookingAction.ACKNOWLEDGE);
-		Mockito.when(input.getCarrierId()).thenReturn(carrierId);
-		Mockito.when(input.getSubmitterId()).thenReturn(null);
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		locator.getBooking(carrierId, null, input);
-		
-	}
-	
-	@Test
-	public void testGetBookingWithCarrierIdAndCarrierReferenceNumber() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-		
-		Booking booking0 = new Booking();
-		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		booking0.setCarrierId(carrierId);
-		booking0.setCarrierReferenceNumber(carrierReferenceNumber);
-		
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking0));
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getAction()).thenReturn(BookingAction.CONFIRM);
-		Mockito.when(input.getCarrierId()).thenReturn(carrierId);
-		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
+        BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
+        Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
-		Booking booking1 = locator.getBooking(carrierId, null, input);
-		
-		Assert.assertNotNull(booking1);
-		Assert.assertEquals(booking1, booking0);
-		
-		Mockito.verify(input).getBookingId();
-		Mockito.verify(input).getAction();
-		Mockito.verify(input).getCarrierReferenceNumber();
-		Mockito.verify(bookingDao).findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
-		Mockito.verifyNoMoreInteractions(bookingDao, input);
+        BookingDetail detail = Mockito.mock(BookingDetail.class);
+        
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(bookingDetailDao.findByInttraReferenceNumber(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list(detail));
 
-	}
-	
-	@Test
-	public void testGetBookingWithCarrierIdAndCarrierReferenceNumberNotFound() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-		
-		Booking booking0 = new Booking();
-		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		booking0.setCarrierId(carrierId);
-		booking0.setCarrierReferenceNumber(carrierReferenceNumber);
-		
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list());
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getAction()).thenReturn(BookingAction.CONFIRM);
-		Mockito.when(input.getCarrierId()).thenReturn(carrierId);
-		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
 
-		BookingLocator locator = new BookingLocator(bookingDao);
+        Booking booking = locator.getBooking(null, null, input);
 
-		Booking booking1 = locator.getBooking(carrierId, null, input);
-		
-		Assert.assertNull(booking1);
-		
-		Mockito.verify(input).getBookingId();
-		Mockito.verify(input).getAction();
-		Mockito.verify(input).getCarrierReferenceNumber();
-		Mockito.verify(bookingDao).findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
-		Mockito.verifyNoMoreInteractions(bookingDao, input);
+        Assert.assertNotNull(booking);
 
-	}
+        Mockito.verify(input).getInttraReference();
+        Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(Mockito.eq(inttraReference));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
+    }
 
-	
-	@Test
-	public void testFindBySubmitterIdAndShipmentId() throws Exception {
-		
-		String submitterId = TestSupport.genRandomString("SHIPPER_");
-		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getShipmentId()).thenReturn(shipmentId);
-		
-		Booking booking0 = new Booking();
-		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		booking0.setSubmitterId(submitterId);
-		booking0.setShipmentId(shipmentId);
+    @Test(
+        expectedExceptions = BookingNotFoundException.class,
+        expectedExceptionsMessageRegExp =
+            "Booking with INTTRA Reference Number '.*' does not exist in INTTRA."
+    )
+    public void testGetBookingWithInttraReferenceNotFound() throws Exception {
 
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(booking0));
+        String inttraReference = TestSupport.genRandomString("INTTRARef_");
 
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		Booking booking1 = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
-		
-		Assert.assertEquals(booking1, booking0);
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(bookingDetailDao.findByInttraReferenceNumber(Mockito.eq(inttraReference))).thenReturn(CollectionSupport.list());
 
-	}
-	
-	@Test
-	public void testFindBySubmitterIdAndShipmentIdNotFound() throws Exception {
-		
-		String submitterId = TestSupport.genRandomString("SHIPPER_");
-		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
-		
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(new ArrayList<Booking>());
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getShipmentId()).thenReturn(shipmentId);
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		Booking booking = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
-		
-		Assert.assertNull(booking);
-		
-	}
-	
-	@Test(expectedExceptions = IllegalStateException.class, expectedExceptionsMessageRegExp = "Shipment ID .* provided for booking is invalid. It must be unique among all active bookings.")
-	public void testFindBySubmitterIdAndShipmentIdMultipleActive() throws Exception {
-		
-		String submitterId = TestSupport.genRandomString("SHIPPER_");
-		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getShipmentId()).thenReturn(shipmentId);
-		
-		Booking booking0 = Mockito.mock(Booking.class);
-		Mockito.when(booking0.getState()).thenReturn(BookingState.CONFIRMED);
-		Mockito.when(booking0.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(booking0.getSubmitterId()).thenReturn(submitterId);
-		Mockito.when(booking0.getShipmentId()).thenReturn(shipmentId);
-		
-		Booking booking1 = Mockito.mock(Booking.class);
-		Mockito.when(booking1.getState()).thenReturn(BookingState.CONFIRMED);
-		Mockito.when(booking1.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(booking1.getSubmitterId()).thenReturn(submitterId);
-		Mockito.when(booking1.getShipmentId()).thenReturn(shipmentId);
+        BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(input.getInttraReference()).thenReturn(inttraReference);
+        Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.REQUEST);
 
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(booking0, booking1));
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
 
-	}
-	
-	@Test
-	public void testFindBySubmitterIdAndShipmentIdMultipleOneActive() throws Exception {
-		
-		String submitterId = TestSupport.genRandomString("SHIPPER_");
-		String shipmentId = TestSupport.genRandomString("SHIPMENT_");
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getShipmentId()).thenReturn(shipmentId);
-		
-		Booking booking0 = Mockito.mock(Booking.class);
-		Mockito.when(booking0.getState()).thenReturn(BookingState.CANCELLED);
-		Mockito.when(booking0.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(booking0.getSubmitterId()).thenReturn(submitterId);
-		Mockito.when(booking0.getShipmentId()).thenReturn(shipmentId);
-		
-		Booking booking1 = Mockito.mock(Booking.class);
-		Mockito.when(booking1.getState()).thenReturn(BookingState.CONFIRMED);
-		Mockito.when(booking1.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
-		Mockito.when(booking1.getSubmitterId()).thenReturn(submitterId);
-		Mockito.when(booking1.getShipmentId()).thenReturn(shipmentId);
+        locator.getBooking(null, null, input);
+        
+    }
 
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findBySubmitterIdAndShipmentId(Mockito.eq(submitterId), Mockito.eq(shipmentId))).thenReturn(CollectionSupport.list(booking0, booking1));
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		Booking active = locator.findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
-		
-		Assert.assertNotNull(active);
-		Assert.assertEquals(active, booking1);
+    @Test
+    public void testGetBookingWithCarrierIdAndCarrierReferenceNumber() throws Exception {
+    	
+        String carrierId = TestSupport.genRandomString("CARRIER_");
 
-	}
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 
-	@Test
-	public void testFindByCarrierIdAndCarrierReferenceNumber() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        ConfirmPendingMessage input = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(input.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        Mockito.when(input.isSplit()).thenReturn(false);
 
-		Booking booking = new Booking();
-		booking.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		booking.setCarrierId(carrierId);
-		booking.setCarrierReferenceNumber(carrierReferenceNumber);
-		
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking));
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		Booking booking1 = locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber, input);
-		
-		Assert.assertEquals(booking1, booking);
+        BookingDetail detail = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+        
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(detail));
 
-	}
-	
-	@Test
-	public void testFindByCarrierIdAndCarrierReferenceNumberNotFound() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
 
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(new ArrayList<Booking>());
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		Booking booking = locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber, input);
-		
-		Assert.assertNull(booking);
-		
-	}
-	
-	@Test(expectedExceptions = IllegalStateException.class, expectedExceptionsMessageRegExp = "Carrier ID .* and Carrier Booking Number .* combination is invalid. It resolves to more than one active booking.")
-	public void testFindByCarrierIdAndCarrierReferenceNumberMultiple() throws Exception {
-		
-		String carrierId = TestSupport.genRandomString("CARRIER_");
-		String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-		
-		Input input = Mockito.mock(Input.class);
-		Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-		
-		Booking booking0 = new Booking();
-		booking0.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		booking0.setCarrierId(carrierId);
-		booking0.setCarrierReferenceNumber(carrierReferenceNumber);
-		
-		Booking booking1 = new Booking();
-		booking1.setBookingId(TestSupport.genRandomString("BOOKING_"));
-		booking1.setCarrierId(carrierId);
-		booking1.setCarrierReferenceNumber(carrierReferenceNumber);
+        Booking booking = locator.getBooking(carrierId, null, input);
 
-		BookingDao bookingDao = Mockito.mock(BookingDao.class);
-		Mockito.when(bookingDao.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking0, booking1));
-		
-		BookingLocator locator = new BookingLocator(bookingDao);
-		
-		locator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber, input);
+        Assert.assertNotNull(booking);
 
-	}
-	
+        Mockito.verify(input).getInttraReference();
+        Mockito.verify(input).getBookingStateValue();
+        Mockito.verify(input).getCarrierReferenceNumber();
+        Mockito.verify(input).calcCarrierSourceBookingNumber();
+        Mockito.verify(input).isSplit();
+        Mockito.verify(bookingDetailDao)
+            .findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
+
+    }
+    
+    @Test
+    public void testGetBookingWithOriginalCarrierIdAndCarrierReferenceNumber() throws Exception {
+    	
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        ConfirmPendingMessage input = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(input.calcCarrierSourceBookingNumber()).thenReturn(originalCarrierReferenceNumber);
+        Mockito.when(input.isSplit()).thenReturn(true);
+        Mockito.when(input.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+
+        BookingDetail detail = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+        
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(originalCarrierReferenceNumber))).thenReturn(CollectionSupport.list(detail));
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        Booking booking = locator.getBooking(carrierId, null, input);
+
+        Assert.assertNotNull(booking);
+
+        Mockito.verify(input).getInttraReference();
+        Mockito.verify(input).getBookingStateValue();
+        Mockito.verify(input).getCarrierReferenceNumber();
+        Mockito.verify(input).calcCarrierSourceBookingNumber();
+        Mockito.verify(input).isSplit();
+        Mockito.verify(bookingDetailDao)
+            .findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(originalCarrierReferenceNumber));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, input);
+
+    }
+
+    @Test
+    public void testGetBookingWithCarrierIdAndCarrierReferenceNumberNotFound() throws Exception {
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(
+            bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
+            .thenReturn(CollectionSupport.list());
+
+        BookingRequestContract confirmContract = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(confirmContract.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+        Mockito.when(confirmContract.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(confirmContract.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(confirmContract.isSplit()).thenReturn(false);
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        Booking booking = locator.getBooking(carrierId, bookerId, confirmContract);
+
+        Assert.assertNull(booking);
+
+        Mockito.verify(confirmContract).getInttraReference();
+        Mockito.verify(confirmContract).getBookingStateValue();
+        Mockito.verify(confirmContract).getCarrierReferenceNumber();
+        Mockito.verify(confirmContract).calcCarrierSourceBookingNumber();
+        Mockito.verify(confirmContract).isSplit();
+        Mockito.verify(bookingDetailDao)
+            .findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, confirmContract);
+    }
+
+    @Test
+    public void testGetBookingWithBookerIdAndShipmentId() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        
+        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        
+        BookingDetail detail0 = Mockito.mock(BookingDetail.class,Mockito.RETURNS_DEEP_STUBS);
+
+        Mockito.when(detail0.getBookingId()).thenReturn(bookingId);
+        Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+        
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
+        Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.AMEND);
+        Mockito.when(requestContract.getBookingState()).thenReturn(BookingRequestStateType.BookingAmendment);
+
+
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class,Mockito.RETURNS_DEEP_STUBS);
+        Mockito.when(
+            bookingDetailDao.findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId)))
+            .thenReturn(CollectionSupport.list(detail0));
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        Booking booking = locator.getBooking(carrierId, bookerId, requestContract);
+
+        Assert.assertNotNull(booking);
+        
+        Mockito.verify(bookingDetailDao)
+            .findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId));
+        Mockito.verify(detail0).getBookingId();
+        Mockito.verify(detail0).getState();
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
+
+    }
+
+    @Test
+    public void testGetBookingWithBookerIdAndShipmentIdNotFound() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        
+        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(
+            bookingDetailDao.findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId)))
+            .thenReturn(CollectionSupport.list());
+
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
+        Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.REQUEST);
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        Booking booking = locator.getBooking(carrierId, bookerId, requestContract);
+
+        Assert.assertNull(booking);
+
+        Mockito.verify(bookingDetailDao)
+            .findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
+    }
+
+    @Test(
+        expectedExceptions = ResolutionException.class,
+        expectedExceptionsMessageRegExp =
+            "Shipment ID .* provided for booking is invalid. It must be unique among all active bookings."
+    )
+    public void testGetBookingWithBookerIdAndShipmentIdMultipleActive() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        
+        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
+
+        String bookingId0 = TestSupport.genRandomString("BOOKING_");
+    	
+        String bookingId1 = TestSupport.genRandomString("BOOKING_");
+
+        BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail0.getBookingId()).thenReturn(bookingId0);
+        Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail1.getBookingId()).thenReturn(bookingId1);
+        Mockito.when(detail1.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail1.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail1.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(
+            bookingDetailDao.findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId)))
+            .thenReturn(CollectionSupport.list(detail0, detail1));
+        
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
+        Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.AMEND);
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        locator.getBooking(carrierId, bookerId, requestContract);
+        
+    }
+
+    @Test
+    public void testGetBookingWithBookerIdAndShipmentIdMultipleOneActive() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        
+        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
+
+        String bookingId0 = TestSupport.genRandomString("BOOKING_");
+    	
+        String bookingId1 = TestSupport.genRandomString("BOOKING_");
+
+        BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail0.getBookingId()).thenReturn(bookingId0);
+        Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail1.getBookingId()).thenReturn(bookingId0);
+        Mockito.when(detail1.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail1.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail1.getState()).thenReturn(BookingState.CANCEL);
+        
+        BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail2.getBookingId()).thenReturn(bookingId1);
+        Mockito.when(detail2.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail2.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail2.getState()).thenReturn(BookingState.REQUEST);        
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(
+            bookingDetailDao.findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId)))
+            .thenReturn(CollectionSupport.list(detail0, detail1, detail2));
+        
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
+        Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.AMEND);
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        Booking active = locator.getBooking(carrierId, bookerId, requestContract);
+
+        Assert.assertNotNull(active);
+        Assert.assertEquals(active.getBookingId(), bookingId1);
+        
+        Mockito.verify(bookingDetailDao)
+            .findBySubmitterIdAndShipmentId(
+                Mockito.eq(bookerId), Mockito.eq(shipmentId));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
+
+    }
+
+    @Test(expectedExceptions = ResolutionException.class)
+    public void testFindByCarrierIdAndCarrierReferenceNumberMultiple() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        
+        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
+        
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        String bookingId0 = TestSupport.genRandomString("BOOKING_");
+    	
+        String bookingId1 = TestSupport.genRandomString("BOOKING_");
+
+        BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail0.getBookingId()).thenReturn(bookingId0);
+        Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail1.getBookingId()).thenReturn(bookingId1);
+        Mockito.when(detail1.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail1.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail1.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(
+            bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
+                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
+            .thenReturn(CollectionSupport.list(detail0, detail1));
+        
+        ConfirmPendingMessage confirmPendingMessage = Mockito.mock(ConfirmPendingMessage.class);
+        Mockito.when(confirmPendingMessage.getCarrierId()).thenReturn(carrierId);
+        Mockito.when(confirmPendingMessage.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        Mockito.when(confirmPendingMessage.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        locator.getBooking(carrierId, bookerId, confirmPendingMessage);
+    }
+
 }

@@ -1,0 +1,324 @@
+{{~#*inline "inline-party" input }}
+    {{~#if input }}
+        <span class="data_nopad">
+            {{~#if input.partyINTTRACompanyId }}
+               INTTRA ID: {{ input.partyINTTRACompanyId }}<br/>
+            {{~/if~}}
+            {{~#if input.passThroughCode }}
+               Company Pass Through Code:  {{ input.passThroughCode }}<br/>
+            {{~/if ~}}
+            {{~#if input.dunsNumber }}
+               Company DUNS Number:  {{ input.dunsNumber }}<br/>
+            {{~/if ~}}
+            {{~#if input.partyName }}
+               {{ input.partyName }}<br/>
+            {{~/if~}}
+        </span>
+
+        {{~#if input.address }}
+        <span class="data_nopad">
+           {{~#if input.address.unstructuredAddress01 }}
+             {{ input.address.unstructuredAddress01 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.unstructuredAddress02 }}
+             {{ input.address.unstructuredAddress02 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.unstructuredAddress03 }}
+             {{ input.address.unstructuredAddress03 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.unstructuredAddress04 }}
+             {{ input.address.unstructuredAddress04 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.street01 }}
+             {{ input.address.street01 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.street02 }}
+             {{ input.address.street02 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.postalCode}}
+             Postal Code:  {{input.address.postalCode}}<br/>
+           {{~/if ~}}
+           {{~#if input.address.country.countryCodeValue}}
+             Country Code:  {{input.address.country.countryCodeValue}}<br/>
+           {{~/if ~}}
+           {{~#if input.address.country.countryName}}
+             Country Name:  {{input.address.country.countryName}}<br/>
+           {{~/if ~}}
+        </span>
+        {{~/if~}}
+        <br/>
+
+        {{~#isNotEmpty input.informationContacts }}
+            <strong>CONTACT</strong><br/>
+            {{~#each input.informationContacts }}
+                <span class="data_nopad">
+                    {{~#if name}}
+                      Name:  {{name}}<br/>
+                    {{~/if ~}}
+                    {{~#isNotEmpty emails }}
+                      Email Address:  {{join emails ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty phones }}
+                      Phone Number:  {{join phones ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty faxes }}
+                      Fax Number:  {{join faxes ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                </span>
+                <strong>--------------------<br/> </strong>
+            {{~/each~}}
+        {{~/isNotEmpty~}}
+    {{~else }}
+        Not Provided<br/>
+    {{~/if~}}
+{{~/inline~}}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>
+        Booking - {{ Contract.bookingStateValue.displayCode }}
+    </title>
+
+    <style type="text/css">
+        table.blBody {
+            border-collapse: collapse;
+            margin-left: 0px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        .blBody td {
+            border: 1px solid #000000;
+            padding-left: 3px;
+            padding-bottom: 5px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            font-size: 9px;
+            font-weight: normal;
+        }
+
+        table.noborder {
+        }
+
+        .noborder td {
+            border: 0;
+            padding-bottom: 0px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #000000;
+            font-size: 9px;
+            font-weight: normal;
+        }
+
+        .data {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            color: #003399;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+
+        .data_notoppad {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            color: #003399;
+            padding-bottom: 5px;
+        }
+
+        .data_nopad {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            color: #003399;
+            padding-bottom: 0px;
+        }
+
+        .h {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .t {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .l {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            font-weight: normal;
+        }
+
+        .d {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #003399;
+            font-weight: normal;
+        }
+
+        td {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            background-color: #ffffff;
+        }
+
+        .g {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            background-color: #666666;
+        }
+
+        .w {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            background-color: #ffffff;
+        }
+
+        .f {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            background-color: #f7f7f7;
+        }
+    </style>
+</head>
+
+<body>
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
+    <tr>
+        <td style="padding-bottom:10px"><img src="https://www.ship.inttra.com/portal/images/inttra_logo_sm.png" alt="INTTRA Logo" width="150" height="53"/></td>
+    </tr>
+    <tr>
+        <td>
+    <span class="w">
+          INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.<br/>
+     </span><br/>
+     <span class="h">
+         Booking - {{ Contract.bookingStateValue.displayCode }}
+     </span><br/>
+            <span class="w">
+      Provided Via INTTRA - {{ Channel.description }}
+     </span><br/>
+            <span class="w">
+     </span><br/><br/>
+            <span class="t">
+            The following Booking {{ Contract.bookingStateValue.emailTitle }} was processed by INTTRA on {{ProcessedTimeInGMT }}
+     </span>
+        </td>
+    </tr>
+</table>
+
+{{~#isNotEmpty Contract.generalComments }}
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td>
+            <strong>
+                {{~#if Contract.bookingStateValue.carrierStatus }}
+                    CARRIER COMMENTS
+                {{~ else ~}}
+                    CUSTOMER COMMENTS
+                {{~/if~}}
+            </strong>
+        </td>
+    </tr>
+    <tr valign="top">
+        <td>
+        <span class="data_nopad">
+            {{~#each Contract.generalComments }}
+                {{ this }}<br/>
+            {{~/each ~}}
+        </span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+{{~/isNotEmpty}}
+
+
+<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+    <tbody>
+    <tr valign="top">
+        <td width="177">
+            <strong>
+                Carrier/NVOCC/Booking Agent
+            </strong><br/>
+            {{> inline-party input=Carrier }}
+        </td>
+        <td>
+            <strong>INTTRA REFERENCE NUMBER</strong><br/>
+            {{~#if Contract.inttraReference }}
+                <span class="data_nopad">
+                    {{ Contract.inttraReference}}
+                </span>
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if~}}
+        </td>
+    </tr>
+
+    <tr valign="top">
+        <td>
+            <strong>CARRIER BOOKING NUMBER</strong><br/>
+            {{~#if CarrierBookingNumber }}
+                <span class="data_nopad">
+                    {{ CarrierBookingNumber }}
+                </span>
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if~}}
+        </td>
+        <td colspan="2">
+        {{~#if Contract.bookingStateValue.carrierStatus }}
+            <strong>CARRIER RESPONSE DATE</strong><br/>
+            {{~#if Contract.creationDate.dateValue }}
+                <span class="data_nopad">{{ Contract.creationDate.formattedDateWithTime }}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if ~}}<br/>
+        {{~ else }}
+            <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
+            {{~#if Contract.creationDate.dateValue }}
+                <span class="data_nopad">{{ Contract.creationDate.formattedDate }}</span><br/>
+            {{~ else }}
+                Not Provided<br>
+            {{~/if ~}}<br/>
+        {{~/if }}
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+
+<table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:15px">
+    <tr>
+        <td>
+            This booking response/confirmation, or other booking related message, is expressly subject to the following terms and conditions:<br/>
+            1. The carrier reserves the right to substitute the named and/or performing vessel(s) with another vessel or vessels, at any time.<br/>
+            2. Booking response/confirmation is subject to space and equipment availability.<br/>
+            3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.<br/>
+            4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions
+               of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.<br/>
+            5. For bookings involving cargo destined for or carried/transshipped via the USA: Booking confirmations are given subject to customer providing the correct cargo description in accordance with US
+               Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.<br/>
+            6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website
+               at &nbsp; &nbsp;<a href="http://www.inttra.com/legal.">www.inttra.com/legal</a> &nbsp;.<br/>
+        </td>
+    </tr>
+</table>
+<table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:15px">
+    <tr>
+        <td>
+            &copy; 2008 INTTRA. All rights reserved.<br/>
+            The use of the INTTRA portal constitutes acceptance of INTTRA's Legal Terms and Conditions as posted on this site.<br/>
+            <br/>
+            To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.<br/>
+            <br/>
+            INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA<br/>
+            Legal Terms & Conditions at <a href="http://www.inttra.com/legal.">www.inttra.com/legal</a>.<br/>
+            Privacy Policy at <a href="http://www.inttra.com/legal.">www.inttra.com/privacy</a>.
+        </td>
+    </tr>
+</table>
+</body>
+</html>

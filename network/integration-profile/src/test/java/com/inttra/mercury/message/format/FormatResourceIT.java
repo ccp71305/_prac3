@@ -61,9 +61,9 @@ public class FormatResourceIT {
      */
     @Test
     public void getFormatByID() {
-        Format f = instance.getFormatById(1);
+        Format f = instance.getFormatById(122);
         System.out.println(f.getId());
-        assert(f.getId() == 1);
+        assert(f.getId() == 122);
     }
 
     /**

@@ -1,0 +1,1 @@
+ALTER TABLE Identifier ADD UNIQUE (type, value);

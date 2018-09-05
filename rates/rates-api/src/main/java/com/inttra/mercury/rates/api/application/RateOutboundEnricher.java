@@ -1,0 +1,54 @@
+package com.inttra.mercury.rates.api.application;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.Currency;
+import com.inttra.mercury.rates.commons.domain.model.Money;
+
+import java.util.List;
+import java.util.Optional;
+
+@Singleton
+public class RateOutboundEnricher {
+    private final FxRatesProvider fxRatesProvider;
+
+    @Inject
+    public RateOutboundEnricher(FxRatesProvider fxRatesProvider) {
+        this.fxRatesProvider = fxRatesProvider;
+    }
+
+    public void enrich(CanonicalRate canonicalRate) {
+        Money totalRate = calculateTotalRate(canonicalRate.getCharges());
+        canonicalRate.setTotalRate(totalRate);
+    }
+
+    private Money calculateTotalRate(List<CanonicalCharge> canonicalCharges) {
+        if (canonicalCharges != null) {
+            double totalBaseCurrencyAmount = 0;
+            for (CanonicalCharge canonicalCharge : canonicalCharges) {
+                double amount = canonicalCharge.getCost().getAmount();
+                Optional<Double> fxRate = fxRatesProvider.getFxRate(Currency.valueOf(canonicalCharge.getCost().getCurrency()));
+                if (fxRate.isPresent()) {
+                    canonicalCharge.setFxRate(fxRate.get());
+                    double baseCurrencyAmount = fxRate.get() * amount;
+                    canonicalCharge.setBaseCurrencyCost(Money.builder()
+                            .amount(baseCurrencyAmount)
+                            .currency(fxRatesProvider.getBaseCurrency().name())
+                            .build());
+                    totalBaseCurrencyAmount += baseCurrencyAmount;
+                }
+            }
+            return Money.builder()
+                    .amount(totalBaseCurrencyAmount)
+                    .currency(fxRatesProvider.getBaseCurrency().name())
+                    .build();
+        }
+        return Money.builder()
+                .amount(0)
+                .currency(fxRatesProvider.getBaseCurrency().name())
+                .build();
+    }
+}

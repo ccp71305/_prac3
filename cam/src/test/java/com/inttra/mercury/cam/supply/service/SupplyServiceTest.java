@@ -1,11 +1,16 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.inttra.mercury.auth.model.User;
+import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,16 +24,21 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class SupplyServiceTest {
+
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Mock
     private SupplyDao supplyDao;
+
+    @Mock
+    private ContractService contractService;
 
     @Mock
     private SupplyExternalDataCollector collector;
@@ -37,7 +47,7 @@ public class SupplyServiceTest {
     private SupplyExternalDataValidator validator;
 
     @Mock
-    private User user;
+    private TenantContext tenantContext;
 
     @Mock
     private SupplyOutboundEnricher supplyEnricher;
@@ -45,31 +55,39 @@ public class SupplyServiceTest {
     @Mock
     private ContractTrackerService contractTrackerService;
 
-    private final AuditService auditService = new AuditService();
+    @Mock
+    private AuditService auditServiceMock;
+
+    @Mock
+    private AuditFactory auditFactory;
 
     private SupplyService supplyService;
 
     @Before
     public void before() {
+        given(tenantContext.test(any())).willReturn(true);
         supplyService = new SupplyService(
                 supplyDao,
                 networkParticipantServiceClient,
                 collector,
                 validator,
-                new SupplyFactory(auditService),
-                auditService,
+                new SupplyFactory(auditServiceMock),
                 supplyEnricher,
-                contractTrackerService);
+                contractTrackerService,
+                contractService, auditServiceMock, auditFactory);
     }
 
     @Test
     public void shouldCallDeleteSupply() throws Exception {
         //given
         final String supplyId = "hashkey";
-        when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder().uniqueId(supplyId).build()));
+        when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder()
+                .uniqueId(supplyId)
+                .details(SupplyDetails.builder().contractId("contractId").build())
+                .build()));
 
         //when
-        supplyService.delete(supplyId, user);
+        supplyService.delete(tenantContext, supplyId);
 
         //then
         verify(supplyDao).delete(supplyId);
@@ -78,7 +96,7 @@ public class SupplyServiceTest {
     @Test
     public void shouldNotDeleteNonExistingSupply() throws Exception {
         //when/then
-        assertThatThrownBy(() -> supplyService.delete("non-existing-supply-id", user))
+        assertThatThrownBy(() -> supplyService.delete(tenantContext,"non-existing-supply-id"))
                 .isInstanceOf(NotFoundException.class);
     }
 
@@ -89,11 +107,13 @@ public class SupplyServiceTest {
         when(supplyDao.findOne(supplyId)).thenReturn(Optional.of(Supply.builder()
                 .uniqueId(supplyId)
                 .teuQuantity(50)
-                .teuAllocated(20)
+                .allocations(ImmutableList.of(Allocation.builder()
+                        .quantity(20)
+                        .build()))
                 .build()));
 
         //then
-        assertThatThrownBy(() -> supplyService.delete(supplyId, user))
+        assertThatThrownBy(() -> supplyService.delete(tenantContext, supplyId))
                 .isInstanceOf(SupplyService.CannotDeleteSupplyException.class);
     }
 

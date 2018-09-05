@@ -1,0 +1,134 @@
+<Rate>
+    <RateItem>
+        <!--Optional:-->
+        <Id>d50b3961-ab3a-4833-905f-e470b0411c3b</Id>
+        <!--Optional:-->
+        <CarrierRateId>56757557575757</CarrierRateId>
+        <ContractNumber>12345</ContractNumber>
+        <!--Optional:-->
+        <AmendmentVersion>2</AmendmentVersion>
+        <EffectiveFrom>2018-01-01</EffectiveFrom>
+        <EffectiveUntil>2018-12-31</EffectiveUntil>
+        <Carrier>
+            <!--Optional:-->
+            <Name>Mediterian Shipping Company</Name>
+            <!--Optional:-->
+            <InttraCompanyId>454545</InttraCompanyId>
+            <Alias>MSC</Alias>
+            <!--Optional:-->
+            <Scac>MSCU</Scac>
+        </Carrier>
+        <RateOwner>
+            <!--Optional:-->
+            <Name>Worldwide NVO</Name>
+            <!--Optional:-->
+            <InttraCompanyId>4567</InttraCompanyId>
+            <Alias>ABCD1</Alias>
+        </RateOwner>
+        <!--Optional:-->
+        <NetworkParticipantsWithViewRights>
+            <Party>
+                <!--Optional:-->
+                <Name>Descartes</Name>
+                <!--Optional:-->
+                <InttraCompanyId>34555</InttraCompanyId>
+                <Alias>DSCRS</Alias>
+            </Party>
+        </NetworkParticipantsWithViewRights>
+        <!--Optional:-->
+        <NACCustomer>
+            <!--Optional:-->
+            <Name>Siemex Solutions HQ</Name>
+            <!--Optional:-->
+            <InttraCompanyId>4567</InttraCompanyId>
+            <Alias>SMNX1</Alias>
+        </NACCustomer>
+        <!--Optional:-->
+        <ServiceName>TA1</ServiceName>
+        <!--Optional:-->
+        <TradeLaneName>EU-NA</TradeLaneName>
+        <ServiceMode>PortToPort</ServiceMode>
+        <LocationFrom>
+            <UNLOCODE>BEANR</UNLOCODE>
+            <!--Optional:-->
+            <CarrierLocationAlias>BEANR</CarrierLocationAlias>
+            <!--Optional:-->
+            <LocationName>ANTWERPEN, BE</LocationName>
+        </LocationFrom>
+        <PortOfLoad>
+            <UNLOCODE>BEANR</UNLOCODE>
+            <!--Optional:-->
+            <CarrierLocationAlias>BEANR</CarrierLocationAlias>
+            <!--Optional:-->
+            <LocationName>ANTWERPEN, BE</LocationName>
+        </PortOfLoad>
+        <LocationTo>
+            <UNLOCODE>USNYC</UNLOCODE>
+            <!--Optional:-->
+            <CarrierLocationAlias>USNYC</CarrierLocationAlias>
+            <!--Optional:-->
+            <LocationName>NEW YORK, US</LocationName>
+        </LocationTo>
+        <PortOfDischarge>
+            <UNLOCODE>USNYC</UNLOCODE>
+            <!--Optional:-->
+            <CarrierLocationAlias>USNYC</CarrierLocationAlias>
+            <!--Optional:-->
+            <LocationName>NEW YORK, US</LocationName>
+        </PortOfDischarge>
+        <!--Optional:-->
+        <TransitTimeInDays>21</TransitTimeInDays>
+        <BaseRate>2000</BaseRate>
+        <BaseRateCurrency>USD</BaseRateCurrency>
+        <!--Optional:-->
+        <Charges>
+            <Item>
+                <Name>Bunker Charge</Name>
+                <Code>BUC</Code>
+                <Cost>320</Cost>
+                <IsIncluded>false</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+            </Item>
+        </Charges>
+        <ContainerType>22G0</ContainerType>
+
+        <CommodityCategory>
+            <CommodityCategoryKind>FAK</CommodityCategoryKind>
+            <IncludedCommodities>
+                <Commodity>Boats</Commodity>
+                <Commodity>Clay</Commodity>
+                <Commodity>Cotton</Commodity>
+            </IncludedCommodities>
+            <!--Optional:-->
+            <ExcludedCommodities>
+                <Commodity>Hazardous Fertilizers</Commodity>
+            </ExcludedCommodities>
+            <!--Optional:-->
+        </CommodityCategory>
+
+        <DangerousGoodsIndicator>false</DangerousGoodsIndicator>
+        <!--Optional:-->
+        <ReeferDryUseIndicator>false</ReeferDryUseIndicator>
+        <!--Optional:-->
+
+        <IsTransshipmentAllowed>false</IsTransshipmentAllowed>
+        <RateBasis>PerContainer</RateBasis>
+        <CalculationType>Fixed</CalculationType>
+        <!--Optional:-->
+        <Comments>string</Comments>
+        <!--Optional:-->
+        <FreeTimeExceptions>
+            <Item>
+                <ValueInDays>10</ValueInDays>
+                <Type>Detention</Type>
+                <DayKind>Working</DayKind>
+                <Location>
+                    <UNLOCODE>BEANR</UNLOCODE>
+                </Location>
+                <ContainerType>22G0</ContainerType>
+            </Item>
+        </FreeTimeExceptions>
+        <Version>1</Version>
+    </RateItem>
+</Rate>

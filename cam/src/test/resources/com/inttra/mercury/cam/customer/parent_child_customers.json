@@ -1,0 +1,37 @@
+[
+  {
+    "customerKey": "Parent Customer Key",
+    "name": "Parent Customer",
+    "alias": "Parent Inc.",
+    "globalParent": true,
+    "address": {
+      "street1": "971 Scott Avenue",
+      "city": "Allendale",
+      "subdivision": "Delaware",
+      "country": "USA"
+    }
+  },
+  {
+    "parentCustomerKey": "Parent Customer Key",
+    "name": "Child Customer",
+    "alias": "Child 1 Inc.",
+    "globalParent": false,
+    "address": {
+      "street1": "496 Garden Street",
+      "city": "Glidden",
+      "subdivision": "Michigan",
+      "country": "USA"
+    }
+  },
+  {
+    "name": "Simple Customer",
+    "alias": "Child 2 Inc.",
+    "globalParent": false,
+    "address": {
+      "street1": "265 Brighton Avenue",
+      "city": "Cressey",
+      "subdivision": "Tennessee",
+      "country": "USA"
+    }
+  }
+]

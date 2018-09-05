@@ -1,0 +1,61 @@
+{
+  "bookingState": "DECLINE",
+  "senderID": "SENDERID_QzDswVXl",
+  "payloadID": "PAYLOADID_IJ8U7J1q",
+  "messageDate": {
+    "dateValue": "20180126",
+    "dateFormat": "CCYYMMDD"
+  },
+  "creationDate": {
+    "dateValue": "201801260000",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "inttraReference": "INTTRAREFERENCE_G5tHXHX",
+  "parties": [{
+    "partyINTTRACompanyId": "888999",
+    "partyAlias": "PARTYALIAS_6iHGGuN",
+    "partyName1": "PARTYNAME_6ne1E18nD",
+    "dunsNumber": "DUNSNUMBER_0krZqCW",
+    "passThroughCode": "PASSTHROUGHCODE_l9BC1vs",
+    "address": {
+      "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_EBUVMG",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_0FC1Dditj",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_HypIfY",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_YcVt1FAsh",
+      "street01": "STREET01_9u6I3I",
+      "street02": "STREET02_wbPdxiA4m",
+      "city": "CITY_jADDuSuAH",
+      "state": "STATE_yZh5UMgd",
+      "postalCode": "POSTALCODE_x",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
+      }
+    },
+    "contacts": [{
+      "name": "NAME_lMQPiu",
+      "contactType": "NotificationContact",
+      "phones": ["_EkkBr817", "_SK5Pv6"],
+      "faxes": ["_mwP37", "_iSDZx0pv"],
+      "emails": ["_IzMg8b", "_NMHRNpyb"]
+    }, {
+      "name": "NAME_ID34fro",
+      "contactType": "InformationContact",
+      "phones": ["_GAdHD", "_GqAk2Si"],
+      "faxes": ["_iHoi4FaEB", "_QCmLd"],
+      "emails": ["_DSz7ftdu3", "_1EuVkiGK"]
+    }
+    ],
+    "role": "Carrier"
+  }],
+  "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
+  "transactionContact": {
+    "name": "NAME_DXWG4jO",
+    "contactType": "NotificationContact",
+    "phones": ["_lqxUU", "_yud9MJP"],
+    "faxes": ["_lfaZKHA9", "_Woh3bbM5H"],
+    "emails": []
+  },
+  "generalComments": ["_Hac1T", "_Og6ngzAbv"]
+}

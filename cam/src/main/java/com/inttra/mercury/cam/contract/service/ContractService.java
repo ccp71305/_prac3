@@ -3,53 +3,74 @@ package com.inttra.mercury.cam.contract.service;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
+import com.inttra.mercury.cam.allocation.model.Allocation;
+import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchReleased;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchConfirmed;
+import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchReleased;
+import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
+import com.inttra.mercury.cam.contract.exceptions.CannotAddContractException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
-import com.inttra.mercury.cam.contract.model.Booking;
+import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.persistence.ContractDao;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.model.MqcType;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import java.util.Objects;
 import java.util.Map;
-import java.util.Arrays;
-import java.util.stream.Collectors;
-import java.util.ArrayList;
+import java.util.Optional;
 
 import static java.util.stream.Collectors.toList;
 
 @Singleton
 @Slf4j
-public class ContractService {
-
+public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchReleased,
+        OnAllocationMatchConfirmed, OnAllocationMatchReleased {
     private final ContractDao contractDao;
     private final AuditService auditService;
+    private final AuditFactory auditFactory;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
-    private final ContractsSortComparator sortingComparator = new ContractsSortComparator();
+    private final CustomerService customerService;
+    private final ContractsSortComparator sortingComparator;
+    private final WithEventualConsistencyRetry<Optional<Contract>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public ContractService(final ContractDao contractDao,
                            final AuditService auditService,
-                           final NetworkParticipantServiceClient networkParticipantServiceClient,
-                           final ContractTrackerService contractTrackerService) {
+                           AuditFactory auditFactory, final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           final ContractTrackerService contractTrackerService,
+                           final CustomerService customerService,
+                           final ContractsSortComparator sortingComparator) {
         this.contractDao = contractDao;
         this.auditService = auditService;
+        this.auditFactory = auditFactory;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
+        this.customerService = customerService;
+        this.sortingComparator = sortingComparator;
     }
 
     public Contract saveContract(final Contract contract,
@@ -59,10 +80,11 @@ public class ContractService {
         contract.setGlobalParticipantId(globalParticipantId);
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
-        contract.setAudit(auditService.generateAudit(contract, user));
+        auditService.fillAuditInfo(contract);
 
-        validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
-        validateAccounts(globalParticipantId, contract.getCommitments());
+        setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpAccounts(contract.getCommitments());
+        setUpMqc(contract);
 
         if (contractDao.findOne(uniqueId).isPresent()) {
             throw new ContractAlreadyExistsException(uniqueId);
@@ -72,22 +94,30 @@ public class ContractService {
 
     public Contract updateContract(final Contract contract,
                                    final User user) throws NetworkParticipantNotFoundException, CannotEditContractException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        contract.setGlobalParticipantId(globalParticipantId);
-        contract.setUniqueId(contract.constructPrimaryKey());
         final Optional<Contract> contractOptional = contractDao.findOne(contract.getUniqueId());
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
 
-        contract.setAudit(auditService.generateAudit(existingContract, user));
+        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
+        if (existingContract.getGlobalParticipantId() != globalParticipantId) {
+            throw new CannotEditContractException("The contract belongs to another tenant.");
+        }
 
-        validateCarrier(globalParticipantId, contract.getCarrierParticipantId());
-        validateAccounts(globalParticipantId, contract.getCommitments());
+        existingContract.setCommitments(contract.getCommitments());
+        existingContract.setMqcType(contract.getMqcType());
+        existingContract.setContractLevelMqcs(contract.getContractLevelMqcs());
+        existingContract.setComments(contract.getComments());
+        existingContract.setVersion(contract.getVersion());
+        existingContract.setAudit(auditService.generateAudit(existingContract));
+
+        setUpCarrier(existingContract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpAccounts(existingContract.getCommitments());
+        setUpMqc(existingContract);
 
         try {
-            return contractDao.save(contract);
+            return contractDao.save(existingContract);
         } catch (ConditionalCheckFailedException ex) {
-            throw new CannotEditContractException("Required contract with version: " + existingContract.getVersion() + ". Found version: " + contract.getVersion());
+            throw new StaleDataException("Contract has been modified in the meantime.");
         }
     }
 
@@ -103,14 +133,8 @@ public class ContractService {
         contractDao.delete(contractId);
     }
 
-    public List<Contract> getAllContracts(final Integer inttraCompanyId, final boolean fetchAssociation) {
-        final Integer globalParticipantId;
-        try {
-            globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        } catch (NetworkParticipantNotFoundException networkParticipantNotFound) {
-            return Collections.emptyList();
-        }
-        List<Contract> contracts = contractDao.findByGlobalParticipantId(globalParticipantId);
+    public List<Contract> getAllContracts(TenantContext tenantContext, boolean fetchAssociation) {
+        List<Contract> contracts = contractDao.findByGlobalParticipantId(tenantContext.getGlobalParticipantId());
         if (fetchAssociation) {
             contracts.forEach(contract -> contract.setAssociationExists(contractTrackerService.isContractUsed(contract.getUniqueId())));
         }
@@ -136,36 +160,54 @@ public class ContractService {
         return contractDao.findByIds(contractIds);
     }
 
-    public List<Contract> saveAll(InttraPrincipal inttraPrincipal, final List<Contract> contracts) {
-        contracts.forEach(contract ->
-                contract.setAudit(auditService.generateAudit(contract, inttraPrincipal)));
+    public List<Contract> saveAll(final List<Contract> contracts) {
+        contracts.forEach(auditService::fillAuditInfo);
         return contractDao.saveAll(contracts);
     }
 
-    private void validateAccounts(Integer globalParticipantId, List<Commitment> commitments) {
-        List<Integer> accountIds = commitments.stream()
-                .map(Commitment::getAccountId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-        if (!accountIds.isEmpty()) {
-            Map<Integer, Boolean> connectedAccounts = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "customer", accountIds);
-            Optional<Integer> anyNonConnectedAccount = accountIds.stream()
-                    .filter(accountId ->
-                            !connectedAccounts.getOrDefault(accountId, false))
-                    .findAny();
+    private void setUpAccounts(List<Commitment> commitments) {
+        commitments.stream()
+                .filter(commitment -> commitment.getRateType().equals(RateType.NAC))
+                .forEach(commitment -> {
+                    List<Account> accounts = commitment.getAccounts();
 
-            if (anyNonConnectedAccount.isPresent()) {
-                throw new AccountIsNotConnectedException(anyNonConnectedAccount.get());
-            }
-        }
+                    List<String> keys = accounts.stream()
+                            .map(Account::getKey)
+                            .collect(toList());
+
+                    List<Customer> customers = customerService.getByKeys(keys);
+
+                    accounts.forEach(account -> {
+                        Customer customer = customers.stream()
+                                .filter(c -> c.getCustomerKey().equals(account.getKey()))
+                                .findFirst()
+                                .orElseThrow(() -> new AccountIsNotFoundException(account.getKey()));
+                        account.setName(customer.getName());
+                    });
+                });
     }
 
-    private void validateCarrier(Integer globalParticipantId, Integer carrierParticipantId) {
-        Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, "carrier", Arrays.asList(carrierParticipantId));
+    private void setUpCarrier(Contract contract, Integer globalParticipantId, Integer carrierParticipantId) {
+        Map<Integer, Boolean> connectedCarriers = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId, ConnectionType.CARRIER.getType(), Collections.singletonList(carrierParticipantId));
         Boolean isCarrierConnected = connectedCarriers.getOrDefault(carrierParticipantId, false);
 
         if (!isCarrierConnected) {
             throw new CarrierIsNotConnectedException(carrierParticipantId);
+        }
+        NetworkParticipant carrierNetworkParticipant = networkParticipantServiceClient.getNetworkParticipantById(carrierParticipantId)
+                .orElseThrow(() -> new CannotAddContractException("Cannot find carrier: " + carrierParticipantId));
+
+        contract.setCarrierName(carrierNetworkParticipant.getName());
+    }
+
+    private void setUpMqc(Contract contract) {
+        if (contract.getMqcType() == MqcType.CONTRACT) {
+            contract.getCommitments().forEach(commitment -> commitment.setMqcsInTEUs(null));
+        } else if (contract.getMqcType() == MqcType.TERM) {
+            int totalMqc = contract.getCommitments().stream()
+                    .mapToInt(Commitment::getMqcsInTEUs)
+                    .sum();
+            contract.setContractLevelMqcs(totalMqc);
         }
     }
 
@@ -183,42 +225,79 @@ public class ContractService {
         return contract.constructPrimaryKey();
     }
 
-    public void updateContracts(InttraPrincipal inttraPrincipal, String contractId, Booking booking) {
-        List<Contract> contracts = getContractsByIds(Arrays.asList(contractId));
-        Contract contract = contracts.get(0);
-
-        if (booking.getBookedTeu() >= 0) {
-            contract.setBookings(this.updateBookings(contract.getBookings(), booking));
-        } else {
-            contract.setBookings(this.deleteBookings(contract.getBookings(), booking));
-        }
-        saveAll(inttraPrincipal, Arrays.asList(contract));
-    }
-
-    public List<Booking> updateBookings(final List<Booking> bookings,
-                                        final Booking booking) {
-        final List<Booking> results = bookings == null ? new ArrayList<>() : bookings;
-        final Optional<Booking> optionalBooking = results.stream()
-                .filter(a -> a.equals(booking))
-                .findFirst();
-        optionalBooking.ifPresent(b -> {
-            b.setBookedTeu(booking.getBookedTeu());
-            b.setFFReferenceNumber(booking.getFFReferenceNumber());
-            b.setInttraReferenceNumber(booking.getInttraReferenceNumber());
-            b.setAllocationId(booking.getAllocationId());
+    public void onAllocationRemoved(TenantContext tenantContext, String contractId, Allocation allocation) {
+        final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
+        contractOptional.ifPresent(contract -> {
+            contract.onAllocationDeleted(allocation);
+            contractDao.save(contract);
         });
-
-        if (!optionalBooking.isPresent()) {
-            results.add(booking);
-        }
-        return results;
     }
 
-    public List<Booking> deleteBookings(final List<Booking> bookings,
-                                        final Booking booking) {
-        final List<Booking> results = bookings == null ? new ArrayList<>() : bookings;
-        return results.stream()
-                .filter(a -> !a.equals(booking))
-                .collect(toList());
+    public void onSupplyRemoved(TenantContext tenantContext, String contractId, Supply supply) {
+        final Optional<Contract> contractOptional = contractDao.findOne(contractId).filter(tenantContext);
+        contractOptional.ifPresent(contract -> {
+            contract.onSupplyDeleted(supply);
+            contractDao.save(contract);
+        });
+    }
+
+    @Override
+    public void onAllocationMatchConfirmed(BookingEvent.AllocationMatchConfirmed allocationMatchConfirmed) {
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchConfirmed.getContractId())
+                    .filter(allocationMatchConfirmed.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onAllocationMatchConfirmed(allocationMatchConfirmed);
+                auditFactory.populate(allocationMatchConfirmed.getTenantContext(), contract);
+                contractDao.save(contract);
+            }
+            return contractOptional;
+        });
+    }
+
+    @Override
+    public void onAllocationMatchReleased(BookingEvent.AllocationMatchReleased allocationMatchReleased) {
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(allocationMatchReleased.getContractId())
+                    .filter(allocationMatchReleased.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onAllocationMatchReleased(allocationMatchReleased);
+                auditFactory.populate(allocationMatchReleased.getTenantContext(), contract);
+                contractDao.save(contract);
+            }
+            return contractOptional;
+        });
+    }
+
+    @Override
+    public void onSupplyMatchConfirmed(BookingEvent.SupplyMatchConfirmed supplyMatchConfirmed) {
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchConfirmed.getContractId())
+                    .filter(supplyMatchConfirmed.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onSupplyMatchConfirmed(supplyMatchConfirmed);
+                auditFactory.populate(supplyMatchConfirmed.getTenantContext(), contract);
+                contractDao.save(contract);
+            }
+            return contractOptional;
+        });
+    }
+
+    @Override
+    public void onSupplyMatchReleased(BookingEvent.SupplyMatchReleased supplyMatchReleased) {
+        versionCheckFailedRetry.doWithRetry(() -> {
+            final Optional<Contract> contractOptional = contractDao.findOne(supplyMatchReleased.getContractId())
+                    .filter(supplyMatchReleased.getTenantContext());
+            if (contractOptional.isPresent()) {
+                final Contract contract = contractOptional.get();
+                contract.onSupplyMatchReleased(supplyMatchReleased);
+                auditFactory.populate(supplyMatchReleased.getTenantContext(), contract);
+                contractDao.save(contract);
+            }
+            return contractOptional;
+        });
     }
 }

@@ -1,0 +1,15 @@
+{
+  "address" : {
+    "city" : "Krakow",
+    "country" : "Poland",
+    "street1" : "Karmelicka 52/6"
+  },
+  "alias" : "some_new_alias",
+  "customerKey" : "$IGNORED$",
+  "globalManagingParticipantId" : 190,
+  "globalParent" : false,
+  "managingParticipantId" : 100,
+  "managingParticipantName" : "TEST me",
+  "name" : "new customer",
+  "version" : 1
+}

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -29,6 +30,9 @@ public class ContractResourceTest {
     
     @Mock
     private ContractService contractService;
+
+    @Mock
+    private TenantContextFactory tenantContextFactory;
     
     @InjectMocks
     private ContractResource resource;
@@ -45,12 +49,10 @@ public class ContractResourceTest {
         final List<Contract> all = resource.getAll(securityContext, Optional.of(true));
 
         // then
-        verify(contractService).getAllContracts(eq(COMPANY_ID), eq(true));
+        verify(contractService).getAllContracts(any(), eq(true));
         assertThat(all).isNotEmpty().isEqualTo(contracts);
     }
 
-    //TODO: more tests
-    
     private static final SecurityContext securityContext = new SecurityContext() {
         @Override
         public Principal getUserPrincipal() {

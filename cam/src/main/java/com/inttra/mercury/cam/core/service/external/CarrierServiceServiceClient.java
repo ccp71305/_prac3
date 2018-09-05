@@ -18,6 +18,7 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Slf4j
 @Singleton
@@ -57,6 +58,10 @@ public class CarrierServiceServiceClient {
             log.error("Cannot get carrier service with id: " + serviceId, ex);
             return Optional.empty();
         }
+    }
+
+    public List<CarrierService> findServicesBy(Integer carrierParticipantId, Integer loadLocationId, Integer dischargeLocationId) {
+        return findServicesBy(carrierParticipantId, loadLocationId, dischargeLocationId, null, null);
     }
 
     public List<CarrierService> findServicesBy(Integer carrierParticipantId, Integer loadLocationId, Integer dischargeLocationId,
@@ -106,7 +111,7 @@ public class CarrierServiceServiceClient {
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
         try {
             return Optional.of(request.get(TradeLane.class));
-        }catch (Exception e) {
+        } catch (Exception e) {
             log.error(String.format("Cannot get tradelane by service=%s with port=%s", serviceId, portLocationId), e);
             return Optional.empty();
         }

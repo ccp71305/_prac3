@@ -1,0 +1,194 @@
+{
+  "properties": [
+    {
+      "propertyName": "Version",
+      "propertyValue": "1.0"
+    }
+  ],
+  "uniqueId": "7cfb1d1d-4a00-7166-b4be-d82ee1ae167d",
+  "worksheets": [
+    {
+      "sheetName": "Customer Data Import",
+      "cells": [
+        [
+          {
+            "t": "s",
+            "v": "Company Name",
+            "r": "<t>Company Name</t>",
+            "h": "Company Name",
+            "w": "Company Name"
+          },
+          {
+            "t": "s",
+            "v": "Customer Alias",
+            "r": "<t>Customer Alias</t>",
+            "h": "Customer Alias",
+            "w": "Customer Alias"
+          },
+          {
+            "t": "s",
+            "v": "Street Address",
+            "r": "<t>Street Address</t>",
+            "h": "Street Address",
+            "w": "Street Address"
+          },
+          {
+            "t": "s",
+            "v": "Street Address 2",
+            "r": "<t>Street Address 2</t>",
+            "h": "Street Address 2",
+            "w": "Street Address 2"
+          },
+          {
+            "t": "s",
+            "v": "City",
+            "r": "<t>City</t>",
+            "h": "City",
+            "w": "City"
+          },
+          {
+            "t": "s",
+            "v": "State/Province/Municipality",
+            "r": "<t>State/Province/Municipality</t>",
+            "h": "State/Province/Municipality",
+            "w": "State/Province/Municipality"
+          },
+          {
+            "t": "s",
+            "v": "Country",
+            "r": "<t>Country</t>",
+            "h": "Country",
+            "w": "Country"
+          },
+          {
+            "t": "s",
+            "v": "Postal Code",
+            "r": "<t>Postal Code</t>",
+            "h": "Postal Code",
+            "w": "Postal Code"
+          },
+          {
+            "t": "s",
+            "v": "Headquarters Y or N",
+            "r": "<t>Headquarters Y or N</t>",
+            "h": "Headquarters Y or N",
+            "w": "Headquarters Y or N"
+          },
+          {
+            "t": "s",
+            "v": "Global Parent Alias",
+            "r": "<t>Global Parent Alias</t>",
+            "h": "Global Parent Alias",
+            "w": "Global Parent Alias"
+          },
+          {
+            "t": "s",
+            "v": "Controlling Branch Alias",
+            "r": "<t>Controlling Branch Alias</t>",
+            "h": "Controlling Branch Alias",
+            "w": "Controlling Branch Alias"
+          }
+        ],
+        [
+          {
+            "t": "s",
+            "v": " ",
+            "r": "<t> </t>",
+            "h": " ",
+            "w": " "
+          },
+          {
+            "t": "s",
+            "v": "MITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJET",
+            "r": "<t>MITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJET</t>",
+            "h": "MITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJET",
+            "w": "MITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJETMITSUBISHIJET"
+          },
+          {
+            "t": "s",
+            "v": "",
+            "r": "<t></t>",
+            "h": "",
+            "w": ""
+          },
+          {
+            "t": "s",
+            "v": "z. 78722",
+            "r": "<t>z. 78722</t>",
+            "h": "z. 78722",
+            "w": "z. 78722"
+          },
+          {
+            "t": "s",
+            "v": " ",
+            "r": "<t xml:space=\"preserve\"> </t>",
+            "h": " ",
+            "w": " "
+          },
+          {
+            "t": "s",
+            "v": "Tokyo ",
+            "r": "<t xml:space=\"preserve\">Tokyo </t>",
+            "h": "Tokyo ",
+            "w": "Tokyo "
+          },
+          {
+            "t": "s",
+            "v": "",
+            "r": "<t></t>",
+            "h": "",
+            "w": ""
+          },
+          {
+            "t": "s",
+            "v": "8/9778454",
+            "r": "<t>8/9778454</t>",
+            "h": "8/9778454",
+            "w": "8/9778454"
+          },
+          {
+            "t": "s",
+            "v": "NO",
+            "r": "<t>NO</t>",
+            "h": "NO",
+            "w": "NO"
+          },
+          {
+            "t": "s",
+            "v": "PARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIAS",
+            "r": "<t>PARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIAS</t>",
+            "h": "PARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIAS",
+            "w": "PARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIASPARENTALIAS"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    }
+  ]
+}

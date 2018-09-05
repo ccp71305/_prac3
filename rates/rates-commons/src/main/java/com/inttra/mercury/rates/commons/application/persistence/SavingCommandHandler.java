@@ -1,0 +1,47 @@
+package com.inttra.mercury.rates.commons.application.persistence;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
+import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
+import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
+
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
+
+@Singleton
+public class SavingCommandHandler implements QueueCommandHandler {
+    private final RateRepository rateRepository;
+    private final RateOwnerContextFactory rateOwnerContextFactory;
+
+    @Inject
+    public SavingCommandHandler(RateRepository rateRepository, RateOwnerContextFactory rateOwnerContextFactory) {
+        this.rateRepository = rateRepository;
+        this.rateOwnerContextFactory = rateOwnerContextFactory;
+    }
+
+    @Override
+    public void onCanonicalRateSaveCommand(QueueCommand.CanonicalRateSaveCommand command) {
+        CanonicalRate canonicalRate = command.getCanonicalRate();
+        rateRepository.save(canonicalRate);
+        List<CanonicalRate> conflictingRates = findConflictingRates(canonicalRate);
+        if (conflictingRates.isEmpty()) {
+            rateRepository.save(canonicalRate);
+        } else {
+            //TODO: handle scenarios and save/update rates
+        }
+    }
+
+    private List<CanonicalRate> findConflictingRates(CanonicalRate canonicalRate) {
+        RateOwnerContext context = rateOwnerContextFactory.createContext(canonicalRate.getRateOwner());
+        List<CanonicalRate> unexpired = rateRepository.findUnexpired(context,
+                canonicalRate.getOrigin().getUnloCode(),
+                canonicalRate.getDestination().getUnloCode(),
+                canonicalRate.getEffectiveFrom());
+        return unexpired.stream()
+                .filter(new EquivalentRatePredicate(canonicalRate))
+                .collect(toList());
+    }
+}

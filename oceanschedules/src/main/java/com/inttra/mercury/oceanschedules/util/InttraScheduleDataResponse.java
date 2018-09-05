@@ -19,8 +19,12 @@ public enum InttraScheduleDataResponse {
     ORIGIN_DEPARTURE_DATE("LOAD_DEPARTURE_DATE"),
     DESTINATION_ARRIVAL_DATE("DESTINATION_ARRIVAL_DATE"),
     LEGS("LEGS"),
+    AGGREGATIONS("aggregations"),
+    UNIQUE_CARRIER_ID("unique_carrier_id"),
+    BUCKETS("buckets"),
+    KEY("key")
     ;
-    
+
     private final String attribute;
 
     private InttraScheduleDataResponse(String attribute) {

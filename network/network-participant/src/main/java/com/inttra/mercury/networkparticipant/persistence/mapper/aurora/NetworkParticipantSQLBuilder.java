@@ -26,7 +26,7 @@ public class NetworkParticipantSQLBuilder {
         return new SQL() {
             {
                 SELECT("Id, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
-                        "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("Network.NetworkParticipant n");
+                        "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("NetworkParticipant n");
 
                 if (!Strings.isNullOrEmpty(globalId)) {
                     WHERE("n.globalId = #{globalId}");
@@ -45,7 +45,7 @@ public class NetworkParticipantSQLBuilder {
                 if (identifiers != null) {
                     for (Identifier<NetworkParticipantIdentifierType> identifier : identifiers) {
                         WHERE("exists (select 1 from Identifier i where type='"
-                                + identifier.getType() + "' and value='" + identifier.getValue()
+                                + identifier.getType() + "' and value = '" + identifier.getValue()
                                 + "' and i.networkParticipantId = n.Id)");
                     }
                 }

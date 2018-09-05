@@ -1,5 +1,5 @@
 INSERT INTO udl.udl_booking (udl_booking_id, source_version_id, status_id, status_desc, booker_company_id, carrier_company_id, main_pol_city_un_code, main_pol_etd, main_transport_name, main_conveyance_number, main_pod_city_un_code, inserted_process_id)
-VALUES (1047998929, 316725590, 3, 'Confirmed', 896990, 800000, 'SIKOP', '2017-04-05 08:00:00.000000', 'GERDA MAERSK', '714E', 'EGPSE', 1);
+VALUES (1047998929, 316725590, 3, 'Confirmed', 834286, 800000, 'SIKOP', '2017-04-05 08:00:00.000000', 'GERDA MAERSK', '714E', 'EGPSE', 1);
 --references
 INSERT INTO udl.udl_booking_reference (udl_booking_reference_id, udl_booking_id, source_version_id, source_reference_id, source_created_date, reference_type_id, reference_type_desc, reference_number, issue_date, expiry_date, edi_flag, partition_date, inserted_process_id, inserted_date, updated_process_id, updated_date)
 VALUES (1361920380, 1047998929, 316725590, 828848047, '2016-03-10 11:21:02.000000', 3, 'Carrier Booking Reference', '868501702', null, null, null, '2016-03-10 11:21:02.000000', 2049599, '2017-03-28 12:37:36.021892', 2049599, '2017-03-28 12:37:36.021892');

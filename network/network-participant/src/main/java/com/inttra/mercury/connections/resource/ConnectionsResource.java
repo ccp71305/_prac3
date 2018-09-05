@@ -1,15 +1,18 @@
 package com.inttra.mercury.connections.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
+import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
 import com.inttra.mercury.connections.model.Connection;
 import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.ParticipantConnection;
 import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.service.ConnectionInvitationService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.connections.service.InvitationValidationService;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -56,8 +59,10 @@ public class ConnectionsResource {
      * Search for user connections based on multiple criteria.
      *
      * @param type                - find only connections of specified type
+     * @param module              - Which module
      * @param name                - name pattern to filter network participants names (optional)
-     * @param onlyGlobalCustomers - search among global customers only (target participant is global)
+     * @param includeSourceGlobal - return list of based on global hq of user's company if one exists.
+     * @param onlyGlobalCompanies - search among global customers only (target participant is global)
      * @return list of connections which meet specified search criteria
      * @throws 404 if no result found, 400 if params are invalid
      */
@@ -65,15 +70,20 @@ public class ConnectionsResource {
     @Timed
     public List<Connection> searchConnections(@Context SecurityContext securityContext,
                                               @NotNull @QueryParam("type") final ConnectionType type,
+                                              @NotNull @QueryParam("module") String module,
                                               @QueryParam("name") final String name,
-                                              @QueryParam("onlyGlobal") boolean onlyGlobalCustomers) {
+                                              @QueryParam("includeSourceGlobal") boolean includeSourceGlobal,
+                                              @QueryParam("onlyGlobal") boolean onlyGlobalCompanies) {
 
-        final User user = (User) securityContext.getUserPrincipal();
+        final InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            final Integer inttraCompanyId = Optional.ofNullable(user)
-                    .map(User::getCompanyId)
+            final Integer inttraCompanyId = Optional.ofNullable(principal)
+                    .map(InttraPrincipal::getCompanyId)
                     .orElseThrow(ClientNotFoundException::new);
-            return connectionSearchService.search(type, name, inttraCompanyId, onlyGlobalCustomers);
+
+            ModuleType moduleType = ModuleType.fromCode(module);
+
+            return connectionSearchService.search(type, moduleType, name, inttraCompanyId, includeSourceGlobal, onlyGlobalCompanies);
         } catch (ClientNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
@@ -81,37 +91,48 @@ public class ConnectionsResource {
 
     @GET
     @Timed
-    @Path("verify")
+    @Path("/verify")
     public Map<Integer, Boolean> verifyConnection(
-            @NotNull @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @QueryParam("globalParticipantId") Integer globalParticipantId,
+            @QueryParam("sourceId") Integer sourceId,
             @NotNull @QueryParam("type") ConnectionType type,
+            @NotNull @QueryParam("module") String module,
             @NotEmpty @QueryParam("targetId") Set<Integer> idsToVerify) {
+        ModuleType moduleType = ModuleType.fromCode(module);
         return connectionSearchService.
-                verifyConnectionBetweenParticipants(globalParticipantId, type, idsToVerify);
-    }
-
-    @POST
-    @Timed
-    @Path("/invite")
-    @RolesAllowed({"CONNECTION_EDIT"})
-    public Optional<Connection> inviteCustomer(@Context SecurityContext securityContext,
-                                               @NotNull @Valid ParticipantInvitation invitation) {
-        try {
-            final User user = (User) securityContext.getUserPrincipal();
-            final Integer inttraCompanyId = Optional.ofNullable(user)
-                    .map(User::getCompanyId)
-                    .orElseThrow(ClientNotFoundException::new);
-            validateInvitation(invitation, inttraCompanyId);
-            return connectionInvitationService.invite(inttraCompanyId, invitation);
-        } catch (ClientNotFoundException e) {
-            throw new NotFoundException(e.getMessage());
-        }
+                verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, moduleType, idsToVerify);
     }
 
     private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
         Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
         if (!validate.isEmpty()) {
+            log.info("Validation Exceptions:");
+            validate.forEach(log::info);
             throw new InputValidationException(validate);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/link")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
+        try {
+            return connectionInvitationService.connect(participantConnection);
+        } catch (ClientNotFoundException | ParticipantNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/unlink")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteConnection(@NotNull @Valid ParticipantConnection participantConnection) {
+        try {
+            connectionInvitationService.delete(participantConnection);
+        } catch (ClientNotFoundException e) {
+            throw new NotFoundException(e.getMessage());
         }
     }
 }

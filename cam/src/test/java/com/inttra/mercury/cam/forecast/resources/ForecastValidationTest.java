@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.resources;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.core.ValidationTestBase;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.validation.ContainerQuantity;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
@@ -72,7 +73,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationErrors).contains(new ValidationError(
                 "forecasts[0].yearAndWeek",
                 YEAR_AND_WEEK_IS_INVALID));
-        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
+        assertThat(validationErrors).contains(new ValidationError("forecasts[0].quantity", ContainerQuantity.MESSAGE));
     }
 
     @Test
@@ -89,7 +90,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors)
-                .contains(new ValidationError("forecasts[0].quantity", "Container quantity must be a positive non-zero number, and no larger than 4 digits."));
+                .contains(new ValidationError("forecasts[0].quantity", ContainerQuantity.MESSAGE));
     }
 
     @Test
@@ -104,7 +105,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         assertThat(validationResults).isNotEmpty().hasSize(5);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("details.customerParticipantId", MIN_1_VIOLATION));
+        assertThat(validationErrors).contains(emptyError("details.customerKey"));
         assertThat(validationErrors).contains(nullError("details.portOfLoad"));
         assertThat(validationErrors).contains(nullError("details.portOfDischarge"));
         assertThat(validationErrors).contains(emptyError("details.containerType"));
@@ -115,7 +116,14 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
     public void multiForecast_shouldNotAllowSamePorts() {
         //given
         final ForecastDetails details = createValidForecastDetails();
-        final Seaport seaport = new Seaport(1, "AAA", "Shanghai, China", 1, "AS");
+        final Seaport seaport = Seaport.builder()
+                .locationId(1)
+                .unlocCode("AAA")
+                .locationName("Shanghai")
+                .countryName("China")
+                .countryId(1)
+                .continent("AS")
+                .build();
         details.setPortOfLoad(seaport);
         details.setPortOfDischarge(seaport);
         multiForecast.setDetails(details);
@@ -142,7 +150,7 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
         final Set<ConstraintViolation<MultiForecast>> validationResults = validator.validate(multiForecast);
 
         //then
-        assertThat(validationResults).isNotEmpty().hasSize(2);
+        assertThat(validationResults).isNotEmpty();
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
         assertThat(validationErrors).contains(nullError("details.allocationPreferences[0].rateType"));
         assertThat(validationErrors).contains(nullError("details.allocationPreferences[1].rateType"));
@@ -204,10 +212,22 @@ public class ForecastValidationTest extends ValidationTestBase<MultiForecast> {
 
     private ForecastDetails createValidForecastDetails() {
         final ForecastDetails details = new ForecastDetails();
-        details.setCustomerParticipantId(100);
+        details.setCustomerKey("customerHashKey");
         details.setContainerType("42R1");
-        details.setPortOfLoad(new Seaport(1, null, "Shanghai, China", 1, "AS"));
-        details.setPortOfDischarge(new Seaport(2, null, "Shanghai, China", 1, "AS"));
+        details.setPortOfLoad(Seaport.builder()
+                .locationId(1)
+                .locationName("Shanghai")
+                .countryName("China")
+                .countryId(1)
+                .continent("AS")
+                .build());
+        details.setPortOfDischarge(Seaport.builder()
+                .locationId(2)
+                .locationName("Shanghai")
+                .countryName("China")
+                .countryId(1)
+                .continent("AS")
+                .build());
 
         final AllocationPreference ap = AllocationPreference.builder().rateType(FAK).build();
         details.setAllocationPreferences(ImmutableList.of(ap));

@@ -2,7 +2,10 @@ package com.inttra.mercury.auth.providers.ptui;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.auth.providers.ptui.model.CompanyAddress;
 import com.inttra.mercury.auth.providers.ptui.model.ResponseContent;
+import com.inttra.mercury.auth.providers.ptui.model.UserAccess;
 import com.inttra.mercury.auth.providers.ptui.model.UserDetails;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -14,6 +17,8 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,11 +39,12 @@ public class PtuiAuthenticator {
     public User authenticate(String sessionKey) {
         ResponseContent authServiceResponse = this.sendRequest(sessionKey);
 
-        if (!"Success".equals(authServiceResponse.getStatus())) {
+        if (!"SUCCESS".equalsIgnoreCase(authServiceResponse.getStatus())) {
             log.debug(authServiceResponse.toString());
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
         User user = mapUserInfo(authServiceResponse);
+        user.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
         log.debug("User {} {} passed authentication", user.getLoginName(), user.getUserId());
 
         return user;
@@ -46,19 +52,40 @@ public class PtuiAuthenticator {
 
     private User mapUserInfo(ResponseContent authServiceResponse) {
         // TODO : enhance this by adding more properties later
-        UserDetails userDetails = authServiceResponse.getUserDetails();
+        UserDetails userDetails = null;
+        UserAccess userAccess = null;
+        if (authServiceResponse.getContent() != null) {
+            userDetails = authServiceResponse.getContent().getUserInfo();
+            userAccess = authServiceResponse.getContent().getUserAccess();
+        } else if (authServiceResponse.getUserDetails() != null) {
+            userDetails = authServiceResponse.getUserDetails();
+            userAccess = authServiceResponse.getUserDetails().getUserAccess();
+        }
 
-        if (userDetails != null) {
-            Set<String> roles = null;
-            if (userDetails.getUserAccess() != null) {
-                roles = new HashSet<>(userDetails.getUserAccess().getUserRoles());
-            }
 
+        Set<String> roles = null;
+        if (userAccess != null) {
+            roles = new HashSet<>(userAccess.getUserRoles());
             roles.add("NETWORK_USER");
             roles.add("OCEANSCHEDULE_USER");
+        }
+
+        if (userDetails != null) {
+            Address address = null;
+            if (null != userDetails.getCompanyAddress()) {
+                CompanyAddress companyAddress = userDetails.getCompanyAddress();
+                address = Address.builder().street1(companyAddress.getAddressLine1())
+                        .street2(companyAddress.getAddressLine2())
+                        .street3(companyAddress.getAddressLine3())
+                        .city(companyAddress.getCityName())
+                        .state(companyAddress.getStateName())
+                        .country(companyAddress.getCountryName())
+                        .zip(companyAddress.getPostalCode())
+                        .build();
+            }
 
             return User.builder()
-                  .userId(authServiceResponse.getUserDetails().getUserId())
+                  .userId(userDetails.getUserId())
                   .loginName(userDetails.getLoginName())
                   .firstName(userDetails.getFirstName())
                   .surName(userDetails.getSurName())
@@ -66,6 +93,7 @@ public class PtuiAuthenticator {
                   .companyName(userDetails.getCompanyName())
                   .emailAddress(userDetails.getEmailAddress())
                   .primaryPhone(userDetails.getPrimaryPhone())
+                  .address(address)
                   .roles(roles)
                   .build();
         } else {

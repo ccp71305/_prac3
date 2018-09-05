@@ -1,0 +1,620 @@
+package com.inttra.mercury.booking.validation;
+
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
+import com.inttra.mercury.booking.model.Party;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
+
+public class PartyValidationsTest {
+
+  private PartyValidations validations;
+  private BookingRequestContract bookingRequestContract;
+  private ValidationContext validationContext;
+
+  @BeforeTest
+  public void setUp() throws Exception {
+    validations = new PartyValidations();
+    bookingRequestContract = new BookingRequestContract();
+    validationContext = Mockito.mock(ValidationContext.class);
+    Mockito.when(validationContext.getLocale()).thenCallRealMethod();
+  }
+
+  @Test
+  public void checkBookerExists() {
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty shipper = new TransactionParty();
+    shipper.setRole(PartyRole.Shipper);
+    shipper.setPartyName1("TestBooker2");
+    brTransactionParties.add(shipper);
+
+      TransactionParty carrier = new TransactionParty();
+    carrier.setRole(PartyRole.Carrier);
+    carrier.setPartyName1("TestBooker1");
+    brTransactionParties.add(carrier);
+
+    bookingRequestContract.setParties(brTransactionParties);
+
+    List<ValidationError> errors =
+            validations.checkBookerExists(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221033);
+  }
+
+    @Test
+    public void checkCharges() {
+        TransactionParty freightParty = TestSupport.getTestTransactionParty();
+        freightParty.setPartyRole(PartyRole.FreightPayer.toString());
+        Charge charge = Charge.builder().chargeType(ChargeType.AllCharges).paymentTerm(PaymentTermType.ThirdPartyToPay).build();
+        freightParty.setCharges(Arrays.asList(charge, charge));
+        TransactionParty bookerPartyWithNoCharges = TransactionParty.builder().partyRole(PartyRole.Booker.toString()).build();
+        bookingRequestContract.setParties(Arrays.asList(freightParty, bookerPartyWithNoCharges));
+        List<ValidationError> errors = validations.checkForCharges(bookingRequestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 3);
+        Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_214002);
+        Assert.assertEquals(errors.get(2).getCode(), PartyValidations.ERROR_221039);
+    }
+
+  @Test
+  public void checkCarrierExists() {
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty shipper = new TransactionParty();
+    shipper.setRole(PartyRole.Shipper);
+    shipper.setPartyName1("TestBooker2");
+    brTransactionParties.add(shipper);
+
+      TransactionParty booker = new TransactionParty();
+    booker.setRole(PartyRole.Booker);
+    booker.setPartyName1("TestBooker1");
+    brTransactionParties.add(booker);
+
+    bookingRequestContract.setParties(brTransactionParties);
+
+    List<ValidationError> errors =
+            validations.checkCarrierExists(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221032);
+  }
+
+  @Test
+  public void checkPartyRoleCount() {
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty booker2 = new TransactionParty();
+    booker2.setRole(PartyRole.Booker);
+    booker2.setPartyName1("TestBooker2");
+    brTransactionParties.add(booker2);
+
+      TransactionParty booker1 = new TransactionParty();
+    booker1.setRole(PartyRole.Booker);
+    booker1.setPartyName1("TestBooker1");
+    brTransactionParties.add(booker1);
+
+    bookingRequestContract.setParties(brTransactionParties);
+    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+
+    List<ValidationError> errors =
+        validations.checkPartyRoleCountForRequestAmend(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215054);
+  }
+
+    @Test
+    public void checkPartyRoleCountForCancel() {
+
+        List<TransactionParty> partyList = new ArrayList<TransactionParty>();
+
+        TransactionParty party = new TransactionParty();
+        party.setPartyRole(PartyRole.Booker.toString());
+        party.setPartyINTTRACompanyId("80000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Booker.toString());
+        party.setPartyINTTRACompanyId("90000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Carrier.toString());
+        party.setPartyINTTRACompanyId("70000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Exporter.toString());
+        party.setPartyINTTRACompanyId("60000");
+        partyList.add(party);
+
+        party = new TransactionParty();
+        party.setPartyRole(PartyRole.Exporter.toString());
+        party.setPartyINTTRACompanyId("60000");
+        partyList.add(party);
+
+
+        CancelMessage contract = Mockito.mock(CancelMessage.class);
+        Mockito.when(contract.getBookingStateValue()).thenReturn(BookingState.CANCEL);
+        Mockito.when(contract.getTransactionParties()).thenReturn(partyList);
+
+        List<ValidationError> errors =
+            validations.checkPartyRoleCountForCancel(contract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215054);
+    }
+
+  @Test
+  public void checkShipperFreightForwarderExists() {
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty booker = new TransactionParty();
+    booker.setRole(PartyRole.Booker);
+    booker.setPartyName1("TestBooker2");
+    brTransactionParties.add(booker);
+
+      TransactionParty carrier = new TransactionParty();
+    carrier.setRole(PartyRole.Carrier);
+    carrier.setPartyName1("TestCarrier1");
+    brTransactionParties.add(carrier);
+    bookingRequestContract.setParties(brTransactionParties);
+    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+
+    List<ValidationError> errors =
+        validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200771);
+  }
+
+  @Test
+  public void checkShipperFreightForwarderPartyId() {
+    List<TransactionParty> brTransactionParties = new ArrayList<>();
+      TransactionParty shipper = new TransactionParty();
+    shipper.setRole(PartyRole.Shipper);
+    shipper.setPartyName1("TestShipper");
+    brTransactionParties.add(shipper);
+
+      TransactionParty forwarder = new TransactionParty();
+    forwarder.setRole(PartyRole.Forwarder);
+    forwarder.setPartyName1("TestForwarder");
+    brTransactionParties.add(forwarder);
+    bookingRequestContract.setParties(brTransactionParties);
+    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+
+    List<ValidationError> errors =
+        validations.checkShipperFreightForwarderPartyId(bookingRequestContract, validationContext);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200773);
+  }
+
+  @Test
+  public void checkPartyRole() {
+    List<ValidationError> errors = new ArrayList<>();
+
+    TransactionParty exporter = new TransactionParty();
+    exporter.setPartyRole(PartyRole.Exporter.toString());
+    exporter.setPartyName1("TestExporter");
+
+    errors = validations.checkPartyRole(exporter, errors, acceptedParties());
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_228003);
+  }
+
+  private Set<PartyRole> acceptedParties() {
+    Set<PartyRole> acceptedPartyRoles = new HashSet<>();
+    acceptedPartyRoles.add(Carrier);
+    acceptedPartyRoles.add(Consignee);
+    acceptedPartyRoles.add(Shipper);
+    acceptedPartyRoles.add(ContractParty);
+    acceptedPartyRoles.add(FreightPayer);
+    acceptedPartyRoles.add(Forwarder);
+    acceptedPartyRoles.add(MessageRecipient);
+    acceptedPartyRoles.add(MainNotifyParty);
+    acceptedPartyRoles.add(FirstAdditionalNotifyParty);
+    acceptedPartyRoles.add(SecondAdditionalNotifyParty);
+    acceptedPartyRoles.add(Booker);
+
+    return acceptedPartyRoles;
+  }
+
+  @Test
+  public void checkPartyIdentifierExists() {
+    TransactionParty shipper = new TransactionParty();
+    shipper.setPartyRole(PartyRole.FirstAdditionalNotifyParty.toString());
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkPartyIdentifierExists(shipper, errors);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215066);
+  }
+
+  @Test
+  public void checkMessageRecipientPartyNotificationContact() {
+    TransactionParty messageRecipient = new TransactionParty();
+    messageRecipient.setPartyRole(PartyRole.MessageRecipient.toString());
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkMessageRecipientPartyNotificationContact(errors, messageRecipient);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200407);
+  }
+
+  @Test
+  public void checkPhone() {
+
+    List<String> phoneNumbers = new ArrayList<>();
+    phoneNumbers.add(TestSupport.genRandomString("phone1_", 520));
+    phoneNumbers.add(".");
+    phoneNumbers.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setPhones(phoneNumbers);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkPhone(errors, phoneNumbers, PartyRole.Shipper, "TestShipper");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 2);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200133);
+    Assert.assertEquals(errors.get(1).getCode(), PartyValidations.ERROR_200134);
+  }
+
+  @Test
+  public void checkFax() {
+
+    List<String> faxes = new ArrayList<>();
+    faxes.add(TestSupport.genRandomString("phone1_", 520));
+    faxes.add(TestSupport.genRandomString("phone3_", 10));
+    faxes.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setFaxes(faxes);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkFax(errors, faxes, PartyRole.Shipper, "TestShipper");
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200137);
+  }
+
+  @Test
+  public void checkEmails() {
+
+    List<String> Emails = new ArrayList<>();
+    Emails.add(TestSupport.genRandomString("phone1_", 520));
+    Emails.add(TestSupport.genRandomString("phone3_", 10));
+    Emails.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setFaxes(Emails);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", PartyValidations.ERROR_200135);
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertTrue(errors.get(0).getMessage().contains("Information Contact Email Address"));
+  }
+
+  @Test
+  public void checkAnyOneContactExists() {
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setName("TestContact");
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200132);
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertTrue(
+        errors
+            .get(0)
+            .getMessage()
+            .contains(
+                "Information Contact Phone Number, Email Address or Fax Numbers should be provided"));
+  }
+
+  @Test
+  public void checkAnyOneEmailExists() {
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.NotificationContact);
+    contact.setName("TestContact");
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200140);
+    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertTrue(
+        errors.get(0).getMessage().contains("Notification Contact Email Address must be provided"));
+  }
+
+  @Test
+  public void checkContactName() {
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.NotificationContact);
+    contact.setName(".");
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkContactName(errors, contact, PartyRole.Shipper);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200131);
+  }
+
+  @Test
+  public void checkContactNameExists() {
+
+    List<String> emails = new ArrayList<>();
+    emails.add(TestSupport.genRandomString("phone1_", 35));
+    emails.add(TestSupport.genRandomString("phone3_", 10));
+
+    List<String> phones = new ArrayList<>();
+    phones.add(TestSupport.genRandomString("phone3_", 20));
+
+    Contact contact = new Contact();
+    contact.setContactType(ContactType.InformationContact);
+    contact.setEmails(emails);
+    contact.setPhones(phones);
+
+    List<ValidationError> errors = new ArrayList<>();
+    errors = validations.checkContactNameExists(errors, contact, PartyRole.Shipper);
+    Assert.assertNotNull(errors);
+    Assert.assertEquals(errors.size(), 1);
+    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_200130);
+  }
+
+  @Test
+  public void testVerifyBooker_Success() throws Exception {
+      String bookerId = TestSupport.genRandomString("BookerId_");
+      String bookerAlias = TestSupport.genRandomString("BookerAlias_");
+      Party bookerParty = SimpleParty.builder().partyId(bookerId).partyRole(Booker).build();
+      Party bookerResolvedParty = SimpleParty.builder().partyId(bookerId)
+          .partyRole(Booker).partyAlias(bookerAlias).build();
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.REQUEST);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.CANCEL);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.AMEND);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.CONFIRM);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.PENDING);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.DECLINE);
+
+      // booker is optional for Carrier based transactions.
+      bookerParty = null;
+      bookerResolvedParty = null;
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.CONFIRM);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.PENDING);
+      validations.verifyBooker(bookerParty,bookerResolvedParty,BookingState.DECLINE);
+  }
+
+  @Test
+  public void testVerifyCarrier_Success() throws Exception {
+      String carrierId = TestSupport.genRandomString("carrierId_");
+      String carrierAlias = TestSupport.genRandomString("CarrierAlias_");
+      Party carrierParty = SimpleParty.builder().partyId(carrierId).partyRole(Booker).build();
+      Party carrierResolvedParty = SimpleParty.builder().partyId(carrierId)
+          .partyRole(Booker).partyAlias(carrierAlias).build();
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.REQUEST);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CANCEL);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.AMEND);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CONFIRM);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.PENDING);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.DECLINE);
+
+      // carrier resolution failure is not hard stop
+      // for Shipper based status. such failures are handled in business validations.
+      carrierResolvedParty = null;
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.REQUEST);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CANCEL);
+      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.AMEND);
+  }
+
+    @Test(expectedExceptions=ResolutionException.class,
+    expectedExceptionsMessageRegExp = "Booker must be provided.")
+    public void testVerifyBooker_BookerPartyMissing() throws Exception {
+      validations.verifyBooker(null,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Booker party is invalid. It must be either a valid INTTRA Company ID or an INTTRA registered Partner Alias.")
+    public void testVerifyBooker_InvalidParty() throws Exception {
+        Party bookerParty = SimpleParty.builder().partyRole(Booker).build();
+        validations.verifyBooker(bookerParty,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Booker identifier 'BookerPartyID' is an invalid INTTRA Company ID.")
+    public void testVerifyBooker_BookerPartyIDNotResolved() throws Exception {
+        String bookerPartyId = "BookerPartyID";
+        Party bookerParty = SimpleParty.builder().partyId(bookerPartyId).partyRole(Booker).build();
+        validations.verifyBooker(bookerParty,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Booker identifier 'BookerAlias' is invalid. It must be a valid Partner Alias configured in INTTRA.")
+    public void testVerifyBooker_BookerPartyAliasNotResolved() throws Exception {
+        String bookerAlias = "BookerAlias";
+        Party bookerParty = SimpleParty.builder().partyAlias(bookerAlias).partyRole(Booker).build();
+        validations.verifyBooker(bookerParty,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier must be provided.")
+    public void testVerifyCarrier_CarrierPartyMissing() throws Exception {
+        validations.verifyCarrier(null,null,BookingState.REQUEST);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier party is invalid. It must be either a valid INTTRA Company ID or an INTTRA registered Partner Alias.")
+    public void testVerifyCarrier_InvalidParty() throws Exception {
+        Party carrierParty = SimpleParty.builder().partyRole(Carrier).build();
+        validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier identifier 'CarrierPartyID' is an invalid INTTRA Company ID.")
+    public void testVerifyCarrier_CarrierPartyIDNotResolved() throws Exception {
+        String carrierPartyId = "CarrierPartyID";
+        Party carrierParty = SimpleParty.builder().partyId(carrierPartyId).partyRole(Carrier).build();
+        validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
+
+    @Test(expectedExceptions=ResolutionException.class,
+        expectedExceptionsMessageRegExp = "Carrier identifier 'CarrierAlias' is invalid. It must be a valid SCAC or a valid Partner Alias configured in INTTRA.")
+    public void testVerifyCarrier_CarrierPartyAliasNotResolved() throws Exception {
+        String carrierAlias = "CarrierAlias";
+        Party carrierParty = SimpleParty.builder().partyAlias(carrierAlias).partyRole(Carrier).build();
+        validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
+
+    @Test
+    public void testForNotificationContactMaxOccurance_BookingRequestAmend() {
+
+        String errorText = "Maximum occurrences for communication contact under Booker cannot exceed 9. Provided occurrence count is 10.";
+        // Booking request with Notification emails count = 9
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
+        List<ValidationRule<BookingRequestContract>> requestRules = new ArrayList<>();
+        requestRules.add(validations::checkForContactMaxOccurance);
+        validationContext = new ValidationContext();
+        new ValidationPlan(requestRules).execute(bookingRequestContract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertFalse(validationContext.hasValidationError());
+
+        // Booking request with Notification emails count = 10
+        bookingRequestContract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(10)));
+        validationContext = new ValidationContext();
+        new ValidationPlan(requestRules).execute(bookingRequestContract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertEquals(validationContext.getValidationErrors().size(), 1);
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "228008");
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getMessage(), errorText);
+    }
+
+    @Test
+    public void testForNotificationContactMaxOccurance_ConfirmPending() {
+
+        String errorText = "Maximum occurrences for communication contact under Booker cannot exceed 9. Provided occurrence count is 10.";
+        // ConfirmPending contract with Notification emails count = 9
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
+        List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
+        rules.add(validations::checkForContactMaxOccurance);
+        validationContext = new ValidationContext();
+        new ValidationPlan(rules).execute(contract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertFalse(validationContext.hasValidationError());
+
+        // ConfirmPending contract with Notification emails count = 10
+        contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(10)));
+        validationContext = new ValidationContext();
+        new ValidationPlan(rules).execute(contract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertEquals(validationContext.getValidationErrors().size(), 1);
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "228008");
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getMessage(), errorText);
+    }
+
+    @Test
+    public void testForNotificationContactMaxOccurance_CancelMessage() {
+
+        String errorText = "Maximum occurrences for communication contact under Booker cannot exceed 9. Provided occurrence count is 10.";
+        // Cancel Contract with Notification emails count = 9
+        CancelMessage contract = new CancelMessage();
+        contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
+        List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
+        rules.add(validations::checkForContactMaxOccurance);
+        validationContext = new ValidationContext();
+        new ValidationPlan(rules).execute(contract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertFalse(validationContext.hasValidationError());
+
+        // Cancel Contract with Notification emails count = 10
+        contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(10)));
+        validationContext = new ValidationContext();
+        new ValidationPlan(rules).execute(contract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertEquals(validationContext.getValidationErrors().size(), 1);
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "228008");
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getMessage(), errorText);
+    }
+
+    @Test
+    public void testForNotificationContactMaxOccurance_DeclineMessage() {
+
+        String errorText = "Maximum occurrences for communication contact under Booker cannot exceed 9. Provided occurrence count is 10.";
+        // Decline Contract with Notification emails count = 9
+        DeclineReplaceMessage contract = new DeclineReplaceMessage();
+        contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(9)));
+        List<ValidationRule<DeclineReplaceMessage>> rules = new ArrayList<>();
+        rules.add(validations::checkForContactMaxOccurance);
+        validationContext = new ValidationContext();
+        new ValidationPlan(rules).execute(contract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertFalse(validationContext.hasValidationError());
+
+        // Decline Contract with Notification emails count = 10
+        contract.setParties(Arrays.asList(getTestPartyWithNotificationContactEmails(10)));
+        validationContext = new ValidationContext();
+        new ValidationPlan(rules).execute(contract, validationContext);
+        Assert.assertNotNull(validationContext);
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertEquals(validationContext.getValidationErrors().size(), 1);
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "228008");
+        Assert.assertEquals(validationContext.getValidationErrors().get(0).getMessage(), errorText);
+    }
+
+
+    public TransactionParty getTestPartyWithNotificationContactEmails(int emailCount) {
+        List<String> emails = new ArrayList<>();
+        while (emails.size() < emailCount) {
+            emails.add(TestSupport.genRandomString("EM_") + "@inttra.com");
+        }
+        return TransactionParty.builder()
+            .partyRole(PartyRole.Booker.toString())
+            .contacts(Arrays.asList(Contact.builder().contactType(ContactType.NotificationContact).emails(emails).build()))
+            .build();
+    }
+}

@@ -3,10 +3,13 @@ package com.inttra.mercury.cam.supply.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.MatchedSupply;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyBestMatchService;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -22,6 +25,9 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -29,6 +35,7 @@ import java.util.Optional;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Supply Best Match API")
 public class SupplyBestMatchResource {
     private final SupplyBestMatchService supplyBestMatchService;
     private final ForecastService forecastService;
@@ -50,7 +57,11 @@ public class SupplyBestMatchResource {
             final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastUniqueId);
 
             return optionalForecast
-                    .map(forecast -> supplyBestMatchService.findMatchedSupplies(user.getCompanyId(), forecast))
+                    .map(forecast -> {
+                        Map<AllocationPreference, List<Supply>> matchingSupplies = supplyBestMatchService.findMatchingSupplies(user.getCompanyId(), forecast);
+                        List<List<Supply>> supplies = new ArrayList<>(matchingSupplies.values());
+                        return MatchedSupply.builder().allocationPreferenceMatches(supplies).build();
+                    })
                     .orElseThrow(NotFoundException::new);
         } catch (NetworkParticipantNotFoundException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);

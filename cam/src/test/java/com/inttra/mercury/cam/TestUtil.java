@@ -2,6 +2,7 @@ package com.inttra.mercury.cam;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -13,6 +14,7 @@ import org.apache.commons.io.IOUtils;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.List;
@@ -31,8 +33,14 @@ public class TestUtil {
         JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
     }
 
-    public static String readFile(String fileName, Class clz) throws IOException {
+    @SneakyThrows(IOException.class)
+    public static String readFile(String fileName, Class clz) {
         return prettify(Resources.toString(clz.getResource(fileName), Charsets.UTF_8));
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String readFile(File file) {
+        return prettify(Resources.toString(file.toURI().toURL(), Charsets.UTF_8));
     }
 
     @SneakyThrows(IOException.class)
@@ -69,6 +77,11 @@ public class TestUtil {
     }
 
     @SneakyThrows(IOException.class)
+    public static JsonNode toTree(String json) {
+        return JSON_MAPPER.readTree(json);
+    }
+
+    @SneakyThrows(IOException.class)
     public static <T> T fromJson(String json, Class<T> classOfT) {
         return JSON_MAPPER.readValue(json, classOfT);
     }
@@ -83,4 +96,8 @@ public class TestUtil {
         return JSON_MAPPER.writeValueAsString(o);
     }
 
+    @SneakyThrows(IOException.class)
+    public static <T> T fromJson(File file, Class<T> classOfT) {
+        return JSON_MAPPER.readValue(file, classOfT);
+    }
 }

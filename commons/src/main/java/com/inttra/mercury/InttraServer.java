@@ -1,5 +1,17 @@
 package com.inttra.mercury;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.ext.ExceptionMapper;
+
+import org.eclipse.jetty.servlets.DoSFilter;
+import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
+
 import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -18,9 +30,9 @@ import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
 import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.resources.InttraServerResource;
+
 import io.dropwizard.Application;
-import io.dropwizard.Configuration;
-import io.dropwizard.assets.AssetsBundle;
+import io.dropwizard.Bundle;
 import io.dropwizard.cli.CheckCommand;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -29,44 +41,29 @@ import io.dropwizard.setup.Environment;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.servlets.DoSFilter;
-import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
-
-import javax.ws.rs.client.Client;
-import javax.ws.rs.ext.ExceptionMapper;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiFunction;
 
 /**
  * Inttra Server
- *
+ * <p>
  * Opinionated configuration of Dropwizard with defaults specific to Inttra deployment and infrastructure to enable
  * rapid bootstrapping of new apps.
- *
+ * <p>
  * Feature Highlights
  * Security:
- *  - Basic DoS Filter
- *  - Secured Resources via Authentication Filter
- *  - Automatic injection of secrets from AWS SSM store.
- *      Replace secret values in yaml with ${awsps:/inttra/[env]/[app]/[secret_name]}
- *  - Custom CORS Filter
- *
+ * - Basic DoS Filter
+ * - Secured Resources via Authentication Filter
+ * - Automatic injection of secrets from AWS SSM store.
+ * Replace secret values in yaml with ${awsps:/inttra/[env]/[app]/[secret_name]}
+ * - Custom CORS Filter
+ * <p>
  * Ops:
- *  - Basic Healthcheck/Ping
- *  - Database Healthcheck for Aurora users.
- *  - Datadog monitoring through configuration
- *
+ * - Basic Healthcheck/Ping
+ * - Database Healthcheck for Aurora users.
+ * - Datadog monitoring through configuration
+ * <p>
  * Resources:
- *  - Default Jersey Client
- *  - Optional configs for Elasticsearch, Database, etc.. see com.inttra.mercury.config package.
- *
- *
- *
- *
- *
+ * - Default Jersey Client
+ * - Optional configs for Elasticsearch, Database, etc.. see com.inttra.mercury.config package.
  */
 @Slf4j
 public class InttraServer<T extends ApplicationConfiguration> extends Application<T> {
@@ -75,7 +72,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private static final String DATABASE_HEALTH_CHECK = "Database Health Check";
 
     private Injector injector;
-    private Configuration config;
+    private T config;
     private Environment environment;
 
     private List<Module> guiceModules;
@@ -86,7 +83,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     private HashMap<String, Class<? extends HealthCheck>> healthCheckMap;
     private Class<T> configurationClass;
     private List<ExceptionMapper> exceptionMappers;
-    private AssetsBundle assetsBundle;
+    private List<Bundle> bundles;
+    private List<PostSetupHook<T>> postSetupHooks;
 
     /**
      * For Testing, Dropwizard Apprule requires a default constructor.
@@ -97,14 +95,15 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Builder
     public InttraServer(List<Module> guiceModules,
-            @Singular List<BiFunction<? super T, Environment, Module>> moduleGenerators,
-            @Singular List<Class<?>> resources,
-            @Singular List<Command> commands,
-            @Singular List<Task> tasks,
-            HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
-            Class<T> configurationClass,
-            List<ExceptionMapper> exceptionMappers,
-            AssetsBundle bundle) {
+                        @Singular List<BiFunction<? super T, Environment, Module>> moduleGenerators,
+                        @Singular List<Class<?>> resources,
+                        @Singular List<Command> commands,
+                        @Singular List<Task> tasks,
+                        HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
+                        Class<T> configurationClass,
+                        List<ExceptionMapper> exceptionMappers,
+                        @Singular List<Bundle> bundles,
+                        @Singular List<PostSetupHook<T>> postSetupHooks) {
         this.guiceModules = guiceModules;
         this.moduleGenerators = moduleGenerators;
         this.resources = resources;
@@ -113,15 +112,18 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         this.healthCheckMap = healthCheckMap;
         this.configurationClass = configurationClass;
         this.exceptionMappers = exceptionMappers;
-        this.assetsBundle = bundle;
+        this.bundles = bundles;
+        this.postSetupHooks = postSetupHooks;
     }
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
         bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
                 configurationClass));
-        if (assetsBundle != null) {
-            bootstrap.addBundle(assetsBundle);
+        if (bundles != null) {
+        	for (Bundle bundle : bundles) {
+        		bootstrap.addBundle(bundle);
+        	}
         }
         super.initialize(bootstrap);
     }
@@ -139,7 +141,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
      * Starts the instance of the service.
      *
      * @param configuration Unused.
-     * @param environment Operating environment in which the jersey web service is registered.
+     * @param environment   Operating environment in which the jersey web service is registered.
      * @throws Exception if something goes wrong.
      */
     @Override
@@ -157,6 +159,12 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         registerResources(resources);
         registerHealthChecks(healthCheckMap);
         registerTasks(tasks);
+        
+        if (postSetupHooks != null) {
+        	for (PostSetupHook<T> postSetupHook : postSetupHooks) {
+        		postSetupHook.apply(configuration, environment, injector);
+        	}
+        }
     }
 
     private void configureDependencyInjection(T configuration, Environment environment) {
@@ -173,6 +181,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         guiceModules.add(new ApplicationConfigurationInjector<>(configuration, configurationClass));
 
         injector = Guice.createInjector(guiceModules);
+
+        environment.servlets().addServletListeners(new ServletContextListener(injector));
     }
 
     private void configureSecurity(Environment environment) {
@@ -243,17 +253,17 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             }
         }
     }
-    
-    public Configuration getConfiguration() {
-    	return config;
+
+    public T getConfiguration() {
+        return config;
     }
-    
+
     public Injector getInjector() {
-    	return injector;
+        return injector;
     }
-    
+
     public Environment getEnvironment() {
-    	return environment;
+        return environment;
     }
 
 }

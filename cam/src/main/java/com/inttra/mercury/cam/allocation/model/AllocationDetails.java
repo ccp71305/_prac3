@@ -1,6 +1,5 @@
 package com.inttra.mercury.cam.allocation.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -9,11 +8,12 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AllocationDetails {
 
     private String allocationId;
@@ -22,13 +22,15 @@ public class AllocationDetails {
 
     private String forecastId;
 
+    private List<String> fFReferenceNumbers;
+
     private int yearAndWeek;
 
-    private int quantity;
+    private Integer containerQuantity;
 
-    private int teuQuantity;
+    private int allocatedTeu;
 
-    private double bookedTeu;
+    private int bookedTeu;
 
     private RateType rateType;
 
@@ -36,9 +38,11 @@ public class AllocationDetails {
 
     private String containerTypeDescription;
 
-    private Integer customerId;
+    private String customerKey;
 
     private String customerName;
+
+    private String customerAlias;
 
     private Seaport portOfLoad;
 
@@ -51,6 +55,8 @@ public class AllocationDetails {
     private String contractNumber;
 
     private String tradeLane;
+
+    private Integer carrierServiceId;
 
     private String carrierServiceName;
 

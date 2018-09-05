@@ -1,13 +1,14 @@
 package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
-import java.security.Principal;
+import java.util.Date;
 import java.util.Set;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
@@ -17,34 +18,126 @@ import java.util.Set;
 public class User extends InttraPrincipal {
 
     private Integer userId;
+    private Integer legacyUserId;
+
     private String firstName;
     private String surName;
+    private String middleName;
+
     private String companyName;
     private Integer networkParticipantId;
     private Integer companyId;
+
     private String loginName;
+    private String password;
+
     private String primaryPhone;
+    private String mobilePhone;
+    private String fax;
+
     private String emailAddress;
     private String secondaryEmailAddress;
-    private Set<String> roles;
 
-    public User(Integer userId, String firstName, String surName, String companyName, Integer networkParticipantId, Integer companyId,
-                String loginName, String primaryPhone, String emailAddress, String secondaryEmailAddress, Set<String> roles) {
+    private String taxId;
+    private String vatId;
+
+    private Address address;
+
+    private String position;
+    private String department;
+    private String preferredLanguage;
+
+    private Set<String> entitlements;
+    private Set<String> roles;
+    private Set<String> legacyRoles;
+    private Set<Integer> linkedCompanies;
+
+    private int lastLegalAgreementId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastLegalAgreementDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastLogin;
+
+    private Integer loginFailure;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date firstFailure;
+
+    private String userStatus;
+
+    private String userOfacStatus;
+
+    private boolean legacyUser;
+
+    private String createdBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date createdDateUtc;
+
+    private String lastModifiedBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastModifiedDateUtc;
+
+    @JsonIgnore
+    private Boolean migrated;
+
+    private String userType;
+
+    public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
+                String companyName, Integer networkParticipantId, Integer companyId, String loginName, String password,
+                String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
+                String taxId, String vatId, Address address, String position, String department, String preferredLanguage,
+                Set<String> entitlements, Set<String> roles, Set<String> legacyRoles, Set<Integer> linkedCompanies,
+                int lastLegalAgreementId, Date lastLegalAgreementDate,
+                Date lastLogin, Integer loginFailure, Date firstFailure, String userStatus, String userOfacStatus, boolean legacyUser,
+                String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated, String userType) {
         this.userId = userId;
+        this.legacyUserId = legacyUserId;
         this.firstName = firstName;
         this.surName = surName;
+        this.middleName = middleName;
         this.companyName = companyName;
         this.networkParticipantId = networkParticipantId;
         this.companyId = companyId;
         this.loginName = loginName;
+        this.password = password;
         this.primaryPhone = primaryPhone;
+        this.mobilePhone = mobilePhone;
+        this.fax = fax;
         this.emailAddress = emailAddress;
         this.secondaryEmailAddress = secondaryEmailAddress;
+        this.taxId = taxId;
+        this.vatId = vatId;
+        this.address = address;
+        this.position = position;
+        this.department = department;
+        this.preferredLanguage = preferredLanguage;
+        this.entitlements = entitlements;
         this.roles = roles;
+        this.legacyRoles = legacyRoles;
+        this.linkedCompanies = linkedCompanies;
+        this.lastLegalAgreementId = lastLegalAgreementId;
+        this.lastLegalAgreementDate = lastLegalAgreementDate;
+        this.lastLogin = lastLogin;
+        this.loginFailure = loginFailure;
+        this.firstFailure = firstFailure;
+        this.userStatus = userStatus;
+        this.userOfacStatus = userOfacStatus;
+        this.legacyUser = legacyUser;
+        this.createdBy = createdBy;
+        this.createdDateUtc = createdDateUtc;
+        this.lastModifiedBy = lastModifiedBy;
+        this.lastModifiedDateUtc = lastModifiedDateUtc;
+        this.migrated = migrated;
+        this.userType = userType;
     }
 
     public User() {
     }
+
 
     /**
      * Returns the name of this principal.
@@ -55,5 +148,10 @@ public class User extends InttraPrincipal {
     @JsonIgnore
     public String getName() {
         return loginName;
+    }
+    
+    @Override
+    public String calcFullName() {
+    	return String.join(" ",  CollectionSupport.list(firstName, surName));
     }
 }

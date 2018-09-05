@@ -1,0 +1,190 @@
+package com.inttra.mercury.rates.integrationtests.rates
+
+import com.inttra.mercury.rates.commons.api.v1.Rates
+import com.inttra.mercury.rates.integrationtests.BlackBoxRule
+import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
+import com.inttra.mercury.rates.integrationtests.functions.fromJson
+import com.inttra.mercury.rates.integrationtests.functions.shouldBe
+import com.inttra.mercury.rates.integrationtests.functions.toJson
+import io.restassured.RestAssured
+import io.restassured.parsing.Parser
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class JsonRatesApiBBTest {
+    @get:Rule
+    val bbRule = BlackBoxRule()
+
+    @Before
+    fun setUp() {
+        RestAssured.baseURI = bbRule.applicationUrl()
+        RestAssured.defaultParser = Parser.JSON
+    }
+
+    @Test
+    fun `should save rates from json`() {
+        //given
+        val rates = createRate()
+
+        //when
+        val response = RatesFunctions.importJsonRate(rates)
+
+        //then
+        response.toJson() shouldBe """
+        [
+          {
+            "rateOwner": {
+              "id": 119,
+              "globalParentId": 119,
+              "name": "INTTRA",
+              "inttraCompanyId": 1000
+            },
+            "carrier": {
+              "id": 125,
+              "name": "MSC",
+              "inttraCompanyId": 800541,
+              "scac": "MSCU"
+            },
+            "origin": {
+              "locationId": 211076,
+              "unloCode": "BEANR",
+              "countryId": 1863,
+              "locationName": "Antwerpen",
+              "subdivisionName": "Antwerpen",
+              "countryName": "BELGIUM"
+            },
+            "destination": {
+              "locationId": 304030,
+              "unloCode": "USNYC",
+              "countryId": 2075,
+              "locationName": "New York",
+              "subdivisionName": "New York",
+              "countryName": "UNITED STATES"
+            },
+            "effectiveFrom": "2018-03-26",
+            "effectiveUntil": "2018-03-28",
+            "containerType": "22G0",
+            "containerTypeDescription":"20 Standard Dry (22G0)",
+            "serviceId": 0,
+            "serviceName": "string",
+            "moveType": "PORT_TO_PORT",
+            "transitTimeInDays": 0,
+            "totalRate": {
+              "amount": 1169.9418031999999,
+              "currency": "USD"
+            },
+            "charges": [
+              {
+                "name": "BAS",
+                "code": "Base Ocean Freight",
+                "cost": {
+                  "amount": 1000.0,
+                  "currency": "EUR"
+                },
+                "rateBasis": "PER_CONTAINER",
+                "fxRate": 1.1699418032,
+                "baseCurrencyCost": {
+                  "amount": 1169.9418031999999,
+                  "currency": "USD"
+                },
+                "applicable": true,
+                "included": true
+              }
+            ],
+            "dangerousGoodsIndicator": true,
+            "reeferDryUseIndicator": true,
+            "calculationType": "UNITARY",
+            "commodityCategory": "FAK",
+            "nacCustomer": {
+              "name": "string",
+              "inttraCompanyId": 0
+            },
+            "includedCommodities": [
+              "Wool"
+            ],
+            "excludedCommodities": [
+              "Nuclear Parts"
+            ],
+            "comments": "string",
+            "hashKey": "000",
+            "searchHashKey": "119|BEANR|USNYC",
+            "searchRangeKey": "2018-03-28",
+            "version": 1,
+            "amountOfTransshipments": 0,
+            "transshipments": []
+          }
+        ]
+        """
+    }
+
+    private fun createRate(from: String = "BEANR", to: String = "USNYC"): Rates {
+        return """{
+          "rateItem": [
+            {
+              "contractNumber": "string",
+              "amendmentVersion": "string",
+              "effectiveFrom": "2018-03-26",
+              "effectiveUntil": "2018-03-28",
+              "carrier": {
+                "scac": "MSCU"
+              },
+              "rateOwner": {
+                "inttraCompanyId": 1000
+              },
+              "serviceName": "string",
+              "tradeLaneName": "string",
+              "serviceMode": "PORT_TO_PORT",
+              "locationFrom": {
+                "unlocode": "$from"
+              },
+              "locationTo": {
+                "unlocode": "$to"
+              },
+              "transitTimeInDays": 0,
+              "baseRate": 0,
+              "baseRateCurrency": "USD",
+              "charges": {
+                "item": [
+                  {
+                    "name": "BAS",
+                    "code": "Base Ocean Freight",
+                    "cost": 1000,
+                    "currencyCode": "EUR",
+                    "rateBasis": "PER_CONTAINER",
+                    "isIncluded": true,
+                    "isApplicable": true
+                  }
+                ]
+              },
+              "containerType": "22G0",
+              "commodityCategory": {
+                "commodityCategoryKind": "FAK",
+                "includedCommodities": {
+                  "commodity": [
+                    "Wool"
+                  ]
+                },
+                "excludedCommodities": {
+                  "commodity": [
+                    "Nuclear Parts"
+                  ]
+                }
+              },
+              "dangerousGoodsIndicator": true,
+              "reeferDryUseIndicator": true,
+              "isTransshipmentAllowed": true,
+              "rateBasis": "PER_CONTAINER",
+              "calculationType": "UNITARY",
+              "comments": "string",
+              "naccustomer": {
+                "name": "string",
+                "inttraCompanyId": 0,
+                "alias": "string",
+                "scac": "string"
+              }
+            }
+          ]
+        }""".fromJson(Rates::class.java)
+    }
+}

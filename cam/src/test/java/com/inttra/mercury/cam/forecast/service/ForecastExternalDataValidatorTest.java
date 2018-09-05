@@ -7,13 +7,16 @@ import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.LocationFunction;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
+import com.inttra.mercury.cam.forecast.validator.PortValidator;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,17 +24,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CARRIER_CANT_BE_NULL_FOR_NAC;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CONTRACT_NOT_ACTIVE;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CONTRACT_NOT_FOUND;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CUSTOMER_NOT_FOUND;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CARRIER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CONTAINER_TYPE;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CUSTOMER;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POD;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POL;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.NOT_CARRIER_CONTRACT;
@@ -43,6 +43,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -54,12 +55,18 @@ public class ForecastExternalDataValidatorTest {
 
     @Mock
     private CarrierServiceServiceClient carrierServiceMock;
+    @Mock
+    private PortValidator portValidatorMock;
+    @Mock
+    private ContractValidator contractValidator;
 
     @InjectMocks
     private ForecastExternalDataValidator validator;
 
     @Before
     public void setUp() throws Exception {
+        given(portValidatorMock.isSeaPort(any())).willReturn(true);
+
         forecastDetails = ForecastDetails.builder()
                 .allocationPreferences(Collections.emptyList())
                 .containerType("PPG0")
@@ -72,10 +79,9 @@ public class ForecastExternalDataValidatorTest {
                 .build();
         final Geography port = Geography.builder().functions(ImmutableList.of(lf)).build();
         final ContainerType containerType = new ContainerType();
-        containerType.setLength(2);
+        containerType.setTeu(2);
         return ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
-                .isCustomerValid(true)
+                .customer(new Customer())
                 .portOfLoad(port)
                 .portOfDischarge(port)
                 .containerType(containerType)
@@ -120,24 +126,10 @@ public class ForecastExternalDataValidatorTest {
     }
 
     @Test
-    public void validate_shouldValidateWhetherForecastCustomerBelongsToMyCustomerList() {
-        // given
-        forecastExternalData = ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
-                .isCustomerValid(false)
-                .build();
-
-        // when / then
-        assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
-                .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(INVALID_CUSTOMER);
-    }
-
-    @Test
     public void validate_shouldValidateWaterPorts_ifNull() {
         // given
         forecastExternalData = ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
+                .customer(new Customer())
                 .portOfLoad(null)
                 .portOfDischarge(null)
                 .build();
@@ -152,8 +144,9 @@ public class ForecastExternalDataValidatorTest {
     @Test
     public void validate_shouldValidateWaterPorts_ifNotWaterPort() {
         // given
+        given(portValidatorMock.isSeaPort(any())).willReturn(false);
         forecastExternalData = ForecastExternalData.builder()
-                .customer(new NetworkParticipant())
+                .customer(new Customer())
                 .portOfLoad(new Geography())
                 .portOfDischarge(new Geography())
                 .build();
@@ -201,28 +194,6 @@ public class ForecastExternalDataValidatorTest {
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
                 .hasMessageContaining(String.format(NOT_CARRIER_CONTRACT, contractId, carrierParticipantId));
-    }
-
-    @Test
-    public void validate_shouldValidateAllocationPreferencesContracts_ifContractIsNotActive() {
-        // given
-        final String contractId = "1|contractNumber|13|14";
-        final AllocationPreference preference = AllocationPreference.builder()
-                .contractId(contractId)
-                .build();
-        forecastDetails.setAllocationPreferences(ImmutableList.of(preference));
-        final Contract contract = Contract.builder()
-                .effectiveFrom(LocalDate.MIN)
-                .effectiveUntil(LocalDate.MIN)
-                .build();
-        forecastExternalData = ForecastExternalData.builder()
-                .contracts(ImmutableMap.of(contractId, contract))
-                .build();
-
-        // when / then
-        assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
-                .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(String.format(CONTRACT_NOT_ACTIVE, contractId));
     }
 
     @Test
@@ -308,6 +279,38 @@ public class ForecastExternalDataValidatorTest {
         assertThat(throwable)
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, 6, 102));
+    }
+
+    @Test
+    public void validateOnExpiration_shouldForbidExpiredContract() {
+        //given
+        AllocationPreference allocationPreference1 = AllocationPreference.builder()
+                .rateType(RateType.FAK)
+                .contractId("SAIYANCORP125")
+                .serviceId(5)
+                .carrierParticipantId(101)
+                .build();
+        Contract contract1 = Contract.builder().uniqueId(allocationPreference1.getContractId()).build();
+        given(contractValidator.hasExpired(contract1)).willReturn(false);
+
+        AllocationPreference allocationPreference2 = AllocationPreference.builder()
+                .rateType(RateType.FAK)
+                .contractId("SAIYANCORP126")
+                .serviceId(5)
+                .carrierParticipantId(101)
+                .build();
+        Contract contract2 = Contract.builder().uniqueId(allocationPreference2.getContractId()).build();
+        given(contractValidator.hasExpired(contract2)).willReturn(true);
+
+        //when
+        Throwable throwable = catchThrowable(() -> validator.validateOnExpiration(
+                ImmutableList.of(allocationPreference1, allocationPreference2),
+                ImmutableMap.of(contract1.getUniqueId(), contract1, contract2.getUniqueId(), contract2)));
+
+        //then
+        assertThat(throwable)
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining(String.format(ErrorMessages.CONTRACT_EXPIRED, contract2.getUniqueId()));
     }
 
     private AllocationPreference initAllocationPreferenceWithoutCarrier() {

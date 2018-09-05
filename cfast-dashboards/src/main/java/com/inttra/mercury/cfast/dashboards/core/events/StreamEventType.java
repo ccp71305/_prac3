@@ -1,0 +1,16 @@
+package com.inttra.mercury.cfast.dashboards.core.events;
+
+public enum StreamEventType {
+    CONTRACT_ADDED,
+    CONTRACT_UPDATED,
+    CONTRACT_REMOVED,
+    SUPPLY_ADDED,
+    SUPPLY_UPDATED,
+    SUPPLY_REMOVED,
+    ALLOCATION_ADDED,
+    ALLOCATION_UPDATED,
+    ALLOCATION_REMOVED,
+    FORECAST_ADDED,
+    FORECAST_UPDATED,
+    FORECAST_REMOVED
+}

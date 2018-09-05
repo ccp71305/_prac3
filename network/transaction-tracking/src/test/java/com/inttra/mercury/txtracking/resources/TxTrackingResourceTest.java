@@ -1,6 +1,5 @@
 package com.inttra.mercury.txtracking.resources;
 
-import com.inttra.mercury.txtracking.model.GetChildWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import org.junit.Test;
@@ -17,25 +16,6 @@ public class TxTrackingResourceTest {
     private TxTrackingService service;
     @InjectMocks
     private TxTrackingResource resource;
-
-    @Test
-    public void shouldInvokeServiceOnGetRootWorkflow() {
-        resource.getRootWorkflowsByBatchCriterion("inboundFileName",
-                "integrationProfileName",
-                "ediId",
-                "interchangeControlNumber",
-                "fromDateTime",
-                "toDateTime",
-                "status"
-        );
-        Mockito.verify(service).getRootWorkflows(any());
-    }
-
-    @Test
-    public void shouldInvokeServiceOnGetChildWorkflow() {
-        resource.getChildWorkflows("test");
-        Mockito.verify(service).getChildWorkflows(any(GetChildWorkflowsRequest.class));
-    }
 
     @Test
     public void shouldInvokeServiceOnGetWorkflowDetails() {

@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.enrichment;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
@@ -797,87 +796,6 @@ public class HamburgSudScheduleEnrichmentFunctionTest {
         transportLeg.setArrivalCityName("arrivalCityName");
         transportLeg.setArrivalTerminal("arrivalTerminal");
         return transportLeg;
-    }
-
-    @Test
-    public void testApplyCutOffOffsetTerminalNull() {
-        System.out.println("testApplyCutOffOffsetTerminalNull");
-        List<Schedule> scheduleData = null;
-        ServiceDiscoveryConfig serviceDiscoveryConfig = null;
-
-        hamburgSudScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
-
-        Assert.assertNull(scheduleData);
-    }
-
-    /**
-     * Tests if the setTerminalCutOffOffset function is called when schedule data is present. The
-     * functionality of setTerminalCutOffOffset is mocked.
-     */
-    @Test
-    public void testApplyCutOffOffsetTerminalSuccessTerminalCutOff() {
-        System.out.println("testApplyCutOffOffsetTerminalSuccessTerminalCutOff");
-        hamburgSudScheduleEnrichmentFunctionMockUp.
-                initializeApplyCutOffOffsetTerminalSuccessMockUp();
-        List<Schedule> scheduleData = new ArrayList<>();
-        Schedule schedule = new Schedule();
-        schedule.setScac("scac1");
-        schedule.setOriginUnloc("myUnLocCode");
-        scheduleData.add(schedule);
-
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal",
-                new Class<?>[]{List.class}, scheduleData);
-
-        Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
-                ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
-                schedule.getEstimatedTerminalCutoff());
-        //Assert.assertEquals("Expected estimatedTerminalCutoff value to be 2016-01-01T00:00:00Z", ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME), schedule.getEstimatedTerminalCutoff());
-    }
-
-    /**
-     * Tests to make sure no change occurs when Hamburg Sud API already returns Terminal Cut Off
-     * Date
-     */
-    @Test
-    public void testApplyCutOffOffsetTerminalConsistsTerminalCutOff() {
-        System.out.println("testApplyCutOffOffsetTerminalConsistsTerminalCutOff");
-        hamburgSudScheduleEnrichmentFunctionMockUp.
-                initializeApplyCutOffOffsetTerminalSuccessMockUp();
-        List<Schedule> scheduleData = new ArrayList<>();
-        Schedule schedule = new Schedule();
-        schedule.setScac("scac1");
-        schedule.setOriginUnloc("myUnLocCode");
-        schedule.setTerminalCutoff(ZonedDateTime.parse("2016-01-03T00:00:00Z",
-                DateTimeFormatter.ISO_DATE_TIME));
-        scheduleData.add(schedule);
-
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction, "applyCutOffOffsetTerminal",
-                new Class<?>[]{List.class}, scheduleData);
-
-        Assert.assertEquals("Expected terminalCutoff value to be 2016-01-03T00:00:00Z",
-                ZonedDateTime.parse("2016-01-03T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
-                schedule.getTerminalCutoff());
-    }
-
-    /**
-     * Tests the functionality of setTerminalCutOffOffset function.
-     */
-    @Test
-    public void testSetTerminalCutOffOffsetSuccess() {
-        System.out.println("testSetTerminalCutOffOffsetSuccess");
-        Schedule schedule = new Schedule();
-        CutoffOffset cutoffOffset = new CutoffOffset();
-        schedule.setOriginDepartureDate(ZonedDateTime.parse("2016-01-03T00:00:00Z",
-                DateTimeFormatter.ISO_DATE_TIME));
-        cutoffOffset.setTerminalCutoff(2);
-
-        Deencapsulation.invoke(hamburgSudScheduleEnrichmentFunction,
-                "setEstimatedTerminalCutoffOffset", new Class<?>[]{Schedule.class,
-                    CutoffOffset.class}, schedule, cutoffOffset);
-
-        Assert.assertEquals("Expected getEstimatedTerminalCutoff value to be 2016-01-01T00:00:00Z",
-                ZonedDateTime.parse("2016-01-01T00:00:00Z", DateTimeFormatter.ISO_DATE_TIME),
-                schedule.getEstimatedTerminalCutoff());
     }
 
     /**

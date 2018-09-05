@@ -2,29 +2,35 @@ package com.inttra.mercury.cam.forecast.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.Projection;
+import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
+import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
-import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 public class ForecastDaoTest {
     @ClassRule
@@ -33,7 +39,10 @@ public class ForecastDaoTest {
 
     private DynamoDBMapper mapper = new DynamoDBMapper(dynamoDB.getAmazonDynamoDB());
     private DynamoDBTableMapper<Forecast, String, ?> tableMapper = mapper.newTableMapper(Forecast.class);
-    private ForecastDao forecastDao = new ForecastDao(mapper);
+
+    private AllocationDao allocationDao = mock(AllocationDao.class);
+
+    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao);
 
     private List<Forecast> forecasts;
 
@@ -50,8 +59,24 @@ public class ForecastDaoTest {
 
     private void prepareData() {
         ForecastDetails details = new ForecastDetails();
-        details.setPortOfLoad(new Seaport(123213, "USGNS", "Gulfport, Mississippi, UNITED STATES", 1, "AS"));
-        details.setPortOfDischarge(new Seaport(435323, "CNNNG", "Newport News, Virginia, UNITED STATES", 1, "AS"));
+        details.setPortOfLoad(Seaport.builder()
+                .locationId(123213)
+                .unlocCode("USGNS")
+                .locationName("Gulfport")
+                .subdivisionName("Mississippi")
+                .countryName("UNITED STATES")
+                .countryId(1)
+                .continent("AS")
+                .build());
+        details.setPortOfDischarge(Seaport.builder()
+                .locationId(435323)
+                .unlocCode("CNNNG")
+                .locationName("Newport News")
+                .subdivisionName("Virginia")
+                .countryName("UNITED STATES")
+                .countryId(1)
+                .continent("AS")
+                .build());
 
         MultiForecast multiForecast = new MultiForecast();
         multiForecast.setDetails(details);
@@ -66,8 +91,18 @@ public class ForecastDaoTest {
         forecasts.forEach(forecast -> forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID));
     }
 
-    private void createTable() {
-        tableMapper.createTableIfNotExists(new ProvisionedThroughput(3L, 3L));
+    private void createTable() throws InterruptedException {
+        // Customized code to project ALL fields for GSI
+        ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(3L, 3L);
+        CreateTableRequest createTableRequest = mapper.generateCreateTableRequest(Forecast.class);
+        createTableRequest.setProvisionedThroughput(provisionedThroughput);
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            for (final GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+                gsi.setProvisionedThroughput(provisionedThroughput);
+                gsi.setProjection(new Projection().withProjectionType(ProjectionType.ALL));
+            }
+        }
+        dynamoDB.getDynamoDB().createTable(createTableRequest);
     }
 
     @Test
@@ -135,9 +170,9 @@ public class ForecastDaoTest {
         forecast.setQuantity(quantity);
         forecast.setAudit(Audit.builder()
                                   .createdBy("Admin")
-                                  .createdDateUtc(LocalDate.now())
+                                  .createdDateUtc(LocalDateTime.now())
                                   .lastModifiedBy("Admin")
-                                  .lastModifiedDateUtc(LocalDate.now())
+                                  .lastModifiedDateUtc(LocalDateTime.now())
                                   .build());
 
         final AllocationPreference allocationPreference = AllocationPreference.builder()
@@ -150,9 +185,24 @@ public class ForecastDaoTest {
                 .serviceName("A3C ANL")
                 .build();
         forecast.setDetails(ForecastDetails.builder()
-                                    .customerParticipantId(18)
-                                    .portOfLoad(new Seaport(1234324, "USNGG", "Gulfport, Mississippi, UNITED STATES", 1, "AS"))
-                                    .portOfDischarge(new Seaport(12335465, "CNNNG", "Newport News, Virginia, UNITED STATES", 1, "AS"))
+                                    .portOfLoad(Seaport.builder()
+                                            .locationId(1234324)
+                                            .unlocCode("USNGG")
+                                            .locationName("Gulfport")
+                                            .subdivisionName("Mississippi")
+                                            .countryName("UNITED STATES")
+                                            .countryId(1)
+                                            .continent("AS")
+                                            .build())
+                                    .portOfDischarge(Seaport.builder()
+                                            .locationId(12335465)
+                                            .unlocCode("CNNNG")
+                                            .locationName("Newport News")
+                                            .subdivisionName("Virginia")
+                                            .countryName("UNITED STATES")
+                                            .countryId(1)
+                                            .continent("AS")
+                                            .build())
                                     .comments("No comments.")
                                     .containerType("P5G0")
                                     .allocationPreferences(ImmutableList.of(allocationPreference))

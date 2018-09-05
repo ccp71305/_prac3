@@ -1,7 +1,591 @@
 package com.inttra.mercury.booking.validation;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.ConditionOperator;
+import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.util.CollectionSupport;
+
 public class ValidationContextTest {
-
-
 	
+	private ValidationContext newValidationContextWithMocks() {
+		Booking booking = Mockito.mock(Booking.class);
+		return newValidationContextWithMocks(booking, Collections.emptySet(), Collections.emptySet());
+	}
+	
+	private ValidationContext newValidationContextWithMocks(Set<TransactionParty> resolvedParties) {
+		Booking booking = Mockito.mock(Booking.class);
+		return newValidationContextWithMocks(booking, resolvedParties, Collections.emptySet());
+	}
+	
+	private ValidationContext newValidationContextWithMocks(Set<TransactionParty> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
+		Booking booking = Mockito.mock(Booking.class);
+		return newValidationContextWithMocks(booking, resolvedParties, resolvedLocations);
+	}
+
+	private ValidationContext newValidationContextWithMocks(Booking booking, Set<TransactionParty> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+		return new ValidationContext(actor, booking, resolvedParties, resolvedLocations, booking.getChannel());
+	}
+	
+	@Test
+	public void testTestIn() {
+
+		boolean oneIn = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(3, 4, 5));
+		Assert.assertTrue(oneIn);
+		
+		boolean moreThanOneIn = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(2, 3, 4));
+		Assert.assertTrue(moreThanOneIn);
+		
+		boolean noneIn1 = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(4, 5, 6));
+		Assert.assertFalse(noneIn1);
+
+		boolean noneIn2 = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(1, null), CollectionSupport.set(4, null));
+		Assert.assertFalse(noneIn2);
+
+		boolean emptyActual1 = ValidationContext.test(ConditionOperator.IN, Collections.emptySet(), CollectionSupport.set(4, 5, 6));
+		Assert.assertFalse(emptyActual1);
+
+		boolean emptyActual2 = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(null), CollectionSupport.set(4, 5, 6));
+		Assert.assertFalse(emptyActual2);
+
+		boolean emptyConfigured1 = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(4, 5, 6), Collections.emptySet());
+		Assert.assertFalse(emptyConfigured1);
+
+		boolean emptyConfigured2 = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(4, 5, 6), CollectionSupport.set(null));
+		Assert.assertFalse(emptyConfigured2);
+
+		boolean bothEmpty1 = ValidationContext.test(ConditionOperator.IN, Collections.emptySet(), Collections.emptySet());
+		Assert.assertFalse(bothEmpty1);
+
+		boolean bothEmpty2 = ValidationContext.test(ConditionOperator.IN, CollectionSupport.set(null), CollectionSupport.set(null));
+		Assert.assertFalse(bothEmpty2);
+
+	}
+	
+	@Test
+	public void testTestNotIn() {
+		
+		boolean oneIn = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(3, 4, 5));
+		Assert.assertFalse(oneIn);
+		
+		boolean moreThanOneIn = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(2, 3, 4));
+		Assert.assertFalse(moreThanOneIn);
+		
+		boolean noneIn1 = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(4, 5, 6));
+		Assert.assertTrue(noneIn1);
+
+		boolean noneIn2 = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(1, null), CollectionSupport.set(4, null));
+		Assert.assertTrue(noneIn2);
+		
+		boolean emptyActual1 = ValidationContext.test(ConditionOperator.NOT_IN, Collections.emptySet(), CollectionSupport.set(4, 5, 6));
+		Assert.assertFalse(emptyActual1);
+
+		boolean emptyActual2 = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(null), CollectionSupport.set(4, 5, 6));
+		Assert.assertFalse(emptyActual2);
+
+		boolean emptyConfigured1 = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(4, 5, 6), Collections.emptySet());
+		Assert.assertFalse(emptyConfigured1);
+
+		boolean emptyConfigured2 = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(4, 5, 6), CollectionSupport.set(null));
+		Assert.assertFalse(emptyConfigured2);
+
+		boolean bothEmpty1 = ValidationContext.test(ConditionOperator.NOT_IN, Collections.emptySet(), Collections.emptySet());
+		Assert.assertFalse(bothEmpty1);
+
+		boolean bothEmpty2 = ValidationContext.test(ConditionOperator.NOT_IN, CollectionSupport.set(null), CollectionSupport.set(null));
+		Assert.assertFalse(bothEmpty2);
+		
+	}
+	
+	@Test
+	public void testIsActivatedBookerCompanyIdIn() {
+
+		Condition condition = new Condition(ConditionTarget.BOOKER_COMPANY_ID, ConditionOperator.IN, CollectionSupport.set("999994"));
+		
+		ValidationContext context1 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999994")
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
+				.build()));
+		Assert.assertTrue(context1.isActivated(condition));
+		
+		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999999")
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
+				.build()));
+		Assert.assertFalse(context2.isActivated(condition));
+
+		ValidationContext context3 = newValidationContextWithMocks();
+		Assert.assertFalse(context3.isActivated(condition));
+
+	}
+	
+	@Test
+	public void testIsActivatedBookerCompanyIdNotIn() {
+
+		Condition condition = new Condition(ConditionTarget.BOOKER_COMPANY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("999994"));
+		
+		ValidationContext context1 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999994")
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
+				.build()));
+		Assert.assertFalse(context1.isActivated(condition));
+		
+		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(
+				SimpleParty.builder()
+				.partyRole(PartyRole.Booker)
+				.partyId("999999")
+				.partyName1(TestSupport.genRandomString("BOOKER_"))
+				.build()));
+		Assert.assertTrue(context2.isActivated(condition));
+
+		ValidationContext context3 = newValidationContextWithMocks();
+		Assert.assertFalse(context3.isActivated(condition));
+
+	}
+	
+	@Test
+	public void testIsActivatedLocationIdIn() {
+		
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("206153"));
+		
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
+		
+		// 206153/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none matches
+		Assert.assertTrue(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 doesn't match 
+		Assert.assertFalse(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(7).isActivated(condition));
+
+	}
+	
+	@Test
+	public void testIsActivatedLocationIdNotIn() {
+		
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("206153"));
+
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
+
+		// 206153/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> matches
+		Assert.assertTrue(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(7).isActivated(condition));
+
+	}
+	
+	private List<ValidationContext> genLocationCountryValidationContexts() {
+		
+		List<ValidationContext> contexts = new ArrayList<ValidationContext>();
+
+		// 206153/1844 -> 294418/2075
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfReceipt, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206153",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+		
+		// 206153/1844 -> none
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfReceipt, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null,null),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206154",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		// 223017/1892 -> none
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null, null),
+								new Country(1892, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"223017",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+		
+		// none -> none
+		contexts.add(newValidationContextWithMocks());
+
+		// 294418/2075 -> 206153/1844
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfDelivery, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206153",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+
+		// none -> 206153/1844
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfDelivery, 
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206153",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		// none -> 294418/2075
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		// 206155/1844 -> 294418/2075
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(
+								LocationType.PlaceOfReceipt, 
+								new Geography(206155, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"206155",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"294418",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
+
+		return contexts;
+	}
+	
+	@Test
+	public void testIsActivatedCountryIdIn() {
+
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1844"));
+		
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
+		
+		// 206153/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none matches
+		Assert.assertTrue(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> none doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(7).isActivated(condition));
+
+	}
+	
+	@Test
+	public void testIsActivatedChannelIn() {
+		
+		Condition condition = new Condition(ConditionTarget.CHANNEL, ConditionOperator.IN, CollectionSupport.set(String.valueOf(Channel.WEB), String.valueOf(Channel.DESKTOP)));
+		
+		Booking booking1 = Mockito.mock(Booking.class);
+		Mockito.when(booking1.getChannel()).thenReturn(Channel.WEB);
+		ValidationContext context1 = newValidationContextWithMocks(booking1, Collections.emptySet(), Collections.emptySet());
+		Assert.assertTrue(context1.isActivated(condition));
+		
+		Booking booking2 = Mockito.mock(Booking.class);
+		Mockito.when(booking2.getChannel()).thenReturn(Channel.DESKTOP);
+		ValidationContext context2 = newValidationContextWithMocks(booking2, Collections.emptySet(), Collections.emptySet());
+		Assert.assertTrue(context2.isActivated(condition));
+
+		Booking booking3 = Mockito.mock(Booking.class);
+		Mockito.when(booking3.getChannel()).thenReturn(Channel.EDI);
+		ValidationContext context3 = newValidationContextWithMocks(booking3, Collections.emptySet(), Collections.emptySet());
+		Assert.assertFalse(context3.isActivated(condition));
+
+	}
+
+	@Test
+	public void testIsActivatedChannelNotIn() {
+		
+		Condition condition = new Condition(ConditionTarget.CHANNEL, ConditionOperator.NOT_IN, CollectionSupport.set(String.valueOf(Channel.WEB), String.valueOf(Channel.DESKTOP)));
+		
+		Booking booking1 = Mockito.mock(Booking.class);
+		Mockito.when(booking1.getChannel()).thenReturn(Channel.WEB);
+		ValidationContext context1 = newValidationContextWithMocks(booking1, Collections.emptySet(), Collections.emptySet());
+		Assert.assertFalse(context1.isActivated(condition));
+		
+		Booking booking2 = Mockito.mock(Booking.class);
+		Mockito.when(booking2.getChannel()).thenReturn(Channel.DESKTOP);
+		ValidationContext context2 = newValidationContextWithMocks(booking2, Collections.emptySet(), Collections.emptySet());
+		Assert.assertFalse(context2.isActivated(condition));
+
+		Booking booking3 = Mockito.mock(Booking.class);
+		Mockito.when(booking3.getChannel()).thenReturn(Channel.EDI);
+		ValidationContext context3 = newValidationContextWithMocks(booking3, Collections.emptySet(), Collections.emptySet());
+		Assert.assertTrue(context3.isActivated(condition));
+
+	}
+
+	@Test
+	public void testIsActivatedCountryIdNotIn() {
+
+		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("1844"));
+		
+		List<ValidationContext> contexts = genLocationCountryValidationContexts();
+		
+		// 206153/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(0).isActivated(condition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(condition));
+
+		// 223017/1892 -> matches
+		Assert.assertTrue(contexts.get(2).isActivated(condition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(condition));
+
+		// 294418/2075 -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(4).isActivated(condition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(condition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(condition));
+
+		// 206155/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(7).isActivated(condition));
+
+	}
+	
+	@Test
+	public void testIsActivatedBookerAndCountry() {
+
+		List<Condition> conditions = CollectionSupport.list(
+				new Condition(ConditionTarget.BOOKER_COMPANY_ID, ConditionOperator.IN, CollectionSupport.set("999999")),
+				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("2075")));
+
+		ValidationContext context1 = newValidationContextWithMocks(
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build()),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"304030",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertTrue(context1.isActivated(conditions));
+
+		ValidationContext context2 = newValidationContextWithMocks(
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build()),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertFalse(context2.isActivated(conditions));
+
+		ValidationContext context3 = newValidationContextWithMocks(
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999994")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build()),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"304030",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertFalse(context3.isActivated(conditions));
+
+		ValidationContext context4 = newValidationContextWithMocks(
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999994")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build()),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertFalse(context4.isActivated(conditions));
+
+	}
+	
+	@Test
+	public void testIsActivatedCountryButNotLocation() {
+
+		List<Condition> conditions = CollectionSupport.list(
+				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1890")),
+				new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("222349")));
+
+		ValidationContext context1 = newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(222347, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"222347",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertTrue(context1.isActivated(conditions));
+
+		ValidationContext context2 = newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertFalse(context2.isActivated(conditions));
+
+		ValidationContext context3 = newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
+						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"304030",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+		Assert.assertFalse(context3.isActivated(conditions));
+	}
+	
+	@Test
+	public void testGetResolvedPartyOrFallback() {
+		
+		Set<TransactionParty> resolvedParties = CollectionSupport.set(
+				TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName1("ResolvedForwarder").build());
+		
+		ValidationContext context = newValidationContextWithMocks(resolvedParties);
+		
+		Contract contract0 = Mockito.mock(Contract.class);
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Forwarder))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Forwarder)).partyINTTRACompanyId("999998").partyName1("UnresolvedForwarder").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.ContractParty))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.ContractParty)).partyName1("UnresolvedContractParty").build());
+		Mockito.when(contract0.getParty(Mockito.eq(PartyRole.Shipper))).thenReturn(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Shipper)).partyINTTRACompanyId("XXXYYY").partyName1("UnresolvedShipper").build());
+				
+		Party forwarder = context.getResolvedPartyOrFallback(PartyRole.Forwarder, contract0);
+		Assert.assertNotNull(forwarder);
+		Assert.assertEquals(forwarder.calcPartyRole(), PartyRole.Forwarder);
+		Assert.assertEquals(forwarder.getPartyName(), "ResolvedForwarder");
+		Assert.assertNotNull(forwarder.getPartyId());
+		Assert.assertEquals(forwarder.getPartyId(), "999998");
+		
+		Party contractParty = context.getResolvedPartyOrFallback(PartyRole.ContractParty, contract0);
+		Assert.assertNotNull(contractParty);
+		Assert.assertEquals(contractParty.calcPartyRole(), PartyRole.ContractParty);
+		Assert.assertEquals(contractParty.getPartyName(), "UnresolvedContractParty");
+		Assert.assertNull(contractParty.getPartyId());
+		
+		Party shipper = context.getResolvedPartyOrFallback(PartyRole.Shipper, contract0);
+		Assert.assertNotNull(shipper);
+		Assert.assertEquals(shipper.calcPartyRole(), PartyRole.Shipper);
+		Assert.assertEquals(shipper.getPartyName(), "UnresolvedShipper");
+		Assert.assertNotNull(shipper.getPartyId());
+		
+		Party consignee = context.getResolvedPartyOrFallback(PartyRole.Consignee, contract0);
+		Assert.assertNull(consignee);
+		
+	}
+
 }

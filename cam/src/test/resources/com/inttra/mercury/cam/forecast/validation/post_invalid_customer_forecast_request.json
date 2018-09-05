@@ -1,12 +1,12 @@
 {
   "forecasts": [
     {
-      "yearAndWeek": 201710,
+      "yearAndWeek": 201750,
       "quantity": 10
     }
   ],
   "details": {
-    "customerParticipantId": 666,
+    "customerKey": "NonExistingCustomerHashKey",
     "portOfLoad": {
       "locationId": 1,
       "portName": "Shanghai, China"

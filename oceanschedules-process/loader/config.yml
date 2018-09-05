@@ -1,0 +1,4 @@
+logging:
+  level: INFO
+  loggers:
+    com.inttra.mercury.oceanschedules.process.loader: DEBUG

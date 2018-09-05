@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/containertype?typeCode=22G0",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 103,
+        "typeCode": "22G0",
+        "groupCode": "22GP",
+        "typeCategory": "Not Controlled",
+        "description": "Unventilated general purpose container - Openings at one or both ends",
+        "shortDescription": "20 Standard Dry (22G0)",
+        "oogFlag": false,
+        "listHeight": "8ft 6in",
+        "height": 8.5,
+        "listLength": "20ft",
+        "length": 20,
+        "listWidth": "8ft",
+        "width": 8,
+        "spareIndicator": false,
+        "nonStandardType": "9",
+        "displayFlag": true,
+        "displayCategory": "General Purpose",
+        "statusCode": "active",
+        "teu": 1,
+        "lastModifiedDateUtc": "2018-02-27 16:59:38",
+        "lastModifiedBy": "Admin"
+      }
+    ]
+  }
+}

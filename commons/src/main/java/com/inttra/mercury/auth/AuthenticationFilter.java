@@ -9,10 +9,9 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
+import lombok.extern.slf4j.Slf4j;
 
-import java.security.Principal;
 import javax.annotation.Priority;
-import javax.ws.rs.Priorities;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
@@ -20,12 +19,14 @@ import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-
-import lombok.extern.slf4j.Slf4j;
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 
 @Singleton
 @PreMatching
-@Priority(Priorities.AUTHENTICATION)
+@Priority(2)
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
@@ -40,11 +41,12 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     @Inject
     public AuthenticationFilter(MercuryAuthorizer mercuryAuthorizer, OAuthProvider oAuthProvider,
-            PtuiAuthenticator ptuiAuthenticator) {
+                                PtuiAuthenticator ptuiAuthenticator) {
         this.mercuryAuthorizer = mercuryAuthorizer;
         this.oAuthProvider = oAuthProvider;
         this.ptuiAuthenticator = ptuiAuthenticator;
     }
+
 
     @Override
     public void filter(ContainerRequestContext containerRequestContext) {
@@ -57,7 +59,11 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             return;
         }
 
-        if ("/network/ui-configuration".equals(path)) {
+        String authToken = containerRequestContext.getHeaderString("Authorization");
+        String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
+        String sudoModule = containerRequestContext.getHeaderString("sudoModule");
+
+        if ("/network/ui-configuration".equals(path) && Strings.isNullOrEmpty(authToken)) {
             Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
             if (sessionKeyCookie == null) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -67,12 +73,12 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             return;
         }
 
-        String authToken = containerRequestContext.getHeaderString("Authorization");
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
-                if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path))) {
-                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path));
+                if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path)
+                        || ("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
+                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, sudoCompanyId, sudoModule));
                 }
             } else {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -83,24 +89,48 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     }
 
     private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
-        return "/oceanschedules/services/ping".equals(path)
-              || "/network/services/ping".equals(path)
-              || "/network/services/version".equals(path)
-              || "/cam/services/ping".equals(path)
-              || "/cam/services/version".equals(path)
-              || "/network/auth".equals(path)
-              || "/network/auth/validate".equals(path)
-              || "/network/auth/token".equals(path)
-              || "OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod());
+
+        if ("OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
+            return true;
+        }
+
+        if (path != null && !path.isEmpty()) {
+            if ("/network/auth".equals(path)
+                    || "/network/auth/validate".equals(path)
+                    || "/network/auth/token".equals(path)
+                    || "/network/auth".equals(path)
+                    || "/network/auth/users/password/reset".equals(path)
+                    || "/network/auth/users/password/change".equals(path)
+                    || "/auth".equals(path)
+                    || "/auth/validate".equals(path)
+                    || "/auth/token".equals(path)
+                    || "/auth/users/activate".equals(path)
+                    || "/auth/users/password/reset".equals(path)
+                    || "/auth/users/password/change".equals(path)
+                    || "/auth/users/password/validate".equals(path)
+                    || "/network/ui-configuration/chatbot-config".equals(path)) {
+                return true;
+            }
+
+            String basePath = containerRequestContext.getUriInfo().getBaseUri().getPath();
+            String appPath = path.substring(basePath.length());
+            if ("services/ping".equals(appPath) || "services/version".equals(appPath)
+                    || "services/ping/".equals(appPath) || "services/version/".equals(appPath)
+                    || "swagger.json".equals(appPath)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private SecurityContext createPrincipalContext(String authToken, Token token, String path) {
+    private SecurityContext createPrincipalContext(String authToken, Token token, String path, String sudoCompanyId, String sudoModule) {
         if (token.getGrantType().equals(SESSION_KEY)) {
             return createSecurityContext(oAuthProvider.getUserInfo(authToken));
         } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class));
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, sudoCompanyId, sudoModule));
         } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class));
+            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, sudoCompanyId, sudoModule));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }

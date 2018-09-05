@@ -5,13 +5,12 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.AfterClass;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -21,11 +20,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.sql.Date;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
@@ -171,7 +166,38 @@ public class NetworkParticipantResourceTest {
 
         //when
         List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
-                .getParticipantsTree(securityContext, name);
+                .getParticipantsTree(securityContext, name, null);
+
+        // then
+        assertThat(participantsTree).isEmpty();
+        verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
+        String namePattern = name + "%";
+        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
+                null, null, null, null, globalParentId, false);
+    }
+
+    @Test
+    public void participantsTreeTestWithInttraCompanyId() {
+        //given
+        final int inttraCompanyId = 1000;
+        final int globalParentId = 2000;
+        final String name = "ABC";
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setGlobalParentId(globalParentId);
+        given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
+                .willReturn(Optional.of(networkParticipant));
+        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
+                null, null, null, globalParentId, true))
+                .willReturn(new ArrayList<>());
+        SecurityContext securityContext = mock(SecurityContext.class);
+        final User user = new User();
+        user.setCompanyId(inttraCompanyId);
+        given(securityContext.getUserPrincipal()).willReturn(user);
+
+        //when
+        List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
+                .getParticipantsTree(securityContext, name, 1000);
 
         // then
         assertThat(participantsTree).isEmpty();
@@ -186,6 +212,10 @@ public class NetworkParticipantResourceTest {
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+                .lastModifiedBy("Admin").build();
+
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier.setLastModifiedBy("Jeffrey Getzin");
@@ -198,10 +228,60 @@ public class NetworkParticipantResourceTest {
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setName(name);
         networkParticipant.setAddress(addresses);
+        networkParticipant.setContact(contact);
         networkParticipant.setIdentifier(identifiers);
         networkParticipant.setRegistered(registered);
 
         return networkParticipant;
     }
 
+    @Test
+    public void migrateModule() {
+        NetworkParticipant networkParticipant = instance.migrateModule(120, ParticipantModule.builder().module("Booking").build());
+        Assert.assertEquals("Booking", networkParticipant.getModuleStatus().get(0).getModule());
+
+        NetworkParticipant networkParticipant1 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").build());
+        Assert.assertEquals(1, networkParticipant1.getModuleStatus().size());
+
+        NetworkParticipant networkParticipant2 = instance.unmigrateModule(120, ParticipantModule.builder().module("Booking").build());
+        Assert.assertEquals(0, networkParticipant2.getModuleStatus().size());
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_YEAR, 10);
+
+        NetworkParticipant networkParticipant3 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migratedDate(calendar.getTime()).build());
+        Assert.assertEquals("Booking", networkParticipant3.getModuleStatus().get(0).getModule());
+
+    }
+
+    @Test
+    public void migrateModuleNegativeScenarios() {
+        try {
+            instance.migrateModule(120, ParticipantModule.builder().module("Book").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+
+        try {
+            instance.migrateModule(4235345, ParticipantModule.builder().module("Booking").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+
+        try {
+            instance.unmigrateModule(120, ParticipantModule.builder().module("Book").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+
+        try {
+            instance.unmigrateModule(4235345, ParticipantModule.builder().module("Booking").build());
+            Assert.assertTrue(false);
+        } catch (WebApplicationException wae) {
+            Assert.assertTrue(true);
+        }
+    }
 }

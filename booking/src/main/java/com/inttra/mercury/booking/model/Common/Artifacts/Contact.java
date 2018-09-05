@@ -1,0 +1,66 @@
+package com.inttra.mercury.booking.model.Common.Artifacts;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.inttra.mercury.booking.util.StringListPattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@DynamoDBDocument
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class Contact {
+    public static final String ERROR_999990 = "999990";
+    private static final String ERROR_666660 = "666660";
+
+    @NotNull(message = ERROR_666660)
+    @Size(max = 35, message = ERROR_999990)
+    private String name;
+
+    @NotNull(message = ERROR_666660)
+    private ContactType contactType;
+
+    @StringListPattern(max = 512 , message = ERROR_999990)
+    private List<String> phones = new ArrayList<>();
+
+    @StringListPattern(max = 512 , message = ERROR_999990)
+    private List<String> faxes = new ArrayList<>();
+
+    @StringListPattern(max = 512 , message = ERROR_999990)
+    private List<String> emails = new ArrayList<>();
+
+    public void addPhone(String phone) {
+        if (this.phones == null) {
+            this.phones = new ArrayList<>();
+        }
+        phones.add(phone);
+    }
+
+    public void addFax(String fax) {
+        if (this.faxes == null) {
+            this.faxes = new ArrayList<>();
+        }
+        faxes.add(fax);
+    }
+
+    public void addEmail(String email) {
+        if (emails == null) {
+            this.emails = new ArrayList<>();
+        }
+        emails.add(email);
+    }
+}

@@ -2,78 +2,125 @@ package com.inttra.mercury.booking;
 
 import java.io.File;
 
-import javax.validation.Validator;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.SkipException;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.Injector;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
 
-import io.dropwizard.configuration.ConfigurationFactory;
-import io.dropwizard.servlets.tasks.LogConfigurationTask;
-import io.dropwizard.setup.Bootstrap;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.jetty.HttpConnectorFactory;
+import io.dropwizard.server.DefaultServerFactory;
 
 /**
- * Base class for tests that initializes DynamoDB and Mercury clients via Guice
- * and a Dropwizard config file.
+ * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
+ * config file.
  */
 public class AbstractIntegrationTest {
-	
-	private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
-	
-	private static Injector injector;
 
-	protected static <T> T getInstance(Class<T> clazz) {
-		return injector.getInstance(clazz);
-	}
-	
-	@BeforeGroups(groups = { "integration" })
-	public static void initClient() throws Exception {
+    private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
+    
+    private static ServerSupport serverSupport;
+    
+    private static InttraServer<BookingConfig> bookingServer;
+    
+    protected static <T> T getInstance(Class<T> clazz) {
+        return bookingServer.getInjector().getInstance(clazz);
+    }
+    
+    static File getBookingServerConfigFile(ServerSupport serverSupport) throws Exception {
 
-		String filename = System.getProperty("bookingConfig");
+    	// tweak the supplied DropWizard config to point at the in-memory
+    	// server that we started here
+    	
+    	String filename = System.getProperty("bookingConfig");
 
-		if (filename == null || "".equals(filename)) {
-			logger.info("Skipping integration tests");
-			throw new SkipException("Skipping integration tests");
-		}
-		
-		logger.info(String.format("Reading properties from %s", filename));
-		
-		InttraServer<BookingConfig> server = BookingApplication.newServer();
+        if (filename == null || "".equals(filename) || !new File(filename).exists()) {
+            logger.info("Skipping integration tests");
+            throw new SkipException("Skipping integration tests");
+        }
+        
+        YAMLFactory f = new YAMLFactory();
+        f.disable(YAMLGenerator.Feature.USE_NATIVE_TYPE_ID);
+        
+        ObjectMapper om = io.dropwizard.jackson.Jackson.newObjectMapper(f);
 
-		Bootstrap<BookingConfig> bootstrap = new Bootstrap<>(server);
-		server.initialize(bootstrap);
-		bootstrap.registerMetrics();
+        BookingConfig config = om.readValue(new File(filename), BookingConfig.class);
+        
+        // run the started server on random ports so it doesn't
+        // conflict with another server we might have running locally
+        
+        DefaultServerFactory serverFactory = (DefaultServerFactory)config.getServerFactory();
+        serverFactory.getAdminConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(ServerSupport.getAvailablePort()));
+        serverFactory.getApplicationConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(ServerSupport.getAvailablePort()));
 
-		Validator validator = bootstrap.getValidatorFactory().getValidator();
-		ObjectMapper objectMapper = bootstrap.getObjectMapper();
+        if (serverSupport != null) {
 
-		Environment environment = new Environment(AbstractIntegrationTest.class.getSimpleName(), objectMapper, validator, bootstrap.getMetricRegistry(), bootstrap.getClassLoader());
-		environment.admin().addTask(new LogConfigurationTask());
+        	// update the config to use the servers started in ServerSupport
+        	// if we are not running against live servers
+        	
+        	config.getDynamoDbConfig().setRegionEndpoint(String.format("http://localhost:%d", serverSupport.getDynamoServerPort()));
+        	config.getDynamoDbConfig().setSigningRegion("us-west-2");
+        	config.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
 
-		ConfigurationFactory<BookingConfig> configurationFactory = bootstrap.getConfigurationFactoryFactory().create(BookingConfig.class, validator, objectMapper, "");
-		BookingConfig bookingConfig = configurationFactory.build(new File(filename));
+        	config.getElasticsearchConfig().setEndpointUrl(String.format("http://localhost:%d", serverSupport.getElasticsearchHttpPort()));
+        	config.getElasticsearchConfig().setIndexingEnabled(true);
+        	
+        }
+        
+        File tmp = File.createTempFile("config", ".yaml");
+        tmp.deleteOnExit();
+        om.writeValue(tmp, config);
+        
+        logger.info(String.format("Reading properties from %s", tmp.getAbsoluteFile()));
+        
+        return tmp;
 
-		bookingConfig.getLoggingFactory().configure(bootstrap.getMetricRegistry(),
-				bootstrap.getApplication().getName());
+    }
+    
+    static void startBookingServer(File config) throws Exception {
+        bookingServer = BookingApplication.newServer();
+        bookingServer.run("create-tables", config.getAbsolutePath());
+        bookingServer.run("create-index", config.getAbsolutePath());
+        bookingServer.run("server", config.getAbsolutePath());
+    }
+    
+    @BeforeGroups(groups = {"integration"})
+    public static void init() throws Exception {
 
-		server.run(bookingConfig, environment);
+    	boolean live = Boolean.valueOf(System.getProperty("live"));
+    	
+    	if (!live) {
+    		serverSupport = new ServerSupport();
+    		serverSupport.start();
+    	}
+    	else {
+    		logger.info("Not starting in-memory servers");
+    	}
+    	
+    	File config = getBookingServerConfigFile(serverSupport);
+    	startBookingServer(config);
+    	
+    }
 
-		injector = server.getInjector();
-			
-	}
-	
-	@AfterGroups(groups = { "integration" })
-	public static void destroyClient() throws Exception {
-		injector.getInstance(AmazonDynamoDB.class).shutdown();
-	}
-
+    @AfterGroups(groups = {"integration"})
+    public static void destroy() throws Exception {
+    	if (serverSupport != null) {
+    		try {
+    			if (bookingServer != null) {
+    				bookingServer.getEnvironment().getApplicationContext().stop();
+    			}
+    		}
+    		finally {
+    			if (serverSupport != null) {
+    				serverSupport.stop();
+    			}
+    		}
+    	}
+    }
 }

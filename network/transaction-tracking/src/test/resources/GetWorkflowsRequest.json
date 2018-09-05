@@ -1,0 +1,57 @@
+{
+  "from": 0,
+  "size": 10,
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "integrationProfileName.keyword": {
+              "query": "aaa",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        },
+        {
+          "match": {
+            "ediId.keyword": {
+              "query": "bbb",
+              "operator": "OR",
+              "prefix_length": 0,
+              "max_expansions": 50,
+              "fuzzy_transpositions": true,
+              "lenient": false,
+              "zero_terms_query": "NONE",
+              "boost": 1.0
+            }
+          }
+        }
+      ],
+      "disable_coord": false,
+      "adjust_pure_negative": true,
+      "boost": 1.0
+    }
+  },
+  "_source": {
+    "includes": [],
+    "excludes": [
+      "es_metadata_id",
+      "dropOffQueue",
+      "nextRetry"
+    ]
+  },
+  "sort": [
+    {
+      "startTimestamp": {
+        "order": "desc"
+      }
+    }
+  ],
+  "ext": {}
+}

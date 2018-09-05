@@ -1,0 +1,22 @@
+{
+  "address" : {
+    "city" : "Parsippany",
+    "country" : "USA",
+    "street1" : "Interstate Pkwy",
+    "subdivision" : "NJ"
+  },
+  "alias" : "ALIASED",
+  "audit" : {
+    "createdBy" : "Somename Somelastname",
+    "createdDateUtc" : "2017-10-09T10:15:30",
+    "lastModifiedBy" : "Somename Somelastname",
+    "lastModifiedDateUtc" : "2017-10-09T10:15:30"
+  },
+  "customerKey" : "$IGNORED$",
+  "globalManagingParticipantId" : 190,
+  "globalParent" : false,
+  "managingParticipantId" : 100,
+  "managingParticipantName" : "TEST me",
+  "name" : "New customer",
+  "version" : 1
+}

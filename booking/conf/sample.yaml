@@ -39,21 +39,99 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: http://localhost:8095
+    uri: http://localhost:8095/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: UltraSecretKey
   - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: connections
+    uri: https://api-alpha.inttra.com/network/connections
+  - name: geography
+    uri: http://localhost:8095/network/reference/geography
+  - name: geography-alias
+    uri: http://localhost:8095/network/geography/aliases
+  - name: alias
     uri: http://localhost:8095
+  - name: country
+    uri: http://localhost:8095/network/reference/country
+  - name: subscription
+    uri: https://localhost:8095/network/subscription
+  - name: reference-data-packagetype
+    uri: https://localhost:8095/network/packagetype
+  - name: reference-data-containertype
+    uri: https://localhost:8095/network/containertype
+  - name: format-service
+    uri: https://localhost:8095/network/message/format
+  - name: integration-profile
+    uri: https://localhost:8095/network/participant/integrationProfile
+  - name: blacklist-email
+    uri: https://localhost:8095/network/blacklist-email
 
+dynamoDbConfig:
+  # set these only when running the local Dynamo emulator
+  #regionEndpoint: http://localhost:8000
+  #signingRegion: us-west-2
 
-# set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
-#environment: inttra_int_booking
+  # specify read/write capacity, will be applied to all
+  #readCapacityUnits: 25
+  #writeCapacityUnits: 25
 
-# set these when running the local Dynamo emulator
-#regionEndpoint: http://localhost:8000
-#signingRegion: us-west-2
+  # set this specify a prefix for DynamoDB tables of the form <acct>_<env>_booking, e.g:
+  #environment: inttra_int_booking
 
-# specify read/write capacity, will be applied to all
-readCapacityUnits: 25
-writeCapacityUnits: 25
+  # set this to enable encryption at rest
+  #sseEnabled: false
+
+elasticsearchConfig:
+  #endpointUrl: http://localhost:9200
+  #numberOfShards: 3
+  #numberOfReplicas: 1
+
+  # set this to explicity specify a signing region when running in AWS
+  #region: us-east-1
+  
+  # set these only when running Elasticsearch locally
+  #username: elastic
+  #password: changeme
+
+  # uncommment this to enable indexing
+  #indexingEnabled: true
+
+# uncomment to enable the Swagger UI for this environment
+#enableSwaggerUI: true
+
+s3ArchiveBucket: local-s3-booking-s3archive
+
+appianWayConfig:
+  # set workspace bucket
+  s3WorkSpaceLocation: #inttra-int-workspace
+  # set transformer lookup sqs
+  #transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
+  # set inbound edi sqs
+  #inQueueUrl: #https://
+  snsTopicARN: arn:aws:sns:us-east-1:xxx:xxx
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+
+  # uncomment these to disable Appian Way integration
+  #listenerEnabled: false
+  #outboundEnabled: false
+
+emailSenderConfig:
+  sourceEmail: no-reply@booking-alpha.inttra.com
+    internalEmails:
+      - appianway+sample@inttra.com
+
+containerEventsConfig:
+  # S3 bucket where data files live
+  tablesBucket: local-s3-booking-container-events
+  # uncomment to explictly name region
+  #region: us-east-1
+  # will be used as the Athena DB name
+  environment: local_booking
+  queryResultsBucket: local-s3-booking-container-tracking-query-results

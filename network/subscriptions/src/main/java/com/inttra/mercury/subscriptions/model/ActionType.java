@@ -1,0 +1,11 @@
+package com.inttra.mercury.subscriptions.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@AllArgsConstructor
+public enum ActionType {
+    EMAIL,
+    EDI,
+    ERROR_EMAIL;
+}

@@ -1,0 +1,83 @@
+package com.inttra.mercury.oceanschedules.process.staging;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.common.base.Strings;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Set;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.ValidationException;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * This application will listen to an SQS listener for inbound messages
+ * A message represents a carrier to be processed.
+ * When a message is read off of the SQS the following tasks will be performed
+ * 1. Process staged port-pairs
+ * 2. Save current port pair
+ * 3. Create and save delta port pairs
+ * 4. Send SQS Message to generate transshipments and upload to Elaticsearch
+ */
+@Slf4j
+public class OceanSchedulesStagingProcessor {
+
+    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
+        log.info("Mapping YAML to Config Object");
+        if (Files.exists(Paths.get(configPath))) {
+            final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+            return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
+        } else {
+            throw new FileNotFoundException("Could not find file :" + configPath);
+        }
+    }
+
+    private static void validateConfig(OceanSchedulesLoaderConfig osLoaderConfig, String configFile) {
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
+        Set<ConstraintViolation<OceanSchedulesLoaderConfig>> allViolations = validator.validate(osLoaderConfig);
+        if (allViolations.size() != 0) {
+            StringBuilder errorMessages = new StringBuilder();
+            for (ConstraintViolation<OceanSchedulesLoaderConfig> violation : allViolations) {
+                errorMessages.append(violation.getPropertyPath().toString());
+                errorMessages.append(" -> ");
+                errorMessages.append(violation.getMessage());
+                errorMessages.append("\n");
+            }
+            errorMessages.setLength(errorMessages.length() - 1);
+            throw new ValidationException(String.format("Config file %s has %d errors:\n%s", configFile, allViolations.size(), errorMessages.toString()));
+        }
+    }
+
+    public static void main(final String[] args) throws Exception {
+        if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
+            throw new IllegalArgumentException("Must provide at most one configuration file");
+        }
+        String configFile = args[0];
+        OceanSchedulesLoaderConfig osLoaderConfig = loadConfig(configFile);
+        validateConfig(osLoaderConfig, configFile);
+        Listener sqsListener = null;
+        try {
+            final Injector injector = Guice.createInjector(new OceanSchedulesStagingProcessorModule(osLoaderConfig));
+            sqsListener = injector.getInstance(Listener.class);
+            sqsListener.startup();
+        } finally {
+            if (sqsListener != null) {
+                sqsListener.shutdown();
+            }
+        }
+
+    }
+
+}

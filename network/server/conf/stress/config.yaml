@@ -27,46 +27,46 @@ database:
   minSize: 5
   maxSize: 35
 
+dynamoDbConfig:
+  environment: inttra2_st_network_service
+
 logging:
   level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: DEBUG
+      level: ERROR
     "org.apache.http":
-      level: DEBUG
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
       level: ERROR
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
       level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 partnerDetails:
-  partnerName: odex
-  partnerURL: https://testvgm.odex.co/inttra.do
+  - partnerName: odex
+    partnerURL: https://testvgm.odex.co/inttra.do
+    responseType: simple
+  - partnerName: shop
+    partnerURL: https://shop.inttra.com/inttra.do
+    responseType: all
 
 jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: true
+  gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 2s
 
 securityResources:
   ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.gamma.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.gamma.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.gamma.inttra.com/network/auth/principal
-
-oktaConfig:
-  oktaUrl: https://dev-369520.oktapreview.com
-  oktaAccessToken: 00Q2hdY0WX2eeF4IPjZJc6TSBAx1mgyX5PrQr2CdoV
-
-mailConfig:
-  senderEmailAddress: no-reply@developer-gamma.inttra.com
+  oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
+  userInfoUri: https://api-gamma.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-gamma.inttra.com/auth/principal
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-st-es-tx-tracker-t55ii4zhnxsink2chd7gz6bjya.us-east-1.es.amazonaws.com/

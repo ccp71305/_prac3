@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.persistence.mapper;
 
 import com.inttra.mercury.connections.model.ConnectionDetails;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
@@ -17,7 +18,9 @@ public interface ConnectionsMapper {
     })
     @SelectProvider(type = ConnectionsSQLBuilder.class, method = "buildConnectionsSearchQuery")
     List<ConnectionDetails> search(@Param("globalParentId") final Integer globalParentId,
+                                   @Param("sourceId") final Integer sourceId,
                                    @Param("connectionType") final String connectionType,
+                                   @Param("moduleType") final String moduleType,
                                    @Param("namePattern") final String namePattern,
                                    final boolean onlyGlobalCustomers);
 
@@ -27,4 +30,9 @@ public interface ConnectionsMapper {
             "VALUES (#{sourceNetworkParticipantId}, #{targetNetworkParticipantId}, #{globalNetworkParticipantId}, #{module},",
                 "#{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{active}, NOW(), #{lastModifiedBy})"})
     void insert(ConnectionDetails connectionDetails);
+
+
+    @Delete({"DELETE from Connections where sourceNetworkParticipantId = #{sourceNetworkParticipantId} and targetNetworkParticipantId = #{targetNetworkParticipantId} " +
+            "and globalNetworkParticipantId = #{globalNetworkParticipantId} and module = #{module} and type = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}"})
+    void delete(ConnectionDetails connectionDetails);
 }

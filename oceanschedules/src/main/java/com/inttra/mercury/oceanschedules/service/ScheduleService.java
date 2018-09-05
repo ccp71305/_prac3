@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.exception.MercuryUuidException;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -15,8 +16,10 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.Collections;
@@ -25,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -40,6 +44,7 @@ import java.util.stream.IntStream;
 @Slf4j
 public class ScheduleService {
 
+    private static final String MDC_IDENTIFIER = MDC_TAG.ID.getValue();
     private static final int THREAD_POOL_SIZE = 60;
     private final OceanSchedulesRestExchangeService restExchangeService;
     private final CarrierApiBuilderService apiBuilderService;
@@ -50,9 +55,9 @@ public class ScheduleService {
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
-            CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
-            TranslatorService translatorService, EnrichmentService enrichmentService,
-            GeographyClient geographyClient) {
+                           CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
+                           TranslatorService translatorService, EnrichmentService enrichmentService,
+                           GeographyClient geographyClient) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
@@ -76,7 +81,7 @@ public class ScheduleService {
                 originGeography);
         addSearchLocations(queryParams, originGeography, ScheduleSearchRequiredCriteria.ORIGIN_PORT.
                 getAttribute(), ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.
-                        getAttribute());
+                getAttribute());
 
         Geography destinationGeography = getSearchPortAsGeography(queryParams,
                 ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
@@ -103,7 +108,7 @@ public class ScheduleService {
      * @return
      */
     private Geography getSearchPortAsGeography(Map<String, Object> queryParams,
-            String searchPortType) {
+                                               String searchPortType) {
         final String port = ScheduleSearchHelper.getQueryParameterValue(queryParams, searchPortType,
                 String.class);
         return geographyClient.getGeoLocationDataByCode(port).orElseGet(() -> {
@@ -124,9 +129,9 @@ public class ScheduleService {
      * @param searchPortType
      */
     private void addSearchLocations(Map<String, Object> queryParams,
-            Geography geography,
-            String searchPortType,
-            String includeNearbyType) {
+                                    Geography geography,
+                                    String searchPortType,
+                                    String includeNearbyType) {
         Set<String> unlocs = new HashSet<>();
         // 1. Add request un location code
         unlocs.add(geography.getUnLocode());
@@ -181,9 +186,20 @@ public class ScheduleService {
      */
     private Function<Integer, CompletableFuture<List<Schedule>>> executeScheduleListFuture(
             List<ServiceDiscoveryConfig> serviceDiscoveryApis) {
-        ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(), new MdcThreadFactory());
+        final Map<String, String> contextMap = MDC.getCopyOfContextMap();
+        String mdcValue;
+        if (contextMap != null && contextMap.containsKey(MDC_IDENTIFIER)) {
+            mdcValue = contextMap.get(MDC_IDENTIFIER);
+        } else {
+            mdcValue = UUID.randomUUID().toString();
+            log.warn("MDC map is null or value is missing for key {}. Setting MDC value to: {}", MDC_IDENTIFIER, mdcValue);
+        }
+        //ExecutorService executorService = Executors.newFixedThreadPool(THREAD_POOL_SIZE, new MdcThreadFactory());
+        ExecutorService executorService = Executors.newCachedThreadPool(new MdcThreadFactory());
         return (Integer index) -> CompletableFuture.supplyAsync(() -> {
             try {
+                MDC.put(MDC_IDENTIFIER, mdcValue);
+                log.debug("restExchangeService Set MDC value to {}, in thread {}", MDC.get(MDC_IDENTIFIER), Thread.currentThread().getName());
                 return restExchangeService.exchange(serviceDiscoveryApis.get(index), Map.class);
             } catch (Exception ex) {
                 logScheduleListFutureException(
@@ -192,8 +208,9 @@ public class ScheduleService {
                 return handleCarrierResourceCompletionException(ex, index,
                         serviceDiscoveryApis, executorService);
             }
-        },executorService).thenApply((List<Map> restResponses) -> {
+        }).thenApply((List<Map> restResponses) -> {
             try {
+                log.debug("translatorService MDC value is {}, in thread {}", MDC.get(MDC_IDENTIFIER), Thread.currentThread().getName());
                 return translatorService.translateCarrierSchedules(serviceDiscoveryApis.get(
                         index), restResponses);
             } catch (Exception ex) {
@@ -203,8 +220,10 @@ public class ScheduleService {
                 throw ex;
             }
         }).thenApply((List<Schedule> translatedScheduleData) -> {
+            log.debug("enrichmentService MDC value is {}, in thread {}", MDC.get(MDC_IDENTIFIER), Thread.currentThread().getName());
+            List<Schedule> enrichedSchedules;
             try {
-                return enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
+                enrichedSchedules = enrichmentService.enrichScheduleData(serviceDiscoveryApis.get(index),
                         translatedScheduleData);
             } catch (Exception ex) {
                 if (ex.getCause() instanceof MercurySecurityException) {
@@ -213,21 +232,29 @@ public class ScheduleService {
                     throw mse;
                 }
                 logScheduleListFutureException(
-                        "executeScheduleListFuture() -> enrichment exception -> ",
+                        "executeScheduleListFuture() -> enrichment exception",
                         ex, serviceDiscoveryApis.get(index));
-                return Collections.emptyList();
+                enrichedSchedules = Collections.emptyList();
             }
+            try {
+                MDC.remove(MDC_IDENTIFIER);
+            } catch (Exception e) {
+                log.warn("Unexpected error removing MDC key", FunctionUtils.throwableToString(e));
+            }
+            return enrichedSchedules;
         });
     }
 
     private void logScheduleListFutureException(String message, Throwable throwable,
-            ServiceDiscoveryConfig serviceDiscoveryConfig) {
-        log.error(
-                message + serviceDiscoveryConfig.toString(), throwable);
+                                                ServiceDiscoveryConfig serviceDiscoveryConfig) {
+        log.error("{}->{}"
+                , message
+                , restExchangeService.convertServiceConfigToRequestString(serviceDiscoveryConfig)
+                , FunctionUtils.throwableToString(throwable));
     }
 
     private List<Map> handleCarrierResourceCompletionException(Throwable throwable, int index,
-            List<ServiceDiscoveryConfig> serviceDiscoveryApis, ExecutorService executorService) {
+                                                               List<ServiceDiscoveryConfig> serviceDiscoveryApis, ExecutorService executorService) {
         if (null != serviceDiscoveryApis) {
             ServiceDiscoveryConfig serviceDiscoveryConfig = serviceDiscoveryApis.get(index);
             if (null != serviceDiscoveryConfig && !ResourceOwner.INTTRA.getOwner().equals(
@@ -248,17 +275,20 @@ public class ScheduleService {
     }
 
     private List<Map> handleFallback(ServiceDiscoveryConfig fallbackResourceApi,
-            ExecutorService executorService) {
+                                     ExecutorService executorService) {
         if (null == fallbackResourceApi) {
             log.debug("Falling back to inttra data -> no configuration set.");
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_SCHEDULE_DATA_RESOURCE_NOT_DEFINED);
         }
         log.debug("Falling back to inttra data.");
-        return CompletableFuture.supplyAsync(() -> restExchangeService.exchange(
-                fallbackResourceApi, Map.class), executorService)
+        return CompletableFuture.supplyAsync(() -> {
+            log.debug("fallback current thread is {}", Thread.currentThread().getName());
+            return restExchangeService.exchange(fallbackResourceApi, Map.class);
+        }, executorService)
                 .exceptionally((Throwable tr) -> {
-                    log.error("Asynchronous rest exception attempting search api call -> ", tr);
+                    logScheduleListFutureException("Asynchronous FALLBACK rest request exception",
+                            tr, fallbackResourceApi);
                     throw new MercuryOSServiceException(
                             MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();

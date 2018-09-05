@@ -5,14 +5,16 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.LocationFunction;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.validator.ContractValidator;
+import com.inttra.mercury.cam.forecast.validator.PortValidator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +29,7 @@ public class ForecastExternalDataValidator {
 
     static final String INVALID_POD = "Cannot find port of discharge for the given id";
     static final String INVALID_POL = "Cannot find port of load for the given id";
-    static final String CUSTOMER_NOT_FOUND = "Provided customer does not exists";
-    static final String INVALID_CUSTOMER = "Selected customer is not connected with you";
+    static final String CUSTOMER_NOT_FOUND = "Provided customer does not exist";
     static final String POD_IS_NOT_WATERPORT = "locationId provided as port of discharge is not a water port";
     static final String POL_IS_NOT_WATERPORT = "locationId provided as port of load is not a water port";
     static final String CONTRACT_NOT_FOUND = "Contract with given id=%s does not exists";
@@ -41,10 +42,16 @@ public class ForecastExternalDataValidator {
     static final String INVALID_CONTAINER_TYPE = "Container type %s does not exist";
 
     private final CarrierServiceServiceClient carrierServiceServiceClient;
+    private final PortValidator portValidator;
+    private final ContractValidator contractValidator;
 
     @Inject
-    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient) {
+    public ForecastExternalDataValidator(CarrierServiceServiceClient carrierServiceServiceClient,
+                                         PortValidator portValidator,
+                                         ContractValidator contractValidator) {
         this.carrierServiceServiceClient = carrierServiceServiceClient;
+        this.portValidator = portValidator;
+        this.contractValidator = contractValidator;
     }
 
     public void validate(final ForecastDetails forecastDetails,
@@ -61,13 +68,29 @@ public class ForecastExternalDataValidator {
         }
     }
 
+    public void validateOnExpiration(List<AllocationPreference> allocationPreferences, Map<String, Contract> contracts) {
+        List<String> errors = new ArrayList<>();
+
+        allocationPreferences.forEach(allocationPreference -> {
+            String contractId = allocationPreference.getContractId();
+            if (contractId != null) {
+                Contract contract = contracts.get(contractId);
+                if (contract != null && contractValidator.hasExpired(contract)) {
+                    errors.add(String.format(ErrorMessages.CONTRACT_EXPIRED, contractId));
+                }
+            }
+        });
+
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+    }
+
     private List<String> validateCustomer(final ForecastExternalData forecastExternalData) {
-        final NetworkParticipant customer = forecastExternalData.getCustomer();
+        final Customer customer = forecastExternalData.getCustomer();
         final List<String> errors = new ArrayList<>();
         if (customer == null) {
             errors.add(CUSTOMER_NOT_FOUND);
-        } else if (!forecastExternalData.isCustomerValid()) {
-            errors.add(INVALID_CUSTOMER);
         }
         return errors;
     }
@@ -83,12 +106,10 @@ public class ForecastExternalDataValidator {
                                       final String invalidPortMessage,
                                       final String notWaterPortMessage) {
         final List<String> errors = new ArrayList<>();
-        final LocationFunction seaport = new LocationFunction(LocationFunction.Code.SEAPORT);
         if (port == null) {
             errors.add(invalidPortMessage);
         } else {
-            final List<LocationFunction> functions = port.getFunctions();
-            if (functions == null || !functions.contains(seaport)) {
+            if (!portValidator.isSeaPort(port)) {
                 errors.add(notWaterPortMessage);
             }
         }
@@ -134,9 +155,6 @@ public class ForecastExternalDataValidator {
             } else {
                 if (contractCarrierId != null && !contractCarrierId.equals(contract.getCarrierParticipantId())) {
                     errors.add(String.format(NOT_CARRIER_CONTRACT, contractId, contractCarrierId));
-                }
-                if (!contract.isActive()) {
-                    errors.add(String.format(CONTRACT_NOT_ACTIVE, contractId));
                 }
             }
         }

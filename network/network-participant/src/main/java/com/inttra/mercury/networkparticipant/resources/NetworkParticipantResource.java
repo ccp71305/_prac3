@@ -6,12 +6,17 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -26,6 +31,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -38,6 +44,7 @@ import java.util.stream.Stream;
 @Log
 public class NetworkParticipantResource {
     public static final String WILDCARD = "%";
+    public static final String NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG = "Network Participant Not Found";
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
@@ -50,7 +57,7 @@ public class NetworkParticipantResource {
     @Path("/{id}")
     public NetworkParticipant getNetworkParticipant(@PathParam("id") int id) {
         return networkParticipantService.getNetworkParticipantById(id)
-                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+                .orElseThrow(() -> new WebApplicationException(NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG, Response.Status.NOT_FOUND));
     }
 
     @GET
@@ -67,7 +74,7 @@ public class NetworkParticipantResource {
         boolean emptyStringParams = Stream.of(globalId, name, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
-            return networkParticipantService.getAllActiveNetworkParticipants();
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
             return networkParticipantService.searchNetworkParticipant(globalId, name, status, inttraCompanyId, carrierId,
                     scacCode, networkFunctionCode, globalParentId, includeUnregistered);
@@ -115,11 +122,19 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/branches")
-    public List<NetworkParticipant> getParticipantsTree(@Context SecurityContext securityContext, @QueryParam("name") String name) {
-        final User user = (User) securityContext.getUserPrincipal();
-        final Integer inttraCompanyId = Optional.ofNullable(user)
-                .map(User::getCompanyId)
-                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+    public List<NetworkParticipant> getParticipantsTree(@Context SecurityContext securityContext,
+                                                        @QueryParam("name") String name,
+                                                        @QueryParam("inttraCompanyId") Integer companyId) {
+        final Integer inttraCompanyId;
+
+        if (companyId != null && !companyId.equals(0)) {
+            inttraCompanyId = companyId;
+        } else {
+            final User user = (User) securityContext.getUserPrincipal();
+            inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+        }
 
         Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         final NetworkParticipant networkParticipant = participantOptional.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
@@ -142,4 +157,55 @@ public class NetworkParticipantResource {
         }
         return networkParticipantService.getEntitlements(networkParticipantId);
     }
+
+    @POST
+    @Timed
+    @Path("/entitlements")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void addEntitlement(@NotNull @Valid Entitlement entitlement) {
+        getNetworkParticipant(entitlement.getNetworkParticipantId());
+        networkParticipantService.addEntitlement(entitlement);
+    }
+
+    @POST
+    @Timed
+    @Path("/{id}/module/migrate")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public NetworkParticipant migrateModule(@PathParam("id") int id, ParticipantModule module) {
+        networkParticipantService.getNetworkParticipantById(id)
+                .orElseThrow(() -> new WebApplicationException(NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG, Response.Status.NOT_FOUND));
+
+        try {
+            ModuleType.valueOf(module.getModule());
+            if (module.getMigratedDate() == null) {
+                module.setMigratedDate(new Date());
+            }
+            networkParticipantService.migrateModule(ParticipantModule.builder()
+                    .networkParticipantId(id).module(module.getModule()).migrated(true)
+                    .migratedDate(module.getMigratedDate()).build());
+        } catch (IllegalArgumentException iae) {
+            throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
+        }
+
+        return networkParticipantService.getNetworkParticipantById(id).get();
+    }
+
+    @POST
+    @Timed
+    @Path("/{id}/module/unmigrate")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public NetworkParticipant unmigrateModule(@PathParam("id") int id, ParticipantModule module) {
+        networkParticipantService.getNetworkParticipantById(id)
+                .orElseThrow(() -> new WebApplicationException(NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG, Response.Status.NOT_FOUND));
+
+        try {
+            ModuleType.valueOf(module.getModule());
+            networkParticipantService.unmigrateModule(id, module.getModule());
+        } catch (IllegalArgumentException iae) {
+            throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
+        }
+
+        return networkParticipantService.getNetworkParticipantById(id).get();
+    }
+
 }

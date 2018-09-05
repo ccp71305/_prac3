@@ -1,0 +1,75 @@
+package com.inttra.mercury.booking.elasticsearch;
+
+public class SuggestOption<E extends Record> {
+	
+	private String text;
+	
+	private String _index;
+	
+	private String _type;
+	
+	private String _id;
+	
+	private double _score;
+	
+	private Object contexts;
+	
+	private E _source;
+
+	public String getText() {
+		return text;
+	}
+
+	public void setText(String text) {
+		this.text = text;
+	}
+
+	public String get_index() {
+		return _index;
+	}
+
+	public void set_index(String _index) {
+		this._index = _index;
+	}
+
+	public String get_type() {
+		return _type;
+	}
+
+	public void set_type(String _type) {
+		this._type = _type;
+	}
+
+	public String get_id() {
+		return _id;
+	}
+
+	public void set_id(String _id) {
+		this._id = _id;
+	}
+
+	public double get_score() {
+		return _score;
+	}
+
+	public void set_score(double _score) {
+		this._score = _score;
+	}
+
+	public E get_source() {
+		return _source;
+	}
+
+	public void set_source(E _source) {
+		this._source = _source;
+	}
+	
+	public Object getContexts() {
+		return contexts;
+	}
+	
+	public void setContexts(Object contexts) {
+		this.contexts = contexts;
+	}
+
+}

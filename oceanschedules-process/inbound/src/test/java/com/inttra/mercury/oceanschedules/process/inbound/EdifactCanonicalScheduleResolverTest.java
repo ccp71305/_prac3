@@ -1,0 +1,783 @@
+package com.inttra.mercury.oceanschedules.process.inbound;
+
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
+import mockit.Expectations;
+import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+
+@RunWith(JMockit.class)
+public class EdifactCanonicalScheduleResolverTest {
+
+    private EdifactMapper edifactMapper;
+
+    @Mocked
+    private InformationLogger informationLogger;
+
+    @Mocked
+    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
+
+    @Before
+    public void setUp() {
+        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
+    }
+
+    @Test
+    public void testVoyageNumberResolverSuccess() throws IOException {
+        System.out.println("testVoyageNumberResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected Voyage Number to be 129AJS", "129AJS", canonicalScheduleList.get(0).getVoyageNumber());
+    }
+
+    @Test
+    public void testDocumentDateResolverSuccess() throws IOException {
+        System.out.println("testDocumentDateResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected Document Timestamp to be 2018-01-04T02:55", "2018-01-04T02:55", canonicalScheduleList.get(0).getDocumentTimestamp().toString());
+    }
+
+    @Test
+    public void testPortObjectResolverSuccess() throws IOException {
+        System.out.println("testPortObjectResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
+    }
+
+    @Test
+    public void testEstimatedArrivalFlagResolverSuccess() throws IOException {
+        System.out.println("testEstimatedArrivalFlagResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"178\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        Assert.assertTrue("Expected Actual Arrival Indicator to be true", ports.get(1).getActualArrivalIndicator());
+    }
+
+    @Test
+    public void testActualArrivalDateResolverSuccess() throws IOException {
+        System.out.println("testActualArrivalDateResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
+    }
+
+    @Test
+    public void testDateFormatResolverSuccess() throws IOException {
+        System.out.println("testDateFormatResolverSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"100\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        Assert.assertNull("Expected Departure Date to be null", ports.get(0).getDepartureDate());
+    }
+
+    @Test
+    public void testAlternateVoyageNumberResolverSuccess() throws IOException {
+        String expectedValue = "ALT_VOY_NUM";
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "},{\n" +
+                "\"voyageType\": \"ZZZ\",\n" +
+                "\"voyageValue\": \"" + expectedValue + "\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected Alternate Voyage Number to be " + expectedValue, expectedValue, canonicalScheduleList.get(0).getAlternateVoyageNumber());
+    }
+
+    @Test
+    public void testUnknownVoyageTypeResolverSuccess() throws IOException {
+        String expectedValue = "ALT_VOY_NUM";
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "},{\n" +
+                "\"voyageType\": \"XXX\",\n" +
+                "\"voyageValue\": \"" + expectedValue + "\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"20180106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertNull("Expected Alternate Voyage Number to be null", canonicalScheduleList.get(0).getAlternateVoyageNumber());
+    }
+
+    @Test
+    public void testActaulDepartueDateSuccess() throws IOException {
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"102\",\n" +
+                "\"dateType\": \"186\",\n" +
+                "\"dateValue\": \"20180106\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        LocalDateTime expecteDate = LocalDateTime.parse("2018-01-06T00:00:00");
+        Assert.assertTrue("Expected Actual Departure Date", ports.get(0).getActualDepartureIndicator());
+        Assert.assertEquals("Expected Actual Departure Date to be 20180106", expecteDate, ports.get(0).getDepartureDate());
+    }
+
+    @Test
+    public void testInvalidDepartueDateSuccess() throws IOException {
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"102\",\n" +
+                "\"dateType\": \"186\",\n" +
+                "\"dateValue\": \"20185506\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        Assert.assertTrue("Expected Actual Departure Date", ports.get(0).getActualDepartureIndicator());
+        Assert.assertNull("Expected Actual Departure Date to be null", ports.get(0).getDepartureDate());
+    }
+
+    @Test
+    public void testInvalidActionTypeSuccess() throws IOException {
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"180\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"102\",\n" +
+                "\"dateType\": \"186\",\n" +
+                "\"dateValue\": \"20185506\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertNull("Expected Action Type to be null", canonicalScheduleList.get(0).getActionType());
+    }
+
+    @Test
+    public void testNadQualifierSuccess() throws IOException {
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"5\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"102\",\n" +
+                "\"dateType\": \"186\",\n" +
+                "\"dateValue\": \"20185506\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected Schedule size to be 1", 1, canonicalScheduleList.size());
+    }
+
+    @Test
+    public void testNadQualifierFailure() throws IOException {
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"5\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"nadCodeQualifier\": \"AD\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"102\",\n" +
+                "\"dateType\": \"186\",\n" +
+                "\"dateValue\": \"20185506\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"BA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected Schedule size to be 0", 0, canonicalScheduleList.size());
+    }
+
+    @Test
+    public void testLocQualifierSuccess() throws IOException {
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"5\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"201801040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"102\",\n" +
+                "\"dateType\": \"186\",\n" +
+                "\"dateValue\": \"20185506\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20180207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected Ports size to be 2", 2, canonicalScheduleList.get(0).getPorts().size());
+    }
+
+    @Test
+    public void testDeletedScheduleSuccess() throws IOException {
+        System.out.println("testDeletedScheduleSuccess");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"1\",\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\"\n" +
+                "}]\n" +
+                "}";
+        new Expectations() {{
+            saveDeletedScheduleUtil.saveDeleteEdifactSchedule((List)any);
+            times = 1;
+        }};
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        Assert.assertEquals("Expected No schedules", 0, canonicalScheduleList.size());
+    }
+}

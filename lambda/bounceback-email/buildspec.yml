@@ -1,0 +1,14 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      ${INIT}
+      - . lambda/bounceback-email/build-package.sh
+
+artifacts:
+  files:
+    - /app/*.zip
+    - /app/*.txt
+  discard-paths: yes
+

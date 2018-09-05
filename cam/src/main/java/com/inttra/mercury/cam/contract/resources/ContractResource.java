@@ -3,16 +3,21 @@ package com.inttra.mercury.cam.contract.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.exceptions.AccountIsNotConnectedException;
+import com.inttra.mercury.cam.contract.exceptions.AccountIsNotFoundException;
+import com.inttra.mercury.cam.contract.exceptions.CannotAddContractException;
 import com.inttra.mercury.cam.contract.exceptions.CannotEditContractException;
 import com.inttra.mercury.cam.contract.exceptions.CarrierIsNotConnectedException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAlreadyExistsException;
 import com.inttra.mercury.cam.contract.exceptions.ContractAssociationExistsException;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
+import com.inttra.mercury.resources.HttpStatus;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -39,11 +44,14 @@ import java.util.Optional;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Contract API")
 public class ContractResource {
+    private final TenantContextFactory tenantContextFactory;
     private final ContractService contractService;
 
     @Inject
-    public ContractResource(ContractService contractService) {
+    public ContractResource(TenantContextFactory tenantContextFactory, ContractService contractService) {
+        this.tenantContextFactory = tenantContextFactory;
         this.contractService = contractService;
     }
 
@@ -51,9 +59,13 @@ public class ContractResource {
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext,
                                  @QueryParam("fetchAssociation") Optional<Boolean> optionalFetchAssociation) {
-        final User user = (User) securityContext.getUserPrincipal();
-        final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
-        return contractService.getAllContracts(user.getCompanyId(), fetchAssociation);
+        try {
+            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+            final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
+            return contractService.getAllContracts(tenantContext, fetchAssociation);
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
+        }
     }
 
     @GET
@@ -76,9 +88,9 @@ public class ContractResource {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return contractService.saveContract(contract, user);
-        } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException ex) {
+        } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException | CannotAddContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
-        } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
+        } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
         }
     }
@@ -92,8 +104,10 @@ public class ContractResource {
             return contractService.updateContract(contract, user);
         } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
-        } catch (CarrierIsNotConnectedException | AccountIsNotConnectedException e) {
+        } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {
             throw new WebApplicationException(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
         }
     }
 
@@ -102,9 +116,9 @@ public class ContractResource {
     @Path("/{contractNumber}")
     @RolesAllowed({"CONTRACT_EDIT"})
     public void deleteById(@Context SecurityContext securityContext,
-                           @PathParam("contractNumber") String contractNumber,
-                           @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
-                           @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
+                               @PathParam("contractNumber") String contractNumber,
+                               @QueryParam("effectiveFrom") Optional<LocalDateParam> effectiveFrom,
+                               @QueryParam("effectiveUntil") Optional<LocalDateParam> effectiveUntil) {
 
         final User user = (User) securityContext.getUserPrincipal();
         final LocalDate effectiveFromDt = effectiveFrom.map(LocalDateParam::get).orElse(null);

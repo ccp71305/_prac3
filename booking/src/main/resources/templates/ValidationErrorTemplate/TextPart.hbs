@@ -1,0 +1,135 @@
+{{> templates/CommonTemplateParts/HeaderPart ~}}
+
+{{!-- Clean line break --}}
+
+Greetings,
+
+Thank you for using INTTRA's Booking 2.0 product.
+
+The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ProcessedTimeInGMT }}.
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: {{ workflowId }})
+--------------------------------------------------
+
+{{~#each ValidationErrors }}
+{{~# each this }}
+
+    Error {{@key}}: {{this}}
+{{~/each~}}
+{{~/each~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+TRANSACTION SUMMARY:
+--------------------------------------------------
+{{~#if Contract.bookingStateValue }}
+
+    Status:  {{Contract.bookingStateValue.displayCode}}
+{{~/if ~}}
+
+{{~#if format}}
+
+    Format:  {{format}}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.carrierReferenceNumber}}
+    Carrier Booking Number: {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+
+{{~#if Contract.shipmentId}}
+    Shipment ID:  {{Contract.shipmentId}}
+{{~/if ~}}
+
+{{~#if BillOfLadingNumber}}
+    Bill of Lading Numbers: {{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{~/if ~}}
+
+{{~#if ShipperReferenceNumber}}
+    Shipper's Reference Numbers: {{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{~/if ~}}
+
+{{~#if FreightForwarderRefNumber}}
+    Freight Forwarders Reference Numbers: {{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.inttraReference}}
+    INTTRA Reference Number:  {{Contract.inttraReference}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+    EDI Details:
+        EDI Message Creation Date:  {{Contract.creationDate.formattedDateWithTime}}
+        Sender EDI ID:  {{ediId}}
+        Sender Company Name:  {{ediName}}
+        Interchange Control Number:  {{ interchangeControlNumber }}
+        Document Control Number:  {{ documentControlNumber }}
+        FTP ID:  {{ftpId}}
+        Actual File Name:  {{fileName}}
+
+    MESSAGE CONTACT(S)
+{{~#if transactionContact ~}}
+    {{~#if transactionContact.name}}
+        Name: {{transactionContact.name }}
+    {{~/if ~}}
+    {{~#isNotEmpty transactionContact.emails }}
+        Email Address:  {{join transactionContact.emails ", " }}
+    {{~/isNotEmpty ~}}
+    {{~#isNotEmpty transactionContact.phones }}
+        Phone Number:  {{join transactionContact.phones ", " }}
+    {{~/isNotEmpty ~}}
+    {{~#isNotEmpty transactionContact.faxes }}
+        Fax Number:  {{join transactionContact.faxes ", " }}
+    {{~/isNotEmpty ~}}
+{{~ else }}
+    Not Provided
+{{~/if~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+PARTIES:
+--------------------------------------------------
+
+    BOOKER
+{{~#if Booker }}
+  {{~#if Booker.partyAlias }}
+        Company (Alias):  {{ Booker.partyAlias }}
+  {{~else }}
+        Company (INTTRA):  {{ Booker.partyINTTRACompanyId }}
+  {{~/if ~}}
+
+  {{~#if Booker.partyName}}
+        Company Name: {{Booker.partyName}}
+  {{~/if ~}}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+    CARRIER
+{{~#if Carrier }}
+  {{~#if Carrier.partyAlias }}
+        Company (Alias):  {{ Carrier.partyAlias }}
+  {{~else }}
+        Company (INTTRA):  {{ Carrier.partyINTTRACompanyId }}
+  {{~/if ~}}
+
+  {{~#if Carrier.partyName}}
+        Company Name: {{Carrier.partyName}}
+  {{~/if ~}}
+{{~ else }}
+    Not Provided
+{{~/if~}}
+
+{{!-- Clean line break --}}
+
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

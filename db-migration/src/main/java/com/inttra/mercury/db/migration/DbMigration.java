@@ -15,7 +15,13 @@ public class DbMigration {
 
         try {
             options = cli.parseCliArguments(args);
-            connectionSettings = DB_SETTINGS_READER.getForEnv(options.getEnv());
+
+            if (options.getLocal() != null && !options.getLocal().isEmpty()) {
+                connectionSettings = DB_SETTINGS_READER.getForEnv(options.getLocal());
+            } else {
+                connectionSettings = DB_SETTINGS_READER.getForEnv(options.getEnv());
+            }
+
         } catch (Exception e) {
             log.severe(e.getMessage());
             cli.printHelp();

@@ -1,0 +1,29 @@
+package com.inttra.mercury.booking.model.Common.Artifacts;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.Size;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@DynamoDBDocument
+@Builder
+public class Weight {
+    public static final String ERROR_999990 = "999990";
+
+    private WeightType weightType;
+
+    @Size(max = 18, message = ERROR_999990)
+    private String weightValue;
+
+    // weight is invalid if precision exceeds 3 places, contains more than one decimal and contains commas
+    public boolean isInvalidWeight (String stringWeightValue) {
+        return (stringWeightValue.contains(",") || (stringWeightValue.contains(".") && (stringWeightValue.length() - stringWeightValue.indexOf(".") - 1) > 3));
+    }
+}

@@ -6,22 +6,23 @@
     "quantity": 0,
     "teuQuantity": 0.0,
     "details": {
-      "customerParticipantId": 1,
+      "customerKey" : "customerHashKey1",
       "customerName": "cuname",
       "portOfLoad": {
         "locationId": 1,
         "unlocCode": "unlocode1",
-        "portName": "portname1",
-        "countryId" : 100
+        "countryId" : 100,
+        "locationName": "portname1"
       },
       "portOfDischarge": {
         "locationId": 2,
         "unlocCode": "unlocode2",
-        "portName": "portname2",
-        "countryId" : 200
+        "countryId" : 200,
+        "locationName": "portname2"
       },
-      "containerType": "R2D2",
-      "containerTypeDescription": "Hemisphere Cylinder",
+      "containerType" : "42R1",
+      "containerTypeDescription" : "40 Reefer (42R1)",
+      "containerTypeTeuSize" : 2.0,
       "comments": "comments...",
       "allocationPreferences" : [ {
         "rateType" : "NAC",

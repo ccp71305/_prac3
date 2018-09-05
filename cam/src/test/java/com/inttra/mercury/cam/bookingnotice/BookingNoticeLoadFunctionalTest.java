@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.bookingnotice;
 
 import com.google.inject.Guice;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
@@ -13,16 +12,18 @@ import com.inttra.mercury.cam.bookingnotice.service.BookingLoaderService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeMapper;
 import com.inttra.mercury.cam.bookingnotice.service.BookingNoticeSubmitterService;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
+import com.inttra.mercury.cam.core.SocketUtils;
+import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
-import com.inttra.mercury.cam.redshift.model.BookingState;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import lombok.SneakyThrows;
 import org.apache.ibatis.jdbc.ScriptRunner;
-import org.glassfish.jersey.media.multipart.MultiPartFeature;
-import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.Rule;
 import org.junit.Test;
@@ -37,42 +38,40 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.COMPANY_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.JAS_INTTRA_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.MAERSK_SCAC;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 public class BookingNoticeLoadFunctionalTest extends TestDataContext {
 
-    private static final int KNOWN_PARENT_INTTRA_ID = 896990;
+    private static final int KNOWN_PARENT_INTTRA_ID = JAS_INTTRA_ID;
     private static final String SQL_FOLDER = "redshift/sql/";
     private final ContainerAllocationConfig containerAllocationConfig = initContainerAllocationConfig();
-    private InttraPrincipal inttraPrincipal = createInttraPrincipal();
     private BookingNoticeSubmitterService bookingNoticeServiceMock = mock(BookingNoticeSubmitterService.class);
+    private TenantContextFactory tenantContextFactory = injector.getInstance(TenantContextFactory.class);
     private ArgumentCaptor<List<BookingNotice>> bookingNoticeCaptor = ArgumentCaptor.forClass(List.class);
     private JdbcDataSource h2DataSource;
     private MyBatisRedshiftModule myBatisRedshiftModule = new MyBatisRedshiftModule(createH2DataSource());
-    private BookingLoaderService bookingLoaderService = new BookingLoaderService(createBookingRepository(), new BookingNoticeMapper(networkParticipantClientMock), networkParticipantClientMock, containerAllocationConfig);
+    private BookingLoaderService bookingLoaderService = new BookingLoaderService(createBookingRepository(), new BookingNoticeMapper(injector.getInstance(NetworkParticipantServiceClient.class)), injector.getInstance(NetworkParticipantServiceClient.class), containerAllocationConfig);
+
+
     @Rule
     public final ResourceTestRule resources = ResourceTestRule.builder()
-            .setClientConfigurator(client -> client.register(MultiPartFeature.class))
-            .setTestContainerFactory(new GrizzlyWebTestContainerFactory())
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
             .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
             .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
                     .setAuthenticator(credentials -> Optional.of(user))
                     .setPrefix("Bearer")
                     .buildAuthFilter())
-            .addProvider(MultiPartFeature.class)
-            .addResource(new BookingNoticeLoadResource(bookingNoticeServiceMock, bookingLoaderService))
+            .addResource(new BookingNoticeLoadResource(tenantContextFactory, bookingNoticeServiceMock, bookingLoaderService))
             .build();
-
-    private User createInttraPrincipal() {
-        InttraPrincipal inttraPrincipal = new InttraPrincipal();
-        inttraPrincipal.setCompanyId(COMPANY_ID);
-        return user;
-    }
 
     @Test
     public void shouldRetrieveAndSubmitBookingSuccessfully() throws Exception {
@@ -88,7 +87,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(isA(TenantContext.class), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -111,7 +110,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(isA(TenantContext.class), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -156,7 +155,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(isA(TenantContext.class), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 
@@ -177,7 +176,7 @@ public class BookingNoticeLoadFunctionalTest extends TestDataContext {
                 .get());
 
         //then
-        verify(bookingNoticeServiceMock).submitBookingNoticesSync(eq(inttraPrincipal), bookingNoticeCaptor.capture());
+        verify(bookingNoticeServiceMock).submitBookingNoticesSync(isA(TenantContext.class), bookingNoticeCaptor.capture());
 
         List<BookingNotice> actualBookingNoticeList = bookingNoticeCaptor.getValue();
 

@@ -9,6 +9,7 @@ server:
   adminConnectors:
     - type: http
       port: 8081
+  detailedJsonProcessingExceptionMapper: true
 
 logging:
   level: DEBUG
@@ -18,6 +19,8 @@ logging:
     "org.apache.http":
       level: INFO
     "org.coursera.metrics.datadog.transport":
+      level: INFO
+    "com.amazonaws":
       level: INFO
 
 jerseyClient:
@@ -31,23 +34,59 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.beta.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.beta.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.beta.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
 serviceDefinitions:
   - name: auth
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
     clientId: CAM_APP
     clientSecret: ${awsps:/inttra2/qa/cam/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
   - name: geography
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
   - name: carrier-service
-    uri: https://mercury-api.beta.inttra.com
+    uri: https://api-beta.inttra.com
+  - name: reference-data-service
+    uri: https://api-beta.inttra.com
+
+redshiftDataSource:
+  driverClass: com.amazon.redshift.jdbc42.Driver
+  user: ${awsps:/inttra2/qa/cam/mercuryservices/redshift/login}
+  password: ${awsps:/inttra2/qa/cam/mercuryservices/redshift/password}
+  url: jdbc:redshift://starsdw.ckwtq04hxc8m.us-east-1.redshift.amazonaws.com:5439/inttrars
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+auditDataSource:
+  driverClass: org.postgresql.Driver
+  user:  ${awsps:/inttra2/qa/cam/mercuryservices/auditdb/login}
+  password: ${awsps:/inttra2/qa/cam/mercuryservices/auditdb/password}
+  url: jdbc:postgresql://stpgudl.cnxcksehojac.us-east-1.rds.amazonaws.com:5432/inttrapg
+  # Connection pool Settings
+  initialSize: 1
+  minSize: 1
+  maxSize: 5
+
+bookingNoticePollerConfig:
+  # Interval between poller executions in seconds
+  bookingNoticePollIntervalInSec: 300
+  # Maximum audit processes to work on in single poll
+  auditProcessQueryLimit: 10
+  # Initial audit process id to start from (later value will be carried by distributed lock)
+  defaultLastAuditProcessId: 21983
 
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_qa_cfast_
+swaggerEnabled: true
+
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra2-qa-es-cfast-oz5acsroenp77oqw22mbf4c2mq.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es

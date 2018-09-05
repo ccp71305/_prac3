@@ -23,7 +23,7 @@ import java.util.List;
 public interface CountryMapper {
 
     @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-          "FROM `Network`.`Country` where Id = #{id}")
+          "FROM `Country` where Id = #{id}")
     @Results(id="CountryResult", value = {
           @Result(column = "Id", property = "id", id = true),
           @Result(column = "standardName", property = "standardName"),
@@ -44,7 +44,7 @@ public interface CountryMapper {
     Country selectById(int id);
 
     @Select("SELECT `Id`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-          "FROM `Network`.`Country`")
+          "FROM `Country`")
     @ResultMap("CountryResult")
     List<Country> selectAll();
 
@@ -70,63 +70,63 @@ public interface CountryMapper {
           "a.lastModifiedBy from CountryAKA a where a.countryReferenceId = #{id}")
     Aka getAka(int id);
 
-    @Insert("INSERT INTO `Network`.`Country` (`Id`, `standardName`, `latitude`, `longitude`, " +
+    @Insert("INSERT INTO `Country` (`Id`, `standardName`, `latitude`, `longitude`, " +
           "`statusCode`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
           "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Country country);
 
-    @Insert("INSERT INTO `Network`.`CountryIdentifier` (`Id`, `countryReferenceId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
+    @Insert("INSERT INTO `CountryIdentifier` (`Id`, `countryReferenceId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
           "`createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(GeographyIdentifier<CountryIdentifierType> identifier);
 
-    @Insert("INSERT INTO `Network`.`CountryAKA` (`Id`, `countryReferenceId`, `alternativeName`, `active`, " +
+    @Insert("INSERT INTO `CountryAKA` (`Id`, `countryReferenceId`, `alternativeName`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{parentId}, #{value}, #{active}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAka(Aka aka);
 
-    @Update("UPDATE `Network`.`Country` SET `standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
+    @Update("UPDATE `Country` SET `standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
           "`statusCode` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{id}")
     int update(Country country);
 
-    @Update("UPDATE `Network`.`CountryIdentifier` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+    @Update("UPDATE `CountryIdentifier` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateIdentifiers(GeographyIdentifier<CountryIdentifierType> identifier);
 
-    @Update("UPDATE `Network`.`CountryAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
+    @Update("UPDATE `CountryAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateAka(Aka aka);
 
-    @Delete("DELETE FROM `Network`.`Country` " +
+    @Delete("DELETE FROM `Country` " +
           "WHERE Id = #{id}")
     int delete(int id);
 
-    @Delete("DELETE FROM `Network`.`CountryIdentifier` " +
+    @Delete("DELETE FROM `CountryIdentifier` " +
           "WHERE countryReferenceId = #{id}")
     int deleteIdentifiers(int id);
 
-    @Delete("DELETE FROM `Network`.`CountryAKA` " +
+    @Delete("DELETE FROM `CountryAKA` " +
           "WHERE countryReferenceId = #{id}")
     int deleteAka(int id);
 
-    @Delete("DELETE FROM `Network`.`Country` " +
+    @Delete("DELETE FROM `Country` " +
           "WHERE 1 = 1")
     int deleteAll();
 
-    @Delete("DELETE FROM `Network`.`CountryIdentifier` " +
+    @Delete("DELETE FROM `CountryIdentifier` " +
           "WHERE 1 = 1")
     int deleteAllIdentifiers();
 
-    @Delete("DELETE FROM `Network`.`CountryAKA` " +
+    @Delete("DELETE FROM `CountryAKA` " +
           "WHERE 1 = 1")
     int deleteAllAka();
 

@@ -1,0 +1,62 @@
+package com.inttra.mercury.booking.networkservices.subscription.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.booking.networkservices.subscription.BookingSubscriptionPreferences.CONVERTCONTAINERCODES;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+@Data
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Subscription {
+    private String hashKey;
+    private Integer inttraCompanyId;
+    private String moduleType;
+    private List<Condition> conditions;
+    private List<Action> actions;
+    private Map<String, String> preferences;
+
+    public List<Action> getEDIActions(){
+        return actions.stream()
+            .filter(action -> action.getActionType().equals(ActionType.EDI))
+            .collect(Collectors.toList());
+    }
+
+    public List<Action> getEmailActions(){
+        return  actions.stream()
+            .filter(action -> action.getActionType().equals(ActionType.EMAIL))
+            .collect(Collectors.toList());
+    }
+
+    public List<Action> getErrorEmailActions(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
+                .collect(Collectors.toList());
+    }
+    
+    public boolean isConvertContainerCodes() {
+        boolean result = false;
+        try {
+            String convertContainerCodes = preferences.get(CONVERTCONTAINERCODES.getCode());
+            if (convertContainerCodes != null) {
+                result = Boolean.valueOf(convertContainerCodes);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+}

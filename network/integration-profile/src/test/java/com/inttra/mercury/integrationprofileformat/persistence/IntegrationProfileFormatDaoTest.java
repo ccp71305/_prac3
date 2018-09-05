@@ -74,7 +74,7 @@ public class IntegrationProfileFormatDaoTest {
 
         expectedIntegrationProfileFormatResult = IntegrationProfileFormat.builder().integrationProfileFormatId(1)
                 .integrationProfileId(integrationProfile.getIntegrationProfileId())
-                .formatId(2)
+                .formatId(122)
                 .transformer("APISimple")
                 .active(true)
                 .integrationProfileFormatAttributes(integrationProfileFormatAttributes)
@@ -109,7 +109,7 @@ public class IntegrationProfileFormatDaoTest {
         expectedUpdateIntegrationProfileFormatResult = IntegrationProfileFormat.builder()
                 .integrationProfileFormatId(2)
                 .integrationProfileId(integrationProfile.getIntegrationProfileId())
-                .formatId(2)
+                .formatId(124)
                 .transformer("APISimpleUpdate")
                 .active(true)
                 .integrationProfileFormatAttributes(integrationProfileFormatAttributes1)
@@ -153,7 +153,6 @@ public class IntegrationProfileFormatDaoTest {
         IntegrationProfileFormat integrationProfile1 = persistenceLayer.addIntegrationProfileFormat(expectedIntegrationProfileFormatResult);
 
         integrationProfile1.setDirectionCode("inbound");
-        integrationProfile1.setFormat("AcceptInvD");
 
         List<IntegrationProfileFormat> integrationProfileFormat1 = persistenceLayer.getIntegrationProfileFormat(integrationProfile1);
         assertEquals(expectedIntegrationProfileFormatResult.getIntegrationProfileId(), integrationProfileFormat1.get(0).getIntegrationProfileId());

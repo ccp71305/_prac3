@@ -1,0 +1,123 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /auth
+  applicationContextPath: /
+  adminContextPath: /auth/admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: com.mysql.jdbc.Driver
+  # the username
+  user: ${awsps:/inttra2/qa/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/qa/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql://qa-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
+dynamoDbConfig:
+  environment: inttra2_qa_auth
+  sseEnabled: false
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+partnerDetails:
+  - partnerName: odex
+    partnerURL: https://testvgm.odex.co/inttra.do
+    responseType: simple
+  - partnerName: shop
+    partnerURL: https://shop.inttra.com/inttra.do
+    responseType: all
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 60s
+
+securityResources:
+  ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
+  activateUri: https://login-beta.inttra.com/migrate-user
+  activateLinkExpiryDays: 7
+  resetPasswordUri: https://login-beta.inttra.com/reset-password
+  resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: no-reply@login-beta.inttra.com
+  cfastLandingPage: https://cfast-beta.inttra.com/#!/dashboard
+  shipLandingPage: https://www.beta.inttra.com/portal/v1#/myINTTRA
+
+mailConfig:
+  senderEmailAddress: no-reply@developer-beta.inttra.com
+
+environmentConfig:
+  shipmentPortalURL: https://www.beta.inttra.com
+  cfastPortalURL: https://cfast-beta.inttra.com
+  osPortalURL: https://os-beta.inttra.com
+  bookingPortalURL: https://booking-beta.inttra.com
+  myAdminPortalURL: https://myadmin-beta.inttra.com
+  myAccountPortalURL: https://myaccount-beta.inttra.com
+
+accuityConfig:
+  accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
+  accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
+
+ptuiConfig:
+  createUserURL: https://www.beta.inttra.com/portal/delphi/user/create
+  updateUserURL: https://www.beta.inttra.com/portal/delphi/userRoles/{userId}
+  getRolesURL: https://www.beta.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://www.beta.inttra.com/portal/delphi/userRoles/update
+  adminUserId: delphiAdmin
+  adminPassword: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/password}
+  networkAuthURL: https://api-beta.inttra.com/auth
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - auth:beta            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999btab
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

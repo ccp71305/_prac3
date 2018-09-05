@@ -1,0 +1,135 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/1827",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1827,
+      "name": "AWE1",
+      "carrierParticipantId": 171,
+      "ports": [
+        {
+          "serviceId": 1827,
+          "countryId": 1890,
+          "locationId": 221998,
+          "direction": "E",
+          "portOrder": 1,
+          "transitTime": 0,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 1890,
+          "locationId": 221929,
+          "direction": "E",
+          "portOrder": 2,
+          "transitTime": 3,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 1890,
+          "locationId": 222100,
+          "direction": "E",
+          "portOrder": 3,
+          "transitTime": 5,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 1964,
+          "locationId": 274446,
+          "direction": "E",
+          "portOrder": 4,
+          "transitTime": 7,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2015,
+          "locationId": 281326,
+          "direction": "W",
+          "portOrder": 5,
+          "transitTime": 25,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2015,
+          "locationId": 281269,
+          "direction": "W",
+          "portOrder": 6,
+          "transitTime": 26,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2075,
+          "locationId": 307477,
+          "direction": "W",
+          "portOrder": 7,
+          "transitTime": 31,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2075,
+          "locationId": 294560,
+          "direction": "W",
+          "portOrder": 8,
+          "transitTime": 33,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2075,
+          "locationId": 304030,
+          "direction": "W",
+          "portOrder": 9,
+          "transitTime": 36,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2015,
+          "locationId": 281269,
+          "direction": "W",
+          "portOrder": 10,
+          "transitTime": 43,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 2015,
+          "locationId": 281326,
+          "direction": "W",
+          "portOrder": 11,
+          "transitTime": 44,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 1827,
+          "countryId": 1890,
+          "locationId": 221998,
+          "direction": "W",
+          "portOrder": 12,
+          "transitTime": 70,
+          "continent": "AS"
+        }
+      ]
+    }
+  }
+}

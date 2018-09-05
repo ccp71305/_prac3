@@ -104,7 +104,7 @@ public class AuthorizationService {
      * the authorizationResponse, ie. header, payload
      */
     public void applyAndStoreNewAuthorization(ServiceDiscoveryConfig serviceDiscoveryConfig,
-            Response authorizationResponse, ObjectMapper objectMapper) {
+                                              Response authorizationResponse, ObjectMapper objectMapper) {
         String owner = serviceDiscoveryConfig.getOwner();
         if (ResourceOwner.INTTRA.getOwner().equals(owner)) {
             InttraAuthorization inttraAuthorization = getInttraAuthorization(objectMapper,
@@ -133,7 +133,7 @@ public class AuthorizationService {
     }
 
     private void addAuthorizationHeader(ServiceDiscoveryConfig serviceDiscoveryConfig,
-            String authorizationHeader) {
+                                        String authorizationHeader) {
         Map<String, String> headers = serviceDiscoveryConfig.getHeaders();
         if (headers == null) {
             headers = new HashMap<>();
@@ -153,7 +153,7 @@ public class AuthorizationService {
     }
 
     private InttraAuthorization getInttraAuthorization(ObjectMapper objectMapper,
-            Response authorizationResponse) {
+                                                       Response authorizationResponse) {
         return RestClientResponseResolver.mapResponseEntity(objectMapper, authorizationResponse,
                 InttraAuthorization.class).get(0);
     }

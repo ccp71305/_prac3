@@ -1,0 +1,23 @@
+package com.inttra.mercury.menus.model;
+
+import com.inttra.mercury.auth.config.EnvironmentConfig;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class MenuConfig {
+    private String userName;
+    private String companyName;
+    private String companyLocation;
+    private String inttraCompanyId;
+    private EnvironmentConfig environmentConfig;
+    private String roles;
+    private String migratedModules;
+    private String entitlements;
+    private String companyFunction;
+}

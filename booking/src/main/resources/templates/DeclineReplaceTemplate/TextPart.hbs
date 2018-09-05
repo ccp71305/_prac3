@@ -1,0 +1,146 @@
+{{> templates/CommonTemplateParts/HeaderPart ~}}
+
+{{!-- Clean line break --}}
+
+BOOKING {{#equals 'DECLINE' Contract.bookingState }}DECLINED{{else equals 'REPLACE' Contract.bookingState }}REPLACED{{/equals}}
+--------------------------------------------------
+The following Booking {{ Contract.bookingState.displayCode }} was processed by INTTRA on {{ProcessedTimeInGMT }}
+
+--------------------------------------------------
+BOOKING {{#equals 'DECLINE' Contract.bookingState }}DECLINED{{else equals 'REPLACE' Contract.bookingState }}REPLACED{{/equals}} SUMMARY:
+--------------------------------------------------
+Booking Status:  {{ Contract.bookingState.displayCode }}
+{{~#if ReferenceNumberFromRequestAmend.shipmentID }}
+Customer Shipment ID:  {{ReferenceNumberFromRequestAmend.shipmentID}}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if Contract.creationDate }}
+Carrier Response Date:  {{ Contract.creationDate.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if Contract.vgmDueDate }}
+VGM Cut-Off Date:  {{ Contract.vgmDueDate.formattedDateWithTime }}
+{{~/if ~}}
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+{{~#if CarrierBookingNumber}}
+Carrier Booking Number:  {{CarrierBookingNumber}}
+{{~/if ~}}
+{{~#if CarrierSourceBookingNumber }}
+Carrier Source Booking Number:  {{#each CarrierSourceBookingNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+CARRIER
+{{~#if Carrier }}
+{{~#if Carrier.partyResolvedAlias }}
+   Company ID (Alias):  {{ Carrier.partyResolvedAlias }}{{~#if Carrier.partyScac}}/{{Carrier.partyScac}}{{/if ~}}
+{{~ else if Carrier.partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{Carrier.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if Carrier.partyName }}
+   Company Name:  {{ Carrier.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+   COMPANY ADDRESS
+{{~#if Carrier.address.unstructuredAddress01 }}
+      {{ Carrier.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress02 }}
+      {{ Carrier.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress03 }}
+      {{ Carrier.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if Carrier.address.unstructuredAddress04 }}
+      {{ Carrier.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if Carrier.address.street01 }}
+      {{ Carrier.address.street01 }}
+{{~/if ~}}
+{{~#if Carrier.address.street02 }}
+      {{ Carrier.address.street02 }}
+{{~/if ~}}
+
+{{~#if Carrier.address.postalCode }}
+
+   Postal Code:  {{ Carrier.address.postalCode }}
+{{~/if ~}}
+{{~#if  Carrier.address.country.countryCodeValue }}
+   Country Code:  {{ Carrier.address.country.countryCodeValue }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+SPLIT REASON
+Not Provided
+
+SPLIT SPECIFICS
+Not Provided
+
+CARRIER COMMENTS
+{{~#each Contract.generalComments }}
+   {{ this }}
+{{~else }}
+   Not Provided
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
+MESSAGE CONTACT(S)
+{{~#if transactionContact }}
+{{~#if transactionContact.name}}
+   Name:  {{transactionContact.name}}
+{{~/if ~}}
+{{~#isNotEmpty transactionContact.emails }}
+   Email Address:  {{join transactionContact.emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty transactionContact.phones }}
+   Phone Number:  {{join transactionContact.phones ", " }}
+{{~/isNotEmpty ~}}
+{{#isNotEmpty transactionContact.faxes }}
+   Fax Number:  {{join transactionContact.faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+CUSTOMER PROVIDED REFERENCES:
+--------------------------------------------------
+{{~#if FreightTariffNumber }}
+Tariff Number:  {{#each FreightTariffNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+{{~#if ContractNumber }}
+Contract Number:  {{#each ContractNumber }}{{ referenceValue }}{{/each }}
+{{~/if ~}}
+{{~#if CarrierBookingNumber}}
+Carrier Booking Number:  {{CarrierBookingNumber}}
+{{~/if ~}}
+
+{{~#if ShowMultipleReference }}
+
+--------------------------------------------------
+{{~#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
+FREIGHT FORWARDER'S REFERENCE NUMBER(s):
+{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
+{{/if ~}}
+
+{{~#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+SHIPPER'S REFERENCE NUMBER(S)
+{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+{{/if ~}}
+{{~/if~}}
+
+{{!-- Clean line break --}}
+
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

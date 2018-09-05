@@ -8,17 +8,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.io.FileExistsException;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * This class is used to manage copying objects from S3 to disk
@@ -129,33 +125,6 @@ public class OceanSchedulesS3FileGrabberTask {
         if ( downloadAndBackupS3ObjectToDisk(s3Config.getS3BucketPath(), s3Config.getFileStashLocation(), s3Config.getS3OSCarrierDataObjectName(), true) == null) {
             throw new AmazonClientException("Could not find carrier schedule file in the the s3 bucket '" + s3Config.getS3BucketPath() + "' with object name '" + s3Config.getS3OSCarrierDataObjectName() + "'");
         }
-    }
-
-    /**
-     * This method will read excluded carrier file and load it into a Set
-     * If the file is not found an empty set is returned.
-     * - Copy S3 object to destination folder (as specified in S3 configuration)
-     * - Read the contents of the file and load into a Set
-     * @param s3Config - Configuration file
-     * @return Set of string
-     * @throws AmazonClientException - Thrown when expected source object does not exist
-     * @throws IOException - General file IO exception
-     */
-    public Set<String> getExcludedCarriers(S3Config s3Config) throws AmazonClientException, IOException {
-        Set<String> excludedCarrier = new HashSet<>();
-        File carrierExclude = downloadAndBackupS3ObjectToDisk(s3Config.getS3ConfigBucketPath(), s3Config.getFileStashLocation(), s3Config.getS3CarrierExcludeObjectName(), false);
-        if (carrierExclude == null) {
-            log.warn("Could not find carrier excluded file {} in bucket {}", s3Config.getS3CarrierExcludeObjectName(), s3Config.getS3BucketPath());
-        } else {
-            try (FileReader fileReader = new FileReader(carrierExclude); BufferedReader br = new BufferedReader(fileReader)) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    line = line.trim();
-                    excludedCarrier.add(line);
-                }
-            }
-        }
-        return excludedCarrier;
     }
 
     /**

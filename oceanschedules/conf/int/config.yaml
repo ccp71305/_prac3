@@ -32,17 +32,20 @@ apiBehavior:
   restClientRetryCount: 1
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
-      level: INFO
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
+
 
 jerseyClient:
   minThreads: 32
@@ -54,12 +57,12 @@ jerseyClient:
   timeout: 10s
   connectionTimeout: 5s
   retries: 1
-  
+
 securityResources:
-  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.alpha.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.alpha.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.alpha.inttra.com/network/auth/principal
+  ptuiAuthenticationUri: https://www.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 
 serviceDiscovery:
@@ -69,10 +72,10 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.alpha.inttra.com
+      domain: api-alpha.inttra.com
       port:
-      baseUri: /network
-      path: /auth
+      baseUri: /auth
+      path:
       queryParams:
       headers:
         client_id: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientid}
@@ -85,7 +88,7 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.alpha.inttra.com
+      domain: api-alpha.inttra.com
       port:
       baseUri: /network
       path: /reference/participants
@@ -94,6 +97,7 @@ serviceDiscovery:
       headers:
       payload:
       authorizationRequired: true
+    #TODO: Change type from schedule to elasticsearch
     - type: schedule
       id: 0
       owner: inttra
@@ -114,8 +118,8 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: localhost
-      port: 8080
+      domain: api-alpha.inttra.com
+      port:
       baseUri: /network/reference/geography
       path: /all
       queryParams:
@@ -127,9 +131,48 @@ serviceDiscovery:
       owner: inttra
       method: GET
       protocol: https
-      domain: mercury-api.alpha.inttra.com
+      domain: api-alpha.inttra.com
       port:
       baseUri: /network/reference/geography
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: integration-profile
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-alpha.inttra.com
+      port:
+      baseUri: /network/participant/integrationProfile
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: integration-profile-format
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-alpha.inttra.com
+      port:
+      baseUri: /network/participant/integrationProfile/format
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: format
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-alpha.inttra.com
+      port:
+      baseUri: /network/message/format
       path:
       queryParams:
       headers:
@@ -176,6 +219,34 @@ serviceDiscovery:
       queryParams:
       headers:
         x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      id: 316
+      owner: wecc
+      method: GET
+      protocol: https
+      domain: dev02.locuslive.com
+      port:
+      baseUri: /Odyssey/seam/resource/rest
+      path: /schedules
+      queryParams:
+        pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
+      headers:
+      payload:
+      authorizationRequired: false
+    - type: schedule
+      id: 808731
+      owner: spnu
+      method: POST
+      protocol: http
+      domain: api.spil.co.id
+      port: 6492
+      baseUri: /spilapi/api
+      path: /services.json
+      queryParams:
+      headers:
+        Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
       payload:
       authorizationRequired: false
       
@@ -278,3 +349,7 @@ surroundingPortMapping:
   TRIST: 'ISTANBUL_TURKEY'
   TRHAY: 'ISTANBUL_TURKEY'
   TRKMX: 'ISTANBUL_TURKEY'
+  FRLEH: 'MSC_BORDEAUX'
+  FRFOS: 'MSC_BORDEAUX'
+  FRBAS: 'MSC_BORDEAUX'
+  FRBOD: 'MSC_BORDEAUX'

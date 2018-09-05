@@ -3,7 +3,7 @@ package com.inttra.mercury.cam.forecast.model;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
+import com.inttra.mercury.cam.customer.model.Customer;
 import lombok.Builder;
 import lombok.Data;
 
@@ -16,10 +16,8 @@ public class ForecastExternalData {
 
     private final int globalParticipantId;
 
-    private final NetworkParticipant customer;
+    private final Customer customer;
     
-    private final boolean isCustomerValid;
-
     private final Geography portOfLoad;
 
     private final Geography portOfDischarge;

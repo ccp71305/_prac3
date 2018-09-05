@@ -1,13 +1,206 @@
-{ "senderId" : "INTTRA",
-  "payloadId" : "48c460d6d9288f57c25b8f7d157138b2",
-  "timestamp" : "2013-04-10T09:45:47Z",
-  "exportXlogId" : "716074827",
-  "tracingTokens" : [],
-  "action" : "ACKNOWLEDGE",
-    "sequenceNumber" : "1",
-    "messageDate" : "2013-04-10T09:45:47Z",
-    "creationDate" : "2013-04-10T09:45:47Z",
-  "parties": [ { "role" : "CARRIER", "partyId" : "800000" },
-	       { "role" : "SUBMITTER", "partyId" : "834286" } ]
-}
+{
+  "bookingState": "PENDING",
+  "senderID": "INTTRA",
+  "payloadID": "PAYLOADID_ThH6QohC01234567813498732874243",
+  "messageDate": {
+    "dateValue": "20180108",
+    "dateFormat": "CCYYMMDD"
+  },
+  "creationDate": {
+    "dateValue": "201801081234",
+    "dateFormat": "CCYYMMDDHHMM"
 
+  },
+  "inttraReference": "f64701b791cb4aacbda3199ea2db3e5c",
+  "transactionContact": {
+    "name": "Change",
+    "contactType": "NotificationContact",
+    "phones": ["_w5JxT", "_Y4GhGlHAf"],
+    "faxes": ["_nkr8hTTLt", "_YUDoB"],
+    "emails": []
+  },
+  "cargoHazardousIndicator": true,
+  "cargoControlledEnvironmentIndicator": true,
+  "cargoEnvironmentalPollutantIndicator": true,
+  "cargoOutofGaugeIndicator": true,
+
+  "generalComments": ["_2VpgLla", "_0ep3PAte0"],
+  "references": [{
+    "referenceType": "BookingNumber",
+    "referenceValue": "ExportLicenseNumber_12345_conf",
+    "dateFormat": "CCYYMMDD",
+    "issueDate": "ISSUEDATE_k46UN",
+    "expiryDate": "EXPIRYDATE_MOjBoFxDw"
+  }, {
+    "referenceType": "VehicleIdentificationNumber",
+    "referenceValue" : "Number_12345_conf",
+    "dateFormat": "CCYYMMDDHHMM",
+    "issueDate": "ISSUEDATE_fgD4DR4HY",
+    "expiryDate": "EXPIRYDATE_W1WYq"
+  },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "referenceValue" : "ShipperReferenceNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_TT21Y",
+      "expiryDate": "EXPIRYDATE_Ufxux7"
+    },
+    {
+      "referenceType": "FreightTariffNumber",
+      "referenceValue" : "FreightTariffNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
+      "referenceValue" : "PurchaseOrderNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
+      "referenceValue" : "BillOfLadingNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
+      "referenceValue" : "RefNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+    {
+      "referenceType": "ConsigneeReferenceNumber",
+      "referenceValue" : "ConsigneeReferenceNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    },
+
+    {
+      "referenceType": "ContractPartyReferenceNumber",
+      "referenceValue" : "ReferenceNumber_12345_conf",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "ISSUEDATE_rZ9RG0LT",
+      "expiryDate": "EXPIRYDATE_n6zxn"
+    }
+  ],
+  "parties": [{
+    "role": "Carrier",
+    "partyINTTRACompanyId": "888999",
+
+    "partyName1": "QATest-Booking-Carrier2",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "address": {
+      "unstructuredAddress01": "QATest-Booking-Carrier2",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
+      }
+    },
+    "contacts": [{
+      "name": "NAME_aJgJohC",
+      "contactType": "NotificationContact",
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
+    }
+    ]
+  }, {
+    "role": "Booker",
+    "partyINTTRACompanyId": "999999",
+
+    "partyName1": "QATest-Booking-Shipper",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "address": {
+      "unstructuredAddress01": "QATest-Booking-Shipper",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
+      }
+    },
+    "contacts": [{
+      "name": "NAME_aJgJohC",
+      "contactType": "NotificationContact",
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
+    }
+    ]
+  }, {
+    "role": "Shipper",
+    "partyINTTRACompanyId": "999999",
+
+    "partyName1": "QATest-Booking-Shipper",
+    "dunsNumber": "DUNSNUMBER_jxXlxaR",
+    "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+    "address": {
+      "unstructuredAddress01": "QATest-Booking-Shipper",
+      "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+      "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+      "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+      "street01": "1 Autobhan",
+      "street02": "S",
+      "city": "Meerbusch",
+      "state": "Berlin",
+      "postalCode": "POSTALCODE_dQ",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "DE",
+        "countryName": "TEST_CNTRY_NAME"
+      }
+    },
+    "contacts": [{
+      "name": "NAME_aJgJohC",
+      "contactType": "NotificationContact",
+      "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+      "faxes": ["_Dy4yK", "_fe9XCb"],
+      "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+    }, {
+      "name": "NAME_wKiWVCc",
+      "contactType": "NotificationContact",
+      "phones": ["_QQL0I", "_c8bc88y6"],
+      "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+      "emails": ["_74fs6bw2D", "_4P1oCu"]
+    }
+    ]
+  }
+  ]
+
+}

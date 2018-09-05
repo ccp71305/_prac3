@@ -23,7 +23,7 @@ import java.util.List;
 public interface SubdivisionMapper {
 
     @Select("SELECT `Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-          "FROM `Network`.`Subdivision` where Id = #{id}")
+          "FROM `Subdivision` where Id = #{id}")
     @Results(id="SubdivisionResult", value = {
           @Result(column = "Id", property = "id", id = true),
           @Result(column = "standardName", property = "standardName"),
@@ -45,7 +45,7 @@ public interface SubdivisionMapper {
     Subdivision selectById(int id);
 
     @Select("SELECT `Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, `statusCode`, `statusDate`, `statusBy`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-          "FROM `Network`.`Subdivision`")
+          "FROM `Subdivision`")
     @ResultMap("SubdivisionResult")
     List<Subdivision> selectAll();
 
@@ -71,63 +71,63 @@ public interface SubdivisionMapper {
           "a.lastModifiedBy from SubdivisionAKA a where a.subdivisionReferenceId = #{id}")
     Aka getAka(int id);
 
-    @Insert("INSERT INTO `Network`.`Subdivision` (`Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, " +
+    @Insert("INSERT INTO `Subdivision` (`Id`, `countryReferenceId`, `standardName`, `latitude`, `longitude`, " +
           "`statusCode`, `statusDate`, `statusBy`, `createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{countryReference, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, #{standardName}, #{latitude}, #{longitude}, #{status}, #{statusDateUtc}, " +
           "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Subdivision subdivision);
 
-    @Insert("INSERT INTO `Network`.`SubdivisionIdentifier` (`Id`, `subdivisionReferenceId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
+    @Insert("INSERT INTO `SubdivisionIdentifier` (`Id`, `subdivisionReferenceId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
           "`createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
           "#{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertIdentifiers(GeographyIdentifier<SubdivisionIdentifierType> identifier);
 
-    @Insert("INSERT INTO `Network`.`SubdivisionAKA` (`Id`, `subdivisionReferenceId`, `alternativeName`, `active`, " +
+    @Insert("INSERT INTO `SubdivisionAKA` (`Id`, `subdivisionReferenceId`, `alternativeName`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{parentId}, #{value}, #{active}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAka(Aka aka);
 
-    @Update("UPDATE `Network`.`Subdivision` SET `countryReferenceId` = #{countryReference}, `standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
+    @Update("UPDATE `Subdivision` SET `countryReferenceId` = #{countryReference}, `standardName` = #{standardName}, `latitude` = #{latitude}, `longitude` = #{longitude}, " +
           "`statusCode` = #{status}, `statusDate` = #{statusDateUtc}, `statusBy` = #{statusBy}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{id}")
     int update(Subdivision subdivision);
 
-    @Update("UPDATE `Network`.`SubdivisionIdentifier` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
+    @Update("UPDATE `SubdivisionIdentifier` SET `type` = #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
           "`effectiveFrom` = #{effectiveFromUtc}, `effectiveUntil` = #{effectiveUntilUtc}, `value` = #{value}, " +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateIdentifiers(GeographyIdentifier<SubdivisionIdentifierType> identifier);
 
-    @Update("UPDATE `Network`.`SubdivisionAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
+    @Update("UPDATE `SubdivisionAKA` SET `alternativeName` = #{value}, `active` = #{active}," +
           "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} " +
           "WHERE `Id` = #{id}")
     int updateAka(Aka aka);
 
-    @Delete("DELETE FROM `Network`.`Subdivision` " +
+    @Delete("DELETE FROM `Subdivision` " +
           "WHERE Id = #{id}")
     int delete(int id);
 
-    @Delete("DELETE FROM `Network`.`SubdivisionIdentifier` " +
+    @Delete("DELETE FROM `SubdivisionIdentifier` " +
           "WHERE subdivisionReferenceId = #{id}")
     int deleteIdentifiers(int id);
 
-    @Delete("DELETE FROM `Network`.`SubdivisionAKA` " +
+    @Delete("DELETE FROM `SubdivisionAKA` " +
           "WHERE subdivisionReferenceId = #{id}")
     int deleteAka(int id);
 
-    @Delete("DELETE FROM `Network`.`Subdivision` " +
+    @Delete("DELETE FROM `Subdivision` " +
           "WHERE 1 = 1")
     int deleteAll();
 
-    @Delete("DELETE FROM `Network`.`SubdivisionIdentifier` " +
+    @Delete("DELETE FROM `SubdivisionIdentifier` " +
           "WHERE 1 = 1")
     int deleteAllIdentifiers();
 
-    @Delete("DELETE FROM `Network`.`SubdivisionAKA` " +
+    @Delete("DELETE FROM `SubdivisionAKA` " +
           "WHERE 1 = 1")
     int deleteAllAka();
 

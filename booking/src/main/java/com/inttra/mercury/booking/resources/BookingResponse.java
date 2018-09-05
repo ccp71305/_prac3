@@ -3,35 +3,22 @@ package com.inttra.mercury.booking.resources;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
 @JsonInclude(Include.NON_NULL)
 public class BookingResponse<T> {
 
-	private T data;
-	
-	private String error;
-	
-	public BookingResponse() {
-		super();
-	}
-	
-	public BookingResponse(T data) {
-		this.data = data;
-	}
-	
-	public T getData() {
-		return data;
-	}
+    private T data;
 
-	public void setData(T data) {
-		this.data = data;
-	}
+    private String error;
 
-	public String getError() {
-		return error;
-	}
+    private String code;
 
-	public void setError(String error) {
-		this.error = error;
-	}
+    public BookingResponse(T data) {
+    	this.data = data;
+    }
 
 }

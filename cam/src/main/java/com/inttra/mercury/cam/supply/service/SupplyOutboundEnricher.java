@@ -20,6 +20,9 @@ public class SupplyOutboundEnricher implements Enricher<Supply> {
 
     @Override
     public void enrich(Supply supply) {
+        if (supply == null || supply.getDetails() == null) {
+            return;
+        }
         portOfLoadEnricher.enrich(supply);
         supplyContractDatesEnricher.enrich(supply);
     }

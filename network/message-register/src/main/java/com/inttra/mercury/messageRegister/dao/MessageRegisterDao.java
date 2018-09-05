@@ -1,0 +1,28 @@
+package com.inttra.mercury.messageRegister.dao;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
+import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.messageRegister.model.MessageRegister;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Singleton;
+
+@Slf4j
+@Singleton
+public class MessageRegisterDao extends DynamoDBCrudRepository<MessageRegister, DynamoHashKey<String>> {
+    @Inject
+    public MessageRegisterDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+        super(dynamoDBMapper,
+                dynamoDBMapperConfig,
+                DynamoRepositoryConfig
+                        .builder()
+                        .isFindAllUnpaginatedScanEnabled(true)
+                        .domainType(MessageRegister.class)
+                        .build()
+        );
+    }
+}

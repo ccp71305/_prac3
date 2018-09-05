@@ -1,0 +1,259 @@
+{
+  "properties": [
+    {
+      "propertyName": "Version",
+      "propertyValue": "1.0"
+    }
+  ],
+  "uniqueId": "7cfb1d1d-4a00-7166-b4be-d82ee1ae167d",
+  "worksheets": [
+    {
+      "sheetName": "Customer Data Import",
+      "cells": [
+        [
+          {
+            "t": "s",
+            "v": "Company Name",
+            "r": "<t>Company Name</t>",
+            "h": "Company Name",
+            "w": "Company Name"
+          },
+          {
+            "t": "s",
+            "v": "Customer Alias",
+            "r": "<t>Customer Alias</t>",
+            "h": "Customer Alias",
+            "w": "Customer Alias"
+          },
+          {
+            "t": "s",
+            "v": "Street Address",
+            "r": "<t>Street Address</t>",
+            "h": "Street Address",
+            "w": "Street Address"
+          },
+          {
+            "t": "s",
+            "v": "Street Address 2",
+            "r": "<t>Street Address 2</t>",
+            "h": "Street Address 2",
+            "w": "Street Address 2"
+          },
+          {
+            "t": "s",
+            "v": "City",
+            "r": "<t>City</t>",
+            "h": "City",
+            "w": "City"
+          },
+          {
+            "t": "s",
+            "v": "State/Province/Municipality",
+            "r": "<t>State/Province/Municipality</t>",
+            "h": "State/Province/Municipality",
+            "w": "State/Province/Municipality"
+          },
+          {
+            "t": "s",
+            "v": "Country",
+            "r": "<t>Country</t>",
+            "h": "Country",
+            "w": "Country"
+          },
+          {
+            "t": "s",
+            "v": "Postal Code",
+            "r": "<t>Postal Code</t>",
+            "h": "Postal Code",
+            "w": "Postal Code"
+          },
+          {
+            "t": "s",
+            "v": "Headquarters Y or N",
+            "r": "<t>Headquarters Y or N</t>",
+            "h": "Headquarters Y or N",
+            "w": "Headquarters Y or N"
+          },
+          {
+            "t": "s",
+            "v": "Global Parent Alias",
+            "r": "<t>Global Parent Alias</t>",
+            "h": "Global Parent Alias",
+            "w": "Global Parent Alias"
+          },
+          {
+            "t": "s",
+            "v": "Controlling Branch Alias",
+            "r": "<t>Controlling Branch Alias</t>",
+            "h": "Controlling Branch Alias",
+            "w": "Controlling Branch Alias"
+          }
+        ],
+        [
+          {
+            "t": "s",
+            "v": "Mitsubishi Jet Flights",
+            "r": "<t>Mitsubishi Jet Flights</t>",
+            "h": "Mitsubishi Jet Flights",
+            "w": "Mitsubishi Jet Flights"
+          },
+          {
+            "t": "s",
+            "v": "MITSUBISHIJET",
+            "r": "<t>MITSUBISHIJET</t>",
+            "h": "MITSUBISHIJET",
+            "w": "MITSUBISHIJET"
+          },
+          {
+            "t": "s",
+            "v": "Ohaioki 4123456",
+            "r": "<t>Ohaioki 4123456</t>",
+            "h": "Ohaioki 4123456",
+            "w": "Ohaioki 4123456"
+          },
+          {
+            "t": "s",
+            "v": "z. 78722",
+            "r": "<t>z. 78722</t>",
+            "h": "z. 78722",
+            "w": "z. 78722"
+          },
+          {
+            "t": "s",
+            "v": "Tokyo ",
+            "r": "<t xml:space=\"preserve\">Tokyo </t>",
+            "h": "Tokyo ",
+            "w": "Tokyo "
+          },
+          {
+            "t": "s",
+            "v": "Tokyo ",
+            "r": "<t xml:space=\"preserve\">Tokyo </t>",
+            "h": "Tokyo ",
+            "w": "Tokyo "
+          },
+          {
+            "t": "s",
+            "v": "Japan",
+            "r": "<t>Japan</t>",
+            "h": "Japan",
+            "w": "Japan"
+          },
+          {
+            "t": "s",
+            "v": "8/9778454",
+            "r": "<t>8/9778454</t>",
+            "h": "8/9778454",
+            "w": "8/9778454"
+          },
+          {
+            "t": "s",
+            "v": "N",
+            "r": "<t>N</t>",
+            "h": "N",
+            "w": "N"
+          },
+          {
+            "t": "s",
+            "v": "MITSUBISHI",
+            "r": "<t>MITSUBISHI</t>",
+            "h": "MITSUBISHI",
+            "w": "MITSUBISHI"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          {
+            "t": "s",
+            "v": "Mitsubishi Inc.",
+            "r": "<t>Mitsubishi Inc.</t>",
+            "h": "Mitsubishi Inc.",
+            "w": "Mitsubishi Inc."
+          },
+          {
+            "t": "s",
+            "v": "MITSUBISHI",
+            "r": "<t>MITSUBISHI</t>",
+            "h": "MITSUBISHI",
+            "w": "MITSUBISHI"
+          },
+          {
+            "t": "s",
+            "v": "Ohaioki 48787",
+            "r": "<t>Ohaioki 48787</t>",
+            "h": "Ohaioki 48787",
+            "w": "Ohaioki 48787"
+          },
+          {
+            "t": "s",
+            "v": "k.7887 b2",
+            "r": "<t>k.7887 b2</t>",
+            "h": "k.7887 b2",
+            "w": "k.7887 b2"
+          },
+          {
+            "t": "s",
+            "v": "Tokyo ",
+            "r": "<t xml:space=\"preserve\">Tokyo </t>",
+            "h": "Tokyo ",
+            "w": "Tokyo "
+          },
+          {
+            "t": "s",
+            "v": "Tokyo ",
+            "r": "<t xml:space=\"preserve\">Tokyo </t>",
+            "h": "Tokyo ",
+            "w": "Tokyo "
+          },
+          {
+            "t": "s",
+            "v": "Japan",
+            "r": "<t>Japan</t>",
+            "h": "Japan",
+            "w": "Japan"
+          },
+          {
+            "t": "n",
+            "v": 1845877,
+            "w": "1845877"
+          },
+          {
+            "t": "s",
+            "v": "Y",
+            "r": "<t>Y</t>",
+            "h": "Y",
+            "w": "Y"
+          },
+          null,
+          null
+        ]
+      ]
+    }
+  ]
+}

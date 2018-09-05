@@ -14,6 +14,7 @@ import java.io.IOException;
  * Builds logging messages for requests and responses
  */
 public class ContainerLogger extends FilterLogger {
+    private final static int HTTP_STATUS_200 = 200;
 
     /**
      * Method for creating a simplied request log message
@@ -22,7 +23,7 @@ public class ContainerLogger extends FilterLogger {
      */
     public static String getSimpleRequestLogMessage(ContainerRequestContext containerRequestContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createSimpleRequestLogMessage(containerRequestContext);
+        return containerLogger.removeNewlineChars(containerLogger.createSimpleRequestLogMessage(containerRequestContext));
     }
 
     /**
@@ -32,7 +33,7 @@ public class ContainerLogger extends FilterLogger {
      */
     public static String getDetailedRequestLogMessage(ContainerRequestContext containerRequestContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createDetailedRequestLogMessage(containerRequestContext);
+        return containerLogger.removeNewlineChars(containerLogger.createDetailedRequestLogMessage(containerRequestContext));
     }
 
     /**
@@ -44,7 +45,7 @@ public class ContainerLogger extends FilterLogger {
     public static String getSimpleResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                  ContainerResponseContext containerResponseContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createSimpleResponseLogMessage(containerRequestContext,containerResponseContext);
+        return containerLogger.removeNewlineChars(containerLogger.createSimpleResponseLogMessage(containerRequestContext,containerResponseContext));
     }
 
     /**
@@ -56,7 +57,7 @@ public class ContainerLogger extends FilterLogger {
     public static String getDetailedResponseLogMessage(ContainerRequestContext containerRequestContext,
                                                    ContainerResponseContext containerResponseContext) {
         ContainerLogger containerLogger = new ContainerLogger();
-        return containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext);
+        return containerLogger.removeNewlineChars(containerLogger.createDetailedResponseLogMessage(containerRequestContext,containerResponseContext));
     }
 
     /**
@@ -85,7 +86,7 @@ public class ContainerLogger extends FilterLogger {
     private void extractRequestURI(ContainerRequestContext request) {
         UriInfo uriInfo = request.getUriInfo();
         if (uriInfo != null) {
-            appendObjectToBuffer("URI", uriInfo.getBaseUri() + uriInfo.getPath());
+            appendObjectToBuffer("URI", uriInfo.getRequestUri());
         }
     }
 
@@ -156,7 +157,11 @@ public class ContainerLogger extends FilterLogger {
     }
 
     private void extractResponseStatus(ContainerResponseContext response) {
-        appendObjectToBuffer("Status", response.getStatus());
+        int status = response.getStatus();
+        appendObjectToBuffer("Status", status);
+        if (status != HTTP_STATUS_200) {
+            extractResponsePayload(response);
+        }
     }
 
     private void extractResponseAttributes(ContainerResponseContext response) {

@@ -1,0 +1,329 @@
+package com.inttra.mercury.users.resources;
+
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.model.TokenWrapper;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.MigrateUserRequest;
+import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
+import com.inttra.mercury.users.service.AccuityValidationService;
+import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.utils.email.EmailSender;
+import com.inttra.mercury.utils.email.EmailValidator;
+import org.junit.*;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.SecurityContext;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.when;
+
+public class UserResourceTest {
+
+    public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
+    public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
+    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+
+    protected static UserResource userResource;
+
+    protected static User expectedUserResult;
+
+    protected static Set<String> userRoles = new HashSet<>();
+
+    protected static List<Integer> userIds;
+
+    protected static UserDao userDao;
+
+    protected static UserService userService;
+
+    protected static EmailValidator emailValidator;
+
+    protected static TokenService tokenService;
+
+    protected static User user;
+
+    protected static AuthServiceConfig applicationConfiguration;
+
+    protected  static PTUIUserService ptuiUserService;
+
+    protected static PasswordValidationService passwordValidator;
+
+    protected static SecurityContext securityContext;
+
+    @ClassRule
+    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
+            true,
+            Arrays.asList(TokenWrapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, PTUIUserMapper.class),
+            Arrays.asList(),
+            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
+    );
+
+
+    @BeforeClass
+    public static void setUp() throws Exception {
+        userDao = databaseRule.getInstance(UserDao.class);
+        emailValidator = new EmailValidator();
+        tokenService = databaseRule.getInstance(TokenService.class);
+        ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
+        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
+
+        applicationConfiguration = mock(AuthServiceConfig.class);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+
+        EmailSender templateEmailSender = mock(EmailSender.class);
+
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
+
+        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+        when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123457).build());
+
+        Entitlement entitlement = Entitlement.builder().module("Network").build();
+        List<Entitlement> entitlements = Arrays.asList(entitlement);
+
+        EntitlementsService entitlementsService = mock(EntitlementsService.class);
+        when(entitlementsService.getEntitlements(new Integer(1000))).thenReturn(entitlements);
+
+        userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib());
+
+        userResource = new UserResource(userDao, userService,
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
+
+        createUser();
+
+        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+    }
+
+    private static void createUser() {
+        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
+        userRoles.add("NETWORK_USER");
+        userRoles.add("OCEANSCHEDULE_USER");
+        user.setRoles(userRoles);
+        expectedUserResult = userResource.addUser(securityContext, user);
+        user.setLoginName(expectedUserResult.getLoginName());
+        userIds = Arrays.asList(expectedUserResult.getUserId());
+
+        assertTrue(expectedUserResult.getRoles().size() == 2);
+        assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
+    }
+
+    @Test
+    public void updateUser() throws Exception {
+        user.setFirstName("");
+        user.setSurName("");
+
+        try {
+            userResource.updateUser(securityContext, user, user.getUserId());
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+        }
+
+        user.setFirstName("Joe");
+        user.setSurName("Co");
+
+        user.setEmailAddress("sdbsd");
+
+        try {
+            userResource.updateUser(securityContext, user, user.getUserId());
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+        }
+
+        user.setEmailAddress("sdbsd@asd.com");
+        user.setSecondaryEmailAddress("asdf");
+
+        try {
+            userResource.updateUser(securityContext, user, user.getUserId());
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+        }
+
+        user.setSecondaryEmailAddress("a@b.com");
+
+        User updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
+        assertTrue(updatedUser.getFirstName().equals("Joe"));
+        assertTrue(updatedUser.getSurName().equals("Co"));
+    }
+
+    @Test
+    public void validateBeforeCreate() throws Exception {
+        User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
+                .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+        }
+
+        user.setLoginName("sdbsd");
+
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(MISSING_COMPANY_ID_ERROR_MESSAGE));
+        }
+
+        user.setCompanyId(1000);
+
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
+        }
+
+        user.setLoginName("joecoder@dev.org");
+
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(USER_ALREADY_EXISTS_ERROR_MESSAGE));
+        }
+
+        user.setLoginName("a@b.com");
+        user.setEmailAddress("abc");
+
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
+        }
+
+        user.setEmailAddress("sa@ba.com");
+        user.setSecondaryEmailAddress("bhah");
+
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
+        }
+
+        user.setSecondaryEmailAddress("a@b.com");
+
+        user.setRoles(userRoles);
+        user.getRoles().add("Wrong Role");
+
+        try {
+            userResource.addUser(securityContext, user);
+        } catch (WebApplicationException wae) {
+            try {
+                userService.getUserByLogin(user.getLoginName());
+                assertTrue(false);
+            } catch (WebApplicationException ex) {
+                assertTrue(true);
+            }
+            assertTrue(500 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals(USER_CREATION_FAILED_ERROR_MESSAGE));
+        }
+
+    }
+
+    @Test
+    public void getUser() throws Exception {
+        User user = userResource.getUser(expectedUserResult.getUserId());
+        assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
+    }
+
+    @Test
+    public void listUsers() {
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 1 user created in the before class.
+        Assert.assertEquals(8, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
+    }
+
+    @Test
+    public void listUserRoles() {
+        AtomicBoolean inttraResult = new AtomicBoolean(true);
+        List<UserRole> inttraRoles = userResource.listUserRoles(securityContext, 1000);
+        inttraRoles.forEach(userRole -> {
+            if (userRole.getType().equals("legacy")) {
+                if (!userRole.getCategory().equals("INTTRA")) {
+                    inttraResult.set(false);
+                }
+            }});
+
+        Assert.assertTrue(inttraResult.get());
+
+        AtomicBoolean companyResult = new AtomicBoolean(true);
+        List<UserRole> companyRoles = userResource.listUserRoles(securityContext, 834286);
+
+        companyRoles.forEach(userRole -> {
+            if (userRole.getType().equals("legacy")) {
+                if (!userRole.getCategory().equals("CUSTOMER")) {
+                    companyResult.set(false);
+                }
+            }});
+
+        Assert.assertTrue(companyResult.get());
+
+        AtomicBoolean carrierResult = new AtomicBoolean(true);
+        List<UserRole> carrierRoles = userResource.listUserRoles(securityContext, 802725);
+
+        carrierRoles.forEach(userRole -> {
+            if (userRole.getType().equals("legacy")) {
+                if (!userRole.getCategory().equals("CARRIER")) {
+                    carrierResult.set(false);
+                }
+            } else {
+                System.out.println(userRole);
+            }
+        });
+
+        Assert.assertTrue(carrierResult.get());
+    }
+
+
+    @Test
+    public void migrateUser() {
+        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("Password-1").build());
+        Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
+    }
+
+    @Test
+    public void suspendUnsuspendUser() {
+        userResource.unlockUser(user);
+        userResource.suspendUser(user);
+        Assert.assertEquals("SUSPENDED", userResource.getUser(user.getUserId()).getUserStatus());
+        userResource.unsuspendUser(user);
+        Assert.assertEquals("ACTIVE", userResource.getUser(user.getUserId()).getUserStatus());
+    }
+}

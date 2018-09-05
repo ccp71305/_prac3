@@ -1,0 +1,105 @@
+package com.inttra.mercury.rates.commons.infrastructure.aliases;
+
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class AliasProviderTest {
+    private AliasService aliasService;
+
+    @Before
+    public void setUp() {
+        Injector injector = Guice.createInjector(new AliasModule());
+        aliasService = injector.getInstance(AliasService.class);
+    }
+
+    @Test
+    public void shouldReturnChargeCodeDescription() {
+        //given
+        //when
+        Optional<String> chargeCodeDescription = aliasService.getChargeCodeDescription("ASO");
+
+        //then
+        assertThat(chargeCodeDescription).isPresent();
+        assertThat(chargeCodeDescription.get()).isEqualTo("Algerian Stamp Origin");
+    }
+
+    @Test
+    public void shouldReturnEmptyDescriptionForNonExistentChargeCode() {
+        //given
+        //when
+        Optional<String> chargeCodeDescription = aliasService.getChargeCodeDescription("CHARGE CODE");
+
+        //then
+        assertThat(chargeCodeDescription).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnIdForCompanyName() {
+        //given
+        //when
+        Optional<Integer> companyId = aliasService.getCompanyIdByName("Jas Forwarding");
+
+        //then
+        assertThat(companyId).isPresent();
+        assertThat(companyId.get()).isEqualTo(834286);
+    }
+
+    @Test
+    public void shouldReturnEmptyIdForNonExistentCompany() {
+        //given
+        //when
+        Optional<Integer> companyId = aliasService.getCompanyIdByName("COMPANY NAME");
+
+        //then
+        assertThat(companyId).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnInttraCodeForContainerCode() {
+        //given
+        //when
+        Optional<String> inttraContainerCode = aliasService.getContainerCode("20DRY");
+
+        //then
+        assertThat(inttraContainerCode).isPresent();
+        assertThat(inttraContainerCode.get()).isEqualTo("22G3");
+    }
+
+    @Test
+    public void shouldReturnEmptyInttraCodeForContainerCode() {
+        //given
+        //when
+        Optional<String> inttraContainerCode = aliasService.getContainerCode("CONTAINER CODE");
+
+        //then
+        assertThat(inttraContainerCode).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnUnlocCodeForLocation() {
+        //given
+        //when
+        Optional<String> unlocCode = aliasService.getUnlocCodeByAlias("AEAMN");
+
+        //then
+        assertThat(unlocCode).isPresent();
+        assertThat(unlocCode.get()).isEqualTo("AEAJM");
+    }
+
+    @Test
+    public void shouldReturnEmptyUnlocCodeForLocation() {
+        //given
+        //when
+        Optional<String> unlocCode = aliasService.getUnlocCodeByAlias("LOCATION");
+
+        //then
+        assertThat(unlocCode).isEmpty();
+    }
+}

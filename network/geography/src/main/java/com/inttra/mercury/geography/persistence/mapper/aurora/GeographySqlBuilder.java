@@ -19,7 +19,7 @@ public class GeographySqlBuilder {
             SELECT("l.id, c.Id as countryId, c.standardname as countryName, s.standardName as subdivisionName, li.id as identifierId, " +
                     "l.standardName as locationName, li.value as unLocode, l.statusCode as status ")
                     .FROM("Location l")
-                    .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",
+                    .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
                     .WHERE(" li.value = '" + locationCode + "'")
@@ -42,7 +42,7 @@ public class GeographySqlBuilder {
             SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, li.id as identifierId, " +
                     "l.standardName as locationName, li.value as unLocode, l.statusCode as status ")
                     .FROM("Location l")
-                    .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",
+                    .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId",
                             "LocationIdentifier li on li.locationReferenceId  = l.id")
                     .WHERE(" li.value in " + locationCodesAsString + "")
@@ -56,9 +56,9 @@ public class GeographySqlBuilder {
         return new SQL() {{
             SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, " +
                     "l.standardName as locationName, l.statusCode as status  ")
-                    .FROM("Network.Location l")
-                    .LEFT_OUTER_JOIN("Network.Country c on  c.Id = l.countryReferenceId",
-                            "Network.Subdivision s on s.Id = l.subdivisionReferenceId");
+                    .FROM("Location l")
+                    .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
+                            "Subdivision s on s.Id = l.subdivisionReferenceId");
 
             if (!Strings.isNullOrEmpty(standardName)) {
                 WHERE("l.standardName = #{standardName}");

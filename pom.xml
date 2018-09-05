@@ -11,9 +11,14 @@
 
     <modules>
         <module>commons</module>
+        <module>libs/email-sender</module>
+        <module>libs/dynamo-client</module>
+        <module>libs/integration-test-commons</module>
+        <module>libs/embedded-mysql</module>
         <module>db-migration</module>
-        <module>integration-test-commons</module>
-        <module>network/auth</module>
+        <module>auth</module>
+        <module>lambda/bounceback-email</module>
+        <module>network/blacklist-email</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
         <module>network/integration-profile</module>
@@ -22,9 +27,21 @@
         <module>oceanschedules-loader</module>
         <module>network/subscriptions</module>
         <module>network/transaction-tracking</module>
+        <module>network/message-register</module>
         <module>network/configuration-service</module>
-        <module>network/aliases</module>
+        <module>cfast-update-trigger</module>
+        <module>cfast-dashboards</module>
         <module>cam</module>
         <module>booking</module>
+        <module>oceanschedules-process/common</module>
+        <module>oceanschedules-process/inbound</module>
+        <module>oceanschedules-process/outbound</module>
+        <module>oceanschedules-process/loader</module>
+        <module>oceanschedules-process/staging</module>
+        <module>oceanschedules-process/reporter</module>
+        <module>oceanschedules-process/osInitialLoad</module>
+        <module>network/referencedata</module>
+        <module>shipment</module>
+        <module>rates</module>
     </modules>
 </project>

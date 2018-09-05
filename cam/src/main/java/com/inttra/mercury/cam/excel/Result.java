@@ -1,5 +1,7 @@
 package com.inttra.mercury.cam.excel;
 
+import com.inttra.mercury.cam.core.service.message.ErrorString;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -19,27 +21,31 @@ import static java.util.Optional.empty;
  */
 public abstract class Result<T> {
     private final T value;
-    private final List<String> errors;
+    private final List<ErrorString> errors;
 
-    public abstract boolean isValid();
+    public abstract boolean isSuccess();
 
-    public boolean isNotValid() {
-        return !isValid();
+    public boolean isFailure() {
+        return !isSuccess();
     }
 
-    public static <T> Result<T> errors(String... errors) {
+    public static <T> Result<T> failure(ErrorString... errors) {
         return new FailureResult<>(copyOf(errors));
     }
 
-    public static <T> Result<T> errors(Collection<String> errors) {
+    public static <T> Result<T> failure(Collection<ErrorString> errors) {
         return new FailureResult<>(errors);
     }
 
-    public static <T> Result<T> of(T value) {
+    public static <T> Result<T> success(T value) {
         return new SuccessfulResult<>(value);
     }
 
-    private Result(Collection<String> errors) {
+    public static <T> Result<T> success() {
+        return new SuccessfulResult<>();
+    }
+
+    private Result(Collection<ErrorString> errors) {
         this.value = null;
         this.errors = copyOf(errors);
     }
@@ -50,21 +56,21 @@ public abstract class Result<T> {
     }
 
     public T get() {
-        if (isValid()) {
+        if (isSuccess()) {
             return value;
         }
         throw new NoSuchElementException("No value present");
     }
 
     public T orElse(T other) {
-        return isValid() && value != null ? value : other;
+        return isSuccess() && value != null ? value : other;
     }
 
     public boolean isPresent() {
-        return isValid() && value != null;
+        return isSuccess() && value != null;
     }
 
-    public List<String> getErrors() {
+    public List<ErrorString> getErrors() {
         return copyOf(errors);
     }
 
@@ -82,10 +88,10 @@ public abstract class Result<T> {
         if (!isPresent())
             return this;
         else
-            return predicate.test(value) ? this : Result.of(null);
+            return predicate.test(value) ? this : Result.success();
     }
 
-    public void ifPresent(Consumer<? super T> consumer) {
+    public void ifSuccess(Consumer<? super T> consumer) {
         if (isPresent())
             consumer.accept(value);
     }
@@ -93,23 +99,27 @@ public abstract class Result<T> {
     public static class SuccessfulResult<T> extends Result<T> {
 
         @Override
-        public boolean isValid() {
+        public boolean isSuccess() {
             return true;
         }
 
         private SuccessfulResult(T value) {
             super(value);
         }
+
+        private SuccessfulResult() {
+            super((T) null);
+        }
     }
 
     public static class FailureResult<T> extends Result<T> {
 
         @Override
-        public boolean isValid() {
+        public boolean isSuccess() {
             return false;
         }
 
-        private FailureResult(Collection<String> errors) {
+        private FailureResult(Collection<ErrorString> errors) {
             super(errors);
         }
     }

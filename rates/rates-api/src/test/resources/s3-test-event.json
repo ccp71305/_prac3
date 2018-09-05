@@ -1,0 +1,8 @@
+{
+  "Service": "Amazon S3",
+  "Event": "s3:TestEvent",
+  "Time": "2018-08-08T12:17:49.048Z",
+  "Bucket": "ibo001-dev-inbound-pickup",
+  "RequestId": "CDF974D685E8B452",
+  "HostId": "ACDzFo5Cze/YKyNzHy7CVRbjZOqZcAJgUqOUD9pugD/5bW6NFLxiNa7BB4pV9oVO5oVa88L1uZM="
+}

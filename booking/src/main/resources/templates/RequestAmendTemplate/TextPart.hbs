@@ -1,0 +1,974 @@
+{{> templates/CommonTemplateParts/HeaderPart ~}}
+
+{{!-- Clean line break --}}
+
+BOOKING {{#equals 'REQUEST' Contract.bookingStateValue }}REQUEST{{else equals 'AMEND' Contract.bookingStateValue }}AMENDMENT{{/equals}}
+--------------------------------------------------
+The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Provided Via:  INTTRA {{ Channel.description }}
+{{!-- Clean line break --}}
+{{~#if Contract.shipmentId }}
+Customer Shipment ID:  {{Contract.shipmentId}}
+{{~/if ~}}
+{{~#if Contract.inttraReference}}
+INTTRA Reference Number:  {{Contract.inttraReference}}
+{{~/if ~}}
+{{~#if Contract.carrierReferenceNumber}}
+Carrier Booking Number:  {{Contract.carrierReferenceNumber}}
+{{~/if ~}}
+{{~#if Carrier}}
+Carrier/NVOCC/Booking Agent:  {{Carrier.partyName}} {{Carrier.address.unstructuredAddress01}}
+{{~/if ~}}
+{{~#if FirstMainCarriage.vesselName}}
+First Main Carriage (Vessel):   {{FirstMainCarriage.vesselName}}
+{{~/if ~}}
+{{~#if FirstMainCarriage.conveyanceNumber}}
+First Main Carriage (Voyage):  {{FirstMainCarriage.conveyanceNumber}}
+{{~/if ~}}
+
+{{~#equals 'AMEND' Contract.bookingStateValue }}
+
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CUSTOMER CHANGE SUMMARY
+{{~#each Contract.customerChangeSummary }}
+   {{ this }}
+{{~ else }}
+   Not Provided
+{{~/each ~}}
+{{~/equals ~}}
+
+{{!-- Clean line break --}}
+
+BOOKING OFFICE
+{{~#if BookingOffice }}
+    City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
+    Country:  {{BookingOffice.country.countryCodeValue}}/{{BookingOffice.country.countryName}}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+PLACE OF RECEIPT
+{{~#if PlaceOfReceipt }}
+    City:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}/{{PlaceOfReceipt.city}}
+    Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
+{{#if PlaceOfReceipt.locationDate.dateValue}}
+    EARLIEST DEPARTURE DATE
+       {{ PlaceOfReceipt.locationDate.formattedDate }}{{/if }}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+PLACE OF DELIVERY
+{{~#if PlaceOfDelivery }}
+    City:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}/{{PlaceOfDelivery.city}}
+    Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
+{{#if PlaceOfDelivery.locationDate.dateValue}}
+    LATEST DELIVERY DATE
+       {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+BOOKER
+{{~#if Booker }}
+    {{#if Booker.partyResolvedAlias }}Company (Alias):  {{ Booker.partyResolvedAlias ~}}
+    {{else if Booker.partyINTTRACompanyId}}Company:  {{Booker.partyINTTRACompanyId}}{{/if}}{{#if Booker.partyName}}/{{Booker.partyName}}{{/if}}
+{{~#if Booker.address.postalCode}}
+    Postal Code:  {{Booker.address.postalCode}}
+{{~/if ~}}
+{{~#if Booker.address.country.countryCodeValue}}
+    Country Code:  {{Booker.address.country.countryCodeValue}}
+{{~/if ~}}
+{{~#if Booker.address.country.countryName}}
+    Country Name:  {{Booker.address.country.countryName}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+    BOOKER INFORMATION CONTACT
+{{~#each Booker.informationContacts }}
+{{#if name}}        Name:  {{name}}
+{{/if ~}}
+{{#isNotEmpty emails }}        Email Address:  {{join emails ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty phones }}        Phone Number:  {{join phones ", " }}
+{{/isNotEmpty ~}}
+{{#isNotEmpty faxes }}        Fax Number:  {{join faxes ", " }}
+{{/isNotEmpty ~}}
+{{else }}
+       Not Provided
+{{/each}}
+{{else }}
+    Not Provided
+{{~/if }}
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+
+{{~#if Contract.moveType }}
+Move Type:  {{ Contract.moveType.description }}
+{{~/if ~}}
+
+{{~#if UniqueConsignmentNumber }}
+Unique Consignment Number: {{#each UniqueConsignmentNumber }} {{ referenceValue }}{{/each }}
+{{~/if ~}}
+
+{{~#if CanadianCargoControlNumber }}
+Cargo Control Number: {{#each CanadianCargoControlNumber }} {{ referenceValue }}{{/each }}
+{{~/if ~}}
+
+{{~#if Contract.creationDate.dateValue }}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
+{{~/if ~}}
+
+{{~#if Contract.complianceDetails.filerID }}
+NVOCC Filing US Customs AMS:  {{ Contract.complianceDetails.filerID }}
+{{~/if ~}}
+
+{{~#if ShowCustomerPreference }}
+
+CUSTOMER PREFERENCES
+{{~#if Contract.perContainerReleaseFlag }}
+   Per Container Release Requested
+{{~/if ~}}
+{{~#if Contract.complianceDetails.filerID }}
+   Customer to Perform AMS Filing
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+CUSTOMER COMMENTS
+{{#each Contract.generalComments }}   {{ this }}
+{{else }}Not Provided
+{{/each ~}}
+
+{{#if BookingOffice }}
+--------------------------------------------------
+BOOKING OFFICE
+   {{#if BookingOffice.locationResolvedAlias}}UNLOC (Alias):  {{ BookingOffice.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}{{/if }}
+   Name:  {{BookingOffice.city}}
+   Country Code:  {{BookingOffice.country.countryCodeValue}}
+{{~#if BookingOffice.subdivision}}
+   Subdivision Name:  {{BookingOffice.subdivision}}
+{{~/if ~}}
+{{/if ~}}
+
+{{#if PlaceOfReceipt }}
+--------------------------------------------------
+PLACE OF RECEIPT
+   {{#if PlaceOfReceipt.locationResolvedAlias}}UNLOC (Alias):  {{ PlaceOfReceipt.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' PlaceOfReceipt.identifierType}}{{PlaceOfReceipt.identifierValue}}{{/equals}}{{/if }}
+   Name:  {{PlaceOfReceipt.city}}
+   Country Code:  {{PlaceOfReceipt.country.countryCodeValue}}
+{{~#if PlaceOfReceipt.subdivision}}
+   Subdivision Name:  {{PlaceOfReceipt.subdivision}}
+{{~/if ~}}
+
+{{#if PlaceOfReceipt.locationDate.dateValue}}
+
+   EARLIEST DEPARTURE DATE
+      {{ PlaceOfReceipt.locationDate.formattedDate}}{{/if }}
+{{/if ~}}
+
+{{#if PlaceOfDelivery }}
+--------------------------------------------------
+PLACE OF DELIVERY
+   {{#if PlaceOfDelivery.locationResolvedAlias}}UNLOC (Alias):  {{ PlaceOfDelivery.locationResolvedAlias}}{{else}}UNLOC:  {{#equals 'UNLOC' PlaceOfDelivery.identifierType}}{{PlaceOfDelivery.identifierValue}}{{/equals}}{{/if }}
+   Name:  {{PlaceOfDelivery.city}}
+   Country Code:  {{PlaceOfDelivery.country.countryCodeValue}}
+{{~#if PlaceOfDelivery.subdivision}}
+   Subdivision Name:  {{PlaceOfDelivery.subdivision}}
+{{~/if ~}}
+
+{{#if PlaceOfDelivery.locationDate.dateValue}}
+
+   LATEST DELIVERY DATE
+      {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
+{{/if }}
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+
+{{~#if Contract.inttraReference }}
+INTTRA Reference Number:  {{ Contract.inttraReference }}
+{{~/if ~}}
+
+{{~#if FreightTariffNumber }}
+{{#each FreightTariffNumber }}Tariff Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
+
+{{~#if ContractNumber }}
+{{#each ContractNumber }}Contract Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
+
+{{~#if OutboundBookingAgentRefNumber }}
+{{#each OutboundBookingAgentRefNumber }}Agent's Reference Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
+
+{{~#if BookingNumber }}
+{{#each BookingNumber }}Carrier Booking Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
+
+{{~#if ExportLicenseNumber }}
+{{#each ExportLicenseNumber }}Export License Number:  {{ referenceValue }}
+{{~#if issueDate }}
+   Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}
+{{~/if ~}}
+{{~#if expiryDate }}
+   Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}
+{{~/if ~}}{{/each ~}}
+{{~/if ~}}
+
+{{~#if ShowMultiReferencesBlock }}
+
+--------------------------------------------------
+{{~#if ContractPartyReferenceNumber }}
+CONTRACT PARTY REFERENCE NUMBER(S)
+{{#each ContractPartyReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+
+{{~#if BillOfLadingNumber }}
+BILL OF LADING NUMBER(S)
+{{#each BillOfLadingNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+
+{{~#if ConsigneeReferenceNumber }}
+CONSIGNEE'S REFERENCE NUMBER(S)
+{{#each ConsigneeReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+
+{{~#if FreightForwarderRefNumber }}
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+
+{{~#if ShipperReferenceNumber }}
+SHIPPER'S REFERENCE NUMBER(S)
+{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+
+{{~#if PurchaseOrderNumber }}
+PURCHASE ORDER NUMBER(S)
+{{#each PurchaseOrderNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+
+{{~#if VehicleIdentificationNumber }}
+VEHICLE IDENTIFICATION NUMBER(S)
+{{#each VehicleIdentificationNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
+{{/if ~}}
+{{~/if~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+4. TRANSPORT PLAN DETAILS:
+--------------------------------------------------
+{{~#each Contract.transportLegs }}
+
+--------------------------------------------------
+{{#equals 'PreCarriage' stage }}PRE CARRIAGE:
+{{~ else equals 'MainCarriage' stage }}MAIN CARRIAGE:
+{{~ else equals 'OnCarriage' stage }}ON CARRIAGE:{{/equals}}
+--------------------------------------------------
+{{~#if mode }}
+   Transport Mode:  {{ mode.description }}
+{{~/if ~}}
+{{~#if means }}
+   Conveyance Type:  {{ means.description }}
+{{~/if ~}}
+{{~#if meansDescription }}
+   Conveyance Type Description:  {{ meansDescription }}
+{{~/if ~}}
+{{~#if carrierScac }}
+   Carrier:  {{ carrierScac }}
+{{~/if ~}}
+{{~#if lloydsCode }}
+   Lloyds Code:  {{ lloydsCode }}
+{{~/if ~}}
+{{~#if vesselName }}
+   Vessel Name:  {{ vesselName }}
+{{~/if ~}}
+{{~#if vesselFlagCountry.countryCodeValue }}
+   Vessel Flag Country Code:  {{ vesselFlagCountry.countryCodeValue }}
+{{~/if ~}}
+{{~#if conveyanceNumber }}
+   Voyage Number:  {{ conveyanceNumber }}
+{{~/if ~}}
+
+{{~#if startLocation }}
+
+   START LOCATION
+{{~#if startLocation.locationResolvedAlias}}
+      UNLOC (Alias):  {{ startLocation.locationResolvedAlias}}
+{{~else }}
+      UNLOC:  {{#equals 'UNLOC' startLocation.identifierType}}{{startLocation.identifierValue}}{{/equals}}
+{{~/if ~}}
+{{~#if startLocation.city }}
+      Name:  {{ startLocation.city }}
+{{~/if ~}}
+{{~#if startLocation.country.countryCodeValue }}
+      Country Code:  {{ startLocation.country.countryCodeValue }}
+{{~/if ~}}
+{{~#if startLocation.country.countryName }}
+      Country Name:  {{ startLocation.country.countryName }}
+{{~/if ~}}
+{{~#if startLocation.subdivision }}
+      Subdivision Name:  {{ startLocation.subdivision }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+{{~#if startLocation.locationDate.dateValue }}
+
+      ESTIMATED DEPARTURE DATE
+         {{ startLocation.locationDate.formattedDate }}
+{{~/if ~}}
+{{~/if ~}}
+
+{{~#if endLocation }}
+
+   END LOCATION
+{{~#if endLocation.locationResolvedAlias}}
+      UNLOC (Alias):  {{ endLocation.locationResolvedAlias}}
+{{~else }}
+      UNLOC:  {{#equals 'UNLOC' endLocation.identifierType}}{{endLocation.identifierValue}}{{/equals}}
+{{~/if ~}}
+{{~#if endLocation.city }}
+      Name:  {{ endLocation.city }}
+{{~/if ~}}
+{{~#if endLocation.country.countryCodeValue }}
+      Country Code:  {{ endLocation.country.countryCodeValue }}
+{{~/if ~}}
+{{~#if endLocation.country.countryName }}
+      Country Name:  {{ endLocation.country.countryName }}
+{{~/if ~}}
+{{~#if endLocation.subdivision }}
+      Subdivision Name:  {{ endLocation.subdivision }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+{{~#if endLocation.locationDate.dateValue }}
+
+      ESTIMATED ARRIVAL DATE
+         {{ endLocation.locationDate.formattedDate }}
+{{~/if ~}}
+{{~/if ~}}
+{{~ else }}
+Not Provided
+{{~/each ~}}
+
+{{~#if ProhibitedTransshipmentLocation }}
+--------------------------------------------------
+PROHIBITED TRANSSHIPMENT PORT
+   UNLOC:  {{#equals 'UNLOC' ProhibitedTransshipmentLocation.identifierType}}{{ProhibitedTransshipmentLocation.identifierValue}}{{/equals}}
+   Name:  {{ProhibitedTransshipmentLocation.city}}
+   Country Code:  {{ProhibitedTransshipmentLocation.country.countryCodeValue}}
+{{~#if ProhibitedTransshipmentLocation.subdivision}}
+   Subdivision Name:  {{ProhibitedTransshipmentLocation.subdivision}}
+{{~/if ~}}
+{{~/if ~}}
+
+{{~#if RequestedTransshipmentLocation }}
+--------------------------------------------------
+REQUESTED TRANSSHIPMENT PORT
+   UNLOC:  {{#equals 'UNLOC' RequestedTransshipmentLocation.identifierType}}{{RequestedTransshipmentLocation.identifierValue}}{{/equals}}
+   Name:  {{RequestedTransshipmentLocation.city}}
+   Country Code:  {{RequestedTransshipmentLocation.country.countryCodeValue}}
+{{~#if RequestedTransshipmentLocation.subdivision}}
+   Subdivision Name:  {{RequestedTransshipmentLocation.subdivision}}
+{{~/if ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+{{#each Contract.cargoLines }}
+--------------------------------------------------
+OUTER PACK {{ @index_1 }} DETAILS:
+--------------------------------------------------
+   Cargo Item:  {{ @index_1 }}
+{{~#if outerPackage.packageDetails.count }}
+   Number of Packages:  {{ outerPackage.packageDetails.count }}
+{{~/if ~}}
+
+{{~#if outerPackage.packageDetails.typeDescription }}
+   Package Type:  {{ outerPackage.packageDetails.typeDescription }}
+{{~/if ~}}
+
+{{~#if outerPackage.packageDetails.goodsClassificationValue }}
+   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:
+   {{~ else equals 'WCO' outerPackage.packageDetails.goodsClassificationType }}Harmonized Code:
+   {{~/equals }}  {{ outerPackage.packageDetails.goodsClassificationValue }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
+   --------------------------------------------------
+{{~#if outerPackage.packageDetails.goodsDescription }}
+   {{ outerPackage.packageDetails.goodsDescription }}
+{{~else }}
+   Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   --------------------------------------------------
+{{~#if outerPackage.packageDetails.goodsGrossWeight.weightValue }}
+   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
+{{~/if ~}}
+{{~#if outerPackage.packageDetails.goodsGrossVolume.volumeValue }}
+   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
+{{~/if ~}}
+
+{{~#each outerPackage.packageDetails.splittedGoodsReference ~}}
+{{~#equals 'StockKeepingUnit' @key }}
+   SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+   Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+   Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'ExportLicenseNumber' @key }}
+   {{~#each this }}
+   Export License Number:  {{ this.value }}
+   {{~#if this.issueDate }}
+      Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.issueDateLocalDateTime }}
+   {{~/if ~}}
+   {{~#if this.expiryDate }}
+      Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.expiryDateLocalDateTime }}
+   {{~/if ~}}
+   {{~/each ~}}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+   Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+   Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
+   OUT OF GAUGE CARGO DIMENSIONS
+{{~#if outerPackage.packageDetails.outOfGaugeDetails }}
+      Cargo Length:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
+      Cargo Width:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
+      Cargo Height:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
+{{~else }}
+   Not Provided
+{{/if ~}}
+
+{{!-- TODO: additional cargo demensions?? --}}
+{{#each outerPackage.packageDetails.splitGoodsDetailsList }}
+   --------------------------------------------------
+   {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
+   --------------------------------------------------
+      Number of Packages:  {{ packageCount }}
+{{~#if grossWeight.weightValue }}
+      Cargo Weight (Excluding Tare):  {{ grossWeight.weightValue }} {{ grossWeight.weightType.description }}
+{{~/if ~}}
+{{~#if grossVolume.volumeValue }}
+      Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}
+{{~/if ~}}
+{{/each }}
+{{/each ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+{{~#each Contract.equipments }}
+
+--------------------------------------------------
+Container Number:  {{#if identifierValue ~}}
+{{#if identifierIsActual ~}}
+    {{ identifierValue }} (Actual)
+{{~ else ~}}
+    {{@index_1 }} (Logical)
+{{~/if ~}}
+{{~else ~}}Not Provided{{~/if}}
+--------------------------------------------------
+{{~#if equipmentSizeCode.sizeCodeValue }}
+   Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
+{{~/if ~}}
+{{~#if equipmentSizeCode.sizeCodeDescription }}
+   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+{{~/if ~}}
+{{~#if count }}
+
+   Number of Containers:  {{ count }}
+{{~/if ~}}
+{{~#if netWeight.weightValue }}
+   Net Weight:  {{ netWeight.weightValue }} {{ netWeight.weightType.description }}
+{{~/if ~}}
+{{~#if netVolume.volumeValue }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
+{{~/if ~}}
+{{~#equals 'ShipperSupplied' supplierType }}
+   Equipment Supplier:  Shipper Supplied
+{{~else equals 'CarrierSupplied' supplierType }}
+   Equipment Supplier:  Carrier Supplied
+{{~/equals ~}}
+{{~#if fullIndicator }}
+   Empty/Full:  {{#if fullIndicator }}Full{{/if }}
+{{~/if ~}}
+   {{~#if serviceType }}
+   Service Arrangement:  {{#equals 'FCLFCL' serviceType ~}}
+                            FCL/FCL
+                         {{~ else equals 'FCLLCL' serviceType ~}}
+                            FCL/LCL
+                         {{~/equals }}
+   {{~/if ~}}
+{{~#if haulage.arrangement }}
+   Haulage Arrangement:  {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)
+                        {{~else equals 'CarrierMerchant' haulage.arrangement }}Carrier haulage at Origin, Merchant haulage at Destination (CM)
+                        {{~else equals 'MerchantCarrier' haulage.arrangement }}Merchant haulage at Origin, Carrier haulage at Destination (MC)
+                        {{~else equals 'MerchantMerchant' haulage.arrangement }}Merchant haulage at Origin, Merchant haulage at Destination (MM)
+                        {{~/equals ~}}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+{{~#if equipmentOutOfGaugeDetails }}
+{{~#if equipmentOutOfGaugeDetails.length.value }}
+      Excess Length:  {{ formatDouble equipmentOutOfGaugeDetails.length.value }} {{ equipmentOutOfGaugeDetails.length.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.width.value }}
+      Excess Width:  {{ formatDouble equipmentOutOfGaugeDetails.width.value }} {{ equipmentOutOfGaugeDetails.width.type }}
+{{~/if ~}}
+{{~#if equipmentOutOfGaugeDetails.height.value }}
+      Excess Height:  {{ formatDouble equipmentOutOfGaugeDetails.height.value }} {{ equipmentOutOfGaugeDetails.height.type }}
+{{~/if ~}}
+{{~ else }}
+      Not Provided
+{{~/if~}}
+
+{{!-- Clean line break --}}
+
+   --------------------------------------------------
+{{~#if specialServices }}
+   ADDITIONAL CONTAINER PREFERENCES
+{{~#equals 'AboveDeck' specialServices.stowage }}
+      Above Deck
+{{~ else equals 'BelowDeck' specialServices.stowage }}
+      Below Deck
+{{~/equals ~}}
+{{~#if specialServices.foodGradeEquipmentRequested}}
+      Food Grade Container Requested
+{{~/if ~}}
+{{~#if specialServices.fumigationRequested}}
+      Fumigation Requested
+{{~/if ~}}
+{{~#if specialServices.garmentOnHangersRequested}}
+      Garment On Hangers Requested
+{{~/if ~}}
+{{~#if specialServices.heavyWeightTestedRequested}}
+      Heavy Weight Tested Requested
+{{~/if ~}}
+{{~#if specialServices.sweptEquipmentRequested}}
+      Swept Container Requested
+{{~/if ~}}
+{{~#if specialServices.cleanEquipmentRequested}}
+      Clean Container Requested
+{{~/if ~}}
+{{~#if specialServices.equipmentSubstituted}}
+      Equipment Substituted
+{{~/if ~}}
+{{~/if ~}}
+
+
+{{~#each splittedEquipmentReference }}
+{{~#if @first }}
+
+   ADDITIONAL CONTAINER REFERENCES
+{{~/if~}}
+{{~#equals 'CustomerLoadReference' @key }}
+      Customer Load Reference(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'VehicleIdentificationNumber' @key }}
+      Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'PurchaseOrderNumber' @key }}
+      Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'CanadianCargoControlNumber' @key }}
+      Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'UniqueConsignmentNumber' @key }}
+      Unique Consignment Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'ContainerReleaseNumber' @key }}
+      Container Release Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~else equals 'LogicalContainerNumber' @key }}
+      Logical Container Number:  {{#each this }}{{#if @last}}{{ equipmentReferenceValue }}{{else }}{{ equipmentReferenceValue }}, {{/if}}{{/each }}
+{{~/equals ~}}
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
+   CONTAINER COMMENTS
+{{#each comments }}   {{ this }}
+{{else }}   Not Provided
+{{/each ~}}
+
+{{~#each haulage.points }}
+
+   --------------------------------------------------
+{{~#equals 'ShipFrom' haulageParty.partyRole }}
+   SHIP FROM{{/equals ~}}
+{{~#equals 'ShipTo' haulageParty.partyRole }}
+   SHIP TO{{/equals ~}}
+{{~#equals 'IntermediateStopOff' haulageParty.partyRole }}
+   INTERMEDIATE EXPORT STOP OFF LOCATION{{/equals ~}}
+{{~#equals 'EmptyPickUp' haulageParty.partyRole }}
+   EMPTY CONTAINER PICK-UP LOCATION{{/equals ~}}
+{{~#equals 'FullDropOFF' haulageParty.partyRole }}
+    FULL CONTAINER DROP-OFF LOCATION{{/equals ~}}
+{{~#equals 'ReeferSubcontractor' haulageParty.partyRole }}
+    REEFER SUB CONTRACTOR{{/equals ~}}
+
+{{~#if haulageParty.passThroughCode }}
+      Company Pass Thru Code:  {{ haulageParty.passThroughCode }}
+{{~/if ~}}
+
+{{~#if haulageParty.partyResolvedAlias }}
+      Company ID (Alias):  {{ haulageParty.partyResolvedAlias }}{{~#if haulageParty.partyScac}}/{{haulageParty.partyScac}}{{/if ~}}
+{{~ else if haulageParty.partyINTTRACompanyId}}
+      Company ID (INTTRA):  {{haulageParty.partyINTTRACompanyId}}
+{{~ else ~}}{{~/if }}
+
+{{~#if haulageParty.partyName }}
+      Company Name:  {{ haulageParty.partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+      COMPANY ADDRESS
+{{~#if haulageParty.address.unstructuredAddress01 }}
+         {{ haulageParty.address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress02 }}
+         {{ haulageParty.address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress03 }}
+         {{ haulageParty.address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if haulageParty.address.unstructuredAddress04 }}
+         {{ haulageParty.address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if haulageParty.address.street01 }}
+         {{ haulageParty.address.street01 }}
+{{~/if ~}}
+{{~#if haulageParty.address.street02 }}
+         {{ haulageParty.address.street02 }}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if haulageParty.address.city }}
+      City:  {{ haulageParty.address.city }}
+{{~/if ~}}
+{{~#if haulageParty.address.state }}
+      State:  {{ haulageParty.address.state }}
+{{~/if ~}}
+{{~#if haulageParty.address.postalCode }}
+      Postal Code:  {{ haulageParty.address.postalCode }}
+{{~/if ~}}
+{{~#if haulageParty.address.country.countryCodeValue }}
+      Country Code:  {{ haulageParty.address.country.countryCodeValue }}
+{{~else if haulageParty.address.country.countryName }}
+      Country Name:  {{ haulageParty.address.country.countryName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+      {{#equals 'ShipFrom' haulageParty.partyRole }}SHIP FROM CONTACT
+      {{~else equals 'ShipTo' haulageParty.partyRole }}SHIP TO CONTACT
+      {{~else equals 'IntermediateStopOff' haulageParty.partyRole }}INTERMEDIATE EXPORT STOP OFF CONTACT
+      {{~else equals 'EmptyPickUp' haulageParty.partyRole }}EMPTY CONTAINER PICK-UP CONTACT
+      {{~ else equals 'FullDropOFF' haulageParty.partyRole ~}}FULL CONTAINER DROP-OFF LOCATION
+      {{~ else equals 'ReeferSubcontractor' haulageParty.partyRole ~}}REEFER SUB CONTRACTOR
+      {{~/equals ~}}
+
+{{#each haulageParty.contacts }}
+{{!-- Clean line break --}}
+{{~#if name}}
+         Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+         Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+         Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+         Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
+       Not Provided
+{{~/each ~}}
+
+{{~#each dates }}
+
+{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
+{{~else equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
+{{~else equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
+{{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
+{{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
+{{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}      ESTIMATED DOOR DELIVERY DATE
+{{~else equals 'EarliestDropOffDate' haulageDateType }}      EARLIEST DROP-OFF DATE
+{{~else equals 'ClosingDate' haulageDateType }}      CLOSING DATE
+{{~else equals 'EmptyPickupDate' haulageDateType }}      EMPTY PICK-UP DATE
+{{~else equals 'StopOffPositioningDate' haulageDateType }}      STOP-OFF POSITIONING DATE
+{{~/equals }}
+         {{ formattedDateWithTime }}
+{{~/each ~}}
+{{/each ~}}
+{{/each ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+{{~#each Contract.parties }}
+
+--------------------------------------------------
+{{#equals 'BookingOffice' partyRole }}BOOKING OFFICE
+{{~else equals 'Carrier' partyRole }}CARRIER
+{{~else equals 'Consignee' partyRole }}CONSIGNEE
+{{~else equals 'ContractParty' partyRole }}CONTRACT PARTY
+{{~else equals 'Forwarder' partyRole }}FORWARDER
+{{~else equals 'FreightPayer' partyRole }}FreightPayer
+{{~else equals 'Booker' partyRole }}BOOKER
+{{~else equals 'Shipper' partyRole }}SHIPPER
+{{~else equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT
+{{~else equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY
+{{~else equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY
+{{~else equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY
+{{~else equals 'Requestor' partyRole }}REQUESTOR
+{{~else equals 'Exporter' partyRole }}EXPORTER
+{{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE
+{{~else equals 'ShipFrom' partyRole }}SHIP FROM DOOR
+{{~else equals 'ShipTo' partyRole }}SHIP TO DOOR
+{{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY
+{{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY
+{{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF
+{{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP
+{{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR
+{{~/equals ~}}
+
+{{!-- Clean line break --}}
+{{~#if passThroughCode }}
+   Company Pass Through Code:  {{ passThroughCode }}
+{{~/if ~}}
+
+{{~#if dunsNumber }}
+   Company DUNS Number:  {{ dunsNumber }}
+{{~/if ~}}
+
+{{~#if partyResolvedAlias }}
+   Company ID (Alias):  {{ partyResolvedAlias }}{{#if partyScac}}/{{partyScac}}{{/if ~}}
+{{~ else if partyINTTRACompanyId}}
+   Company ID (INTTRA):  {{partyINTTRACompanyId}}
+{{~/if ~}}
+
+{{~#if partyName }}
+   Company Name:  {{ partyName }}
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   COMPANY ADDRESS
+{{~#if address ~}}
+{{~#if address.unstructuredAddress01 }}
+      {{ address.unstructuredAddress01 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress02 }}
+      {{ address.unstructuredAddress02 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress03 }}
+      {{ address.unstructuredAddress03 }}
+{{~/if ~}}
+{{~#if address.unstructuredAddress04 }}
+      {{ address.unstructuredAddress04 }}
+{{~/if ~}}
+{{~#if address.street01 }}
+      {{ address.street01 }}
+{{~/if ~}}
+{{~#if address.street02 }}
+      {{ address.street02 }}
+{{~/if ~}}
+
+{{!-- Start line break --}}
+{{!-- End line break --}}
+
+{{~#if address.city }}
+      City:  {{ address.city }}
+{{~/if ~}}
+{{~#if address.state }}
+      State:  {{ address.state }}
+{{~/if ~}}
+{{~#if address.postalCode }}
+      Postal Code:  {{ address.postalCode }}
+{{~/if ~}}
+{{~#if address.country.countryCodeValue }}
+      Country Code:  {{ address.country.countryCodeValue }}
+{{~else if address.country.countryName }}
+      Country Name:  {{ address.country.countryName }}
+{{~/if ~}}
+
+{{~else }}
+      Not Provided
+{{~/if ~}}
+
+{{!-- Clean line break --}}
+
+   {{#equals 'BookingOffice' partyRole }}BOOKING OFFICE INFORMATION CONTACT
+{{~else equals 'Carrier' partyRole }}CARRIER INFORMATION CONTACT
+{{~else equals 'Consignee' partyRole }}CONSIGNEE INFORMATION CONTACT
+{{~else equals 'ContractParty' partyRole }}CONTRACT PARTY INFORMATION CONTACT
+{{~else equals 'Forwarder' partyRole }}FORWARDER INFORMATION CONTACT
+{{~else equals 'FreightPayer' partyRole }}FreightPayer INFORMATION CONTACT
+{{~else equals 'Booker' partyRole }}BOOKER INFORMATION CONTACT
+{{~else equals 'Shipper' partyRole }}SHIPPER INFORMATION CONTACT
+{{~else equals 'MessageRecipient' partyRole }}MESSAGE RECIPIENT INFORMATION CONTACT
+{{~else equals 'MainNotifyParty' partyRole }}MAIN NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'FirstAdditionalNotifyParty' partyRole }}FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'SecondAdditionalNotifyParty' partyRole }}SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+{{~else equals 'Requestor' partyRole }}REQUESTOR INFORMATION CONTACT
+{{~else equals 'Exporter' partyRole }}EXPORTER INFORMATION CONTACT
+{{~else equals 'UltimateConsignee' partyRole }}ULTIMATE CONSIGNEE INFORMATION CONTACT
+{{~else equals 'ShipFrom' partyRole }}SHIP FROM DOOR INFORMATION CONTACT
+{{~else equals 'ShipTo' partyRole }}SHIP TO DOOR INFORMATION CONTACT
+{{~else equals 'ShipAgentParty' partyRole }}SHIP AGENT PARTY INFORMATION CONTACT
+{{~else equals 'Carrier_CounterParty' partyRole }}CARRIER COUNTER PARTY INFORMATION CONTACT
+{{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT
+{{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT
+{{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
+{{~#each informationContacts }}
+{{~#if name}}
+      Name:  {{name}}
+{{~/if ~}}
+{{~#isNotEmpty emails }}
+      Email Address:  {{join emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty phones }}
+      Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty faxes }}
+      Fax Number:  {{join faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~else }}
+   Not Provided
+{{~/each ~}}
+{{~else }}
+Not Provided
+{{~/each ~}}
+
+{{!-- Clean line break --}}
+
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+{{~#if isChargePresent }}
+{{~#each Contract.parties }}
+    {{~#each charges }}
+    ----------------------------------------------
+    CHARGE DETAILS:
+    ----------------------------------------------
+        {{~#if chargeType }}
+        Charge Type:  {{#equals 'Additional' chargeType }}Additional Charges
+            {{~else equals 'OceanFreight' chargeType }}Basic Freight
+            {{~else equals 'DestinationHaulage' chargeType }}Destination Haulage Charges
+            {{~else equals 'DestinationTerminalHandling' chargeType }}Destination Port Charges
+            {{~else equals 'OriginTerminalHandling' chargeType }}Origin Port Charges
+            {{~else equals 'OriginHaulage' chargeType }}Origin Haulage Charges
+            {{~else equals 'AllCharges' chargeType }}All Charges
+            {{~/equals ~}}
+        {{~else }}
+        Charge Type: Not Provided
+        {{~/if ~}}
+        {{~#if paymentTerm }}
+        Payment Term:  {{#equals 'Prepaid' paymentTerm }}Pre-paid
+        {{~else equals 'Collect' paymentTerm }}Collect
+        {{~else equals 'PayableElsewhere' paymentTerm }}Payable Elsewhere
+        {{~else equals 'ThirdPartyToPay' paymentTerm }}Third Party to Pay
+        {{~/equals ~}}
+        {{~else }}
+        Payment Term: Not Provided
+        {{~/if ~}}
+        {{!-- Clean line break --}}
+        Payer: {{#equals 'BookingOffice' ../partyRole }}BOOKING OFFICE
+        {{~else equals 'Carrier' ../partyRole }}CARRIER
+        {{~else equals 'Consignee' ../partyRole }}CONSIGNEE
+        {{~else equals 'ContractParty' ../partyRole }}CONTRACT PARTY
+        {{~else equals 'Forwarder' ../partyRole }}FORWARDER
+        {{~else equals 'FreightPayer' ../partyRole }}FreightPayer
+        {{~else equals 'Booker' ../partyRole }}BOOKER
+        {{~else equals 'Shipper' ../partyRole }}SHIPPER
+        {{~else equals 'MessageRecipient' ../partyRole }}MESSAGE RECIPIENT
+        {{~else equals 'MainNotifyParty' ../partyRole }}MAIN NOTIFY PARTY
+        {{~else equals 'FirstAdditionalNotifyParty' ../partyRole }}FIRST ADDITIONAL NOTIFY PARTY
+        {{~else equals 'SecondAdditionalNotifyParty' ../partyRole }}SECOND ADDITIONAL NOTIFY PARTY
+        {{~else equals 'Requestor' ../partyRole }}REQUESTOR
+        {{~else equals 'Exporter' ../partyRole }}EXPORTER
+        {{~else equals 'UltimateConsignee' ../partyRole }}ULTIMATE CONSIGNEE
+        {{~else equals 'ShipFrom' ../partyRole }}SHIP FROM DOOR
+        {{~else equals 'ShipTo' ../partyRole }}SHIP TO DOOR
+        {{~else equals 'ShipAgentParty' ../partyRole }}SHIP AGENT PARTY
+        {{~else equals 'Carrier_CounterParty' ../partyRole }}CARRIER COUNTER PARTY
+        {{~else equals 'IntermediateStopOff' ../partyRole }}INTERMEDIATE STOP OFF
+        {{~else equals 'EmptyPickUp' ../partyRole }}EMPTY PICK UP
+        {{~else equals 'FullDropOFF' ../partyRole }}FULL DROP OFF
+        {{~else equals 'ReeferSubcontractor' ../partyRole }}REEFER SUBCONTRACTOR
+        {{~/equals ~}}
+        {{!-- Clean line break --}}
+        {{~#if chargeLocation }}
+        PAYMENT LOCATION: {{chargeLocation.city}}
+        {{~/if ~}}
+    {{~/each ~}}
+{{~/each ~}}
+{{~ else }}
+    Not Provided
+{{~/if ~}}
+{{!-- Clean line break --}}
+
+{{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

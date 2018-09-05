@@ -2,30 +2,55 @@ package com.inttra.mercury.cam.core.model;
 
 import org.junit.Test;
 
-import java.time.DateTimeException;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 public class YearAndWeekTest {
 
     @Test
-    public void shouldAcceptCorrectValues() {
-        YearAndWeek smallYearAndWeek = YearAndWeek.valueOf(201700);
+    public void shouldReturnYearAndWeek() {
+        //given
+        Integer yearAndWeek = 201701;
+
+        //when
+        YearAndWeek smallYearAndWeek = YearAndWeek.valueOf(yearAndWeek);
+
+        //then
         assertThat(smallYearAndWeek.getYear()).isEqualTo(2017);
-        assertThat(smallYearAndWeek.getWeek()).isEqualTo(0);
+        assertThat(smallYearAndWeek.getWeek()).isEqualTo(1);
+    }
 
+    @Test
+    public void shouldThrowExceptionOnNonExistentWeekOfTheYear() {
+        //given
+        Integer yearAndWeek = 201754;
 
-        YearAndWeek yearAndWeek = YearAndWeek.valueOf(201735);
-        assertThat(yearAndWeek.getYear()).isEqualTo(2017);
-        assertThat(yearAndWeek.getWeek()).isEqualTo(35);
+        //when
+        Throwable throwable = catchThrowable(() -> YearAndWeek.valueOf(yearAndWeek));
+
+        //then
+        assertThat(throwable)
+                .isNotNull()
+                .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
+    }
+
+    @Test
+    public void shouldThrowExceptionOnNull() {
+        //given
+        Integer yearAndWeek = null;
+
+        //when
+        Throwable throwable = catchThrowable(() -> YearAndWeek.valueOf(yearAndWeek));
+
+        //then
+        assertThat(throwable)
+                .isNotNull()
+                .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
     }
 
     @Test
     public void shouldFailIfInputIncorrect() {
-        assertThatThrownBy(() -> YearAndWeek.valueOf(null))
-                .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
-
         assertThatThrownBy(() -> YearAndWeek.valueOf(20171))
                 .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
 
@@ -36,7 +61,7 @@ public class YearAndWeekTest {
     @Test
     public void shouldFailIfWeekIsOutOfRange() {
         assertThatThrownBy(() -> YearAndWeek.valueOf(199955))
-                .isInstanceOf(DateTimeException.class);
+                .isInstanceOf(YearAndWeek.InvalidWeekAndYearException.class);
         assertThat(YearAndWeek.isValid(199955)).isFalse();
         assertThat(YearAndWeek.isValid(199952)).isTrue();
         assertThat(YearAndWeek.isValid(2000100)).isFalse();

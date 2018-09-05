@@ -1,0 +1,24 @@
+[
+  {
+    "address": {
+      "city": "Cressey",
+      "country": "Kyrgyzstan",
+      "street1": "265 Brighton Avenue",
+      "subdivision": "Tennessee"
+    },
+    "alias": "SOLAREN GENMY",
+    "audit": {
+      "createdBy": "Somename Somelastname",
+      "createdDateUtc": "2017-10-09T10:15:30",
+      "lastModifiedBy": "Somename Somelastname",
+      "lastModifiedDateUtc": "2017-10-09T10:15:30"
+    },
+    "customerKey": "$IGNORED$",
+    "globalManagingParticipantId": 190,
+    "globalParent": true,
+    "managingParticipantId": 100,
+    "managingParticipantName": "TEST me",
+    "name": "Asimiline Maldonado",
+    "version": 1
+  }
+]

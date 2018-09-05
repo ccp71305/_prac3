@@ -5,29 +5,34 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 public class PortOfLoadPredicate implements Predicate<RichAllocation> {
-    private final Integer portOfLoadLocationId;
+    private final List<String> portOfLoadLocationCodes;
     private final boolean matchIfNull;
 
-    public PortOfLoadPredicate(Integer portOfLoadLocationId, boolean matchIfNull) {
-        this.portOfLoadLocationId = portOfLoadLocationId;
+    public PortOfLoadPredicate(List<String> portOfLoadLocationCodes, boolean matchIfNull) {
+        this.portOfLoadLocationCodes = portOfLoadLocationCodes;
         this.matchIfNull = matchIfNull;
     }
 
     @Override
     public boolean test(RichAllocation richAllocation) {
-        if (portOfLoadLocationId == null) {
+        if (portOfLoadLocationCodes == null) {
             return matchIfNull;
         }
         final Supply supply = richAllocation.getSupply();
         SupplyBy supplyBy = supply.getDetails().getSupplyBy();
         if (SupplyBy.PORT == supplyBy) {
-            return portOfLoadLocationId.equals(supply.getPort().getLocationId());
+            return portOfLoadLocationCodes.stream()
+                    .anyMatch(code -> code.equalsIgnoreCase(supply.getPort().getUnlocCode()));
         } else {
             final Forecast forecast = richAllocation.getForecast();
-            return portOfLoadLocationId.equals(forecast.getDetails().getPortOfLoad().getLocationId());
+            return portOfLoadLocationCodes.stream()
+                    .anyMatch(code -> code.equalsIgnoreCase(forecast.getDetails().getPortOfLoad().getUnlocCode()));
         }
     }
 }
+
+

@@ -15,8 +15,6 @@ public class S3Config implements Serializable {
     private String fileStashLocation;
     private String s3ConfigBucketPath;
     private String s3ServiceTranshipmentObjectName;
-    private String s3CarrierExcludeObjectName;
-    private String s3TranshipmentObjectName;
 
     /**
      * Check that each field is not null and has a non-empty value
@@ -33,10 +31,6 @@ public class S3Config implements Serializable {
                 s3ConfigBucketPath == null ||
                 s3ConfigBucketPath.trim().isEmpty() ||
                 s3ServiceTranshipmentObjectName == null ||
-                s3ServiceTranshipmentObjectName.trim().isEmpty() ||
-                s3CarrierExcludeObjectName == null ||
-                s3CarrierExcludeObjectName.trim().isEmpty() ||
-                s3TranshipmentObjectName == null ||
-                s3TranshipmentObjectName.trim().isEmpty();
+                s3ServiceTranshipmentObjectName.trim().isEmpty();
     }
 }

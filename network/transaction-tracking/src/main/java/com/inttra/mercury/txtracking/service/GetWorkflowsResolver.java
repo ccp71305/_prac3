@@ -2,51 +2,88 @@ package com.inttra.mercury.txtracking.service;
 
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
-import com.inttra.mercury.txtracking.model.WorkflowSummary;
+import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import io.searchbox.core.SearchResult;
+import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.MatchQueryBuilder;
+import org.elasticsearch.index.query.MultiMatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 
+import javax.ws.rs.core.MultivaluedMap;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 public class GetWorkflowsResolver {
-    public SearchSourceBuilder buildESRequestToGetWorkflowList(GetWorkflowsRequest request) {
+    private static final String FROM_DATE_TIME = "fromDateTime";
+    private static final String TO_DATE_TIME = "toDateTime";
+    private static final String FROM = "from";
+    private static final String SIZE = "size";
+    private static final List<String> STATIC_FIELDS = Arrays.asList(FROM_DATE_TIME, TO_DATE_TIME, FROM, SIZE);
+    private static final String[] EXCLUDE_FIELDS = new String[]{"es_metadata_id", "dropOffQueue", "nextRetry"};
+
+    SearchSourceBuilder buildESRequestToGetWorkflowList(GetWorkflowsRequest getWorkflowsRequest) {
+        MultivaluedMap<String, String> queryParams = getWorkflowsRequest.getQueryParams();
+
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.size(10);
-        searchSourceBuilder.fetchSource(new String[]{EventStoreConstants.ROOT_WORKFLOW_ID,
-                        EventStoreConstants.PARENT_WORKFLOW_ID,
-                        EventStoreConstants.WORKFLOW_ID,
-                        EventStoreConstants.DIRECTION,
-                        EventStoreConstants.START_TIMESTAMP,
-                        EventStoreConstants.FORMAT,
-                        EventStoreConstants.CONTEXT},
-                new String[]{});
+
+        if (queryParams.containsKey(SIZE) && StringUtils.isNumeric(queryParams.getFirst(SIZE))) {
+            searchSourceBuilder.size(Integer.parseInt(queryParams.getFirst(SIZE)));
+        } else {
+            searchSourceBuilder.size(10);
+        }
+
+        if (queryParams.containsKey(FROM) && StringUtils.isNumeric(queryParams.getFirst(FROM))) {
+            searchSourceBuilder.from(Integer.parseInt(queryParams.getFirst(FROM)));
+        } else {
+            searchSourceBuilder.from(0);
+        }
 
         BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery();
-        MatchQueryBuilder queryType = QueryBuilders.matchQuery(EventStoreConstants.TYPE, "inboundSplit");
-        queryBuilder = queryBuilder.must(queryType);
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.FORMAT, request.getFormat());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.CONTEXT, request.getContext());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.CARRIER_SCAC, request.getCarrierScac());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.BOOKING_NUMBER, request.getBookingNumber());
-        queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.BL_NUMBER, request.getBlNumber());
-        if ("failure".equals(request.getStatus())) {
-            queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder, EventStoreConstants.STATUS, request.getStatus());
-        }
-        queryBuilder = QueryBuilderUtil.addDateRange(queryBuilder, EventStoreConstants.START_TIMESTAMP, request.getFromDateTime(),
-                request.getToDateTime());
+        searchSourceBuilder.fetchSource(new String[]{}, EXCLUDE_FIELDS);
+
+        addDynamicQueryParams(queryParams, queryBuilder);
+        addStaticQueryParams(queryParams, queryBuilder);
+
         searchSourceBuilder.query(queryBuilder);
         searchSourceBuilder.sort(EventStoreConstants.START_TIMESTAMP, SortOrder.DESC);
         return searchSourceBuilder;
     }
 
-    public GetWorkflowsResult buildResponse(SearchResult result) {
-        List<SearchResult.Hit<WorkflowSummary, Void>> hits = result.getHits(WorkflowSummary.class);
-        List<WorkflowSummary> rootWorkflows = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
-        return new GetWorkflowsResult(rootWorkflows);
+    private void addDynamicQueryParams(MultivaluedMap<String, String> queryParams, BoolQueryBuilder queryBuilder) {
+        for (String theKey : queryParams.keySet())
+            if (!STATIC_FIELDS.contains(theKey)) {
+                queryBuilder = QueryBuilderUtil.addToQuery(queryBuilder,
+                        theKey + EventStoreConstants.KEYWORD, queryParams.getFirst(theKey));
+            }
+    }
+
+    private void addStaticQueryParams(MultivaluedMap<String, String> queryParams, BoolQueryBuilder queryBuilder) {
+        String fromDateTime = queryParams.getFirst(FROM_DATE_TIME);
+        String toDateTime = queryParams.getFirst(TO_DATE_TIME);
+        QueryBuilderUtil.addDateRange(queryBuilder, EventStoreConstants.START_TIMESTAMP, fromDateTime,
+                toDateTime);
+    }
+
+    SearchSourceBuilder buildESRequestToGetWorkflowListFullTextSearch(GetWorkflowsTextSearchRequest getWorkflowsTextSearchRequest) {
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.size(getWorkflowsTextSearchRequest.getSize());
+        searchSourceBuilder.from(getWorkflowsTextSearchRequest.getFrom());
+        MultiMatchQueryBuilder queryBuilder = QueryBuilders.multiMatchQuery(getWorkflowsTextSearchRequest.getSearch(),
+                "_all");
+        searchSourceBuilder.query(queryBuilder);
+        return searchSourceBuilder;
+    }
+
+    GetWorkflowsResult buildResponse(SearchResult result) {
+        List<SearchResult.Hit<TreeMap, Void>> hits = result.getHits(TreeMap.class);
+        List<Map> workflowMap = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
+        workflowMap.forEach(x -> x.keySet().remove("es_metadata_id"));
+        return new GetWorkflowsResult(Optional.ofNullable(result.getTotal()).orElse(0), workflowMap);
     }
 }

@@ -3,10 +3,7 @@ package com.inttra.mercury.networkparticipant.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.*;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.mysql.jdbc.StringUtils;
 import lombok.extern.java.Log;
@@ -15,6 +12,7 @@ import org.mybatis.guice.transactional.Transactional;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * {@inheritDoc}
@@ -50,7 +48,7 @@ public class NetworkParticipantDao {
                                                           boolean includeUnregistered) {
         final String WILDCARD = "%";
         if (!StringUtils.isNullOrEmpty(name)) {
-            name += WILDCARD;
+            name = WILDCARD + name + WILDCARD;
         }
 
         return mapper.search(globalId, name, status, identifiers, functions,
@@ -75,10 +73,23 @@ public class NetworkParticipantDao {
             }
         }
 
+        if (networkParticipant.getContact() != null) {
+            networkParticipant.getContact().setNetworkParticipantId(networkParticipant.getId());
+            mapper.insertContact(networkParticipant.getContact());
+        }
+
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
                 mapper.upsertIdentifier(identifier);
+            }
+        }
+
+        if (networkParticipant.getModuleStatus() != null) {
+            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
+                participantModule.setNetworkParticipantId(networkParticipant.getId());
+                participantModule.setMigratedDate(new Date());
+                mapper.upsertParticipantModule(participantModule);
             }
         }
 
@@ -116,10 +127,23 @@ public class NetworkParticipantDao {
             }
         }
 
+        if (networkParticipant.getContact() != null) {
+            networkParticipant.getContact().setNetworkParticipantId(networkParticipant.getId());
+            mapper.upsertContact(networkParticipant.getContact());
+        }
+
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
                 identifier.setParentId(networkParticipant.getId());
                 mapper.upsertIdentifier(identifier);
+            }
+        }
+
+        if (networkParticipant.getModuleStatus() != null) {
+            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
+                participantModule.setNetworkParticipantId(networkParticipant.getId());
+                participantModule.setMigratedDate(new Date());
+                mapper.upsertParticipantModule(participantModule);
             }
         }
 
@@ -138,6 +162,30 @@ public class NetworkParticipantDao {
         mapper.deleteIdentifiers(id);
         mapper.deleteAddress(id);
         mapper.deleteNetworkFunction(id);
+        mapper.deleteContact(id);
+        mapper.deleteParticipantModule(id);
+        mapper.deleteConnections(id);
+        mapper.deleteEntitlements(id);
+        mapper.deleteSourcePartnerships(id);
+        mapper.deleteTargetPartnerships(id);
         return mapper.delete(id);
+    }
+
+    public void migrateModule(ParticipantModule participantModule) {
+        List<ParticipantModule> participantModules = mapper.getParticipantModule(participantModule.getNetworkParticipantId());
+        List<ParticipantModule> matchedModule= participantModules.stream().filter(module -> module.getModule().equals(participantModule.getModule())).collect(Collectors.toList());
+
+        if (matchedModule == null || matchedModule.size() == 0) {
+            mapper.upsertParticipantModule(participantModule);
+        }
+    }
+
+    public void unmigrateModule(int id, String module) {
+        List<ParticipantModule> participantModules = mapper.getParticipantModule(id);
+        List<ParticipantModule> matchedModule = participantModules.stream().filter(participantModule -> participantModule.getModule().equals(module)).collect(Collectors.toList());
+
+        if (matchedModule != null || matchedModule.size() > 0) {
+            mapper.deleteParticipantModuleById(matchedModule.get(0).getId());
+        }
     }
 }

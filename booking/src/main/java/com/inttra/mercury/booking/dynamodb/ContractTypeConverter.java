@@ -1,0 +1,36 @@
+package com.inttra.mercury.booking.dynamodb;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.model.Contract;
+
+public class ContractTypeConverter implements DynamoDBTypeConverter<String, Contract> {
+
+	private static final ObjectMapper om = new ObjectMapper();
+	static {
+		om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+	}
+
+    @Override
+    public Contract unconvert(String s) {
+    	try {
+    		String[] parts = s.split(":", 2);
+    		Class<?> clazz = Class.forName(parts[0]);
+    		return (Contract)om.readValue(parts[1], clazz);
+    	}
+    	catch (Exception e) {
+    		throw new IllegalArgumentException(e);
+    	}
+    }
+
+    @Override
+    public String convert(Contract contract) {
+    	try {
+    		return String.format("%s:%s", contract.getClass().getName(), om.writeValueAsString(contract));
+    	}
+    	catch (Exception e) {
+    		throw new IllegalArgumentException(e);
+    	}
+    }
+}

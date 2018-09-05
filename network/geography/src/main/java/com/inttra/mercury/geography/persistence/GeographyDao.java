@@ -1,8 +1,12 @@
 package com.inttra.mercury.geography.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.geography.model.Continent;
+import com.inttra.mercury.carrierservice.model.CountryToContinent;
+import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierAssociation;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -10,24 +14,93 @@ import com.inttra.mercury.model.Aka;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 public class GeographyDao {
 
     @Inject
     private GeographyMapper mapper;
 
+    @Inject
+    private CountryToContinentMapper countryToContinentMapper;
+
     public List<Geography> getAll() throws IOException {
         List<Geography> geographyList = mapper.selectAll();
         enrichGeoWithIdentifiers(geographyList);
-        return geographyList.stream()
+        List<Geography> collect = geographyList.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
                 .collect(Collectors.toList());
+        enrichGeoWithPortsOfEquivalence(collect);
+        enrichWithContinent(collect);
+        enrichWithLocationFunctions(collect);
+        return collect;
     }
+
+    private void enrichGeoWithPortsOfEquivalence(List<Geography> geographyList) {
+        Map<String, List<Geography>> unlocToGeography = geographyList.stream()
+                .collect(groupingBy(Geography::getUnLocode));
+        Function<String, List<Geography>> getGeographiesByUnloc = unlocToGeography::get;
+
+        for (Geography geography : geographyList) {
+            setPortsOfEquivalence(getGeographiesByUnloc, geography);
+        }
+    }
+
+    private void setPortsOfEquivalence(Function<String, List<Geography>> getGeographiesByUnloc, Geography geography) {
+        List<String> equivalenceUnlocs = collectEquivalenceUnlocs(geography);
+        List<Geography> portsOfEquivalence = equivalenceUnlocs.stream()
+                .distinct()
+                .map(unloc -> Optional.ofNullable(getGeographiesByUnloc.apply(unloc)))
+                .flatMap(geoOptional -> geoOptional.map(Collection::stream).orElseGet(Stream::empty))
+                .map(realGeo ->
+                        Geography.builder()
+                                .locationId(realGeo.getLocationId())
+                                .locationName(realGeo.getLocationName())
+                                .countryId(realGeo.getCountryId())
+                                .countryName(realGeo.getCountryName())
+                                .subdivisionName(realGeo.getSubdivisionName())
+                                .unLocode(realGeo.getUnLocode())
+                                .build()
+                )
+                .collect(toList());
+
+        geography.setPortsOfEquivalence(portsOfEquivalence);
+    }
+
+    private List<String> collectEquivalenceUnlocs(Geography geography) {
+        List<String> identifierUnlocs = new ArrayList<>();
+        if (geography.getIdentifiers() != null) {
+            identifierUnlocs = geography.getIdentifiers().stream()
+                    .filter(identifier -> identifier.getType() == LocationIdentifierType.UNLOCODE)
+                    .map(GeographyIdentifier::getValue)
+                    .filter(unloc -> !unloc.equals(geography.getUnLocode()))
+                    .collect(toList());
+        }
+
+        if (geography.getIdentifierAssociations() != null) {
+            List<String> associatedUnlocs = geography.getIdentifierAssociations().stream()
+                    .filter(association -> association.getType() == LocationIdentifierType.UNLOCODE)
+                    .map(LocationIdentifierAssociation::getValue)
+                    .filter(unloc -> !unloc.equals(geography.getUnLocode()))
+                    .collect(toList());
+            identifierUnlocs.addAll(associatedUnlocs);
+        }
+
+        return identifierUnlocs;
+    }
+
 
     public Optional<Geography> getById(int locationId) {
         Optional<Geography> geographyOptional = Optional.ofNullable(mapper.selectById(locationId));
@@ -36,19 +109,22 @@ public class GeographyDao {
             geography.setIdentifiers(mapper.getIdentifier(geography.getLocationId()));
             geography.setAka(mapper.getAka(geography.getLocationId()));
             geography.setIdentifierAssociations(mapper.getLocationIdentifierAssociation(geography.getLocationId()));
+            setPortsOfEquivalence((String unloc) -> getByLocationCode(unloc, null), geography);
         });
         return geographyOptional;
     }
 
     public List<Geography> getAllByFunction(String function) {
-        List<Geography> geoResult =  mapper.selectAllByFunction(function);
+        List<Geography> geoResult = mapper.selectAllByFunction(function);
         enrichGeoWithIdentifiers(geoResult);
-        return geoResult.stream()
+        List<Geography> geographyList = geoResult.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
                 .collect(Collectors.toList());
+        enrichGeoWithPortsOfEquivalence(geographyList);
+        return geographyList;
     }
 
-    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) throws IOException {
+    public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) {
         List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
         return geoResult.stream()
                 .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
@@ -72,14 +148,14 @@ public class GeographyDao {
 
     private void enrichGeoWithIdentifiers(List<Geography> geographyList) {
         Map<Integer, List<GeographyIdentifier<LocationIdentifierType>>> geographyIdentifierMap =
-                mapper.getAllIdentifiers().stream().collect(Collectors.groupingBy(GeographyIdentifier::getParentId));
+                mapper.getAllIdentifiers().stream().collect(groupingBy(GeographyIdentifier::getParentId));
 
         Map<Integer, List<Aka>> geographyAKAMap =
-                mapper.getAllAka().stream().collect(Collectors.groupingBy(Aka::getParentId));
+                mapper.getAllAka().stream().collect(groupingBy(Aka::getParentId));
 
         Map<Integer, List<LocationIdentifierAssociation>> geoLocIdentAssocMap =
                 mapper.getAllLocationIdentifierAssociation().stream()
-                        .collect(Collectors.groupingBy(LocationIdentifierAssociation::getParentId));
+                        .collect(groupingBy(LocationIdentifierAssociation::getParentId));
 
         geographyList.forEach(geography -> {
             if (geographyIdentifierMap.containsKey(geography.getLocationId())) {
@@ -94,4 +170,16 @@ public class GeographyDao {
         });
     }
 
+
+    private void enrichWithLocationFunctions(List<Geography> collect) {
+        Map<Integer, List<LocationFunction>> locationIdToFunction = mapper.getAllLocationFunctions().stream()
+                .collect(Collectors.groupingBy(LocationFunction::getLocationReferenceId));
+        collect.forEach(geo -> geo.setFunctions(locationIdToFunction.get(geo.getLocationId())));
+    }
+
+    private void enrichWithContinent(List<Geography> collect) {
+        Map<Integer, Continent> countryToContinent = countryToContinentMapper.getCountryToContinentMapping()
+                .stream().collect(toMap(CountryToContinent::getCountryId, CountryToContinent::getContinentCode));
+        collect.forEach(geo -> geo.setContinent(countryToContinent.get(geo.getCountryId())));
+    }
 }

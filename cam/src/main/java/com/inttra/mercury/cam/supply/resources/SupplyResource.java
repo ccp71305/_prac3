@@ -2,9 +2,11 @@ package com.inttra.mercury.cam.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.core.HttpStatus;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
@@ -14,6 +16,8 @@ import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyImportService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
+import com.inttra.mercury.resources.HttpStatus;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -41,14 +45,19 @@ import java.util.Optional;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Supply API")
 public class SupplyResource {
     private final SupplyService supplyService;
     private final SupplyImportService supplyImportService;
+    private final TenantContextFactory tenantContextFactory;
 
     @Inject
-    public SupplyResource(SupplyService supplyService, SupplyImportService supplyImportService) {
+    public SupplyResource(SupplyService supplyService,
+                          SupplyImportService supplyImportService,
+                          TenantContextFactory tenantContextFactory) {
         this.supplyService = supplyService;
         this.supplyImportService = supplyImportService;
+        this.tenantContextFactory = tenantContextFactory;
     }
 
     @GET
@@ -85,10 +94,9 @@ public class SupplyResource {
     @POST
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
-        final User user = (User) securityContext.getUserPrincipal();
+    public List<Supply> saveSupplies(@Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         try {
-            return supplyService.save(user, multiSupply);
+            return supplyService.save(multiSupply);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -100,14 +108,14 @@ public class SupplyResource {
     @Path("/{id}")
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public Supply update(@Context SecurityContext securityContext,
-                         @PathParam("id") String supplyId,
+    public Supply update(@PathParam("id") String supplyId,
                          @Valid Supply supply) {
-        final User user = (User) securityContext.getUserPrincipal();
         try {
-            return supplyService.update(supplyId, supply, user);
+            return supplyService.update(supplyId, supply);
         } catch (SupplyService.CannotEditSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (StaleDataException e) {
+            throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
         }
     }
 
@@ -116,10 +124,10 @@ public class SupplyResource {
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
     public void deleteById(@Context SecurityContext securityContext,
-                           @PathParam("id") String supplyId) {
-        final User user = (User) securityContext.getUserPrincipal();
+                               @PathParam("id") String supplyId) {
+        final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            supplyService.delete(supplyId, user);
+            supplyService.delete(tenantContext, supplyId);
         } catch (SupplyService.CannotDeleteSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }

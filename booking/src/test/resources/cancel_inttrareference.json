@@ -1,0 +1,7 @@
+{
+  "creationDate" : {
+    "dateValue" : "20180201",
+    "dateFormat" : "CCYYMMDD"
+  },
+  "generalComments": ["Comment", "Comment1"]
+}

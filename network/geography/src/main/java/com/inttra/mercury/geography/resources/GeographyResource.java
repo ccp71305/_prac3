@@ -4,12 +4,12 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -50,6 +50,9 @@ public class GeographyResource {
         this.geographySearchService = geographySearchService;
     }
 
+    /**
+     * Returns list of geography objects without location functions
+     */
     @GET
     @Timed
     @Path("/all")
@@ -79,9 +82,6 @@ public class GeographyResource {
             }
 
             return persistenceLayer.getByLocationCode(code, localDate);
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
         } catch (ParseException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -108,9 +108,11 @@ public class GeographyResource {
     @GET
     @Timed
     @Path("/search")
-    public List<Geography> search(@QueryParam("input") String input, @QueryParam("seaports") boolean seaportsOnly) {
+    public List<Geography> search(@QueryParam("input") String input,
+                                  @QueryParam("seaports") boolean seaportsOnly,
+                                  @QueryParam("continent") Continent continent) {
         if (!Strings.isNullOrEmpty(input)) {
-            return geographySearchService.search(input, seaportsOnly);
+            return geographySearchService.search(input, seaportsOnly, continent);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }

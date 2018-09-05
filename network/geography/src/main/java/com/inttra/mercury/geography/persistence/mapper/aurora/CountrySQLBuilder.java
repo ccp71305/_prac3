@@ -19,7 +19,7 @@ public class CountrySQLBuilder {
 
         return new SQL(){{
             SELECT ("Id, standardName, latitude, longitude, statusCode as status, statusDate as statusDateUtc, statusBy, " +
-                  "createdDate as createdDateUtc, createdBy, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy").FROM ("Network.Country c");
+                  "createdDate as createdDateUtc, createdBy, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy").FROM ("Country c");
 
             if (country.getId() != 0) {
                 WHERE("c.Id = #{id}");

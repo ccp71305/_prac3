@@ -1,0 +1,37 @@
+package com.inttra.mercury.partnerships.persistence;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.partnerships.model.Partnership;
+import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
+import org.mybatis.guice.transactional.Transactional;
+
+import java.util.Date;
+import java.util.List;
+
+public class PartnershipDao {
+
+    private final PartnershipMapper partnershipMapper;
+
+    @Inject
+    public PartnershipDao(PartnershipMapper partnershipMapper) {
+        this.partnershipMapper = partnershipMapper;
+    }
+
+    public List<Partnership> getPartnerships(Integer sourceParticipantId) {
+        return partnershipMapper.select(sourceParticipantId);
+    }
+
+    @Transactional
+    public void addParticipantPartnerships(List<Partnership> partnerships) {
+        partnerships.forEach(partnership -> {
+            if (partnershipMapper.checkPartnershipExists(partnership) == 0) {
+                partnership.setLastModifiedDateUtc(new Date());
+                partnershipMapper.addParticipantPartnership(partnership);
+            }
+        });
+    }
+
+    public void deleteParticipantPartnerships(Partnership partnership) {
+        partnershipMapper.deleteParticipantPartnership(partnership);
+    }
+}

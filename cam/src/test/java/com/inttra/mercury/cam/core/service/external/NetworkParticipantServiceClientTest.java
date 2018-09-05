@@ -13,11 +13,13 @@ import org.mockito.Mock;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,7 +86,7 @@ public class NetworkParticipantServiceClientTest {
     public void getNetworkParticipantByInttraCompanyId_shouldReturnEmptyOptional() {
         // given
         initJerseyMocks();
-        given(invocation.get(any(GenericType.class))).willThrow(Exception.class);
+        given(invocation.get(any(GenericType.class))).willThrow(NotFoundException.class);
 
         // when
         final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByInttraCompanyId(INTTRA_COMPANY_ID);
@@ -125,7 +127,7 @@ public class NetworkParticipantServiceClientTest {
     public void getNetworkParticipantById_shouldReturnEmptyOptional_ifErrorOccurred() {
         // given
         initJerseyMocks();
-        given(invocation.get(NetworkParticipant.class)).willThrow(Exception.class);
+        given(invocation.get(NetworkParticipant.class)).willThrow(NotFoundException.class);
 
         // when
         final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantById(INTTRA_COMPANY_ID);
@@ -135,7 +137,7 @@ public class NetworkParticipantServiceClientTest {
     }
 
     private NetworkParticipant createNetworkParticipant(final int id) {
-        return new NetworkParticipant(id, "NP" + id, id, null, 0);
+        return new NetworkParticipant(id, "NP" + id, id, null, 0, Collections.emptyList());
     }
 
     private void initJerseyMocks() {

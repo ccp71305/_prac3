@@ -12,12 +12,12 @@ import java.util.List;
 
 public interface NetworkParticipantEntitlementsMapper {
 
-    @Insert("INSERT INTO Network.Entitlement " +
+    @Insert("INSERT INTO Entitlement " +
             "(networkParticipantId, module, effectiveStartDt, effectiveEndDt) " +
             "VALUES(#{networkParticipantId}, #{module, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc})")
     void addEntitlement(Entitlement entitlement);
 
-    @Select("select e.networkParticipantId, e.module, e.effectiveStartDt, e.effectiveEndDt from Network.Entitlement e " +
+    @Select("select e.networkParticipantId, e.module, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
             "WHERE networkParticipantId = #{id}")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),

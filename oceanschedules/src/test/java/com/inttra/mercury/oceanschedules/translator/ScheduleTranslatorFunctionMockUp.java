@@ -15,6 +15,8 @@ import mockit.MockUp;
  */
 public class ScheduleTranslatorFunctionMockUp extends MockUpBase {
 
+    public static final String ELASTIC_PAYLOAD_EXAMPLE_JSON_FILE_PATH = "elastic-payload-sample.json";
+
     public void initializeApplySuccessMockUp() {
         new MockUp<ScheduleTranslatorFunction>() {
             @Mock

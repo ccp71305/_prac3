@@ -10,7 +10,7 @@ public class TeuCalculationTest {
     public void shouldCalculateSingleTeu() {
         //given
         ContainerType containerType = new ContainerType();
-        containerType.setLength(20);
+        containerType.setTeu(1);
 
         //when
         float teu = TeuUtil.calculateTeu(containerType, 1);
@@ -20,10 +20,10 @@ public class TeuCalculationTest {
     }
 
     @Test
-    public void shouldCalculateTeuByLengthAndQty() {
+    public void shouldCalculateTeuRespectingQuantity() {
         //given
         ContainerType containerType = new ContainerType();
-        containerType.setLength(40);
+        containerType.setTeu(2);
 
         //when
         float teu = TeuUtil.calculateTeu(containerType, 10);
@@ -36,12 +36,38 @@ public class TeuCalculationTest {
     public void shouldCalculateTeuRoundedUpToTenth() {
         //given
         ContainerType containerType = new ContainerType();
-        containerType.setLength(53);
+        containerType.setTeu(2.65);
 
         //when
         float teu = TeuUtil.calculateTeu(containerType, 1);
 
         //then
         assertThat(teu).isEqualTo(2.7f); // 53/20 = 2.65, rounded is 2.7
+    }
+
+    @Test
+    public void shouldCalculateRoundedUpTeu() {
+        //given
+        final ContainerType containerType = new ContainerType();
+        containerType.setTeu(1.25);
+
+        //when
+        final int teu = TeuUtil.calculateRoundedUpTeu(containerType, 1);
+
+        //then
+        assertThat(teu).isEqualTo(2); // 25/20 = 1.25
+    }
+
+    @Test
+    public void shouldCalculateRoundedUpTeuForInteger() {
+        //given
+        final ContainerType containerType = new ContainerType();
+        containerType.setTeu(1);
+
+        //when
+        final int teu = TeuUtil.calculateRoundedUpTeu(containerType, 1);
+
+        //then
+        assertThat(teu).isEqualTo(1); // 20/20 = 1
     }
 }

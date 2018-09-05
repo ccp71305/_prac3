@@ -2,46 +2,78 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.subscriptions.model.ContextCode;
+import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.SubscriptionQuery;
-import com.inttra.mercury.subscriptions.model.Subscriptions;
-import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.POST;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.util.List;
 
 @Singleton
-@Path("/subscriptions")
+@Path("/subscription")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Log
 public class SubscriptionsResource {
-    private final SubscriptionsDao persistenceLayer;
+
+    private SubscriptionsService subscriptionsService;
 
     @Inject
-    public SubscriptionsResource(SubscriptionsDao persistenceLayer) {
-        this.persistenceLayer = persistenceLayer;
+    public SubscriptionsResource(SubscriptionsService subscriptionsService) {
+        this.subscriptionsService = subscriptionsService;
     }
 
-    @POST
+    @PUT
     @Timed
-    @Path("/search")
-    public Subscriptions searchSubscriptions(SubscriptionQuery query) {
-        return new Subscriptions(persistenceLayer.find(query));
+    public Subscription createOrUpdate(@Valid Subscription subscription) {
+        return subscriptionsService.createOrUpdate(subscription);
     }
 
     @GET
     @Timed
-    @Path("/{subscriptionId}")
-    public Subscription getSubscriptionById(@PathParam("subscriptionId") int subscriptionId) {
-        return persistenceLayer.getSubscriptionById(subscriptionId);
+    @Path("/{moduleType}")
+    public List<Subscription> getModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findAllSubscriptions(moduleType);
     }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}/{inttraCompanyId}")
+    public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module, 
+                                              @PathParam("inttraCompanyId") Integer inttraCompanyId) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findSubscription(inttraCompanyId, moduleType);
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{hashKey}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteSubscription(
+        @PathParam("hashKey") @NotNull String hashKey) {
+
+        try {
+            subscriptionsService.deleteSubscriptionById(hashKey);
+        } catch (DBRecordNotFoundException e) {
+            throw new NotFoundException(e);
+        }
+    }
+
 }

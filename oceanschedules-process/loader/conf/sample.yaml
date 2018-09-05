@@ -1,0 +1,105 @@
+server:
+  type: default
+  rootPath: /os-loader
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: os_app
+    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: connections
+    uri: https://api-alpha.inttra.com/network/connections
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
+  - name: subscription
+    uri: https://api-alpha.inttra.com/network/subscription
+  - name: reference-data-packagetype
+    uri: https://api-alpha.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - oceanschedules-local               # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      #excludes:                             # Optional. Defaults to (none).
+      prefix: inttra.local.oceanschedules    # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+awsConfig:
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_inbound_canonical
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+
+esConfig:
+  esNode: search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+  esPort: 80
+  esResource: oceanschedules
+  esIndexAlias: oceanschedulesdata
+  esIndexBaseName: oceanschedulesdata
+  esRequiresAuthorization: true
+
+s3Config:
+  s3WorkspaceBucket: inttra-int-workspace
+  s3StagingPath: os/staging/
+  s3CurrentPath: os/current/
+  s3DeltaPath: os/delta/
+  s3InboundSemaphorePath: os/inbound-semaphore/
+  s3ConfigBucket: inttra-config
+  s3ServiceTranshipment: dev/oceanschedules-loader/service_transhipment.txt

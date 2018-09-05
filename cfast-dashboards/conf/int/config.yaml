@@ -1,0 +1,53 @@
+server:
+  type: default
+  rootPath: /cam/dashboards
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "com.amazonaws":
+      level: INFO
+    "com.inttra.mercury.cfast.dashboards":
+      level: INFO
+
+jerseyClient:
+  minThreads: 16
+  maxThreads: 32
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 5s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com
+    clientId: ${awsps:/inttra/int/cam/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: carrier-service
+    uri: https://api-alpha.inttra.com
+
+dynamoDBPrefix: inttra_int_cfast_
+reactorQueueSize: 1000
+swaggerEnabled: true
+
+securityResources:
+  ptuiAuthenticationUri: https://www1.alpha.inttra.com/portalservices/v1/user/session
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal

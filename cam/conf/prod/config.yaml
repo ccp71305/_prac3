@@ -9,6 +9,7 @@ server:
   adminConnectors:
     - type: http
       port: 8081
+  detailedJsonProcessingExceptionMapper: true
 
 logging:
   level: INFO
@@ -31,21 +32,23 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://www.ship.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.ship.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.ship.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.ship.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
 
 serviceDefinitions:
   - name: auth
-    uri: https://mercury-api.ship.inttra.com
+    uri: https://api.inttra.com
     clientId: CAM_APP
     clientSecret: ${awsps:/inttra2/prod/cam/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://mercury-api.ship.inttra.com
+    uri: https://api.inttra.com
   - name: geography
-    uri: https://mercury-api.ship.inttra.com
+    uri: https://api.inttra.com
   - name: carrier-service
-    uri: https://mercury-api.ship.inttra.com
+    uri: https://api.inttra.com
+  - name: reference-data-service
+    uri: https://api.inttra.com
 
 redshiftDataSource:
   driverClass: com.amazon.redshift.jdbc42.Driver
@@ -66,6 +69,39 @@ auditDataSource:
   minSize: 1
   maxSize: 5
 
+bookingNoticePollerConfig:
+  bookingNoticePollIntervalInSec: 3600
+  auditProcessQueryLimit: 50
+  defaultLastAuditProcessId: 2133462
+
 parentCompanyInttraIds: [834286]
 
 dynamoDBPrefix: inttra2_pr_cfast_
+
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra2-pr-es-cfast-e4d6dxj523a2r2rfmu73hnhzmm.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cfast-prod            # Optional. Defaults to (empty)
+      #includes:                             # Optional. Defaults to (all).
+      excludes:
+        - ch.qos
+        - org.eclipse
+        - p75
+        - p999
+      prefix: inttra.prod.cfast                # Optional. Defaults to (none).
+      #expansions:                           # Optional. Defaults to (all).
+      #metricNameFormatter:                  # Optional. Default is "default".
+      #dynamicTagsCallback:                  # Optional. Defaults to (none).
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+        #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds

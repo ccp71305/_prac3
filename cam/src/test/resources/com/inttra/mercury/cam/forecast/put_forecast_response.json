@@ -5,22 +5,26 @@
   "quantity": 2,
   "teuQuantity": 4.0,
   "details": {
-    "customerParticipantId": 100,
+    "customerKey" : "customerHashKey1",
     "customerName": "INTTRA",
-    "portOfLoad": {
-      "locationId": 1,
-      "unlocCode": "USNYC",
-      "portName": "New York, NY, United States (USNYC)",
-      "countryId" : 100
+    "customerAlias" : "my_customer_1",
+    "portOfLoad" : {
+      "locationId" : 1,
+      "unlocCode" : "USNYC",
+      "countryId" : 100,
+      "locationName" : "New York",
+      "subdivisionName" : "NY",
+      "countryName" : "United States"
     },
-    "portOfDischarge": {
-      "locationId": 2,
-      "unlocCode": "CNNGB",
-      "portName": "Ningbo Lishe International Apt (CNNGB)",
-      "countryId" : 200
+    "portOfDischarge" : {
+      "locationId" : 2,
+      "unlocCode" : "CNNGB",
+      "countryId" : 200,
+      "locationName" : "Ningbo Lishe International Apt"
     },
     "containerType": "42R1",
-    "containerTypeDescription": "40 Reefer",
+    "containerTypeDescription": "40 Reefer (42R1)",
+    "containerTypeTeuSize" : 2.0,
     "comments": "2134",
     "allocationPreferences": [
       {
@@ -28,10 +32,11 @@
       }
     ]
   },
-  "audit": {
-    "createdBy": "CU2000",
-    "createdDateUtc": "2017-10-09",
-    "lastModifiedDateUtc": "2017-10-09"
+  "audit" : {
+    "createdBy" : "test@inttra.com",
+    "createdDateUtc" : "2017-10-09T10:15:30",
+    "lastModifiedBy" : "Somename Somelastname",
+    "lastModifiedDateUtc" : "2017-10-10T10:15:30"
   },
   "version": 2
 }

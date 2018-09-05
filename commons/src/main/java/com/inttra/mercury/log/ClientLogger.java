@@ -14,6 +14,7 @@ import java.net.URI;
  * Builds logging messages for requests and responses
  */
 public class ClientLogger extends FilterLogger {
+    private final static int HTTP_STATUS_200 = 200;
 
     /**
      * Method for creating a simplified request log message
@@ -21,8 +22,8 @@ public class ClientLogger extends FilterLogger {
      * @return - String containing specific request details
      */
     public static String getSimpleRequestLogMessage(ClientRequestContext clientRequestContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createSimpleRequestLogMessage(clientRequestContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createSimpleRequestLogMessage(clientRequestContext));
     }
 
     /**
@@ -31,8 +32,8 @@ public class ClientLogger extends FilterLogger {
      * @return - String containing specific request details
      */
     public static String getDetailedRequestLogMessage(ClientRequestContext clientRequestContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createDetailedRequestLogMessage(clientRequestContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createDetailedRequestLogMessage(clientRequestContext));
     }
 
     /**
@@ -43,8 +44,8 @@ public class ClientLogger extends FilterLogger {
      */
     public static String getSimpleResponseLogMessage(ClientRequestContext clientRequestContext,
                                                      ClientResponseContext clientResponseContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createSimpleResponseLogMessage(clientRequestContext,clientResponseContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createSimpleResponseLogMessage(clientRequestContext,clientResponseContext));
     }
 
     /**
@@ -55,8 +56,8 @@ public class ClientLogger extends FilterLogger {
      */
     public static String getDetailedResponseLogMessage(ClientRequestContext clientRequestContext,
                                                        ClientResponseContext clientResponseContext) {
-        ClientLogger containerLogger = new ClientLogger();
-        return containerLogger.createDetailedResponseLogMessage(clientRequestContext, clientResponseContext);
+        ClientLogger clientLogger = new ClientLogger();
+        return clientLogger.removeNewlineChars(clientLogger.createDetailedResponseLogMessage(clientRequestContext, clientResponseContext));
     }
 
     /**
@@ -85,7 +86,7 @@ public class ClientLogger extends FilterLogger {
     private void extractRequestURI(ClientRequestContext request) {
         URI uri = request.getUri();
         if (uri != null) {
-            appendObjectToBuffer("URI", uri.getHost()+ uri.getPath());
+            appendObjectToBuffer("URI", uri.toASCIIString());
         }
     }
 
@@ -137,7 +138,11 @@ public class ClientLogger extends FilterLogger {
     }
 
     private void extractResponseStatus(ClientResponseContext response) {
-        appendObjectToBuffer("Status", response.getStatus());
+        int status = response.getStatus();
+        appendObjectToBuffer("Status", status);
+        if (status != HTTP_STATUS_200) {
+            extractResponsePayload(response);
+        }
     }
 
     private String createDetailedResponseLogMessage(ClientRequestContext clientRequestContext,

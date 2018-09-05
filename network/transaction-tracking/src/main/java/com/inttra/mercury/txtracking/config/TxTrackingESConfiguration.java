@@ -19,4 +19,16 @@ public class TxTrackingESConfiguration {
     @JsonProperty
     @NotEmpty
     private String service;
+    
+    @JsonProperty
+    private String username;
+    
+    @JsonProperty
+    private String password;
+
+    @JsonProperty
+    private int readTimeoutMillis = 3000;
+
+    @JsonProperty
+    private int connTimeoutMillis = 3000;
 }

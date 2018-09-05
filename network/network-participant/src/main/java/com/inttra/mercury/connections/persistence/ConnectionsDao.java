@@ -24,13 +24,19 @@ public class ConnectionsDao {
         }
         return connectionsMapper.search(
                 criteria.getGlobalParticipantId(),
+                criteria.getSourceParticipantId(),
                 criteria.getConnectionType().name().toLowerCase(),
+                criteria.getModuleType().name(),
                 namePattern,
-                criteria.isOnlyGlobalCustomers());
+                criteria.isOnlyGlobalCompanies());
     }
 
     public void insert(ConnectionDetails connectionDetails) {
         connectionsMapper.insert(connectionDetails);
+    }
+
+    public void delete(ConnectionDetails connectionDetails) {
+        connectionsMapper.delete(connectionDetails);
     }
 }
 

@@ -1,57 +1,41 @@
 package com.inttra.mercury.booking.config;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.containertracking.config.ContainerTrackingConfig;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
+@Data
+@EqualsAndHashCode(callSuper = false)
 public class BookingConfig extends ApplicationConfiguration {
+
+	@Valid
+	@NotNull
+	private DynamoDbConfig dynamoDbConfig;
 	
-	private String regionEndpoint;
+	@Valid
+	@NotNull
+	private ElasticsearchConfig elasticsearchConfig;
 	
-	private String signingRegion;
+	private boolean enableSwaggerUI = false;
 	
-	private String environment;
+	@Valid
+	@NotNull
+	private String s3ArchiveBucket;
+
+	@Valid
+    @NotNull
+    private AppianWayConfig appianWayConfig;
+
+	@NotNull
+	private EmailSenderConfig emailSenderConfig;
 	
-	private Long readCapacityUnits = 25L;
-	
-	private Long writeCapacityUnits = 25L;
+	@NotNull
+	private ContainerTrackingConfig containerEventsConfig;
 
-	public String getRegionEndpoint() {
-		return regionEndpoint;
-	}
-
-	public void setRegionEndpoint(String regionEndpoint) {
-		this.regionEndpoint = regionEndpoint;
-	}
-
-	public String getSigningRegion() {
-		return signingRegion;
-	}
-
-	public void setSigningRegion(String signingRegion) {
-		this.signingRegion = signingRegion;
-	}
-
-	public String getEnvironment() {
-		return environment;
-	}
-
-	public void setEnvironment(String environment) {
-		this.environment = environment;
-	}
-
-	public Long getReadCapacityUnits() {
-		return readCapacityUnits;
-	}
-
-	public void setReadCapacityUnits(Long readCapacityUnits) {
-		this.readCapacityUnits = readCapacityUnits;
-	}
-
-	public Long getWriteCapacityUnits() {
-		return writeCapacityUnits;
-	}
-
-	public void setWriteCapacityUnits(Long writeCapacityUnits) {
-		this.writeCapacityUnits = writeCapacityUnits;
-	}
-	
 }

@@ -1,0 +1,157 @@
+package com.inttra.mercury.booking.service;
+
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
+import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.ValidationContext;
+
+public class BookingAuthorizer {
+
+    private static final MessageSupport messages = new MessageSupport("BookingAuthorizer");
+
+    static final String CODE_285 = "285";
+
+    static final String CODE_221009 = "221009";
+
+    static final String CODE_221010 = "221010";
+
+    static final String CODE_224016 = "224016";
+
+    private ConnectionsService connectionsService;
+    private NetworkParticipantService networkParticipantService;
+
+    @Inject
+    public BookingAuthorizer(NetworkParticipantServiceImpl networkParticipantService, ConnectionsService connectionsService) {
+        this.connectionsService = connectionsService;
+        this.networkParticipantService = networkParticipantService;
+    }
+
+    /**
+     * Raise an AuthorizationException if the actor is not authorized for perform the work specified for the
+     * supplied ValidationContext and Contract.
+     */
+    public void checkAccess(ValidationContext context, Contract contract) throws AuthorizationException {
+        BookingState action = contract.getBookingStateValue();
+        if (action.isCarrierStatus()) {
+            checkCarrierAccess(context, contract);
+        } else {
+            checkCounterpartyAccess(context, contract);
+        }
+    }
+
+  void checkCarrierAccess(ValidationContext context, Contract contract)
+      throws AuthorizationException {
+    String existingCarrierId = context.getBooking().getCarrierId();
+    String inboundCarrierId = context.getCarrier().getPartyId();
+
+    if (!existingCarrierId.equalsIgnoreCase(inboundCarrierId)) {
+      throw new AuthorizationException(
+          CODE_224016,
+          messages.resolveMessage(
+              CODE_224016,
+              MessageSupport.newELContext(
+                  "InttraReference",
+                  contract.getInttraReference(),
+                  "shipmentId",
+                  contract.getCarrierReferenceNumber(),
+                  "carrierId",
+                  context.getCarrier().getPartyId())),
+              contract,
+              getEnrichedAttributes(context));
+    }
+  }
+
+    boolean isActorAssociatedWithCounterParty(ValidationContext context) {
+
+    	Set<String> actorOrgIds = networkParticipantService.getOrganizations(context.getActor().getCompanyId().toString())
+    			.stream()
+    			.map(x -> x.getInttraCompanyId())
+    			.collect(Collectors.toSet());
+
+    	//Do not use resolved parties as a check for same
+    	Set<String> counterPartyOrgIds = context.getBooking()
+                .calcValidRequestParties()
+                .stream()
+                .map(Party::getPartyId)
+                .collect(Collectors.toSet());
+
+    	actorOrgIds.retainAll(counterPartyOrgIds);
+
+    	return !actorOrgIds.isEmpty();
+    }
+
+    void checkCounterpartyAccess(ValidationContext context, Contract contract)
+        throws AuthorizationException {
+
+        switch (contract.getBookingStateValue()) {
+
+            case REQUEST:
+
+                // #285: booker needs to be activated to submit bookings to the carrier
+                if (!connectionsService.verify(context.getBooker().getPartyId(),
+                        ConnectionType.CARRIER,
+                        context.getCarrier().getPartyId())) {
+                	throw new AuthorizationException(
+                			CODE_285,
+                			messages.resolveMessage(
+                					CODE_285, MessageSupport.newELContext("context", context, "input", contract)),
+                            contract,
+                            getEnrichedAttributes(context));
+                }
+                break;
+
+            case AMEND:
+
+                // #221009: An amendment may only be submitted by one of the Booker Party, The Shipper Party or
+                // the Forwarder Party as established in the Booking Request.
+                if (!isActorAssociatedWithCounterParty(context)) {
+                	throw new AuthorizationException(
+                			CODE_221009,
+                			messages.resolveMessage(
+                					CODE_221009, MessageSupport.newELContext("context", context, "input", contract)),
+                            contract,
+                            getEnrichedAttributes(context));
+                }
+                break;
+
+            case CANCEL:
+
+                // #221010: A cancellation may only be submitted by one of the Booker Party, The Shipper Party
+                // or the Forwarder Party as established in the Booking Request
+                if (!isActorAssociatedWithCounterParty(context)) {
+                    throw new AuthorizationException(
+                    		CODE_221010,
+                    		messages.resolveMessage(
+                    				CODE_221010, MessageSupport.newELContext("context", context, "input", contract)),
+                            contract,
+                            getEnrichedAttributes(context));
+                }
+                break;
+
+            default:
+                break;
+        }
+    }
+
+
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context){
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
+        enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        return enrichedAttributes;
+    }
+}

@@ -1,0 +1,685 @@
+package com.inttra.mercury.users.providers.inttra;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.*;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
+import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.utils.email.EmailSender;
+import com.inttra.mercury.utils.email.EmailValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
+import org.apache.ibatis.exceptions.PersistenceException;
+import org.mybatis.guice.transactional.Transactional;
+
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import java.net.MalformedURLException;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class UserService {
+
+    public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
+    public static final Integer INTTRA_COMPANY_ID = 1000;
+
+    public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
+    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
+    public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
+    public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
+
+    public static final String NETWORK_USER_ROLE = "NETWORK_USER";
+    public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
+    public static final String OCEANSCHEDULE_USER_ROLE = "OCEANSCHEDULE_USER";
+    public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
+
+    public static final String BOOKING_CPD_ROLE = "BOOKING_CPD";
+    public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
+
+    public static final String WEB_CHANNEL = "WEB";
+    public static final String USER_PRINCIPAL_TYPE = "User";
+    public static final String BOOKING_MODULE = "Booking";
+
+    public static final String CARRIER_VO_FUNCTION = "CARRIER_VO";
+    public static final String CARRIER_NVO_FUNCTION = "CARRIER_NVO";
+
+    private static final String USER_STATUS_ACTIVE = "ACTIVE";
+    private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
+    private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
+    private static final String USER_STATUS_STAGED = "STAGED" ;
+
+    private final UserDao userDao;
+    private final EntitlementsService entitlementsService;
+    private final AccuityValidationService accuityValidationService;
+    private final EmailValidator emailValidator;
+    private final PTUIUserService ptuiUserService;
+    private final PTUIUserMgmtService ptuiUserMgmtService;
+    private final TokenService tokenService;
+    private final PasswordValidationService passwordValidator;
+    private final EmailSender emailSender;
+
+    private final String resetPasswordLink;
+    private final String resetPasswordLinkExpiryDays;
+    private final String activateLink;
+    private final String activateLinkExpiryDays;
+    private final String userMgmtCommEmailAddress;
+    private final int resetTokenTTLSeconds;
+    private final String cfastLandingPage;
+    private final String shipLandingPage;
+
+    private final CryptoLib cryptoLib;
+
+    @Inject
+    public UserService(ApplicationConfiguration applicationConfiguration,
+                       UserDao userDao, EntitlementsService entitlementsService,
+                       PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
+                       AccuityValidationService accuityValidationService, EmailSender emailSender,
+                       EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib) {
+        this.userDao = userDao;
+        this.entitlementsService = entitlementsService;
+        this.accuityValidationService = accuityValidationService;
+        this.emailValidator = emailValidator;
+        this.emailSender = emailSender;
+        this.ptuiUserService = ptuiUserService;
+        this.ptuiUserMgmtService = ptuiUserMgmtService;
+        this.tokenService = tokenService;
+        this.passwordValidator = passwordValidationService;
+        this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
+        this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
+        this.activateLink = applicationConfiguration.getSecurityResources().getActivateUri();
+        this.activateLinkExpiryDays = applicationConfiguration.getSecurityResources().getActivateLinkExpiryDays();
+        this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
+        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
+        this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
+        this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
+        this.cryptoLib = cryptoLib;
+    }
+
+    public User createUser(User user) {
+        User newUser = null;
+        try {
+            newUser = createInttraUser(user);
+            createPTUIUserForCompany(user);
+        } catch (WebApplicationException wae) {
+            if (newUser != null) {
+                userDao.deleteUser(newUser.getUserId());
+            }
+            log.error("User Creation Failed ", wae);
+            throw wae;
+        } catch (IllegalArgumentException iae) {
+            throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
+        }
+        newUser.setPassword("");
+        log.debug("User Created in Network -> " + newUser);
+        return getUserById(newUser.getUserId());
+    }
+
+    private User createPTUIUserForCompany(User user) {
+        User ptuiLegacyUser = ptuiUserMgmtService.createUser(user);
+        user.setLegacyUserId(ptuiLegacyUser.getLegacyUserId());
+        return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
+    }
+
+    public void linkCompanies(User newUser, Set<String> legacyRoles, String requestingPrincipal) {
+        List<UserCompany> userCompanies = new ArrayList<>();
+        newUser.getLinkedCompanies().forEach(linkedCompany -> userCompanies.add(UserCompany.builder().inttraCompanyId(linkedCompany).preferred(false).lastModifiedBy(requestingPrincipal).build()));
+        CompletableFuture.runAsync(() -> addUserCompanies(newUser, userCompanies, legacyRoles));
+    }
+
+    public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
+        User requestingUser = getUserById(requestingUserId);
+        List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(requestingUser.getLegacyUserId(), requestingUser.getUserId(), requestingUser.getCompanyId());
+        Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
+        return addUserCompanies(requestingUser, userCompanies, legacyRoleSet);
+    }
+
+    public List<UserCompany> addUserCompanies(User requestingUser, List<UserCompany> userCompanies, Set<String> legacyRoles) {
+        try {
+            log.info("Starting Linking Companies for User: " + requestingUser.getUserId());
+            String requestingUserLogin = requestingUser.getLoginName();
+            requestingUser.setLegacyRoles(legacyRoles);
+
+            Map<Integer, Integer> legacyUserCompanyMap = getLegacyUsersForUserMap(requestingUser);
+            List<Integer> existingLinkedCompanies = getLinkedCompaniesListForUser(requestingUser);
+            userCompanies.forEach(userCompany -> {
+                if (legacyUserCompanyMap.keySet().contains(userCompany.getInttraCompanyId())) {
+                    if (!existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info("Linked User Exists in Legacy, Linking in Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                        userCompany.setUserId(requestingUser.getUserId());
+                        userDao.addUserCompany(userCompany);
+                    } else {
+                        log.info("Company Already Linked: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                    }
+                } else {
+                    if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info("Company Linked in Network, Creating in Legacy: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        requestingUser.setLoginName(requestingUserLogin);
+                        createLegacyUserForCompany(requestingUser, userCompany);
+                    } else {
+                        log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
+                        userCompany.setUserId(requestingUser.getUserId());
+                        requestingUser.setLoginName(requestingUserLogin);
+                        createLegacyUserForCompany(requestingUser, userCompany);
+                        userDao.addUserCompany(userCompany);
+                    }
+                }
+            });
+            deleteUnmappedCompanies(getUserById(requestingUser.getUserId()), userCompanies, existingLinkedCompanies);
+            log.info("Completed Linking Companies for User: " + requestingUser.getUserId());
+            return userDao.getUserCompanies(requestingUser.getUserId());
+        } catch (Exception e) {
+            log.error("User Company Link Creation failure: ", e);
+            throw e;
+        }
+    }
+
+    private void deleteUnmappedCompanies(User requestingUser, List<UserCompany> userCompanies, List<Integer> existingLinkedCompanies) {
+        List<Integer> requestedLinkCompanies = userCompanies.stream().map(userCompany -> userCompany.getInttraCompanyId()).collect(Collectors.toList());
+        requestedLinkCompanies.add(requestingUser.getCompanyId());
+        existingLinkedCompanies.forEach(linkedCompany -> {
+            if (!requestedLinkCompanies.contains(linkedCompany)) {
+                userDao.deleteUserCompany(requestingUser.getUserId(), linkedCompany);
+            }
+        });
+    }
+
+    private void createLegacyUserForCompany(User requestingUser, UserCompany userCompany) {
+        User legUser = requestingUser;
+        legUser.setCompanyId(userCompany.getInttraCompanyId());
+        createPTUIUserForCompany(legUser);
+    }
+
+    private List<Integer> getLinkedCompaniesListForUser(User requestingUser) {
+        List<UserCompany> existingUserCompanies = userDao.getUserCompanies(requestingUser.getUserId());
+        List<Integer> linkedUserCompanies = new ArrayList<>();
+
+        if (existingUserCompanies != null && existingUserCompanies.size() > 0) {
+            existingUserCompanies.forEach(existingUserCompany -> linkedUserCompanies.add(existingUserCompany.getInttraCompanyId()));
+        }
+
+        return linkedUserCompanies;
+    }
+
+    private Map<Integer, Integer> getLegacyUsersForUserMap(User requestingUser) {
+        List<User> legacyUsers = ptuiUserService.getLegacyUsersForNetworkUser(requestingUser.getUserId());
+        Map<Integer, Integer> legacyUserCompanyMap = new HashMap<>();
+
+        if (legacyUsers != null && legacyUsers.size() > 0) {
+            legacyUsers.forEach(legacyUser -> legacyUserCompanyMap.put(legacyUser.getCompanyId(), legacyUser.getLegacyUserId()));
+        } return legacyUserCompanyMap;
+    }
+
+    public User updateUser(Integer userId, User user){
+        validateUserBeforeUpdate(user);
+        User requestedUser = getUserById(userId);
+        user.setUserId(requestedUser.getUserId());
+        user.setLegacyUserId(requestedUser.getLegacyUserId());
+        if(requestedUser.isLegacyUser()) {
+            return ptuiUserService.updateUser(user);
+        } else {
+            return userDao.updateUser(user);
+        }
+    }
+
+    public User getUserByLogin(String loginName) throws WebApplicationException {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User user = userDao.getUserbyLogin(loginName);
+
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
+
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+
+            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+        }
+
+        return prepareUser(user);
+    }
+
+    public User getUserById(int userId) throws WebApplicationException {
+        User user = userDao.getUserById(userId);
+
+        if (user == null) {
+            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+
+            if (ptuiUserDetails == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+
+            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+        }
+
+        return prepareUser(user);
+    }
+
+    private User prepareUser(User user) {
+        if (!(user.isLegacyUser())) {
+            setPreferredCompany(user);
+            setUserEntitlementsAndRoles(user);
+            user.setPassword(null);
+            user.setId(user.getUserId().toString());
+            user.setChannel(WEB_CHANNEL);
+            user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        }
+        return user;
+    }
+
+    private void setPreferredCompany(User user) {
+        List<UserCompany> userCompanies = userDao.getUserCompanies(user.getUserId());
+        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findFirst().get();
+        user.setCompanyId(preferredCompany.getInttraCompanyId());
+        user.setNetworkParticipantId(preferredCompany.getNetworkParticipantId());
+        user.setLegacyUserId(preferredCompany.getLegacyUserId());
+    }
+
+    private User setUserEntitlementsAndRoles(User user) {
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(user.getNetworkParticipantId());
+        if (entitlements != null) {
+            user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+        }
+
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
+        if (userRoles != null) {
+            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+        }
+
+        return user;
+    }
+
+    public boolean checkOFACHit(User user, String requestingPrincipalId) {
+        try {
+            if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
+                tokenService.invalidateActiveOTTForUser(user.getUserId());
+                if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
+                    suspendUser(user.getLoginName());
+                }
+                UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+                if (null == userOfacStatus) {
+                    userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
+                            .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                            .ofacStatus(OfacStatusType.USER_REJECTED).lastModifiedBy(requestingPrincipalId).build());
+                } else {
+                    userOfacStatus.setOfacStatus(OfacStatusType.USER_REJECTED);
+                    userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                    userOfacStatus.setLastModifiedDateUtc(new Date());
+                    userDao.updateUserOfacStatus(userOfacStatus);
+                }
+                throw new WebApplicationException("User OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
+            } else {
+                UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+                if (null != userOfacStatus) {
+                    userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                    userOfacStatus.setLastModifiedDateUtc(new Date());
+                    if (USER_STATUS_SUSPENDED.equals(user.getUserStatus())) {
+                        userOfacStatus.setOfacStatus(OfacStatusType.USER_ACTIVATED);
+                        userDao.updateUserOfacStatus(userOfacStatus);
+                    } else if (USER_STATUS_STAGED.equals(user.getUserStatus())) {
+                        userOfacStatus.setOfacStatus(OfacStatusType.USER_STAGED);
+                        userDao.updateUserOfacStatus(userOfacStatus);
+                    }
+                }
+                return false;
+            }
+        } catch (MalformedURLException | RemoteException ex) {
+            UserOfacStatus userOfacStatus = userDao.getLatestUserOfacStatusForUserId(user.getUserId());
+            if (null != userOfacStatus) {
+                userOfacStatus.setLastModifiedBy(requestingPrincipalId);
+                userOfacStatus.setLastModifiedDateUtc(new Date());
+                userOfacStatus.setOfacStatus(OfacStatusType.OFAC_CHECK_ERROR);
+                userDao.updateUserOfacStatus(userOfacStatus);
+            } else {
+                userDao.addUserOfacStatus(UserOfacStatus.builder().userId(user.getUserId())
+                        .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                        .ofacStatus(OfacStatusType.OFAC_CHECK_ERROR).lastModifiedBy(requestingPrincipalId).build());
+            }
+            throw new WebApplicationException("User OFAC Check Error", Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public boolean validateCompanyForUser(Integer userId, Integer switchCompanyId) {
+        List<UserCompany> userCompanies = userDao.getUserCompanies(userId);
+        return userCompanies.stream().filter((userCompany -> userCompany.getInttraCompanyId().equals(switchCompanyId))).findAny().isPresent();
+    }
+
+    public User createInttraUser(User user) {
+        try {
+            if (!Strings.isNullOrEmpty(user.getPassword())) {
+                user.setPassword(cryptoLib.hash(user.getPassword()));
+            }
+            User newUser = userDao.addUser(user);
+            newUser.setEntitlements(entitlementsService.getEntitlementModules(String.valueOf(newUser.getCompanyId())));
+            return newUser;
+        } catch (PersistenceException pe) {
+            log.error("Persistence Error", pe);
+            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public Set<String> getRolesForMigratedUser(Integer companyId) {
+        List<String> migratedModules = getMigratedModulesForCompany(companyId);
+        Set<String> roles;
+
+        if ((migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) || (INTTRA_COMPANY_ID.equals(companyId))) {
+            List<String> companyFunctions = getUserCompanyFunctions(companyId);
+            if (companyFunctions != null && companyFunctions.size() > 0
+                    && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
+                roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_CPD_ROLE));
+            } else {
+                roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_RAC_ROLE));
+            }
+        } else {
+            roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
+        }
+
+        if (INTTRA_COMPANY_ID.equals(companyId)) {
+            roles.add(NETWORK_ADMIN_ROLE);
+            roles.add(SUDO_ADMIN_ROLE);
+        }
+
+        return roles;
+    }
+
+    public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
+        return userDao.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public void validateUserBeforeAdd(User user) {
+        if (Strings.isNullOrEmpty(user.getLoginName())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (checkLoginExists(user.getLoginName())) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwUserCreationError(user, MISSING_USER_NAME);
+        }
+
+        if (user.getCompanyId() == null || user.getCompanyId() == 0) {
+            throwUserCreationError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
+        }
+
+        if (!(emailValidator.validate(user.getLoginName()))) {
+            throwUserCreationError(user, LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        }
+
+        if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
+            throwUserCreationError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!(validateEmailAddress(user.getSecondaryEmailAddress()))) {
+                throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+
+    }
+
+    public void validateUserBeforeUpdate(User user) {
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwUserUpdateError(user, MISSING_USER_NAME);
+        }
+
+        if (!Strings.isNullOrEmpty(user.getEmailAddress())) {
+            if(!emailValidator.validate(user.getEmailAddress())){
+                throwUserUpdateError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!validateEmailAddress(user.getSecondaryEmailAddress())) {
+                throwUserUpdateError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+    }
+
+    public boolean validateEmailAddress(String emailAddress) {
+        return emailValidator.validate(emailAddress);
+    }
+
+    private void throwUserCreationError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Creation Failed : " + user, wae);
+        throw wae;
+    }
+
+    private void throwUserUpdateError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Update Failed : " + user, wae);
+        throw wae;
+    }
+
+    public boolean checkLoginExists(String loginName) {
+        if (Strings.isNullOrEmpty(loginName)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (userDao.getUserbyLogin(loginName) != null) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean validatePassword(String password) {
+        List<PasswordValidation> passwordValidations = passwordValidator.validatePassword(password);
+
+        AtomicBoolean validationSuccess = new AtomicBoolean(true);
+        passwordValidations.forEach(passwordValidation -> {
+            if (!passwordValidation.isValidationStatus()) {
+                validationSuccess.set(false);
+            }
+        });
+
+        return validationSuccess.get();
+    }
+
+    public void sendMigrationEmail(User newUser) {
+        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+        String landingPage = determineLandingPage(newUser);
+        String activationLink = activateLink + "?token=" + token.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+
+        emailSender.sendUserMigrationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                newUser.getEmailAddress(), activationLink, activateLinkExpiryDays + " days",
+                userMgmtCommEmailAddress);
+    }
+
+    public void sendActivationEmail(User newUser) {
+        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+        String landingPage = determineLandingPage(newUser);
+        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+
+        emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
+                userMgmtCommEmailAddress);
+    }
+
+    public void sendChangePwdConfEmail(User user) {
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+    }
+
+    public void sendMigrationConfirmationEmail(User user) {
+        emailSender.sendMigrationConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+    }
+
+    public List<UserRole> getConsolidatedRoleObjects(User user) {
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
+        if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
+            List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId(), user.getCompanyId());
+            userRoles.addAll(legacyRoles);
+        }
+        return userRoles;
+    }
+
+    public List<UserRole> getLegacyRoleObjects(User user) {
+        List<UserRole> legacyRoles = new ArrayList<>();
+        if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
+            legacyRoles.addAll(ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId(), user.getCompanyId()));
+        }
+        return legacyRoles;
+    }
+
+    public Set<String> getConsolidatedRoles(User user) {
+        Set<String> legacyRoles = getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
+        Set<String> allRoles = user.getRoles();
+        allRoles.addAll(legacyRoles);
+        return allRoles;
+    }
+
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+        List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
+        if (INTTRA_COMPANY_ID.equals(inttraCompanyId)) {
+            userCompanyFunctions.add("INTTRA");
+        }
+        return userCompanyFunctions;
+    }
+
+    private String determineLandingPage(User newUser) {
+        String landingPage = shipLandingPage;
+        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT) && (!newUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            landingPage = cfastLandingPage;
+        }
+        return landingPage;
+    }
+
+    public User validateUserLogin(String loginName, String password) {
+        User user = userDao.getUserForLogin(loginName);
+        validateLogin(loginName, password, user);
+
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        return setUserEntitlementsAndRoles(user);
+    }
+
+    public User validateLogin(String loginName, String password) {
+        return validateLogin(loginName, password, userDao.getUserbyLogin(loginName));
+    }
+
+    private User validateLogin(String loginName, String password, User user) {
+        if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
+            if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
+                    || (user.getLoginFailure() >= 10)) {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+            Boolean passwordMatch;
+            try {
+                 passwordMatch = cryptoLib.verifyHash(password, user.getPassword());
+            } catch (Exception e) {
+                log.error("Crypto Lib Exception", e);
+                throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+            }
+
+            if (passwordMatch) {
+                if (user.getLoginFailure() > 0) {
+                    resetLoginFailCounter(loginName);
+                }
+                return user;
+            } else {
+                incrementLoginFailCounterAndLockUser(loginName);
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+    public void setLastLogin(String loginName) {
+        userDao.updateLastLoginDate(loginName);
+    }
+
+    private void incrementLoginFailCounterAndLockUser (String loginName) {
+        userDao.incrementLoginFailCounterAndLockUser(loginName);
+    }
+
+    private void resetLoginFailCounter(String loginName) {
+        userDao.resetLoginFailCounter(loginName);
+    }
+
+    public void suspendUser(String loginName) {
+        User user = userDao.getUserbyLogin(loginName);
+        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userDao.suspendUser(loginName);
+    }
+
+    public void unsuspendUser(String loginName) {
+        User user = userDao.getUserbyLogin(loginName);
+        if (user.getUserStatus().equals(USER_STATUS_ACTIVE) ||
+                user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        userDao.unsuspendUser(loginName);
+    }
+
+    public void unlockUser(String loginName) {
+        userDao.unlockUser(loginName);
+    }
+
+    public void setPassword(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        userDao.setPassword(changePasswordRequest);
+    }
+
+    public void activateUser(ChangePasswordRequest changePasswordRequest) {
+        try {
+            changePasswordRequest.setNewPassword(cryptoLib.hash(changePasswordRequest.getNewPassword()));
+        } catch (Exception e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        userDao.setPasswordAndActivateUser(changePasswordRequest);
+    }
+
+    public UserCompany getCompanyName(Integer inttraCompanyId) {
+        return userDao.getCompanyName(inttraCompanyId);
+    }
+
+    public void deleteUser(Integer userId) {
+        userDao.deleteUser(userId);
+    }
+}

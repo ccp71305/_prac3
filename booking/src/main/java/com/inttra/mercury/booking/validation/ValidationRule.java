@@ -1,13 +1,11 @@
 package com.inttra.mercury.booking.validation;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import java.io.Serializable;
 import java.util.List;
 
-import com.inttra.mercury.booking.model.Input;
-
 @FunctionalInterface
-public interface ValidationRule extends Serializable {
-	
-	List<ValidationError> apply(Input input, ValidationContext validationContext) throws Exception;
-	
+@JsonSerialize(using = ValidationRuleSerializer.class)
+public interface ValidationRule<T> extends Serializable {
+    List<ValidationError> apply(T contract, ValidationContext validationContext) throws Exception;
 }

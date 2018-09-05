@@ -1,0 +1,22 @@
+{
+  "messageId": "bdd47662-aba9-4144-a09a-0a725223932b",
+  "workflowId": "63e23717-81c6-4fe1-a56d-a151cab87464",
+  "rootWorkflowId": "d2e158db-5ae4-4f28-ba0d-e11b7d29e003",
+  "parentWorkflowId": "d2e158db-5ae4-4f28-ba0d-e11b7d29e003",
+  "bucket": "inttra-int-workspace",
+  "fileName": "d2e158db-5ae4-4f28-ba0d-e11b7d29e003/6777bf66-3b91-4302-bc71-6c4e1bd392b5",
+  "component": "router",
+  "exitStatus": "success",
+  "timestamp": "2018-08-23 17:03:41.04",
+  "projections": {
+    "pickupFileName": "Rates_v1/20180823/carriers/CA2000/TEST_MAEU_123.9000000000000000000221319537.csv",
+    "formatId": "128",
+    "mftId": "CA2000",
+    "s3EventCreationTime": "2018-08-23 17:03:36.54",
+    "dispatcherStartRunTime": "2018-08-23 17:03:37.27",
+    "contextCode": "publishRate",
+    "integrationProfileId": "2",
+    "fileType": "Rates_v1",
+    "integrationProfileFormatId": "365"
+  }
+}

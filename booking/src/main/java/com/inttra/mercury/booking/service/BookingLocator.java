@@ -1,102 +1,205 @@
 package com.inttra.mercury.booking.service;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.util.MessageSupport;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-
-import com.inttra.mercury.booking.dao.BookingDao;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingAction;
-import com.inttra.mercury.booking.model.Input;
-import com.inttra.mercury.booking.util.MessageSupport;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Logic for deriving booking records from inputs.
  */
 @Singleton
 public class BookingLocator {
-	
-	private static final MessageSupport messages = new MessageSupport("BookingLocator");
-	
-	private BookingDao bookingDao;
-	
-	@Inject
-	public BookingLocator(BookingDao bookingDao) {
-		this.bookingDao = bookingDao;
-	}
 
-	public Booking findBySubmitterIdAndShipmentId(String submitterId, String shipmentId, Input input) throws Exception {
-		List<Booking> bookings = bookingDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId);
-		if (bookings.isEmpty()) {
-			return null;
-		}
-		else if (bookings.size() == 1) {
-			return bookings.get(0);
-		}
-		else {
-			List<Booking> active = bookings.stream().filter(x -> x.getState().isActive()).collect(Collectors.toList());
-			if (active.size() == 1) {
-				return active.get(0);
-			}
-			else {
-				// UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking Submitter company.
-				throw new IllegalStateException(messages.resolveMessage("UR-1", MessageSupport.newELContext("submitterId", submitterId, "input", input)));
-			}
-		}
-	}
-	
-	public Booking findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber, Input input) throws Exception {
-		List<Booking> bookings = bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
-		if (bookings.isEmpty()) {
-			return null;
-		}
-		else if (bookings.size() == 1) {
-			return bookings.get(0);
-		}
-		else {
-			// UR-3: The combination of Carrier ID and Booking Number must resolve to no more than one booking record.
-			throw new IllegalStateException(messages.resolveMessage("UR-2", MessageSupport.newELContext("carrierId", carrierId, "input", input)));
-		}
-	}
-	
-	/**
-	 * Gets the booking referenced by the supplied input and resolved carrier/submitter IDs, if present.
-	 */
-	public Booking getBooking(String carrierId, String submitterId, Input input) throws Exception {
+    static final String CODE_206084 = "206084";
+    static final String CODE_224002 = "224002";
+    static final String CODE_224160 = "224160";
+    static final String CODE_224003 = "224003";
+    static final String CODE_221005 = "221005";
+    
+    private static final MessageSupport messages = new MessageSupport("BookingLocator");
+    private BookingDetailDao bookingDetailDao;
 
-		String bookingId = input.getBookingId();
+    @Inject
+    public BookingLocator(BookingDetailDao bookingDetailDao) {
+        this.bookingDetailDao = bookingDetailDao;
+    }
 
-		if (bookingId != null) {
-			Optional<Booking> booking = bookingDao.findOne(bookingId);
-			if (booking.isPresent()) {
-				return booking.get();
-			}
-			else {
-				// UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
-				throw new IllegalArgumentException(messages.resolveMessage("UR-3", MessageSupport.newELContext("carrierId", carrierId, "submitterId", submitterId, "input", input)));
-			}
-		}
-		else if (BookingAction.CARRIER_ACTIONS.contains(input.getAction())) {
-			String carrierReferenceNumber = input.getCarrierReferenceNumber();
-			if (carrierId != null && carrierReferenceNumber != null) {
-				return findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber, input);
-			}
-			else {
-				return null;
-			}
-		}
-		else {
-			String shipmentId = input.getShipmentId();
-			if (submitterId != null && shipmentId != null) {
-				return findBySubmitterIdAndShipmentId(submitterId, shipmentId, input);
-			}
-			else {
-				return null;
-			}
-		}
-	}
-	
+    public Booking findByBookingId(String bookingId) {
+        List<BookingDetail> details = bookingDetailDao.findByBookingId(bookingId);
+        if (details.size() > 0) {
+            return new Booking(details);
+        } else {
+            return null;
+        }
+    }
+
+
+    public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
+
+        List<Booking> bookings = bookingDetailDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId)
+                .stream()
+                .collect(Collectors.groupingBy(x -> x.getBookingId()))
+                .values()
+                .stream()
+                .map(details -> new Booking(details))
+                .collect(Collectors.toList());
+
+        return bookings;
+
+    }
+
+    public List<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) {
+
+        List<Booking> bookings = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber)
+                .stream()
+                .collect(Collectors.groupingBy(x -> x.getBookingId()))
+                .values()
+                .stream()
+                .map(details -> new Booking(details))
+                .collect(Collectors.toList());
+
+        return bookings;
+
+    }
+
+    public List<Booking> findActiveBookingsByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) {
+        List<Booking> bookings = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber)
+            .stream()
+            .collect(Collectors.groupingBy(x -> x.getBookingId()))
+            .values()
+            .stream()
+            .map(details -> new Booking(details))
+            .filter(booking -> booking.calcState().isActive())
+            .collect(Collectors.toList());
+        return bookings;
+    }
+
+    public Booking findByInttraReferenceNumber(String inttraReferenceNumber) {
+        List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
+        if (details.size() > 0) {
+            return new Booking(details);
+        }
+        // UR-3: INTTRA Ref provided must reference a single booking assigned to the carrier.
+        throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
+                MessageSupport.newELContext("inttraReference", inttraReferenceNumber)),
+                null, null);
+    }
+
+    /**
+     * Gets the booking referenced by the supplied input and resolved carrier/submitter IDs, if
+     * present.
+     */
+    public Booking getBooking(String carrierId, String bookerId, Contract input) {
+
+        String inttraReference = input.getInttraReference();
+        
+        if (inttraReference != null) {
+        	// if INTTRA ref is provided, use it to unambigously locate the booking.
+        	// Fail if the supplied reference doesn't match an existing booking.
+            List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
+            if (details != null && details.size() > 0) {
+                return new Booking(details);
+            } else {
+                throw new BookingNotFoundException(CODE_206084, messages.resolveMessage(CODE_206084,
+                                MessageSupport.newELContext("inttraReference", inttraReference)),
+                        input, null);
+            }
+        } else if (BookingState.CARRIER_STATUSES.contains(input.getBookingStateValue())) {
+
+        	// TODO: need to revisit this once the specs for non-INTTRA are 
+        	// more fully developed; for now (8/2018) bookings w/o INTTRA ref are suppressed
+        	// by the BookingProcessorTask.
+        	
+        	// if no INTTRA ref is provided, and we're processing a carrier message, try to
+        	// locate a booking by the carrier reference number, or in the case of splits,
+        	// the original carrier reference number. Fail unless the supplied reference 
+        	// matches exactly one booking.
+        	
+            String carrierReferenceNumber = input.getCarrierReferenceNumber();
+            String originalCarrierReferenceNumber = input.calcCarrierSourceBookingNumber();
+            String carrierReferenceNumberToUse = Boolean.valueOf(input.isSplit()) ? originalCarrierReferenceNumber : carrierReferenceNumber;
+            if (carrierId != null && carrierReferenceNumberToUse != null) {
+                List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumberToUse);
+                if (bookings.isEmpty()) {
+                    return null;
+                } else if (bookings.size() == 1) { 
+                	return bookings.get(0);
+                } else {
+                    //the booking number provided must be checked when INTTRA Ref is not present.
+                    //If the booking number is active and used in another booking, then the transaction must be failed with 224002
+                    throw new ResolutionException(CODE_224002, messages.resolveMessage(
+                                    CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().getDisplayCode())),
+                            input, null);
+                }
+            } else {
+                if (BookingState.CONFIRM == input.getBookingStateValue()) {
+                    throw new ResolutionException(CODE_224160, messages.resolveMessage(
+                            CODE_224160, MessageSupport.newELContext()),
+                            input, null);                    
+                } else {
+                    throw new ResolutionException(CODE_224002, messages.resolveMessage(
+                            CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().getDisplayCode())),
+                            input, null);
+                }
+            }
+        } else {
+            String shipmentId = input.getShipmentId();
+            if (bookerId != null && shipmentId != null) {
+                List<Booking> bookings = findByBookerIdAndShipmentId(bookerId, shipmentId);
+
+                // Get only active bookings when shipmentId is provided.
+                bookings = bookings.stream()
+                        .filter(x -> x.calcState().isActive())
+                        .collect(Collectors.toList());
+
+                if (bookings.isEmpty()) {
+                    if (input.getBookingStateValue() == BookingState.REQUEST) {
+                        return null;
+                    } else {
+                        throw new BookingNotFoundException(CODE_221005, messages.resolveMessage(CODE_221005,
+                                MessageSupport.newELContext("action",
+                                        input.getBookingStateValue() == null ? "" : input.getBookingStateValue().getEmailTitle(),
+                                        "shipmentId", shipmentId)),
+                                input, null);
+                    }
+                } else {
+                    if (input.getBookingStateValue() == BookingState.REQUEST) {
+                        throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                                MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
+                    }
+                    if (bookings.size() == 1) {
+                        return bookings.get(0);
+                    } else {
+                        List<Booking> active = bookings.stream().filter(x -> x.calcState().isActive()).collect(Collectors.toList());
+                        if (active.size() == 1) {
+                            return active.get(0);
+                        } else {
+                            // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
+                            // Submitter company.
+                            throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                                    MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
+                        }
+                    }
+                }
+            } else {
+                if (BookingState.REQUEST == input.getBookingStateValue()) {
+                    return null;
+                } else {
+                    throw new ResolutionException(CODE_224003, messages.resolveMessage(
+                            CODE_224003, MessageSupport.newELContext()),
+                            input, null);
+                }
+            }
+        }
+    }
 }

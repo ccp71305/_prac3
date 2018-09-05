@@ -1,24 +1,16 @@
 package com.inttra.mercury.booking.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
-import lombok.Data;
-import lombok.NoArgsConstructor;
+public interface Party {
 
-@DynamoDBDocument
-@Data
-@NoArgsConstructor
-public class Party {
+	public PartyRole calcPartyRole();
 	
-	@DynamoDBTypeConvertedEnum
-	private PartyRole role;
-	
-	private String partyId;
-	
-	public Party(PartyRole role, String partyId) {
-		this.role = role;
-		this.partyId = partyId;
-	}
+    public String getPartyId();
 
+    public String getPartyAlias();
+
+    public String getPartyName();
+    
+    public String getPartyScac();
 }

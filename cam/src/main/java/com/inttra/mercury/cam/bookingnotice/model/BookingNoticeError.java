@@ -1,15 +1,14 @@
 package com.inttra.mercury.cam.bookingnotice.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
+@Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BookingNoticeError {
-    private int index;
-    private String code;
+    private String freightForwarderReference;
     private String message;
 }
 

@@ -5,15 +5,9 @@ import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
-import com.inttra.mercury.auth.persistence.mapper.aurora.ClientMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.auth.resources.AuthResource;
-import com.inttra.mercury.auth.resources.ClientResource;
-import com.inttra.mercury.auth.resources.UserResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
+import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
@@ -21,8 +15,13 @@ import com.inttra.mercury.configurationservice.persistence.aurora.UIConfiguratio
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
-import com.inttra.mercury.containertype.ContainerTypeResource;
+import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
+import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import com.inttra.mercury.dynamodb.DynamoTableCommand;
+import com.inttra.mercury.email.module.EmailSenderModule;
+import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
@@ -35,21 +34,26 @@ import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
+import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
+import com.inttra.mercury.hscode.resources.HSCodeResource;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
+import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
-import com.inttra.mercury.subscriptions.persistence.mapper.SubscriptionsMapper;
+import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
+import com.inttra.mercury.packagetype.resources.PackageTypeResource;
+import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
+import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
-import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.servlets.tasks.Task;
 
 import java.util.ArrayList;
@@ -79,17 +83,16 @@ public class NetworkServices {
                 LocationMapper.class,
                 GeographyMapper.class,
                 FormatMapper.class,
-                SubscriptionsMapper.class,
-                ClientMapper.class,
-                UserMapper.class,
-                TokenMapper.class,
-                EntitlementsMapper.class,
                 UIConfigurationMapper.class,
                 LocationAliasMapper.class,
                 ParticipantAliasMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class,
-                CountryToContinentMapper.class));
+                CountryToContinentMapper.class,
+                ContainerTypeMapper.class,
+                PackageTypeMapper.class,
+                PartnershipMapper.class,
+                HSCodeMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -101,18 +104,21 @@ public class NetworkServices {
                 IntegrationProfileResource.class,
                 IntegrationProfileFormatResource.class,
                 SubscriptionsResource.class,
-                ClientResource.class,
-                UserResource.class,
-                AuthResource.class,
                 TxTrackingResource.class,
+                MessageRegisterResource.class,
                 UIConfigurationResource.class,
                 LocationAliasResource.class,
                 ParticipantAliasResource.class,
                 ConnectionsResource.class,
                 CarrierServiceResource.class,
+                CarrierServiceAutocompleteResource.class,
                 ContainerTypeResource.class,
                 TradeLaneResource.class,
-                CountryContinentResource.class));
+                CountryContinentResource.class,
+                PackageTypeResource.class,
+                PartnershipResource.class,
+                HSCodeResource.class,
+                BlacklistEmailResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -121,17 +127,16 @@ public class NetworkServices {
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
+                .command(new DynamoTableCommand())
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
-                .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
-                )
-                .bundle(new AssetsBundle("/auth/login", "/login", "login.html"))
+                .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 
         server.run(args);
     }
-
 }

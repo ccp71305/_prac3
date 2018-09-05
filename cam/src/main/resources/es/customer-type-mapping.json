@@ -1,0 +1,104 @@
+{
+  "customer": {
+    "properties": {
+      "customerKey": {
+        "type": "keyword"
+      },
+      "parentCustomerKey": {
+        "type": "keyword"
+      },
+      "parentCustomerName": {
+        "type": "text",
+        "index": false
+      },
+      "name": {
+        "type": "text",
+        "analyzer": "customer_analyzer",
+        "fields": {
+          "prefix": {
+            "type": "text",
+            "analyzer": "autocomplete",
+            "search_analyzer": "customer_analyzer"
+          },
+          "first_letter": {
+            "type": "text",
+            "analyzer": "first_letter_analyzer",
+            "search_analyzer": "first_letter_analyzer",
+            "fielddata": true
+          }
+        }
+      },
+      "alias": {
+        "type": "text",
+        "analyzer": "customer_analyzer",
+        "search_analyzer": "customer_analyzer",
+        "fields": {
+          "prefix": {
+            "type": "text",
+            "analyzer": "autocomplete",
+            "search_analyzer": "customer_analyzer"
+          }
+        }
+      },
+      "address": {
+        "properties": {
+          "city": {
+            "type": "text",
+            "index": false
+          },
+          "country": {
+            "type": "text",
+            "index": false
+          },
+          "street1": {
+            "type": "text",
+            "index": false
+          },
+          "street2": {
+            "type": "text",
+            "index": false
+          },
+          "subdivision": {
+            "type": "text",
+            "index": false
+          }
+        }
+      },
+      "audit": {
+        "properties": {
+          "createdBy": {
+            "type": "text"
+          },
+          "createdDateUtc": {
+            "type": "date",
+            "format": "date_hour_minute_second"
+          },
+          "lastModifiedBy": {
+            "type": "text"
+          },
+          "lastModifiedDateUtc": {
+            "type": "date",
+            "format": "date_hour_minute_second"
+          }
+        }
+      },
+      "globalManagingParticipantId": {
+        "type": "long"
+      },
+      "globalParent": {
+        "type": "boolean"
+      },
+      "managingParticipantId": {
+        "type": "long"
+      },
+      "managingParticipantName": {
+        "type": "text",
+        "index": false
+      },
+      "version": {
+        "type": "long",
+        "index": false
+      }
+    }
+  }
+}

@@ -30,9 +30,15 @@ public class Geography implements Searchable {
 
     private String locationName;
 
+    private String subdivisionCode;
+
     private String subdivisionName;
 
     private int countryId;
+
+    private Continent continent;
+
+    private String countryCode;
 
     private String countryName;
 
@@ -45,6 +51,8 @@ public class Geography implements Searchable {
     private List<Aka> aka;
 
     private List<LocationFunction> functions;
+
+    private List<Geography> portsOfEquivalence;
 
     @JsonIgnore
     public String getSearchString() {

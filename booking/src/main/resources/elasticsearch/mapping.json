@@ -1,0 +1,515 @@
+{
+    "properties" : {
+	"expiresOn" : {
+	    "type" : "date"
+	},
+	"companyIds" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"createdDateUtc" : {
+	    "type" : "date"
+	},
+	"lastModifiedDateUtc" : {
+	    "type" : "date"
+	},
+	"state" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"bookerName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"shipperName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"forwarderName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"consigneeName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"contractPartyName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"carrierName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"inttraReferenceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"carrierReferenceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"contractNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"shipperReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"forwarderReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"purchaseOrderNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"billOfLadingNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"tariffNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"contractPartyReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"consigneeReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"placeOfCarrierReceipt" : {
+	    "type" : "nested",
+	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		}
+	    }
+	},
+	"placeOfCarrierReceiptEstimatedDepartureDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"firstLegCutoffDate" : {
+	    "type" : "date"
+	},
+	"firstLegCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"firstLegCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"firstLegCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"portOfLoad" : {
+	    "type" : "nested",
+	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		}
+	    }
+	},
+	"portOfLoadEstimatedDepartureDate" : {
+	    "type" : "date"
+	},
+	"portOfLoadEstimatedDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEstimatedDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"portOfLoadEarliestDepartureDate" : {
+	    "type" : "date"
+	},
+	"portOfLoadEarliestDepartureDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEarliestDepartureDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"mainCarriageCutoffDate" : {
+	    "type" : "date"
+	},
+	"mainCarriageCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"mainCarriageCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"mainCarriageCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"mainCarriageVesselName" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"mainCarriageConveyanceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"firstLegVesselName" : {
+	    "type" : "text",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"firstLegConveyanceNumber" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDelivery" : {
+	    "type" : "nested",
+	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		}
+	    }
+	},
+	"placeOfCarrierDeliveryEstimatedArrivalDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDate" : {
+	    "type" : "date"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"shipmentId" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"parentInttraReferenceNumber" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"childInttraReferenceNumbers" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"lastModifiedBy" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"vgmCutoffDate" : {
+	    "type" : "date"
+	},
+	"vgmCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"vgmCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"vgmCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"documentationCutoffDate" : {
+	    "type" : "date"
+	},
+	"documentationCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"documentationCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"documentationCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"fullContainerDropoffLocation" : {
+	    "type" : "text",
+	    "copy_to" : "simple",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	},
+	"numContainers" : {
+	    "type" : "integer"
+	},
+	"fullContainerDropoffLocationCutoffDate" : {
+	    "type" : "date"
+	},
+	"fullContainerDropoffLocationCutoffDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"fullContainerDropoffLocationCutoffDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"containerTypes" : {
+	    "type" : "keyword"
+	},
+	"carrierScac" : {
+	    "type" : "keyword",
+	    "copy_to" : "simple"
+	},
+	"carrierIdAndName" : {
+	    "type" : "keyword"
+	},
+	"carrierId" : {
+	    "type" : "keyword"
+	},
+	"channel" : {
+	    "type" : "keyword"
+	},
+	"createdByAndFullName" : {
+	    "type" : "keyword"
+	},
+	"createdBy" : {
+	    "type" : "keyword"
+	},
+	"portOfDischarge" : {
+	    "type" : "nested",
+	    "properties" : {
+		"city" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationIdentifierType" : {
+		    "type" : "keyword"
+		},
+		"identifierValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"locationResolvedAlias" : {
+		    "type" : "keyword"
+		},
+		"locationSystemLiteral" : {
+		    "type" : "text",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"locationType" : {
+		    "type" : "keyword"
+		},
+		"subdivision" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		},
+		"countryCodeType" : {
+		    "type" : "keyword"
+		},
+		"countryCodeValue" : {
+		    "type" : "keyword",
+		    "copy_to" : "simple"
+		},
+		"countryName" : {
+		    "type" : "text",
+		    "copy_to" : "simple",
+		    "analyzer" : "text_field_analyzer",
+		    "search_analyzer" : "text_search_analyzer"
+		}
+	    }
+	},
+	"portOfDischargeEstimatedArrivalDate" : {
+	    "type" : "date"
+	},
+	"portOfDischargeEstimatedArrivalDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeEstimatedArrivalDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"portOfDischargeLatestDeliveryDate" : {
+	    "type" : "date"
+	},
+	"portOfDischargeLatestDeliveryDateAsSubmitted" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeLatestDeliveryDateAsSubmittedFormat" : {
+	    "type" : "keyword"
+	},
+	"portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent" : {
+	    "type" : "boolean"
+	},
+	"simple" : {
+	    "type" : "text",
+	    "analyzer" : "text_field_analyzer",
+	    "search_analyzer" : "text_search_analyzer"
+	}	
+    }
+}

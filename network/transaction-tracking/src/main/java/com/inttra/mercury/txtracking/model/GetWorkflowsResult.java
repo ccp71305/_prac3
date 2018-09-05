@@ -10,6 +10,6 @@ import java.util.List;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetWorkflowsResult {
-    List<WorkflowSummary> workflows;
+    private int total;
+    private List workflows;
 }
-

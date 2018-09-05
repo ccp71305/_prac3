@@ -1,56 +1,478 @@
 package com.inttra.mercury.booking;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Scanner;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
+import com.inttra.mercury.booking.model.Common.Types.VolumeType;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
 public final class TestSupport {
 
-	private static final Random random = new Random();
+	public static final Map<String, String> LATIN_1_ACCENTED = CollectionSupport.map(
+			"\u00C0","A",
+			"\u00C1","A",
+			"\u00C2","A",
+			"\u00C3","A",
+			"\u00C4","A",
+			"\u00C5","A",
+			"\u00C6","AE",
+			"\u00C7","C",
+			"\u00C8","E",
+			"\u00C9","E",
+			"\u00CA","E",
+			"\u00CB","E",
+			"\u00CC","I",
+			"\u00CD","I",
+			"\u00CE","I",
+			"\u00CF","I",
+			"\u00D1","N",
+			"\u00D2","O",
+			"\u00D3","O",
+			"\u00D4","O",
+			"\u00D5","O",
+			"\u00D6","O",
+			"\u00D8","O",
+			"\u00D9","U",
+			"\u00DA","U",
+			"\u00DB","U",
+			"\u00DC","U",
+			"\u00DD","Y",
+			"\u00DF","SS",
+			"\u00E0","a",
+			"\u00E1","a",
+			"\u00E2","a",
+			"\u00E3","a",
+			"\u00E4","a",
+			"\u00E5","a",
+			"\u00E6","a",
+			"\u00E7","c",
+			"\u00E8","e",
+			"\u00E9","e",
+			"\u00EA","e",
+			"\u00EB","e",
+			"\u00EC","i",
+			"\u00ED","i",
+			"\u00EE","i",
+			"\u00EF","i",
+			"\u00F0","o",
+			"\u00F1","n",
+			"\u00F2","o",
+			"\u00F3","o",
+			"\u00F4","o",
+			"\u00F5","o",
+			"\u00F6","o",
+			"\u00F8","o",
+			"\u00F9","u",
+			"\u00FA","u",
+			"\u00FB","u",
+			"\u00FC","u",
+			"\u00FD","y",
+			"\u00FF","y");
+    
+	public static final String ALPHABET =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	
-	private static final ObjectMapper om = JsonSupport.newObjectMapper();
+	public static final String ALPHABET_WITH_LATIN_1_ACCENTED = ALPHABET + 
+    		LATIN_1_ACCENTED.keySet().stream().collect(Collectors.joining());
 	
-	public static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final Random random = new Random();
+    
+    private static final String DATE_FORMAT = "uuuuMMdd";
+    private static final String DATE_FORMAT_DISPLAY = "dd-MMM-yyyy";
 
-	public static final String genRandomString(String prefix) {
-		return genRandomString(prefix, 5 + random.nextInt(5));
-	}
-	
-	public static final String genRandomString(String prefix, int numChars) {
-		StringBuilder sb = new StringBuilder(prefix);
-		for (int i = 0, alen = ALPHABET.length(); i < numChars; i++) {
-			sb.append(ALPHABET.charAt(random.nextInt(alen)));
+    public static final String genRandomString(String prefix) {
+        return genRandomString(prefix, 5 + random.nextInt(5));
+    }
+    
+    public static final String genRandomString(String prefix, int numChars) {
+    	return genRandomString(prefix, numChars, ALPHABET);
+    }
+
+    public static final String genRandomString(String prefix, int numChars, String alphabet) {
+        StringBuilder sb = new StringBuilder(prefix);
+        for (int i = 0, alen = alphabet.length(); i < numChars; i++) {
+            sb.append(alphabet.charAt(random.nextInt(alen)));
+        }
+        return sb.toString();
+    }
+
+    /** Generate a string of random words separated by a space. */
+    public static final String genRandomSentence() {
+        StringBuilder sb = new StringBuilder();
+        int numWords = 5 + random.nextInt(25);
+        for (int i = 0; i < numWords; i++) {
+            sb.append(genRandomString(""));
+            if (i < numWords - 1) {
+                sb.append(" ");
+            } else {
+                sb.append(". ");
+            }
+        }
+        return sb.toString();
+    }
+    
+    public static final int genRandomInt(int min, int max) {
+    	return random.nextInt((max - min) + 1) + min;
+    }
+    
+    public static final double genRandomDouble() {
+    	return random.nextDouble();
+    }
+
+    public static final InputStream getResource(String resource) {
+        return TestSupport.class.getClassLoader().getResourceAsStream(resource);
+    }
+
+	@SuppressWarnings("resource")
+	public static final String getResourceAsString(String resource) throws IOException {
+		try (InputStream inputStream = TestSupport.class.getClassLoader().getResourceAsStream(resource); 
+				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+			return scanner.hasNext() ? scanner.next() : "";
 		}
-		return sb.toString();
 	}
 
-	/**
-	 * Generate a string of random words separated by a space.
-	 */
-	public static final String genRandomSentence() {
-		StringBuilder sb = new StringBuilder();
-		int numWords = 5 + random.nextInt(25);
-		for (int i = 0; i < numWords; i++) {
-			sb.append(genRandomString(""));
-			if (i < numWords - 1) {
-				sb.append(" ");
-			}
-			else {
-				sb.append(". ");
-			}
-		}
-		return sb.toString();
-	}
-	
-	public static final InputStream getResource(String resource) throws Exception {
-		return TestSupport.class.getClassLoader().getResourceAsStream(resource);
-	}
-	
-	public static final <E> E getJsonResource(String resource, Class<E> clazz) throws Exception {
-		return om.readValue(getResource(resource), clazz);
+    public static final <E> E getJsonResource(String resource, Class<E> clazz) throws IOException {
+    	return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
+    }
+
+    public static <E> E getRandomEnumValue(Class<E> enumObj) {
+        return enumObj.getEnumConstants()[new Random().nextInt(enumObj.getEnumConstants().length)];
+    }
+
+    public static final Integer getRandomNumber() {
+        return new Random().nextInt(10000);
+    }
+
+    public static final Double getRandomDoubleValue() {
+        return new Random().nextDouble() * 1000;
+    }
+
+    public static final Weight genRandomWeight() {
+        return new Weight(
+            getRandomEnumValue(WeightType.class),
+            TestSupport.getRandomDoubleValue().toString());
+    }
+
+    public static final Volume genRandomVolume() {
+        return new Volume(
+            getRandomEnumValue(VolumeType.class),
+                TestSupport.getRandomDoubleValue().toString());
+    }
+
+    public static final Temperature genRandomTemperature() {
+        return new Temperature(
+            getRandomEnumValue(TemperatureType.class),
+                TestSupport.getRandomDoubleValue());
+    }
+
+    public static final AirFlow genRandomAirFlowValue() {
+        return new AirFlow(
+            getRandomEnumValue(AirFlowType.class),
+                TestSupport.getRandomDoubleValue());
+    }
+
+    public static final HumidityPercentage genRandomHumidityPercentage() {
+        return new HumidityPercentage(
+            getRandomEnumValue(HumidityPercentageType.class),
+                TestSupport.getRandomDoubleValue());
+    }
+
+    /** Generate a Object for a given class */
+    public static Object getObject(Class objectClass) throws Exception {
+
+        Method setMethod;
+        String setMethodName;
+        Object resultObj = null;
+        Object object = null;
+        String fieldName = "";
+
+        try {
+            if (isClassPrimitiveOrEnum(objectClass) ) {
+                resultObj = getData(objectClass, "");
+                return resultObj;
+            } else {
+                object = objectClass.getConstructor().newInstance();
+                List<Field> allFields = new ArrayList<Field>();
+                for (Field field : getAllFields(allFields, objectClass)) {
+                    setMethodName = getSetMethodName(field.getName());
+                    setMethod = objectClass.getMethod(setMethodName, field.getType());
+                    fieldName = field.getName();
+
+                    try {
+                        if (isClassPrimitiveOrEnum(field.getType())) {
+                            resultObj = getData(field.getType(), field.getName());
+                        } else if (field.getType().equals(List.class)) {
+                            resultObj = getListObject(field);
+                        } else if (field.getType().getName().contains("com.inttra.mercury.booking.model")) {
+                            resultObj = getObject(field.getType());
+                        }
+
+                    } catch (Exception ex) {
+                        System.out.println("Error1: " + ex.getMessage());
+                    }
+                    setMethod.invoke(object, resultObj);
+                }
+            }
+        } catch (Exception ex) {
+            System.out.println("Error2: " + fieldName + " : " + ex.getMessage());
+        }
+
+        return object;
+    }
+
+    private static boolean isClassPrimitiveOrEnum(Class className){
+        return (className.isPrimitive() || className.isEnum()
+            || className.getTypeName().equalsIgnoreCase(Integer.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(String.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(BigDecimal.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(BigInteger.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(Double.class.getTypeName())
+            || className.getTypeName().equalsIgnoreCase(Boolean.class.getTypeName()));
+    }
+
+
+
+    private static List<Field> getAllFields(List<Field> fields, Class<?> type) {
+        fields.addAll(Arrays.asList(type.getDeclaredFields()));
+
+        if (type.getSuperclass() != null) {
+            getAllFields(fields, type.getSuperclass());
+        }
+
+        return fields;
+    }
+
+    private static Object getData(Class classObject, String fieldName) {
+        Object resultObj = null;
+        if (classObject.equals(String.class)) {
+            if (fieldName.toLowerCase().contains("datevalue")) {
+                DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
+                java.util.Date date = new Date();
+                resultObj = dateFormat.format(date).toString();
+            } else {
+                resultObj = TestSupport.genRandomString(fieldName.toUpperCase() + "_");
+            }
+        } else if (classObject.isEnum()) {
+            resultObj = TestSupport.getRandomEnumValue(classObject);
+        } else if (classObject.getTypeName().equalsIgnoreCase(String.class.getTypeName())) {
+            resultObj = TestSupport.getRandomNumber();
+        } else if (classObject.getTypeName().equalsIgnoreCase(BigInteger.class.getTypeName())) {
+            resultObj = BigInteger.valueOf(TestSupport.getRandomNumber());
+        } else if (classObject.getTypeName().equalsIgnoreCase(BigDecimal.class.getTypeName())) {
+            resultObj = BigDecimal.valueOf(TestSupport.getRandomDoubleValue());
+        } else if (classObject.getTypeName().equalsIgnoreCase(Long.class.getSimpleName())) {
+            resultObj = Long.valueOf(TestSupport.getRandomNumber());
+        } else if (classObject.getTypeName().equalsIgnoreCase(Double.class.getSimpleName())) {
+            resultObj = TestSupport.getRandomDoubleValue();
+        } else if (classObject.getTypeName().equalsIgnoreCase(Boolean.class.getSimpleName())) {
+        resultObj = true;
+        } else if (classObject.equals(List.class)) {
+            resultObj = null;
+        } else if (classObject.getName().contains("com.inttra.mercury.booking.model")) {
+            resultObj = null;
+        }
+
+        return resultObj;
+    }
+
+    private static Object getListObject(Field field) throws Exception {
+        ParameterizedType pt = (ParameterizedType) field.getGenericType();
+        Type type = pt.getActualTypeArguments()[0];
+        Class clazz = Class.forName("java.util.ArrayList");
+        Object result = clazz.newInstance();
+        Method addMethod = result.getClass().getMethod("add", Object.class);
+
+        addMethod.invoke(result, getObject(Class.forName(type.getTypeName())));
+        addMethod.invoke(result, getObject(Class.forName(type.getTypeName())));
+
+        return result;
+    }
+
+    private static String getSetMethodName(String fieldName) {
+        return "set"
+            + fieldName.substring(0, 1).toUpperCase()
+            + fieldName.substring(1, fieldName.length());
+    }
+
+	public static final List<String> genRandomStrings(String prefix, int num) {
+		return IntStream.range(0, num).mapToObj(x -> genRandomString(prefix)).collect(Collectors.toList());
 	}
 
+	public static final User genRandomUser(int companyId, String... role) {
+		User user = new User();
+		user.setUserId(genRandomInt(1500,30000));
+		user.setCompanyId(companyId);
+		user.setFirstName(genRandomString("FIRST_"));
+		user.setSurName(genRandomString("LAST_"));
+		user.setUserId(genRandomInt(10000,20000));
+		user.setId(String.valueOf(user.getUserId()));
+		user.setLoginName(TestSupport.genRandomString("USER_"));
+		user.setRoles(Arrays.stream(role).collect(Collectors.toSet()));
+		user.setChannel(String.valueOf(Channel.WEB));
+		return user;
+	}
+	
+	public static final Client genRandomClient(int companyId, String... role) {
+		Client client = new Client();
+		client.setClientId(genRandomString("CLIENT_"));
+		client.setClientName(client.getClientId());
+		client.setId(client.getClientId());
+		client.setRoles(Arrays.stream(role).collect(Collectors.toSet()));
+		return client;
+	}
+	
+    public static final Geography genRandomGeography(String prefix) {
+    	Geography geography = new Geography();
+    	geography.setCountryId(TestSupport.genRandomInt(10000,20000));
+    	geography.setCountryName(TestSupport.genRandomString(prefix + "COUNTRY_"));
+    	geography.setLocationId(TestSupport.genRandomInt(30000,40000));
+    	geography.setLocationName(TestSupport.genRandomString(prefix + "LOCATION_"));
+    	geography.setSubdivisionName(TestSupport.genRandomString(prefix + "SUBDIVISION_"));
+    	geography.setUnLocode(TestSupport.genRandomString(prefix + "UNLOCODE_"));
+    	return geography;
+    }
+    
+    public static final Country genRandomCountry(String prefix, Geography geography) {
+    	Country country = new Country();
+    	country.setId(TestSupport.genRandomInt(50000,60000));
+    	List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
+    	identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
+    			TestSupport.genRandomString(prefix + "_COUNTRY_IDENTIFIER_"), 
+    			CountryIdentifierType.ISOAlpha2));
+    	country.setIdentifiers(identifiers);
+    	country.setStandardName(TestSupport.genRandomString(prefix + "_STANDARD_NAME_"));
+    	country.setStatus("ACTIVE");
+    	return country;
+    }
+
+    public static final Country genRandomCountry() {
+        Country country = new Country();
+        country.setId(TestSupport.genRandomInt(50000,60000));
+        List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
+        identifiers.add(new CountryIdentifier(TestSupport.genRandomInt(70000, 80000),
+            TestSupport.genRandomString(TestSupport.genRandomString("ID_", 2)),
+            CountryIdentifierType.ISOAlpha2));
+        country.setIdentifiers(identifiers);
+        country.setStandardName(TestSupport.genRandomString("NAME_"));
+        country.setStatus("ACTIVE");
+        return country;
+    }
+
+    public static final Location genRandomLocation(LocationType locationType) {
+        return Location.builder().identifierValue(genRandomString("ID_")).identifierType(LocationIdentifierType.UNLOC)
+            .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                .countryCodeType(CountryCodeType.ISO).countryCodeValue("US").build())
+            .locationType(locationType).city(genRandomString("CITY_")).build();
+    }
+
+    public static final LocationAdditionalInfo genRandomEnrichedLocation(LocationType locationType, String identifierValue) {
+    	LocationAdditionalInfo location = new LocationAdditionalInfo();
+    	location.setIdentifierValue(identifierValue);
+    	location.setLocationType(locationType);
+    	Geography geography = genRandomGeography(identifierValue + "_GEOGRAPHY_");
+    	location.setGeography(geography);
+    	Country country = genRandomCountry(identifierValue + "_LOCATION_", geography);
+    	location.setCountry(country);
+    	location.setCountryIdentifierValue(country.getIdentifiers().get(0).getValue());
+    	return location;
+    }
+
+    public static String getSystemDate(){
+        return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String getFormattedSystemDate(){
+        return LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT_DISPLAY));
+    }
+
+    public static String getFutureDate(){
+        return LocalDate.now().plusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String formatDate(LocalDate localDate) {
+        return localDate.format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static String getPastDate(){
+        return LocalDate.now().minusDays(410).format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+    }
+
+    public static final LocationDate genRandomLocationDate(com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType locationDateType, 
+    		com.inttra.mercury.booking.model.Common.Types.DateFormat dateFormat) {
+    	LocalDateTime localDateTime = LocalDateTime.now().plusDays(TestSupport.genRandomInt(-30, 30));
+    	return new LocationDate(locationDateType, dateFormat.toString(localDateTime), dateFormat);
+    }
+
+    public static TransactionParty getTestTransactionParty() {
+        return TransactionParty.builder()
+            .partyINTTRACompanyId(TestSupport.genRandomString("ID_"))
+            .partyRole(PartyRole.values()[0].toString())
+            .partyName1(TestSupport.genRandomString("PN_"))
+            .build();
+    }
+
+    public static Equipment getTestEquipment(){
+        EquipmentSizeCode equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeType(EquipmentSizeCodeType.ISO.toString())
+            .sizeCodeValue("22BO").build();
+        return Equipment.builder().equipmentSizeCode(equipmentSizeCode).identifierValue("HLCU7645231").count(1).build();
+    }
+    
+    public static final Audit genRandomAudit(OffsetDateTime now) {
+        Audit a = new Audit();
+        a.setCreatedById(TestSupport.genRandomString("CREATED_BY_ID_"));
+        a.setCreatedBy(TestSupport.genRandomString("CREATED_BY_"));
+        a.setCreatedDateUtc(now);
+        return a;
+    }
 
 }

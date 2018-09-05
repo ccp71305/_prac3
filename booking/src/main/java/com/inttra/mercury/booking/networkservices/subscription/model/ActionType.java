@@ -1,0 +1,7 @@
+package com.inttra.mercury.booking.networkservices.subscription.model;
+
+public enum ActionType {
+    EMAIL,
+    EDI,
+    ERROR_EMAIL;
+}

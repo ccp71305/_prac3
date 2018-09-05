@@ -1,125 +1,135 @@
 package com.inttra.mercury.cam.contract.upload;
 
-import com.google.common.collect.ImmutableMap;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
-import com.inttra.mercury.cam.contract.ContractTestFixture;
-import com.inttra.mercury.cam.core.model.Alias;
-import com.inttra.mercury.cam.core.model.NetworkParticipant;
-import org.glassfish.jersey.media.multipart.FormDataBodyPart;
-import org.glassfish.jersey.media.multipart.FormDataMultiPart;
+import com.inttra.mercury.cam.TestDataContext;
+import com.inttra.mercury.cam.contract.resources.ContractImportResource;
+import com.inttra.mercury.cam.core.SocketUtils;
+import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.excel.ImportResult;
+import io.dropwizard.auth.AuthValueFactoryProvider;
+import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
+import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.MediaType;
-import java.io.InputStream;
 import java.util.Optional;
 
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
+import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
+import static com.inttra.mercury.cam.TestUtil.toJson;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
-public class ContractImportFunctionalTest extends ContractTestFixture {
+public class ContractImportFunctionalTest extends TestDataContext {
     @Before
     public void setUp() throws Exception {
         super.setUp();
-        NetworkParticipant maerskCarrier = new NetworkParticipant();
-        maerskCarrier.setId(120);
-        maerskCarrier.setName("Maersk Line");
-        given(networkParticipantClientMock.findNetworkParticipantByScac("MAEU"))
-                .willReturn(Optional.of(maerskCarrier));
 
-        NetworkParticipant cmaCarrier = new NetworkParticipant();
-        cmaCarrier.setId(125);
-        cmaCarrier.setName("CMA Line");
-        given(networkParticipantClientMock.findNetworkParticipantByScac("CMDU"))
-                .willReturn(Optional.of(cmaCarrier));
+        Customer customer = Customer.builder()
+                .alias("ACCOUNTALIAS1")
+                .globalManagingParticipantId(190)
+                .managingParticipantId(190)
+                .build();
+        customerDao.save(customer);
 
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("carrier"), anyList()))
-                .willReturn(ImmutableMap.of(120, true, 125, true));
+        customer = Customer.builder()
+                .alias("ACCOUNTALIAS2")
+                .globalManagingParticipantId(190)
+                .managingParticipantId(190)
+                .build();
+        customerDao.save(customer);
 
-        Alias alias = new Alias();
-        alias.setAlias("Nike Global");
-        alias.setRefId(365);
-        given(networkParticipantClientMock.findAlias("Nike Global", GLOBAL_PARTICIPANT_ID))
-                .willReturn(Optional.of(alias));
-
-        given(networkParticipantClientMock.verifyConnectionBetweenParticipants(eq(GLOBAL_PARTICIPANT_ID), eq("customer"), anyList()))
-                .willReturn(ImmutableMap.of(365, true));
-
-        NetworkParticipant account = new NetworkParticipant();
-        account.setId(365);
-        account.setName("Nike Inc.");
-        given(networkParticipantClientMock.getNetworkParticipantById(365))
-                .willReturn(Optional.of(account));
+        customer = Customer.builder()
+                .alias("ACCOUNTALIAS3")
+                .globalManagingParticipantId(190)
+                .managingParticipantId(190)
+                .build();
+        customerDao.save(customer);
     }
 
+    @Rule
+    public final ResourceTestRule resources = ResourceTestRule.builder()
+            .setTestContainerFactory(SocketUtils.createTestContainerFactory())
+            .addProvider(new AuthValueFactoryProvider.Binder<>(User.class))
+            .addProvider(new OAuthCredentialAuthFilter.Builder<User>()
+                    .setAuthenticator(credentials -> Optional.of(user))
+                    .setPrefix("Bearer")
+                    .buildAuthFilter())
+            .addResource(injector.getInstance(ContractImportResource.class))
+            .build();
+
     @Test
-    public void shouldImportContracts() throws Exception {
-        // given
-        String fileName = "success_template.txt";
-        InputStream fileStream = getClass().getResourceAsStream(fileName);
-        final FormDataMultiPart multiPart = new FormDataMultiPart();
-        multiPart.bodyPart(new FormDataBodyPart("file", fileStream, MediaType.APPLICATION_OCTET_STREAM_TYPE));
-        String expectedResponse = readFile("success_response.json", getClass());
+    public void shouldImportValidContracts() throws Exception {
+        //given
+
+        String request = readFile("success_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("success_contracts_template_response.json", getClass());
 
         //when
-        HttpResponse response = executeRequest(() -> resources
-                .target("/contracts/import").request()
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
                 .header("Authorization", "Bearer TOKEN")
-                .post(Entity.entity(multiPart, MediaType.MULTIPART_FORM_DATA)));
+                .post(Entity.json(request)));
 
         //then
-        verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
-        verify(networkParticipantClientMock).findAlias("Nike Global", GLOBAL_PARTICIPANT_ID);
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(response.getBody()).isEqualTo(expectedResponse);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     @Test
-    public void shouldFailInvalidImportData() throws Exception {
-        // given
-        String fileName = "fail_template.txt";
-        InputStream fileStream = getClass().getResourceAsStream(fileName);
-        final FormDataMultiPart multiPart = new FormDataMultiPart();
-        multiPart.bodyPart(new FormDataBodyPart("file", fileStream, MediaType.APPLICATION_OCTET_STREAM_TYPE));
-        String expectedResponse = readFile("fail_response.json", getClass());
+    public void shouldNotImportInvalidContracts() throws Exception {
+        //given
+        String request = readFile("fail_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("fail_contracts_template_response.json", getClass());
 
         //when
-        HttpResponse response = executeRequest(() -> resources
-                .target("/contracts/import").request()
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
                 .header("Authorization", "Bearer TOKEN")
-                .post(Entity.entity(multiPart, MediaType.MULTIPART_FORM_DATA)));
+                .post(Entity.json(request)));
 
         //then
-        verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
         assertThat(response.getStatus()).isEqualTo(422);
-        assertThat(response.getBody()).isEqualTo(expectedResponse);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 
     @Test
-    public void shouldFailImportAmbiguousData() throws Exception {
-        // given
-        String fileName = "ambiguous_data_template.txt";
-        InputStream fileStream = getClass().getResourceAsStream(fileName);
-        final FormDataMultiPart multiPart = new FormDataMultiPart();
-        multiPart.bodyPart(new FormDataBodyPart("file", fileStream, MediaType.APPLICATION_OCTET_STREAM_TYPE));
-        String expectedResponse = readFile("ambiguous_data_response.json", getClass());
+    public void shouldNotImportAlreadyExistingContracts() throws Exception {
+        //given
+        String request = readFile("success_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("fail_already_exists_contracts_template_response.json", getClass());
 
         //when
-        HttpResponse response = executeRequest(() -> resources
-                .target("/contracts/import").request()
+        executeRequest(() -> resources.target("/contracts/import").request()
                 .header("Authorization", "Bearer TOKEN")
-                .post(Entity.entity(multiPart, MediaType.MULTIPART_FORM_DATA)));
+                .post(Entity.json(request)));
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
 
         //then
-        verify(networkParticipantClientMock).findNetworkParticipantByScac("MAEU");
-        verify(networkParticipantClientMock).findNetworkParticipantByScac("CMDU");
         assertThat(response.getStatus()).isEqualTo(422);
-        assertThat(response.getBody()).isEqualTo(expectedResponse);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldNotImportIncorrectSheet() throws Exception {
+        //given
+        String request = readFile("fail_incorrect_sheet_contracts_template_request.json", getClass());
+        String expectedResponse = readFile("fail_incorrect_sheet_contracts_template_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/contracts/import").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+        ImportResult actual = fromJson(response.getBody(), ImportResult.class);
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
 }

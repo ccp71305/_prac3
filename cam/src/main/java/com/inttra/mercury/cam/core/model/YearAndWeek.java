@@ -1,5 +1,8 @@
 package com.inttra.mercury.cam.core.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
@@ -10,11 +13,14 @@ import java.time.Year;
 import java.time.temporal.WeekFields;
 import java.util.regex.Pattern;
 
+import static com.fasterxml.jackson.annotation.JsonCreator.Mode.PROPERTIES;
+
 /**
  * Utility class to represent pair week and year in format `201700`, `201752`
  */
 @Getter
 @EqualsAndHashCode
+@JsonSerialize
 public final class YearAndWeek {
     public static final String REGEXP = "^[0-9]{6}$";
     public static final Pattern PATTERN = Pattern.compile(REGEXP);
@@ -23,10 +29,11 @@ public final class YearAndWeek {
     public static final YearAndWeek MAX = YearAndWeek.valueOf(999952);
     public static final YearAndWeek MIN = YearAndWeek.valueOf(100001);
 
-    private final int week;
     private final int year;
+    private final int week;
 
-    public YearAndWeek(int year, int week) {
+    @JsonCreator(mode = PROPERTIES)
+    public YearAndWeek(@JsonProperty("year") int year, @JsonProperty("week") int week) {
         checkValidValue(week, year);
         this.week = week;
         this.year = year;
@@ -37,6 +44,11 @@ public final class YearAndWeek {
         this.year = localDateTime.getYear();
     }
 
+    public YearAndWeek(LocalDate localDate) {
+        this.week = localDate.get(WeekFields.ISO.weekOfYear());
+        this.year = localDate.getYear();
+    }
+
     public static YearAndWeek valueOf(Integer yearAndWeek) {
         if (yearAndWeek == null || !PATTERN.matcher(String.valueOf(yearAndWeek)).matches()) {
             throw new InvalidWeekAndYearException();
@@ -44,7 +56,13 @@ public final class YearAndWeek {
 
         final int week = yearAndWeek % BASE;
         final int year = yearAndWeek / BASE;
-        checkValidValue(week, year);
+
+        try {
+            checkValidValue(week, year);
+        } catch (DateTimeException e) {
+            throw new InvalidWeekAndYearException();
+        }
+
         return new YearAndWeek(year, week);
     }
 
@@ -54,7 +72,7 @@ public final class YearAndWeek {
      */
     private static void checkValidValue(int week, int year) {
         LocalDate.now()
-                .with(WeekFields.ISO.weekOfYear(), week)
+                .with(WeekFields.ISO.weekOfWeekBasedYear(), week)
                 .with(Year.of(year));
     }
 

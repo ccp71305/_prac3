@@ -9,9 +9,10 @@ server:
   adminConnectors:
     - type: http
       port: 8081
+  detailedJsonProcessingExceptionMapper: true
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: INFO
@@ -31,23 +32,30 @@ jerseyClient:
 
 securityResources:
   ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session
-  oauthTokenValidationUri: https://mercury-api.test.inttra.com/network/auth/validate
-  userInfoUri: https://mercury-api.test.inttra.com/network/auth/validate-user
-  userPrincipalUri: https://mercury-api.test.inttra.com/network/auth/principal
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
 
 serviceDefinitions:
   - name: auth
-    uri: https://mercury-api.test.inttra.com
+    uri: https://api-test.inttra.com
     clientId: CAM_APP
     clientSecret: ${awsps:/inttra2/cvt/cam/mercuryservices/authclientsecret}
   - name: network-participant
-    uri: https://mercury-api.test.inttra.com
+    uri: https://api-test.inttra.com
   - name: geography
-    uri: https://mercury-api.test.inttra.com
+    uri: https://api-test.inttra.com
   - name: carrier-service
-    uri: https://mercury-api.test.inttra.com
+    uri: https://api-test.inttra.com
+  - name: reference-data-service
+    uri: https://api-test.inttra.com
 
 dynamoDBPrefix: inttra2_test_cfast_
+
+elasticSearchServiceConfig:
+  endpointUrl: https://search-inttra2-cv-es-cfast-3cctnxdngaoiu7arxlxghjs6qy.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
 
 # Companies filter for booking import
 parentCompanyInttraIds: [834286]

@@ -2,16 +2,21 @@ package com.inttra.mercury.cam.core;
 
 import com.inttra.mercury.cam.core.model.ContainerType;
 
-import static java.lang.Math.round;
-
 public class TeuUtil {
 
-    public static final float TEU_LENGTH = 20.0f;
+    public static int calculateAmountOfContainers(ContainerType containerType, int totalTeu) {
+        double amountOfContainers = totalTeu / containerType.getTeu();
+        return (int) Math.ceil(amountOfContainers);
+    }
 
-    public static float calculateTeu(ContainerType containerType, int quantity) {
-        final int numberOfFeet = containerType.getLength() * quantity;
-        final float numberOfTeu = numberOfFeet / TEU_LENGTH;
+    public static float calculateTeu(ContainerType containerType, int amountOfContainers) {
+        final double numberOfTeu = containerType.getTeu() * amountOfContainers;
         // round up to nearest tenth
-        return round(numberOfTeu * 10) / 10.0f;
+        return Math.round(numberOfTeu * 10) / 10.0f;
+    }
+
+    public static int calculateRoundedUpTeu(ContainerType containerType, int amountOfContainers) {
+        final float teu = calculateTeu(containerType, amountOfContainers);
+        return (int) Math.ceil(teu);
     }
 }

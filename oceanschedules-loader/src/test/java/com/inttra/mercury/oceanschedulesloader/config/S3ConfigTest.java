@@ -18,9 +18,4 @@ public class S3ConfigTest {
         assertFalse("All required field are provided", s3Config.isInvalid());
     }
 
-    @Test
-    public void testIsInvalidTrue() throws Exception {
-        s3Config.setS3CarrierExcludeObjectName("");
-        assertTrue("Missing at least one field", s3Config.isInvalid());
-    }
 }

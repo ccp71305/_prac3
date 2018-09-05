@@ -8,15 +8,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
+import lombok.extern.slf4j.Slf4j;
+
 import java.lang.reflect.Type;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * contains helper utility functions used throughout this application
@@ -182,5 +187,17 @@ public class FunctionUtils {
             }
             return Collections.emptyList();
         };
+    }
+    /**
+     * Convert stack trace to string
+     * @param throwable - A throwable exception
+     * @return Throwable stack trace as a string
+     */
+    public static String throwableToString(Throwable throwable) {
+        Map<String,Object> throwableMap = new LinkedHashMap<>();
+        throwableMap.put("message", throwable.getMessage());
+        throwableMap.put("stackTrace", throwable.getStackTrace());
+        throwableMap.put("cause", throwable.getCause());
+        return GSON.toJson(throwableMap);
     }
 }

@@ -16,7 +16,7 @@ public class IntegrationProfileFormatSQLBuilder {
 
         return new SQL(){{
             SELECT ("Id, integrationProfileId, formatId, transformerName, active, " +
-                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("Network.IntegrationProfileFormat ipf");
+                  "createdDate, createdBy, lastModifiedDate, lastModifiedBy").FROM ("IntegrationProfileFormat ipf");
 
             if (integrationProfileFormat.getIntegrationProfileId() != 0) {
                 WHERE("ipf.integrationProfileId = #{integrationProfileId}");

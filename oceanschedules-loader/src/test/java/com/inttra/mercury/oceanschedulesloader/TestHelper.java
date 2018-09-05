@@ -12,8 +12,6 @@ public class TestHelper {
         s3Config.setFileStashLocation(".");
         s3Config.setS3ConfigBucketPath(".");
         s3Config.setS3ServiceTranshipmentObjectName(".");
-        s3Config.setS3CarrierExcludeObjectName(".");
-        s3Config.setS3TranshipmentObjectName(".");
 
         elasticSearchConfig.setEs_node(".");
         elasticSearchConfig.setEs_port(".");

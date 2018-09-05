@@ -89,12 +89,12 @@ public class ServiceLocator {
             allCarrierResourcesMap = allCarrierResources.stream()
                     .filter((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
                             serviceDiscoveryConfig.getOwner() != null && serviceDiscoveryConfig.
-                            getId() != null)
+                                    getId() != null)
                     .map(this::buildNewServiceDiscoveryConfig)
                     .collect(Collectors.toMap((ServiceDiscoveryConfig serviceDiscoveryConfig) ->
-                            serviceDiscoveryConfig.getId(),
+                                    serviceDiscoveryConfig.getId(),
                             (ServiceDiscoveryConfig serviceDiscoveryConfig) ->
-                            serviceDiscoveryConfig));
+                                    serviceDiscoveryConfig));
         }
         return allCarrierResourcesMap;
     }
@@ -124,7 +124,7 @@ public class ServiceLocator {
             String portGroup = unlocCodeToPortGroupMapping.get(unLocationCodePort);
             return unlocCodeToPortGroupMapping.keySet().stream()
                     .filter((String key) -> portGroup.equals(unlocCodeToPortGroupMapping.get(key))).
-                    collect(Collectors.joining(","));
+                            collect(Collectors.joining(","));
         } else {
             return unLocationCodePort;
         }

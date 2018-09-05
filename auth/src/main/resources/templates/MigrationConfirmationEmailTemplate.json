@@ -1,0 +1,9 @@
+{
+  "Source": "{{ fromEmail }}",
+  "Template": {
+    "TemplateName": "MigrationConfirmationEmailTemplate",
+    "SubjectPart": "INTTRA User Account Security Update Successful!",
+    "HtmlPart": "{{> templates/MigrationConfirmationEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}
