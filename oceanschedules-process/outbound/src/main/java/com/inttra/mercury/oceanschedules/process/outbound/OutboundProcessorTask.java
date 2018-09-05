@@ -65,7 +65,7 @@ public class OutboundProcessorTask {
                 String scac = extractScac(projections);
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String processDate = extractProcessDate(projections, scac);
-                boolean deltaExists = checkDeltaExists(scac);
+                boolean deltaExists = checkDeltaExists(scac, processDate);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
             } catch (Exception ex) {
                 log.error("Failure due to ", ex);
@@ -116,15 +116,12 @@ public class OutboundProcessorTask {
                 log.info("No Subfolder found in location");
                 return null;
             }
-            Collections.sort(subFolders);
-            String latestSubFolder = subFolders.get(subFolders.size() - 1);
-            String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
-            processDate = subFolderSplit[subFolderSplit.length - 1];
+            processDate = getLatestProcessDate(subFolders);
         }
         return processDate;
     }
 
-    private boolean checkDeltaExists(String scac) {
+    private boolean checkDeltaExists(String scac, String processDate) {
         String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
@@ -132,6 +129,18 @@ public class OutboundProcessorTask {
             log.info("No Delta found in location");
             return false;
         }
+        String processDeltaDate = getLatestProcessDate(subFolders);
+        if (!processDeltaDate.equalsIgnoreCase(processDate)) {
+            return false;
+        }
         return true;
+    }
+
+    private String getLatestProcessDate(List<String> subFolders) {
+        Collections.sort(subFolders);
+        String latestSubFolder = subFolders.get(subFolders.size() - 1);
+        String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
+        String processDate = subFolderSplit[subFolderSplit.length - 1];
+        return processDate;
     }
 }
