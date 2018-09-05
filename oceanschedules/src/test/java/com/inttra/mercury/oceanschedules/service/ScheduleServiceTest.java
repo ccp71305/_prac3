@@ -75,17 +75,6 @@ public class ScheduleServiceTest {
     @Mocked
     private final EnrichmentService enrichmentService;
 
-    @Mocked
-    private FormatClient formatClient;
-
-    @Mocked
-    private IntegrationProfileFormatClient integrationProfileFormatClient;
-
-    @Mocked
-    private IntegrationProfileClient integrationProfileClient;
-
-
-
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -94,7 +83,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
         networkParticipantClient = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, formatClient, integrationProfileFormatClient, integrationProfileClient);
+        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService);
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);

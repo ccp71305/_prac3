@@ -48,23 +48,14 @@ public class CarrierService {
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
-    private final FormatClient formatClient;
-    private final IntegrationProfileFormatClient integrationProfileFormatClient;
-    private final IntegrationProfileClient integrationProfileClient;
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
                           NetworkParticipantClient networkParticipantClient,
-                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
-                          FormatClient formatClient,
-                          IntegrationProfileFormatClient integrationProfileFormatClient,
-                          IntegrationProfileClient integrationProfileClient) {
+                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService) {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
-        this.formatClient = formatClient;
-        this.integrationProfileFormatClient = integrationProfileFormatClient;
-        this.integrationProfileClient = integrationProfileClient;
         setCarrierPayloadForES();
     }
 
