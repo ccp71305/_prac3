@@ -7,13 +7,16 @@ import java.util.Map;
 
 public interface TemplateEmailSender {
 
+    /**
+     * Simple email sender
+     */
     EmailSendResult sendTemplateEmail(String templateName,
                                       String toEmail,
                                       String toName,
                                       Map<String, Object> vars);
 
     /**
-     * Send same email one for each recipient using bulk send
+     * Raw & Bulk Email Sender
      */
     EmailSendResult sendTemplateEmail(String templateName,
                                       List<String> toEmails,
