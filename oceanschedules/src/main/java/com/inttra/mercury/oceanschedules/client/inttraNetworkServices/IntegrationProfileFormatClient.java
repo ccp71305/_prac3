@@ -49,15 +49,14 @@ public class IntegrationProfileFormatClient implements NetworkClientInterface {
      * @param formatIds - List of format ids used for filtering integration profile format.
      * @return - List of integration profile formats
      */
-    public List<IntegrationProfileFormat> getIntegrationProfileFormatsByFormatId(List<Integer> formatIds) {
+    public List<IntegrationProfileFormat> getIntegrationProfileFormatsByFormatId(Set<Integer> formatIds) {
         List<IntegrationProfileFormat> integrationProfileFormats = getAllIntegrationProfileFormats();
         if (integrationProfileFormats != null) {
-            final Set<Integer> formatIdSet = new HashSet<>(formatIds);
             return integrationProfileFormats.stream()
                     .filter(integrationProfileFormat -> (
                             integrationProfileFormat != null
                             && integrationProfileFormat.isActive()
-                            && formatIdSet.contains(integrationProfileFormat.getFormatId())))
+                            && formatIds.contains(integrationProfileFormat.getFormatId())))
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();

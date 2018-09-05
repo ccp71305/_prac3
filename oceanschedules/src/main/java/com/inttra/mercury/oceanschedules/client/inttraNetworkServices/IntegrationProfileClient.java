@@ -49,15 +49,14 @@ public class IntegrationProfileClient implements NetworkClientInterface {
      * @param integrationProfileIds - List of integrationProfileId to be matched
      * @return List of integrationProfiles
      */
-    public List<IntegrationProfile> getIntegrationProfileFilteredByIntegrationProfileId(List<Integer> integrationProfileIds) {
+    public List<IntegrationProfile> getIntegrationProfileFilteredByIntegrationProfileId(Set<Integer> integrationProfileIds) {
         List<IntegrationProfile> integrationProfiles = getAllIntegrationProfiles();
         if (integrationProfiles != null) {
-            final Set<Integer> integrationProfileIdSet = new HashSet<>(integrationProfileIds);
             return integrationProfiles.stream()
                     .filter(integrationProfile -> (
                             integrationProfile != null
                             && Status.Active.equals(integrationProfile.getStatus())
-                            && integrationProfileIdSet.contains(integrationProfile.getIntegrationProfileId())))
+                            && integrationProfileIds.contains(integrationProfile.getIntegrationProfileId())))
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();

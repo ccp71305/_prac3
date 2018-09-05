@@ -14,7 +14,9 @@ import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 
@@ -98,7 +100,7 @@ public class IntegrationProfileClientTest {
             networkServiceClient.get(expectedUrl, null, IntegrationProfileList.class);
             result = integrationProfileList;
         }};
-        List<Integer> integrationProfileIds = Arrays.asList(1, 2, 3, 4);
+        Set<Integer> integrationProfileIds = new HashSet<>(Arrays.asList(1, 2, 3, 4));
         List<IntegrationProfile> returnedList = integrationProfileClient.getIntegrationProfileFilteredByIntegrationProfileId(integrationProfileIds);
         assertEquals(2, returnedList.size());
     }

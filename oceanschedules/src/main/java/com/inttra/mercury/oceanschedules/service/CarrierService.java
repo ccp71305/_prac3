@@ -181,15 +181,15 @@ public class CarrierService {
      * List is derived from network services configuration (Formats, Integration Profile Format, Integration Profile)
      * @return List of Strings representing Scac Codes
      */
-    public List<String> getEdiConfiguredCarriers() {
+    public List<CarrierData> getEdiConfiguredCarriers() {
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
         if (carrierDataList == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
         }
 
-        List<Integer> formatIds = getOceanSchedulesFormatIds();
-        List<Integer> integrationProfileIds = getOceanSchedulesIntegrationProfileIds(formatIds);
+        Set<Integer> formatIds = getOceanSchedulesFormatIds();
+        Set<Integer> integrationProfileIds = getOceanSchedulesIntegrationProfileIds(formatIds);
         Set<Integer> networkParticipantIds = getOceanSchedulesNetworkParticipantIds(integrationProfileIds);
 
         return carrierDataList
@@ -197,21 +197,20 @@ public class CarrierService {
                 .filter((CarrierData carrier) ->
                         (!Strings.isNullOrEmpty(carrier.getScacCode()) &&
                         networkParticipantIds.contains(carrier.getId())))
-                .map(CarrierData::getScacCode)
                 .collect(Collectors.toList());
     }
 
-    private List<Integer> getOceanSchedulesFormatIds() {
+    private Set<Integer> getOceanSchedulesFormatIds() {
         List<Format> formats = formatClient.getInboundOceanScheduleFormats();
-        return formats.stream().map(Format::getId).collect(Collectors.toList());
+        return formats.stream().map(Format::getId).collect(Collectors.toSet());
     }
 
-    private List<Integer> getOceanSchedulesIntegrationProfileIds(List<Integer> formatIds) {
+    private Set<Integer> getOceanSchedulesIntegrationProfileIds(Set<Integer> formatIds) {
         List<IntegrationProfileFormat> integrationProfileFormats = integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId(formatIds);
-        return integrationProfileFormats.stream().map(IntegrationProfileFormat::getIntegrationProfileId).collect(Collectors.toList());
+        return integrationProfileFormats.stream().map(IntegrationProfileFormat::getIntegrationProfileId).collect(Collectors.toSet());
     }
 
-    private Set<Integer> getOceanSchedulesNetworkParticipantIds(List<Integer> integrationProfileIds) {
+    private Set<Integer> getOceanSchedulesNetworkParticipantIds(Set<Integer> integrationProfileIds) {
         return integrationProfileClient.getIntegrationProfileFilteredByIntegrationProfileId(integrationProfileIds)
                 .stream()
                 .filter(integrationProfile -> (!Strings.isNullOrEmpty(integrationProfile.getNetworkParticipantId())

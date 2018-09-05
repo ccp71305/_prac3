@@ -14,7 +14,9 @@ import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 
@@ -106,7 +108,7 @@ public class IntegrationProfileFormatClientTest {
             networkServiceClient.get(expectedUrl, null, IntegrationProfileFormatList.class);
             result = integrationProfileFormatList;
         }};
-        List<Integer> formatIds = Arrays.asList(2, 3, 4);
+        Set<Integer> formatIds = new HashSet<>(Arrays.asList(2, 3, 4));
         List<IntegrationProfileFormat> returnedList = integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId(formatIds);
         assertEquals(2, returnedList.size());
     }

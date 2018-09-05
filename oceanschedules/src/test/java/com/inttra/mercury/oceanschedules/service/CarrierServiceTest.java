@@ -19,6 +19,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -76,13 +77,13 @@ public class CarrierServiceTest {
             formatClient.getInboundOceanScheduleFormats();
             result = formats;
         }};
-        List<Integer> formatIds = Deencapsulation.invoke(carrierService, "getOceanSchedulesFormatIds");
+        Set<Integer> formatIds = Deencapsulation.invoke(carrierService, "getOceanSchedulesFormatIds");
         assertEquals(2, formatIds.size());
     }
 
     @Test
     public void getOceanSchedulesIntegrationProfileIds() {
-        List<Integer> formatIds = Arrays.asList(2, 3);
+        Set<Integer> formatIds = new HashSet<>(Arrays.asList(2, 3));
 
         List<IntegrationProfileFormat> integrationProfileFormats = new ArrayList<>();
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
@@ -105,16 +106,16 @@ public class CarrierServiceTest {
             integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId(formatIds);
             result = integrationProfileFormats;
         }};
-        List<Integer> integrationProfileIds = Deencapsulation.invoke(carrierService,
+        Set<Integer> integrationProfileIds = Deencapsulation.invoke(carrierService,
                 "getOceanSchedulesIntegrationProfileIds",
-                new Class<?>[]{List.class},
+                new Class<?>[]{Set.class},
                 formatIds);
         assertEquals(2, integrationProfileIds.size());
     }
 
     @Test
     public void getOceanSchedulesNetworkParticipantIds() {
-        List<Integer> integrationProfileIds = Arrays.asList(2, 3);
+        Set<Integer> integrationProfileIds = new HashSet<>(Arrays.asList(2, 3));
 
         List<IntegrationProfile> integrationProfiles = new ArrayList<>();
         IntegrationProfile integrationProfile = new IntegrationProfile();
@@ -137,7 +138,7 @@ public class CarrierServiceTest {
         }};
         Set<Integer> networkParticipantIds = Deencapsulation.invoke(carrierService,
                 "getOceanSchedulesNetworkParticipantIds",
-                new Class<?>[]{List.class},
+                new Class<?>[]{Set.class},
                 integrationProfileIds);
         assertEquals(2, networkParticipantIds.size());
     }
@@ -221,17 +222,14 @@ public class CarrierServiceTest {
             formatClient.getInboundOceanScheduleFormats();
             result = formats;
 
-            integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId((List<Integer>)any);
+            integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId((Set<Integer>)any);
             result = integrationProfileFormats;
 
-            integrationProfileClient.getIntegrationProfileFilteredByIntegrationProfileId((List<Integer>)any);
+            integrationProfileClient.getIntegrationProfileFilteredByIntegrationProfileId((Set<Integer>)any);
             result = integrationProfiles;
         }};
 
-        List<String> scacs = carrierService.getEdiConfiguredCarriers();
-        assertEquals(2, scacs.size());
-        assertTrue(scacs.contains("SCAC2"));
-        assertTrue(scacs.contains("SCAC3"));
-
+        List<CarrierData> carriers = carrierService.getEdiConfiguredCarriers();
+        assertEquals(2, carriers.size());
     }
 }
