@@ -1,18 +1,18 @@
 execution:
-- concurrency: 4
+- concurrency: 2
   ramp-up: 5s
-  hold-for: 20m
+  hold-for: 2m
   scenario: bkreq
 
 scenarios:
   bkreq:
-    requests:
-      - url: https://api-beta.inttra.com/booking/request
+    requests:        
+      - url: http://localhost:8080/booking/request
         method: POST
         label: booking-request
         body-file: ../request.json
         headers:
-          Authorization: 9a409120-0d81-497e-a79f-bc35328b0f33
+          Authorization: e61f7261-d976-448c-80fe-ad42bc420e09
           Content-Type: application/json
       
 reporting:
