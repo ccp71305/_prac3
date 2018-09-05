@@ -115,7 +115,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
         if (appianWayConfig.isOutboundEnabled()) {
-            int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
+            int noprocessors = Runtime.getRuntime().availableProcessors() * 32;
             ExecutorService outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)
                     .maxThreads(noprocessors)
@@ -125,7 +125,7 @@ public class BookingApplicationInjector extends AbstractModule {
                     .build();
             bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
             bind(OutboundService.class).to(OutboundServiceImpl.class);
-        	bind(EventPublisher.class).to(DummyEventPublisher.class);
+        	bind(EventPublisher.class).to(SNSEventPublisher.class);
         	
         } else {
             //Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
