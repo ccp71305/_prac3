@@ -13,7 +13,7 @@ public class MaerskCsvFormatDetectorTest {
     public void shouldDetectByFilenamePattern() {
         //given
         FileStorageItem fileStorageItem = FileStorageItem.builder()
-                .originalFileName("Customer Name_Carrier_Route_Commodity_ContractNumber_123.CSV")
+                .originalFileName("Customer Name_SAFM_Route_Commodity_ContractNumber_123.csv")
                 .build();
 
         //when
