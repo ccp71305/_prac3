@@ -3,16 +3,15 @@ execution:
   ramp-up: 5s
   hold-for: 2m
   scenario: bkreq
-
 scenarios:
   bkreq:
-    requests:        
+    requests:
       - url: http://localhost:8080/booking/request
         method: POST
         label: booking-request
         body-file: ../request.json
         headers:
-          Authorization: e61f7261-d976-448c-80fe-ad42bc420e09
+          Authorization: 3ffdf34b-3a80-4d18-b99a-7060bf00bc7d
           Content-Type: application/json
       
 reporting:
