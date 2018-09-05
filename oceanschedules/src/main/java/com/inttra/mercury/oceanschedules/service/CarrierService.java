@@ -1,22 +1,14 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
-import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.FormatClient;
-import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileClient;
-import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileFormatClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.Format;
-import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfile;
-import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormat;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
