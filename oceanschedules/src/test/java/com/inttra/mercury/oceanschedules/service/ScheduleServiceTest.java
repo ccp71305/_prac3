@@ -3,6 +3,9 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.FormatClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileFormatClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AuthorizationService;
@@ -425,4 +428,5 @@ public class ScheduleServiceTest {
         Assert.assertEquals("Expected to find scac1001 in defined map result", "SCAC1001", result.
                 get(0).getScac());
     }
+
 }

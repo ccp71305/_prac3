@@ -24,22 +24,22 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 public class CarrierService {
 
     // Constants for Elasticsearch Unique Carrier List Request
-    private final static String CARRIER_SEARCH_FIELD_LABEL = "field";
-    private final static String CARRIER_SEARCH_FIELD_VALUE = "CARRIER_ID";
-    private final static String CARRIER_SEARCH_TERMS_LABEL = "terms";
-    private final static String CARRIER_SEARCH_NAME = "unique_carrier_id";
-    private final static String CARRIER_SEARCH_RESULT_SIZE_LABEL = "size";
-    private final static int CARRIER_SEARCH_RESULT_SIZE_VALUE = 0;
-    private final static String CARRIER_SEARCH_QUERY_AGGREGATE_LABEL = "aggs";
+    private static final String CARRIER_SEARCH_FIELD_LABEL = "field";
+    private static final String CARRIER_SEARCH_FIELD_VALUE = "CARRIER_ID";
+    private static final String CARRIER_SEARCH_TERMS_LABEL = "terms";
+    private static final String CARRIER_SEARCH_NAME = "unique_carrier_id";
+    private static final String CARRIER_SEARCH_RESULT_SIZE_LABEL = "size";
+    private static final int CARRIER_SEARCH_RESULT_SIZE_VALUE = 0;
+    private static final String CARRIER_SEARCH_QUERY_AGGREGATE_LABEL = "aggs";
+    private static final String APISUBSCRIBED = "apiSubscribed";
+    private static final String ELASTIC = "elastic";
+    private static final String EDI = "EDI";
+    private static final String API = "API";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
-    private final static String APISUBSCRIBED = "apiSubscribed";
-    private final static String ELASTIC = "elastic";
-    private final static String EDI = "EDI";
-    private final static String API = "API";
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
@@ -62,6 +62,11 @@ public class CarrierService {
         carrierListPayloadForES.put(CARRIER_SEARCH_QUERY_AGGREGATE_LABEL, unique_carrier_id);
     }
 
+    /**
+     * Get a list of Carriers who provide Ocean Schedules data via EDI or API
+     * List is derived from data in ElasticSearch and API configuration in YAML file
+     * @return List of CarrierData objects
+     */
     public List<CarrierData> getCarriers() {
         if (serviceLocator == null || networkParticipantClient == null) {
             throw new MercuryOSServiceException(
