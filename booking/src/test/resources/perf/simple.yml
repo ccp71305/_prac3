@@ -11,7 +11,7 @@ scenarios:
         label: booking-request
         body-file: ../request.json
         headers:
-          Authorization: 15d5feba-1114-4261-a82b-cb391bbf4d5f
+          Authorization: 05829748-d020-43c0-82c6-014a537840a6
           Content-Type: application/json
       
 reporting:
