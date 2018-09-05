@@ -13,6 +13,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -46,6 +47,7 @@ public class IntegrationProfileFormatClientTest {
         integrationProfileFormat.setIntegrationProfileFormatId(1);
         integrationProfileFormat.setFormatId(1);
         integrationProfileFormat.setTransformer("transformer");
+        integrationProfileFormat.setActive(true);
         integrationProfileFormats.add(integrationProfileFormat);
         integrationProfileFormatList.setIntegrationProfileFormats(integrationProfileFormats);
     }
@@ -62,13 +64,50 @@ public class IntegrationProfileFormatClientTest {
 
 
     @Test
-    public void getIntegrationProfileFormatList() {
+    public void getAllIntegrationProfileFormats() {
         String expectedUrl = "https://api-alpha.inttra.com/network/participant/integrationProfile/format";
         new Expectations() {{
             networkServiceClient.get(expectedUrl, null, IntegrationProfileFormatList.class);
             result = integrationProfileFormatList;
         }};
-        List<IntegrationProfileFormat> returnedList = integrationProfileFormatClient.getIntegrationProfileFormatList();
+        List<IntegrationProfileFormat> returnedList = integrationProfileFormatClient.getAllIntegrationProfileFormats();
         assertEquals(integrationProfileFormats, returnedList);
+    }
+
+    @Test
+    public void getIntegrationProfileFormatsByFormatId() {
+        String expectedUrl = "https://api-alpha.inttra.com/network/participant/integrationProfile/format";
+        IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
+        integrationProfileFormat.setIntegrationProfileId(2);
+        integrationProfileFormat.setIntegrationProfileFormatId(2);
+        integrationProfileFormat.setFormatId(2);
+        integrationProfileFormat.setTransformer("transformer2");
+        integrationProfileFormat.setActive(true);
+        integrationProfileFormats.add(integrationProfileFormat);
+
+        integrationProfileFormat = new IntegrationProfileFormat();
+        integrationProfileFormat.setIntegrationProfileId(3);
+        integrationProfileFormat.setIntegrationProfileFormatId(3);
+        integrationProfileFormat.setFormatId(3);
+        integrationProfileFormat.setTransformer("transformer3");
+        integrationProfileFormat.setActive(true);
+        integrationProfileFormats.add(integrationProfileFormat);
+
+        integrationProfileFormat = new IntegrationProfileFormat();
+        integrationProfileFormat.setIntegrationProfileId(4);
+        integrationProfileFormat.setIntegrationProfileFormatId(4);
+        integrationProfileFormat.setFormatId(4);
+        integrationProfileFormat.setTransformer("transformer4");
+        integrationProfileFormat.setActive(false);
+        integrationProfileFormats.add(integrationProfileFormat);
+        integrationProfileFormatList.setIntegrationProfileFormats(integrationProfileFormats);
+
+        new Expectations() {{
+            networkServiceClient.get(expectedUrl, null, IntegrationProfileFormatList.class);
+            result = integrationProfileFormatList;
+        }};
+        List<Integer> formatIds = Arrays.asList(2, 3, 4);
+        List<IntegrationProfileFormat> returnedList = integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId(formatIds);
+        assertEquals(2, returnedList.size());
     }
 }

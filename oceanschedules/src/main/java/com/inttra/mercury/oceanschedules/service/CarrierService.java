@@ -1,14 +1,22 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.FormatClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileFormatClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.Format;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfile;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.IntegrationProfileFormat;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,30 +32,39 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 public class CarrierService {
 
     // Constants for Elasticsearch Unique Carrier List Request
-    private final static String CARRIER_SEARCH_FIELD_LABEL = "field";
-    private final static String CARRIER_SEARCH_FIELD_VALUE = "CARRIER_ID";
-    private final static String CARRIER_SEARCH_TERMS_LABEL = "terms";
-    private final static String CARRIER_SEARCH_NAME = "unique_carrier_id";
-    private final static String CARRIER_SEARCH_RESULT_SIZE_LABEL = "size";
-    private final static int CARRIER_SEARCH_RESULT_SIZE_VALUE = 0;
-    private final static String CARRIER_SEARCH_QUERY_AGGREGATE_LABEL = "aggs";
+    private static final String CARRIER_SEARCH_FIELD_LABEL = "field";
+    private static final String CARRIER_SEARCH_FIELD_VALUE = "CARRIER_ID";
+    private static final String CARRIER_SEARCH_TERMS_LABEL = "terms";
+    private static final String CARRIER_SEARCH_NAME = "unique_carrier_id";
+    private static final String CARRIER_SEARCH_RESULT_SIZE_LABEL = "size";
+    private static final int CARRIER_SEARCH_RESULT_SIZE_VALUE = 0;
+    private static final String CARRIER_SEARCH_QUERY_AGGREGATE_LABEL = "aggs";
+    private static final String APISUBSCRIBED = "apiSubscribed";
+    private static final String ELASTIC = "elastic";
+    private static final String EDI = "EDI";
+    private static final String API = "API";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
-    private final static String APISUBSCRIBED = "apiSubscribed";
-    private final static String ELASTIC = "elastic";
-    private final static String EDI = "EDI";
-    private final static String API = "API";
+    private final FormatClient formatClient;
+    private final IntegrationProfileFormatClient integrationProfileFormatClient;
+    private final IntegrationProfileClient integrationProfileClient;
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
                           NetworkParticipantClient networkParticipantClient,
-                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService) {
+                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
+                          FormatClient formatClient,
+                          IntegrationProfileFormatClient integrationProfileFormatClient,
+                          IntegrationProfileClient integrationProfileClient) {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
+        this.formatClient = formatClient;
+        this.integrationProfileFormatClient = integrationProfileFormatClient;
+        this.integrationProfileClient = integrationProfileClient;
         setCarrierPayloadForES();
     }
 
@@ -62,6 +79,11 @@ public class CarrierService {
         carrierListPayloadForES.put(CARRIER_SEARCH_QUERY_AGGREGATE_LABEL, unique_carrier_id);
     }
 
+    /**
+     * Get a list of Carriers who provide Ocean Schedules data via EDI or API
+     * List is derived from data in ElasticSearch and API configuration in YAML file
+     * @return List of CarrierData objects
+     */
     public List<CarrierData> getCarriers() {
         if (serviceLocator == null || networkParticipantClient == null) {
             throw new MercuryOSServiceException(
@@ -154,4 +176,47 @@ public class CarrierService {
         return carrierData;
     }
 
+    /**
+     * Get a list of Carrier Scac Codes which are configured to provide Ocean Schedules data via EDI
+     * List is derived from network services configuration (Formats, Integration Profile Format, Integration Profile)
+     * @return List of Strings representing Scac Codes
+     */
+    public List<String> getEdiConfiguredCarriers() {
+        List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
+        if (carrierDataList == null) {
+            throw new MercuryOSServiceException(
+                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+        }
+
+        List<Integer> formatIds = getOceanSchedulesFormatIds();
+        List<Integer> integrationProfileIds = getOceanSchedulesIntegrationProfileIds(formatIds);
+        Set<Integer> networkParticipantIds = getOceanSchedulesNetworkParticipantIds(integrationProfileIds);
+
+        return carrierDataList
+                .stream()
+                .filter((CarrierData carrier) ->
+                        (!Strings.isNullOrEmpty(carrier.getScacCode()) &&
+                        networkParticipantIds.contains(carrier.getId())))
+                .map(CarrierData::getScacCode)
+                .collect(Collectors.toList());
+    }
+
+    private List<Integer> getOceanSchedulesFormatIds() {
+        List<Format> formats = formatClient.getInboundOceanScheduleFormats();
+        return formats.stream().map(Format::getId).collect(Collectors.toList());
+    }
+
+    private List<Integer> getOceanSchedulesIntegrationProfileIds(List<Integer> formatIds) {
+        List<IntegrationProfileFormat> integrationProfileFormats = integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId(formatIds);
+        return integrationProfileFormats.stream().map(IntegrationProfileFormat::getIntegrationProfileId).collect(Collectors.toList());
+    }
+
+    private Set<Integer> getOceanSchedulesNetworkParticipantIds(List<Integer> integrationProfileIds) {
+        return integrationProfileClient.getIntegrationProfileFilteredByIntegrationProfileId(integrationProfileIds)
+                .stream()
+                .filter(integrationProfile -> (!Strings.isNullOrEmpty(integrationProfile.getNetworkParticipantId())
+                        && StringUtils.isNumeric(integrationProfile.getNetworkParticipantId())))
+                .map(integrationProfile -> Integer.parseInt(integrationProfile.getNetworkParticipantId()))
+                .collect(Collectors.toSet());
+    }
 }

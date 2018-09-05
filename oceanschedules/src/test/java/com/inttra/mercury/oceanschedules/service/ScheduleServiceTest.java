@@ -3,6 +3,9 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.FormatClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileFormatClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AuthorizationService;
@@ -72,6 +75,17 @@ public class ScheduleServiceTest {
     @Mocked
     private final EnrichmentService enrichmentService;
 
+    @Mocked
+    private FormatClient formatClient;
+
+    @Mocked
+    private IntegrationProfileFormatClient integrationProfileFormatClient;
+
+    @Mocked
+    private IntegrationProfileClient integrationProfileClient;
+
+
+
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -80,7 +94,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
         networkParticipantClient = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService);
+        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, formatClient, integrationProfileFormatClient, integrationProfileClient);
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
@@ -425,4 +439,5 @@ public class ScheduleServiceTest {
         Assert.assertEquals("Expected to find scac1001 in defined map result", "SCAC1001", result.
                 get(0).getScac());
     }
+
 }

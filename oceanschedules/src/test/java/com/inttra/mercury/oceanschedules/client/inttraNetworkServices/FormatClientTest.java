@@ -43,6 +43,8 @@ public class FormatClientTest {
         Format format = new Format();
         format.setId(1);
         format.setFormat("osInbound");
+        format.setDirectionCode("inbound");
+        format.setActive(true);
         formats.add(format);
         formatList.setFormats(formats);
     }
@@ -59,24 +61,25 @@ public class FormatClientTest {
 
 
     @Test
-    public void getFormatList() {
+    public void getAllFormats() {
         String expectedUrl = "https://api-alpha.inttra.com/network/message/format";
         new Expectations() {{
             networkServiceClient.get(expectedUrl, null, FormatList.class);
             result = formatList;
         }};
-        List<Format> returnedList = formatClient.getFormatList();
+        List<Format> returnedList = formatClient.getAllFormats();
         assertEquals(formats, returnedList);
     }
 
     @Test
-    public void getInboundScheduleFormats() {
+    public void getInboundOceanScheduleFormats() {
         String expectedUrl = "https://api-alpha.inttra.com/network/message/format";
         Format format = new Format();
         format.setId(2);
         format.setFormat("type 2");
         format.setDirectionCode("inbound");
         format.setContextCode("publishSchedule");
+        format.setActive(true);
         formats.add(format);
 
         format = new Format();
@@ -84,14 +87,23 @@ public class FormatClientTest {
         format.setFormat("type 3");
         format.setDirectionCode("inbound");
         format.setContextCode("publishSchedule");
+        format.setActive(true);
         formats.add(format);
-        formatList.setFormats(formats);
 
         format = new Format();
         format.setId(4);
         format.setFormat("type 4");
         format.setDirectionCode("outbound");
         format.setContextCode("publishSchedule");
+        format.setActive(true);
+        formats.add(format);
+
+        format = new Format();
+        format.setId(5);
+        format.setFormat("type 5");
+        format.setDirectionCode("outbound");
+        format.setContextCode("publishSchedule");
+        format.setActive(false);
         formats.add(format);
         formatList.setFormats(formats);
 
@@ -99,7 +111,7 @@ public class FormatClientTest {
             networkServiceClient.get(expectedUrl, null, FormatList.class);
             result = formatList;
         }};
-        List<Format> returnedList = formatClient.getInboundScheduleFormats();
+        List<Format> returnedList = formatClient.getInboundOceanScheduleFormats();
         assertEquals(2, returnedList.size());
     }
 
