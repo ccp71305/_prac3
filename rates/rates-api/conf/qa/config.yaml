@@ -1,0 +1,55 @@
+server:
+  type: default
+  rootPath: /rates
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com
+    clientId: ${awsps:/inttra2/qa/rates/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra2/qa/rates/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-beta.inttra.com
+  - name: geography
+    uri: https://api-beta.inttra.com
+  - name: carrier-service
+    uri: https://api-beta.inttra.com
+  - name: reference-data-service
+    uri: https://api-beta.inttra.com
+
+dynamoDbOptions:
+  tablesPrefix: inttra2_qa_rates_
+
+swaggerEnabled: true

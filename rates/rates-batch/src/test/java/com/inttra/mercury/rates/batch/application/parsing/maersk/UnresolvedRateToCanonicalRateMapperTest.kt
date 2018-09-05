@@ -10,27 +10,27 @@ import java.util.Arrays
 
 class UnresolvedRateToCanonicalRateMapperTest {
     private val aliasService = Guice.createInjector(AliasModule()).getInstance(AliasService::class.java)
-    private val mapper = com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateToCanonicalRateMapper(aliasService)
+    private val mapper = UnresolvedRateToCanonicalRateMapper(aliasService)
 
     @Test
     fun `should map unresolved rate to canonical rate`() {
         //given
-        val unresolvedRate = com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate.builder()
+        val unresolvedRate = UnresolvedRate.builder()
                 .key(unresolvedRateKeyBuilder().build())
                 .containerType("20DRY")
                 .charges(listOf(
-                        com.inttra.mercury.rates.batch.application.parsing.maersk.CsvCharge.builder()
+                        CsvCharge.builder()
                                 .chargeCode("BAS")
                                 .rateBasis("PER_CONTAINER")
-                                .cost(com.inttra.mercury.rates.batch.application.parsing.maersk.CsvCost.builder()
+                                .cost(CsvCost.builder()
                                         .amount("704")
                                         .currency("NOK")
                                         .build())
                                 .build(),
-                        com.inttra.mercury.rates.batch.application.parsing.maersk.CsvCharge.builder()
+                        CsvCharge.builder()
                                 .chargeCode("ODF")
                                 .rateBasis("PER_DOC")
-                                .cost(com.inttra.mercury.rates.batch.application.parsing.maersk.CsvCost.builder()
+                                .cost(CsvCost.builder()
                                         .amount("754")
                                         .currency("EUR")
                                         .build())
@@ -98,8 +98,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
         }"""
     }
 
-    private fun unresolvedRateKeyBuilder(): com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateKey.UnresolvedRateKeyBuilder {
-        return com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateKey.builder()
+    private fun unresolvedRateKeyBuilder(): UnresolvedRateKey.UnresolvedRateKeyBuilder {
+        return UnresolvedRateKey.builder()
                 .receipt("CNAQG")
                 .portOfLoad("")
                 .portOfDischarge("")

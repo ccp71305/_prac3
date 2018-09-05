@@ -1,9 +1,9 @@
-package com.inttra.mercury.rates.api.bb.rates
+package com.inttra.mercury.rates.integrationtests.rates
 
-import com.inttra.mercury.rates.api.bb.BlackBoxRule
-import com.inttra.mercury.rates.api.bb.functions.FxRatesFunctions
-import com.inttra.mercury.rates.api.bb.functions.shouldBe
-import com.inttra.mercury.rates.api.bb.functions.toJson
+import com.inttra.mercury.rates.integrationtests.BlackBoxRule
+import com.inttra.mercury.rates.integrationtests.functions.FxRatesFunctions
+import com.inttra.mercury.rates.integrationtests.functions.shouldBe
+import com.inttra.mercury.rates.integrationtests.functions.toJson
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.assertj.core.api.Assertions.assertThat
@@ -14,11 +14,11 @@ import org.junit.Test
 
 class FxRatesBBTest {
     @get:Rule
-    val bbRule = BlackBoxRule("/wiremock")
+    val bbRule = BlackBoxRule()
 
     @Before
     fun setUp() {
-        RestAssured.baseURI = bbRule.appUrl
+        RestAssured.baseURI = bbRule.applicationUrl()
         RestAssured.defaultParser = Parser.JSON
     }
 

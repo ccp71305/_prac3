@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBTable(tableName = "rate")
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CanonicalRate implements RateOwnerSpecific {
 
     private String carrierRateId;

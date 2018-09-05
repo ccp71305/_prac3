@@ -4,8 +4,8 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper
 import com.google.common.base.Charsets
 import com.google.common.io.Resources
 import com.google.inject.Guice
-import com.inttra.mercury.rates.api.bb.functions.shouldBe
-import com.inttra.mercury.rates.api.bb.functions.toJson
+import com.inttra.mercury.rates.batch.utils.shouldBe
+import com.inttra.mercury.rates.batch.utils.toJson
 import com.inttra.mercury.rates.commons.api.v1.Rates
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Ignore

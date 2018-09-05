@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.bb.functions
+package com.inttra.mercury.rates.integrationtests.functions
 
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRatesConfig
 import io.restassured.RestAssured

@@ -35,7 +35,6 @@ securityResources:
   userInfoUri: http://api-local.inttra.com/auth/validate-user
   userPrincipalUri: http://api-local.inttra.com/auth/principal
 
-
 serviceDefinitions:
   - name: auth
     uri: http://api-local.inttra.com

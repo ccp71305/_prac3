@@ -1,9 +1,9 @@
-package com.inttra.mercury.rates.api.bb.functions
+package com.inttra.mercury.rates.integrationtests.functions
 
-import com.inttra.mercury.rates.api.bb.utils.XmlJacksonFactory
 import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse
 import com.inttra.mercury.rates.commons.api.v1.Rates
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
+import com.inttra.mercury.rates.integrationtests.utils.XmlJacksonFactory
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.internal.mapping.Jackson2Mapper
@@ -11,7 +11,6 @@ import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object RatesFunctions {
-
     fun importXmlRate(ratesXml: String, assertBlock: ValidatableResponse.() -> Unit = {}): Array<CanonicalRate> {
         val jackson2Mapper = Jackson2Mapper(XmlJacksonFactory())
         val then = RestAssured.given()

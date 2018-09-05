@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.bb.utils;
+package com.inttra.mercury.rates.integrationtests.utils;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;

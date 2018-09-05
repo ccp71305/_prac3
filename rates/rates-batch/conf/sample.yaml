@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /rates
+  rootPath: /rates/batch
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
@@ -34,7 +34,6 @@ securityResources:
   oauthTokenValidationUri: http://api-local.inttra.com/auth/validate
   userInfoUri: http://api-local.inttra.com/auth/validate-user
   userPrincipalUri: http://api-local.inttra.com/auth/principal
-
 
 serviceDefinitions:
   - name: auth

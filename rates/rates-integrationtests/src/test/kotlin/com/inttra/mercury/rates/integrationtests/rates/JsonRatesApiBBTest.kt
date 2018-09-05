@@ -1,11 +1,11 @@
-package com.inttra.mercury.rates.api.bb.rates
+package com.inttra.mercury.rates.integrationtests.rates
 
-import com.inttra.mercury.rates.api.bb.BlackBoxRule
-import com.inttra.mercury.rates.api.bb.functions.RatesFunctions
-import com.inttra.mercury.rates.api.bb.functions.fromJson
-import com.inttra.mercury.rates.api.bb.functions.shouldBe
-import com.inttra.mercury.rates.api.bb.functions.toJson
 import com.inttra.mercury.rates.commons.api.v1.Rates
+import com.inttra.mercury.rates.integrationtests.BlackBoxRule
+import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
+import com.inttra.mercury.rates.integrationtests.functions.fromJson
+import com.inttra.mercury.rates.integrationtests.functions.shouldBe
+import com.inttra.mercury.rates.integrationtests.functions.toJson
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.junit.Before
@@ -14,11 +14,11 @@ import org.junit.Test
 
 class JsonRatesApiBBTest {
     @get:Rule
-    val bbRule = BlackBoxRule("/wiremock")
+    val bbRule = BlackBoxRule()
 
     @Before
     fun setUp() {
-        RestAssured.baseURI = bbRule.appUrl
+        RestAssured.baseURI = bbRule.applicationUrl()
         RestAssured.defaultParser = Parser.JSON
     }
 
@@ -110,7 +110,9 @@ class JsonRatesApiBBTest {
             "hashKey": "000",
             "searchHashKey": "119|BEANR|USNYC",
             "searchRangeKey": "2018-03-28",
-            "version": 1
+            "version": 1,
+            "amountOfTransshipments": 0,
+            "transshipments": []
           }
         ]
         """
