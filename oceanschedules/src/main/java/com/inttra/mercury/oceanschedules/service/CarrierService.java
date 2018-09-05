@@ -176,46 +176,4 @@ public class CarrierService {
         return carrierData;
     }
 
-    /**
-     * Get a list of Carrier Scac Codes which are configured to provide Ocean Schedules data via EDI
-     * List is derived from network services configuration (Formats, Integration Profile Format, Integration Profile)
-     * @return List of Strings representing Scac Codes
-     */
-    public List<CarrierData> getEdiConfiguredCarriers() {
-        List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        if (carrierDataList == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
-        }
-
-        Set<Integer> formatIds = getOceanSchedulesFormatIds();
-        Set<Integer> integrationProfileIds = getOceanSchedulesIntegrationProfileIds(formatIds);
-        Set<Integer> networkParticipantIds = getOceanSchedulesNetworkParticipantIds(integrationProfileIds);
-
-        return carrierDataList
-                .stream()
-                .filter((CarrierData carrier) ->
-                        (!Strings.isNullOrEmpty(carrier.getScacCode()) &&
-                        networkParticipantIds.contains(carrier.getId())))
-                .collect(Collectors.toList());
-    }
-
-    private Set<Integer> getOceanSchedulesFormatIds() {
-        List<Format> formats = formatClient.getInboundOceanScheduleFormats();
-        return formats.stream().map(Format::getId).collect(Collectors.toSet());
-    }
-
-    private Set<Integer> getOceanSchedulesIntegrationProfileIds(Set<Integer> formatIds) {
-        List<IntegrationProfileFormat> integrationProfileFormats = integrationProfileFormatClient.getIntegrationProfileFormatsByFormatId(formatIds);
-        return integrationProfileFormats.stream().map(IntegrationProfileFormat::getIntegrationProfileId).collect(Collectors.toSet());
-    }
-
-    private Set<Integer> getOceanSchedulesNetworkParticipantIds(Set<Integer> integrationProfileIds) {
-        return integrationProfileClient.getIntegrationProfileFilteredByIntegrationProfileId(integrationProfileIds)
-                .stream()
-                .filter(integrationProfile -> (!Strings.isNullOrEmpty(integrationProfile.getNetworkParticipantId())
-                        && StringUtils.isNumeric(integrationProfile.getNetworkParticipantId())))
-                .map(integrationProfile -> Integer.parseInt(integrationProfile.getNetworkParticipantId()))
-                .collect(Collectors.toSet());
-    }
 }
