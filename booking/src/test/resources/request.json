@@ -176,7 +176,7 @@
   ],
   "parties": [{
     "role": "Carrier",
-    "partyINTTRACompanyId": "888999",
+    "partyINTTRACompanyId": "199002",
     "partyAlias": "PARTYALIAS_U01kp2",
     "partyName1": "PARTYNAME_jwGT5iS3",
     "dunsNumber": "DUNSNUMBER_jxXlxaR",
@@ -225,7 +225,7 @@
     ]
   }, {
     "role": "Booker",
-    "partyINTTRACompanyId": "999999",
+    "partyINTTRACompanyId": "199001",
     "partyAlias": "PARTYALIAS_sHoGxh6",
     "partyName1": "PARTYNAME_eXVJEU",
     "dunsNumber": "DUNSNUMBER_lD6cYt",
@@ -274,7 +274,7 @@
     ]
   }, {
     "role": "Shipper",
-    "partyINTTRACompanyId": "999999",
+    "partyINTTRACompanyId": "199001",
     "partyAlias": "PARTYALIAS_sHoGxh6",
     "partyName1": "PARTYNAME_eXVJEU",
     "dunsNumber": "DUNSNUMBER_lD6cYt",

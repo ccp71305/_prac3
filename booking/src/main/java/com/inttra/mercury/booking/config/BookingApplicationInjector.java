@@ -125,7 +125,7 @@ public class BookingApplicationInjector extends AbstractModule {
                     .build();
             bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
             bind(OutboundService.class).to(OutboundServiceImpl.class);
-        	bind(EventPublisher.class).to(DummyEventPublisher.class);
+        	bind(EventPublisher.class).to(SNSEventPublisher.class);
         	
         } else {
             //Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
