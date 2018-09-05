@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.module;
 
 import com.amazonaws.ClientConfiguration;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.AbstractModule;
@@ -20,14 +22,8 @@ public class OceanschedulesModule  extends AbstractModule {
 
     @Override
     protected void configure() {
-        ClientConfiguration sns_publish = new ClientConfiguration()
-                .withMaxErrorRetry(0)
-                .withConnectionTimeout(1000)
-                .withClientExecutionTimeout(10000)
-                .withSocketTimeout(5000) //read timeout
-                .withMaxConnections(50);
-
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(sns_publish).build());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
 
         this.configuration.getServiceDiscovery().getInttraResources()
                 .forEach(serviceDiscoveryConfig -> {
