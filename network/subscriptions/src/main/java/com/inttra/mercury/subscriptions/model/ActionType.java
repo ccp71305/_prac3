@@ -7,5 +7,6 @@ import lombok.Getter;
 public enum ActionType {
     EMAIL,
     EDI,
-    ERROR_EMAIL;
+    ERROR_EMAIL,
+    APERAK_EDI;
 }

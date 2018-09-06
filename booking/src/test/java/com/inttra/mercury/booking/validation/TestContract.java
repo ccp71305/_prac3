@@ -81,16 +81,4 @@ public class TestContract implements Contract {
     public Date getMessageDate() {
     	return now;
     }
-
-    @Override
-    public List<Error> getErrors(){
-        return Collections.emptyList();
-    }
-
-    @Override
-    public void setErrors(List<Error> errors){
-        //do nothing
-    }
-
-
 }
