@@ -172,19 +172,29 @@ public class OutboundEmailSender {
 
         Map<String, Object> vars = new HashMap<>();
         switch (contract.getBookingStateValue()) {
-            case PENDING:
-            case CONFIRM:
+            case REQUEST: case AMEND:
+                BookingRequestContract requestAmend = (BookingRequestContract) contract;
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null);
+                vars.put("subject", generateValidateEmailSubject(requestAmend));
+                vars.put("submitter", requestAmend.getCarrier());
+                break;
+            case PENDING: case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null, null);
                 vars.put("subject", generateValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
-            case REPLACE:
-            case DECLINE:
+            case REPLACE: case DECLINE:
                 DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
                 vars.put("subject", generateValidateEmailSubject(declineReplaceMessage));
                 vars.put("submitter", declineReplaceMessage.getCarrier());
+                break;
+            case CANCEL:
+                CancelMessage cancel = (CancelMessage) contract;
+                vars = cancelEmailVariablesConverter.convert(cancel, null, null, null);
+                vars.put("subject", generateValidateEmailSubject(cancel));
+                vars.put("submitter", cancel.getCarrier());
                 break;
             default:
                 log.error("No Booking state matched when sending error email");
