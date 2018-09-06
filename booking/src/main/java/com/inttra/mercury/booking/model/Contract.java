@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
@@ -123,5 +124,17 @@ public interface Contract {
     public default String calcCarrierSourceBookingNumber() {
     	return null;
     }
+
+    /**
+     * returns Business errors in case of validation
+     * failures
+     */
+    List<Error> getErrors();
+
+    /**
+     * returns Business errors in case of validation
+     * failures
+     */
+    void setErrors(List<Error> errors);
 
 }

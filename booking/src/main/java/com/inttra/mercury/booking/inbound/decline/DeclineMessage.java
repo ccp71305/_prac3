@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -200,5 +201,19 @@ public class DeclineMessage implements Contract {
   public boolean isSplit() {
   	return split;
   }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<Error> getErrors(){
+        return Collections.emptyList();
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void setErrors(List<Error> errors){
+        //do nothing as there is not errors in this contract
+    }
 
 }

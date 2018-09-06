@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -27,6 +28,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -160,6 +162,9 @@ public class BookingRequestContract implements Contract {
     
     @JsonProperty
     private boolean notifyMe;
+
+    @Min(0)
+    private List<Error> errors;
 
     @DynamoDBIgnore
     @JsonIgnore
@@ -345,5 +350,19 @@ public class BookingRequestContract implements Contract {
             .map(party -> party.getCharges())
             .flatMap(List::stream)
             .collect(Collectors.toList());
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<Error> getErrors(){
+        return errors;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void setErrors(List<Error> errors){
+        this.errors = errors;
     }
 }

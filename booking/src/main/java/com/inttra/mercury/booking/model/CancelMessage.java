@@ -1,28 +1,26 @@
 package com.inttra.mercury.booking.model;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import javax.validation.Valid;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Error;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Data
 @DynamoDBDocument
@@ -67,6 +65,9 @@ public class CancelMessage implements Contract {
     @JsonProperty
     @Valid
     private List<TransactionParty> parties = new ArrayList<TransactionParty>();
+
+    @Min(0)
+    private List<Error> errors;
 
 
     @JsonIgnore
@@ -207,6 +208,20 @@ public class CancelMessage implements Contract {
         } else {
             return creationDate;
         }
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public List<Error> getErrors(){
+        return errors;
+    }
+
+    @Override
+    @JsonIgnore
+    @DynamoDBIgnore
+    public void setErrors(List<Error> errors){
+        this.errors = errors;
     }
 
 }

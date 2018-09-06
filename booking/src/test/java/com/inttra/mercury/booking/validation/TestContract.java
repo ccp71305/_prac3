@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -80,5 +81,16 @@ public class TestContract implements Contract {
     public Date getMessageDate() {
     	return now;
     }
+
+    @Override
+    public List<Error> getErrors(){
+        return Collections.emptyList();
+    }
+
+    @Override
+    public void setErrors(List<Error> errors){
+        //do nothing
+    }
+
 
 }

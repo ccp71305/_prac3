@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -309,7 +310,10 @@ public class OutboundServiceImpl implements OutboundService {
     public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
 
-        publishErrorsToTracking(inputContract, metaData, errors);
+        Event event = null;
+        Map<String, String> tokenAccumalator = new HashMap<>();
+
+        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
         if (inputContract == null) {
             //TODO
             processAlert();
@@ -365,6 +369,16 @@ public class OutboundServiceImpl implements OutboundService {
                         // filterout blacklisted email
                         List<String> filteredRecipients = blacklistEmailService.validate(emails);
                         outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
+
+                        //Send Rejected APERAK
+                        if(subscription.getEDIActions().size() > 0) {
+                            List<Error> listOfErrors = new ArrayList<>();
+                            errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value))));
+                            enrichedContract.setErrors(listOfErrors);
+                            // send to transformer
+                            transformerService.sendToTransformer(enrichedContract, subscription.getEDIActions(),
+                                    metaData, event, tokenAccumalator);
+                        }
                     }
                 }
             }
@@ -374,9 +388,13 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
+
+        Event event = null;
+        Map<String, String> tokenAccumalator = new HashMap<>();
+
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        publishErrorsToTracking(inputContract, metaData, exception);
+        publishErrorsToTracking(inputContract, metaData, exception, tokenAccumalator, event);
         outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
     }
 
@@ -403,9 +421,8 @@ public class OutboundServiceImpl implements OutboundService {
         return bookingDetail;
     }
     
-    private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors) {
-        Event event = eventLogger.logStartRunEvent(metaData, "-error");
-        Map<String, String> tokenAccumalator = new HashMap<>();
+    private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors,Map<String, String> tokenAccumalator, Event event) {
+        event = eventLogger.logStartRunEvent(metaData, "-error");
         if (inputContract != null) {
             tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, inputContract.getInttraReference());
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, inputContract.getShipmentId());
