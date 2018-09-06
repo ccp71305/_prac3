@@ -68,8 +68,15 @@ public class UserResource {
     @Timed
     @Path("/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public User getUser(@PathParam("userId") Integer userId) {
-        return userService.getUserById(userId);
+    public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        User user = userService.getUserById(userId);
+
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        return user;
     }
 
     @POST
@@ -77,6 +84,10 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(@Context SecurityContext securityContext, User user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         userService.validateUserBeforeAdd(user);
         user.setUserType(NEW_USER);
@@ -108,7 +119,7 @@ public class UserResource {
                 userService.sendActivationEmail(updatedUser);
             }
             if (USER_SUSPENDED_STATUS.equals(updatedUser.getUserStatus())) {
-                unsuspendUser(updatedUser);
+                unsuspendUser(securityContext, updatedUser);
             }
         }
 
@@ -118,8 +129,14 @@ public class UserResource {
     @DELETE
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void deleteUser(@PathParam("userId") Integer userId) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         userService.deleteUser(userId);
     }
 
@@ -260,8 +277,13 @@ public class UserResource {
     @Timed
     @Path("/unlock")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void unlockUser(User user){
+    public void unlockUser(@Context SecurityContext securityContext, User user){
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User targetUser = userService.getUserByLogin(user.getLoginName());
+
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unlockUser(user.getLoginName());
@@ -274,8 +296,13 @@ public class UserResource {
     @Timed
     @Path("/suspend")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void suspendUser(User user){
+    public void suspendUser(@Context SecurityContext securityContext, User user){
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User targetUser = userService.getUserByLogin(user.getLoginName());
+
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         if (targetUser.isLegacyUser()) {
             ptuiUserService.suspendUser(user.getLoginName());
@@ -288,8 +315,13 @@ public class UserResource {
     @Timed
     @Path("/unsuspend")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void unsuspendUser(User user){
+    public void unsuspendUser(@Context SecurityContext securityContext, User user){
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User targetUser = userService.getUserByLogin(user.getLoginName());
+
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unsuspend(user.getLoginName());
