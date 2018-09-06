@@ -11,7 +11,7 @@ object BookingNoticeReportFunctions {
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
-                .get("/cam/booking-notices/report/excel?from=$dateUtc")
+                .get("/cam/booking-notices/report/excel?date=$dateUtc")
                 .then().extract()
         if (extract.statusCode() == 200) {
             return extract.response().asInputStream()
