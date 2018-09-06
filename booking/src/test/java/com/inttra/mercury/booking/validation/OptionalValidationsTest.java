@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -449,6 +450,44 @@ public class OptionalValidationsTest {
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);
 		Assert.assertTrue(errors.stream().allMatch(x -> x.getCode().equals(OptionalValidations.ERROR_201233)));
+	}
+	
+	@Test
+	public void testBookingOfficeRequiredValid() {
+		
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setTransactionLocations(CollectionSupport.list(TestSupport.genRandomLocation(LocationType.BookingOffice)));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+
+	}
+
+	@Test
+	public void testBookingOfficeRequiredInvalid() {
+		
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertTrue(errors.stream().allMatch(x -> x.getCode().equals(OptionalValidations.ERROR_201236)));
+
 	}
 
 }

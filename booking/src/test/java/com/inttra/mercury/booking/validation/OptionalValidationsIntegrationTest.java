@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -20,12 +21,17 @@ import com.inttra.mercury.util.CollectionSupport;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest {
+	
+	private static final Logger logger = LoggerFactory.getLogger(OptionalValidationsIntegrationTest.class);
 
 	private void createRuleIfNecessary(String ruleName) throws Exception {
 
@@ -220,6 +226,12 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				.forEach(x -> x.getHaulage().getPoints().forEach(y -> { if (y.isShipFrom()) { y.setDates(null); }})));
 	}
 
+	@Test(groups = {"integration"})
+	public void testRequestWithBookingOfficeRequired() throws Exception {
+		testRequestValidAndInvalid("bookingOfficeRequired", 
+				req -> req.getTransactionLocations().removeIf(x -> x.getLocationType() == LocationType.BookingOffice));
+	}
+	
 	@SuppressWarnings("rawtypes")
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		
@@ -249,6 +261,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				Assert.fail();
 			}
 			catch (BookingValidationException e) {
+				logger.info(String.format("Received expected error(s) %s", e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
 				List<ValidationError> errors = e.getErrors();
 				Assert.assertNotNull(errors);
 				Assert.assertFalse(errors.isEmpty());
