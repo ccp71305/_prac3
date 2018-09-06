@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTypeConverter;
@@ -111,6 +112,12 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     @DynamoDBVersionAttribute
     private Integer version;
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public boolean isValid() {
+        return effectiveFrom != null && effectiveUntil != null && !effectiveUntil.isBefore(effectiveFrom);
+    }
 
     public void onRateDataValidated(RateDataValidated validData) {
         rateOwner = RateOwner.fromParticipant(validData.getRateOwner());

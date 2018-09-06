@@ -2,10 +2,7 @@ package com.inttra.mercury.rates.integrationtests.rates
 
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.integrationtests.BlackBoxRule
-import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
-import com.inttra.mercury.rates.integrationtests.functions.fromXml
-import com.inttra.mercury.rates.integrationtests.functions.shouldBe
-import com.inttra.mercury.rates.integrationtests.functions.toJson
+import com.inttra.mercury.rates.integrationtests.functions.*
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.parsing.Parser
@@ -25,7 +22,7 @@ class XmlRatesApiBBTest {
 
     @Test
     fun `should accept rate as xml`() {
-        val xmlRates = createRates()
+        val xmlRates = RatesXmlTemplates.createRates()
         val response = RatesFunctions.importXmlRate(xmlRates) {
             contentType(ContentType.XML)
             statusCode(200)
@@ -110,7 +107,6 @@ class XmlRatesApiBBTest {
                 <commodityCategory>FAK</commodityCategory>
                 <nacCustomer>
                     <name>Siemex Solutions HQ</name>
-                    <inttraCompanyId>4567</inttraCompanyId>
                 </nacCustomer>
                 <includedCommodities>Boats</includedCommodities>
                 <includedCommodities>Clay</includedCommodities>
@@ -124,135 +120,5 @@ class XmlRatesApiBBTest {
             </item>
         </CanonicalRates>
         """.fromXml(Array<CanonicalRate>::class.java).toJson()
-    }
-
-    private fun createRates(from: String = "BEANR", to: String = "USNYC"): String {
-        return """
-        <Rates>
-            <RateItem>
-                <!--Optional:-->
-                <Id>d50b3961-ab3a-4833-905f-e470b0411c3b</Id>
-                <!--Optional:-->
-                <CarrierRateId>56757557575757</CarrierRateId>
-                <ContractNumber>12345</ContractNumber>
-                <!--Optional:-->
-                <AmendmentVersion>2</AmendmentVersion>
-                <EffectiveFrom>2018-01-01</EffectiveFrom>
-                <EffectiveUntil>2018-12-31</EffectiveUntil>
-                <Carrier>
-                    <!--Optional:-->
-                    <Scac>MSCU</Scac>
-                </Carrier>
-                <RateOwner>
-                    <InttraCompanyId>1000</InttraCompanyId>
-                </RateOwner>
-                <!--Optional:-->
-                <NetworkParticipantsWithViewRights>
-                    <Party>
-                        <!--Optional:-->
-                        <Name>Descartes</Name>
-                        <!--Optional:-->
-                        <InttraCompanyId>34555</InttraCompanyId>
-                        <Alias>DSCRS</Alias>
-                    </Party>
-                </NetworkParticipantsWithViewRights>
-                <!--Optional:-->
-                <NACCustomer>
-                    <!--Optional:-->
-                    <Name>Siemex Solutions HQ</Name>
-                    <!--Optional:-->
-                    <InttraCompanyId>4567</InttraCompanyId>
-                    <Alias>SMNX1</Alias>
-                </NACCustomer>
-                <!--Optional:-->
-                <ServiceName>TA1</ServiceName>
-                <!--Optional:-->
-                <TradeLaneName>EU-NA</TradeLaneName>
-                <ServiceMode>PortToPort</ServiceMode>
-                <LocationFrom>
-                    <UNLOCODE>${from}</UNLOCODE>
-                    <!--Optional:-->
-                    <CarrierLocationAlias>${from}</CarrierLocationAlias>
-                    <!--Optional:-->
-                    <LocationName>ANTWERPEN, BE</LocationName>
-                </LocationFrom>
-                <PortOfLoad>
-                    <UNLOCODE>${from}</UNLOCODE>
-                    <!--Optional:-->
-                    <CarrierLocationAlias>${from}</CarrierLocationAlias>
-                    <!--Optional:-->
-                    <LocationName>ANTWERPEN, BE</LocationName>
-                </PortOfLoad>
-                <LocationTo>
-                    <UNLOCODE>${to}</UNLOCODE>
-                    <!--Optional:-->
-                    <CarrierLocationAlias>${to}</CarrierLocationAlias>
-                    <!--Optional:-->
-                    <LocationName>NEW YORK, US</LocationName>
-                </LocationTo>
-                <PortOfDischarge>
-                    <UNLOCODE>${to}</UNLOCODE>
-                    <!--Optional:-->
-                    <CarrierLocationAlias>${to}</CarrierLocationAlias>
-                    <!--Optional:-->
-                    <LocationName>NEW YORK, US</LocationName>
-                </PortOfDischarge>
-                <!--Optional:-->
-                <TransitTimeInDays>21</TransitTimeInDays>
-                <BaseRate>2000</BaseRate>
-                <BaseRateCurrency>USD</BaseRateCurrency>
-                <!--Optional:-->
-                <Charges>
-                    <Item>
-                        <Name>Bunker Charge</Name>
-                        <Code>BUC</Code>
-                        <Cost>320</Cost>
-                        <IsIncluded>false</IsIncluded>
-                        <IsApplicable>true</IsApplicable>
-                        <CurrencyCode>EUR</CurrencyCode>
-                    </Item>
-                </Charges>
-                <ContainerType>22G0</ContainerType>
-
-                <CommodityCategory>
-                    <CommodityCategoryKind>FAK</CommodityCategoryKind>
-                    <IncludedCommodities>
-                        <Commodity>Boats</Commodity>
-                        <Commodity>Clay</Commodity>
-                        <Commodity>Cotton</Commodity>
-                    </IncludedCommodities>
-                    <!--Optional:-->
-                    <ExcludedCommodities>
-                        <Commodity>Hazardous Fertilizers</Commodity>
-                    </ExcludedCommodities>
-                    <!--Optional:-->
-                </CommodityCategory>
-
-                <DangerousGoodsIndicator>false</DangerousGoodsIndicator>
-                <!--Optional:-->
-                <ReeferDryUseIndicator>false</ReeferDryUseIndicator>
-                <!--Optional:-->
-
-                <IsTransshipmentAllowed>false</IsTransshipmentAllowed>
-                <RateBasis>PerContainer</RateBasis>
-                <CalculationType>Fixed</CalculationType>
-                <!--Optional:-->
-                <Comments>string</Comments>
-                <!--Optional:-->
-                <FreeTimeExceptions>
-                    <Item>
-                        <ValueInDays>10</ValueInDays>
-                        <Type>Detention</Type>
-                        <DayKind>Working</DayKind>
-                        <Location>
-                            <UNLOCODE>BEANR</UNLOCODE>
-                        </Location>
-                        <ContainerType>22G0</ContainerType>
-                    </Item>
-                </FreeTimeExceptions>
-                <Version>1</Version>
-            </RateItem>
-        </Rates>
-        """
     }
 }

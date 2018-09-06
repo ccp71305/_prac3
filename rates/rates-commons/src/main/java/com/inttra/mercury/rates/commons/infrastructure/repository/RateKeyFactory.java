@@ -23,7 +23,10 @@ public class RateKeyFactory {
     }
 
     String createHashKey(CanonicalRate canonicalRate) {
-        return uniqueIdFactory.createUniqueId();
+        if (canonicalRate.getHashKey() == null) {
+            return uniqueIdFactory.createUniqueId();
+        }
+        return canonicalRate.getHashKey();
     }
 
     String createSearchHashKey(CanonicalRate canonicalRate) {

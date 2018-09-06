@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.commons.application.persistence;
 
-import com.inttra.mercury.rates.commons.application.DateRangePredicate;
+import com.inttra.mercury.rates.commons.application.DateRangeOverlapPredicate;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
@@ -13,16 +13,17 @@ import java.util.stream.Collectors;
 
 public class EquivalentRatePredicate implements Predicate<CanonicalRate> {
     private final CanonicalRate sampleRate;
-    private final DateRangePredicate dateRangeOverlapPredicate;
+    private final DateRangeOverlapPredicate dateRangeOverlapPredicate;
 
     EquivalentRatePredicate(CanonicalRate sampleRate) {
         this.sampleRate = sampleRate;
-        dateRangeOverlapPredicate = new DateRangePredicate(sampleRate.getEffectiveFrom(), sampleRate.getEffectiveUntil());
+        dateRangeOverlapPredicate = new DateRangeOverlapPredicate(sampleRate.getEffectiveFrom(), sampleRate.getEffectiveUntil());
     }
 
     @Override
     public boolean test(CanonicalRate rate) {
-        return isSameRateOwner(sampleRate.getRateOwner(), rate.getRateOwner())
+        return rate.isValid() && dateRangeOverlapPredicate.test(rate)
+                && isSameRateOwner(sampleRate.getRateOwner(), rate.getRateOwner())
                 && isSameCarrier(sampleRate.getCarrier(), rate.getCarrier())
                 && isSameLocation(sampleRate.getOrigin(), rate.getOrigin())
                 && isSameLocation(sampleRate.getDestination(), rate.getDestination())
@@ -38,8 +39,7 @@ public class EquivalentRatePredicate implements Predicate<CanonicalRate> {
                 && Objects.equals(sampleRate.getContractNumber(), rate.getContractNumber())
                 && Objects.equals(sampleRate.getNacCustomer(), rate.getNacCustomer())
                 && isSameCommodities(sampleRate.getIncludedCommodities(), rate.getIncludedCommodities())
-                && isSameCommodities(sampleRate.getExcludedCommodities(), rate.getExcludedCommodities())
-                && dateRangeOverlapPredicate.test(rate);
+                && isSameCommodities(sampleRate.getExcludedCommodities(), rate.getExcludedCommodities());
     }
 
     private boolean isSameCommodities(List<String> commodities1, List<String> commodities2) {

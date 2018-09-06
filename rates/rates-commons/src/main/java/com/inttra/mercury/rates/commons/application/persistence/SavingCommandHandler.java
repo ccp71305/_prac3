@@ -15,26 +15,29 @@ import static java.util.stream.Collectors.toList;
 public class SavingCommandHandler implements QueueCommandHandler {
     private final RateRepository rateRepository;
     private final RateOwnerContextFactory rateOwnerContextFactory;
+    private final OverlapHandler overlapHandler;
 
     @Inject
-    public SavingCommandHandler(RateRepository rateRepository, RateOwnerContextFactory rateOwnerContextFactory) {
+    public SavingCommandHandler(RateRepository rateRepository, RateOwnerContextFactory rateOwnerContextFactory,
+                                OverlapHandler overlapHandler) {
         this.rateRepository = rateRepository;
         this.rateOwnerContextFactory = rateOwnerContextFactory;
+        this.overlapHandler = overlapHandler;
     }
 
     @Override
     public void onCanonicalRateSaveCommand(QueueCommand.CanonicalRateSaveCommand command) {
         CanonicalRate canonicalRate = command.getCanonicalRate();
-        rateRepository.save(canonicalRate);
-        List<CanonicalRate> conflictingRates = findConflictingRates(canonicalRate);
-        if (conflictingRates.isEmpty()) {
+        List<CanonicalRate> overlappingRates = findOverlappingRates(canonicalRate);
+        if (overlappingRates.isEmpty()) {
             rateRepository.save(canonicalRate);
         } else {
-            //TODO: handle scenarios and save/update rates
+            List<CanonicalRate> ratesToSave = overlapHandler.handleOverlapping(canonicalRate, overlappingRates);
+            ratesToSave.forEach(rateRepository::save);
         }
     }
 
-    private List<CanonicalRate> findConflictingRates(CanonicalRate canonicalRate) {
+    private List<CanonicalRate> findOverlappingRates(CanonicalRate canonicalRate) {
         RateOwnerContext context = rateOwnerContextFactory.createContext(canonicalRate.getRateOwner());
         List<CanonicalRate> unexpired = rateRepository.findUnexpired(context,
                 canonicalRate.getOrigin().getUnloCode(),
