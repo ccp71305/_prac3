@@ -162,11 +162,9 @@ public class ValidationPlanFactory {
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
-            rules.add(carrierValidations::bookingMustNotExist);
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
             addCarrierRules(rules, context);
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
-            rules.add(carrierValidations::bookingMustExist);
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
             addCarrierRules(rules, context);
         }
@@ -187,6 +185,8 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
 		rules.add(confirmPendingCargoValidations::executeCargoValidations);
 		rules.add(confirmPendingEquipmentValidations::checkEquipmentCodes);
+		// This validation is needed to ensure CBN should be provided,
+		// irrespective of whether booking locator uses inttraRef  or CBN to find booking
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }
