@@ -13,10 +13,15 @@ import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.TargetType;
 import com.inttra.mercury.booking.rapidreservation.model.ValueType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
+import com.inttra.mercury.util.CollectionSupport;
+
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -144,7 +149,71 @@ public class RapidReservationServiceTest {
     Assert.assertNotNull(result);
     Assert.assertEquals(rrExpected, result);
   }
+  
+  @Test
+  public void testAddRangeMultiple() {
+	  
+	  Range range1 = Range.builder().startingValue(100L).endingValue(199L).replenishAt(188L).build();
+	  Range range2 = Range.builder().startingValue(200L).endingValue(299L).replenishAt(288L).build();
+	  RapidReservation rapidReservation = RapidReservation.builder()
+			  .range1(range1)
+			  .range2(range2)
+			  .name("name")
+			  .inttraCompanyId("carrierId")
+			  .prefix("PR")
+			  .suffix("SU")
+			  .lastUsedValue(123L)
+			  .build();
+	  
+	  Mockito.when(rapidReservationDao.save(Mockito.any(RapidReservation.class), Mockito.any())).thenAnswer(new Answer<RapidReservation>() {
+		@Override
+		public RapidReservation answer(InvocationOnMock invocation) throws Throwable {
+			return invocation.getArgument(0);
+		}
+	  });
+	  
+	  Mockito.when(rapidReservationDao.findByInttraCompanyId_Name(Mockito.any(), Mockito.any())).thenReturn(Optional.of(rapidReservation));
+	  
+	  Mockito.when(rapidReservationDao.findByInttraCompanyId(Mockito.any())).thenReturn(CollectionSupport.list(rapidReservation));
 
+	  Range range3 = Range.builder().startingValue(300L).endingValue(399L).replenishAt(388L).build();
+	  RapidReservation result = rapidReservationService.addRange(actor, "carrierId", "name", range3);
+	  
+	  Assert.assertEquals(result.getRange1(), range2);
+	  Assert.assertEquals(result.getRange2(), range3);
+	  Assert.assertNull(result.getLastUsedValue());
+	  
+	  String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber("carrierId", "bookerId", new Geography());
+	  
+	  Assert.assertNotNull(carrierReferenceNumber);
+	  Assert.assertEquals(carrierReferenceNumber, "PR200SU");
+	  
+  }
+
+  @Test
+  public void testGetCarrierReferenceNumberInconsistentLastUsedValue() {
+	  
+	  Range range1 = Range.builder().startingValue(200L).endingValue(299L).replenishAt(288L).build();
+	  Range range2 = Range.builder().startingValue(300L).endingValue(399L).replenishAt(388L).build();
+	  RapidReservation rapidReservation = RapidReservation.builder()
+			  .range1(range1)
+			  .range2(range2)
+			  .name("name")
+			  .inttraCompanyId("carrierId")
+			  .prefix("PR")
+			  .suffix("SU")
+			  .lastUsedValue(123L)
+			  .build();
+	  
+	  Mockito.when(rapidReservationDao.findByInttraCompanyId(Mockito.any())).thenReturn(CollectionSupport.list(rapidReservation));
+
+	  String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber("carrierId", "bookerId", new Geography());
+	  
+	  Assert.assertNotNull(carrierReferenceNumber);
+	  Assert.assertEquals(carrierReferenceNumber, "PR200SU");
+
+  }
+  
   @Test
   public void testGetCarrierReferenceNumber_WithConditions() {
     String bookerID = "802441";
