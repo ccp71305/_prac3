@@ -163,7 +163,6 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     private boolean notifyMe;
 
-    @Min(0)
     private List<Error> errors;
 
     @DynamoDBIgnore

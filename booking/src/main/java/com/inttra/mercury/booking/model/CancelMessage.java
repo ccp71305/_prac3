@@ -66,7 +66,6 @@ public class CancelMessage implements Contract {
     @Valid
     private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
-    @Min(0)
     private List<Error> errors;
 
 
