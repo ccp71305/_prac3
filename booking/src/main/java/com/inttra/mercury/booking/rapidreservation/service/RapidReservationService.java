@@ -132,29 +132,41 @@ public class RapidReservationService {
     private String getNextCarrierReferenceNumber(RapidReservation rapidReservation) {
         String nextCarrierReferenceNumber = "";
         Long nextNumber = null;
-        if (rapidReservation.getLastUsedValue() == null) {
-            if (rapidReservation.getRange1() != null) {
-                nextNumber = rapidReservation.getRange1().getStartingValue();
+        Long lastUsedValue = rapidReservation.getLastUsedValue();
+		Range range1 = rapidReservation.getRange1();
+		Range range2 = rapidReservation.getRange2();
+		if (lastUsedValue == null) {
+            if (range1 != null) {
+                nextNumber = range1.getStartingValue();
             }
-            else if (rapidReservation.getRange2() != null) {
-                nextNumber = rapidReservation.getRange2().getStartingValue();
+            else if (range2 != null) {
+                nextNumber = range2.getStartingValue();
             }
         }
         else {
             // check for Range 1
-            if (isNumberInRange(rapidReservation.getLastUsedValue(), rapidReservation.getRange1())) {
+            if (isNumberInRange(lastUsedValue, range1)) {
                 // Last used number was in Range1
-                if (isNumberInRange(rapidReservation.getLastUsedValue() + 1, rapidReservation.getRange1())) {
-                    nextNumber = rapidReservation.getLastUsedValue() + 1;
+                if (isNumberInRange(lastUsedValue + 1, range1)) {
+                    nextNumber = lastUsedValue + 1;
                 }
                 else {
-                    nextNumber = rapidReservation.getRange2() != null ? rapidReservation.getRange2().getStartingValue() : null;
+                    nextNumber = range2 != null ? range2.getStartingValue() : null;
                 }
             }
-            else if (isNumberInRange(rapidReservation.getLastUsedValue(), rapidReservation.getRange2())) {
+            else if (isNumberInRange(lastUsedValue, range2)) {
                 // Last used number was in Range 2
-                if(isNumberInRange(rapidReservation.getLastUsedValue() + 1, rapidReservation.getRange2())) {
-                    nextNumber = rapidReservation.getLastUsedValue() + 1;
+                if(isNumberInRange(lastUsedValue + 1, range2)) {
+                    nextNumber = lastUsedValue + 1;
+                }
+            }
+            else {
+            	// last used is in neither known range, fall back to range1 if present or range 2
+                if (range1 != null) {
+                    nextNumber = range1.getStartingValue();
+                }
+                else if (range2 != null) {
+                    nextNumber = range2.getStartingValue();
                 }
             }
         }
