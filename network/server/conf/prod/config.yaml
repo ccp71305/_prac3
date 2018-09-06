@@ -79,7 +79,7 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - networkservices:prod            # Optional. Defaults to (empty)
+        - network:prod            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       excludes:
         - ch.qos
