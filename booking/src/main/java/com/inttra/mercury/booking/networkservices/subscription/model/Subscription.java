@@ -59,4 +59,10 @@ public class Subscription {
         }
         return result;
     }
+
+    public List<Action> getAperakActions(){
+        return actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.APERAK_EDI))
+                .collect(Collectors.toList());
+    }
 }

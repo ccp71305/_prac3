@@ -205,19 +205,4 @@ public class DeclineReplaceMessage implements Contract {
   public boolean isSplit() {
   	return split;
   }
-
-  @Override
-  @JsonIgnore
-  @DynamoDBIgnore
-  public List<Error> getErrors(){
-      return Collections.emptyList();
-  }
-
-  @Override
-  @JsonIgnore
-  @DynamoDBIgnore
-  public void setErrors(List<Error> errors){
-      //do nothing as there is not errors in this contract
-  }
-
 }

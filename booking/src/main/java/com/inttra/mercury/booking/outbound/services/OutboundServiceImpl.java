@@ -35,6 +35,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
+import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -201,6 +202,9 @@ public class OutboundServiceImpl implements OutboundService {
                     // send to transformer
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
                             metaData, subscriptionEvent, subscriptionTokens);
+
+                    //Send INTTRA Rejected APERAK if subscription exists
+                    sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, tokenAccumalator);
 
                     BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
                     ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
@@ -370,15 +374,8 @@ public class OutboundServiceImpl implements OutboundService {
                         List<String> filteredRecipients = blacklistEmailService.validate(emails);
                         outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
 
-                        //Send Rejected APERAK
-                        if(subscription.getEDIActions().size() > 0) {
-                            List<Error> listOfErrors = new ArrayList<>();
-                            errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value))));
-                            enrichedContract.setErrors(listOfErrors);
-                            // send to transformer
-                            transformerService.sendToTransformer(enrichedContract, subscription.getEDIActions(),
-                                    metaData, event, tokenAccumalator);
-                        }
+                        //Send INTTRA Rejected APERAK if subscription exists
+                        sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                     }
                 }
             }
@@ -578,5 +575,26 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
         return transactionPartyMap.values().stream().collect(Collectors.toList());
+    }
+
+    private void sendOutboundAperakEdi(Contract enrichedContract,
+                                       MultivaluedHashMap<String, String> errors,
+                                       Event event,
+                                       Subscription subscription,
+                                       MetaData metaData,
+                                       Map<String, String> tokenAccumalator) {
+        if (subscription.getAperakActions().size() > 0) {
+            AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
+
+            if (errors != null) {
+                List<Error> listOfErrors = new ArrayList<>();
+                errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value))));
+                aperakMessage.setErrors(listOfErrors);
+            }
+
+            // send to transformer
+            transformerService.sendToTransformer(aperakMessage, subscription.getAperakActions(),
+                    metaData, event, tokenAccumalator);
+        }
     }
 }

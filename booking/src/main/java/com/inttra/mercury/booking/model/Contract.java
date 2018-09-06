@@ -7,10 +7,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -77,7 +75,7 @@ public interface Contract {
      * If this message expresses a transport plan, return it. Otherwise
      * return an empty list.
      */
-    public default List<TransportLeg> calcTrasnportLegs() {
+    public default List calcTrasnportLegs() {
     	return Collections.emptyList();
     }
 
@@ -124,17 +122,4 @@ public interface Contract {
     public default String calcCarrierSourceBookingNumber() {
     	return null;
     }
-
-    /**
-     * returns Business errors in case of validation
-     * failures
-     */
-    List<Error> getErrors();
-
-    /**
-     * returns Business errors in case of validation
-     * failures
-     */
-    void setErrors(List<Error> errors);
-
 }

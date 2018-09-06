@@ -163,8 +163,6 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     private boolean notifyMe;
 
-    private List<Error> errors;
-
     @DynamoDBIgnore
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
@@ -349,19 +347,5 @@ public class BookingRequestContract implements Contract {
             .map(party -> party.getCharges())
             .flatMap(List::stream)
             .collect(Collectors.toList());
-    }
-
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<Error> getErrors(){
-        return errors;
-    }
-
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public void setErrors(List<Error> errors){
-        this.errors = errors;
     }
 }

@@ -66,9 +66,6 @@ public class CancelMessage implements Contract {
     @Valid
     private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
-    private List<Error> errors;
-
-
     @JsonIgnore
     @DynamoDBIgnore
     private TransactionParty getSingleParty(PartyRole partyRole){
@@ -208,19 +205,4 @@ public class CancelMessage implements Contract {
             return creationDate;
         }
     }
-
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<Error> getErrors(){
-        return errors;
-    }
-
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public void setErrors(List<Error> errors){
-        this.errors = errors;
-    }
-
 }
