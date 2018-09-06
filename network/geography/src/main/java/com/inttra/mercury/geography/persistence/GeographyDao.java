@@ -126,9 +126,12 @@ public class GeographyDao {
 
     public List<Geography> getByLocationCode(String locationCode, LocalDate effectiveDate) {
         List<Geography> geoResult = mapper.selectByLocationCode(locationCode, effectiveDate);
-        return geoResult.stream()
-                .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
-                .collect(Collectors.toList());
+        if (geoResult.size() > 1) {
+            return geoResult.stream()
+                    .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                    .collect(Collectors.toList());
+        }
+        return geoResult;
     }
 
     public List<Geography> getByLocationCodes(List<String> locationCodes) throws IOException {
