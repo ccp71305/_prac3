@@ -4,11 +4,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
@@ -31,7 +32,7 @@ public class RequestAmendEmailVariablesConverter {
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, Party resolvedCarrier) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
@@ -50,6 +51,9 @@ public class RequestAmendEmailVariablesConverter {
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
+
+        //Brand Swap : Override with the resolved carrier from booking.java
+        vars.put(PartyRole.Carrier.name(), resolvedCarrier);
 
         generateEnumTypeVariables(vars);
 

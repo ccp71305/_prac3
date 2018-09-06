@@ -53,27 +53,37 @@ public class BookingAuthorizer {
         }
     }
 
-  void checkCarrierAccess(ValidationContext context, Contract contract)
-      throws AuthorizationException {
-    String existingCarrierId = context.getBooking().getCarrierId();
-    String inboundCarrierId = context.getCarrier().getPartyId();
+    void checkCarrierAccess(ValidationContext context, Contract contract) throws AuthorizationException {
 
-    if (!existingCarrierId.equalsIgnoreCase(inboundCarrierId)) {
-      throw new AuthorizationException(
-          CODE_224016,
-          messages.resolveMessage(
-              CODE_224016,
-              MessageSupport.newELContext(
+        // Allow brand swap: first carrier response do not have to validate
+        boolean carrierResponseExists = context.getBooking().getDetails().stream()
+            .filter(d -> d.getPayload().getBookingStateValue().isCarrierStatus())
+            .findFirst()
+            .isPresent();
+        if (!carrierResponseExists) {
+            // Skip
+            return;
+        }
+
+        String existingCarrierId = context.getBooking().getCarrierId();
+        String inboundCarrierId = context.getCarrier().getPartyId();
+
+        if (!existingCarrierId.equalsIgnoreCase(inboundCarrierId)) {
+            throw new AuthorizationException(
+                CODE_224016,
+                messages.resolveMessage(
+                CODE_224016,
+                MessageSupport.newELContext(
                   "InttraReference",
                   contract.getInttraReference(),
                   "shipmentId",
                   contract.getCarrierReferenceNumber(),
                   "carrierId",
                   context.getCarrier().getPartyId())),
-              contract,
-              getEnrichedAttributes(context));
+                contract,
+                getEnrichedAttributes(context));
+        }
     }
-  }
 
     boolean isActorAssociatedWithCounterParty(ValidationContext context) {
 

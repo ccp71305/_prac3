@@ -216,7 +216,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                     outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                         filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
-                        booking.getDetails().size());
+                        booking.getDetails().size(), booking.calcCarrier());
                     eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
                 }
             }
@@ -299,7 +299,7 @@ public class OutboundServiceImpl implements OutboundService {
         ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
             latestCarrierContract, filteredRecipients, channel, getEmailReferences(inputContract),
-            detail.getOriginalInttraReferenceNumber(), booking.getDetails().size());
+            detail.getOriginalInttraReferenceNumber(), booking.getDetails().size(), booking.calcCarrier());
 
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
 
