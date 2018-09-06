@@ -104,7 +104,7 @@ public class DataFormatter {
                 return weeksOutCount;
             }
         }
-        return 0;
+        return MAX_WEEKS_OUT;
     }
 
     public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key) {
