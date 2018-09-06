@@ -174,7 +174,7 @@ public class BookingLocator {
                     }
                 } else {
                     if (input.getBookingStateValue() == BookingState.REQUEST) {
-                        throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                        throw new ResolutionException("221001", messages.resolveMessage("221001",
                                 MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                     }
                     if (bookings.size() == 1) {
@@ -184,9 +184,9 @@ public class BookingLocator {
                         if (active.size() == 1) {
                             return active.get(0);
                         } else {
-                            // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
+                            // 221001: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
                             // Submitter company.
-                            throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                            throw new ResolutionException("221001", messages.resolveMessage("221001",
                                     MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                         }
                     }
