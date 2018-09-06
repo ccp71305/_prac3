@@ -73,7 +73,7 @@ public class UserResource {
         User user = userService.getUserById(userId);
 
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         return user;
@@ -86,7 +86,7 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         userService.validateUserBeforeAdd(user);
@@ -134,7 +134,7 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         userService.deleteUser(userId);
@@ -282,7 +282,7 @@ public class UserResource {
         User targetUser = userService.getUserByLogin(user.getLoginName());
 
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         if (targetUser.isLegacyUser()) {
@@ -301,7 +301,7 @@ public class UserResource {
         User targetUser = userService.getUserByLogin(user.getLoginName());
 
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         if (targetUser.isLegacyUser()) {
@@ -320,7 +320,7 @@ public class UserResource {
         User targetUser = userService.getUserByLogin(user.getLoginName());
 
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         if (targetUser.isLegacyUser()) {

@@ -28,6 +28,7 @@ public class UserOfacResource {
 
     private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
     private static final String USER_STATUS_STAGED = "STAGED";
+    public static final int INTTRA_COMPANY_ID = 1000;
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -53,6 +54,10 @@ public class UserOfacResource {
                                        @PathParam("userId") Integer userId,
                                        UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
@@ -79,6 +84,10 @@ public class UserOfacResource {
                                       @PathParam("userId") Integer userId,
                                       UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
@@ -115,6 +124,10 @@ public class UserOfacResource {
         }
 
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
