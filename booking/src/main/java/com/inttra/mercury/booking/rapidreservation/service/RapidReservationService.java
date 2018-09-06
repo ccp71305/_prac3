@@ -132,7 +132,7 @@ public class RapidReservationService {
     private String getNextCarrierReferenceNumber(RapidReservation rapidReservation) {
         String nextCarrierReferenceNumber = "";
         Long nextNumber = null;
-        Long lastUsedValue = rapidReservation.getLastUsedValue();
+		Long lastUsedValue = rapidReservation.getLastUsedValue();
 		Range range1 = rapidReservation.getRange1();
 		Range range2 = rapidReservation.getRange2();
 		if (lastUsedValue == null) {
