@@ -6,11 +6,11 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
 
 # Database settings.
 database:
@@ -43,8 +43,8 @@ logging:
     "com.amazonaws":
       level: ERROR
   appenders:
-    - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
+  - type: console
+    logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 
 jerseyClient:
@@ -64,192 +64,201 @@ securityResources:
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
+s3Config:
+  oceanSchedulesBucket: inttra-int-osng-workspace
+  oceanSchedulesStagingPath: os/staging/
+  oceanSchedulesCurrentPath: os/current/
+
+snsConfig:
+  oceanSchedulesLoaderArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader
+  oceanSchedulesOutboundArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_outbound
+  oceanSchedulesStagingArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_staging
 
 serviceDiscovery:
   inttraResources:
-    - type: inttra-oauth
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /auth
-      path:
-      queryParams:
-      headers:
-        client_id: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientid}
-        client_secret: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientsecret}
-        grant_type: client_credentials
-      payload:
-      authorizationRequired: false
-    - type: carrier-data
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /network
-      path: /reference/participants
-      queryParams:
-        networkFunctionCode: Carrier_VO
-      headers:
-      payload:
-      authorizationRequired: true
-    #TODO: Change type from schedule to elasticsearch
-    - type: schedule
-      id: 0
-      owner: inttra
-      method: POST
-      protocol: https
-      domain: search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
-      port:
-      baseUri: /oceanschedulesdata
-      path: /_search
-      queryParams:
-        startDate:
-        endDate:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: geography
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /network/reference/geography
-      path: /all
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: geography-by-code
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /network/reference/geography
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: integration-profile
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /network/participant/integrationProfile
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: integration-profile-format
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /network/participant/integrationProfile/format
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: format
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-alpha.inttra.com
-      port:
-      baseUri: /network/message/format
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
+  - type: inttra-oauth
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /auth
+    path:
+    queryParams:
+    headers:
+      client_id: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientid}
+      client_secret: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientsecret}
+      grant_type: client_credentials
+    payload:
+    authorizationRequired: false
+  - type: carrier-data
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /network
+    path: /reference/participants
+    queryParams:
+      networkFunctionCode: Carrier_VO
+    headers:
+    payload:
+    authorizationRequired: true
+  #TODO: Change type from schedule to elasticsearch
+  - type: schedule
+    id: 0
+    owner: inttra
+    method: POST
+    protocol: https
+    domain: search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+    port:
+    baseUri: /oceanschedulesdata
+    path: /_search
+    queryParams:
+      startDate:
+      endDate:
+    headers:
+    payload:
+    authorizationRequired: true
+  - type: geography
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /network/reference/geography
+    path: /all
+    queryParams:
+    headers:
+    payload:
+    authorizationRequired: true
+  - type: geography-by-code
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /network/reference/geography
+    path:
+    queryParams:
+    headers:
+    payload:
+    authorizationRequired: true
+  - type: integration-profile
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /network/participant/integrationProfile
+    path:
+    queryParams:
+    headers:
+    payload:
+    authorizationRequired: true
+  - type: integration-profile-format
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /network/participant/integrationProfile/format
+    path:
+    queryParams:
+    headers:
+    payload:
+    authorizationRequired: true
+  - type: format
+    id: 0
+    owner: inttra
+    method: GET
+    protocol: https
+    domain: api-alpha.inttra.com
+    port:
+    baseUri: /network/message/format
+    path:
+    queryParams:
+    headers:
+    payload:
+    authorizationRequired: true
   carrierResources:
-    - type: schedule
-      id: 3
-      owner: sudu
-      method: GET
-      protocol: https
-      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 276
-      owner: ccnr
-      method: GET
-      protocol: https
-      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 8
-      owner: anrm
-      method: GET
-      protocol: https
-      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 316
-      owner: wecc
-      method: GET
-      protocol: https
-      domain: dev02.locuslive.com
-      port:
-      baseUri: /Odyssey/seam/resource/rest
-      path: /schedules
-      queryParams:
-        pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
-      headers:
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 808731
-      owner: spnu
-      method: POST
-      protocol: http
-      domain: api.spil.co.id
-      port: 6492
-      baseUri: /spilapi/api
-      path: /services.json
-      queryParams:
-      headers:
-        Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
-      payload:
-      authorizationRequired: false
-      
+  - type: schedule
+    id: 3
+    owner: sudu
+    method: GET
+    protocol: https
+    domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+    port:
+    baseUri: /api/v1
+    path: /schedules/pointtopoint
+    queryParams:
+    headers:
+      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+    payload:
+    authorizationRequired: false
+  - type: schedule
+    id: 276
+    owner: ccnr
+    method: GET
+    protocol: https
+    domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+    port:
+    baseUri: /api/v1
+    path: /schedules/pointtopoint
+    queryParams:
+    headers:
+      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+    payload:
+    authorizationRequired: false
+  - type: schedule
+    id: 8
+    owner: anrm
+    method: GET
+    protocol: https
+    domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
+    port:
+    baseUri: /api/v1
+    path: /schedules/pointtopoint
+    queryParams:
+    headers:
+      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+    payload:
+    authorizationRequired: false
+  - type: schedule
+    id: 316
+    owner: wecc
+    method: GET
+    protocol: https
+    domain: dev02.locuslive.com
+    port:
+    baseUri: /Odyssey/seam/resource/rest
+    path: /schedules
+    queryParams:
+      pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
+    headers:
+    payload:
+    authorizationRequired: false
+  - type: schedule
+    id: 808731
+    owner: spnu
+    method: POST
+    protocol: http
+    domain: api.spil.co.id
+    port: 6492
+    baseUri: /spilapi/api
+    path: /services.json
+    queryParams:
+    headers:
+      Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
+    payload:
+    authorizationRequired: false
+
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
   USPEB: 'NEW_YORK_NY_UNITED_STATES'
