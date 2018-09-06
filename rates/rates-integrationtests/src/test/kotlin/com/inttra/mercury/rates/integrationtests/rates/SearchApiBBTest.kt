@@ -73,6 +73,7 @@ class SearchApiBBTest {
               "serviceId": 0,
               "serviceName": "string",
               "moveType": "PORT_TO_PORT",
+              "moveTypeDescription":"Port To Port",
               "totalRate": {
                 "amount": 1169.9418031999999,
                 "currency": "USD"

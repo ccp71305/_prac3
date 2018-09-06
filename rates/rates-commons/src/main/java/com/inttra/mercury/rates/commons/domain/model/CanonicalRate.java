@@ -125,6 +125,7 @@ public class CanonicalRate implements RateOwnerSpecific {
         origin = CanonicalLocation.fromGeography(validData.getOrigin());
         destination = CanonicalLocation.fromGeography(validData.getDestination());
         containerTypeDescription = validData.getContainerType().getShortDescription();
+        moveTypeDescription = validData.getMoveType().getDescription();
     }
 
     public void onRateRejected(List<String> reasons) {

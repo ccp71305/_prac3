@@ -94,6 +94,7 @@ class RateShorteningOverlapUpdateBBTest {
                   "serviceId": 0,
                   "serviceName": "TA1",
                   "moveType": "PORT_TO_PORT",
+                  "moveTypeDescription":"Port To Port",
                   "transitTimeInDays": 21,
                   "transshipments": [],
                   "totalRate": {
@@ -191,6 +192,7 @@ class RateShorteningOverlapUpdateBBTest {
                   "serviceId": 0,
                   "serviceName": "TA1",
                   "moveType": "PORT_TO_PORT",
+                  "moveTypeDescription":"Port To Port",
                   "transitTimeInDays": 21,
                   "transshipments": [],
                   "totalRate": {

@@ -69,6 +69,7 @@ class JsonRatesApiBBTest {
             "serviceId": 0,
             "serviceName": "string",
             "moveType": "PORT_TO_PORT",
+            "moveTypeDescription":"Port To Port",
             "transitTimeInDays": 0,
             "totalRate": {
               "amount": 1169.9418031999999,

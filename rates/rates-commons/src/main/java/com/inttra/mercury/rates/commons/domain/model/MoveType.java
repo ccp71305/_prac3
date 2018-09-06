@@ -4,15 +4,15 @@ import lombok.Getter;
 
 @Getter
 public enum MoveType {
-    DOORTODOOR("Door To Door", "DD"),
-    DOORTOPORT("Door To Port", "DP"),
-    DOORTORAMP("Door To Ramp", "DR"),
-    PORTTOPORT("Port To Port", "PP"),
-    PORTTODOOR("Port To Door", "PD"),
-    PORTTORAMP("Port TO Ramp", "PR"),
-    RAMPTORAMP("Ramp To Ramp", "RR"),
-    RAMPTODOOR("Ramp To Door", "RD"),
-    RAMPTOPORT("Ramp To Port", "RP");
+    DOOR_TO_DOOR("Door To Door", "DD"),
+    DOOR_TO_PORT("Door To Port", "DP"),
+    DOOR_TO_RAMP("Door To Ramp", "DR"),
+    PORT_TO_PORT("Port To Port", "PP"),
+    PORT_TO_DOOR("Port To Door", "PD"),
+    PORT_TO_RAMP("Port To Ramp", "PR"),
+    RAMP_TO_RAMP("Ramp To Ramp", "RR"),
+    RAMP_TO_DOOR("Ramp To Door", "RD"),
+    RAMP_TO_PORT("Ramp To Port", "RP");
     private final String description;
     private final String label;
 

@@ -132,7 +132,7 @@ public class EquivalentRatePredicateTest {
                 .nacCustomer(Customer.builder()
                         .name("Angels Envy, KN")
                         .build())
-                .moveTypeDescription(MoveType.DOORTODOOR.name())
+                .moveTypeDescription(MoveType.DOOR_TO_DOOR.name())
                 .transshipments(asList(
                         CanonicalLocation.builder()
                                 .unloCode("USNAR")
