@@ -70,11 +70,11 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        verifyIfInttraUser(loggedInUser);
+
         User user = userService.getUserById(userId);
 
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        verifyUserCompany(loggedInUser, user);
 
         return user;
     }
@@ -84,10 +84,9 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(@Context SecurityContext securityContext, User user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        verifyIfInttraUser(loggedInUser);
 
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        verifyUserCompany(loggedInUser, user);
 
         userService.validateUserBeforeAdd(user);
         user.setUserType(NEW_USER);
@@ -132,10 +131,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        verifyIfInttraUser(loggedInUser);
 
         userService.deleteUser(userId);
     }
@@ -279,11 +275,10 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unlockUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserByLogin(user.getLoginName());
+        verifyIfInttraUser(loggedInUser);
 
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        User targetUser = userService.getUserByLogin(user.getLoginName());
+        verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unlockUser(user.getLoginName());
@@ -298,11 +293,10 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserByLogin(user.getLoginName());
+        verifyIfInttraUser(loggedInUser);
 
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        User targetUser = userService.getUserByLogin(user.getLoginName());
+        verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
             ptuiUserService.suspendUser(user.getLoginName());
@@ -317,11 +311,10 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unsuspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserByLogin(user.getLoginName());
+        verifyIfInttraUser(loggedInUser);
 
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(targetUser.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        User targetUser = userService.getUserByLogin(user.getLoginName());
+        verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
             ptuiUserService.unsuspend(user.getLoginName());
@@ -469,6 +462,18 @@ public class UserResource {
             return string;
         } else {
             return "%" + string + "%";
+        }
+    }
+
+    private void verifyIfInttraUser(InttraPrincipal loggedInUser) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
+        if (!loggedInUser.getCompanyId().equals(user.getCompanyId())) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
 }
