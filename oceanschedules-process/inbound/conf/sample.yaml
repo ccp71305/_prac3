@@ -1,45 +1,8 @@
-server:
-  type: default
-  rootPath: /os-inbound-processor
-  applicationContextPath: /
-  adminContextPath: /admin
-  applicationConnectors:
-    - type: http
-      port: 8080
-  adminConnectors:
-    - type: http
-      port: 8081
-
-logging:
-  level: DEBUG
-  loggers:
-    "org.eclipse.jetty":
-      level: INFO
-    "org.apache.http":
-      level: INFO
-    "org.coursera.metrics.datadog.transport":
-      level: INFO
-
-securityResources:
-  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
-  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
-  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
-
-jerseyClient:
-  minThreads: 32
-  maxThreads: 128
-  workQueueSize: 8
-  gzipEnabled: true
-  gzipEnabledForRequests: false
-  chunkedEncodingEnabled: false
-  timeout: 2s
-
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
-    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/cam/mercuryservices/authclientsecret}
+    clientId: /inttra/int/oceanschedules/mercuryservices/authclientid
+    clientSecret: /inttra/int/oceanschedules/mercuryservices/authclientsecret
   - name: network-participant
     uri: https://api-alpha.inttra.com
   - name: network-participants
@@ -55,30 +18,19 @@ serviceDefinitions:
   - name: format
     uri: https://api-alpha.inttra.com/network/message/format
 
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - booking-local                      # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.local.booking          # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+awsConfig:
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_inbound
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  exitOnEmptyQueue: false
+  snsTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
+  componentName: os-inbound
 
-inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
-waitTimeSeconds: 20
-maxNumberOfMessages: 1
+s3WorkspaceBucket: inttra-int-osng-workspace
+s3StagingPath: os/staging
+s3LogPath: os/logs/inbound
 
-s3WorkspaceBucket: inttra-int-workspace
-s3PortPairDestinationPrefix: os/staging
+portPairSchedulesPerFileLimit: 100000
 
-portPairSchedulesPerFileLimit: 500000
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_inbound_dlq

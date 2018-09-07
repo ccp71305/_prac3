@@ -25,8 +25,9 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import io.dropwizard.setup.Environment;
 
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
 import java.time.Clock;
 
 /**
@@ -34,18 +35,10 @@ import java.time.Clock;
  */
 public class OceanSchedulesInboundProcessInjector extends AbstractModule {
 
-    private final OceanSchedulesInboundProcessorConfiguration configuration;
-    private final Environment environment;
+    private final OceanSchedulesInboundProcessorConfiguration osInboundConfig;
 
-    public OceanSchedulesInboundProcessInjector(OceanSchedulesInboundProcessorConfiguration config,
-            Environment environment) {
-        this.configuration = config;
-        this.environment = environment;
-    }
-
-    public static OceanSchedulesInboundProcessInjector generator(OceanSchedulesInboundProcessorConfiguration config,
-            Environment environment) {
-        return new OceanSchedulesInboundProcessInjector(config, environment);
+    public OceanSchedulesInboundProcessInjector(OceanSchedulesInboundProcessorConfiguration config) {
+        this.osInboundConfig = config;
     }
 
     @Override
@@ -54,25 +47,28 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
 
+        bind(OceanSchedulesInboundProcessorConfiguration.class).toInstance(osInboundConfig);
+        Client client = ClientBuilder.newClient();
+        bind(Client.class).toInstance(client);
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
-        bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
+        bind(EventHandlerConfig.class).toInstance(osInboundConfig.getEventHandlerConfig());
         bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(Clock.class).toInstance(Clock.systemUTC());
 
-        this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
+        install(new ExternalWrapperModule());
+
+        this.osInboundConfig.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)
                     .annotatedWith(Names.named(serviceDefinition.getName()))
                     .toInstance(serviceDefinition);
         });
-
-        install(new ExternalWrapperModule());
     }
 
     @Provides
     @Singleton
     EventPublisher snsEventPublisher(final AmazonSNS amazonSNS) {
-        return new SNSEventPublisher(configuration.getAwsConfig().getSnsTopicArn(), new SNSClient(amazonSNS));
+        return new SNSEventPublisher(osInboundConfig.getAwsConfig().getSnsTopicArn(), new SNSClient(amazonSNS));
     }
 
     @Provides
@@ -80,11 +76,11 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
     public SQSListener sqsListener(final SQSClient sqsClient, final ScheduleProcessorTask processorTask) {
         return new SQSListener(
                 sqsClient,
-                configuration.getAwsConfig().getWaitTimeSeconds(),
-                configuration.getAwsConfig().getMaxNumberOfMessages(),
-                configuration.getAwsConfig().getInQueueUrl(),
+                osInboundConfig.getAwsConfig().getWaitTimeSeconds(),
+                osInboundConfig.getAwsConfig().getMaxNumberOfMessages(),
+                osInboundConfig.getAwsConfig().getInQueueUrl(),
                 processorTask::process,
-                configuration.getAwsConfig().getExitOnEmptyQueue()
+                osInboundConfig.getAwsConfig().getExitOnEmptyQueue()
         );
     }
 }
