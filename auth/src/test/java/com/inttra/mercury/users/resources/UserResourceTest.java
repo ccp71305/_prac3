@@ -260,7 +260,7 @@ public class UserResourceTest {
 
     @Test
     public void getUser() throws Exception {
-        User user = userResource.getUser(expectedUserResult.getUserId());
+        User user = userResource.getUser(securityContext, expectedUserResult.getUserId());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
     }
 
@@ -320,10 +320,32 @@ public class UserResourceTest {
 
     @Test
     public void suspendUnsuspendUser() {
-        userResource.unlockUser(user);
-        userResource.suspendUser(user);
-        Assert.assertEquals("SUSPENDED", userResource.getUser(user.getUserId()).getUserStatus());
-        userResource.unsuspendUser(user);
-        Assert.assertEquals("ACTIVE", userResource.getUser(user.getUserId()).getUserStatus());
+        userResource.unlockUser(securityContext, user);
+        userResource.suspendUser(securityContext, user);
+        Assert.assertEquals("SUSPENDED", userResource.getUser(securityContext, user.getUserId()).getUserStatus());
+        userResource.unsuspendUser(securityContext, user);
+        Assert.assertEquals("ACTIVE", userResource.getUser(securityContext, user.getUserId()).getUserStatus());
+
+        // Test cases for external admin trying internal only admin features
+        SecurityContext eaSecurityContext = mock(SecurityContext.class);
+        when(eaSecurityContext.getUserPrincipal()).thenReturn(User.builder().companyId(2000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
+
+        try {
+            userResource.unlockUser(eaSecurityContext, user);
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(true);
+        }
+        try{
+            userResource.suspendUser(eaSecurityContext, user);
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(true);
+        }
+        try {
+            userResource.unsuspendUser(eaSecurityContext, user);
+        } catch (WebApplicationException wae) {
+            assertTrue(true);
+        }
     }
 }
