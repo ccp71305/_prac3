@@ -71,9 +71,7 @@ public class UserResource {
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyIfInttraUser(loggedInUser);
-
         User user = userService.getUserById(userId);
-
         verifyUserCompany(loggedInUser, user);
 
         return user;
@@ -85,7 +83,6 @@ public class UserResource {
     public User addUser(@Context SecurityContext securityContext, User user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyIfInttraUser(loggedInUser);
-
         verifyUserCompany(loggedInUser, user);
 
         userService.validateUserBeforeAdd(user);
@@ -472,7 +469,7 @@ public class UserResource {
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
-        if (!loggedInUser.getCompanyId().equals(user.getCompanyId())) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
