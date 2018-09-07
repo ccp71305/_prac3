@@ -54,9 +54,7 @@ public class UserOfacResource {
                                        @PathParam("userId") Integer userId,
                                        UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        verifyIfInttraUser(loggedInUser);
 
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -84,9 +82,7 @@ public class UserOfacResource {
                                       @PathParam("userId") Integer userId,
                                       UserOfacStatus userOfacStatus) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        verifyIfInttraUser(loggedInUser);
 
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -124,9 +120,7 @@ public class UserOfacResource {
         }
 
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        verifyIfInttraUser(loggedInUser);
 
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
@@ -138,5 +132,12 @@ public class UserOfacResource {
         userOfacStatus.setLastModifiedBy(loggedInUser.getId());
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+    }
+
+
+    private void verifyIfInttraUser(InttraPrincipal loggedInUser) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
     }
 }
