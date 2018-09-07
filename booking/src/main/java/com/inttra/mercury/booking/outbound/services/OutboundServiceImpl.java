@@ -586,7 +586,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (subscription.getAperakActions().size() > 0) {
             AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
 
-            if (errors != null) {
+            if (errors != null && errors.size() > 0) {
                 List<Error> listOfErrors = new ArrayList<>();
                 errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value))));
                 aperakMessage.setErrors(listOfErrors);
