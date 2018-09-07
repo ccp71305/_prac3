@@ -66,8 +66,10 @@ securityResources:
 
 s3Config:
   oceanSchedulesBucket: inttra-int-osng-workspace
-  oceanSchedulesStagingPath: os/staging/
-  oceanSchedulesCurrentPath: os/current/
+  oceanSchedulesPaths:
+    - os/staging/
+    - os/staging/temp/
+    - os/current/
 
 snsConfig:
   oceanSchedulesLoaderArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader

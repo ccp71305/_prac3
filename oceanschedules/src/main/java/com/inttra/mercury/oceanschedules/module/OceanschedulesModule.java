@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.module;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -22,6 +21,8 @@ public class OceanschedulesModule  extends AbstractModule {
 
     @Override
     protected void configure() {
+        bind(OceanSchedulesConfig.class).toInstance(configuration);
+
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
 
