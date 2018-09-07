@@ -6,22 +6,23 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Arrays;
+import java.util.List;
+
 import static org.junit.Assert.assertEquals;
 
 @RunWith(JMockit.class)
 public class S3ConfigTest {
 
     private static final String bucket = "bucket";
-    private static final String staging = "staging/";
-    private static final String current = "current/";
+    private static final List<String> paths = Arrays.asList("staging/", "current/");
     private S3Config s3Config;
 
     @Before
     public void setUp() {
         s3Config = new S3Config();
         s3Config.setOceanSchedulesBucket(bucket);
-        s3Config.setOceanSchedulesCurrentPath(current);
-        s3Config.setOceanSchedulesStagingPath(staging);
+        s3Config.setOceanSchedulesPaths(paths);
     }
 
     @Test
@@ -31,15 +32,9 @@ public class S3ConfigTest {
     }
 
     @Test
-    public void setOceanSchedulesStagingPath() {
-        String actualValue = Deencapsulation.getField(s3Config, "oceanSchedulesStagingPath");
-        assertEquals(staging, actualValue);
-    }
-
-    @Test
-    public void setOceanSchedulesCurrentPath() {
-        String actualValue = Deencapsulation.getField(s3Config, "oceanSchedulesCurrentPath");
-        assertEquals(current, actualValue);
+    public void setOceanSchedulesPaths() {
+        List<String> actualValue = Deencapsulation.getField(s3Config, "oceanSchedulesPaths");
+        assertEquals(paths, actualValue);
     }
 
     @Test
@@ -49,15 +44,9 @@ public class S3ConfigTest {
     }
 
     @Test
-    public void getOceanSchedulesStagingPath() {
-        String actualValue = s3Config.getOceanSchedulesStagingPath();
-        assertEquals(staging, actualValue);
-    }
-
-    @Test
-    public void getOceanSchedulesCurrentPath() {
-        String actualValue = s3Config.getOceanSchedulesCurrentPath();
-        assertEquals(current, actualValue);
+    public void getOceanSchedulesPaths() {
+        List<String> actualValue = s3Config.getOceanSchedulesPaths();
+        assertEquals(paths, actualValue);
     }
 
 }
