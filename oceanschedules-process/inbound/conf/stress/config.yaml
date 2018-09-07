@@ -1,63 +1,8 @@
-server:
-  type: default
-  rootPath: /os-inbound-processor
-  applicationContextPath: /
-  adminContextPath: /admin
-  applicationConnectors:
-    - type: http
-      port: 8080
-  adminConnectors:
-    - type: http
-      port: 8081
-
-logging:
-  level: INFO
-  loggers:
-    "org.eclipse.jetty":
-      level: ERROR
-    "org.apache.http":
-      level: ERROR
-    "org.coursera.metrics.datadog.transport":
-      level: ERROR
-    "com.amazonaws.auth":
-      level: ERROR
-    "org.hibernate.validator":
-      level: ERROR
-    "io.dropwizard.serve":
-      level: ERROR
-    "com.amazonaws.http":
-      level: ERROR
-    "com.amazonaws.internal":
-      level: ERROR
-    "com.inttra.mercury.filters":
-      level: WARN
-    "org.apache.commons.beanutils":
-      level: WARN
-
-  appenders:
-    - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
-
-securityResources:
-  oauthTokenValidationUri: https://api-gamma.inttra.comauth/validate
-  userInfoUri: https://api-gamma.inttra.comauth/validate-user
-  userPrincipalUri: https://api-gamma.inttra.comauth/principal
-
-jerseyClient:
-  minThreads: 32
-  maxThreads: 128
-  workQueueSize: 8
-  gzipEnabled: true
-  gzipEnabledForRequests: false
-  chunkedEncodingEnabled: false
-  timeout: 2s
-
 serviceDefinitions:
   - name: auth
     uri: https://api-gamma.inttra.com
-    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra2/stress/oceanschedules/mercuryservices/authclientsecret}
+    clientId: /inttra2/stress/oceanschedules/mercuryservices/authclientid
+    clientSecret: /inttra2/stress/oceanschedules/mercuryservices/authclientsecret
   - name: network-participant
     uri: https://api-gamma.inttra.com
   - name: network-participants
@@ -72,25 +17,6 @@ serviceDefinitions:
     uri: https://api-gamma.inttra.com/network/reference/country
   - name: format
     uri: https://api-gamma.inttra.com/network/message/format
-
-metrics:
-  frequency: 5 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - os-stress                      # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      prefix: inttra.stress.oceanschedules     # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
 awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_inbound
