@@ -76,6 +76,17 @@
         </xs:restriction>
     </xs:simpleType>
 
+
+    <xs:simpleType name="TransModeType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="Rail"/>
+            <xs:enumeration value="Truck"/>
+            <xs:enumeration value="Barge"/>
+            <xs:enumeration value="Rail+Truck"/>
+            <xs:enumeration value="Barge+Truck"/>
+        </xs:restriction>
+    </xs:simpleType>
+
     <xs:simpleType name="CurrencyTypeCode">
         <xs:restriction base="xs:string">
             <xs:enumeration value="USD"/>	<!-- ("US Dollar") -->
