@@ -59,7 +59,7 @@ public class AperakMessage implements  Contract {
 
     @JsonIgnore
     private String getPartyID(PartyRole pr) {
-        return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
+        return getSinglePartyOfType(pr).map(TransactionParty::getPartyINTTRACompanyId).orElse(null);
     }
 
     @Override
@@ -90,10 +90,7 @@ public class AperakMessage implements  Contract {
     @JsonIgnore
     public Party getCarrier() {
         Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
-        if (party.isPresent()) {
-            return party.get();
-        }
-        return null;
+        return party.orElse(null);
     }
 
     @Override
@@ -112,10 +109,7 @@ public class AperakMessage implements  Contract {
     @JsonIgnore
     public Party getBooker() {
         Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
-        if (party.isPresent()) {
-            return party.get();
-        }
-        return null;
+        return party.orElse(null);
     }
 
     @Override
@@ -152,10 +146,7 @@ public class AperakMessage implements  Contract {
     @JsonIgnore
     public TransactionParty getParty(PartyRole partyRole) {
         Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
-        if (party.isPresent()) {
-            return party.get();
-        }
-        return null;
+        return party.orElse(null);
     }
 
     @Override

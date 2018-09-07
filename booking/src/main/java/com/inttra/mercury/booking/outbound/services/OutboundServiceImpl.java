@@ -203,8 +203,8 @@ public class OutboundServiceImpl implements OutboundService {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
                             metaData, subscriptionEvent, subscriptionTokens);
 
-                    //Send INTTRA Rejected APERAK if subscription exists
-                    sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, tokenAccumalator);
+                    //Send INTTRA Accepted APERAK if subscription exists
+                    sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
 
                     BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
                     ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
@@ -314,7 +314,7 @@ public class OutboundServiceImpl implements OutboundService {
     public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
 
-        Event event = null;
+        Event event = eventLogger.logStartRunEvent(metaData, "-error");;
         Map<String, String> tokenAccumalator = new HashMap<>();
 
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
@@ -386,7 +386,7 @@ public class OutboundServiceImpl implements OutboundService {
     @Override
     public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
 
-        Event event = null;
+        Event event = eventLogger.logStartRunEvent(metaData, "-error");;
         Map<String, String> tokenAccumalator = new HashMap<>();
 
         Format format = getFormat(metaData);
@@ -419,8 +419,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
     
     private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors,Map<String, String> tokenAccumalator, Event event) {
-        event = eventLogger.logStartRunEvent(metaData, "-error");
-        if (inputContract != null) {
+       if (inputContract != null) {
             tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, inputContract.getInttraReference());
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, inputContract.getShipmentId());
             tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, inputContract.getCarrierReferenceNumber());
