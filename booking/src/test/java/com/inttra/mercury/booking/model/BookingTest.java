@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -48,23 +49,30 @@ public class BookingTest {
 
     @Test
     public void testCalcCarrier() {
-
+        List<TransactionParty> parties = new ArrayList<>();
+        parties.add(TransactionParty.builder()
+            .partyRole(PartyRole.Carrier.name())
+            .partyINTTRACompanyId("carrierId")
+            .partyName1("carrierName")
+            .partyScac("carrierScac")
+            .build());
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setParties(parties);
         BookingDetail detail = new BookingDetail();
-        detail.setCarrierId("carrierId");
-        detail.setCarrierName("carrierName");
-        detail.setCarrierScac("carrierScac");
-        
+        detail.setPayload(contract);
         Booking booking0 = new Booking(detail);
 
+        // Test
         Party carrier0 = booking0.calcCarrier();
 
         Assert.assertNotNull(carrier0);
         Assert.assertEquals(carrier0, SimpleParty.builder()
-        		.partyRole(PartyRole.Carrier)
-        		.partyId("carrierId")
-        		.partyName1("carrierName")
-        		.partyScac("carrierScac")
-        		.build());
+                .partyRole(PartyRole.Carrier)
+                .partyId("carrierId")
+                .partyName1("carrierName")
+                .partyScac("carrierScac")
+                .build());
     }
 
     @Test
