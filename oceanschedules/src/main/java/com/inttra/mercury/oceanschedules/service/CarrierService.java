@@ -1,20 +1,26 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.service.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,19 +41,26 @@ public class CarrierService {
     private static final String ELASTIC = "elastic";
     private static final String EDI = "EDI";
     private static final String API = "API";
+    private static final Set<String> EXCLUDE_PATHS = new HashSet<>(Arrays.asList("archive"));
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
+    private final S3Service s3Service;
+    private final OceanSchedulesConfig oceanSchedulesConfig;
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
                           NetworkParticipantClient networkParticipantClient,
-                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService) {
+                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
+                          S3Service s3Service,
+                          OceanSchedulesConfig oceanSchedulesConfig) {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
+        this.s3Service = s3Service;
+        this.oceanSchedulesConfig = oceanSchedulesConfig;
         setCarrierPayloadForES();
     }
 
@@ -159,4 +172,33 @@ public class CarrierService {
         return carrierData;
     }
 
+    /**
+     * Get a list scac codes of Carrier who provide Ocean Schedules data via EDI
+     * The list of scac codes is derived by searching S3 locations
+     * @return List of Strings, where the values are scac codes
+     */
+    public Set<String> getCarrierScacCodesByEdiData() {
+        String bucket = oceanSchedulesConfig.getS3Config().getOceanSchedulesBucket();
+        List<String> osPaths = oceanSchedulesConfig.getS3Config().getOceanSchedulesPaths();
+        return osPaths.stream()
+                .map(path -> s3Service.listSubFolders(bucket, path))
+                .flatMap(Collection::stream)
+                .map(this::getScacFromS3Prefix)
+                .filter(s -> !(Strings.isNullOrEmpty(s) || EXCLUDE_PATHS.contains(s)))
+                .collect(Collectors.toSet());
+    }
+
+    private String getScacFromS3Prefix(String prefix) {
+        if (Strings.isNullOrEmpty(prefix)) {
+            return null;
+        }
+        String[] flds = prefix.split("/",-1);
+        if (Strings.isNullOrEmpty(flds[flds.length-1])) {
+            if (flds.length > 1) {
+                return flds[flds.length-2];
+            }
+            return null;
+        }
+        return flds[flds.length-1];
+    }
 }
