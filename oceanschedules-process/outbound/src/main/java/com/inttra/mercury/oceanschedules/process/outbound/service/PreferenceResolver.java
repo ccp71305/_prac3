@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -129,7 +130,7 @@ public class PreferenceResolver implements Serializable {
                 }
                 if (preferencesMap.containsKey(OSOB_EXPORT_DAY_OF_THE_WEEK.getName())) {
                     String dayOfWeekPreference = preferencesMap.get(OSOB_EXPORT_DAY_OF_THE_WEEK.getName());
-                    ZonedDateTime parsedDate = ZonedDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
+                    LocalDate parsedDate = LocalDate.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
                     DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
                     if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
                         return true;
