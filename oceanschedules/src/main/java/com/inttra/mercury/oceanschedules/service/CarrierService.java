@@ -15,7 +15,6 @@ import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,6 +41,7 @@ public class CarrierService {
     private static final String EDI = "EDI";
     private static final String API = "API";
     private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive");
+    private static final int SCAC_INDEX = 2;
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -193,12 +193,9 @@ public class CarrierService {
             return null;
         }
         String[] flds = prefix.split("/",-1);
-        if (Strings.isNullOrEmpty(flds[flds.length-1])) {
-            if (flds.length > 1) {
-                return flds[flds.length-2];
-            }
-            return null;
+        if (flds.length > 1 && !Strings.isNullOrEmpty(flds[SCAC_INDEX])) {
+            return flds[SCAC_INDEX];
         }
-        return flds[flds.length-1];
+        return null;
     }
 }
