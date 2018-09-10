@@ -73,7 +73,7 @@ public class ReferenceValidations {
                         default:
                             if (StringUtils.isNotBlank(reference.getReferenceValue()) && reference.getReferenceValue().length() > 35) {
                                 errors.add(ValidationError.builder(messages, ERROR_999990)
-                                        .name(BCReferenceType.valueOf(reference.calcReferenceType()).getDescription())
+                                        .name(BRReferenceType.valueOf(reference.calcReferenceType()).getDescription())
                                         .actualLength(35)
                                         .identifierValue(reference.getReferenceValue().substring(0, 25))
                                         .build());
