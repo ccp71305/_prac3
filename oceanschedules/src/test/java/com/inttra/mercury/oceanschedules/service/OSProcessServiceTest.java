@@ -131,7 +131,10 @@ public class OSProcessServiceTest {
      */
     @Test
     public void testValidateOrGetScacCodes() {
-        List<String> scacCodes = osProcessService.validateOrGetScacCodes(new ArrayList<>(scacsSet2));
+        List<String> scacCodes = Deencapsulation.invoke(osProcessService,
+                "validateOrGetScacCodes",
+                new Class[]{List.class},
+                new ArrayList<>(scacsSet2));
         assertEquals(2, scacCodes.size());
     }
 
@@ -140,8 +143,17 @@ public class OSProcessServiceTest {
      */
     @Test
     public void testScacCodeIsValid() {
-        assertTrue(osProcessService.scacCodeIsValid("SCAC1"));
-        assertFalse(osProcessService.scacCodeIsValid("SCAC4"));
+        boolean result = Deencapsulation.invoke(osProcessService,
+                "scacCodeIsValid",
+                new Class[]{String.class},
+                "SCAC1");
+        assertTrue(result);
+
+        result = Deencapsulation.invoke(osProcessService,
+                "scacCodeIsValid",
+                new Class[]{String.class},
+                "SCAC4");
+        assertFalse(result);
     }
 
     /**
@@ -171,7 +183,11 @@ public class OSProcessServiceTest {
     @Test
     public void testValidStartStagingProcess() throws Exception {
         String scac = "SCAC";
-        osProcessService.startStagingProcess(scac);
+        Deencapsulation.invoke(osProcessService,
+                "sendStagingMessage",
+                new Class[]{String.class},
+                scac);
+
         new Verifications() {{
             snsClient.sendMessage(anyString, anyString);
         }};
@@ -189,7 +205,10 @@ public class OSProcessServiceTest {
             }
         };
         String scac = "SCAC";
-        osProcessService.startStagingProcess(scac);
+        Deencapsulation.invoke(osProcessService,
+                "sendStagingMessage",
+                new Class[]{String.class},
+                scac);
     }
 
     /**
@@ -204,5 +223,8 @@ public class OSProcessServiceTest {
             }
         };
         String scac = "SCAC";
-        osProcessService.startStagingProcess(scac);
+        Deencapsulation.invoke(osProcessService,
+                "sendStagingMessage",
+                new Class[]{String.class},
+                scac);
     }}
