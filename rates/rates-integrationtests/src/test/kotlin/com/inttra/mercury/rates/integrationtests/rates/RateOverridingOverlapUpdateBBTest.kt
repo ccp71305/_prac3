@@ -153,7 +153,18 @@ class RateOverridingOverlapUpdateBBTest {
                   "searchHashKey": "119|BEANR|USNYC",
                   "searchRangeKey": "2018-10-15",
                   "version": 1,
-                  "amountOfTransshipments": 0
+                  "amountOfTransshipments": 0,
+                  "audit": {
+                    "changeLog": [
+                        {
+                            "dateTimeUtc": "2018-08-06T10:15:30",
+                            "updateTrigger": "API_REQUEST",
+                            "byRateOwner": 119
+                        }
+                    ],
+                    "createdUtc": "2018-08-06T10:15:30",
+                    "lastUpdatedUtc": "2018-08-06T10:15:30"
+                  }
                 }
               ]
             }

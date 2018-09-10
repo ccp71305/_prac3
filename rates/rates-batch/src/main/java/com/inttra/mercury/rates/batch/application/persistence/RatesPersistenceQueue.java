@@ -23,10 +23,7 @@ public class RatesPersistenceQueue {
         this.objectMapper = objectMapper;
     }
 
-    public void put(CanonicalRate canonicalRate) {
-        QueueCommand.CanonicalRateSaveCommand rateSaveCommand = QueueCommand.CanonicalRateSaveCommand.builder()
-                .canonicalRate(canonicalRate)
-                .build();
+    public void put(QueueCommand.CanonicalRateSaveCommand rateSaveCommand) {
         try {
             String json = objectMapper.writeValueAsString(rateSaveCommand);
             persistenceQueue.put(new Message().withBody(json));

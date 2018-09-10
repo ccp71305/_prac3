@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.commons.application.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.UpdateLogItem;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
@@ -30,10 +31,13 @@ public class SavingCommandHandler implements QueueCommandHandler {
         CanonicalRate canonicalRate = command.getCanonicalRate();
         List<CanonicalRate> overlappingRates = findOverlappingRates(canonicalRate);
         if (overlappingRates.isEmpty()) {
+            canonicalRate.updateAuditLog(UpdateLogItem.from(command));
             rateRepository.save(canonicalRate);
         } else {
             List<CanonicalRate> ratesToSave = overlapHandler.handleOverlapping(canonicalRate, overlappingRates);
-            ratesToSave.forEach(rateRepository::save);
+            ratesToSave.stream()
+                    .peek(rate -> rate.updateAuditLog(UpdateLogItem.from(command)))
+                    .forEach(rateRepository::save);
         }
     }
 

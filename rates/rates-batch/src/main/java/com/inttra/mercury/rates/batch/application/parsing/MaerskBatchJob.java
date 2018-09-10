@@ -8,12 +8,16 @@ import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateT
 import com.inttra.mercury.rates.batch.application.persistence.RatesPersistenceQueue;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
+import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
 import com.inttra.mercury.rates.commons.domain.validation.RatesValidator;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.repository.IRateKeyFactory;
 import lombok.extern.slf4j.Slf4j;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
 
 @Slf4j
 @Singleton
@@ -23,15 +27,18 @@ public class MaerskBatchJob implements BatchJob {
     private final RatesPersistenceQueue ratesPersistenceQueue;
     private final RatesValidator ratesValidator;
     private final IRateKeyFactory rateKeyFactory;
+    private final Clock clock;
 
     @Inject
     public MaerskBatchJob(FileStorage fileStorage, UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper,
-                          RatesPersistenceQueue ratesPersistenceQueue, RatesValidator ratesValidator, IRateKeyFactory rateKeyFactory) {
+                          RatesPersistenceQueue ratesPersistenceQueue, RatesValidator ratesValidator,
+                          IRateKeyFactory rateKeyFactory, Clock clock) {
         this.fileStorage = fileStorage;
         this.unresolvedRateToCanonicalRateMapper = unresolvedRateToCanonicalRateMapper;
         this.ratesPersistenceQueue = ratesPersistenceQueue;
         this.ratesValidator = ratesValidator;
         this.rateKeyFactory = rateKeyFactory;
+        this.clock = clock;
     }
 
     @Override
@@ -45,7 +52,14 @@ public class MaerskBatchJob implements BatchJob {
                 if (validated.isSuccess()) {
                     canonicalRate.onRateDataValidated(validated.get());
                     canonicalRate.assignKeys(rateKeyFactory);
-                    ratesPersistenceQueue.put(canonicalRate);
+
+                    QueueCommand.CanonicalRateSaveCommand rateSaveCommand = QueueCommand.CanonicalRateSaveCommand.builder()
+                            .canonicalRate(canonicalRate)
+                            .commandTrigger(QueueCommand.CommandTrigger.FILE)
+                            .byFilename(fileStorageItem.getOriginalFileName())
+                            .created(LocalDateTime.now(clock))
+                            .build();
+                    ratesPersistenceQueue.put(rateSaveCommand);
                     log.debug("Rate sent to persistence queue: {}.",
                             canonicalRate.getHashKey());
                 } else {

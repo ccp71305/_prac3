@@ -25,7 +25,9 @@ public final class RetryerFactory {
                 .withRetryListener(new RetryListener() {
                     @Override
                     public <V> void onRetry(Attempt<V> attempt) {
-                        log.info("Attempt {} with delay {}", attempt.getAttemptNumber(), attempt.getDelaySinceFirstAttempt());
+                        if (attempt.getAttemptNumber() > 1) {
+                            log.info("Attempt {} with delay {}", attempt.getAttemptNumber(), attempt.getDelaySinceFirstAttempt());
+                        }
                         if (attempt.hasException()) {
                             log.error(errorMessage, attempt.getExceptionCause());
                         }

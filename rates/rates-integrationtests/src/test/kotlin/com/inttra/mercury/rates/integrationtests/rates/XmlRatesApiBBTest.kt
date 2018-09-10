@@ -115,6 +115,15 @@ class XmlRatesApiBBTest {
                 <includedCommodities>Cotton</includedCommodities>
                 <excludedCommodities>Hazardous Fertilizers</excludedCommodities>
                 <comments>string</comments>
+                <audit>
+                 <changeLog>
+                    <dateTimeUtc>2018-08-06T10:15:30</dateTimeUtc>
+                    <updateTrigger>API_REQUEST</updateTrigger>
+                    <byRateOwner>119</byRateOwner>
+                  </changeLog>
+                  <createdUtc>2018-08-06T10:15:30</createdUtc>
+                  <lastUpdatedUtc>2018-08-06T10:15:30</lastUpdatedUtc>
+                </audit>
                 <hashKey>000</hashKey>
                 <searchHashKey>119|BEANR|USNYC</searchHashKey>
                 <searchRangeKey>2018-12-31</searchRangeKey>

@@ -19,6 +19,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -99,6 +100,8 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private List<String> rejectionReasons;
 
+    private Audit audit;
+
     /**
      * DynamoDB specific declarations below
      */
@@ -137,5 +140,13 @@ public class CanonicalRate implements RateOwnerSpecific {
         hashKey = rateKeyFactory.createHashKey(this);
         searchHashKey = rateKeyFactory.createSearchHashKey(this);
         searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
+    }
+
+    public void updateAuditLog(UpdateLogItem auditItem) {
+        if (audit == null) {
+            audit = new Audit();
+            audit.setChangeLog(new ArrayList<>());
+        }
+        audit.getChangeLog().add(auditItem);
     }
 }
