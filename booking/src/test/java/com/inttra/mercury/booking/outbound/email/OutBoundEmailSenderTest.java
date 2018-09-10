@@ -350,15 +350,14 @@ public class OutBoundEmailSenderTest {
             metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
+        EmailContent actualEmail = actual.getValue();
 
-        System.out.println(actualEmail.getMessage().getSubject().getData());
+        System.out.println(actualEmail.getSubject());
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
-        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+        Assert.assertEquals(actualEmail.getContentText(), expectedEmailContent);
     }
 
     @Test
@@ -383,14 +382,14 @@ public class OutBoundEmailSenderTest {
             metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
-        System.out.println(actualEmail.getMessage().getSubject().getData());
+        EmailContent actualEmail = actual.getValue();
+        System.out.println(actualEmail.getSubject());
 
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail.getContentText());
     }
 
     @Test
@@ -402,14 +401,14 @@ public class OutBoundEmailSenderTest {
             null, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
+        EmailContent actualEmail = actual.getValue();
 
-        System.out.println(actualEmail.getMessage());
+        log.debug(actualEmail.getContentText());
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail.getContentText());
     }
 
     @Test
@@ -457,20 +456,19 @@ public class OutBoundEmailSenderTest {
             Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService, times(1)).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender, times(1)).sendEmail(actual.capture());
 
-        List<SendEmailRequest> emails = actual.getAllValues();
+        List<EmailContent> emails = actual.getAllValues();
 
-        SendEmailRequest actualEmail = emails.get(0);
+        EmailContent actualEmail = emails.get(0);
 
-        log.debug("Actual Email: " + actualEmail.getMessage());
+        log.debug("Actual Email: " + actualEmail.getContentText());
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail.getContentText());
 
-        System.out.println("index: " + StringUtils.difference(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent));
-
-        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+        log.debug("index: " + StringUtils.difference(actualEmail.getContentText(), expectedEmailContent));
+        Assert.assertEquals(actualEmail.getContentText(), expectedEmailContent);
     }
 
     private String loadExpectedEmailContent(String fileName) throws Exception {
