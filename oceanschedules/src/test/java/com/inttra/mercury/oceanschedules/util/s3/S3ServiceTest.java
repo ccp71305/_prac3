@@ -1,10 +1,9 @@
-package com.inttra.mercury.oceanschedules.service.s3;
+package com.inttra.mercury.oceanschedules.util.s3;
 
 import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
-import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.FormatList;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;
@@ -18,7 +17,7 @@ import org.junit.runner.RunWith;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.inttra.mercury.oceanschedules.service.s3.S3Service.S3_PATH_DELIMITER;
+import static com.inttra.mercury.oceanschedules.util.s3.S3Service.S3_PATH_DELIMITER;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(JMockit.class)
