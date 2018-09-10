@@ -94,12 +94,42 @@ public class AliasProviderTest {
     }
 
     @Test
-    public void shouldReturnEmptyUnlocCodeForLocation() {
+    public void shouldReturnEmptyUnlocCode() {
         //given
         //when
         Optional<String> unlocCode = aliasService.getUnlocCodeByAlias("LOCATION");
 
         //then
         assertThat(unlocCode).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnMoveTypeWhitespaceAgnostic() {
+        //given
+        //when
+        Optional<String> moveType = aliasService.getMoveType("  CY    /       CY");
+
+        //then
+        assertThat(moveType).hasValue("PORT_TO_PORT");
+    }
+
+    @Test
+    public void shouldReturnMoveTypeCaseInsensitive() {
+        //given
+        //when
+        Optional<String> moveType = aliasService.getMoveType("cy/Cy");
+
+        //then
+        assertThat(moveType).hasValue("PORT_TO_PORT");
+    }
+
+    @Test
+    public void shouldReturnEmptyMoveType() {
+        //given
+        //when
+        Optional<String> moveType = aliasService.getMoveType("PL/BE");
+
+        //then
+        assertThat(moveType).isEmpty();
     }
 }

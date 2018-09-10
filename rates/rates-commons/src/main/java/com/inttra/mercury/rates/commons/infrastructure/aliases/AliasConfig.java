@@ -10,4 +10,5 @@ public class AliasConfig {
     private Map<String, String> locationToUnlocCode;
     private Map<String, String> chargeCodeToDescription;
     private Map<String, String> containerCodeToInttraCode;
+    private Map<String, String> moveTypeToInttraMoveType;
 }

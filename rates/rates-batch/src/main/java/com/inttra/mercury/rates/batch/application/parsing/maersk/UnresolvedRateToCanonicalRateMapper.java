@@ -43,7 +43,7 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .effectiveFrom(localDateFrom(key.getEffectiveDate()))
                 .effectiveUntil(localDateFrom(key.getExpiryDate()))
                 .commodityCategory(commodityCategoryFrom(key.getCommodityName()))
-                .serviceName(key.getServiceMode())
+                .moveType(moveTypeFrom(key.getServiceMode()))
                 .containerType(containerCodeFrom(unresolvedRate.getContainerType()))
                 .rateOwner(rateOwnerFrom(key.getCustomerName()))
                 .charges(chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges()))
@@ -51,6 +51,19 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .destination(locationFrom(key.getDelivery()))
                 .reeferDryUseIndicator(unresolvedRate.isNonOperatingReefer())
                 .build();
+    }
+
+    private String moveTypeFrom(String serviceMode) {
+        if (StringUtils.isBlank(serviceMode)) {
+            throw new RuntimeException("Service mode cannot be blank");
+        }
+
+        Optional<String> moveType = aliasService.getMoveType(serviceMode);
+        if (!moveType.isPresent()) {
+            throw new RuntimeException("Could not resolve Maersk-specific move type " + serviceMode);
+        }
+
+        return moveType.get();
     }
 
     private RateOwner rateOwnerFrom(String customerName) {

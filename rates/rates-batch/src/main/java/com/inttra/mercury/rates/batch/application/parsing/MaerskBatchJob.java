@@ -38,8 +38,8 @@ public class MaerskBatchJob implements BatchJob {
     public void start(FileStorageItem fileStorageItem) {
         String content = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
         try (CsvReader csvReader = new CsvReader(content)) {
-            UnresolvedRate unresolvedRate;
-            while ((unresolvedRate = csvReader.readUnresolvedRate()) != null) {
+            while (csvReader.hasNext()) {
+                UnresolvedRate unresolvedRate = csvReader.next();
                 CanonicalRate canonicalRate = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);
                 Result<RateDataValidated> validated = ratesValidator.validate(canonicalRate);
                 if (validated.isSuccess()) {

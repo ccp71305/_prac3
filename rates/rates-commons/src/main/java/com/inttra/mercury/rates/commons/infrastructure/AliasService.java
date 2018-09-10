@@ -10,4 +10,6 @@ public interface AliasService {
     Optional<String> getChargeCodeDescription(String chargeCode);
 
     Optional<String> getContainerCode(String containerCode);
+
+    Optional<String> getMoveType(String moveType);
 }
