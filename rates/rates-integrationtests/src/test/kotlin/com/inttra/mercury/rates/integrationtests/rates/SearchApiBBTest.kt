@@ -80,8 +80,8 @@ class SearchApiBBTest {
               },
               "charges": [
                 {
-                  "name": "BAS",
-                  "code": "Base Ocean Freight",
+                  "name": "Base Ocean Freight",
+                  "code": "BAS",
                   "cost": {
                     "amount": 1000.0,
                     "currency": "EUR"
@@ -146,13 +146,11 @@ class SearchApiBBTest {
               "locationTo": {
                 "unlocode": "$to"
               },
-              "baseRate": 0,
-              "baseRateCurrency": "USD",
               "charges": {
                 "item": [
                   {
-                    "name": "BAS",
-                    "code": "Base Ocean Freight",
+                    "name": "Base Ocean Freight",
+                    "code": "BAS",
                     "cost": 1000,
                     "currencyCode": "EUR",
                     "rateBasis": "PER_CONTAINER",
@@ -177,8 +175,6 @@ class SearchApiBBTest {
               },
               "dangerousGoodsIndicator": true,
               "reeferDryUseIndicator": true,
-              "isTransshipmentAllowed": true,
-              "rateBasis": "PER_CONTAINER",
               "calculationType": "UNITARY",
               "comments": "string",
               "naccustomer": {

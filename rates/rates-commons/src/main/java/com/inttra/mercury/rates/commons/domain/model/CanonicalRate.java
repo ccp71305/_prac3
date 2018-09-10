@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
+import com.inttra.mercury.rates.commons.infrastructure.repository.IRateKeyFactory;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -130,5 +131,11 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     public void onRateRejected(List<String> reasons) {
         rejectionReasons = reasons;
+    }
+
+    public void assignKeys(IRateKeyFactory rateKeyFactory) {
+        hashKey = rateKeyFactory.createHashKey(this);
+        searchHashKey = rateKeyFactory.createSearchHashKey(this);
+        searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
     }
 }

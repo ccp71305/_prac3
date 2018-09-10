@@ -37,4 +37,9 @@ public class RateLimitingQueue implements MessageQueue {
     public void ack(String receiptHandle) {
         messageQueue.ack(receiptHandle);
     }
+
+    @Override
+    public String toString() {
+        return "RateLimitingQueue{" + messageQueue + '}';
+    }
 }

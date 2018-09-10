@@ -6,6 +6,9 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchBootstrapModule;
+import com.inttra.mercury.rates.batch.infrastructure.dropwizard.ReactorLaunchpadHook;
+import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageModule;
+import com.inttra.mercury.rates.batch.infrastructure.queue.QueuesModule;
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
 import com.inttra.mercury.rates.commons.infrastructure.external.NetworkServicesModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
@@ -42,7 +45,7 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
     }
 
     private static List<PostSetupHook<RatesBatchApplicationConfig>> getPostSetupHooks() {
-        return Collections.emptyList();
+        return Collections.singletonList(new ReactorLaunchpadHook());
     }
 
     private static List<Bundle> getBundles() {
@@ -75,11 +78,12 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
         modules.add(new AliasModule());
         modules.add(new NetworkServicesModule());
         modules.add(new TenancyContextModule());
+        modules.add(new QueuesModule());
+        modules.add(new FileStorageModule());
         return modules;
     }
 
     private static List<Class<?>> getResources() {
-        List<Class<?>> resourceList = new ArrayList<>();
-        return resourceList;
+        return Collections.emptyList();
     }
 }

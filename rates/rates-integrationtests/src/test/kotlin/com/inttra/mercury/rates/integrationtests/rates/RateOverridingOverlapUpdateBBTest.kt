@@ -101,31 +101,32 @@ class RateOverridingOverlapUpdateBBTest {
                   },
                   "charges": [
                     {
-                      "name": "Bunker Charge",
-                      "code": "BUC",
-                      "cost": {
-                        "amount": 500.0,
-                        "currency": "EUR"
-                      },
-                      "fxRate": 1.1699418032,
-                      "baseCurrencyCost": {
-                        "amount": 584.9709015999999,
-                        "currency": "USD"
-                      },
-                      "applicable": true,
-                      "included": false
-                    },
-                    {
                       "name": "Base Ocean Freight",
                       "code": "BAS",
                       "cost": {
                         "amount": 1200.0,
                         "currency": "USD"
                       },
-                      "rateBasis": "CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.0,
                       "baseCurrencyCost": {
                         "amount": 1200.0,
+                        "currency": "USD"
+                      },
+                      "applicable": true,
+                      "included": false
+                    },
+                    {
+                      "name": "Bunker Charge",
+                      "code": "BUC",
+                      "cost": {
+                        "amount": 500.0,
+                        "currency": "EUR"
+                      },
+                      "rateBasis":"PER_CONTAINER",
+                      "fxRate": 1.1699418032,
+                      "baseCurrencyCost": {
+                        "amount": 584.9709015999999,
                         "currency": "USD"
                       },
                       "applicable": true,

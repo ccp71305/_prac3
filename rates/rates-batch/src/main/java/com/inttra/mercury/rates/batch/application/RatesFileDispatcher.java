@@ -47,6 +47,8 @@ public class RatesFileDispatcher implements MessagesHandler {
                     log.error("Error while processing message " + message, ex);
                 }
             }
+        } else {
+            log.debug("Polled 0 messages. File pickup queue is empty.");
         }
     }
 

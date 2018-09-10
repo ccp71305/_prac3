@@ -10,8 +10,7 @@ import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Singleton
-public class RateKeyFactory {
+class RateKeyFactory implements IRateKeyFactory {
     private final UniqueIdFactory uniqueIdFactory;
 
     public static final String SEPARATOR = "|";
@@ -22,25 +21,28 @@ public class RateKeyFactory {
         this.uniqueIdFactory = uniqueIdFactory;
     }
 
-    String createHashKey(CanonicalRate canonicalRate) {
+    @Override
+    public String createHashKey(CanonicalRate canonicalRate) {
         if (canonicalRate.getHashKey() == null) {
             return uniqueIdFactory.createUniqueId();
         }
         return canonicalRate.getHashKey();
     }
 
-    String createSearchHashKey(CanonicalRate canonicalRate) {
+    @Override
+    public String createSearchHashKey(CanonicalRate canonicalRate) {
         RateOwner rateOwner = canonicalRate.getRateOwner();
         CanonicalLocation origin = canonicalRate.getOrigin();
         CanonicalLocation destination = canonicalRate.getDestination();
         return createSearchHashKey(rateOwner.getGlobalParentId(), origin.getUnloCode(), destination.getUnloCode());
     }
 
-    String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode) {
+    public String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode) {
         return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(globalParentId, originUnloCode, destinationUnloCode);
     }
 
-    String createSearchRangeKey(CanonicalRate canonicalRate) {
+    @Override
+    public String createSearchRangeKey(CanonicalRate canonicalRate) {
         return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
     }
 }

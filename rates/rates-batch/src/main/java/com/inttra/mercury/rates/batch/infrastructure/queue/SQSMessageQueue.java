@@ -57,4 +57,9 @@ public class SQSMessageQueue implements MessageQueue {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public String toString() {
+        return "SQSMessageQueue{" + queueUrl + '}';
+    }
 }

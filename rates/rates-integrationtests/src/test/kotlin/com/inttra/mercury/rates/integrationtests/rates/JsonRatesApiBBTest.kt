@@ -77,8 +77,8 @@ class JsonRatesApiBBTest {
             },
             "charges": [
               {
-                "name": "BAS",
-                "code": "Base Ocean Freight",
+                "code": "BAS",
+                "name": "Base Ocean Freight",
                 "cost": {
                   "amount": 1000.0,
                   "currency": "EUR"
@@ -143,13 +143,11 @@ class JsonRatesApiBBTest {
                 "unlocode": "$to"
               },
               "transitTimeInDays": 0,
-              "baseRate": 0,
-              "baseRateCurrency": "USD",
               "charges": {
                 "item": [
                   {
-                    "name": "BAS",
-                    "code": "Base Ocean Freight",
+                    "name": "Base Ocean Freight",
+                    "code": "BAS",
                     "cost": 1000,
                     "currencyCode": "EUR",
                     "rateBasis": "PER_CONTAINER",
@@ -174,8 +172,6 @@ class JsonRatesApiBBTest {
               },
               "dangerousGoodsIndicator": true,
               "reeferDryUseIndicator": true,
-              "isTransshipmentAllowed": true,
-              "rateBasis": "PER_CONTAINER",
               "calculationType": "UNITARY",
               "comments": "string",
               "naccustomer": {

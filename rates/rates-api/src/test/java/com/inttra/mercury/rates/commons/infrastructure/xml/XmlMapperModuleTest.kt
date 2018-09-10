@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.infrastructure.xml
+package com.inttra.mercury.rates.commons.infrastructure.xml
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper
 import com.google.common.base.Charsets
@@ -88,8 +88,6 @@ class XmlMapperModuleTest {
                     },
                     "portOfTransshipment": [],
                     "transitTimeInDays": 21,
-                    "baseRate": 2000.0,
-                    "baseRateCurrency": "USD",
                     "charges": {
                         "item": [{
                             "name": "Bunker Charge",
@@ -114,8 +112,6 @@ class XmlMapperModuleTest {
                     },
                     "dangerousGoodsIndicator": false,
                     "reeferDryUseIndicator": false,
-                    "isTransshipmentAllowed": false,
-                    "rateBasis": "PER_CONTAINER",
                     "calculationType": "FIXED",
                     "comments": "string",
                     "freeTimeExceptions": {

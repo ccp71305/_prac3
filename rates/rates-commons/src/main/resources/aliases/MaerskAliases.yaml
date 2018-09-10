@@ -8,6 +8,8 @@ companyNameToId:
   # Stub for this company name
   AIT Worldwide Logistics Inc: 1000
   Seko Worldwide LLC: 1001
+  # for test sake
+  AGILITY LOGISTICS: 1000
 
 chargeCodeToDescription:
   ASD: Algerian Stamp Destination

@@ -3,7 +3,7 @@ package com.inttra.mercury.rates.integrationtests.utils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Guice;
-import com.inttra.mercury.rates.api.infrastructure.xml.XmlMapperModule;
+import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
 import io.restassured.mapper.factory.Jackson2ObjectMapperFactory;
 
 import java.lang.reflect.Type;

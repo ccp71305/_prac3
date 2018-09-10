@@ -25,6 +25,7 @@ public class DynamoDbModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(RateRepository.class).to(RateRepositoryFacade.class);
+        bind(IRateKeyFactory.class).to(RateKeyFactory.class);
     }
 
     @Provides

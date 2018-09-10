@@ -72,33 +72,34 @@ class XmlRatesApiBBTest {
                     <currency>USD</currency>
                 </totalRate>
                 <charges>
-                    <name>Bunker Charge</name>
-                    <code>BUC</code>
-                    <cost>
-                        <amount>320.0</amount>
-                        <currency>EUR</currency>
-                    </cost>
-                    <baseCurrencyCost>
-                        <amount>374.381377024</amount>
-                        <currency>USD</currency>
-                    </baseCurrencyCost>
-                    <fxRate>1.1699418032</fxRate>
-                    <included>false</included>
-                    <applicable>true</applicable>
-                </charges>
-                <charges>
                     <name>Base Ocean Freight</name>
                     <code>BAS</code>
                     <cost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </cost>
+                    <rateBasis>PER_CONTAINER</rateBasis>
                     <baseCurrencyCost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </baseCurrencyCost>
-                    <rateBasis>CONTAINER</rateBasis>
                     <fxRate>1.0</fxRate>
+                    <included>false</included>
+                    <applicable>true</applicable>
+                </charges>
+                <charges>
+                    <name>Bunker Charge</name>
+                    <code>BUC</code>
+                    <cost>
+                        <amount>320.0</amount>
+                        <currency>EUR</currency>
+                    </cost>
+                    <rateBasis>PER_CONTAINER</rateBasis>
+                    <baseCurrencyCost>
+                        <amount>374.381377024</amount>
+                        <currency>USD</currency>
+                    </baseCurrencyCost>
+                    <fxRate>1.1699418032</fxRate>
                     <included>false</included>
                     <applicable>true</applicable>
                 </charges>

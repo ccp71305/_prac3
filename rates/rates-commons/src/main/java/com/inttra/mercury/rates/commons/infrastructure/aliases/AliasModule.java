@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.infrastructure.AliasService;
 
 import java.io.IOException;
@@ -13,7 +14,8 @@ public class AliasModule extends AbstractModule {
     }
 
     @Provides
-    AliasConfig getFxRateConfig(AliasConfigReader aliasConfigProvider) throws IOException {
+    @Singleton
+    AliasConfig getAliasConfig(AliasConfigReader aliasConfigProvider) throws IOException {
         return aliasConfigProvider.readConfig("aliases/MaerskAliases.yaml");
     }
 }

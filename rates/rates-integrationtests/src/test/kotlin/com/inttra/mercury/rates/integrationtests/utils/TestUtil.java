@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Guice;
-import com.inttra.mercury.rates.api.infrastructure.xml.XmlMapperModule;
+import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
 import io.dropwizard.jackson.Jackson;
 import lombok.SneakyThrows;
 

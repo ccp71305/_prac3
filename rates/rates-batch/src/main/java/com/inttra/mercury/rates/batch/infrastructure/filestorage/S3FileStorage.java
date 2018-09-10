@@ -8,6 +8,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryablePredicate;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -15,6 +16,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Singleton
 public class S3FileStorage implements FileStorage {
 
@@ -43,9 +45,11 @@ public class S3FileStorage implements FileStorage {
     @Override
     public String get(String bucket, String fileName) {
         try {
+            log.info("Started downloading object: {}/{}", bucket, fileName);
             S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));
             return read(s3object.getObjectContent());
         } catch (SdkClientException e) {
+            log.error("Cannot download s3 file.", e);
             if (!RetryablePredicate.isRetryable(e)) {
                 throw new RuntimeException(String.format("Unable read object: %s/%s", bucket, fileName), e);
             }
@@ -57,6 +61,7 @@ public class S3FileStorage implements FileStorage {
         try (BufferedReader buffer = new BufferedReader(new InputStreamReader(input))) {
             return buffer.lines().collect(Collectors.joining("\n"));
         } catch (IOException e) {
+            log.error("Cannot read file.", e);
             throw new RuntimeException("Unable to read S3 object due too unexpected I/O error", e);
         }
     }
