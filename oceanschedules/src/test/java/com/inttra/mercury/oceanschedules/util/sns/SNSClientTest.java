@@ -1,9 +1,11 @@
 package com.inttra.mercury.oceanschedules.util.sns;
 
-import com.amazonaws.SdkClientException;
+import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.model.PublishRequest;
 import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
@@ -20,6 +22,12 @@ public class SNSClientTest {
     @Before
     public void setUp() {
         snsClient = new SNSClient(amazonSNS);
+        new MockUp<AmazonServiceException>() {
+            @Mock
+            int getStatusCode() {
+                return 429;
+            }
+        };
     }
 
     /**
@@ -58,7 +66,7 @@ public class SNSClientTest {
     public void sendMessageOneRetry() {
         new Expectations() {{
             amazonSNS.publish((PublishRequest) any);
-            result = new SdkClientException("mocked error");
+            result = new AmazonServiceException("mocked error");
             result = null;
         }};
 
@@ -66,15 +74,14 @@ public class SNSClientTest {
     }
 
     /**
-     * Test valid submission with four retries
+     * Test valid submission with two retries
      */
     @Test
     public void sendMessageThreeRetry() {
         new Expectations() {{
             amazonSNS.publish((PublishRequest) any);
-            result = new SdkClientException("mocked error");
-            result = new SdkClientException("mocked error");
-            result = new SdkClientException("mocked error");
+            result = new AmazonServiceException("mocked error - 1");
+            result = new AmazonServiceException("mocked error - 2");
             result = null;
         }};
 
@@ -88,7 +95,10 @@ public class SNSClientTest {
     public void sendMessageFail() {
         new Expectations() {{
             amazonSNS.publish((PublishRequest) any);
-            result = new SdkClientException("mocked error");
+            result = new AmazonServiceException("mocked error - 1");
+            result = new AmazonServiceException("mocked error - 2");
+            result = new AmazonServiceException("mocked error - 3");
+            result = null;
         }};
 
         snsClient.sendMessage("target", "some content");

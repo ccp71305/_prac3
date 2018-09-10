@@ -42,7 +42,7 @@ public class SNSClient implements MessageSender {
                 if (!AWSUtil.isRetryable(e)) {
                     throw new RuntimeException(String.format("Unable to send message %s to SNS topic %s", content, target), e);
                 } else {
-                    log.error("Unable to send message {} to SNS topic {}, attempt #{}", content, target, (retryCount + 1), e);
+                    log.error("Unable to send message {} to SNS topic {}, attempt #{}", content, target, retryCount, e);
                 }
             }
         }

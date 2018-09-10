@@ -1,22 +1,35 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
+import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
 public class OSProcessService {
     private static final long ELAPSE_MINUTES = 15;
+    private static final String SCAC = "scac";
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+
     private final CarrierService carrierService;
     private final SNSClient snsClient;
     private final OceanSchedulesConfig oceanSchedulesConfig;
@@ -65,14 +78,26 @@ public class OSProcessService {
     /**
      * Submit message to Start Staging Process for given scac
      * @param scac - SCAC code to be included in SNS message
+     * @return MetaData for submitted message
      */
-    public void startStagingProcess(String scac) {
+    public MetaData startStagingProcess(String scac) throws IOException {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesStagingArn();
-        String snsContent = buildStagingMessage(scac);
+        MetaData stagingMetaData =  buildStagingMetaData(scac);
+        String snsContent = OBJECT_MAPPER.writeValueAsString(stagingMetaData);
         snsClient.sendMessage(snsTopic, snsContent);
+        return stagingMetaData;
     }
 
-    private String buildStagingMessage(String scac) {
-        return "";
+    private MetaData buildStagingMetaData(String scac) throws IOException {
+        MetaData metaData = new MetaData();
+        String workflowId = UUID.randomUUID().toString();
+        metaData.setMessageId(UUID.randomUUID().toString());
+        metaData.setRootWorkflowId(workflowId);
+        metaData.setParentWorkflowId(workflowId);
+        metaData.setWorkflowId(workflowId);
+        Map<String, String> projections = new HashMap<>();
+        projections.put(SCAC, scac);
+        metaData.setProjections(projections);
+        return metaData;
     }
 }
