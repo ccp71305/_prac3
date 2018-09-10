@@ -325,8 +325,8 @@ public class OutboundServiceTest {
                     ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
 
                     List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
-                    Mockito.verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
-                            any(), any(), any(), any());
+                    Mockito.verify(transformerService).sendToTransformer(Json.toJsonString(contractArgumentCaptor.capture()),
+                            any(), any(), any(), any(),  any());
 
                     Contract contract = contractArgumentCaptor.getValue();
 
