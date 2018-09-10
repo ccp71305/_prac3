@@ -1,15 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -32,9 +22,18 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -54,22 +53,6 @@ public class Booking {
 		details.add(detail);
 	}
 
-	/**
-	 * Compute all of the parties indexed for search.
-	 */
-	public Set<Party> calcAllIndexedParties() {
-		return CollectionSupport.list(
-				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName1(getShipperName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Forwarder).partyId(getForwarderId()).partyName1(getForwarderName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Booker).partyId(getBookerId()).partyName1(getBookerName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(getCarrierId()).partyName1(getCarrierName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Consignee).partyId(getConsigneeId()).partyName1(getConsigneeName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.ContractParty).partyId(getContractPartyId()).partyName1(getContractPartyName()).build())
-				.stream()
-				.filter(x -> x.getPartyId() != null)
-				.collect(Collectors.toSet());
-	}
-
 	public Set<Party> calcValidRequestParties() {
 		return CollectionSupport.list(
 				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName1(getShipperName()).build(),
@@ -80,17 +63,20 @@ public class Booking {
 				.collect(Collectors.toSet());
 	}
 
-	public Party calcCarrier() {
-		String carrierId = getCarrierId();
-		if (carrierId != null) {
-			return SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName1(getCarrierName()).partyScac(calcCarrierScac()).build();
-		} else {
-			return null;
+	public Party calcPayloadCarrier() {
+		if (details != null && !details.isEmpty()) {
+			Optional<Party> carrier = details.stream()
+				.filter(r -> r.getPayload().getBookingStateValue().isCarrierStatus())
+				.map(r -> r.getPayload().getCarrier())
+				.findFirst();
+
+			if (carrier.isPresent()) {
+				return carrier.get();
+			} else {
+				return details.get(0).getPayload().getCarrier();
+			}
 		}
-	}
-	
-	public String calcCarrierScac() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierScac);
+		return null;
 	}
 
 	public BookingState calcState() {
@@ -117,13 +103,38 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getBookerName);
 	}
 
-	public String getCarrierId() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierId);
-	}
+    public String getCarrierId() {
+        Party payloadCarrier = calcPayloadCarrier();
+        if (payloadCarrier != null && payloadCarrier.getPartyId() != null) {
+            return payloadCarrier.getPartyId();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierId();
+        } else {
+            return null;
+        }
+    }
 
-	public String getCarrierName() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierName);
-	}
+    public String getCarrierScac() {
+        Party payloadCarrier = calcPayloadCarrier();
+        if (payloadCarrier != null && payloadCarrier.getPartyScac() != null) {
+            return payloadCarrier.getPartyId();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierScac();
+        } else {
+            return null;
+        }
+    }
+
+    public String getCarrierName() {
+        Party payloadCarrier = calcPayloadCarrier();
+        if (payloadCarrier != null && payloadCarrier.getPartyName() != null) {
+            return payloadCarrier.getPartyName();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierName();
+        } else {
+            return null;
+        }
+    }
 
 	public String getCarrierReferenceNumber() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
@@ -160,7 +171,7 @@ public class Booking {
 	public String getContractPartyId() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyId);
 	}
-	
+
 	public String getContractPartyName() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyName);
 	}
