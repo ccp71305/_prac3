@@ -1,35 +1,38 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.config.S3Config;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.config.SNSConfig;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
+import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import mockit.Deencapsulation;
-import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
+import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.IOException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 
 @RunWith(JMockit.class)
 public class OSProcessServiceTest {
 
-    private static final String bucket = "bucket";
-    private static final List<String> paths = Arrays.asList("staging/", "current/");
     private static final Set<String> scacsSet1 = new HashSet<>(Arrays.asList("SCAC1", "SCAC2"));
     private static final Set<String> scacsSet2 = new HashSet<>(Arrays.asList("SCAC1", "SCAC2", "SCAC3"));
 
@@ -41,9 +44,6 @@ public class OSProcessServiceTest {
     @Mocked
     private CarrierService carrierService;
 
-    @Mocked
-    private OceanSchedulesConfig oceanSchedulesConfig;
-
     @Before
     public void setUp() {
         new MockUp<CarrierService>() {
@@ -52,6 +52,16 @@ public class OSProcessServiceTest {
                 return scacsSet1;
             }
         };
+        new MockUp<SNSClient>() {
+            @Mock
+            void sendMessage(String target, String content) {
+                return;
+            }
+        };
+        SNSConfig snsConfig = new SNSConfig();
+        snsConfig.setOceanSchedulesStagingArn("stagingArn");
+        OceanSchedulesConfig oceanSchedulesConfig = new OceanSchedulesConfig();
+        oceanSchedulesConfig.setSNSConfig(snsConfig);
         osProcessService = new OSProcessService(carrierService, snsClient, oceanSchedulesConfig);
     }
 
@@ -115,4 +125,84 @@ public class OSProcessServiceTest {
         Set<String> scacCodes = Deencapsulation.getField(osProcessService, "ediDataScacCodes");
         assertEquals(scacsSet1, scacCodes);
     }
-}
+
+    /**
+     * Test validating list of scac codes
+     */
+    @Test
+    public void testValidateOrGetScacCodes() {
+        List<String> scacCodes = osProcessService.validateOrGetScacCodes(new ArrayList<>(scacsSet2));
+        assertEquals(2, scacCodes.size());
+    }
+
+    /**
+     * Test validate individual scac code
+     */
+    @Test
+    public void testScacCodeIsValid() {
+        assertTrue(osProcessService.scacCodeIsValid("SCAC1"));
+        assertFalse(osProcessService.scacCodeIsValid("SCAC4"));
+    }
+
+    /**
+     * Test build meta data
+     */
+    @Test
+    public void testBuildMetaData() {
+        String scac = "SCAC";
+        String uuid = "AAAA";
+        new MockUp<UUID>() {
+            @Mock
+            public String toString() {
+                return uuid;
+            }
+        };
+        MetaData metaData = Deencapsulation.invoke(osProcessService,
+                "buildStagingMetaData",
+                new Class[]{String.class},
+                scac);
+        assertEquals(uuid, metaData.getWorkflowId());
+        assertEquals(scac, metaData.getProjections().get("scac"));
+    }
+
+    /**
+     * Test startStagingProcess - successful submission
+     */
+    @Test
+    public void testValidStartStagingProcess() throws Exception {
+        String scac = "SCAC";
+        osProcessService.startStagingProcess(scac);
+        new Verifications() {{
+            snsClient.sendMessage(anyString, anyString);
+        }};
+    }
+
+    /**
+     * Test startStagingProcess - SNS failed submission
+     */
+    @Test(expected = RuntimeException.class)
+    public void testFailedSnsStartStagingProcess() throws IOException {
+        new MockUp<SNSClient>() {
+            @Mock
+            void sendMessage(String target, String content) {
+                throw new RuntimeException("Mocked error");
+            }
+        };
+        String scac = "SCAC";
+        osProcessService.startStagingProcess(scac);
+    }
+
+    /**
+     * Test startStagingProcess - Object Mapper failed
+     */
+    @Test(expected = IOException.class)
+    public void testFailedMapperStartStagingProcess() throws IOException {
+        new MockUp<ObjectMapper>() {
+            @Mock
+            String writeValueAsString(Object obj) throws IOException {
+                throw new IOException("Mocked error");
+            }
+        };
+        String scac = "SCAC";
+        osProcessService.startStagingProcess(scac);
+    }}

@@ -67,7 +67,7 @@ public class OSProcessService {
                 .stream()
                 .filter(scac -> {
                     if (Strings.isNullOrEmpty(scac) || !ediDataScacCodes.contains(scac)) {
-                        log.info("Invalid SCAC code {} was provided", scac);
+                        log.warn("Invalid SCAC code {} was provided", scac);
                         return false;
                     }
                     return true;
@@ -76,19 +76,26 @@ public class OSProcessService {
     }
 
     /**
+     * Validates scac code again list of known scac code which provide EDI data
+     * @param scacCode - Code to be valdated
+     * @return True if scac code is found in list of known scac codes. False otherwise
+     */
+    public boolean scacCodeIsValid(String scacCode) {
+        return ediDataScacCodes.contains(scacCode);
+    }
+
+    /**
      * Submit message to Start Staging Process for given scac
      * @param scac - SCAC code to be included in SNS message
-     * @return MetaData for submitted message
      */
-    public MetaData startStagingProcess(String scac) throws IOException {
+    public void startStagingProcess(String scac) throws IOException {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesStagingArn();
         MetaData stagingMetaData =  buildStagingMetaData(scac);
         String snsContent = OBJECT_MAPPER.writeValueAsString(stagingMetaData);
         snsClient.sendMessage(snsTopic, snsContent);
-        return stagingMetaData;
     }
 
-    private MetaData buildStagingMetaData(String scac) throws IOException {
+    private MetaData buildStagingMetaData(String scac) {
         MetaData metaData = new MetaData();
         String workflowId = UUID.randomUUID().toString();
         metaData.setMessageId(UUID.randomUUID().toString());

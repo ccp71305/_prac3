@@ -1,13 +1,9 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.domain.OSProcessStatus;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.service.CarrierService;
 import com.inttra.mercury.oceanschedules.service.OSProcessService;
-import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
 
@@ -20,14 +16,17 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Collections;
+import java.time.OffsetTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Path("/process-maintenance")
 @Produces(MediaType.APPLICATION_JSON)
 @Slf4j
 public class OSProcessResource {
+    private static final String SUCCESS = "Successfully submitted message to SNS";
+    private static final String FAILURE = "Failed submission to SNS";
     private final OSProcessService osProcessService;
 
     @Inject
@@ -41,14 +40,14 @@ public class OSProcessResource {
     @Timed
     public Response post(@Context SecurityContext sc, @QueryParam("scacs") List<String> scacs) {
         List<String> validScacCodes = osProcessService.validateOrGetScacCodes(scacs);
-        List<OSProcessStatus> result = validScacCodes.stream()
+        List<Map<String, String>> result = validScacCodes.stream()
             .map(scac -> {
                 try {
-                    MetaData metaData = osProcessService.startStagingProcess(scac);
-                    return new OSProcessStatus("Staging", scac, "Successful SNS Submission", metaData.getWorkflowId());
+                    osProcessService.startStagingProcess(scac);
+                    return ImmutableMap.of(scac, SUCCESS);
                 } catch (Exception ex) {
                     log.error("Error while submitting staging message to SNS for carrier {}", scac);
-                    return new OSProcessStatus("Staging", scac, "Failed SNS Submission", null);
+                    return ImmutableMap.of(scac, FAILURE);
                 }
             })
             .collect(Collectors.toList());
