@@ -24,11 +24,13 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,6 +42,9 @@ import java.util.stream.Collectors;
 @Data
 @NoArgsConstructor
 public class BookingRequestContract implements Contract {
+
+    @JsonIgnore
+    public static final String ERROR_999990 = "999990";
 
     @JsonProperty
     @DynamoDBTypeConvertedEnum
@@ -70,6 +75,7 @@ public class BookingRequestContract implements Contract {
     private String carrierReferenceNumber;
 
     @JsonProperty
+    @Size(max = 35, message = ERROR_999990)
     private String shipmentId;
 
     @JsonProperty
@@ -123,14 +129,17 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> generalComments = new ArrayList<String>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> customerChangeSummary = new ArrayList<String>();
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> routingInstructions = new ArrayList<String>();
 
     @Valid
@@ -139,7 +148,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @JsonProperty
-    private List<BRReference> references = new ArrayList<BRReference>();
+    private List<BRReference> references = new ArrayList<>();
 
     @Valid
     @JsonProperty
