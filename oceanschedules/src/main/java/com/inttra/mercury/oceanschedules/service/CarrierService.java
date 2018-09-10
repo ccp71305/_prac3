@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -40,7 +41,7 @@ public class CarrierService {
     private static final String ELASTIC = "elastic";
     private static final String EDI = "EDI";
     private static final String API = "API";
-    private static final Set<String> EXCLUDE_PATHS = new HashSet<>(Arrays.asList("archive"));
+    private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive");
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
