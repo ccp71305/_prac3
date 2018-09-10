@@ -103,13 +103,27 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getBookerName);
 	}
 
-	public String getCarrierId() {
-		return Optional.ofNullable(calcCarrier()).map(c -> c.getPartyId()).orElse(null);
-	}
+    public String getCarrierId() {
+        Party payloadCarrier = calcCarrier();
+        if (payloadCarrier != null && payloadCarrier.getPartyId() != null) {
+            return payloadCarrier.getPartyId();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierId();
+        } else {
+            return null;
+        }
+    }
 
-	public String getCarrierName() {
-		return Optional.ofNullable(calcCarrier()).map(c -> c.getPartyName()).orElse(null);
-	}
+    public String getCarrierName() {
+        Party payloadCarrier = calcCarrier();
+        if (payloadCarrier != null && payloadCarrier.getPartyName() != null) {
+            return payloadCarrier.getPartyName();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierName();
+        } else {
+            return null;
+        }
+    }
 
 	public String getCarrierReferenceNumber() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
