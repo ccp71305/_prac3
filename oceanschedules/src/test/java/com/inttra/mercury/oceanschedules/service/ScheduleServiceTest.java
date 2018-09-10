@@ -7,12 +7,14 @@ import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.FormatClie
 import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileClient;
 import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.IntegrationProfileFormatClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AuthorizationService;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.service.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
@@ -75,6 +77,9 @@ public class ScheduleServiceTest {
     @Mocked
     private final EnrichmentService enrichmentService;
 
+    @Mocked
+    private S3Service s3Service;
+
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -83,7 +88,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
         networkParticipantClient = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService);
+        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, s3Service, scheduleServiceMockUp.getConfig());
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
