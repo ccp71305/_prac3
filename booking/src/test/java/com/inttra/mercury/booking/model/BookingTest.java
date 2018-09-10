@@ -64,7 +64,7 @@ public class BookingTest {
         Booking booking0 = new Booking(detail);
 
         // Test
-        Party carrier0 = booking0.calcCarrier();
+        Party carrier0 = booking0.calcPayloadCarrier();
 
         Assert.assertNotNull(carrier0);
         Assert.assertEquals(carrier0, SimpleParty.builder()
