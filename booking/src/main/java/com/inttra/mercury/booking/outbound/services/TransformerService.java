@@ -37,7 +37,7 @@ public class TransformerService {
         this.s3Service = s3WorkspaceService;
     }
 
-    public Map<String, String> sendToTransformer(String payload,
+    public Map<String, String> sendToTransformer(Object payload,
                                                  List<Action> tranformerEDIActions,
                                                  MetaData metaData,
                                                  Event startEvent,
@@ -80,7 +80,7 @@ public class TransformerService {
         }
     }
 
-    private void sendToS3(String s3BucketName, String workspaceFileName, String payload) {
+    private void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
         try {
             final String content = Json.toJsonString(payload);
             s3Service.putObject(s3BucketName, workspaceFileName, content);

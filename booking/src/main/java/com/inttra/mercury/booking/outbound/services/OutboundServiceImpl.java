@@ -40,6 +40,13 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -48,24 +55,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ForkJoinPool;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.inject.Singleton;
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import io.dropwizard.lifecycle.Managed;
-import io.dropwizard.lifecycle.setup.ExecutorServiceBuilder;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.eclipse.jetty.util.annotation.Name;
 
 @Singleton
 @Slf4j
@@ -200,7 +191,7 @@ public class OutboundServiceImpl implements OutboundService {
 
 
                     // send to transformer
-                    subscriptionTokens = transformerService.sendToTransformer(Json.toJsonString(copyOfContract), subscription.getEDIActions(),
+                    subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
                             metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
 
                     //Send INTTRA Accepted APERAK if subscription exists
@@ -591,7 +582,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
             // send to transformer
-            transformerService.sendToTransformer(Json.toJsonString(aperakMessage), subscription.getAperakActions(),
+            transformerService.sendToTransformer(aperakMessage, subscription.getAperakActions(),
                     metaData, event, tokenAccumalator, aperakMessage.getBookingState());
         }
     }
