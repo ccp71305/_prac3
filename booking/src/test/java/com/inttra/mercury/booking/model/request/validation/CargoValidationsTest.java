@@ -6,17 +6,14 @@ import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.validation.DateValidations;
-import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationHelper;
-import com.inttra.mercury.booking.validation.ValidationPlan;
-import com.inttra.mercury.booking.validation.ValidationRule;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import com.inttra.mercury.booking.validation.*;
 import org.junit.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class CargoValidationsTest {
     private ValidationContext validationContext;
@@ -39,7 +36,7 @@ public class CargoValidationsTest {
       String weightValue = "123.123";
       CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
       bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
-      rules.add(cargoValidations::checkForGrossWeightVolume);
+      rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       Assert.assertNotNull(validationContext);
       Assert.assertFalse(validationContext.hasValidationError());
@@ -50,7 +47,7 @@ public class CargoValidationsTest {
         String weightValue = "12323";
         CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
         bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
-        rules.add(cargoValidations::checkForGrossWeightVolume);
+        rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
         Assert.assertNotNull(validationContext);
         Assert.assertFalse(validationContext.hasValidationError());
@@ -89,7 +86,7 @@ public class CargoValidationsTest {
   private void checkForInvalidWeightFormat(String weightValue) {
       CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
       bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
-      rules.add(cargoValidations::checkForGrossWeightVolume);
+      rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       String errorText = String.format("Gross Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack", weightValue);
       Assert.assertNotNull(validationContext);
