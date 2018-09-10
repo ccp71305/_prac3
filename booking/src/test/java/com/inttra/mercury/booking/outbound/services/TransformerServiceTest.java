@@ -67,7 +67,7 @@ public class TransformerServiceTest {
       
       TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service);
       String contextCode = "requestBooking";
-      transformerService.sendToTransformer(bookingRequestContract, tranformerActions, metaData, event, new HashMap<>());
+      transformerService.sendToTransformer(bookingRequestContract, tranformerActions, metaData, event, new HashMap<>(), bookingRequestContract.getBookingStateValue());
 
       Mockito.verify(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
       Mockito.verify(s3Service).putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
