@@ -159,6 +159,7 @@ public class ValidationPlanFactory {
         rules.add(requestAmendLocationValidations::checkForLocationDates);
         rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
         rules.add(partyValidations::checkForCharges);
+		rules.add(requestAmendReferenceValidations::checkReferenceLength);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
