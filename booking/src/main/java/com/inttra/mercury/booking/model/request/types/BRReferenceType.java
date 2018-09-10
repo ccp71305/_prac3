@@ -7,7 +7,7 @@ public enum BRReferenceType {
     VehicleIdentificationNumber("Vehicle Identification Number"),
     ConsigneeReferenceNumber("Consignee Reference Number"),
     BillOfLadingNumber("Bill Of Lading Number"),
-    BookingNumber("Booking Number"),
+    BookingNumber("Carrier Booking Number"),
     ContractNumber("Contract Number"),
     ExportLicenseNumber("Export License Number"),
     FreightForwarderRefNumber("Freight Forwarder Ref Number"),
