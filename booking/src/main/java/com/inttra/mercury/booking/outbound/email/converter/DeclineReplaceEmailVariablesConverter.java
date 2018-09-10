@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.outbound.email;
+package com.inttra.mercury.booking.outbound.email.converter;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
