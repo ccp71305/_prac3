@@ -74,8 +74,8 @@ public class MercuryOSServiceException extends MercuryUuidException {
         API_REQUEST_CONFIGURATOR_NOT_AVAILABLE(3751,
                 "No api request configurator is available to configure external request"),
         //translator exceptions
-        SCHEDULE_TRANSLATOR_NOT_AVAILABLE(3801, "No translator is available to interpret schedule data."),
-        SNS_SUBMISSION_FAILURE(3901, "Could not send message to SNS Topic.");
+        SCHEDULE_TRANSLATOR_NOT_AVAILABLE(3801,
+                "No translator is available to interpret schedule data.");
 
         private final int errorCode;
         private final String errorMessage;
