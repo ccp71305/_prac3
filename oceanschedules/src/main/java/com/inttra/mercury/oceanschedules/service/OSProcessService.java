@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 @Singleton
 @Slf4j
 public class OSProcessService {
+    private static final String SUCCESS = "Successfully submitted message to SNS";
+    private static final String FAILURE = "Failed submission to SNS";
     private static final long ELAPSE_MINUTES = 15;
     private static final String SCAC = "scac";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
@@ -54,23 +56,44 @@ public class OSProcessService {
     }
 
     /**
+     * Start staging process (send new MetaDaa message to Staging SNS)
+     * @param scacCodes - One or more scac codes to be processed
+     * @return List of maps should the result of each scac SNS submission
+     */
+    public List<Map> startStaging(List<String> scacCodes) {
+        List<String> validScacCodes = validateOrGetScacCodes(scacCodes);
+        return validScacCodes.stream()
+                .map(scac -> {
+                    try {
+                        sendStagingMessage(scac);
+                        return ImmutableMap.of(scac, SUCCESS);
+                    } catch (Exception ex) {
+                        log.error("Error while submitting staging message to SNS for carrier {}", scac);
+                        return ImmutableMap.of(scac, FAILURE);
+                    }
+                })
+                .collect(Collectors.toList());
+    }
+
+
+    /**
      * If scacCodes list is not null or empty, then ensure each scac code in list is valid
      * If scacCodes list is null or empty, then return all scac codes providing EDI data
      * @param scacCodes - List of scac codes
      * @return Validated list of scac codes or list of scac codes who provide EDI data
      */
-    public List<String> validateOrGetScacCodes(List<String> scacCodes) {
+    private List<String> validateOrGetScacCodes(List<String> scacCodes) {
         if (scacCodes == null || scacCodes.isEmpty()) {
             return new ArrayList<>(ediDataScacCodes);
         }
         return scacCodes
                 .stream()
                 .filter(scac -> {
-                    if (Strings.isNullOrEmpty(scac) || !ediDataScacCodes.contains(scac)) {
-                        log.warn("Invalid SCAC code {} was provided", scac);
-                        return false;
+                    if (scacCodeIsValid(scac)) {
+                        return true;
                     }
-                    return true;
+                    log.warn("Invalid SCAC code {} was provided", scac);
+                    return false;
                 })
                 .collect(Collectors.toList());
     }
@@ -80,7 +103,7 @@ public class OSProcessService {
      * @param scacCode - Code to be valdated
      * @return True if scac code is found in list of known scac codes. False otherwise
      */
-    public boolean scacCodeIsValid(String scacCode) {
+    private boolean scacCodeIsValid(String scacCode) {
         return ediDataScacCodes.contains(scacCode);
     }
 
@@ -88,7 +111,7 @@ public class OSProcessService {
      * Submit message to Start Staging Process for given scac
      * @param scac - SCAC code to be included in SNS message
      */
-    public void startStagingProcess(String scac) throws IOException {
+    private void sendStagingMessage(String scac) throws IOException {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesStagingArn();
         MetaData stagingMetaData =  buildStagingMetaData(scac);
         String snsContent = OBJECT_MAPPER.writeValueAsString(stagingMetaData);
