@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class CarrierServiceTest {
@@ -58,8 +59,8 @@ public class CarrierServiceTest {
      */
     @Test
     public void getCarrierScacCodesByEdiData() {
-        List<String> resultPath1 = Arrays.asList("staging/SCAC1", "staging/SCAC2");
-        List<String> resultPath2 = Arrays.asList("current/SCAC3", "current/SCAC2");
+        List<String> resultPath1 = Arrays.asList("os/staging/SCAC1", "os/staging/SCAC2");
+        List<String> resultPath2 = Arrays.asList("os/current/SCAC3", "os/current/SCAC2");
         new Expectations() {{
             s3Service.listSubFolders(bucket, anyString);
             returns(resultPath1, resultPath2);
@@ -67,6 +68,7 @@ public class CarrierServiceTest {
 
         Set<String> scacs = carrierService.getCarrierScacCodesByEdiData();
         assertEquals(3, scacs.size());
+        assertTrue(scacs.contains("SCAC1") && scacs.contains("SCAC2") && scacs.contains("SCAC3"));
 
     }
 }
