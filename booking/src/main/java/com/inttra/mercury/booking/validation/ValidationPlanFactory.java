@@ -9,7 +9,11 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderValidati
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import lombok.Builder;
 
