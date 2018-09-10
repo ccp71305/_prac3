@@ -200,8 +200,8 @@ public class OutboundServiceImpl implements OutboundService {
 
 
                     // send to transformer
-                    subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
-                            metaData, subscriptionEvent, subscriptionTokens);
+                    subscriptionTokens = transformerService.sendToTransformer(Json.toJsonString(copyOfContract), subscription.getEDIActions(),
+                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
 
                     //Send INTTRA Accepted APERAK if subscription exists
                     sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
@@ -592,8 +592,8 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
             // send to transformer
-            transformerService.sendToTransformer(aperakMessage, subscription.getAperakActions(),
-                    metaData, event, tokenAccumalator);
+            transformerService.sendToTransformer(Json.toJsonString(aperakMessage), subscription.getAperakActions(),
+                    metaData, event, tokenAccumalator, aperakMessage.getBookingState());
         }
     }
 }

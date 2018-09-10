@@ -29,7 +29,7 @@ import java.util.Optional;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class AperakMessage implements  Contract {
+public class AperakMessage {
 
     @JsonProperty
     private BookingState bookingState;
@@ -51,120 +51,4 @@ public class AperakMessage implements  Contract {
 
     @JsonProperty
     private List<Error> errors;
-
-    @JsonIgnore
-    private Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
-        return this.parties.stream().filter(x -> x.calcPartyRole() == pr).findFirst();
-    }
-
-    @JsonIgnore
-    private String getPartyID(PartyRole pr) {
-        return getSinglePartyOfType(pr).map(TransactionParty::getPartyINTTRACompanyId).orElse(null);
-    }
-
-    @Override
-    @JsonIgnore
-    public String getCarrierId() {
-        return getPartyID(PartyRole.Carrier);
-    }
-
-    @Override
-    @JsonIgnore
-    public String getShipperId() {
-        return getPartyID(PartyRole.Shipper);
-    }
-
-    @Override
-    @JsonIgnore
-    public String getForwarderId() {
-        return getPartyID(PartyRole.Forwarder);
-    }
-
-    @Override
-    @JsonIgnore
-    public String getBookerId() {
-        return getPartyID(PartyRole.Booker);
-    }
-
-    @Override
-    @JsonIgnore
-    public Party getCarrier() {
-        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
-        return party.orElse(null);
-    }
-
-    @Override
-    @JsonIgnore
-    public String getInttraReference() {
-        return null;
-    }
-
-    @Override
-    @JsonIgnore
-    public void setInttraReference(String inttraReference) {
-
-    }
-
-    @Override
-    @JsonIgnore
-    public Party getBooker() {
-        Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
-        return party.orElse(null);
-    }
-
-    @Override
-    @JsonIgnore
-    public BookingState getBookingStateValue() {
-        return this.getBookingState();
-    }
-
-    @Override
-    @JsonIgnore
-    public String getCarrierReferenceNumber() {
-        return null;
-    }
-
-    @Override
-    @JsonIgnore
-    public List<TransactionParty> getTransactionParties() {
-        return this.parties;
-    }
-
-    @Override
-    @JsonIgnore
-    public List<Location> getTransactionLocations() {
-        return Collections.emptyList();
-    }
-
-    @Override
-    @JsonIgnore
-    public Contact getTransactionContact() {
-        return null;
-    }
-
-    @Override
-    @JsonIgnore
-    public TransactionParty getParty(PartyRole partyRole) {
-        Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
-        return party.orElse(null);
-    }
-
-    @Override
-    @JsonIgnore
-    public List<TransactionReference> calcTransactionReferences() {
-        return new ArrayList<>(Optional.ofNullable(references)
-                .orElse(Collections.emptyList()));
-    }
-
-    @Override
-    @JsonIgnore
-    public List<CargoLine> getCargoLines() {
-        return Collections.emptyList();
-    }
-
-    @Override
-    @JsonIgnore
-    public Date getMessageDate() {
-        return null;
-    }
 }
