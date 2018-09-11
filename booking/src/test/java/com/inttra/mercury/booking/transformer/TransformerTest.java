@@ -79,7 +79,7 @@ public class TransformerTest {
     }
 
     @Test
-    public void testForIFTMBF_OUTMAP() throws Exception {
+    public void testCanonicalToIFTMBF() throws Exception {
         String tranformName = "JSON_to_IFTMBF";
         String sqsRequestMessage = TestSupport.getResourceAsString("transformer/IFTMBF_OUT_Sqs_message.json");
         String inputJson = TestSupport.getResourceAsString("request.json");
@@ -87,6 +87,8 @@ public class TransformerTest {
         String outputEDI = TestSupport.getResourceAsString("transformer/IFTMBF_OUT_EDI.txt");
         // replace Datetime
         outputEDI = String.format(outputEDI, DateTime.now().toString("yyMMdd"), DateTime.now().toString("HHmm"));
+        byte[] outputEDIByteArr = outputEDI.getBytes(Charset.forName("ISO-8859-1"));
+
         ArgumentCaptor<byte[]> transformResultCaptor = ArgumentCaptor.forClass(byte[].class);
         String[] inputMessages = {supplimentJson, inputJson};
         TransformationParams transformationParams = getTransformationParam(tranformName, inputMessages);
@@ -96,12 +98,8 @@ public class TransformerTest {
         when(workspaceServiceMock.putObject(anyString(), anyString(), transformResultCaptor.capture())).thenReturn(null);
 
         transformerTask.process(messageMock, TRANSFORMER_QUEUE);
-        String resultStr = convertToString(transformResultCaptor.getValue(), Charset.forName("ISO-8859-1"));
-        Assert.assertEquals(resultStr, outputEDI);
-    }
+        Assert.assertEquals(transformResultCaptor.getValue(), outputEDIByteArr);
 
-    private String convertToString(byte[] data, Charset charset) throws Exception {
-        return charset.decode(ByteBuffer.wrap(data)).toString();
     }
 
     private TransformationParams getTransformationParam(String transformMapName, String[] inputMessages) throws Exception {
