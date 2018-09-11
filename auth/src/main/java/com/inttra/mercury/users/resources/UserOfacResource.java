@@ -96,7 +96,7 @@ public class UserOfacResource {
         user.setMiddleName(userOfacStatus.getMiddleName());
 
         userService.checkOFACHit(user, loggedInUser.getId());
-        user = userService.updateUser(userId, user);
+        user = userService.updateUser(userId, user, loggedInUser.getCompanyId());
 
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             userService.unsuspendUser(user.getLoginName());
