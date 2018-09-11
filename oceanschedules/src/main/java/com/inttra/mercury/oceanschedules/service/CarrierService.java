@@ -10,7 +10,7 @@ import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.service.s3.S3Service;
+import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,10 +1,11 @@
-package com.inttra.mercury.oceanschedules.service.s3;
+package com.inttra.mercury.oceanschedules.util.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.util.AWSUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -56,10 +57,12 @@ public class S3Service {
             } catch (SdkClientException e) {
                 if (!AWSUtil.isRetryable(e)) {
                     throw new RuntimeException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
+                } else {
+                    log.error("Unable to list objects from S3 Attempt #{}", (retries + 1), e);
                 }
             }
         }
-        throw new RuntimeException("Reached maximum number of retires");
+        throw new RuntimeException("S3 Listing objects - Reached maximum number of retires");
     }
 
     private String addPrefixDelimiter(String prefix) {

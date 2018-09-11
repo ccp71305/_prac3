@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.service.s3;
+package com.inttra.mercury.oceanschedules.util;
 
 import com.amazonaws.SdkClientException;
 
