@@ -21,6 +21,11 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.outbound.email.converter.CancelEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConverter;
+import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
@@ -74,6 +79,8 @@ public class OutBoundEmailSenderTest {
 
     private SubjectLineGenerator subjectLineGenerator;
 
+    private ErrorEmailSubjectGenerator errorEmailSubjectGenerator;
+
     private OutboundEmailSender outboundEmailSender;
 
     @Before
@@ -85,6 +92,7 @@ public class OutBoundEmailSenderTest {
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
         bookingConfig = new BookingConfig();
         subjectLineGenerator = new SubjectLineGenerator();
+        errorEmailSubjectGenerator = new ErrorEmailSubjectGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
@@ -97,6 +105,7 @@ public class OutBoundEmailSenderTest {
             declineReplaceEmailVariablesConverter,
             cancelEmailVariablesConverter,
             subjectLineGenerator,
+            errorEmailSubjectGenerator,
             metadataVariablesConverter,
             emailSenderConfig));
 

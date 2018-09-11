@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.outbound.email;
+package com.inttra.mercury.booking.outbound.email.converter;
 
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
