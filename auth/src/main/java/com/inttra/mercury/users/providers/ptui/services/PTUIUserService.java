@@ -158,7 +158,7 @@ public class PTUIUserService {
     }
 
     private User prepareUser(User inttraUser) {
-        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
+        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network", "Booking")));
         if (inttraUser.isLegacyAdmin()) {
             inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "COMPANY_USER_ADMIN")));
         } else {
