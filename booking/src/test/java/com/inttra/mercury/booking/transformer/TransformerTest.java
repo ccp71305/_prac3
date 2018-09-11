@@ -97,10 +97,13 @@ public class TransformerTest {
         // replace Datetime
         outputEDI = String.format(outputEDI, DateTime.now().toString("yyMMdd"), DateTime.now().toString("HHmm"));
         byte[] outputEDIByteArr = outputEDI.getBytes(Charset.forName("ISO-8859-1"));
-
         transformerTask.process(messageMock, TRANSFORMER_QUEUE);
         Assert.assertEquals(transformResultCaptor.getValue(), outputEDIByteArr);
 
+    }
+
+    private String convertToString(byte[] data, Charset charset) throws Exception {
+        return charset.decode(ByteBuffer.wrap(data)).toString();
     }
 
     private TransformationParams getTransformationParam(String transformMapName, String[] inputMessages) throws Exception {
