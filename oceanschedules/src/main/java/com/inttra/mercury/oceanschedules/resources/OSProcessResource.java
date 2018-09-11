@@ -42,11 +42,26 @@ public class OSProcessResource {
     @POST
     @Path("/loader/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
-    public Response startLoaderByMetaData(@Context SecurityContext sc, MetaData metaData) {
-        log.info("\n\nMD = {}\n\n", metaData);
-        return Response.status(Response.Status.OK).build();
+    public Response startLoader(@Context SecurityContext sc, MetaData metaData) {
+        if (metaData == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Missing metadata object").build();
+        }
+        List<Map> result = osProcessService.startLoader(metaData);
+        return Response.status(Response.Status.OK).entity(result).build();
     }
 
+    @POST
+    @Path("/outbound/start")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @Timed
+    public Response startOutbound(@Context SecurityContext sc, MetaData metaData) {
+        if (metaData == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Missing metadata object").build();
+        }
+        List<Map> result = osProcessService.startOutbound(metaData);
+        return Response.status(Response.Status.OK).entity(result).build();
+    }
 }
