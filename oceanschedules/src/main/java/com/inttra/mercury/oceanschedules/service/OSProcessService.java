@@ -27,9 +27,9 @@ import java.util.stream.Collectors;
 public class OSProcessService {
     private static final String SUCCESS = "Successfully submitted message to SNS";
     private static final String FAILURE = "Failed submission to SNS";
-    private static final String INVALID_OR_NULL_SCAC_FAILURE = "SCAC code is missing or invalid";
+    private static final String INVALID_OR_EMPTY_SCAC_FAILURE = "SCAC code is missing or invalid";
     private static final long ELAPSE_MINUTES = 15;
-    private static final String NULL_SCAC = "";
+    private static final String EMPTY_SCAC = "";
     private static final String SCAC = "scac";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
@@ -110,7 +110,7 @@ public class OSProcessService {
         String scac = getScacFromMetaData(metaData);
         if (Strings.isNullOrEmpty(scac)) {
             log.error("SCAC code is null within Staging MetaData {}", metaData);
-            result.add( ImmutableMap.of(NULL_SCAC, INVALID_OR_NULL_SCAC_FAILURE));
+            result.add( ImmutableMap.of(EMPTY_SCAC, INVALID_OR_EMPTY_SCAC_FAILURE));
         } else {
             try {
                 sendSnsMessageByMetaData(metaData, snsTopic);
