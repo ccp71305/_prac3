@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.batch.application.persistence;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
@@ -23,6 +24,7 @@ public class RatesPersistenceQueue {
         this.objectMapper = objectMapper;
     }
 
+    @Timed
     public void put(QueueCommand.CanonicalRateSaveCommand rateSaveCommand) {
         try {
             String json = objectMapper.writeValueAsString(rateSaveCommand);

@@ -42,6 +42,8 @@ logging:
       level: WARN
     "org.apache.commons.beanutils":
       level: WARN
+    "com.amazonaws.services.sqs":
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
@@ -74,7 +76,7 @@ serviceDefinitions:
 fileQueueConfig:
   queueName: inttra_int_sqs_rates_inbound
   maxMessages: 1
-  visibilityTimeoutSeconds: 300
+  visibilityTimeoutSeconds: 7200 # 2 hours
   waitTimeSeconds: 5
 
 dynamoBackpressureQueueConfig:
@@ -88,3 +90,14 @@ dynamoDbOptions:
 
 fileStorageConfig:
   bucket: inttra-int-rates-workspace
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - rates-batch:int                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

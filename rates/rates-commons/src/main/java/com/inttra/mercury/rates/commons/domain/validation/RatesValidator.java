@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.commons.domain.validation;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.common.collect.Streams;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -49,6 +50,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         this.moveTypeValidator = moveTypeValidator;
     }
 
+    @Timed
     @Override
     public Result<RateDataValidated> validate(CanonicalRate value) {
         Result<NetworkParticipant> rateOwnerResult = rateOwnerValidator.validate(value.getRateOwner());

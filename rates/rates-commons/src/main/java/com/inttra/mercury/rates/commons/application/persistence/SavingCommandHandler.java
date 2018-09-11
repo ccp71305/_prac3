@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.commons.application.persistence;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -26,6 +27,7 @@ public class SavingCommandHandler implements QueueCommandHandler {
         this.overlapHandler = overlapHandler;
     }
 
+    @Timed
     @Override
     public void onCanonicalRateSaveCommand(QueueCommand.CanonicalRateSaveCommand command) {
         CanonicalRate canonicalRate = command.getCanonicalRate();

@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
@@ -35,6 +36,7 @@ public class UnresolvedRateToCanonicalRateMapper {
         this.aliasService = aliasService;
     }
 
+    @Timed
     public CanonicalRate map(UnresolvedRate unresolvedRate) {
         UnresolvedRateKey key = unresolvedRate.getKey();
         return CanonicalRate.builder()

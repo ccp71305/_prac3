@@ -53,3 +53,14 @@ dynamoDbOptions:
   tablesPrefix: inttra2_qa_rates_
 
 swaggerEnabled: true
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - rates-api:qa                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

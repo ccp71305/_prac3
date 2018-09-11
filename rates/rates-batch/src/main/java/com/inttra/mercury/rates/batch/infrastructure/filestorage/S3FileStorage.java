@@ -4,6 +4,7 @@ import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
@@ -42,6 +43,7 @@ public class S3FileStorage implements FileStorage {
     }
 
 
+    @Timed
     @Override
     public String get(String bucket, String fileName) {
         try {
