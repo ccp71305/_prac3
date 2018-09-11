@@ -140,6 +140,7 @@ public class PTUIUserService {
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .address(ptuiUserDetails.getAddress()).migrated(ptuiUserDetails.getMigrated())
                 .userOfacStatus(ptuiUserDetails.getUserOfacStatus())
+                .legacyAdmin(ptuiUserDetails.isAdmin())
                 .build();
         return prepareUser(inttraUser);
     }
@@ -151,13 +152,18 @@ public class PTUIUserService {
                 .primaryPhone(ptuiUserDetails.getPrimaryPhone()).emailAddress(ptuiUserDetails.getEmailAddress())
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
+                .legacyAdmin(ptuiUserDetails.isAdmin())
                 .build();
         return prepareUser(inttraUser);
     }
 
     private User prepareUser(User inttraUser) {
         inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network")));
-        inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
+        if (inttraUser.isLegacyAdmin()) {
+            inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "COMPANY_USER_ADMIN")));
+        } else {
+            inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER")));
+        }
         inttraUser.setLegacyUser(true);
         inttraUser.setId(inttraUser.getUserId().toString());
         inttraUser.setChannel(WEB_CHANNEL);

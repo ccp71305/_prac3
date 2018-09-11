@@ -80,4 +80,6 @@ public class PTUIUserDetails {
     private Address address;
 
     private String userOfacStatus;
+
+    private boolean admin;
 }
