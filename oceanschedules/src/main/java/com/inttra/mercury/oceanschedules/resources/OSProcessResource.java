@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.service.OSProcessService;
+import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -38,6 +39,7 @@ public class OSProcessResource {
         return Response.status(Response.Status.OK).entity(result).build();
     }
 
+    //TODO: Allow API to run by SCAC Code, delete from DLQ is matching scac is found
     @POST
     @Path("/loader/start")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -51,6 +53,7 @@ public class OSProcessResource {
         return Response.status(Response.Status.OK).entity(result).build();
     }
 
+    //TODO: Allow API to run by SCAC Code, delete from DLQ is matching scac is found
     @POST
     @Path("/outbound/start")
     @Consumes(MediaType.APPLICATION_JSON)
