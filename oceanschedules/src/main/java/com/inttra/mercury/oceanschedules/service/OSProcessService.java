@@ -59,7 +59,7 @@ public class OSProcessService {
     }
 
     /**
-     * Start staging process (send new MetaDaa message to Staging SNS)
+     * Start staging process (send new MetaData message to Staging SNS)
      * @param scacCodes - One or more scac codes to be processed
      * @return List of maps containing the result of each scac SNS submission
      */
@@ -70,7 +70,7 @@ public class OSProcessService {
 
     /**
      * Start loader process for the given metadata message
-     * Sends new MetaDaa message to Loader SNS
+     * Sends new MetaData message to Loader SNS
      * @param metaData - Metadata object from staging process
      * @return List of maps containing the result of each SNS submission
      */
@@ -81,7 +81,7 @@ public class OSProcessService {
 
     /**
      * Start outbound process for the given metadata message
-     * Sends new MetaDaa message to Outbound SNS
+     * Sends new MetaData message to Outbound SNS
      * @param metaData - Metadata object from staging process
      * @return List of maps containing the result of each SNS submission
      */
@@ -156,8 +156,11 @@ public class OSProcessService {
 
     private String getScacFromMetaData(MetaData metaData) {
         Map<String,String> projections = metaData.getProjections();
-        if (projections != null && scacCodeIsValid(projections.get(SCAC))) {
-            return projections.get(SCAC);
+        if (projections != null) {
+            String scac = projections.get(SCAC);
+            if (scacCodeIsValid(scac)) {
+                return scac;
+            }
         }
         return null;
     }
