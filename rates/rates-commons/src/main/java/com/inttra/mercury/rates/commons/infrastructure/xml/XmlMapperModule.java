@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.infrastructure.xml;
+package com.inttra.mercury.rates.commons.infrastructure.xml;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.SerializationFeature;

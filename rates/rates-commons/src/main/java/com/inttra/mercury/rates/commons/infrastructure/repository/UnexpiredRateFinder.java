@@ -13,10 +13,10 @@ import static java.util.stream.Collectors.toList;
 @Singleton
 public class UnexpiredRateFinder {
     private final RateDao rateDao;
-    private final RateKeyFactory rateKeyFactory;
+    private final IRateKeyFactory rateKeyFactory;
 
     @Inject
-    public UnexpiredRateFinder(RateDao rateDao, RateKeyFactory rateKeyFactory) {
+    public UnexpiredRateFinder(RateDao rateDao, IRateKeyFactory rateKeyFactory) {
         this.rateDao = rateDao;
         this.rateKeyFactory = rateKeyFactory;
     }

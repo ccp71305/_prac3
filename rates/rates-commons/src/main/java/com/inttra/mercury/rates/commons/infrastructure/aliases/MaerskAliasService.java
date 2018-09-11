@@ -2,12 +2,14 @@ package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Singleton;
 import java.util.Optional;
 
 @Singleton
 public class MaerskAliasService implements AliasService {
+    private static final String WHITESPACE_REGEX = "\\s+";
     private AliasConfig config;
 
     @Inject
@@ -33,5 +35,25 @@ public class MaerskAliasService implements AliasService {
     @Override
     public Optional<String> getContainerCode(String containerCode) {
         return Optional.ofNullable(config.getContainerCodeToInttraCode().get(containerCode));
+    }
+
+    @Override
+    public Optional<String> getMoveType(String moveType) {
+        if (StringUtils.isBlank(moveType)) {
+            return Optional.empty();
+        }
+        String normalisedMoveType = moveType
+                .replaceAll(WHITESPACE_REGEX, StringUtils.EMPTY)
+                .toUpperCase();
+        return Optional.ofNullable(config.getMoveTypeToInttraMoveType().get(normalisedMoveType));
+    }
+
+    @Override
+    public Optional<String> getRateBasis(String rateBasis) {
+        if (StringUtils.isBlank(rateBasis)) {
+            return Optional.empty();
+        }
+        String rateBasisUpperCase = rateBasis.toUpperCase();
+        return Optional.ofNullable(config.getRateBasisToInttraRateBasis().get(rateBasisUpperCase));
     }
 }

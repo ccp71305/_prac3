@@ -66,7 +66,7 @@ public class ContainerTrackingService {
 	public List<Container> getContainers(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
 		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
 		if (booking != null) {
-			String carrierScac = booking.calcCarrier().getPartyScac();
+			String carrierScac = booking.getCarrierScac();
 			String carrierReferenceNumber = booking.calcCarrierReferenceNumber();
 			List<ContainerTrackingEvent> events = containerTrackingEventDao.findByCarrierScacAndCarrierReferenceNumber(carrierScac, carrierReferenceNumber);
 			if (events != null && !events.isEmpty()) {

@@ -72,33 +72,34 @@ class XmlRatesApiBBTest {
                     <currency>USD</currency>
                 </totalRate>
                 <charges>
-                    <name>Bunker Charge</name>
-                    <code>BUC</code>
-                    <cost>
-                        <amount>320.0</amount>
-                        <currency>EUR</currency>
-                    </cost>
-                    <baseCurrencyCost>
-                        <amount>374.381377024</amount>
-                        <currency>USD</currency>
-                    </baseCurrencyCost>
-                    <fxRate>1.1699418032</fxRate>
-                    <included>false</included>
-                    <applicable>true</applicable>
-                </charges>
-                <charges>
                     <name>Base Ocean Freight</name>
                     <code>BAS</code>
                     <cost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </cost>
+                    <rateBasis>PER_CONTAINER</rateBasis>
                     <baseCurrencyCost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </baseCurrencyCost>
-                    <rateBasis>CONTAINER</rateBasis>
                     <fxRate>1.0</fxRate>
+                    <included>false</included>
+                    <applicable>true</applicable>
+                </charges>
+                <charges>
+                    <name>Bunker Charge</name>
+                    <code>BUC</code>
+                    <cost>
+                        <amount>320.0</amount>
+                        <currency>EUR</currency>
+                    </cost>
+                    <rateBasis>PER_CONTAINER</rateBasis>
+                    <baseCurrencyCost>
+                        <amount>374.381377024</amount>
+                        <currency>USD</currency>
+                    </baseCurrencyCost>
+                    <fxRate>1.1699418032</fxRate>
                     <included>false</included>
                     <applicable>true</applicable>
                 </charges>
@@ -114,6 +115,15 @@ class XmlRatesApiBBTest {
                 <includedCommodities>Cotton</includedCommodities>
                 <excludedCommodities>Hazardous Fertilizers</excludedCommodities>
                 <comments>string</comments>
+                <audit>
+                 <changeLog>
+                    <dateTimeUtc>2018-08-06T10:15:30</dateTimeUtc>
+                    <updateTrigger>API_REQUEST</updateTrigger>
+                    <byRateOwner>119</byRateOwner>
+                  </changeLog>
+                  <createdUtc>2018-08-06T10:15:30</createdUtc>
+                  <lastUpdatedUtc>2018-08-06T10:15:30</lastUpdatedUtc>
+                </audit>
                 <hashKey>000</hashKey>
                 <searchHashKey>119|BEANR|USNYC</searchHashKey>
                 <searchRangeKey>2018-12-31</searchRangeKey>

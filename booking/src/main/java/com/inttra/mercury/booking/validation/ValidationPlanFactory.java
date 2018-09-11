@@ -15,6 +15,10 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
+import lombok.Builder;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -27,9 +31,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import lombok.Builder;
 
 @Singleton
 @Builder
@@ -159,6 +160,7 @@ public class ValidationPlanFactory {
         rules.add(requestAmendLocationValidations::checkForLocationDates);
         rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
         rules.add(partyValidations::checkForCharges);
+		rules.add(requestAmendReferenceValidations::checkReferenceLength);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
@@ -170,7 +172,7 @@ public class ValidationPlanFactory {
         }
 
         rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
-        rules.add(requestAmendCargoValidations::checkForGrossWeightVolume);
+        rules.add(requestAmendCargoValidations::executeCargoValidations);
 
         return new ValidationPlan(rules);
     }

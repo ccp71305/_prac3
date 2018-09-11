@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,16 +26,18 @@ public class RateApiService {
     private final RateToCanonicalMapper rateToCanonicalMapper;
     private final RatesValidator ratesValidator;
     private final RateOutboundEnricher outboundEnricher;
+    private final Clock clock;
 
     @Inject
     public RateApiService(QueueCommandHandler queueCommandHandler,
                           RateToCanonicalMapper rateToCanonicalMapper,
                           RatesValidator ratesValidator,
-                          RateOutboundEnricher outboundEnricher) {
+                          RateOutboundEnricher outboundEnricher, Clock clock) {
         this.queueCommandHandler = queueCommandHandler;
         this.rateToCanonicalMapper = rateToCanonicalMapper;
         this.ratesValidator = ratesValidator;
         this.outboundEnricher = outboundEnricher;
+        this.clock = clock;
     }
 
     public List<CanonicalRate> saveRates(RateOwnerContext context, List<Rate> rates) {
@@ -45,7 +49,7 @@ public class RateApiService {
             Result<RateDataValidated> validated = ratesValidator.validate(canonicalRate);
             if (validated.isSuccess()) {
                 canonicalRate.onRateDataValidated(validated.get());
-                saveCanonicalRate(canonicalRate);
+                saveCanonicalRate(context, canonicalRate);
                 outboundEnricher.enrich(canonicalRate);
             } else {
                 canonicalRate.onRateRejected(validated.getErrors());
@@ -55,9 +59,12 @@ public class RateApiService {
         return canonicalRates;
     }
 
-    private void saveCanonicalRate(CanonicalRate canonicalRate) {
+    private void saveCanonicalRate(RateOwnerContext context, CanonicalRate canonicalRate) {
         QueueCommand.CanonicalRateSaveCommand saveCommand = QueueCommand.CanonicalRateSaveCommand.builder()
+                .context(context)
                 .canonicalRate(canonicalRate)
+                .created(LocalDateTime.now(clock))
+                .commandTrigger(QueueCommand.CommandTrigger.API_REQUEST)
                 .build();
         saveCommand.visit(queueCommandHandler);
     }

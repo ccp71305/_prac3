@@ -9,7 +9,7 @@ import com.inttra.mercury.rates.api.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesBootstrapModule;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRateModule;
-import com.inttra.mercury.rates.api.infrastructure.xml.XmlMapperModule;
+import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
 import com.inttra.mercury.rates.api.resources.FxRatesResource;
 import com.inttra.mercury.rates.api.resources.RateSearchResource;
 import com.inttra.mercury.rates.api.resources.RatesFileIngestionResource;

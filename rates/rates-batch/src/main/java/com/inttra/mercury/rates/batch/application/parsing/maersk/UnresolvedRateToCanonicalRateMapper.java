@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
@@ -35,6 +36,7 @@ public class UnresolvedRateToCanonicalRateMapper {
         this.aliasService = aliasService;
     }
 
+    @Timed
     public CanonicalRate map(UnresolvedRate unresolvedRate) {
         UnresolvedRateKey key = unresolvedRate.getKey();
         return CanonicalRate.builder()
@@ -43,7 +45,7 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .effectiveFrom(localDateFrom(key.getEffectiveDate()))
                 .effectiveUntil(localDateFrom(key.getExpiryDate()))
                 .commodityCategory(commodityCategoryFrom(key.getCommodityName()))
-                .serviceName(key.getServiceMode())
+                .moveType(moveTypeFrom(key.getServiceMode()))
                 .containerType(containerCodeFrom(unresolvedRate.getContainerType()))
                 .rateOwner(rateOwnerFrom(key.getCustomerName()))
                 .charges(chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges()))
@@ -51,6 +53,19 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .destination(locationFrom(key.getDelivery()))
                 .reeferDryUseIndicator(unresolvedRate.isNonOperatingReefer())
                 .build();
+    }
+
+    private String moveTypeFrom(String serviceMode) {
+        if (StringUtils.isBlank(serviceMode)) {
+            throw new RuntimeException("Service mode cannot be blank");
+        }
+
+        Optional<String> moveType = aliasService.getMoveType(serviceMode);
+        if (!moveType.isPresent()) {
+            throw new RuntimeException("Could not resolve Maersk-specific move type " + serviceMode);
+        }
+
+        return moveType.get();
     }
 
     private RateOwner rateOwnerFrom(String customerName) {
@@ -121,7 +136,7 @@ public class UnresolvedRateToCanonicalRateMapper {
     private CanonicalCharge chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
         String chargeCodeDescription = aliasService
                 .getChargeCodeDescription(csvCharge.getChargeCode())
-                .orElse(csvCharge.getChargeCode() + "description unknown.");
+                .orElse(null);
 
         boolean isIncluded = inclusiveSurcharges.stream()
                 .anyMatch(inclusiveSurcharge ->
@@ -132,10 +147,23 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .code(csvCharge.getChargeCode())
                 .name(chargeCodeDescription)
                 .cost(moneyFrom(csvCharge.getCost()))
-                .rateBasis(csvCharge.getRateBasis())
+                .rateBasis(rateBasisFrom(csvCharge.getRateBasis()))
                 .isApplicable(true)
                 .isIncluded(isIncluded)
                 .build();
+    }
+
+    private String rateBasisFrom(String rateBasis) {
+        if (StringUtils.isBlank(rateBasis)) {
+            throw new RuntimeException("Rate basis cannot be blank");
+        }
+
+        Optional<String> rateBasisOptional = aliasService.getRateBasis(rateBasis);
+        if (!rateBasisOptional.isPresent()) {
+            throw new RuntimeException("Could not resolve Maersk-specific rate basis " + rateBasis);
+        }
+
+        return rateBasisOptional.get();
     }
 
     private Money moneyFrom(CsvCost cost) {

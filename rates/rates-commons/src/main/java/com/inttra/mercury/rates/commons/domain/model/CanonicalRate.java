@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
+import com.inttra.mercury.rates.commons.infrastructure.repository.IRateKeyFactory;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,6 +19,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -98,6 +100,8 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private List<String> rejectionReasons;
 
+    private Audit audit;
+
     /**
      * DynamoDB specific declarations below
      */
@@ -130,5 +134,19 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     public void onRateRejected(List<String> reasons) {
         rejectionReasons = reasons;
+    }
+
+    public void assignKeys(IRateKeyFactory rateKeyFactory) {
+        hashKey = rateKeyFactory.createHashKey(this);
+        searchHashKey = rateKeyFactory.createSearchHashKey(this);
+        searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
+    }
+
+    public void updateAuditLog(UpdateLogItem auditItem) {
+        if (audit == null) {
+            audit = new Audit();
+            audit.setChangeLog(new ArrayList<>());
+        }
+        audit.getChangeLog().add(auditItem);
     }
 }

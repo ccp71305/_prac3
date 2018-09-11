@@ -1120,9 +1120,8 @@ class CsvReaderTest {
 
     private fun readAllRates(reader: CsvReader): List<UnresolvedRate> {
         val rates = ArrayList<UnresolvedRate>()
-        while (true) {
-            val rate = reader.readUnresolvedRate() ?: break
-            rates.add(rate)
+        while (reader.hasNext()) {
+            rates.add(reader.next())
         }
         return rates
     }

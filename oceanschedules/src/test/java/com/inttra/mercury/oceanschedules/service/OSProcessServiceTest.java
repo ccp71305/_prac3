@@ -292,6 +292,7 @@ public class OSProcessServiceTest {
                 new Class[]{String.class, String.class},
                 scac, topic);
 
+
         new Verifications() {{
             snsClient.sendMessage(anyString, anyString);
         }};
@@ -314,6 +315,7 @@ public class OSProcessServiceTest {
                 "sendSnsMessageByScac",
                 new Class[]{String.class, String.class},
                 scac, topic);
+
     }
 
     /**
@@ -333,4 +335,5 @@ public class OSProcessServiceTest {
                 "sendSnsMessageByScac",
                 new Class[]{String.class, String.class},
                 scac, topic);
+
     }}

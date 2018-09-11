@@ -191,15 +191,18 @@ public class ExportService implements Serializable {
                 oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + processDate + BACK_SLASH +
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
         if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
-            List<SparkPortPairSchedule> sparkPortPairScheduleList = sparkPortPairScheduleJavaRDD.collect();
+            List<SparkPortPairSchedule> sparkPortPairScheduleList = new ArrayList<>();
+            Iterator<SparkPortPairSchedule> iterator = sparkPortPairScheduleJavaRDD.toLocalIterator();
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
-            while (sparkPortPairScheduleList.size() >= transactionsPerFile) {
-                List<SparkPortPairSchedule> transactionList = sparkPortPairScheduleList.subList(0, transactionsPerFile);
-                String transformerOutputFileName = getOutputFileName();
-                JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(transactionList);
-                convertToDataFrameAndWriteToS3(finalRdd, outputFileName, transformerOutputFileName);
-                createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
-                sparkPortPairScheduleList.subList(0, transactionsPerFile).clear();
+            while (iterator.hasNext()) {
+                sparkPortPairScheduleList.add(iterator.next());
+                if (sparkPortPairScheduleList.size() == transactionsPerFile) {
+                    String transformerOutputFileName = getOutputFileName();
+                    JavaRDD<SparkPortPairSchedule> finalRdd = jsc.parallelize(sparkPortPairScheduleList);
+                    convertToDataFrameAndWriteToS3(finalRdd, outputFileName, transformerOutputFileName);
+                    createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
+                    sparkPortPairScheduleList.clear();
+                }
             }
             if (!sparkPortPairScheduleList.isEmpty()) {
                 String transformerOutputFileName = getOutputFileName();

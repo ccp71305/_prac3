@@ -15,6 +15,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
+import org.apache.commons.lang.StringUtils;
+
+import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -24,19 +27,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.inject.Singleton;
-import org.apache.commons.lang.StringUtils;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
+
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
 
 @Singleton
 public class PartyValidations {
@@ -427,11 +419,6 @@ public class PartyValidations {
         // check Phone number Rules
         errors = checkPhone(errors, contact.getPhones(), party.calcPartyRole(), contact.getName());
 
-        // check Email Address Rules
-        errors =
-            checkEmail(
-                errors, contact.getEmails(), party.calcPartyRole(), contact.getName(), ERROR_200135);
-
         // check Faxes Rules
         errors = checkFax(errors, contact.getFaxes(), party.calcPartyRole(), contact.getName());
       }
@@ -446,10 +433,6 @@ public class PartyValidations {
         // check email exists or not
         checkAnyOneEmailExists(errors, contact, party.calcPartyRole(), ERROR_200140);
 
-        // check Email Address length is below 512 or not
-        errors =
-            checkEmail(
-                errors, contact.getEmails(), party.calcPartyRole(), contact.getName(), ERROR_200143);
       }
     }
     return errors;
@@ -459,17 +442,6 @@ public class PartyValidations {
   public List<ValidationError> checkPhone(
       List<ValidationError> errors, List<String> phones, PartyRole partyRole, String name) {
     for (String phoneNumber : phones) {
-
-      // Rule 200133 - Party Information Contact Phone Number length cannot exceed 512 characters.
-      if (phoneNumber.length() > 512) {
-        errors.add(
-            ValidationError.builder(messages, ERROR_200133)
-                .partyRole(partyRole.getDescription())
-                .phoneNumber(phoneNumber)
-                .name(name)
-                .actualLength(phoneNumber.length())
-                .build());
-      }
 
       // Rule 200134 - Party Information Contact Phone numbers cannot consist entirely of dots ('.')
       // and spaces
@@ -512,18 +484,6 @@ public class PartyValidations {
   public List<ValidationError> checkFax(
       List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
     for (String fax : faxes) {
-
-      // Validation Rule 200137 - Party Information Contact Fax Number length cannot exceed 512
-      // characters.
-      if (fax.length() > 512) {
-        errors.add(
-            ValidationError.builder(messages, PartyValidations.ERROR_200137)
-                .partyRole(partyRole.getDescription())
-                .faxNumber(fax)
-                .name(name)
-                .actualLength(fax.length())
-                .build());
-      }
 
       // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
       // and spaces.

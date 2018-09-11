@@ -29,7 +29,7 @@ public class Container {
 	
 	public Container(Booking booking, List<ContainerTrackingEventMessage> events) {
 		this.events = events;
-		this.carrierId = booking.calcCarrier().getPartyId();
+		this.carrierId = booking.getCarrierId();
 		this.carrierReferenceNumber = booking.calcCarrierReferenceNumber();
 		this.inttraReferenceNumber = booking.getInttraReferenceNumber();
 		this.equipmentId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentId);

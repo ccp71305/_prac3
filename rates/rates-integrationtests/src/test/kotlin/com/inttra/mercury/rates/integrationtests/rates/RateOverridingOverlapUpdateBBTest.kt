@@ -101,31 +101,32 @@ class RateOverridingOverlapUpdateBBTest {
                   },
                   "charges": [
                     {
-                      "name": "Bunker Charge",
-                      "code": "BUC",
-                      "cost": {
-                        "amount": 500.0,
-                        "currency": "EUR"
-                      },
-                      "fxRate": 1.1699418032,
-                      "baseCurrencyCost": {
-                        "amount": 584.9709015999999,
-                        "currency": "USD"
-                      },
-                      "applicable": true,
-                      "included": false
-                    },
-                    {
                       "name": "Base Ocean Freight",
                       "code": "BAS",
                       "cost": {
                         "amount": 1200.0,
                         "currency": "USD"
                       },
-                      "rateBasis": "CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.0,
                       "baseCurrencyCost": {
                         "amount": 1200.0,
+                        "currency": "USD"
+                      },
+                      "applicable": true,
+                      "included": false
+                    },
+                    {
+                      "name": "Bunker Charge",
+                      "code": "BUC",
+                      "cost": {
+                        "amount": 500.0,
+                        "currency": "EUR"
+                      },
+                      "rateBasis":"PER_CONTAINER",
+                      "fxRate": 1.1699418032,
+                      "baseCurrencyCost": {
+                        "amount": 584.9709015999999,
                         "currency": "USD"
                       },
                       "applicable": true,
@@ -152,7 +153,18 @@ class RateOverridingOverlapUpdateBBTest {
                   "searchHashKey": "119|BEANR|USNYC",
                   "searchRangeKey": "2018-10-15",
                   "version": 1,
-                  "amountOfTransshipments": 0
+                  "amountOfTransshipments": 0,
+                  "audit": {
+                    "changeLog": [
+                        {
+                            "dateTimeUtc": "2018-08-06T10:15:30",
+                            "updateTrigger": "API_REQUEST",
+                            "byRateOwner": 119
+                        }
+                    ],
+                    "createdUtc": "2018-08-06T10:15:30",
+                    "lastUpdatedUtc": "2018-08-06T10:15:30"
+                  }
                 }
               ]
             }

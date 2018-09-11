@@ -3,16 +3,21 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.util.CollectionSupport;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,19 +30,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 /** Only Getters and Adders */
 @NoArgsConstructor
 public class ValidationContext {
 
 	private static final Logger logger = LoggerFactory.getLogger(ValidationContext.class);
-	
+
 	@Getter
 	private InttraPrincipal actor;
 
@@ -71,9 +69,18 @@ public class ValidationContext {
         this.channel = channel;
     }
 
-	public Party getCarrier() {
-		return resolvedParties.getOrDefault(PartyRole.Carrier, null);
-	}
+    public Party getCarrier() {
+        // Use the resolved carrier from first carrier response otherwise falls on the input carrier
+        return Optional.ofNullable(booking)
+            .map(b -> b.getDetails().stream()
+                .filter(d -> d.getPayload().getBookingStateValue().isCarrierStatus())
+                .findFirst()
+                .filter(detail -> detail.getEnrichedAttributes() != null)
+                .map(detail ->  detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier))
+                .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null))
+            )
+            .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
+    }
 
 	public Party getBooker() {
 		return resolvedParties.getOrDefault(PartyRole.Booker, null);

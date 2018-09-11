@@ -67,7 +67,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "effectiveUntil": "2018-07-31",
             "containerType": "22G3",
             "serviceId": 0,
-            "serviceName": "CY / CY",
+            "moveType": "PORT_TO_PORT",
             "charges": [{
                 "name": "Basic Ocean Freight",
                 "code": "BAS",
@@ -75,7 +75,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 704.0,
                     "currency": "NOK"
                 },
-                "rateBasis": "PER_CONTAINER",
+                "rateBasis": "CONTAINER",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": false
@@ -87,7 +87,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 754.0,
                     "currency": "EUR"
                 },
-                "rateBasis": "PER_DOC",
+                "rateBasis": "DOCUMENT",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": true

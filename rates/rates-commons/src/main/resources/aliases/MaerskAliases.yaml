@@ -3,11 +3,13 @@ companyNameToId:
   Jas Forwarding: 834286
   Savino del Bene: 847271
   Kerry Logistics: 842081
-  JF Hillebrand: 803506
+  J F HILLEBRAND: 803506
   Rim Logistics: 970304
   # Stub for this company name
   AIT Worldwide Logistics Inc: 1000
   Seko Worldwide LLC: 1001
+  # for test sake
+  AGILITY LOGISTICS: 1000
 
 chargeCodeToDescription:
   ASD: Algerian Stamp Destination
@@ -944,3 +946,13 @@ locationToUnlocCode:
   ZMIXF: ZMLUN
   ZWBUL: ZWBUQ
   ZWHAR: ZWHRE
+
+moveTypeToInttraMoveType:
+  CY/CY: PORT_TO_PORT
+  SD/CY: DOOR_TO_PORT
+  CY/SD: PORT_TO_DOOR
+  SD/SD: DOOR_TO_DOOR
+
+rateBasisToInttraRateBasis:
+  PER_CONTAINER: CONTAINER
+  PER_DOC: DOCUMENT

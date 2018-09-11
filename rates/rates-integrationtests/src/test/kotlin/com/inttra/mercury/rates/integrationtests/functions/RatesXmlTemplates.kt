@@ -50,13 +50,21 @@ object RatesXmlTemplates {
                     <UNLOCODE>${to}</UNLOCODE>
                 </PortOfDischarge>
                 <TransitTimeInDays>$transitTimeDays</TransitTimeInDays>
-                <BaseRate>$baseRate</BaseRate>
-                <BaseRateCurrency>$baseCurrency</BaseRateCurrency>
                 <Charges>
+                    <Item>
+                        <Name>Base Ocean Freight</Name>
+                        <Code>BAS</Code>
+                        <Cost>$baseRate</Cost>
+                        <RateBasis>PerContainer</RateBasis>
+                        <IsIncluded>false</IsIncluded>
+                        <IsApplicable>true</IsApplicable>
+                        <CurrencyCode>$baseCurrency</CurrencyCode>
+                    </Item>
                     <Item>
                         <Name>Bunker Charge</Name>
                         <Code>BUC</Code>
                         <Cost>$chargeCost</Cost>
+                        <RateBasis>PerContainer</RateBasis>
                         <IsIncluded>false</IsIncluded>
                         <IsApplicable>true</IsApplicable>
                         <CurrencyCode>EUR</CurrencyCode>
@@ -79,14 +87,8 @@ object RatesXmlTemplates {
                 </CommodityCategory>
 
                 <DangerousGoodsIndicator>false</DangerousGoodsIndicator>
-                <!--Optional:-->
                 <ReeferDryUseIndicator>false</ReeferDryUseIndicator>
-                <!--Optional:-->
-
-                <IsTransshipmentAllowed>false</IsTransshipmentAllowed>
-                <RateBasis>PerContainer</RateBasis>
                 <CalculationType>Fixed</CalculationType>
-                <!--Optional:-->
                 <Comments>$comments</Comments>
             </RateItem>
         </Rates>

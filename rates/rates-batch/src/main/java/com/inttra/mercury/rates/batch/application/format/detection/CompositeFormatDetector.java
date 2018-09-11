@@ -4,7 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.MaerskCsvFormatDetector;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Singleton
 public class CompositeFormatDetector implements FormatDetector {
     private final FormatDetector[] formatDetectors;
@@ -19,10 +21,11 @@ public class CompositeFormatDetector implements FormatDetector {
         for (FormatDetector formatDetector : formatDetectors) {
             CarrierSpecificFormat format = formatDetector.detect(fileStorageItem);
             if (format != CarrierSpecificFormat.UNSUPPORTED) {
+                log.info("Detected format for {}: ", fileStorageItem, format);
                 return format;
             }
         }
-
+        log.info("Unable to detect format for {}: ", fileStorageItem);
         return CarrierSpecificFormat.UNSUPPORTED;
     }
 }

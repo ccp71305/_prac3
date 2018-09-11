@@ -5,21 +5,45 @@ server:
   adminContextPath: /admin
   applicationConnectors:
     - type: http
-      port: 8070
+      port: 8080
   adminConnectors:
     - type: http
-      port: 8071
+      port: 8081
   detailedJsonProcessingExceptionMapper: true
 
 logging:
   level: DEBUG
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws.auth":
+      level: ERROR
+    "org.hibernate.validator":
+      level: ERROR
+    "io.dropwizard.serve":
+      level: ERROR
+    "com.amazonaws.http":
+      level: ERROR
+    "com.amazonaws.internal":
+      level: ERROR
+    "io.dropwizard.setup":
       level: INFO
+    "com.amazonaws.request":
+      level: INFO
+    "com.amazonaws.requestId":
+      level: INFO
+    "com.codahale.metrics":
+      level: INFO
+    "com.inttra.mercury.filters":
+      level: WARN
+    "org.apache.commons.beanutils":
+      level: WARN
+    "com.amazonaws.services.sqs":
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
@@ -50,19 +74,30 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
 
 fileQueueConfig:
-  queueName: inttra_int_rates_file_queue
+  queueName: inttra_int_sqs_rates_inbound
   maxMessages: 1
-  visibilityTimeoutSeconds: 300
-  waitTimeSeconds: 20 # valid [0, 20]
+  visibilityTimeoutSeconds: 7200 # 2 hours
+  waitTimeSeconds: 5
 
 dynamoBackpressureQueueConfig:
-  queueName: inttra_int_rates_dynamo_queue
+  queueName: inttra_int_sqs_rates_dynamo
   maxMessages: 5
-  visibilityTimeoutSeconds: 300
-  waitTimeSeconds: 20 # valid [0, 20]
+  visibilityTimeoutSeconds: 60
+  waitTimeSeconds: 5
 
 dynamoDbOptions:
   tablesPrefix: inttra_int_rates_
 
 fileStorageConfig:
   bucket: inttra-int-rates-workspace
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - rates-batch:int                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

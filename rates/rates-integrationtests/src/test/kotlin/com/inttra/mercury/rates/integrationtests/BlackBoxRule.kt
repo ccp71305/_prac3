@@ -44,7 +44,6 @@ class BlackBoxRule: TestRule {
                 .outerRule(WireMockRule(wireMockConfiguration))
                 .around(DynamoDbServerRule(dynamoDbConfiguration, testConfiguration()))
                 .around(ratesApiRule())
-                .around(batchApiRule())
     }
 
     private fun testConfiguration(): TestingPurposeConfig {

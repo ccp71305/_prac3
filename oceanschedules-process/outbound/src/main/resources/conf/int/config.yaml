@@ -10,7 +10,7 @@ sparkConfig:
   executorInstances: 1
   executorCores: 5
   executorMemory: 10g
-  driverMemory: 10g
+  driverMemory: 15g
   driverMaxResultSize: 5g
   dynamicAllocation: false
 

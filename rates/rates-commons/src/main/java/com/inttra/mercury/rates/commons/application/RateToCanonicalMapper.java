@@ -100,7 +100,8 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
         if (rate.getCharges() == null || rate.getCharges().getItem() == null) {
             return Collections.emptyList();
         }
-        List<CanonicalCharge> canonicalCharges = rate.getCharges().getItem().stream()
+
+        return rate.getCharges().getItem().stream()
                 .map(charge -> CanonicalCharge.builder()
                         .code(charge.getCode())
                         .name(charge.getName())
@@ -113,22 +114,6 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                         .isIncluded(charge.isIsIncluded())
                         .build())
                 .collect(Collectors.toList());
-
-        if (rate.getBaseRate() != 0.0 && rate.getBaseRateCurrency() != null) {
-            CanonicalCharge baseRate = CanonicalCharge.builder()
-                    .cost(Money.builder()
-                            .currency((rate.getBaseRateCurrency().name()))
-                            .amount(rate.getBaseRate())
-                            .build())
-                    .code(ChargeCodes.BAS.name())
-                    .name(ChargeCodes.BAS.getDescription())
-                    .rateBasis(asString(RateBasis.CONTAINER))
-                    .isApplicable(true)
-                    .build();
-            canonicalCharges.removeIf(canonicalCharge -> ChargeCodes.BAS.name().equals(canonicalCharge.getCode()));
-            canonicalCharges.add(baseRate);
-        }
-        return canonicalCharges;
     }
 
     private static String asString(Enum<?> enm) {

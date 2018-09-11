@@ -12,14 +12,14 @@ server:
   detailedJsonProcessingExceptionMapper: true
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
     "org.eclipse.jetty":
-      level: INFO
+      level: ERROR
     "org.apache.http":
-      level: INFO
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
-      level: INFO
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
@@ -53,3 +53,14 @@ dynamoDbOptions:
   tablesPrefix: inttra2_pr_rates_
 
 swaggerEnabled: true
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - rates-api:prod                     # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
