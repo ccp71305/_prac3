@@ -237,9 +237,16 @@ public class UserService {
         } return legacyUserCompanyMap;
     }
 
-    public User updateUser(Integer userId, User user){
+    public User updateUser(Integer userId, User user, Integer loggedInUserCompany){
         validateUserBeforeUpdate(user);
         User requestedUser = getUserById(userId);
+
+        if (!loggedInUserCompany.equals(INTTRA_COMPANY_ID)) {
+            if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED) || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+        }
+
         user.setUserId(requestedUser.getUserId());
         user.setLegacyUserId(requestedUser.getLegacyUserId());
         if(requestedUser.isLegacyUser()) {

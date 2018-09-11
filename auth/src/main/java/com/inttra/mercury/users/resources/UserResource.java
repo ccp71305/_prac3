@@ -70,7 +70,6 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
         User user = userService.getUserById(userId);
         verifyUserCompany(loggedInUser, user);
 
@@ -82,7 +81,6 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(@Context SecurityContext securityContext, User user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
         verifyUserCompany(loggedInUser, user);
 
         userService.validateUserBeforeAdd(user);
@@ -107,7 +105,7 @@ public class UserResource {
     public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         user.setLastModifiedBy(loggedInUser.getId());
-        User updatedUser = userService.updateUser(userId, user);
+        User updatedUser = userService.updateUser(userId, user, loggedInUser.getCompanyId());
 
         if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
             if (USER_STAGED_STATUS.equals(updatedUser.getUserStatus())) {
@@ -129,7 +127,6 @@ public class UserResource {
     public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyIfInttraUser(loggedInUser);
-
         userService.deleteUser(userId);
     }
 
@@ -272,8 +269,6 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unlockUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
-
         User targetUser = userService.getUserByLogin(user.getLoginName());
         verifyUserCompany(loggedInUser, targetUser);
 
@@ -290,8 +285,6 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
-
         User targetUser = userService.getUserByLogin(user.getLoginName());
         verifyUserCompany(loggedInUser, targetUser);
 
@@ -308,8 +301,6 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unsuspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
-
         User targetUser = userService.getUserByLogin(user.getLoginName());
         verifyUserCompany(loggedInUser, targetUser);
 
