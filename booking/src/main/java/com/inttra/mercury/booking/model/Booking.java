@@ -77,7 +77,13 @@ public class Booking {
                 return carrier;
             } else {
                 // Falls on the first request's resolved party
-                return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+                if (details.get(0).getEnrichedAttributes() != null) {
+                    return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+                } else {
+                    // Should never happen just in case
+                    return (TransactionParty) details.get(0).getPayload().getCarrier();
+                }
+
             }
         }
         return null;
