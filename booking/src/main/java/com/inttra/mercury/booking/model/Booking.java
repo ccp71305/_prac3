@@ -121,7 +121,7 @@ public class Booking {
     public String getCarrierScac() {
         Party carrier = calcCarrier();
         if (carrier != null && carrier.getPartyScac() != null) {
-            return carrier.getPartyId();
+            return carrier.getPartyScac();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierScac();
         } else {
