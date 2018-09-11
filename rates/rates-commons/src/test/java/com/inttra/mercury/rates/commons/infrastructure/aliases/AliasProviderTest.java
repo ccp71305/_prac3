@@ -132,4 +132,24 @@ public class AliasProviderTest {
         //then
         assertThat(moveType).isEmpty();
     }
+
+    @Test
+    public void shouldReturnRateBasis() {
+        //given
+        //when
+        Optional<String> rateBasis = aliasService.getRateBasis("PeR_DoC");
+
+        //then
+        assertThat(rateBasis).hasValue("DOCUMENT");
+    }
+
+    @Test
+    public void shouldReturnEmptyRateBasis() {
+        //given
+        //when
+        Optional<String> rateBasis = aliasService.getRateBasis("PER_PLANET");
+
+        //then
+        assertThat(rateBasis).isEmpty();
+    }
 }

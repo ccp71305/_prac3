@@ -39,9 +39,21 @@ public class MaerskAliasService implements AliasService {
 
     @Override
     public Optional<String> getMoveType(String moveType) {
+        if (StringUtils.isBlank(moveType)) {
+            return Optional.empty();
+        }
         String normalisedMoveType = moveType
                 .replaceAll(WHITESPACE_REGEX, StringUtils.EMPTY)
                 .toUpperCase();
         return Optional.ofNullable(config.getMoveTypeToInttraMoveType().get(normalisedMoveType));
+    }
+
+    @Override
+    public Optional<String> getRateBasis(String rateBasis) {
+        if (StringUtils.isBlank(rateBasis)) {
+            return Optional.empty();
+        }
+        String rateBasisUpperCase = rateBasis.toUpperCase();
+        return Optional.ofNullable(config.getRateBasisToInttraRateBasis().get(rateBasisUpperCase));
     }
 }

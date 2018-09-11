@@ -134,7 +134,7 @@ public class UnresolvedRateToCanonicalRateMapper {
     private CanonicalCharge chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
         String chargeCodeDescription = aliasService
                 .getChargeCodeDescription(csvCharge.getChargeCode())
-                .orElse(csvCharge.getChargeCode() + "description unknown.");
+                .orElse(null);
 
         boolean isIncluded = inclusiveSurcharges.stream()
                 .anyMatch(inclusiveSurcharge ->
@@ -145,10 +145,23 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .code(csvCharge.getChargeCode())
                 .name(chargeCodeDescription)
                 .cost(moneyFrom(csvCharge.getCost()))
-                .rateBasis(csvCharge.getRateBasis())
+                .rateBasis(rateBasisFrom(csvCharge.getRateBasis()))
                 .isApplicable(true)
                 .isIncluded(isIncluded)
                 .build();
+    }
+
+    private String rateBasisFrom(String rateBasis) {
+        if (StringUtils.isBlank(rateBasis)) {
+            throw new RuntimeException("Rate basis cannot be blank");
+        }
+
+        Optional<String> rateBasisOptional = aliasService.getRateBasis(rateBasis);
+        if (!rateBasisOptional.isPresent()) {
+            throw new RuntimeException("Could not resolve Maersk-specific rate basis " + rateBasis);
+        }
+
+        return rateBasisOptional.get();
     }
 
     private Money moneyFrom(CsvCost cost) {
