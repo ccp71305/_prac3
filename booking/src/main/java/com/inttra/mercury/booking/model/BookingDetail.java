@@ -179,4 +179,21 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
         this.expiresOn = expiresOn;
     }
+    
+    /**
+     * Create a clone of the supplied contract, nulling out fields that are not relevant to
+     * determining the equivalence of two Contract objects.
+     */
+    public static final Contract canonicalize(Contract contract) {
+    	ContractTypeConverter converter = new ContractTypeConverter();
+    	Contract clone = converter.unconvert(converter.convert(contract));
+    	clone.setMessageDate(null);
+    	clone.setCreationDate(null);
+    	clone.setPayloadID(null);
+    	return clone;
+    }
+    
+    public boolean isEquivalent(Contract contract) {
+    	return canonicalize(payload).equals(canonicalize(contract));
+    }
 }

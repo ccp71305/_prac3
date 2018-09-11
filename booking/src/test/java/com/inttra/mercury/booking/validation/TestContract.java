@@ -41,6 +41,8 @@ public class TestContract implements Contract {
     private String carrierReferenceNumber;
 
     private Party booker;
+    
+    private String payloadID;
 
     @Override
     public Party getParty(PartyRole partyRole) {
@@ -76,9 +78,20 @@ public class TestContract implements Contract {
     public Date getCreationDate() {
     	return now;
     }
+    
+    @Override
+    public void setCreationDate(Date now) {
+    	this.now = now;
+    }
 
     @Override
     public Date getMessageDate() {
     	return now;
     }
+    
+    @Override
+    public void setMessageDate(Date now) {
+    	this.now = now;
+    }
+    
 }

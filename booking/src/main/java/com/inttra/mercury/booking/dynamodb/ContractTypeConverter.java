@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.model.Contract;
 
