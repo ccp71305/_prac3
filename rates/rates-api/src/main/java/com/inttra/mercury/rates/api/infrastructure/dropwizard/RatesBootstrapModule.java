@@ -8,6 +8,7 @@ import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurpose
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory;
 import com.inttra.mercury.rates.commons.infrastructure.utils.RandomUniqueIdFactory;
+import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
@@ -36,6 +37,10 @@ public final class RatesBootstrapModule extends AbstractModule {
         if (environment != null) {
             bind(Environment.class).toInstance(environment);
             bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
+
+            install(MetricsInstrumentationModule.builder()
+                    .withMetricRegistry(environment.metrics())
+                    .build());
         }
     }
 
