@@ -32,7 +32,7 @@ public class RequestAmendEmailVariablesConverter {
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, Party resolvedCarrier) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());

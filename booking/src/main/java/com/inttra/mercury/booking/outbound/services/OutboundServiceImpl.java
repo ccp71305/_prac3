@@ -212,7 +212,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                     outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                         filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
-                        booking.getDetails().size(), booking.calcCarrier());
+                        booking.getDetails().size());
                     eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
                 }
             }

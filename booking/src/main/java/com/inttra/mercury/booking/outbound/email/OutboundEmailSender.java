@@ -72,8 +72,7 @@ public class OutboundEmailSender {
                                  Channel channel,
                                  EmailReferences emailReferences,
                                  String originalInttraReferenceNumber,
-                                 int version,
-                                 Party resolvedCarrier) {
+                                 int version) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -82,7 +81,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, resolvedCarrier);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
                 subjectLineGenerator.populateSubject(vars);
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
@@ -98,14 +97,14 @@ public class OutboundEmailSender {
             case DECLINE: case REPLACE:
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, emailReferences, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars, resolvedCarrier);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars, resolvedCarrier);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -132,7 +131,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, resolvedCarrier);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
                 subjectLineGenerator.populateShortSubject(vars);
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
@@ -149,7 +148,7 @@ public class OutboundEmailSender {
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars, resolvedCarrier);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -157,7 +156,7 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars, resolvedCarrier);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -178,7 +177,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, null);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null);
                 vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend));
                 vars.put("submitter", requestAmend.getCarrier());
                 break;
@@ -239,7 +238,7 @@ public class OutboundEmailSender {
                 case REQUEST:
                 case AMEND:
                     BookingRequestContract request = (BookingRequestContract) contract;
-                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null, null);
+                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null);
                     vars.put("submitter", contract.getBooker());
                     break;
                 case PENDING:
@@ -291,11 +290,10 @@ public class OutboundEmailSender {
                                              ConfirmPendingMessage latestCarrierContract,
                                              Channel channel,
                                              int version,
-                                             Map<String, Object> vars,
-                                             Party resolvedCarrier) {
+                                             Map<String, Object> vars) {
         if (latestCustomerContract != null) {
             // Use last customer version to generate subject
-            Map<String, Object> subjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version, resolvedCarrier);
+            Map<String, Object> subjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
             subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
             if (currentContract.getCarrierReferenceNumber() != null) {
                 vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
