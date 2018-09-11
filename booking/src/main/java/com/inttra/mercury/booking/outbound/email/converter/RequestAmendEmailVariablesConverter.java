@@ -52,9 +52,6 @@ public class RequestAmendEmailVariablesConverter {
             vars.put(party.getPartyRole(), party);
         }
 
-        //Brand Swap : Override with the resolved carrier from booking.java
-        vars.put(PartyRole.Carrier.name(), resolvedCarrier);
-
         generateEnumTypeVariables(vars);
 
         vars.put("ShowTransshipmentDetails", vars.get("RequestedTransshipmentLocation") != null

@@ -63,21 +63,25 @@ public class Booking {
 				.collect(Collectors.toSet());
 	}
 
-	public Party calcPayloadCarrier() {
-		if (details != null && !details.isEmpty()) {
-			Optional<Party> carrier = details.stream()
-				.filter(r -> r.getPayload().getBookingStateValue().isCarrierStatus())
-				.map(r -> r.getPayload().getCarrier())
-				.findFirst();
+    public TransactionParty calcCarrier() {
+        if (details != null && !details.isEmpty()) {
+            TransactionParty carrier = null;
+            for (BookingDetail detail : details) {
+                if (detail.getState().isCarrierStatus() && detail.getEnrichedAttributes() != null) {
+                    carrier = detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+                    break;
+                }
+            }
 
-			if (carrier.isPresent()) {
-				return carrier.get();
-			} else {
-				return details.get(0).getPayload().getCarrier();
-			}
-		}
-		return null;
-	}
+            if (carrier != null) {
+                return carrier;
+            } else {
+                // Falls on the first request's resolved party
+                return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+            }
+        }
+        return null;
+    }
 
 	public BookingState calcState() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getState);
@@ -104,9 +108,9 @@ public class Booking {
 	}
 
     public String getCarrierId() {
-        Party payloadCarrier = calcPayloadCarrier();
-        if (payloadCarrier != null && payloadCarrier.getPartyId() != null) {
-            return payloadCarrier.getPartyId();
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyId() != null) {
+            return carrier.getPartyId();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierId();
         } else {
@@ -115,9 +119,9 @@ public class Booking {
     }
 
     public String getCarrierScac() {
-        Party payloadCarrier = calcPayloadCarrier();
-        if (payloadCarrier != null && payloadCarrier.getPartyScac() != null) {
-            return payloadCarrier.getPartyId();
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyScac() != null) {
+            return carrier.getPartyId();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierScac();
         } else {
@@ -126,9 +130,9 @@ public class Booking {
     }
 
     public String getCarrierName() {
-        Party payloadCarrier = calcPayloadCarrier();
-        if (payloadCarrier != null && payloadCarrier.getPartyName() != null) {
-            return payloadCarrier.getPartyName();
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyName() != null) {
+            return carrier.getPartyName();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierName();
         } else {
