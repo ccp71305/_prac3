@@ -984,10 +984,10 @@ public class BookingTest {
 
     	Equipment e0a = new Equipment();
     	e0a.setCount(4);
-    	e0a.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	e0a.setEquipmentSizeCode(new EquipmentSizeCode(null, TestSupport.genRandomString("EQ_SIZE_CODE_"), TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
     	Equipment e0b = new Equipment();
     	e0b.setCount(5);
-    	e0b.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	e0b.setEquipmentSizeCode(new EquipmentSizeCode(null, TestSupport.genRandomString("EQ_SIZE_CODE_"), TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
     	List<Equipment> equipment0 = CollectionSupport.list(e0a, e0b);
     	Mockito.when(request.calcEquipment()).thenReturn(equipment0);
 
@@ -1003,15 +1003,15 @@ public class BookingTest {
     	Assert.assertEquals(booking0.calcNumContainers(), new Integer(9));
     	Assert.assertNotNull(booking0.calcContainerTypes());
     	Assert.assertEquals(booking0.calcContainerTypes().size(), 2);
-    	Assert.assertEquals(booking0.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeDescription());
-    	Assert.assertEquals(booking0.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking0.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeValue());
+    	Assert.assertEquals(booking0.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeValue());
 
     	Equipment e1a = new Equipment();
     	e1a.setCount(2);
-    	e1a.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	e1a.setEquipmentSizeCode(new EquipmentSizeCode(null, TestSupport.genRandomString("EQ_SIZE_CODE_"), TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
     	Equipment e1b = new Equipment();
     	e1b.setCount(3);
-    	e1b.setEquipmentSizeCode(new EquipmentSizeCode(null, null, TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
+    	e1b.setEquipmentSizeCode(new EquipmentSizeCode(null, TestSupport.genRandomString("EQ_SIZE_CODE_"), TestSupport.genRandomString("EQ_SIZE_CODE_DESC_")));
     	List<Equipment> equipment1 = CollectionSupport.list(e1a, e1b);
     	
     	ConfirmPendingMessage confirm = Mockito.mock(ConfirmPendingMessage.class);
@@ -1029,8 +1029,8 @@ public class BookingTest {
     	Assert.assertEquals(booking1.calcNumContainers(), new Integer(5));
     	Assert.assertNotNull(booking1.calcContainerTypes());
     	Assert.assertEquals(booking1.calcContainerTypes().size(), 2);
-    	Assert.assertEquals(booking1.calcContainerTypes().get(0), e1a.getEquipmentSizeCode().getSizeCodeDescription());
-    	Assert.assertEquals(booking1.calcContainerTypes().get(1), e1b.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking1.calcContainerTypes().get(0), e1a.getEquipmentSizeCode().getSizeCodeValue());
+    	Assert.assertEquals(booking1.calcContainerTypes().get(1), e1b.getEquipmentSizeCode().getSizeCodeValue());
     	
     	CancelMessage cancel = Mockito.mock(CancelMessage.class);
     	
@@ -1046,8 +1046,8 @@ public class BookingTest {
     	Assert.assertEquals(booking2.calcNumContainers(), new Integer(9));
     	Assert.assertNotNull(booking2.calcContainerTypes());
     	Assert.assertEquals(booking2.calcContainerTypes().size(), 2);
-    	Assert.assertEquals(booking2.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeDescription());
-    	Assert.assertEquals(booking2.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeDescription());
+    	Assert.assertEquals(booking2.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeValue());
+    	Assert.assertEquals(booking2.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeValue());
 
     }
     
@@ -1120,8 +1120,8 @@ public class BookingTest {
     	
     	Assert.assertNotNull(booking.calcContainerTypes());
     	Assert.assertEquals(booking.calcContainerTypes().size(), 2);
-    	Assert.assertTrue(booking.calcContainerTypes().contains("22G0 or Equivalent"));
-    	Assert.assertTrue(booking.calcContainerTypes().contains("45H1 or Equivalent"));
+    	Assert.assertTrue(booking.calcContainerTypes().contains("22G0"));
+    	Assert.assertTrue(booking.calcContainerTypes().contains("45H1"));
 
     }
     
