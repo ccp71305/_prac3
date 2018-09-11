@@ -1083,8 +1083,18 @@ public class BookingTest {
     	BookingDetail detail1 = Mockito.mock(BookingDetail.class);
     	Mockito.when(detail1.getState()).thenReturn(BookingState.CONFIRM);
     	Mockito.when(detail1.getPayload()).thenReturn(confirm);
+    	
+    	Equipment e1 = new Equipment();
 
-    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
+    	Mockito.when(amend.getBookingState()).thenReturn(BookingRequestStateType.BookingAmendment);
+    	Mockito.when(amend.calcEquipment()).thenReturn(CollectionSupport.list(e1));
+
+    	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail2.getState()).thenReturn(BookingState.AMEND);
+    	Mockito.when(detail2.getPayload()).thenReturn(amend);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1, detail2));
     	
     	Assert.assertNotNull(booking.calcFullContainerDropoffLocation());
     	Assert.assertEquals(booking.calcFullContainerDropoffLocation(), fullContainerDropoffLocation);
