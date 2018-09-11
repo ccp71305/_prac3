@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
+@Slf4j
 public class Booking {
 
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
@@ -84,11 +86,13 @@ public class Booking {
                     if (carrier != null) {
                         return carrier;
                     } else {
-                        // Should never happen just in case
+                        // Should never happen but keep this to make test cases consistent
+                        log.error("Enrichment party should never be null");
                         return (TransactionParty) request.getPayload().getCarrier();
                     }
                 } else {
-                    // Should never happen just in case
+                    // Should never happen but keep this to make test cases consistent
+                    log.error("Enrichment party should never be null");
                     return (TransactionParty) request.getPayload().getCarrier();
                 }
             }

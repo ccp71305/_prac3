@@ -38,23 +38,23 @@ public class EnrichmentService {
 
     public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes,
                            Integer networkParticipantId, boolean convertContainerCodes,
-                           TransactionParty originalCarrier) {
-        return enrich(contract, enrichedAttributes, networkParticipantId, convertContainerCodes, true, true, originalCarrier);
+                           TransactionParty carrier) {
+        return enrich(contract, enrichedAttributes, networkParticipantId, convertContainerCodes, true, true, carrier);
     }
 
 
     public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes,
                            Integer networkParticipantId, boolean convertContainerCodes,
                            boolean resolvePartyAlias, boolean resolveLocationAlias,
-                           TransactionParty originalCarrier) {
+                           TransactionParty carrier) {
         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
 
         // enrichment for party
         this.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId,
             convertContainerCodes, resolvePartyAlias, resolveLocationAlias);
 
-        if (originalCarrier != null) {
-            replaceWithOriginalCarrier(originalCarrier, copyOfContract);
+        if (carrier != null) {
+            replaceWithOriginalCarrier(carrier, copyOfContract);
         }
 
         log.info("enrichment completed for participantId : {} ", networkParticipantId);
