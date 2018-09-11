@@ -5,10 +5,10 @@ server:
   adminContextPath: /admin
   applicationConnectors:
     - type: http
-      port: 8070
+      port: 8080
   adminConnectors:
     - type: http
-      port: 8071
+      port: 8081
   detailedJsonProcessingExceptionMapper: true
 
 logging:
