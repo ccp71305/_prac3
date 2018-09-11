@@ -2,7 +2,7 @@ package com.inttra.mercury.booking.model.request.types;
 
 public enum BRReferenceType {
     FreightTariffNumber("Freight Tariff Number"),
-    ContractPartyReferenceNumber("ContractParty Reference Number"),
+    ContractPartyReferenceNumber("Contract Party Reference Number"),
     OutboundBookingAgentRefNumber("Outbound Booking Agent Ref Number"),
     VehicleIdentificationNumber("Vehicle Identification Number"),
     ConsigneeReferenceNumber("Consignee Reference Number"),
