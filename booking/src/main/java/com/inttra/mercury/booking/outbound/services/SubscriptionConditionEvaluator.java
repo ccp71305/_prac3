@@ -66,24 +66,20 @@ public class SubscriptionConditionEvaluator {
         for (Subscription subscription : subscriptionList ) {
             if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
                 if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-
-                    Map<String, Boolean> conditionStatuses = subscription.getConditions().stream()
-                        .collect(Collectors.toMap(condition ->
-                            (condition.getTargetType().equals(TargetType.CONTEXT_CODE) ? TargetType.CONTEXT_CODE.toString() : UUID.randomUUID().toString())
-                            ,condition -> condition.evaluateCondition(conditionValueMap)));
-
                     // check for Contextcode.
-                    boolean contextStatus = conditionStatuses.getOrDefault(TargetType.CONTEXT_CODE.toString(), false);
-                    boolean subscriptionStatus = false;
+                    boolean contextStatus = subscription.getConditions().stream().filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE))
+                        .map(condition -> condition.evaluateCondition(conditionValueMap)).findFirst().orElse(false);
                     log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
+
+                    boolean subscriptionStatus = false;
                     if(contextStatus) {
-                        // context code is "True". Exclude context code
-                        conditionStatuses.remove(TargetType.CONTEXT_CODE.toString());
-                        if(conditionStatuses.values().size() > 0) {
+                        List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
+                            .map(condition -> condition.evaluateCondition(conditionValueMap)).collect(Collectors.toList());
+                        if(conditionStatuses != null && !conditionStatuses.isEmpty()) {
                             if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
-                                subscriptionStatus = conditionStatuses.values().stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
+                                subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
                             }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
-                                subscriptionStatus = conditionStatuses.values().stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
+                                subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
                             }
                             log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
                         }
