@@ -4,10 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.AuthRequest;
-import com.inttra.mercury.auth.model.PasswordValidation;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
@@ -24,8 +21,10 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 
 /**
@@ -41,6 +40,8 @@ public class UserPasswordResource {
     private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
+    public static final int INTTRA_COMPANY_ID = 1000;
+
 
     private final UserService userService;
     private final TokenService tokenService;
@@ -150,8 +151,10 @@ public class UserPasswordResource {
     @POST
     @Timed
     @Path("/set")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void setPassword(ChangePasswordRequest changePasswordRequest){
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void setPassword(@Context SecurityContext securityContext, ChangePasswordRequest changePasswordRequest){
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
         if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
                 Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
                 !(userService.validatePassword(changePasswordRequest.getNewPassword()))) {
@@ -159,6 +162,7 @@ public class UserPasswordResource {
         }
 
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+        verifyUserCompany(loggedInUser, user);
 
         if (user.isLegacyUser()) {
             ptuiUserService.setPassword(changePasswordRequest);
@@ -176,6 +180,12 @@ public class UserPasswordResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         return passwordValidator.validatePassword(authRequest.getPassword());
+    }
+
+    private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
     }
 
 }
