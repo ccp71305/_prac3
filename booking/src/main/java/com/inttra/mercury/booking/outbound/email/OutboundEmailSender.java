@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.outbound.email.converter.CancelEmailVariablesConverter;
@@ -18,6 +17,8 @@ import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVa
 import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConverter;
 import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
+import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
@@ -39,7 +40,7 @@ public class OutboundEmailSender {
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
     private DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter;
     private CancelEmailVariablesConverter cancelEmailVariablesConverter;
-    private SubjectLineGenerator subjectLineGenerator;
+    private SuccessSubjectGenerator successSubjectGenerator;
     private ErrorEmailSubjectGenerator errorEmailSubjectGenerator;
     private MetadataVariableConverter metadataVariableConverter;
     private EmailSenderConfig emailSenderConfig;
@@ -50,7 +51,7 @@ public class OutboundEmailSender {
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
                                DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter,
                                CancelEmailVariablesConverter cancelEmailVariablesConverter,
-                               SubjectLineGenerator subjectLineGenerator,
+                               SuccessSubjectGenerator successSubjectGenerator,
                                ErrorEmailSubjectGenerator errorEmailSubjectGenerator,
                                MetadataVariableConverter metadataVariableConverter,
                                EmailSenderConfig emailSenderConfig) {
@@ -59,7 +60,7 @@ public class OutboundEmailSender {
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
         this.declineReplaceEmailVariablesConverter = declineReplaceEmailVariablesConverter;
         this.cancelEmailVariablesConverter = cancelEmailVariablesConverter;
-        this.subjectLineGenerator = subjectLineGenerator;
+        this.successSubjectGenerator = successSubjectGenerator;
         this.errorEmailSubjectGenerator = errorEmailSubjectGenerator;
         this.metadataVariableConverter = metadataVariableConverter;
         this.emailSenderConfig = emailSenderConfig;
@@ -82,7 +83,7 @@ public class OutboundEmailSender {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
-                subjectLineGenerator.populateSubject(vars);
+                vars.put("Subject", successSubjectGenerator.generateLongSubject(vars));
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
@@ -90,7 +91,7 @@ public class OutboundEmailSender {
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
                     emailReferences, originalInttraReferenceNumber, version);
-                subjectLineGenerator.populateSubject(vars);
+                vars.put("Subject", successSubjectGenerator.generateLongSubject(vars));
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
@@ -121,8 +122,7 @@ public class OutboundEmailSender {
                                  Channel channel,
                                  EmailReferences emailReferences,
                                  String originalInttraReferenceNumber,
-                                 int version,
-                                 Party resolvedCarrier) {
+                                 int version) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -132,7 +132,7 @@ public class OutboundEmailSender {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
-                subjectLineGenerator.populateShortSubject(vars);
+                vars.put("Subject", successSubjectGenerator.generateShortSubject(vars));
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
@@ -140,7 +140,7 @@ public class OutboundEmailSender {
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
                     emailReferences, originalInttraReferenceNumber, version);
-                subjectLineGenerator.populateShortSubject(vars);
+                vars.put("Subject", successSubjectGenerator.generateShortSubject(vars));
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
@@ -303,9 +303,9 @@ public class OutboundEmailSender {
 
             boolean isPushNotification = vars.get("PushNotification") == null ? false : (boolean) vars.get("PushNotification");
             if(isPushNotification) {
-                subjectLineGenerator.populateShortSubject(subjectVars);
+                vars.put("Subject", successSubjectGenerator.generateShortSubject(subjectVars));
             } else {
-                subjectLineGenerator.populateSubject(subjectVars);
+                vars.put("Subject", successSubjectGenerator.generateLongSubject(subjectVars));
             }
 
             // put all available value into current contract
