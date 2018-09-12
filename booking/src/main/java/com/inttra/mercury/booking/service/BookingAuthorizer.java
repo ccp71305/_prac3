@@ -66,7 +66,7 @@ public class BookingAuthorizer {
         }
 
         String existingCarrierId = context.getBooking().getCarrierId();
-        String inboundCarrierId = context.getCarrier().getPartyId();
+        String inboundCarrierId = context.getResolvedParties().get(PartyRole.Carrier).getPartyId();
 
         if (!existingCarrierId.equalsIgnoreCase(inboundCarrierId)) {
             throw new AuthorizationException(

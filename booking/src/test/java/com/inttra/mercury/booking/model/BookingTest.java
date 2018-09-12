@@ -56,18 +56,16 @@ public class BookingTest {
             .partyName1("carrierName")
             .partyScac("carrierScac")
             .build());
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
-        contract.setParties(parties);
         BookingDetail detail = new BookingDetail();
-        detail.setPayload(contract);
-        Booking booking0 = new Booking(detail);
+        detail.setState(BookingState.CONFIRM);
+        detail.setEnrichedAttributes(EnrichedAttributes.builder().transactionPartyList(parties).build());
+        Booking booking = new Booking(detail);
 
         // Test
-        Party carrier0 = booking0.calcPayloadCarrier();
+        Party result = booking.calcCarrier();
 
-        Assert.assertNotNull(carrier0);
-        Assert.assertEquals(carrier0, SimpleParty.builder()
+        Assert.assertNotNull(result);
+        Assert.assertEquals(result, SimpleParty.builder()
                 .partyRole(PartyRole.Carrier)
                 .partyId("carrierId")
                 .partyName1("carrierName")

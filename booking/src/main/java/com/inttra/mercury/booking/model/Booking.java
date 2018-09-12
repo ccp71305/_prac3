@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
+@Slf4j
 public class Booking {
 
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
@@ -63,21 +65,40 @@ public class Booking {
 				.collect(Collectors.toSet());
 	}
 
-	public Party calcPayloadCarrier() {
-		if (details != null && !details.isEmpty()) {
-			Optional<Party> carrier = details.stream()
-				.filter(r -> r.getPayload().getBookingStateValue().isCarrierStatus())
-				.map(r -> r.getPayload().getCarrier())
-				.findFirst();
+    public TransactionParty calcCarrier() {
+        if (details != null && !details.isEmpty()) {
+            TransactionParty carrier = null;
+            for (BookingDetail detail : details) {
+                if (detail.getState().isCarrierStatus() && detail.getEnrichedAttributes() != null) {
+                    carrier = detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+                    break;
+                }
+            }
 
-			if (carrier.isPresent()) {
-				return carrier.get();
-			} else {
-				return details.get(0).getPayload().getCarrier();
-			}
-		}
-		return null;
-	}
+            if (carrier != null) {
+                return carrier;
+            } else {
+                // Falls on the first request's resolved party
+                BookingDetail request = details.get(0);
+                EnrichedAttributes enrichedAttributes = request.getEnrichedAttributes();
+                if (enrichedAttributes != null) {
+                    carrier = enrichedAttributes.getResolvedParty(PartyRole.Carrier);
+                    if (carrier != null) {
+                        return carrier;
+                    } else {
+                        // Should never happen but keep this to make test cases consistent
+                        log.error("Enrichment party should never be null");
+                        return (TransactionParty) request.getPayload().getCarrier();
+                    }
+                } else {
+                    // Should never happen but keep this to make test cases consistent
+                    log.error("Enrichment party should never be null");
+                    return (TransactionParty) request.getPayload().getCarrier();
+                }
+            }
+        }
+        return null;
+    }
 
 	public BookingState calcState() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getState);
@@ -104,9 +125,9 @@ public class Booking {
 	}
 
     public String getCarrierId() {
-        Party payloadCarrier = calcPayloadCarrier();
-        if (payloadCarrier != null && payloadCarrier.getPartyId() != null) {
-            return payloadCarrier.getPartyId();
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyId() != null) {
+            return carrier.getPartyId();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierId();
         } else {
@@ -115,9 +136,9 @@ public class Booking {
     }
 
     public String getCarrierScac() {
-        Party payloadCarrier = calcPayloadCarrier();
-        if (payloadCarrier != null && payloadCarrier.getPartyScac() != null) {
-            return payloadCarrier.getPartyId();
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyScac() != null) {
+            return carrier.getPartyScac();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierScac();
         } else {
@@ -126,9 +147,9 @@ public class Booking {
     }
 
     public String getCarrierName() {
-        Party payloadCarrier = calcPayloadCarrier();
-        if (payloadCarrier != null && payloadCarrier.getPartyName() != null) {
-            return payloadCarrier.getPartyName();
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyName() != null) {
+            return carrier.getPartyName();
         } else if (details != null && !details.isEmpty()){
             return details.get(0).getCarrierName();
         } else {

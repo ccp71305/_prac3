@@ -32,7 +32,7 @@ public class RequestAmendEmailVariablesConverter {
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, Party resolvedCarrier) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
@@ -51,9 +51,6 @@ public class RequestAmendEmailVariablesConverter {
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);
         }
-
-        //Brand Swap : Override with the resolved carrier from booking.java
-        vars.put(PartyRole.Carrier.name(), resolvedCarrier);
 
         generateEnumTypeVariables(vars);
 
