@@ -41,6 +41,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
     NetworkParticipantServiceImpl networkParticipantService;
     String unlocCode;
     String countryCode;
+    Condition contextCodeCondition;
 
   public void setUp() {
       geographyService = Mockito.mock(GeographyService.class);
@@ -55,6 +56,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       NetworkParticipant networkParticipant =NetworkParticipant.builder().inttraCompanyId("999999")
           .address(Arrays.asList(Address.builder().geoLocationId("100").build())).id(100).build();
 
+      contextCodeCondition = getCondition(TargetType.CONTEXT_CODE, Operator.EQ, ValueType.CONTEXT_CODE, Arrays.asList("requestBooking", "confirmBooking"));
       Mockito.when(geographyService.getByLocationCode(Mockito.anyString())).thenReturn(Optional.of(geography));
       Mockito.when(geographyService.getGeographyById(Mockito.anyInt())).thenReturn(Optional.of(geography));
       Mockito.when(geographyService.getCountryById(Mockito.anyInt())).thenReturn(Optional.of(country));
@@ -81,6 +83,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       Booking booking = confResult.getBooking();
 
       subscriptionList = new ArrayList<>();
+
       // Subscription with Place Of Receipt as Condition
       List<Condition> conditionList_POR = getConditionsForPlaceOfReceipt(Arrays.asList("ADSCO"), Arrays.asList("AD"));
       Subscription subscription_POR = Subscription.builder().conditions(conditionList_POR).actions(Collections.emptyList()).build();
@@ -297,22 +300,22 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
 
     private List<Condition> getConditionsForPlaceOfReceipt(List<String> unlocValueList, List<String> countryCodeValueList) {
       return Arrays.asList( getCondition(TargetType.PLACE_OF_RECEIPT, Operator.EQ, ValueType.UNLOC, unlocValueList),
-          getCondition(TargetType.PLACE_OF_RECEIPT, Operator.EQ, ValueType.COUNTRY_CODE, countryCodeValueList));
+          getCondition(TargetType.PLACE_OF_RECEIPT, Operator.EQ, ValueType.COUNTRY_CODE, countryCodeValueList), contextCodeCondition);
     }
 
     private List<Condition> getConditionsForPortOfLoad(List<String> unlocValueList, List<String> countryCodeValueList) {
         return Arrays.asList( getCondition(TargetType.PORT_OF_LOAD, Operator.IN, ValueType.UNLOC, unlocValueList),
-            getCondition(TargetType.PORT_OF_LOAD, Operator.IN, ValueType.COUNTRY_CODE, countryCodeValueList));
+            getCondition(TargetType.PORT_OF_LOAD, Operator.IN, ValueType.COUNTRY_CODE, countryCodeValueList), contextCodeCondition);
     }
 
     private List<Condition> getConditionsForBookingOffice(List<String> unlocValueList, List<String> countryCodeValueList) {
         return Arrays.asList( getCondition(TargetType.BOOKING_OFFICE, Operator.CONTAINS, ValueType.UNLOC, unlocValueList),
-            getCondition(TargetType.BOOKING_OFFICE, Operator.NOT_EQ, ValueType.COUNTRY_CODE, countryCodeValueList));
+            getCondition(TargetType.BOOKING_OFFICE, Operator.NOT_EQ, ValueType.COUNTRY_CODE, countryCodeValueList), contextCodeCondition);
     }
 
     private List<Condition> getConditionsForBookersLocation(List<String> unlocValueList, List<String> countryCodeValueList) {
         return Arrays.asList( getCondition(TargetType.BOOKERS_LOCATION, Operator.STARTS_WITH, ValueType.UNLOC, unlocValueList),
-            getCondition(TargetType.BOOKERS_LOCATION, Operator.EQ, ValueType.COUNTRY_CODE, countryCodeValueList));
+            getCondition(TargetType.BOOKERS_LOCATION, Operator.EQ, ValueType.COUNTRY_CODE, countryCodeValueList), contextCodeCondition);
     }
 
 
