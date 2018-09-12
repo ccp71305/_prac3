@@ -75,7 +75,8 @@ class RateOverridingOverlapUpdateBBTest {
                     "countryId": 1863,
                     "locationName": "Antwerpen",
                     "subdivisionName": "Antwerpen",
-                    "countryName": "BELGIUM"
+                    "countryName": "BELGIUM",
+                    "countryCode":"BE"
                   },
                   "destination": {
                     "locationId": 304030,
@@ -83,7 +84,8 @@ class RateOverridingOverlapUpdateBBTest {
                     "countryId": 2075,
                     "locationName": "New York",
                     "subdivisionName": "New York",
-                    "countryName": "UNITED STATES"
+                    "countryName": "UNITED STATES",
+                    "countryCode":"US"
                   },
                   "effectiveFrom": "2018-08-15",
                   "effectiveUntil": "2018-10-15",

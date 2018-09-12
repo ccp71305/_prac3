@@ -2,7 +2,11 @@ package com.inttra.mercury.rates.commons.domain.validation.validators;
 
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
+import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.Country;
+import com.inttra.mercury.rates.commons.infrastructure.external.CountryIdentifier;
+import com.inttra.mercury.rates.commons.infrastructure.external.CountryIdentifierType;
 import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
 import org.junit.Before;
 import org.junit.Test;
@@ -10,6 +14,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +25,9 @@ import static org.mockito.BDDMockito.given;
 public class CanonicalLocationValidatorTest {
     @Mock
     private GeographyClient geoClient;
+
+    @Mock
+    private CountryClient countryClient;
 
     private LocationValidator validation;
     private Geography geography;
@@ -32,8 +40,14 @@ public class CanonicalLocationValidatorTest {
                 .locationId(321)
                 .unLocode("USNYC")
                 .build();
-        validation = new LocationValidator(geoClient);
+        validation = new LocationValidator(geoClient, countryClient);
         given(geoClient.getByUnlocCode(anyString())).willReturn(Optional.of(geography));
+        given(countryClient.getByCountryId(123)).willReturn(Optional.of(Country.builder()
+                .identifiers(Collections.singletonList(CountryIdentifier.builder()
+                        .type(CountryIdentifierType.ISOAlpha2)
+                        .value("US")
+                        .build()))
+                .build()));
     }
 
     @Test
@@ -43,5 +57,6 @@ public class CanonicalLocationValidatorTest {
 
         assertThat(geographyResult.isSuccess()).isTrue();
         assertThat(geographyResult.get()).isEqualTo(geography);
+        assertThat(geographyResult.get().getCountryCode()).isEqualTo("US");
     }
 }

@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/2075",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 2075,
+      "standardName": "UNITED STATES",
+      "identifiers": [
+        {
+          "id": 6187,
+          "type": "ISOAlpha2",
+          "value": "US",
+          "effectiveFromUtc": "2017-08-15 16:10:20",
+          "createdDateUtc": "2017-08-15 20:10:20",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:10:20",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 6188,
+          "type": "ISOAlpha3",
+          "value": "USA",
+          "effectiveFromUtc": "2017-08-15 16:10:20",
+          "createdDateUtc": "2017-08-15 20:10:20",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:10:20",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 6189,
+          "type": "ISONumericUNM49",
+          "value": "840",
+          "effectiveFromUtc": "2017-08-15 16:10:20",
+          "createdDateUtc": "2017-08-15 20:10:20",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:10:20",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:10:20",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:10:20",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:10:20",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

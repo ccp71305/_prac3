@@ -49,6 +49,7 @@ class XmlRatesApiBBTest {
                     <locationName>Antwerpen</locationName>
                     <subdivisionName>Antwerpen</subdivisionName>
                     <countryName>BELGIUM</countryName>
+                    <countryCode>BE</countryCode>
                 </origin>
                 <destination>
                     <locationId>304030</locationId>
@@ -57,6 +58,7 @@ class XmlRatesApiBBTest {
                     <locationName>New York</locationName>
                     <subdivisionName>New York</subdivisionName>
                     <countryName>UNITED STATES</countryName>
+                    <countryCode>US</countryCode>
                 </destination>
                 <effectiveFrom>2018-01-01</effectiveFrom>
                 <effectiveUntil>2018-12-31</effectiveUntil>

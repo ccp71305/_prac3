@@ -25,6 +25,8 @@ public class CanonicalLocation {
 
     private String countryName;
 
+    private String countryCode;
+
     public static CanonicalLocation fromGeography(Geography geography) {
         return CanonicalLocation.builder()
                 .locationId(geography.getLocationId())
@@ -33,6 +35,7 @@ public class CanonicalLocation {
                 .locationName(geography.getLocationName())
                 .subdivisionName(geography.getSubdivisionName())
                 .countryName(geography.getCountryName())
+                .countryCode(geography.getCountryCode())
                 .build();
     }
 }
