@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Condition;
@@ -70,11 +71,16 @@ public class ValidationContext {
     }
 
     public Party getCarrier() {
-        // Use the resolved carrier from first carrier response otherwise falls on the input carrier
-        return Optional.ofNullable(booking)
-            .filter(b -> b.calcState().isCarrierStatus())
-            .map(b-> b.calcCarrier())
-            .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
+
+        if (booking.calcState() == BookingState.REQUEST) {
+            // The the first carrier response or shipper cancel will return current resolved parties
+            return resolvedParties.getOrDefault(PartyRole.Carrier, null);
+        } else {
+            // Otherwise, return calcCarrier which returns first carrier's or first request's resolved party
+            return Optional.ofNullable(booking)
+                .map(b -> b.calcCarrier())
+                .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
+        }
     }
 
 	public Party getBooker() {
