@@ -15,7 +15,6 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.mode
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
