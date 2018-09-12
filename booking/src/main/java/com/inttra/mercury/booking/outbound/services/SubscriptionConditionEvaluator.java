@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -23,7 +24,9 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,9 +35,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -61,9 +66,34 @@ public class SubscriptionConditionEvaluator {
         for (Subscription subscription : subscriptionList ) {
             if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
                 if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-                    boolean subscriptionStatus = subscription.getConditions().stream().map(condition -> condition.evaluateCondition(conditionValueMap))
-                            .reduce((statusX, statusY) -> statusX && statusY).orElse(false);
-                    if (subscriptionStatus) {
+
+                    Map<String, Boolean> conditionStatuses = subscription.getConditions().stream()
+                        .collect(Collectors.toMap(condition ->
+                            (condition.getTargetType().equals(TargetType.CONTEXT_CODE) ? TargetType.CONTEXT_CODE.toString() : UUID.randomUUID().toString())
+                            ,condition -> condition.evaluateCondition(conditionValueMap)));
+
+                    // check for Contextcode.
+                    boolean contextStatus = conditionStatuses.getOrDefault(TargetType.CONTEXT_CODE.toString(), false);
+                    boolean subscriptionStatus = false;
+                    log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
+                    if(contextStatus) {
+                        // context code is "True". Exclude context code
+                        conditionStatuses.remove(TargetType.CONTEXT_CODE.toString());
+                        if(conditionStatuses.values().size() > 0) {
+                            if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
+                                subscriptionStatus = conditionStatuses.values().stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
+                            }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
+                                subscriptionStatus = conditionStatuses.values().stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
+                            }
+                            log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
+                        }
+                        else{
+                            // no conditions left.
+                            subscriptionStatus = true;
+                        }
+                    }
+
+                    if (contextStatus && subscriptionStatus) {
                         resultSubscriptionList.add(subscription);
                     }
                 } else {

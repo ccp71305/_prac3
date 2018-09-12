@@ -26,6 +26,7 @@ public class Subscription {
     private Integer inttraCompanyId;
     private String moduleType;
     private List<Condition> conditions;
+    private ConditionOperator conditionOperator;
     private List<Action> actions;
     private Map<String, String> preferences;
 
@@ -64,5 +65,9 @@ public class Subscription {
         return actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.APERAK_EDI))
                 .collect(Collectors.toList());
+    }
+
+    public ConditionOperator getConditionOperator() {
+        return conditionOperator == null ? ConditionOperator.AND : conditionOperator;
     }
 }
