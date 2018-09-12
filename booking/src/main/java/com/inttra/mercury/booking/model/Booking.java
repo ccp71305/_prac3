@@ -517,16 +517,18 @@ public class Booking {
 	}
 	
 	public String calcFullContainerDropoffLocation() {
-		List<Equipment> equipment = calcEquipment();
-		for (Equipment e : equipment) {
-			EquipmentHaulage haulage = e.getHaulage();
-			if (haulage != null) {
-				List<HaulagePoint> points = haulage.getPoints();
-				if (points != null) {
-					for (HaulagePoint point : points) {
-						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
-							return party.getPartyName();
+		List<Equipment> equipment = calcEquipment(x -> x.getState() == BookingState.CONFIRM || x.getState() == BookingState.PENDING);
+		if (equipment != null) {
+			for (Equipment e : equipment) {
+				EquipmentHaulage haulage = e.getHaulage();
+				if (haulage != null) {
+					List<HaulagePoint> points = haulage.getPoints();
+					if (points != null) {
+						for (HaulagePoint point : points) {
+							TransactionParty party = point.getHaulageParty();
+							if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
+								return party.getPartyName();
+							}
 						}
 					}
 				}
@@ -538,6 +540,12 @@ public class Booking {
 	public List<Equipment> calcEquipment() {
 		BookingState state = calcState();
 		return calcEquipment(state);
+	}
+	
+	public List<Equipment> calcEquipment(Predicate<BookingDetail> predicate) {
+		return CollectionSupport.lastOrNull(details.stream().filter(predicate)
+				.map(BookingDetail::getPayload)
+				.collect(Collectors.toList()), Contract::calcEquipment);
 	}
 	
 	public List<Equipment> calcEquipment(BookingState state) {
@@ -558,20 +566,22 @@ public class Booking {
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {
-		List<Equipment> equipment = calcEquipment();
-		for (Equipment e : equipment) {
-			EquipmentHaulage haulage = e.getHaulage();
-			if (haulage != null) {
-				List<HaulagePoint> points = haulage.getPoints();
-				if (points != null) {
-					for (HaulagePoint point : points) {
-						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
-							List<HaulageDate> dates = point.getDates();
-							if (dates != null) {
-								for (HaulageDate date : dates) {
-									if (BCHaulageDateType.ClosingDate.toString().equals(date.getHaulageDateType())) { // ???
-										return date;
+		List<Equipment> equipment = calcEquipment(x -> x.getState() == BookingState.CONFIRM || x.getState() == BookingState.PENDING);
+		if (equipment != null) {
+			for (Equipment e : equipment) {
+				EquipmentHaulage haulage = e.getHaulage();
+				if (haulage != null) {
+					List<HaulagePoint> points = haulage.getPoints();
+					if (points != null) {
+						for (HaulagePoint point : points) {
+							TransactionParty party = point.getHaulageParty();
+							if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
+								List<HaulageDate> dates = point.getDates();
+								if (dates != null) {
+									for (HaulageDate date : dates) {
+										if (BCHaulageDateType.ClosingDate.toString().equals(date.getHaulageDateType())) { // ???
+											return date;
+										}
 									}
 								}
 							}
