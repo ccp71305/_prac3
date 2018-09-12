@@ -55,6 +55,9 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBAttribute(attributeName = "conditions")
     private List<Condition> conditions;
 
+    @DynamoDBTypeConvertedEnum
+    private ConditionOperator conditionOperator;
+
     @Valid
     @NotEmpty
     @DynamoDBAttribute(attributeName = "actions")
