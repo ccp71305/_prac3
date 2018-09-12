@@ -190,9 +190,11 @@ public class OutboundServiceImpl implements OutboundService {
                     List<Action> emailActions = subscription.getEmailActions();
 
 
-                    // send to transformer
-                    subscriptionTokens = transformerService.sendToTransformer(copyOfContract, subscription.getEDIActions(),
-                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
+                    // send to transformer if EDI Actions Exists
+                    if(ediActions.size() > 0) {
+                        subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
+                                metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
+                    }
 
                     //Send INTTRA Accepted APERAK if subscription exists
                     sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
@@ -558,6 +560,7 @@ public class OutboundServiceImpl implements OutboundService {
                                        Map<String, String> tokenAccumalator) {
         if (subscription.getAperakActions().size() > 0) {
             AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
+            aperakMessage.setBookingState(enrichedContract.getBookingStateValue());
             if (errors != null && errors.size() > 0) {
                 List<Error> listOfErrors = new ArrayList<>();
                 errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value))));
