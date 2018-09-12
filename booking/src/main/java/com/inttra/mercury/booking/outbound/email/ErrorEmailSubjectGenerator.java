@@ -20,7 +20,7 @@ public class ErrorEmailSubjectGenerator {
             return subjectLine;
         }
         if (contract.getShipmentId() != null) {
-            subjectLine += " [" + contract.getShipmentId() + "]";
+            subjectLine += " " + contract.getShipmentId();
         } else {
             log.error("Shipment Id is missing in subject line: InttraReference={}" , contract.getInttraReference());
         }
