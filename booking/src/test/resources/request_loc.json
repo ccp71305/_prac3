@@ -361,7 +361,7 @@
           }
         },
         "splitGoodsDetailsList": [{
-          "equipmentIdentifier": "EQUIPMENTIDENTIFIER_F7Yv48WsZ",
+          "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 4601,
           "grossWeight": {
             "weightType": "LBR",
@@ -372,7 +372,7 @@
             "volumeValue": 45.3454
           }
         }, {
-          "equipmentIdentifier": "EQUIPMENTIDENTIFIER_TXTY7",
+          "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 3334,
           "grossWeight": {
             "weightType": "LBR",
@@ -435,7 +435,7 @@
           }
         },
         "splitGoodsDetailsList": [{
-          "equipmentIdentifier": "EQUIPMENTIDENTIFIER_DVaGni",
+          "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 1957,
           "grossWeight": {
             "weightType": "KGM",
@@ -446,7 +446,7 @@
             "volumeValue": 216.7213
           }
         }, {
-          "equipmentIdentifier": "EQUIPMENTIDENTIFIER_RrPs2hBn",
+          "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 4984,
           "grossWeight": {
             "weightType": "LBR",

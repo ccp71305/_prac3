@@ -127,13 +127,13 @@ OUTER PACK 1 DETAILS:
       Cargo Height:  348.72886982739 Feet
 
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_F7YV48WSZ (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  4601
       Cargo Weight (Excluding Tare):  669.526 Pounds
       Gross Volume:  45.3454 CubicFeet
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_TXTY7 (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 1):
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
@@ -166,13 +166,13 @@ OUTER PACK 2 DETAILS:
       Cargo Height:  334.12309783238 Meter
 
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_DVAGNI (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
       Gross Volume:  216.3454 CubicMeters
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_RRPS2HBN (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds

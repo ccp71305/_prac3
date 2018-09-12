@@ -185,7 +185,7 @@ public class OutboundServiceImpl implements OutboundService {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
 
                     Contract copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes(), booking.calcCarrier());
-
+                    copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
                     List<Action> ediActions = subscription.getEDIActions();
                     List<Action> emailActions = subscription.getEmailActions();
 
