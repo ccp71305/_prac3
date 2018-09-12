@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutof
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.resources.CarrierResource;
-import com.inttra.mercury.oceanschedules.resources.OSProcessResource;
 import com.inttra.mercury.oceanschedules.resources.ProgressiveRenderTestResource;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
@@ -52,7 +51,6 @@ public class OceanSchedulesApplication {
         resourceList.add(SubscribedCarrierResource.class);
         resourceList.add(ProgressiveRenderTestResource.class);
         resourceList.add(CarrierResource.class);
-        resourceList.add(OSProcessResource.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 UserDataMapper.class,

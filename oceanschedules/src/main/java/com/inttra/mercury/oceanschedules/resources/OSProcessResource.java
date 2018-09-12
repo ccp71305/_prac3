@@ -3,11 +3,9 @@ package com.inttra.mercury.oceanschedules.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.service.OSProcessService;
-import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.Consumes;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -38,33 +36,4 @@ public class OSProcessResource {
         List<Map> result = osProcessService.startStaging(scacs);
         return Response.status(Response.Status.OK).entity(result).build();
     }
-
-    //TODO: Allow API to run by SCAC Code, delete from DLQ is matching scac is found
-    @POST
-    @Path("/loader/start")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
-    @Timed
-    public Response startLoader(@Context SecurityContext sc, MetaData metaData) {
-        if (metaData == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Missing metadata object").build();
-        }
-        List<Map> result = osProcessService.startLoader(metaData);
-        return Response.status(Response.Status.OK).entity(result).build();
-    }
-
-    //TODO: Allow API to run by SCAC Code, delete from DLQ is matching scac is found
-    @POST
-    @Path("/outbound/start")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
-    @Timed
-    public Response startOutbound(@Context SecurityContext sc, MetaData metaData) {
-        if (metaData == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Missing metadata object").build();
-        }
-        List<Map> result = osProcessService.startOutbound(metaData);
-        return Response.status(Response.Status.OK).entity(result).build();
-    }
-
 }
