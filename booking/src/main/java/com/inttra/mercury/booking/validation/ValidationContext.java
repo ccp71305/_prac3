@@ -72,7 +72,13 @@ public class ValidationContext {
     public Party getCarrier() {
         // Use the resolved carrier from first carrier response otherwise falls on the input carrier
         return Optional.ofNullable(booking)
-            .flatMap(b -> Optional.ofNullable(b.calcCarrier()))
+            .map(b -> b.getDetails().stream()
+                .filter(d -> d.getPayload().getBookingStateValue().isCarrierStatus())
+                .findFirst()
+                .filter(detail -> detail.getEnrichedAttributes() != null)
+                .map(detail ->  detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier))
+                .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null))
+            )
             .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
     }
 
