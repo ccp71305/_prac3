@@ -3,6 +3,8 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
@@ -21,13 +23,17 @@ public class AliasPreference implements ExportPreference<SparkPortPairSchedule, 
     private final ScheduleExportRequest scheduleExportRequest;
     private final LogContext logContext;
     private final AliasServiceImpl aliasServiceImpl;
+    private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private static String alias;
 
-    public AliasPreference(ScheduleExportSummary scheduleExportSummary, AliasServiceImpl aliasServiceImpl) {
+    public AliasPreference(ScheduleExportSummary scheduleExportSummary,
+                           AliasServiceImpl aliasServiceImpl,
+                           NetworkParticipantServiceImpl networkParticipantServiceImpl) {
         this.scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
         this.logContext = scheduleExportSummary.getLogContext();
         this.aliasServiceImpl = aliasServiceImpl;
-        alias = resolveAlias(scheduleExportRequest);
+        this.networkParticipantServiceImpl = networkParticipantServiceImpl;
+        alias = resolveAlias(scheduleExportSummary);
     }
 
     @Override
@@ -35,14 +41,19 @@ public class AliasPreference implements ExportPreference<SparkPortPairSchedule, 
         return (Serializable & Predicate<SparkPortPairSchedule>) (SparkPortPairSchedule schedulePortPair) -> checkHasAlias(schedulePortPair);
     }
 
-    private String resolveAlias(ScheduleExportRequest scheduleExportRequest) {
-        Boolean acceptAlias = scheduleExportRequest.getAcceptAlias();
+    private String resolveAlias(ScheduleExportSummary scheduleExportSummary) {
+        Boolean acceptAlias = scheduleExportSummary.getScheduleExportRequest().getAcceptAlias();
         if (acceptAlias != null && acceptAlias) {
-            Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(1, 1);
-            if (aliasOptional.isPresent()) {
-                Alias alias = aliasOptional.get();
-                return alias.getAlias();
+            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac());
+            Integer ownerId = extractOwnerId(scheduleExportSummary.getLogContext().getInttraCompanyId());
+            if (participantId != null && ownerId != null) {
+                Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
+                if (aliasOptional.isPresent()) {
+                    Alias alias = aliasOptional.get();
+                    return alias.getAlias();
+                }
             }
+            log.info("Alias requested but cannot be resolved");
         }
         return null;
     }
@@ -56,7 +67,25 @@ public class AliasPreference implements ExportPreference<SparkPortPairSchedule, 
         } else {
             log.info("Alias is empty");
             reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, sparkPortPairSchedule.getHashString());
-            return false;
+            return true;
         }
+    }
+
+    private Integer extractParticipantId(String scac) {
+        Optional<NetworkParticipant> networkParticipantScacOptional = networkParticipantServiceImpl.getByScacCode(scac);
+        if (networkParticipantScacOptional.isPresent()) {
+            return networkParticipantScacOptional.get().getId();
+        }
+        log.info("No Network Participant found for given scac");
+        return null;
+    }
+
+    private Integer extractOwnerId(String inttraCompanyId) {
+        Optional<NetworkParticipant> networkParticipantInttraCompanyIdOptional = networkParticipantServiceImpl.getByInttraCompanyId(inttraCompanyId);
+        if (networkParticipantInttraCompanyIdOptional.isPresent()) {
+            return networkParticipantInttraCompanyIdOptional.get().getId();
+        }
+        log.info("No Network Participant found for given inttra company id");
+        return null;
     }
 }

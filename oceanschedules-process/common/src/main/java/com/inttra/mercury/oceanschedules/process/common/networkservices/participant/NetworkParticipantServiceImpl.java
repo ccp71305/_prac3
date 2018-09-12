@@ -9,11 +9,13 @@ import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.an
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -27,7 +29,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-            final NetworkServiceClient client) {
+                                         final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
         this.scacCodeToParticipantCache = new ServiceCache<>(createCacheLoaderForScacCodeToParticipantCache());
@@ -42,7 +44,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 serviceDefinition.getUri(),
                 params,
                 new GenericType<List<NetworkParticipant>>() {
-        });
+                });
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
@@ -65,6 +67,16 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 return service.getSingleResult(networkParticipants);
             }
         };
+    }
+
+    @ExternalCall
+    public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
+        final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .inttraCompanyId(inttraCompanyId)
+                .build();
+        final List<NetworkParticipant> networkParticipants = this.getNetworkParticipants(query);
+
+        return getSingleResult(networkParticipants);
     }
 
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
