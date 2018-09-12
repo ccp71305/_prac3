@@ -203,13 +203,13 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
    EQUIPMENTIDENT (OUTER PACK 1):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  76.33416745464783 Pounds
       Gross Volume:  905.3454 CubicFeet
    --------------------------------------------------
    EQUIPMENTIDENT (OUTER PACK 1):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  101.2124362026432 Pounds
       Gross Volume:  140.3454 CubicFeet
 --------------------------------------------------
@@ -238,13 +238,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
    EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  30.030399986825216 Kilograms
       Gross Volume:  940.3454 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
       Gross Volume:  470.3454 CubicMeters
 

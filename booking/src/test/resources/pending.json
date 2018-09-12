@@ -325,7 +325,7 @@
         },
         "splitGoodsDetailsList": [{
           "equipmentIdentifier": "EQUIPMENTIDENT",
-          "packageCount": null,
+          "packageCount": 1,
           "grossWeight": {
             "weightType": "LBR",
             "weightValue": 76.33416745464783
@@ -336,7 +336,7 @@
           }
         }, {
           "equipmentIdentifier": "EQUIPMENTIDENT",
-          "packageCount": null,
+          "packageCount": 1,
           "grossWeight": {
             "weightType": "LBR",
             "weightValue": 101.2124362026432
