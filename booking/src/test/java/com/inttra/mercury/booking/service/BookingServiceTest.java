@@ -934,7 +934,7 @@ public class BookingServiceTest {
     	String originalInttraReference = TestSupport.genRandomString("INTTRA_REFERENCE_");
     	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
-    	
+
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
     	confirm.setReferences(CollectionSupport.list(new BCReference(BCReferenceType.CarrierSourceBookingNumber, originalCarrierReferenceNumber)));
@@ -1052,7 +1052,8 @@ public class BookingServiceTest {
     	Mockito.when(original.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(original.calcCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
     	Mockito.when(original.getDetails()).thenReturn(CollectionSupport.list(detail0, detail1, detail2));
-        
+        Mockito.when(original.calcState()).thenReturn(BookingState.REQUEST);
+
         bookingLocator = Mockito.mock(BookingLocator.class);
         setup();
         Mockito.when(bookingLocator.getBooking(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(original);
