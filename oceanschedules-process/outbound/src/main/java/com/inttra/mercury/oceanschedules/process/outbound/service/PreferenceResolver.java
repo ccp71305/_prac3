@@ -15,6 +15,7 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.mode
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
@@ -94,6 +95,7 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(subscription.getConditions()));
         scheduleExportRequest.setReceiveDeltaSchedules(DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName()));
         scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName()));
+        scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         return scheduleExportRequest;
     }
 

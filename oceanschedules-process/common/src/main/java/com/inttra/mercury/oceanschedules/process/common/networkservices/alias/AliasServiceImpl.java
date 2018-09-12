@@ -2,47 +2,38 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.alias;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.OwnerEntityType;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.ReferencedEntityType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Optional;
 
 @Slf4j
 @Singleton
-public class AliasServiceImpl implements AliasService {
+public class AliasServiceImpl {
+    private final static String ALIAS = "alias";
     private final NetworkServiceClient client;
-    private final String path;
+    private final ServiceDefinition serviceDefinition;
+    private final static String OWNER_ID = "ownerId";
 
     @Inject
-    public AliasServiceImpl(@Named(PATH_KEY) String path, NetworkServiceClient client) {
+    public AliasServiceImpl(@Named(ALIAS) ServiceDefinition serviceDefinition, NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
     }
 
-    @Override
     @ExternalCall
-    public Alias getReferencedEntityId(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType, String alias) {
-        final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>(1);
-        paramsMap.putSingle("alias", alias);
-
-        return client.get(composePath(ownerType, ownerId, refType), paramsMap, Alias.class);
-    }
-
-    @Override
-    @ExternalCall
-    public Alias getAliasBetween(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType, int refId) {
-        final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>(1);
-        paramsMap.putSingle("refId", refId);
-
-        return client.get(composePath(ownerType, ownerId, refType), paramsMap, Alias.class);
-    }
-
-    private String composePath(OwnerEntityType ownerType, int ownerId, ReferencedEntityType refType) {
-        return path + "/" + ownerType.name() + "/" + ownerId + "/" + refType.name();
+    public Optional<Alias> findAlias(Integer participantId, Integer ownerId) {
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+        params.add(OWNER_ID, ownerId);
+        String serviceUri = serviceDefinition + String.valueOf(participantId) + "/aliases";
+        final Optional<Alias> alias = client.get(serviceUri, params, new GenericType<Optional<Alias>>() {
+        });
+        return alias;
     }
 }
