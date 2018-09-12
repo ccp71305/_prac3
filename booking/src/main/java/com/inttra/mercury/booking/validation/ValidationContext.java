@@ -72,7 +72,7 @@ public class ValidationContext {
 
     public Party getCarrier() {
 
-        if (booking.calcState() == BookingState.REQUEST) {
+        if (booking != null && booking.calcState() == BookingState.REQUEST) {
             // The the first carrier response or shipper cancel will return current resolved parties
             return resolvedParties.getOrDefault(PartyRole.Carrier, null);
         } else {
