@@ -1,0 +1,34 @@
+{
+ "execution": [
+  {
+   "hold-for": "5m",
+   "concurrency": 4,
+   "scenario": "bkreq",
+   "ramp-up": "5s"
+  }
+ ],
+ "scenarios": {
+  "bkreq": {
+   "requests": [
+    {
+     "label": "booking-request",
+     "url": "https://api-beta.inttra.com/booking/request",
+     "body-file": "../request.json",
+     "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "71d37224-3165-4f03-9eb0-d27a99745c45"
+     },
+     "method": "POST"
+    }
+   ]
+  }
+ },
+ "reporting": [
+  {
+   "module": "final-stats"
+  },
+  {
+   "module": "console"
+  }
+ ]
+}

@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.util.JsonSupport;
 
+import java.math.BigInteger;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -71,6 +72,7 @@ public class S3ArchiveHandler {
 				DynamoDBMapper mapper = new DynamoDBMapper(null);
 				DynamoDBMapperTableModel<BookingDetail> tableModel = mapper.getTableModel(BookingDetail.class);
 				BookingDetail bookingDetail = tableModel.unconvert(keys);
+				bookingDetail.setUniqueVesionId(calcUniqueVersionId(bookingDetail));
 				writeToS3(bookingDetail);
 			}
 		}
@@ -112,5 +114,12 @@ public class S3ArchiveHandler {
 				inttraReferenceNumber,
 				bookingId,
 				sequenceNumber);
+	}
+
+	private Long calcUniqueVersionId(BookingDetail bookingDetail) {
+		// Todo
+		// call getBookingVersionIndex api
+		Integer index = 1;
+		return Long.valueOf(String.format("%s/%02d", bookingDetail.getInttraReferenceNumber(), index));
 	}
 }

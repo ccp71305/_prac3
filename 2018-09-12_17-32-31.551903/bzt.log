@@ -1,0 +1,197 @@
+[2018-09-12 17:32:31,505 INFO root] Taurus CLI Tool v1.12.1
+[2018-09-12 17:32:31,505 DEBUG root] Command-line options: {'verbose': None, 'no_system_configs': None, 'option': None, 'aliases': [], 'log': 'C:\\Users\\pgi001\\AppData\\Local\\Temp\\bzt_z5_2m9ms.log', 'quiet': None}
+[2018-09-12 17:32:31,505 DEBUG root] Python: CPython 3.5.3
+[2018-09-12 17:32:31,505 DEBUG root] Rev: ceb1d19192f4b754a0e00b2c47f5b2e31a424edb; OS: uname_result(system='Windows', node='PGI001PC0CXDAP', release='10', version='10.0.15063', machine='AMD64', processor='Intel64 Family 6 Model 78 Stepping 3, GenuineIntel')
+[2018-09-12 17:32:31,505 INFO root] Starting with configs: ['..\\..\\SourceCode\\mercury-services\\booking\\src\\test\\resources\\perf\\simple.yml']
+[2018-09-12 17:32:31,505 DEBUG root] Using personal config: C:\Users\pgi001\.bzt-rc
+[2018-09-12 17:32:31,505 INFO Engine] Configuring...
+[2018-09-12 17:32:31,505 DEBUG Engine] No machine configs dir: C:\etc\bzt.d
+[2018-09-12 17:32:31,505 DEBUG Engine] Base configs list: ['C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\resources\\base-config.yml']
+[2018-09-12 17:32:31,505 DEBUG Engine.Configuration] Configs: ['C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\resources\\base-config.yml']
+[2018-09-12 17:32:31,505 DEBUG Engine.Configuration] Reading C:\Program Files\Python35\lib\site-packages\bzt\resources\base-config.yml as YAML
+[2018-09-12 17:32:31,536 DEBUG Engine] User configs list: ['C:\\Users\\pgi001\\.bzt-rc', '..\\..\\SourceCode\\mercury-services\\booking\\src\\test\\resources\\perf\\simple.yml']
+[2018-09-12 17:32:31,536 DEBUG Engine.Configuration] Configs: ['C:\\Users\\pgi001\\.bzt-rc', '..\\..\\SourceCode\\mercury-services\\booking\\src\\test\\resources\\perf\\simple.yml']
+[2018-09-12 17:32:31,536 DEBUG Engine.Configuration] Reading C:\Users\pgi001\.bzt-rc as YAML
+[2018-09-12 17:32:31,536 DEBUG Engine.Configuration] Reading ..\..\SourceCode\mercury-services\booking\src\test\resources\perf\simple.yml as YAML
+[2018-09-12 17:32:31,536 DEBUG Engine.Configuration] Configs: ['C:\\Users\\pgi001\\.bzt-rc', '..\\..\\SourceCode\\mercury-services\\booking\\src\\test\\resources\\perf\\simple.yml']
+[2018-09-12 17:32:31,536 DEBUG Engine.Configuration] Reading C:\Users\pgi001\.bzt-rc as YAML
+[2018-09-12 17:32:31,551 DEBUG Engine.Configuration] Reading ..\..\SourceCode\mercury-services\booking\src\test\resources\perf\simple.yml as YAML
+[2018-09-12 17:32:31,551 DEBUG Engine] Requesting updates info: http://gettaurus.org/updates/?version=1.12.1&installID=windows-507b9df453c4
+[2018-09-12 17:32:31,551 DEBUG HTTPClient] Making HTTP request GET http://gettaurus.org/updates/?version=1.12.1&installID=windows-507b9df453c4
+[2018-09-12 17:32:31,551 INFO Engine] Artifacts dir: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903
+[2018-09-12 17:32:31,551 DEBUG urllib3.connectionpool] Starting new HTTP connection (1): gettaurus.org:80
+[2018-09-12 17:32:31,551 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective
+[2018-09-12 17:32:31,551 DEBUG Engine.Configuration] Dumping YAML config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.yml
+[2018-09-12 17:32:31,583 DEBUG Engine.Configuration] Dumping JSON config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.json
+[2018-09-12 17:32:31,583 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\merged.yml
+[2018-09-12 17:32:31,583 DEBUG Engine.Configuration] Dumping YAML config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\merged.yml
+[2018-09-12 17:32:31,583 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\merged.json
+[2018-09-12 17:32:31,583 DEBUG Engine.Configuration] Dumping JSON config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\merged.json
+[2018-09-12 17:32:31,583 DEBUG Engine] Add existing artifact (move=False): ..\..\SourceCode\mercury-services\booking\src\test\resources\perf\simple.yml
+[2018-09-12 17:32:31,583 DEBUG Engine] Copying ..\..\SourceCode\mercury-services\booking\src\test\resources\perf\simple.yml to C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\simple.yml
+[2018-09-12 17:32:31,598 DEBUG Engine.Environment] Replace 'TAURUS_ARTIFACTS_DIR' in environment
+[2018-09-12 17:32:31,598 DEBUG root] Closing log handler: C:\Users\pgi001\AppData\Local\Temp\bzt_z5_2m9ms.log
+[2018-09-12 17:32:31,598 DEBUG root] Switched writing logs to C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\bzt.log
+[2018-09-12 17:32:31,598 DEBUG root] Linting config
+[2018-09-12 17:32:31,598 INFO Engine] Preparing...
+[2018-09-12 17:32:31,598 DEBUG Engine] Module config: consolidator defaultdict(None, {'class': 'bzt.modules.aggregator.ConsolidatingAggregator'})
+[2018-09-12 17:32:31,598 DEBUG root] Importing module: bzt.modules.aggregator
+[2018-09-12 17:32:31,896 DEBUG root] Loading class: 'ConsolidatingAggregator' from <module 'bzt.modules.aggregator' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\modules\\aggregator.py'>
+[2018-09-12 17:32:31,896 DEBUG Engine.consolidator] Buffer scaling setup: percentile 95.0 from [0.0, 50.0, 90.0, 95.0, 99.0, 99.9, 100.0] selected
+[2018-09-12 17:32:31,896 DEBUG Engine] Module config: monitoring defaultdict(None, {'class': 'bzt.modules.monitoring.Monitoring'})
+[2018-09-12 17:32:31,896 DEBUG root] Importing module: bzt.modules.monitoring
+[2018-09-12 17:32:31,896 DEBUG root] Loading class: 'Monitoring' from <module 'bzt.modules.monitoring' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\modules\\monitoring.py'>
+[2018-09-12 17:32:31,896 DEBUG Engine] Module config: local defaultdict(None, {'class': 'bzt.modules.provisioning.Local'})
+[2018-09-12 17:32:31,896 DEBUG root] Importing module: bzt.modules.provisioning
+[2018-09-12 17:32:31,896 DEBUG root] Loading class: 'Local' from <module 'bzt.modules.provisioning' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\modules\\provisioning.py'>
+[2018-09-12 17:32:31,896 DEBUG Engine] Module config: jmeter defaultdict(None, {'class': 'bzt.modules.jmeter.JMeterExecutor', 'protocol-handlers': defaultdict(None, {'http': 'bzt.jmx.http.HTTPProtocolHandler'}), 'properties': defaultdict(None, {'jmeter.save.saveservice.autoflush': 'true', 'jmeter.save.saveservice.connect_time': 'true', 'jmeterengine.force.system.exit': 'true', 'summariser.name': ''}), 'plugins': ['jpgc-casutg', 'jpgc-dummy', 'jpgc-ffw', 'jpgc-fifo', 'jpgc-functions', 'jpgc-json', 'jpgc-perfmon', 'jpgc-prmctl', 'jpgc-tst']})
+[2018-09-12 17:32:31,896 DEBUG root] Importing module: bzt.modules.jmeter
+[2018-09-12 17:32:31,911 DEBUG root] Loading class: 'JMeterExecutor' from <module 'bzt.modules.jmeter' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\modules\\jmeter.py'>
+[2018-09-12 17:32:31,911 DEBUG Engine.local] Preparing executor: None/2631211502000
+[2018-09-12 17:32:31,911 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\jmeter.log
+[2018-09-12 17:32:31,911 DEBUG Engine.jmeter] Checking if port 4445 is free
+[2018-09-12 17:32:31,911 DEBUG Engine.jmeter] Port 4445 is free
+[2018-09-12 17:32:31,911 DEBUG Engine.jmeter] Using port 4445 for management
+[2018-09-12 17:32:31,911 DEBUG Engine.jmeter.JavaVM] Trying JavaVM: ['java', '-version']
+[2018-09-12 17:32:32,068 DEBUG urllib3.connectionpool] http://gettaurus.org:80 "GET /updates/?version=1.12.1&installID=windows-507b9df453c4 HTTP/1.1" 200 59
+[2018-09-12 17:32:32,068 DEBUG Engine] Taurus updates info: {'latest': '1.13.0', 'needsUpgrade': True}
+[2018-09-12 17:32:32,068 WARNING Engine] There is newer version of Taurus 1.13.0 available, consider upgrading. What's new: http://gettaurus.org/docs/Changelog/
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.JavaVM] JavaVM output: java version "1.8.0_171"
+Java(TM) SE Runtime Environment (build 1.8.0_171-b11)
+Java HotSpot(TM) 64-Bit Server VM (build 25.171-b11, mixed mode)
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.TclLibrary] Checking if TCL_LIBRARY variable is present in environment
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.TclLibrary] TCL_LIBRARY environment variable is not present
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.TclLibrary] Tcl directory was found: C:\Program Files\Python35\tcl\tcl8.6
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.TclLibrary] Setting environment TCL_LIBRARY=C:\Program Files\Python35\tcl\tcl8.6
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.TclLibrary] Checking if TCL_LIBRARY variable is present in environment
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.TclLibrary] TCL_LIBRARY environment variable is present
+[2018-09-12 17:32:33,240 DEBUG Engine.jmeter.JMeter] Trying jmeter: C:\Users\pgi001\.bzt\jmeter-taurus\4.0\bin\jmeter.bat
+[2018-09-12 17:32:33,240 DEBUG bzt.utils] Executing shell: ['C:\\Users\\pgi001\\.bzt\\jmeter-taurus\\4.0\\bin\\jmeter.bat', '-j', 'C:\\Users\\pgi001\\AppData\\Local\\Temp\\jmeterys9zlo0ilog', '--version'] at .
+[2018-09-12 17:32:33,302 DEBUG Engine.jmeter.JMeter] JMeter check: The JMETER_HOME environment variable is not defined correctly
+This environment variable is needed to run this program
+ / None
+[2018-09-12 17:32:33,318 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\requests.jmx
+[2018-09-12 17:32:33,318 DEBUG root] Importing module: bzt.jmx.http
+[2018-09-12 17:32:33,318 DEBUG root] Loading class: 'HTTPProtocolHandler' from <module 'bzt.jmx.http' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\jmx\\http.py'>
+[2018-09-12 17:32:33,318 WARNING Engine] Guessed location from search paths for ../request.json: C:\SourceCode\mercury-services\booking\src\test\resources\perf\../request.json
+[2018-09-12 17:32:33,318 DEBUG JMeterScenarioBuilder] Saving JMX to: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\requests.jmx
+[2018-09-12 17:32:33,318 DEBUG Engine.jmeter] Load: LoadSpec(concurrency=4, throughput=None, ramp_up=5.0, hold=300.0, iterations=0, duration=305.0, steps=None)
+[2018-09-12 17:32:33,318 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\kpi.jtl
+[2018-09-12 17:32:33,318 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\error.jtl
+[2018-09-12 17:32:33,318 DEBUG Engine.jmeter.LoadSettingsProcessor.ThreadGroupHandler] Converting ThreadGroup (bkreq) to ConcurrencyThreadGroup and apply load parameters
+[2018-09-12 17:32:33,318 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\modified_requests.jmx
+[2018-09-12 17:32:33,318 DEBUG JMX] Saving JMX to: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\modified_requests.jmx
+[2018-09-12 17:32:33,333 DEBUG Engine.jmeter] Additional properties: defaultdict(None, {'jmeter.save.saveservice.timestamp_format': 'ms', 'jmeter.save.saveservice.autoflush': 'true', 'jmeterengine.nongui.port': 4445, 'jmeterengine.force.system.exit': 'true', 'summariser.name': '', 'sampleresult.default.encoding': 'UTF-8', 'jmeter.save.saveservice.connect_time': 'true', 'user.classpath': 'C:/SourceCode/mercury-services/2018-09-12_17-32-31.551903;C:/SourceCode/mercury-services/2018-09-12_17-32-31.551903', 'jmeterengine.nongui.maxport': 4445})
+[2018-09-12 17:32:33,333 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\jmeter-bzt.properties
+[2018-09-12 17:32:33,333 DEBUG Engine.jmeter] Additional system properties defaultdict(None, {'sun.net.inetaddr.ttl': 0})
+[2018-09-12 17:32:33,333 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\system.properties
+[2018-09-12 17:32:33,333 DEBUG Engine.jmeter.JMeter] Passing JVM_ARGS: ''
+[2018-09-12 17:32:33,333 DEBUG bzt.utils] Executing shell: ['C:\\Users\\pgi001\\.bzt\\jmeter-taurus\\4.0\\bin\\PluginsManagerCMD.bat', 'install-for-jmx', 'C:\\SourceCode\\mercury-services\\2018-09-12_17-32-31.551903\\modified_requests.jmx'] at .
+[2018-09-12 17:32:47,304 DEBUG Engine.jmeter.JMeter] Try to detect plugins for C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\modified_requests.jmx
+2018-09-12 17:32:40,582 INFO o.j.r.PluginManagerCMD: Command is: install-for-jmx
+2018-09-12 17:32:41,651 INFO o.j.r.JARSourceHTTP: Requesting https://jmeter-plugins.org/repo/?installID=amazon-f67e2b18fe000efa4fbcbd043cbf97bc-nongui
+2018-09-12 17:32:44,988 INFO o.j.r.PluginManager: Plugins Status: [jpgc-functions=2.1, jpgc-casutg=2.5, jpgc-dummy=0.2, jpgc-ffw=2.0, jpgc-fifo=0.2, jpgc-json=2.6, jpgc-prmctl=0.4, jpgc-perfmon=2.1, jpgc-plugins-manager=1.1, jpgc-tst=2.5, jmeter-core=4.0, jmeter-ftp=4.0, jmeter-http=4.0, jmeter-jdbc=4.0, jmeter-jms=4.0, jmeter-junit=4.0, jmeter-java=4.0, jmeter-ldap=4.0, jmeter-mail=4.0, jmeter-mongodb=4.0, jmeter-native=4.0, jmeter-tcp=4.0, jmeter-components=4.0]
+2018-09-12 17:32:44,988 INFO o.j.r.PluginManagerCMD: Params line is: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\modified_requests.jmx
+2018-09-12 17:32:45,684 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2018-09-12 17:32:45,747 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2018-09-12 17:32:45,751 INFO o.a.j.s.SaveService: Using SaveService properties version 4.0
+2018-09-12 17:32:46,069 INFO o.a.j.p.h.c.CacheManager: Will only cache the following methods: [GET]
+2018-09-12 17:32:46,069 INFO o.a.j.p.h.c.CookieManager: Settings: Delete null: true Check: true Allow variable: true Save: false Prefix: COOKIE_
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [option]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [add]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [add_host]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [delete]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [delete_host]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [use_system_dns_resolver]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [use_custom_dns_resolver]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [dns_hostname_or_ip]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [dns_host]
+2018-09-12 17:32:46,069 WARN o.a.j.u.JMeterUtils: ERROR! Resource string not found: [dns_hostname_or_ip]
+2018-09-12 17:32:46,225 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2018-09-12 17:32:46,225 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2018-09-12 17:32:46,225 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2018-09-12 17:32:46,225 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2018-09-12 17:32:46,225 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2018-09-12 17:32:46,225 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2018-09-12 17:32:46,319 INFO o.j.r.PluginManager: Finishing without changes
+
+b''
+[2018-09-12 17:32:47,304 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\jmeter.out
+[2018-09-12 17:32:47,304 DEBUG Engine] New artifact filename: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\jmeter.err
+[2018-09-12 17:32:47,320 DEBUG Engine] Module config: final-stats defaultdict(None, {'class': 'bzt.modules.reporting.FinalStatus'})
+[2018-09-12 17:32:47,320 DEBUG root] Importing module: bzt.modules.reporting
+[2018-09-12 17:32:47,491 DEBUG easyprocess] version=0.2.3
+[2018-09-12 17:32:47,523 DEBUG pyvirtualdisplay] version=0.2.1
+[2018-09-12 17:32:47,538 DEBUG root] Loading class: 'FinalStatus' from <module 'bzt.modules.reporting' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\modules\\reporting.py'>
+[2018-09-12 17:32:47,538 DEBUG Engine] Module config: console defaultdict(None, {'class': 'bzt.modules.console.ConsoleStatusReporter'})
+[2018-09-12 17:32:47,538 DEBUG root] Importing module: bzt.modules.console
+[2018-09-12 17:32:47,538 DEBUG root] Loading class: 'ConsoleStatusReporter' from <module 'bzt.modules.console' from 'C:\\Program Files\\Python35\\lib\\site-packages\\bzt\\modules\\console.py'>
+[2018-09-12 17:32:47,538 WARNING Engine] Module 'console' can be only used once, will merge all new instances into single
+[2018-09-12 17:32:47,538 DEBUG Engine.console] Can't use 'console' screen, trying 'gui'
+[2018-09-12 17:32:47,601 DEBUG Engine.Configuration] Dumping YAML config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.yml
+[2018-09-12 17:32:47,648 DEBUG Engine.Configuration] Dumping JSON config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.json
+[2018-09-12 17:32:47,648 INFO Engine] Starting...
+[2018-09-12 17:32:47,648 DEBUG Engine] Startup <bzt.modules.monitoring.Monitoring object at 0x0000026499FD2B70>
+[2018-09-12 17:32:47,648 DEBUG Engine] Startup <bzt.modules.aggregator.ConsolidatingAggregator object at 0x0000026499FD2F60>
+[2018-09-12 17:32:47,648 DEBUG Engine] Startup <bzt.modules.reporting.FinalStatus object at 0x00000264A0754780>
+[2018-09-12 17:32:47,648 DEBUG Engine] Startup <bzt.modules.console.ConsoleStatusReporter object at 0x0000026499FD08D0>
+[2018-09-12 17:32:47,648 INFO Engine.console] Waiting for results...
+[2018-09-12 17:32:47,648 DEBUG Engine] Startup <bzt.modules.reporting.FinalStatus object at 0x00000264A0778F28>
+[2018-09-12 17:32:47,648 DEBUG Engine] Startup <bzt.modules.provisioning.Local object at 0x0000026499FD2710>
+[2018-09-12 17:32:47,648 DEBUG Engine.local] Delay setup for None/bkreq: 0(start-at) + 0(delay) = 0
+[2018-09-12 17:32:47,648 DEBUG Engine.Configuration] Dumping YAML config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.yml
+[2018-09-12 17:32:47,679 DEBUG Engine.Configuration] Dumping JSON config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.json
+[2018-09-12 17:32:47,679 DEBUG root] Leveling down log file verbosity to INFO, use -v option to have DEBUG messages enabled
+[2018-09-12 17:32:47,679 DEBUG root] Leveled up log file verbosity
+[2018-09-12 17:32:47,679 DEBUG bzt.utils] Executing shell: ['C:\\Users\\pgi001\\.bzt\\jmeter-taurus\\4.0\\bin\\jmeter.bat', '-n', '-t', 'C:\\SourceCode\\mercury-services\\2018-09-12_17-32-31.551903\\modified_requests.jmx', '-j', 'C:\\SourceCode\\mercury-services\\2018-09-12_17-32-31.551903\\jmeter.log', '-q', 'C:\\SourceCode\\mercury-services\\2018-09-12_17-32-31.551903\\jmeter-bzt.properties', '-S', 'C:\\SourceCode\\mercury-services\\2018-09-12_17-32-31.551903\\system.properties'] at C:\SourceCode\mercury-services
+[2018-09-12 17:32:47,679 DEBUG root] Leveling down log file verbosity to INFO, use -v option to have DEBUG messages enabled
+[2018-09-12 17:32:47,958 INFO Engine.console] Did not mute console logging
+[2018-09-12 17:32:48,750 INFO Engine.console] Waiting for finish...
+[2018-09-12 17:33:00,116 INFO Engine.jmeter.JTLReader] Changed data analysis delay to 10s
+[2018-09-12 17:33:30,587 INFO Engine.jmeter.JTLReader] Changed data analysis delay to 9s
+[2018-09-12 17:33:54,751 INFO Engine.jmeter.JTLReader] Changed data analysis delay to 8s
+[2018-09-12 17:34:04,811 INFO Engine.jmeter.JTLReader] Changed data analysis delay to 7s
+[2018-09-12 17:35:05,250 INFO Engine.jmeter.JTLReader] Changed data analysis delay to 6s
+[2018-09-12 17:38:01,124 WARNING Engine] Please wait for graceful shutdown...
+[2018-09-12 17:38:01,139 DEBUG root] Leveled up log file verbosity
+[2018-09-12 17:38:01,139 INFO Engine] Shutting down...
+[2018-09-12 17:38:01,139 DEBUG Engine] Current stop reason: None
+[2018-09-12 17:38:01,139 DEBUG Engine.local] Shutdown None/bkreq
+[2018-09-12 17:38:01,139 DEBUG Engine.console] No logger_handler or orig_stream was detected
+[2018-09-12 17:38:01,139 DEBUG Engine.Configuration] Dumping YAML config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.yml
+[2018-09-12 17:38:01,170 DEBUG Engine.Configuration] Dumping JSON config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.json
+[2018-09-12 17:38:01,170 INFO Engine] Post-processing...
+[2018-09-12 17:38:01,170 DEBUG Engine.local] Post-process None/bkreq
+[2018-09-12 17:38:01,170 DEBUG Engine] Add existing artifact (move=True): C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\modified_requests.jmx
+[2018-09-12 17:38:01,170 DEBUG Engine] No need to copy C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\modified_requests.jmx
+[2018-09-12 17:38:01,170 DEBUG Engine.jmeter.JTLErrorsReader.FileReader] Reading: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\error.jtl
+[2018-09-12 17:38:01,170 DEBUG Engine.jmeter.JTLReader.IncrementalCSVReader.FileReader] Reading: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\kpi.jtl
+[2018-09-12 17:38:01,170 DEBUG Engine.jmeter.JTLReader] Buffer len: 3; Known errors count: 0
+[2018-09-12 17:38:01,170 DEBUG Engine.jmeter.JTLReader] Aggregating: 1536788272
+[2018-09-12 17:38:01,202 DEBUG Engine.jmeter.JTLReader] Aggregating: 1536788274
+[2018-09-12 17:38:01,217 DEBUG Engine.jmeter.JTLReader] Aggregating: 1536788275
+[2018-09-12 17:38:01,233 DEBUG Engine.consolidator] Consolidator buffer[4]: dict_keys([1536788272, 1536788274, 1536788275, 1536788269])
+[2018-09-12 17:38:01,233 DEBUG Engine.consolidator] Merging into 1536788269
+[2018-09-12 17:38:01,233 DEBUG Engine.consolidator] Merging 1536788269
+[2018-09-12 17:38:01,280 DEBUG Engine.consolidator] Processed datapoint: 1536788269/None
+[2018-09-12 17:38:01,280 DEBUG Engine.consolidator] Merging into 1536788272
+[2018-09-12 17:38:01,280 DEBUG Engine.consolidator] Merging 1536788272
+[2018-09-12 17:38:01,311 DEBUG Engine.consolidator] Processed datapoint: 1536788272/None
+[2018-09-12 17:38:01,311 DEBUG Engine.consolidator] Merging into 1536788274
+[2018-09-12 17:38:01,311 DEBUG Engine.consolidator] Merging 1536788274
+[2018-09-12 17:38:01,359 DEBUG Engine.consolidator] Processed datapoint: 1536788274/None
+[2018-09-12 17:38:01,359 DEBUG Engine.consolidator] Merging into 1536788275
+[2018-09-12 17:38:01,359 DEBUG Engine.consolidator] Merging 1536788275
+[2018-09-12 17:38:01,410 DEBUG Engine.consolidator] Processed datapoint: 1536788275/None
+[2018-09-12 17:38:01,410 INFO Engine.final-stats] Test duration: 0:05:14
+[2018-09-12 17:38:01,410 INFO Engine.final-stats] Samples count: 484, 100.00% failures
+[2018-09-12 17:38:01,410 INFO Engine.final-stats] Average times: total 2.516, latency 2.325, connect 0.191
+[2018-09-12 17:38:01,613 DEBUG Engine.console] No logger_handler or orig_stream was detected
+[2018-09-12 17:38:01,613 INFO Engine.final-stats] Test duration: 0:05:14
+[2018-09-12 17:38:01,613 INFO Engine.final-stats] Samples count: 484, 100.00% failures
+[2018-09-12 17:38:01,613 INFO Engine.final-stats] Average times: total 2.516, latency 2.325, connect 0.191
+[2018-09-12 17:38:01,644 DEBUG Engine.Configuration] Dumping YAML config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.yml
+[2018-09-12 17:38:01,673 DEBUG Engine.Configuration] Dumping JSON config into C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\effective.json
+[2018-09-12 17:38:01,673 INFO root] Artifacts dir: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903
+[2018-09-12 17:38:01,673 INFO root] Done performing with code: 0
+[2018-09-12 17:38:01,673 DEBUG root] Closing log handler: C:\SourceCode\mercury-services\2018-09-12_17-32-31.551903\bzt.log

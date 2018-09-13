@@ -34,7 +34,11 @@ import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.OptionalInt;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -454,5 +458,32 @@ public class BookingResource {
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 		return bookingService.s3Archive(actor, inttraReferenceNumber);
 	}
+
+    @Timed
+    @GET
+    @Path("/{inttraReferenceNumber}/{sequenceNumber}")
+    @ApiOperation("Retrieve index of a booking version given its INTTRA reference Number and sequence Number")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+    public Integer getBookingVersionIndex(@Context SecurityContext sc,
+                                          @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber,
+                                          @NotNull @NotEmpty @PathParam("sequenceNumber") String sequenceNumber) throws Exception {
+        Booking booking = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReferenceNumber);
+        if (booking != null) {
+            List<BookingDetail> sortedBookingDetails =
+                    booking.getDetails().stream()
+                            // sort by received date asc
+                            .sorted(Comparator.comparing(BookingDetail::getExpiresOn))
+                            .collect(Collectors.toList());
+            OptionalInt index = IntStream.range(0, sortedBookingDetails.size())
+                    .filter(i -> sequenceNumber.equals(sortedBookingDetails.get(i).getSequenceNumber()))
+                    .findFirst();
+            return !index.isPresent() ? 1 : index.getAsInt();
+        } else {
+            throw new NotFoundException(
+                    messages.resolveMessage(
+                            "bookingNotFound",
+                            MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
+        }
+    }
 
 }

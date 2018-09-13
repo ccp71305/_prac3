@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model;
 
+import java.math.BigInteger;
 import java.util.Date;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
@@ -49,6 +50,10 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     @DynamoDBIgnore
     private String sequenceNumber;
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    private Long uniqueVesionId;
 
     @DynamoDBVersionAttribute
     private Integer version;

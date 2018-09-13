@@ -1,0 +1,327 @@
+{
+ "cli": {
+  "linter": {
+   "warn-on-unfamiliar-fields": false,
+   "ignored-warnings": [],
+   "disable": false,
+   "lint-and-exit": false
+  }
+ },
+ "modules": {
+  "shellexec": {
+   "class": "bzt.modules.shellexec.ShellExecutor"
+  },
+  "locust": {
+   "class": "bzt.modules.locustio.LocustIOExecutor"
+  },
+  "capturehar": {
+   "class": "bzt.modules.blazemeter.ServiceStubCaptureHAR"
+  },
+  "pytest": {
+   "class": "bzt.modules.python.PyTestExecutor"
+  },
+  "nunit": {
+   "class": "bzt.modules.csharp.NUnitExecutor"
+  },
+  "local": {
+   "class": "bzt.modules.provisioning.Local"
+  },
+  "final_stats": {
+   "class": "bzt.modules.reporting.FinalStatus"
+  },
+  "robot": {
+   "class": "bzt.modules.python.RobotExecutor"
+  },
+  "tsung": {
+   "class": "bzt.modules.tsung.TsungExecutor"
+  },
+  "apiritif": {
+   "class": "bzt.modules.python.ApiritifNoseExecutor"
+  },
+  "nose": {
+   "class": "bzt.modules.python.ApiritifNoseExecutor"
+  },
+  "newman": {
+   "class": "bzt.modules.javascript.NewmanExecutor"
+  },
+  "appium": {
+   "class": "bzt.modules.services.AppiumLoader"
+  },
+  "rspec": {
+   "class": "bzt.modules.ruby.RSpecTester"
+  },
+  "mocha": {
+   "class": "bzt.modules.javascript.MochaTester"
+  },
+  "ab": {
+   "class": "bzt.modules.ab.ApacheBenchmarkExecutor"
+  },
+  "passfail": {
+   "class": "bzt.modules.passfail.PassFailStatus"
+  },
+  "android-emulator": {
+   "class": "bzt.modules.services.AndroidEmulatorLoader"
+  },
+  "gatling": {
+   "class": "bzt.modules.gatling.GatlingExecutor",
+   "properties": {
+    "gatling.data.file.bufferSize": 256
+   }
+  },
+  "final-stats": {
+   "class": "bzt.modules.reporting.FinalStatus"
+  },
+  "testng": {
+   "class": "bzt.modules.java.TestNGTester"
+  },
+  "proxy2jmx": {
+   "class": "bzt.modules.proxy2jmx.Proxy2JMX"
+  },
+  "molotov": {
+   "class": "bzt.modules.molotov.MolotovExecutor"
+  },
+  "siege": {
+   "class": "bzt.modules.siege.SiegeExecutor"
+  },
+  "wdio": {
+   "class": "bzt.modules.javascript.WebdriverIOExecutor"
+  },
+  "monitoring": {
+   "class": "bzt.modules.monitoring.Monitoring"
+  },
+  "blazemeter": {
+   "class": "bzt.modules.blazemeter.BlazeMeterUploader"
+  },
+  "pbench": {
+   "class": "bzt.modules.pbench.PBenchExecutor"
+  },
+  "functional-consolidator": {
+   "class": "bzt.modules.functional.FunctionalAggregator"
+  },
+  "install-checker": {
+   "class": "bzt.modules.services.InstallChecker"
+  },
+  "junit": {
+   "class": "bzt.modules.java.JUnitTester"
+  },
+  "jmeter": {
+   "class": "bzt.modules.jmeter.JMeterExecutor",
+   "protocol-handlers": {
+    "http": "bzt.jmx.http.HTTPProtocolHandler"
+   },
+   "properties": {
+    "jmeter.save.saveservice.autoflush": "true",
+    "jmeter.save.saveservice.connect_time": "true",
+    "jmeterengine.force.system.exit": "true",
+    "summariser.name": ""
+   },
+   "plugins": [
+    "jpgc-casutg",
+    "jpgc-dummy",
+    "jpgc-ffw",
+    "jpgc-fifo",
+    "jpgc-functions",
+    "jpgc-json",
+    "jpgc-perfmon",
+    "jpgc-prmctl",
+    "jpgc-tst"
+   ],
+   "version": "4.0",
+   "path": "C:\\Users\\pgi001\\.bzt\\jmeter-taurus\\4.0\\bin\\jmeter.bat",
+   "system-properties": {
+    "sun.net.inetaddr.ttl": 0
+   }
+  },
+  "console": {
+   "class": "bzt.modules.console.ConsoleStatusReporter"
+  },
+  "junit-xml": {
+   "class": "bzt.modules.reporting.JUnitXMLReporter"
+  },
+  "consolidator": {
+   "class": "bzt.modules.aggregator.ConsolidatingAggregator",
+   "percentiles": [
+    0.0,
+    50.0,
+    90.0,
+    95.0,
+    99.0,
+    99.9,
+    100.0
+   ]
+  },
+  "unpacker": {
+   "class": "bzt.modules.services.Unpacker"
+  },
+  "cloud": {
+   "class": "bzt.modules.blazemeter.CloudProvisioning"
+  },
+  "selenium": {
+   "class": "bzt.modules.selenium.SeleniumExecutor"
+  },
+  "grinder": {
+   "class": "bzt.modules.grinder.GrinderExecutor",
+   "properties": {
+    "grinder.useConsole": false
+   }
+  },
+  "virtual-display": {
+   "class": "bzt.modules.services.VirtualDisplay"
+  },
+  "screenshoter": {
+   "class": "bzt.modules.blazemeter.ServiceStubScreenshoter"
+  }
+ },
+ "cli-aliases": {
+  "locations": {
+   "provisioning": "cloud",
+   "modules": {
+    "cloud": {
+     "dump-locations": true
+    }
+   }
+  },
+  "func": {
+   "modules": {
+    "console": {
+     "disable": true
+    }
+   },
+   "settings": {
+    "aggregator": "functional-consolidator"
+   }
+  },
+  "report": {
+   "reporting": [
+    "blazemeter"
+   ]
+  },
+  "nolint": {
+   "cli": {
+    "linter": {
+     "disable": true
+    }
+   }
+  },
+  "sequential": {
+   "modules": {
+    "local": {
+     "sequential": true
+    }
+   }
+  },
+  "install-tools": {
+   "services": [
+    "install-checker"
+   ]
+  },
+  "public": {
+   "modules": {
+    "blazemeter": {
+     "public-report": true
+    }
+   }
+  },
+  "lint": {
+   "cli": {
+    "linter": {
+     "lint-and-exit": true
+    }
+   }
+  },
+  "gui": {
+   "modules": {
+    "jmeter": {
+     "gui": true
+    }
+   }
+  },
+  "cloud": {
+   "provisioning": "cloud"
+  },
+  "detach": {
+   "modules": {
+    "cloud": {
+     "detach": true
+    }
+   }
+  },
+  "local": {
+   "provisioning": "local"
+  }
+ },
+ "version": "1.12.1",
+ "execution": [
+  {
+   "hold-for": "5m",
+   "concurrency": {
+    "local": 4
+   },
+   "scenario": "bkreq",
+   "throughput": {
+    "local": null
+   },
+   "ramp-up": "5s"
+  }
+ ],
+ "provisioning": "local",
+ "settings": {
+  "default-executor": "jmeter",
+  "aggregator": "consolidator",
+  "env": {
+   "TAURUS_ARTIFACTS_DIR": "C:\\SourceCode\\mercury-services\\2018-09-12_17-32-31.551903",
+   "OBJC_DISABLE_INITIALIZE_FORK_SAFETY": "YES"
+  }
+ },
+ "included-configs": [],
+ "scenarios": {
+  "bkreq": {
+   "requests": [
+    {
+     "label": "booking-request",
+     "url": "https://api-beta.inttra.com/booking/request",
+     "body-file": "../request.json",
+     "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "71d37224-3165-4f03-9eb0-d27a99745c45"
+     },
+     "method": "POST"
+    }
+   ]
+  }
+ },
+ "reporting": [
+  {
+   "module": "final-stats"
+  },
+  {
+   "module": "console"
+  },
+  {
+   "module": "final-stats"
+  },
+  {
+   "module": "console"
+  }
+ ],
+ "services": [
+  {
+   "module": "monitoring",
+   "local": [
+    {
+     "metrics": [
+      "cpu",
+      "mem",
+      "bytes-sent",
+      "bytes-recv",
+      "disk-read",
+      "disk-write",
+      "disk-space",
+      "engine-loop",
+      "conn-all"
+     ]
+    }
+   ]
+  }
+ ]
+}
