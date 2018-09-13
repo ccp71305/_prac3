@@ -27,6 +27,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: network-participants
     uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: alias
+    uri: https://api-alpha.inttra.com/network/participants
 
 inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_outbound
 waitTimeSeconds: 20
