@@ -469,13 +469,8 @@ public class BookingResource {
                                           @NotNull @NotEmpty @PathParam("sequenceNumber") String sequenceNumber) throws Exception {
         Booking booking = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReferenceNumber);
         if (booking != null) {
-            List<BookingDetail> sortedBookingDetails =
-                    booking.getDetails().stream()
-                            // sort by received date asc
-                            .sorted(Comparator.comparing(BookingDetail::getExpiresOn))
-                            .collect(Collectors.toList());
-            return IntStream.range(0, sortedBookingDetails.size())
-                    .filter(i -> sequenceNumber.equals(sortedBookingDetails.get(i).getSequenceNumber()))
+            return IntStream.range(0, booking.getDetails().size())
+                    .filter(i -> sequenceNumber.equals(booking.getDetails().get(i).getSequenceNumber()))
                     .findFirst().orElse(1); // if no version is found, return 1
         } else {
             throw new NotFoundException(
