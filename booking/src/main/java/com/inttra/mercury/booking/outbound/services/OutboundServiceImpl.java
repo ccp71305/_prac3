@@ -297,7 +297,7 @@ public class OutboundServiceImpl implements OutboundService {
         ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
             latestCarrierContract, filteredRecipients, channel, getEmailReferences(inputContract),
-            detail.getOriginalInttraReferenceNumber(), booking.getDetails().size(), booking.calcCarrier());
+            detail.getOriginalInttraReferenceNumber(), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
 

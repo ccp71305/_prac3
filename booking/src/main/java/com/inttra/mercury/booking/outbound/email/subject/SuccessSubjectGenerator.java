@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.outbound.email;
+package com.inttra.mercury.booking.outbound.email.subject;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -21,19 +21,19 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
-class SubjectLineGenerator {
+public class SuccessSubjectGenerator {
 
     public static final int MAX_SUBJECT_LENGTH = 256;
 
     @SuppressWarnings("unchecked")
-    public void populateSubject(Map<String, Object> vars) {
+    public String generateLongSubject(Map<String, Object> vars) {
 
         List<String> subjectDetails = generateLabels(vars);
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
-        vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
+        return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
     }
 
-    public void populateShortSubject(Map<String, Object> vars) {
+    public String generateShortSubject(Map<String, Object> vars) {
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
 
@@ -59,7 +59,7 @@ class SubjectLineGenerator {
         }
 
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
-        vars.put("Subject", StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH));
+        return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
 
     }
 

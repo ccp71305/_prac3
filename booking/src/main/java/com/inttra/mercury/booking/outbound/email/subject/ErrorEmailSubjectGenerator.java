@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.outbound.email;
+package com.inttra.mercury.booking.outbound.email.subject;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;

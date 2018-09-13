@@ -26,6 +26,8 @@ import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVa
 import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConverter;
 import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
+import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
@@ -77,7 +79,7 @@ public class OutBoundEmailSenderTest {
 
     private MetadataVariableConverter metadataVariablesConverter;
 
-    private SubjectLineGenerator subjectLineGenerator;
+    private SuccessSubjectGenerator successSubjectGenerator;
 
     private ErrorEmailSubjectGenerator errorEmailSubjectGenerator;
 
@@ -91,7 +93,7 @@ public class OutBoundEmailSenderTest {
         emailTemplatesLoader = new EmailTemplatesLoader();
         templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
         bookingConfig = new BookingConfig();
-        subjectLineGenerator = new SubjectLineGenerator();
+        successSubjectGenerator = new SuccessSubjectGenerator();
         errorEmailSubjectGenerator = new ErrorEmailSubjectGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
         requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
@@ -104,7 +106,7 @@ public class OutBoundEmailSenderTest {
             confirmPendingEmailVariablesConverter,
             declineReplaceEmailVariablesConverter,
             cancelEmailVariablesConverter,
-            subjectLineGenerator,
+            successSubjectGenerator,
             errorEmailSubjectGenerator,
             metadataVariablesConverter,
             emailSenderConfig));
@@ -294,7 +296,7 @@ public class OutBoundEmailSenderTest {
                 .withSubject(new Content().withData(StringUtils.abbreviate("Your Booking Declined, IR=null, REV=2, " +
                     "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
                     "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", SubjectLineGenerator.MAX_SUBJECT_LENGTH)))
+                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", SuccessSubjectGenerator.MAX_SUBJECT_LENGTH)))
                 .withBody(new Body()
                     .withHtml(new Content().withData(expectedEmailHtmlContent))
                     .withText(new Content().withData(expectedEmailContent))));
@@ -554,7 +556,7 @@ public class OutBoundEmailSenderTest {
         }
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, versionNumber, inputContract.getCarrier());
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, versionNumber);
         // verify
         verify(amazonSimpleEmailService).sendEmail(request);
     }
