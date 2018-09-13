@@ -1,15 +1,11 @@
 companyNameToId:
-  Crane Worldwide Logistics LLC: 825598
-  Jas Forwarding: 834286
-  Savino del Bene: 847271
-  Kerry Logistics: 842081
+  INTTRA: 1000
+  CRANE WORLDWIDE LOGISTICS: 825598
+  JAS FORWARDING SERVICES IRELAND LTD: 834286
+  SAVINO DEL BENE POLAND SP Z O O: 847271
+  KERRY LOGISTICS (SPAIN) SAU: 842081
   J F HILLEBRAND: 803506
   Rim Logistics: 970304
-  # Stub for this company name
-  AIT Worldwide Logistics Inc: 1000
-  Seko Worldwide LLC: 1001
-  # for test sake
-  AGILITY LOGISTICS: 1000
 
 chargeCodeToDescription:
   ASD: Algerian Stamp Destination
@@ -60,6 +56,12 @@ chargeCodeToDescription:
   IMO: Dangerous Cargo add on
   SOC: Shipper's own container
   BAS: Basic Ocean Freight
+  CCO: Customs Clearance Origin
+  EBS: Emergency Bunker Fee
+  DPA: Arbitrary - Destination
+  MHE: Merchant Haulage Export
+  OPA: Arbitrary - Origin
+
 
 containerCodeToInttraCode:
   20REEF: 22R1
