@@ -34,13 +34,12 @@ public class RawEmailSender {
 
     public EmailSendResult sendEmail(EmailContent content) {
         try {
-            log.info("Email Subject Line: {}", content.getSubject());
             SendRawEmailRequest sendRawEmailRequest = createRawEmailRequest(content);
             SendRawEmailResult sendRawEmailResult = amazonSimpleEmailService.sendRawEmail(sendRawEmailRequest);
-            log.info("Success Sent Email to {}", String.join(", ", content.getToEmail()));
+            log.info("Successfully Sent Email to {} with Subject {}", String.join(", ", content.getToEmail()), content.getSubject());
             return EmailSendResult.builder().messageId(sendRawEmailResult.getMessageId()).build();
         } catch (Exception e) {
-             log.error("Unable to send email to {}: ", String.join(", ", content.getToEmail()), e);
+             log.error("Failed to send email to {}: ", String.join(", ", content.getToEmail()), e);
             return EmailSendResult.builder()
                 .emailAddress(Strings.nullToEmpty(String.join(",", content.getToEmail())))
                 .exception(e).build();
