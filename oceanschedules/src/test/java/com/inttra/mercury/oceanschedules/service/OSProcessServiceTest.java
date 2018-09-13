@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +33,10 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class OSProcessServiceTest {
+
+    private static final String STAGING_TOPIC = "stagingArn";
+    private static final String LOADER_TOPIC = "loaderArn";
+    private static final String OUTBOUND_TOPIC = "outboundArn";
 
     private static final Set<String> scacsSet1 = new HashSet<>(Arrays.asList("SCAC1", "SCAC2"));
     private static final Set<String> scacsSet2 = new HashSet<>(Arrays.asList("SCAC1", "SCAC2", "SCAC3"));
@@ -59,7 +64,9 @@ public class OSProcessServiceTest {
             }
         };
         SNSConfig snsConfig = new SNSConfig();
-        snsConfig.setOceanSchedulesStagingArn("stagingArn");
+        snsConfig.setOceanSchedulesStagingArn(STAGING_TOPIC);
+        snsConfig.setOceanSchedulesLoaderArn(LOADER_TOPIC);
+        snsConfig.setOceanSchedulesOutboundArn(OUTBOUND_TOPIC);
         OceanSchedulesConfig oceanSchedulesConfig = new OceanSchedulesConfig();
         oceanSchedulesConfig.setSNSConfig(snsConfig);
         osProcessService = new OSProcessService(carrierService, snsClient, oceanSchedulesConfig);
@@ -127,6 +134,102 @@ public class OSProcessServiceTest {
     }
 
     /**
+     * Test startStating - valid
+     */
+    @Test
+    public void testValidStartStaging() {
+        List<Map> result = osProcessService.startStaging(new ArrayList<>(scacsSet1));
+        assertEquals(2, result.size());
+        assertEquals("Successfully submitted message to SNS", result.get(0).values().stream().findFirst().get());
+    }
+
+    /**
+     * Test startStating - failed
+     */
+    @Test
+    public void testFailedStartStaging() {
+        new MockUp<SNSClient>() {
+            @Mock
+            void sendMessage(String target, String content) {
+                throw new RuntimeException("Mocked error");
+            }
+        };
+        List<Map> result = osProcessService.startStaging(new ArrayList<>(scacsSet1));
+        assertEquals(2, result.size());
+        assertEquals("Failed submission to SNS", result.get(0).values().stream().findFirst().get());
+    }
+
+
+
+    /**
+     * Test startLoader - valid
+     */
+    @Test
+    public void testValidStartLoader() {
+        String scac = "SCAC1";
+        String uuid = "AAAA";
+        new MockUp<UUID>() {
+            @Mock
+            public String toString() {
+                return uuid;
+            }
+        };
+        MetaData metaData = Deencapsulation.invoke(osProcessService,
+                "createMetaDataByScac",
+                new Class[]{String.class},
+                scac);
+        List<Map> result = osProcessService.startLoader(metaData);
+        assertEquals(1, result.size());
+        assertEquals("Successfully submitted message to SNS", result.get(0).values().stream().findFirst().get());
+    }
+
+    /**
+     * Test startLoader - Invalid Scac Code
+     */
+    @Test
+    public void testInalidScacStartLoader() {
+        String scac = "SCAC";
+        String uuid = "AAAA";
+        new MockUp<UUID>() {
+            @Mock
+            public String toString() {
+                return uuid;
+            }
+        };
+        MetaData metaData = Deencapsulation.invoke(osProcessService,
+                "createMetaDataByScac",
+                new Class[]{String.class},
+                scac);
+        List<Map> result = osProcessService.startLoader(metaData);
+        assertEquals(1, result.size());
+        assertEquals("SCAC code is missing or invalid", result.get(0).values().stream().findFirst().get());
+    }
+
+    /**
+     * Test startLoader - Null Scac Code
+     */
+    @Test
+    public void testNullScacStartLoader() {
+        String scac = "SCAC";
+        String uuid = "AAAA";
+        new MockUp<UUID>() {
+            @Mock
+            public String toString() {
+                return uuid;
+            }
+        };
+        MetaData metaData = Deencapsulation.invoke(osProcessService,
+                "createMetaDataByScac",
+                new Class[]{String.class},
+                scac);
+        metaData.getProjections().put("scac",null);
+        List<Map> result = osProcessService.startLoader(metaData);
+        assertEquals(1, result.size());
+        assertEquals("SCAC code is missing or invalid", result.get(0).values().stream().findFirst().get());
+    }
+
+
+    /**
      * Test validating list of scac codes
      */
     @Test
@@ -170,7 +273,7 @@ public class OSProcessServiceTest {
             }
         };
         MetaData metaData = Deencapsulation.invoke(osProcessService,
-                "buildStagingMetaData",
+                "createMetaDataByScac",
                 new Class[]{String.class},
                 scac);
         assertEquals(uuid, metaData.getWorkflowId());
@@ -183,10 +286,12 @@ public class OSProcessServiceTest {
     @Test
     public void testValidStartStagingProcess() throws Exception {
         String scac = "SCAC";
+        String topic = "ARN";
         Deencapsulation.invoke(osProcessService,
-                "sendStagingMessage",
-                new Class[]{String.class},
-                scac);
+                "sendSnsMessageByScac",
+                new Class[]{String.class, String.class},
+                scac, topic);
+
 
         new Verifications() {{
             snsClient.sendMessage(anyString, anyString);
@@ -205,10 +310,12 @@ public class OSProcessServiceTest {
             }
         };
         String scac = "SCAC";
+        String topic = "ARN";
         Deencapsulation.invoke(osProcessService,
-                "sendStagingMessage",
-                new Class[]{String.class},
-                scac);
+                "sendSnsMessageByScac",
+                new Class[]{String.class, String.class},
+                scac, topic);
+
     }
 
     /**
@@ -223,8 +330,10 @@ public class OSProcessServiceTest {
             }
         };
         String scac = "SCAC";
+        String topic = "ARN";
         Deencapsulation.invoke(osProcessService,
-                "sendStagingMessage",
-                new Class[]{String.class},
-                scac);
+                "sendSnsMessageByScac",
+                new Class[]{String.class, String.class},
+                scac, topic);
+
     }}
