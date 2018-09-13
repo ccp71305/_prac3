@@ -193,6 +193,8 @@ public class BookingService {
 
         Booking booking = context.getBooking();
     	if (booking.isEquivalent(contract)) {
+    		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {}", contract.getBookingStateValue(),
+	                booking.getBookingId(), booking.calcState());
     		return ignore(to, booking);
     	}
     	else {
