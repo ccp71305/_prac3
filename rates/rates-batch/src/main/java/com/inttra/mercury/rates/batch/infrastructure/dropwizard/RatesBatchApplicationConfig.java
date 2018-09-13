@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.batch.infrastructure.dropwizard;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueueConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import lombok.Builder;
@@ -17,6 +18,10 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration {
     @Valid
     @NotNull
     private DynamoDbOptions dynamoDbOptions;
+
+    @Valid
+    @NotNull
+    private FileStorageConfig fileStorageConfig;
 
     @Valid
     @NotNull

@@ -64,6 +64,9 @@ dynamoBackpressureQueueConfig:
 dynamoDbOptions:
   tablesPrefix: inttra2_prod_rates_
 
+fileStorageConfig:
+  bucket: inttra2-pr-rates-workspace
+  logPath: rates/logs/ingestion
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

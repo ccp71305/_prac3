@@ -3,59 +3,88 @@ package com.inttra.mercury.rates.batch.application;
 import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.batch.infrastructure.InformationLogger;
 import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
+import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
+import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
-import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.rates.batch.infrastructure.logging.InformationLoggerFactory;
+import com.inttra.mercury.rates.batch.infrastructure.logging.S3InformationLogger;
 
 import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-@Slf4j
 @Singleton
 public class RatesFileDispatcher implements MessagesHandler {
     private final RatesFileProcessor ratesFileProcessor;
+    private final FileStorageConfig fileStorageConfig;
     private final ObjectMapper mapper;
+    private final InformationLoggerFactory loggerFactory;
+
+    private static final String PICKUP_FILE_NAME_KEY = "pickupFileName";
+    private static final String S3_PATH_DELIMITER = "/";
+    private final Clock clock;
+    private static final DateTimeFormatter UTC_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
 
     @Inject
-    public RatesFileDispatcher(ObjectMapper mapper, RatesFileProcessor ratesFileProcessor) {
+    public RatesFileDispatcher(RatesFileProcessor ratesFileProcessor, RatesBatchApplicationConfig config,
+                               ObjectMapper mapper, Clock clock, InformationLoggerFactory loggerFactory) {
+        this.loggerFactory = loggerFactory;
+        this.fileStorageConfig = config.getFileStorageConfig();
         this.mapper = mapper;
+        this.clock = clock;
         this.ratesFileProcessor = ratesFileProcessor;
     }
 
     @Timed
     @Override
     public void onMessagesPolled(MessageQueue queue, List<Message> messages) {
+        String processDate = LocalDateTime.now(clock).format(UTC_DATE_FORMATTER);
+        String logPath = fileStorageConfig.getLogPath() + S3_PATH_DELIMITER + processDate;
+        InformationLogger informationLogger = loggerFactory.getS3InformationLogger(fileStorageConfig.getBucket(), logPath);
+
         if (messages != null && !messages.isEmpty()) {
-            log.info("Received messages for file processing: " + messages.size());
+            informationLogger.addInfoLog("Received messages for file processing: " + messages.size());
+
             for (Message message : messages) {
                 try {
+                    informationLogger.addDebugLog("Message for processing: " + message);
                     MetaData metaData = getMetaData(message);
-                    if (metaData.getProjections() == null) {
-                        log.error("No Projections found in Metadata");
+                    informationLogger.addInfoLog("MetaData extracted: " + metaData);
+
+                    if (metaData.getProjections() == null || metaData.getProjections().isEmpty()) {
+                        informationLogger.addErrorLog("No Projections found in Metadata");
                         throw new IllegalArgumentException("No Projections found in Metadata");
                     }
+                    informationLogger.addDebugLog("Projections in metadata: "
+                            + Joiner.on(", ").withKeyValueSeparator(" - ").join(metaData.getProjections()));
 
-                    log.info("MetaData received: " + metaData);
+                    FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
+                    informationLogger.addInfoLog("Started item processing: " + fileStorageItem);
+                    ratesFileProcessor.process(fileStorageItem, informationLogger);
 
-                    handleMetaData(metaData);
+                    informationLogger.addDebugLog("Sending acknowledge to queue");
                     queue.ack(message.getReceiptHandle());
+
+                    String pickupFileName = metaData.getProjections().get(PICKUP_FILE_NAME_KEY);
+                    loggerFactory.getS3InformationLoggerWithFileName((S3InformationLogger) informationLogger, pickupFileName)
+                            .save();
                 } catch (Exception ex) {
-                    log.error("Error while processing message " + message, ex);
+                    informationLogger.addErrorLog("Error while processing message " + message, ex);
                 }
             }
         } else {
-            log.debug("Polled 0 messages. File pickup queue is empty.");
+            informationLogger.addDebugLog("Polled 0 messages. File pickup queue is empty.");
         }
-    }
-
-    private void handleMetaData(MetaData metaData) {
-        FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
-        log.info("Started processing item: {}", fileStorageItem);
-        ratesFileProcessor.process(fileStorageItem);
     }
 
     private MetaData getMetaData(Message message) throws IOException {
