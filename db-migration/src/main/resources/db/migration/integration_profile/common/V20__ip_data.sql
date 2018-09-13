@@ -11,14 +11,6 @@
 INSERT INTO `Context` (`code`,`moduleCode`,`description`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
 VALUES ('publishRate','Rates','publishRate','2018-08-16 12:00:00','Admin','2018-08-16 12:00:00','Admin');
 
-INSERT INTO `Format` (`Id`,`code`,`format`,`directionCode`,`envelopeCode`,`contextCode`,`description`,`inttraVersion`,
-`envelopeVersion`,`grouped`,`active`,
-`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`, `archiveFormatType`) values 
-(128,'RATES','RATES','inbound',
-'CSV','publishRate','Rates','1','1',0,1,
-'2018-08-16 12:00:00','Admin','2018-08-16 12:00:00','Admin', 'Rates_v1');
-
-
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;

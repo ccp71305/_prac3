@@ -78,8 +78,6 @@
         </PortOfDischarge>
         <!--Optional:-->
         <TransitTimeInDays>21</TransitTimeInDays>
-        <BaseRate>2000</BaseRate>
-        <BaseRateCurrency>USD</BaseRateCurrency>
         <!--Optional:-->
         <Charges>
             <Item>
@@ -112,8 +110,6 @@
         <ReeferDryUseIndicator>false</ReeferDryUseIndicator>
         <!--Optional:-->
 
-        <IsTransshipmentAllowed>false</IsTransshipmentAllowed>
-        <RateBasis>PerContainer</RateBasis>
         <CalculationType>Fixed</CalculationType>
         <!--Optional:-->
         <Comments>string</Comments>

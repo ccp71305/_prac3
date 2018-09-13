@@ -24,6 +24,12 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     @Valid
     private Map<String, String> surroundingPortMapping;
 
+    @Valid
+    private S3Config s3Config;
+
+    @Valid
+    private SNSConfig snsConfig;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;
@@ -62,5 +68,23 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     public void setSurroundingPortMapping(Map<String, String> surroundingPortMapping) {
         this.surroundingPortMapping = surroundingPortMapping;
+    }
+
+    @JsonProperty("s3Config")
+    public S3Config getS3Config() {
+        return s3Config;
+    }
+
+    public void setS3Config(S3Config s3Config) {
+        this.s3Config = s3Config;
+    }
+
+    @JsonProperty("snsConfig")
+    public SNSConfig getSNSConfig() {
+        return snsConfig;
+    }
+
+    public void setSNSConfig(SNSConfig snsConfig) {
+        this.snsConfig = snsConfig;
     }
 }

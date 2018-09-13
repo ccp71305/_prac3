@@ -1,0 +1,9 @@
+{
+"groupSenderEDIId": "INTTRA",
+"inttraVersion": "2.0",
+"groupReceiverEDIId": "CA2000",
+"receiverEDIId": "CA2000",
+"envelopeVersion": "D99B",
+"interchangeControlNumberBase": "2b53714b214013",
+"senderEDIId": "INTTRA"
+}

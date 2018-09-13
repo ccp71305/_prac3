@@ -1,0 +1,278 @@
+package com.inttra.mercury.booking.validation;
+
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.AbstractIntegrationTest;
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.ConditionOperator;
+import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.service.BookingDisposition;
+import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.util.CollectionSupport;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest {
+	
+	private static final Logger logger = LoggerFactory.getLogger(OptionalValidationsIntegrationTest.class);
+
+	private void createRuleIfNecessary(String ruleName) throws Exception {
+
+		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
+		
+		ConfigurationService configService = getInstance(ConfigurationService.class);
+		
+		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
+				.stream()
+				.filter(x -> x.getRuleName().equals(ruleName))
+				.findFirst();
+
+		if (!rule.isPresent()) {
+			
+			configService.createCarrierRule(admin, 
+					"888999", 
+					ruleName,
+					CollectionSupport.list(
+							Condition.builder()
+							.target(ConditionTarget.CHANNEL)
+							.operator(ConditionOperator.IN)
+							.value(String.valueOf(Channel.WEB))
+							.build(),
+							Condition.builder()
+							.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
+							.operator(ConditionOperator.IN)
+							.value("1844")
+							.value("1845")
+							.build()));
+		}
+		
+	}	
+	
+	private void deleteRuleIfNecessary(String ruleName) throws Exception {
+		
+		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
+		
+		ConfigurationService configService = getInstance(ConfigurationService.class);
+		
+		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
+				.stream()
+				.filter(x -> x.getRuleName().equals(ruleName))
+				.findFirst();
+
+		if (rule.isPresent()) {
+			configService.deleteCarrierRule(admin, "888999", rule.get().getRuleId());
+		}
+		
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithContractOrTariffNumberRequiredValid() throws Exception {
+		testAmendValid("contractOrTariffNumberRequired");
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithContractOrTariffNumberRequiredInvalid() throws Exception {
+		testAmendInvalid("contractOrTariffNumberRequired", (amend) -> { if (amend.getReferences() != null) { amend.getReferences().forEach(y -> y.setReferenceValue(null)); } } );
+	}
+
+	@Test(groups = {"integration"})
+	public void testAmendWithHsCodeRequiredValid() throws Exception {
+		testAmendValid("hsCodeRequired");
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithHsCodeRequiredInvalid() throws Exception {
+		testAmendInvalid("hsCodeRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+	}
+
+	@Test(groups = {"integration"})
+	public void testAmendWithCargoWeightRequiredValid() throws Exception {
+		testAmendValid("cargoWeightRequired");
+	}
+	
+	@Test(groups = {"integration"})
+	public void testAmendWithCargoWeightRequiredInvalid() throws Exception {
+		testAmendInvalid("cargoWeightRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private void testAmendInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
+		
+		try {
+			
+			createRuleIfNecessary(ruleName);
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+			BookingService bookingService = getInstance(BookingService.class);
+
+			// valid request; rule is triggered and passes as each cargo line has a weight
+			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
+
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			Assert.assertNotNull(res0);
+			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+
+			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+			bookingService.confirm(booker, confirm, Channel.EDI, null);
+			
+			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+			fn.accept(amend2);
+
+			try {
+				bookingService.amend(booker, amend2, Channel.WEB, null);
+				Assert.fail(String.format("Expected validation error for %s", ruleName));
+			}
+			catch (BookingValidationException e) {
+				List<ValidationError> errors = e.getErrors();
+				Assert.assertNotNull(errors);
+				Assert.assertTrue(errors.size() > 0);
+			}
+
+		}
+		finally {
+			
+			deleteRuleIfNecessary(ruleName);
+		}
+
+
+	}
+
+	private void testAmendValid(String ruleName) throws Exception {
+		
+		try {
+			
+			createRuleIfNecessary(ruleName);
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+			BookingService bookingService = getInstance(BookingService.class);
+
+			// valid request; rule is triggered and passes as each cargo line has a weight
+			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
+
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			Assert.assertNotNull(res0);
+			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+
+			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+			bookingService.confirm(booker, confirm, Channel.EDI, null);
+			
+			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
+
+			BookingResult res2 = bookingService.amend(booker, amend2, Channel.WEB, null);
+			Assert.assertNotNull(res2);
+			Assert.assertEquals(res2.getDisposition(), BookingDisposition.APPLIED);
+			
+		}
+		finally {
+			
+			deleteRuleIfNecessary(ruleName);
+		}
+
+
+	}
+	
+	@Test(groups = {"integration"})
+	public void testRequestWithCargoWeightRequired() throws Exception {
+		testRequestValidAndInvalid("cargoWeightRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
+	}		
+
+	@Test(groups = {"integration"})
+	public void testRequestWithHsCodeRequired() throws Exception {
+		testRequestValidAndInvalid("hsCodeRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+	}
+	
+	@Test(groups = {"integration"})
+	public void testRequestWithFullPickUpDateTimeRequiredWithShipFromInvalid() throws Exception {
+		testRequestValidAndInvalid("fullPickUpDateTimeRequiredWithShipFrom", 
+				req -> req.getEquipments()
+				.forEach(x -> x.getHaulage().getPoints().forEach(y -> { if (y.isShipFrom()) { y.setDates(null); }})));
+	}
+
+	@Test(groups = {"integration"})
+	public void testRequestWithEmptyPositioningDateRequiredWithShipFromInvalid() throws Exception {
+		testRequestValidAndInvalid("emptyPositioningDateRequiredWithShipFrom", 
+				req -> req.getEquipments()
+				.forEach(x -> x.getHaulage().getPoints().forEach(y -> { if (y.isShipFrom()) { y.setDates(null); }})));
+	}
+
+	@Test(groups = {"integration"})
+	public void testRequestWithBookingOfficeRequired() throws Exception {
+		testRequestValidAndInvalid("bookingOfficeRequired", 
+				req -> req.getTransactionLocations().removeIf(x -> x.getLocationType() == LocationType.BookingOffice));
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
+		
+		try {
+			
+			createRuleIfNecessary(ruleName);
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999999);
+
+			BookingService bookingService = getInstance(BookingService.class);
+
+			// valid request; rule is triggered and passes 
+			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			Assert.assertNotNull(res0);
+			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+
+			// invalid request; use the supplied function to
+			// deform the request so that the rule is triggered and fails.  
+			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			fn.accept(req1);
+
+			try {
+				bookingService.request(booker, req1, Channel.WEB, null);
+				Assert.fail();
+			}
+			catch (BookingValidationException e) {
+				logger.info(String.format("Received expected error(s) %s", e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
+				List<ValidationError> errors = e.getErrors();
+				Assert.assertNotNull(errors);
+				Assert.assertFalse(errors.isEmpty());
+			}
+
+		}
+		finally {
+			
+			deleteRuleIfNecessary(ruleName);
+		}
+ 
+	}
+
+}

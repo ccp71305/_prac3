@@ -27,7 +27,7 @@ public class ContainerTypeValidator implements Validator<String, ContainerType> 
         Optional<ContainerType> containerType = containerTypeClient.getContainerType(value);
 
 
-        return containerType.map(Result::success).
-                orElse(Result.failure("Cannot resolve container type: " + value));
+        return containerType.map(Result::success)
+                .orElse(Result.failure("Cannot resolve container type: " + value));
     }
 }

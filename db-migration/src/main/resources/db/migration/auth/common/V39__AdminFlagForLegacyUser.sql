@@ -1,0 +1,1 @@
+ALTER TABLE LEGACY_USERS ADD COLUMN ADMIN boolean default false;

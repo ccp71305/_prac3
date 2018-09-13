@@ -18,8 +18,10 @@ import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 
@@ -45,10 +47,20 @@ public class RateSearchResource {
             @Context SecurityContext securityContext,
             @NotNull @QueryParam("origin") String originUnloc,
             @NotNull @QueryParam("destination") String destinationUnloc,
-            @UnwrapValidatedValue @NotNull @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
-            @UnwrapValidatedValue @NotNull @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
+            @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
+            @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
+        if (effectiveFrom == null || effectiveUntil == null) {
+            throw new WebApplicationException("effectiveFrom and effectiveUntil are required in format e.g. 2018-09-20",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (effectiveFrom.get().isAfter(effectiveUntil.get())) {
+            throw new WebApplicationException("effectiveFrom should be before or equal effectiveUntil",
+                    Response.Status.BAD_REQUEST);
+        }
+
         RateOwnerContext context = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-        List<CanonicalRate> rates = rateSearchService.search(context, originUnloc, destinationUnloc, effectiveFrom.get(), effectiveUntil.get());
+        List<CanonicalRate> rates = rateSearchService.search(context, originUnloc, destinationUnloc,
+                effectiveFrom.get(), effectiveUntil.get());
         return RatesSearchResponse.builder()
                 .rates(rates)
                 .build();

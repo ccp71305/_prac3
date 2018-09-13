@@ -26,6 +26,7 @@ public class PTUIUserMgmtService {
 
     public static final String LEGACY_ROLE_TYPE = "legacy";
     public static final String PTUI_STATUS_SUCCESS = "OK";
+    public static final String APPLICATION_JSON_CHARSET_UTF_8 = "application/json; charset=UTF-8";
     private AuthServiceConfig authServiceConfig;
     private Client jerseyClient;
     private String accessToken;
@@ -93,8 +94,8 @@ public class PTUIUserMgmtService {
         Gson gson = new Gson();
 
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_CREATE_USER_SERVICE_URL).request();
-        Entity requestEntity = Entity.entity(gson.toJson(ptuiRequest), MediaType.APPLICATION_JSON);
-        Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(MediaType.APPLICATION_JSON).put(requestEntity);
+        Entity requestEntity = Entity.entity(gson.toJson(ptuiRequest), APPLICATION_JSON_CHARSET_UTF_8);
+        Response response = invocationBuilder.cookie("TOKEN", accessToken).accept(APPLICATION_JSON_CHARSET_UTF_8).put(requestEntity);
 
         if (!(response.getStatus() == 200)) {
             int responseStatus = response.getStatus();

@@ -1,0 +1,14 @@
+{
+  "workflowId": "1ad75914-4aad-4d97-875a-1bb00a0469ed",
+  "rootWorkflowId": "1ad75914-4aad-4d97-875a-1bb00a0469ed",
+  "parentWorkflowId": "1ad75914-4aad-4d97-875a-1bb00a0469ed",
+  "bucket": "inttra-dev-workspace",
+  "fileName": "1ad75914-4aad-4d97-875a-1bb00a0469ed/fa6f81bd-a141-431e-aed8-9f8c55b90ff1",
+  "component": "booking",
+  "timestamp": "2018-08-30 02:40:13.56",
+  "projections": {
+    "targetId": "8",
+    "contextCode": "requestBooking",
+    "targetType": "IntegrationProfileFormat"
+  }
+}

@@ -1,15 +1,22 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import javax.inject.Inject;
-import org.apache.http.MethodNotSupportedException;
 
+import com.inttra.mercury.booking.util.Json;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+
+@Slf4j
 public class EnrichmentService {
 
     private PartyEnrichment partyEnrichment;
@@ -26,6 +33,50 @@ public class EnrichmentService {
         this.partyEnrichment = partyEnrichment;
         this.packageEnrichment = packageEnrichment;
         this.equipmentEnrichment = equipmentEnrichment;
+    }
+
+
+    public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes,
+                           Integer networkParticipantId, boolean convertContainerCodes,
+                           TransactionParty carrier) {
+        return enrich(contract, enrichedAttributes, networkParticipantId, convertContainerCodes, true, true, carrier);
+    }
+
+
+    public Contract enrich(Contract contract, EnrichedAttributes enrichedAttributes,
+                           Integer networkParticipantId, boolean convertContainerCodes,
+                           boolean resolvePartyAlias, boolean resolveLocationAlias,
+                           TransactionParty carrier) {
+        Contract copyOfContract = Json.fromJsonString(Json.toJsonString(contract), contract.getClass());
+
+        // enrichment for party
+        this.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId,
+            convertContainerCodes, resolvePartyAlias, resolveLocationAlias);
+
+        if (carrier != null) {
+            replaceWithOriginalCarrier(carrier, copyOfContract);
+        }
+
+        log.info("enrichment completed for participantId : {} ", networkParticipantId);
+        return copyOfContract;
+    }
+
+    /**
+     * For brand swap to replace outbound carrier with the proper carrier from history
+     */
+    private void replaceWithOriginalCarrier(TransactionParty carrier, Contract copyOfContract) {
+        List<TransactionParty> parties = copyOfContract.getTransactionParties();
+        if (parties != null) {
+            for (int i=0; i<parties.size(); i++) {
+                TransactionParty curr = parties.get(i);
+                if (curr.getPartyRole().equals(PartyRole.Carrier.name())
+                    && !curr.getPartyId().equals(carrier.getPartyId())) {
+
+                    parties.set(i, carrier);
+                    return;
+                }
+            }
+        }
     }
 
     public void contractEnrichment(Contract contract,

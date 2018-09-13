@@ -94,7 +94,7 @@ public class BookingLocatorTest {
         Mockito.verify(input).getInttraReference();
         Mockito.verify(input).getBookingStateValue();
         Mockito.verify(input).getCarrierReferenceNumber();
-        Mockito.verify(input).getOriginalCarrierReferenceNumber();
+        Mockito.verify(input).calcCarrierSourceBookingNumber();
         Mockito.verify(input).isSplit();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(
@@ -114,7 +114,7 @@ public class BookingLocatorTest {
 
         ConfirmPendingMessage input = Mockito.mock(ConfirmPendingMessage.class);
         Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        Mockito.when(input.getOriginalCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
+        Mockito.when(input.calcCarrierSourceBookingNumber()).thenReturn(originalCarrierReferenceNumber);
         Mockito.when(input.isSplit()).thenReturn(true);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookingStateValue()).thenReturn(BookingState.CONFIRM);
@@ -135,7 +135,7 @@ public class BookingLocatorTest {
         Mockito.verify(input).getInttraReference();
         Mockito.verify(input).getBookingStateValue();
         Mockito.verify(input).getCarrierReferenceNumber();
-        Mockito.verify(input).getOriginalCarrierReferenceNumber();
+        Mockito.verify(input).calcCarrierSourceBookingNumber();
         Mockito.verify(input).isSplit();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(
@@ -174,7 +174,7 @@ public class BookingLocatorTest {
         Mockito.verify(confirmContract).getInttraReference();
         Mockito.verify(confirmContract).getBookingStateValue();
         Mockito.verify(confirmContract).getCarrierReferenceNumber();
-        Mockito.verify(confirmContract).getOriginalCarrierReferenceNumber();
+        Mockito.verify(confirmContract).calcCarrierSourceBookingNumber();
         Mockito.verify(confirmContract).isSplit();
         Mockito.verify(bookingDetailDao)
             .findByCarrierIdAndCarrierReferenceNumber(

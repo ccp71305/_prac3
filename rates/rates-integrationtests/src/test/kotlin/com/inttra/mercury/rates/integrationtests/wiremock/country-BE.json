@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1863",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1863,
+      "standardName": "BELGIUM",
+      "identifiers": [
+        {
+          "id": 5551,
+          "type": "ISOAlpha2",
+          "value": "BE",
+          "effectiveFromUtc": "2017-08-15 16:02:39",
+          "createdDateUtc": "2017-08-15 20:02:40",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:40",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5552,
+          "type": "ISOAlpha3",
+          "value": "BEL",
+          "effectiveFromUtc": "2017-08-15 16:02:39",
+          "createdDateUtc": "2017-08-15 20:02:41",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:41",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5553,
+          "type": "ISONumericUNM49",
+          "value": "056",
+          "effectiveFromUtc": "2017-08-15 16:02:39",
+          "createdDateUtc": "2017-08-15 20:02:42",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:42",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:02:39",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:02:40",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:02:40",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

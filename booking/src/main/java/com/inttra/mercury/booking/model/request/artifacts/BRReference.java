@@ -26,7 +26,6 @@ public class BRReference implements TransactionReference {
     @DynamoDBTypeConvertedEnum 
     private BRReferenceType referenceType;
 
-    @Size(max = 35, message = ERROR_999990)
     private String referenceValue;
 
     private DateFormat dateFormat;

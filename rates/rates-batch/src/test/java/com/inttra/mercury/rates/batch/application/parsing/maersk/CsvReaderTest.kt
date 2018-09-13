@@ -46,7 +46,7 @@ class CsvReaderTest {
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;60 USD;120 USD;120 USD;120 USD;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;230 MAD;860 MAD;860 MAD;860 MAD;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;9 MAD;34 MAD;34 MAD;34 MAD;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM""""
-        val reader = com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReader(csv)
+        val reader = CsvReader(csv)
 
         //when
         val rates = readAllRates(reader)
@@ -1118,11 +1118,10 @@ class CsvReaderTest {
         }]"""
     }
 
-    private fun readAllRates(reader: com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReader): List<com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate> {
-        val rates = ArrayList<com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate>()
-        while (true) {
-            val rate = reader.readUnresolvedRate() ?: break
-            rates.add(rate)
+    private fun readAllRates(reader: CsvReader): List<UnresolvedRate> {
+        val rates = ArrayList<UnresolvedRate>()
+        while (reader.hasNext()) {
+            rates.add(reader.next())
         }
         return rates
     }

@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeSe
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
@@ -72,6 +73,9 @@ public class ScheduleServiceTest {
     @Mocked
     private final EnrichmentService enrichmentService;
 
+    @Mocked
+    private S3Service s3Service;
+
     public ScheduleServiceTest() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -80,7 +84,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
         networkParticipantClient = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService);
+        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, s3Service, scheduleServiceMockUp.getConfig());
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
@@ -425,4 +429,5 @@ public class ScheduleServiceTest {
         Assert.assertEquals("Expected to find scac1001 in defined map result", "SCAC1001", result.
                 get(0).getScac());
     }
+
 }

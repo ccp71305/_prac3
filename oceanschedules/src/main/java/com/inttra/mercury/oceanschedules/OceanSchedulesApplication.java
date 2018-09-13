@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules;
 
 import com.google.common.collect.Lists;
+import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -8,7 +9,7 @@ import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.ServiceExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.UnrecognizedPropertyExceptionMapper;
-import com.inttra.mercury.oceanschedules.module.SNSModule;
+import com.inttra.mercury.oceanschedules.module.OceanschedulesModule;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
@@ -20,9 +21,12 @@ import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
+import io.dropwizard.setup.Environment;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiFunction;
 import javax.ws.rs.ext.ExceptionMapper;
 
 /**
@@ -62,13 +66,18 @@ public class OceanSchedulesApplication {
         InttraServer<OceanSchedulesConfig> server = InttraServer.<OceanSchedulesConfig>builder()
                 .configurationClass(OceanSchedulesConfig.class)
                 .resources(resourceList)
-                .guiceModules(new ArrayList<>(Arrays.asList(new SNSModule())))
-                .moduleGenerator(
-                        (c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
-                )
+                .moduleGenerators(getModuleGenerators(myBatisMapperClasses))
                 .exceptionMappers(exceptionMappers)
                 .build();
 
         server.run(args);
     }
+
+    private static List<BiFunction<? super OceanSchedulesConfig, Environment, Module>> getModuleGenerators(List<Class<?>> myBatisMapperClasses) {
+        List<BiFunction<? super OceanSchedulesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
+        moduleGenerators.add((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)));
+        moduleGenerators.add((c, e) -> (new OceanschedulesModule(c, e)));
+        return moduleGenerators;
+    }
+
 }

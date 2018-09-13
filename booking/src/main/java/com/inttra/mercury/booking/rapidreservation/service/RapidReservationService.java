@@ -16,6 +16,7 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,44 +38,32 @@ public class RapidReservationService {
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
-        // Validate Ranges
-        validateRangeList(Arrays.asList(requestConfiguration.getRange1(), requestConfiguration.getRange2())
-            .stream().filter(Objects::nonNull).collect(Collectors.toList()));
-
-        // check for existing range.
-        List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(requestConfiguration.getInttraCompanyId(), null);
-        if (existingList != null && !existingList.isEmpty()) {
-            // check for duplicates.
-            existingList.forEach(existingRR -> {
-                if (existingRR.getName().equals(requestConfiguration.getName())) {
-                    throw new IllegalArgumentException("Rapid reservation name needs to be unique for a given carrier.");
-                }
-
-                String existingPattern = String.format("%s_%s", Strings.nullToEmpty(existingRR.getPrefix()), Strings.nullToEmpty(existingRR.getSuffix()));
-                String requestPattern = String.format("%s_%s", Strings.nullToEmpty(requestConfiguration.getPrefix()), Strings.nullToEmpty(requestConfiguration.getSuffix()));
-                Map<String, Long> groupedRangeValue = Arrays.asList(existingRR.getRange1(), existingRR.getRange2(), requestConfiguration.getRange1(), requestConfiguration.getRange2())
-                    .stream().filter(Objects::nonNull).map(range -> range.getStartingValue().toString() + "_" + range.getEndingValue().toString())
-                    .collect(groupingBy(Function.identity(), Collectors.counting()));
-                if (existingPattern.equals(requestPattern) && groupedRangeValue.values().stream().anyMatch(x -> x > 1)) {
-                    throw new IllegalArgumentException("Range already present in the system.");
-                }
-            });
-        }
+        validateRapidReservation(requestConfiguration, true);
         requestConfiguration.setAudit(new Audit(actor));
         return rapidReservationDao.save(requestConfiguration);
     }
 
     public RapidReservation addRange(InttraPrincipal actor, String inttraCompanyId, String name, Range range) {
-        // Validation Range
-        validateRangeList(Arrays.asList(range));
         RapidReservation rrConfig = rapidReservationDao.findByInttraCompanyId_Name(inttraCompanyId, name).orElse(null);
         if(rrConfig == null) {
             throw  new IllegalArgumentException(String.format("Rapid reservation not found for inttraCompanyId: %s ; name: %s", inttraCompanyId, name));
         }
         else {
-            rrConfig.setRange1(rrConfig.getRange2());
-            rrConfig.setRange2(range);
+            if(rrConfig.getRange2() == null) {
+                rrConfig.setRange2(range);
+            }
+            else {
+                rrConfig.setRange1(rrConfig.getRange2());
+                rrConfig.setRange2(range);
 
+                // if the number is not in Range1 (Previously Range2), reset it null.
+                if(rrConfig.getLastUsedValue() != null && !isNumberInRange(rrConfig.getLastUsedValue(), rrConfig.getRange1())) {
+                    rrConfig.setLastUsedValue(null);
+                }
+            }
+
+            // Validate RR
+            validateRapidReservation(rrConfig, false);
             if(rrConfig.getAudit() != null) {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
@@ -143,29 +132,41 @@ public class RapidReservationService {
     private String getNextCarrierReferenceNumber(RapidReservation rapidReservation) {
         String nextCarrierReferenceNumber = "";
         Long nextNumber = null;
-        if (rapidReservation.getLastUsedValue() == null) {
-            if (rapidReservation.getRange1() != null) {
-                nextNumber = rapidReservation.getRange1().getStartingValue();
+		Long lastUsedValue = rapidReservation.getLastUsedValue();
+		Range range1 = rapidReservation.getRange1();
+		Range range2 = rapidReservation.getRange2();
+		if (lastUsedValue == null) {
+            if (range1 != null) {
+                nextNumber = range1.getStartingValue();
             }
-            else if (rapidReservation.getRange2() != null) {
-                nextNumber = rapidReservation.getRange2().getStartingValue();
+            else if (range2 != null) {
+                nextNumber = range2.getStartingValue();
             }
         }
         else {
             // check for Range 1
-            if (isNumberInRange(rapidReservation.getLastUsedValue(), rapidReservation.getRange1())) {
+            if (isNumberInRange(lastUsedValue, range1)) {
                 // Last used number was in Range1
-                if (isNumberInRange(rapidReservation.getLastUsedValue() + 1, rapidReservation.getRange1())) {
-                    nextNumber = rapidReservation.getLastUsedValue() + 1;
+                if (isNumberInRange(lastUsedValue + 1, range1)) {
+                    nextNumber = lastUsedValue + 1;
                 }
                 else {
-                    nextNumber = rapidReservation.getRange2() != null ? rapidReservation.getRange2().getStartingValue() : null;
+                    nextNumber = range2 != null ? range2.getStartingValue() : null;
                 }
             }
-            else if (isNumberInRange(rapidReservation.getLastUsedValue(), rapidReservation.getRange2())) {
+            else if (isNumberInRange(lastUsedValue, range2)) {
                 // Last used number was in Range 2
-                if(isNumberInRange(rapidReservation.getLastUsedValue() + 1, rapidReservation.getRange2())) {
-                    nextNumber = rapidReservation.getLastUsedValue() + 1;
+                if(isNumberInRange(lastUsedValue + 1, range2)) {
+                    nextNumber = lastUsedValue + 1;
+                }
+            }
+            else {
+            	// last used is in neither known range, fall back to range1 if present or range 2
+                if (range1 != null) {
+                    nextNumber = range1.getStartingValue();
+                }
+                else if (range2 != null) {
+                    nextNumber = range2.getStartingValue();
                 }
             }
         }
@@ -181,19 +182,35 @@ public class RapidReservationService {
         return nextCarrierReferenceNumber;
     }
 
-    private Long getNextNumber(Range range, Long lastUsedValue){
-        if(range != null) {
-            Long nextNumber = lastUsedValue == null ? range.getStartingValue() : lastUsedValue + 1;
-            // check if number is in range
-            if(range.getStartingValue() <= nextNumber && nextNumber <= range.getEndingValue()) {
-                return nextNumber;
-            }
-        }
-        return null;
-    }
-
     private boolean isNumberInRange(Long number, Range range) {
         return range.getStartingValue() <= number && number <= range.getEndingValue();
+    }
+
+    private void validateRapidReservation(RapidReservation sourceRR, boolean create) {
+
+        validateRangeList(Arrays.asList(sourceRR.getRange1(), sourceRR.getRange2())
+                .stream().filter(Objects::nonNull).collect(Collectors.toList()));
+
+        // get for existing range.
+        List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(sourceRR.getInttraCompanyId(), null);
+        String sourcePattern = String.format("%s_%s", Strings.nullToEmpty(sourceRR.getPrefix()), Strings.nullToEmpty(sourceRR.getSuffix()));
+        if (existingList != null && !existingList.isEmpty()) {
+            // Exclude current reservation for duplication check during update.
+            existingList = create ? existingList : existingList.stream().filter(rr -> !rr.getName().equals(sourceRR.getName())).collect(Collectors.toList());
+
+            // check for duplicates.
+            existingList.forEach(existingRR -> {
+                if (create && existingRR.getName().equals(sourceRR.getName())) {
+                    throw new IllegalArgumentException("Rapid reservation name needs to be unique for a given carrier.");
+                }
+
+                String existingPattern = String.format("%s_%s", Strings.nullToEmpty(existingRR.getPrefix()), Strings.nullToEmpty(existingRR.getSuffix()));
+                List<Range> rangeList =  Arrays.asList(existingRR.getRange1(), existingRR.getRange2(), sourceRR.getRange1(), sourceRR.getRange2());
+                if (existingPattern.equals(sourcePattern) && rangeOverlapExists(rangeList)) {
+                    throw new IllegalArgumentException("Range overlap exists.");
+                }
+            });
+        }
     }
 
     private void validateRangeList(List<Range> rangeList) {
@@ -217,14 +234,12 @@ public class RapidReservationService {
             }
         });
 
-        Map<String, Long> groupedRangeValueMap = rangeList.stream().map(range -> range.getStartingValue().toString() + "_" + range.getEndingValue().toString())
-            .collect(groupingBy(Function.identity(), Collectors.counting()));
-        if(groupedRangeValueMap.values().stream().anyMatch(x -> x > 1)){
-            throw new IllegalArgumentException("Duplicate range found.");
-        }
-
         if(rangeList == null || rangeList.isEmpty()) {
             throw new IllegalArgumentException(String.format("Atleast one range should be provided"));
+        }
+
+        if(rangeOverlapExists(rangeList)) {
+            throw new IllegalArgumentException(String.format("Range overlap exists."));
         }
     }
 
@@ -239,5 +254,16 @@ public class RapidReservationService {
     private String supplementNextNumber(Long nextNumber, RapidReservation rrConfig) {
         return String.join("", Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
+    }
+
+    private boolean rangeOverlapExists(List<Range> rangeList) {
+        List<Range> sortedRangeList = rangeList.stream().filter(Objects::nonNull)
+            .sorted(Comparator.comparing(Range::getStartingValue)).collect(Collectors.toList());
+        for (int i = 1; i < sortedRangeList.size(); i++) {
+            if (sortedRangeList.get(i - 1).getEndingValue() >= sortedRangeList.get(i).getStartingValue()) {
+               return true;
+            }
+        }
+        return false;
     }
 }

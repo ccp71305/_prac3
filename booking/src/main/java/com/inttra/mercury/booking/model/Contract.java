@@ -4,17 +4,10 @@ import java.util.Collections;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import lombok.Builder;
-
 
 public interface Contract {
 
@@ -66,11 +59,6 @@ public interface Contract {
     @JsonIgnore
     public Contact getTransactionContact();
     
-    @JsonIgnore
-    public default String getOriginalCarrierReferenceNumber() {
-    	return null;
-    }
-
     /**
      * If this message expresses transaction references, return them. Otherwise
      * return an empty list.
@@ -122,5 +110,12 @@ public interface Contract {
     public default boolean isSplit() {
     	return false;
     }
-
+    
+    /**
+     * If this message expresses a carrier source booking number, return it.
+     * Otherwise return null.
+     */
+    public default String calcCarrierSourceBookingNumber() {
+    	return null;
+    }
 }

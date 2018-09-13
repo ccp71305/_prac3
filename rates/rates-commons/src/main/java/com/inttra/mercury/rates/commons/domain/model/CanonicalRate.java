@@ -1,13 +1,17 @@
 package com.inttra.mercury.rates.commons.domain.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
+import com.inttra.mercury.rates.commons.infrastructure.repository.IRateKeyFactory;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,14 +19,16 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
 @Data
-@Builder
+@Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBTable(tableName = "rate")
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CanonicalRate implements RateOwnerSpecific {
 
     private String carrierRateId;
@@ -58,7 +64,12 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private Integer transitTimeInDays;
 
-    private Integer amountOfTransshipments;
+    private List<CanonicalLocation> transshipments;
+
+    @DynamoDBIgnore
+    public Integer getAmountOfTransshipments() {
+        return transshipments == null ? 0 : transshipments.size();
+    }
 
     @EnrichedOnOutbound
     private Money totalRate;
@@ -89,6 +100,8 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private List<String> rejectionReasons;
 
+    private Audit audit;
+
     /**
      * DynamoDB specific declarations below
      */
@@ -104,15 +117,36 @@ public class CanonicalRate implements RateOwnerSpecific {
     @DynamoDBVersionAttribute
     private Integer version;
 
+    @DynamoDBIgnore
+    @JsonIgnore
+    public boolean isValid() {
+        return effectiveFrom != null && effectiveUntil != null && !effectiveUntil.isBefore(effectiveFrom);
+    }
+
     public void onRateDataValidated(RateDataValidated validData) {
         rateOwner = RateOwner.fromParticipant(validData.getRateOwner());
         carrier = Carrier.fromParticipant(validData.getCarrier());
         origin = CanonicalLocation.fromGeography(validData.getOrigin());
         destination = CanonicalLocation.fromGeography(validData.getDestination());
         containerTypeDescription = validData.getContainerType().getShortDescription();
+        moveTypeDescription = validData.getMoveType().getDescription();
     }
 
     public void onRateRejected(List<String> reasons) {
         rejectionReasons = reasons;
+    }
+
+    public void assignKeys(IRateKeyFactory rateKeyFactory) {
+        hashKey = rateKeyFactory.createHashKey(this);
+        searchHashKey = rateKeyFactory.createSearchHashKey(this);
+        searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
+    }
+
+    public void updateAuditLog(UpdateLogItem auditItem) {
+        if (audit == null) {
+            audit = new Audit();
+            audit.setChangeLog(new ArrayList<>());
+        }
+        audit.getChangeLog().add(auditItem);
     }
 }

@@ -54,28 +54,28 @@ public class JsonSchemaTest {
 		
 	}
 
-	@Test(groups = { "canary" })
+	@Test
 	public void testDeserializeRequest() throws Exception {
 		for (String version : ALL_VERSIONS) {
 			TestSupport.getJsonResource(String.format("canary/%s/Request.json", version), BookingRequestContract.class);
 		}
 	}
 
-	@Test(groups = { "canary" })
+	@Test
 	public void testDeserializeConfirm() throws Exception {
 		for (String version : ALL_VERSIONS) {
 			TestSupport.getJsonResource(String.format("canary/%s/Confirm.json", version), ConfirmPendingMessage.class);
 		}
 	}
 
-	@Test(groups = { "canary" })
+	@Test
 	public void testDeserializePending() throws Exception {
 		for (String version : ALL_VERSIONS) {
 			TestSupport.getJsonResource(String.format("canary/%s/Pending.json", version), ConfirmPendingMessage.class);
 		}
 	}
 
-	@Test(groups = { "canary" })
+	@Test
 	public void testDeserializeDecline() throws Exception {
 		for (String version : ALL_VERSIONS) {
 			TestSupport.getJsonResource(String.format("canary/%s/Decline.json", version), ConfirmPendingMessage.class);

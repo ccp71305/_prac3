@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -11,12 +11,12 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class AliasProviderTest {
-    private AliasService aliasService;
+    private MaerskAliasService aliasService;
 
     @Before
     public void setUp() {
         Injector injector = Guice.createInjector(new AliasModule());
-        aliasService = injector.getInstance(AliasService.class);
+        aliasService = injector.getInstance(MaerskAliasService.class);
     }
 
     @Test
@@ -44,11 +44,11 @@ public class AliasProviderTest {
     public void shouldReturnIdForCompanyName() {
         //given
         //when
-        Optional<Integer> companyId = aliasService.getCompanyIdByName("Jas Forwarding");
+        Optional<Integer> companyId = aliasService.getCompanyIdByName("INTTRA");
 
         //then
         assertThat(companyId).isPresent();
-        assertThat(companyId.get()).isEqualTo(834286);
+        assertThat(companyId.get()).isEqualTo(1000);
     }
 
     @Test
@@ -94,12 +94,62 @@ public class AliasProviderTest {
     }
 
     @Test
-    public void shouldReturnEmptyUnlocCodeForLocation() {
+    public void shouldReturnEmptyUnlocCode() {
         //given
         //when
         Optional<String> unlocCode = aliasService.getUnlocCodeByAlias("LOCATION");
 
         //then
         assertThat(unlocCode).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnMoveTypeWhitespaceAgnostic() {
+        //given
+        //when
+        Optional<String> moveType = aliasService.getMoveType("  CY    /       CY");
+
+        //then
+        assertThat(moveType).hasValue("PORT_TO_PORT");
+    }
+
+    @Test
+    public void shouldReturnMoveTypeCaseInsensitive() {
+        //given
+        //when
+        Optional<String> moveType = aliasService.getMoveType("cy/Cy");
+
+        //then
+        assertThat(moveType).hasValue("PORT_TO_PORT");
+    }
+
+    @Test
+    public void shouldReturnEmptyMoveType() {
+        //given
+        //when
+        Optional<String> moveType = aliasService.getMoveType("PL/BE");
+
+        //then
+        assertThat(moveType).isEmpty();
+    }
+
+    @Test
+    public void shouldReturnRateBasis() {
+        //given
+        //when
+        Optional<String> rateBasis = aliasService.getRateBasis("PeR_DoC");
+
+        //then
+        assertThat(rateBasis).hasValue("DOCUMENT");
+    }
+
+    @Test
+    public void shouldReturnEmptyRateBasis() {
+        //given
+        //when
+        Optional<String> rateBasis = aliasService.getRateBasis("PER_PLANET");
+
+        //then
+        assertThat(rateBasis).isEmpty();
     }
 }

@@ -2,17 +2,23 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.util.CollectionSupport;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,19 +31,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 /** Only Getters and Adders */
 @NoArgsConstructor
 public class ValidationContext {
 
 	private static final Logger logger = LoggerFactory.getLogger(ValidationContext.class);
-	
+
 	@Getter
 	private InttraPrincipal actor;
 
@@ -71,9 +70,18 @@ public class ValidationContext {
         this.channel = channel;
     }
 
-	public Party getCarrier() {
-		return resolvedParties.getOrDefault(PartyRole.Carrier, null);
-	}
+    public Party getCarrier() {
+
+        if (booking != null && booking.calcState() == BookingState.REQUEST) {
+            // The the first carrier response or shipper cancel will return current resolved parties
+            return resolvedParties.getOrDefault(PartyRole.Carrier, null);
+        } else {
+            // Otherwise, return calcCarrier which returns first carrier's or first request's resolved party
+            return Optional.ofNullable(booking)
+                .map(b -> b.calcCarrier())
+                .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
+        }
+    }
 
 	public Party getBooker() {
 		return resolvedParties.getOrDefault(PartyRole.Booker, null);

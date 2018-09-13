@@ -4,7 +4,9 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
+import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.Country;
 import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
 
 import javax.inject.Inject;
@@ -15,10 +17,12 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 @Singleton
 public class LocationValidator implements Validator<CanonicalLocation, Geography> {
     private final GeographyClient geographyClient;
+    private final CountryClient countryClient;
 
     @Inject
-    public LocationValidator(GeographyClient geographyClient) {
+    public LocationValidator(GeographyClient geographyClient, CountryClient countryClient) {
         this.geographyClient = geographyClient;
+        this.countryClient = countryClient;
     }
 
     @Override
@@ -27,8 +31,18 @@ public class LocationValidator implements Validator<CanonicalLocation, Geography
             return Result.failure("Geography unloCode cannot be blank");
         }
         Optional<Geography> optionalGeography = geographyClient.getByUnlocCode(value.getUnloCode());
-        return optionalGeography
-                .map(Result::success)
-                .orElseGet(() -> Result.failure("Cannot resolve unloCode: " + value.getUnloCode()));
+        if (optionalGeography.isPresent()) {
+            Geography geography = optionalGeography.get();
+            Optional<Country> optionalCountry = countryClient.getByCountryId(geography.getCountryId());
+            if (optionalCountry.isPresent()) {
+                Country country = optionalCountry.get();
+                geography.setCountryCode(country.getAlphaCode().orElse(null));
+                return Result.success(geography);
+            } else {
+                return Result.failure("Cannot resolve country with id: " + geography.getCountryId());
+            }
+        } else {
+            return Result.failure("Cannot resolve unloCode: " + value.getUnloCode());
+        }
     }
 }

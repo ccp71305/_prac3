@@ -27,7 +27,9 @@ public enum BookingState {
     REPLACE(false, true, "confirmBooking", "Replaced", "Your Booking Replaced with Splits", "Replaced");
 
 	public static final String ERROR_213001 = "213001";
-	
+
+	public static final String ERROR_000200 = "000200";
+
 	private static final MessageSupport messages = new MessageSupport("BookingState");
 	
     public static final Set<BookingState> ACTIVE =
@@ -144,9 +146,6 @@ public enum BookingState {
             new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.DECLINE),
             new Success(BookingState.DECLINE));
         transitions.put(
-                new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.REPLACE),
-                new Success(BookingState.REPLACE));
-        transitions.put(
         		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier_CounterParty, BookingState.AMEND),
         		new Failure(BookingState.CANCEL, BookingState.AMEND, ERROR_213001));
         transitions.put(
@@ -179,6 +178,30 @@ public enum BookingState {
         transitions.put(
         		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.CONFIRM),
         		new Failure(BookingState.CANCEL, BookingState.CONFIRM, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.REPLACE),
+                new Failure(BookingState.CANCEL, BookingState.REPLACE, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier, BookingState.CONFIRM),
+                new Failure(BookingState.REPLACE, BookingState.CONFIRM, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier, BookingState.PENDING),
+                new Failure(BookingState.REPLACE, BookingState.PENDING, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier, BookingState.DECLINE),
+                new Failure(BookingState.REPLACE, BookingState.DECLINE, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier, BookingState.REPLACE),
+                new Failure(BookingState.REPLACE, BookingState.REPLACE, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier_CounterParty, BookingState.REQUEST),
+                new Failure(BookingState.REPLACE, BookingState.REQUEST, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier_CounterParty, BookingState.AMEND),
+                new Failure(BookingState.REPLACE, BookingState.AMEND, ERROR_213001));
+        transitions.put(
+                new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier_CounterParty, BookingState.CANCEL),
+                new Failure(BookingState.REPLACE, BookingState.CANCEL, ERROR_213001));
     }
 
     private boolean active;
@@ -215,8 +238,12 @@ public enum BookingState {
         Transition bst = new Transition(fromState, pr, toState);
         TransitionResult result = transitions.get(bst);
         if (result == null) {
-            throw new IllegalArgumentException(
-                String.format("No transition from %s to %s for (%s)", fromState, toState, pr));
+    		throw new StateTransitionException(ERROR_000200, 
+    				messages.resolveMessage(ERROR_000200, 
+    						MessageSupport.newELContext("fromState", fromState.map(x -> x.getDisplayCode()).orElse(""), 
+    								"toState", toState.getDisplayCode())),
+    				contract,
+    				enrichedAttributes);
         } else {
             return result.calcState(contract, enrichedAttributes);
         }

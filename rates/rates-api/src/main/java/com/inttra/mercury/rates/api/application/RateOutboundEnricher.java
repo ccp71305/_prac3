@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 
@@ -38,7 +39,10 @@ public class RateOutboundEnricher {
                             .amount(baseCurrencyAmount)
                             .currency(fxRatesProvider.getBaseCurrency().name())
                             .build());
-                    totalBaseCurrencyAmount += baseCurrencyAmount;
+                    if ((canonicalCharge.isApplicable() && !canonicalCharge.isIncluded())
+                            || ChargeCodes.BAS.name().equals(canonicalCharge.getCode())) {
+                        totalBaseCurrencyAmount += baseCurrencyAmount;
+                    }
                 }
             }
             return Money.builder()

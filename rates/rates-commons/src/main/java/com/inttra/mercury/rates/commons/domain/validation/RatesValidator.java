@@ -1,15 +1,18 @@
 package com.inttra.mercury.rates.commons.domain.validation;
 
+import com.codahale.metrics.annotation.Timed;
 import com.google.common.collect.Streams;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.MoveType;
 import com.inttra.mercury.rates.commons.domain.validation.validators.CarrierValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.ContainerTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.EffectiveDatesValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.LocationValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.MoneyValidator;
+import com.inttra.mercury.rates.commons.domain.validation.validators.MoveTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.RateOwnerValidator;
 import com.inttra.mercury.rates.commons.infrastructure.external.ContainerType;
 import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
@@ -31,18 +34,23 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
     private final LocationValidator locationValidator;
     private final ContainerTypeValidator containerTypeValidator;
     private final MoneyValidator moneyValidator;
+    private final MoveTypeValidator moveTypeValidator;
 
     @Inject
     public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator,
-                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator, ContainerTypeValidator containerTypeValidator, MoneyValidator moneyValidator) {
+                          EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator,
+                          ContainerTypeValidator containerTypeValidator, MoneyValidator moneyValidator,
+                          MoveTypeValidator moveTypeValidator) {
         this.containerTypeValidator = containerTypeValidator;
         this.rateOwnerValidator = rateOwnerValidator;
         this.carrierValidator = carrierValidator;
         this.effectiveDatesValidator = effectiveDatesValidator;
         this.locationValidator = locationValidator;
         this.moneyValidator = moneyValidator;
+        this.moveTypeValidator = moveTypeValidator;
     }
 
+    @Timed
     @Override
     public Result<RateDataValidated> validate(CanonicalRate value) {
         Result<NetworkParticipant> rateOwnerResult = rateOwnerValidator.validate(value.getRateOwner());
@@ -51,6 +59,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<Geography> destinationResult = locationValidator.validate(value.getDestination());
         Result<ContainerType> containerTypeResult = containerTypeValidator.validate(value.getContainerType());
         Result<Void> effectivePeriod = effectiveDatesValidator.validate(value);
+        Result<MoveType> moveTypeResult = moveTypeValidator.validate(value.getMoveType());
 
         List<Result<Void>> chargesResults = Collections.emptyList();
         if (value.getCharges() != null) {
@@ -60,7 +69,8 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .collect(Collectors.toList());
         }
 
-        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult, destinationResult, containerTypeResult, effectivePeriod);
+        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult,
+                destinationResult, containerTypeResult, effectivePeriod, moveTypeResult);
         boolean valid = Streams.concat(allResults.stream(), chargesResults.stream())
                 .allMatch(Result::isSuccess);
         if (valid) {
@@ -70,6 +80,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .origin(originResult.get())
                     .containerType(containerTypeResult.get())
                     .destination(destinationResult.get())
+                    .moveType(moveTypeResult.get())
                     .build();
             return Result.success(rateDataValidated);
         }

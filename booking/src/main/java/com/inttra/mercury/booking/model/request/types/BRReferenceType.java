@@ -1,26 +1,36 @@
 package com.inttra.mercury.booking.model.request.types;
 
 public enum BRReferenceType {
-    FreightTariffNumber,
-    ContractPartyReferenceNumber,
-    OutboundBookingAgentRefNumber,
-    VehicleIdentificationNumber,
-    ConsigneeReferenceNumber,
-    BillOfLadingNumber,
-    BookingNumber,
-    ContractNumber,
-    ExportLicenseNumber,
-    FreightForwarderRefNumber,
-    ContractLineItemNumber,
-    PurchaseOrderNumber,
-    ShipperReferenceNumber,
-    CanadianCargoControlNumber,
-    UniqueConsignmentNumber,
-    ConsigneeOrderNumber,
-    ExportersReferenceNumber,
-    GovtAssignedIdentifier,
-    InvoiceNumber,
-    InternalTransactionNumber,
-    ShipmentID,
-    INTTRAReferenceNumber
+    FreightTariffNumber("Freight Tariff Number"),
+    ContractPartyReferenceNumber("Contract Party Reference Number"),
+    OutboundBookingAgentRefNumber("Outbound Booking Agent Ref Number"),
+    VehicleIdentificationNumber("Vehicle Identification Number"),
+    ConsigneeReferenceNumber("Consignee Reference Number"),
+    BillOfLadingNumber("Bill Of Lading Number"),
+    BookingNumber("Carrier Booking Number"),
+    ContractNumber("Contract Number"),
+    ExportLicenseNumber("Export License Number"),
+    FreightForwarderRefNumber("Freight Forwarder Ref Number"),
+    ContractLineItemNumber("Contract Line Item Number"),
+    PurchaseOrderNumber("Purchase Order Number"),
+    ShipperReferenceNumber("Shipper Reference Number"),
+    CanadianCargoControlNumber("Canadian Cargo Control Number"),
+    UniqueConsignmentNumber("Unique Consignment Number"),
+    ConsigneeOrderNumber("Consignee Order Number"),
+    ExportersReferenceNumber("Exporters Reference Number"),
+    GovtAssignedIdentifier("Govt Assigned Identifier"),
+    InvoiceNumber("Invoice Number"),
+    InternalTransactionNumber("Internal Transaction Number"),
+    ShipmentID("Shipment ID"),
+    INTTRAReferenceNumber("INTTRA Reference Number");
+
+    private String description;
+
+    BRReferenceType(String description) {
+        this.description = description;
+    }
+
+    public String getDescription() {
+        return this.description;
+    }
 }

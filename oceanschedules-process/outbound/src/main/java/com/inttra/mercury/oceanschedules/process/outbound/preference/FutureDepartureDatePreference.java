@@ -2,7 +2,9 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
+
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
+
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
@@ -13,7 +15,6 @@ import java.util.function.Predicate;
 
 /**
  * This preference filters schedule port pairs based on whether or not future departure dates are accepted by the trading partner
- *
  */
 public class FutureDepartureDatePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
 
@@ -32,19 +33,20 @@ public class FutureDepartureDatePreference implements ExportPreference<SparkPort
 
     @Override
     public Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (Serializable & Predicate<SparkPortPairSchedule>)(SparkPortPairSchedule schedulePortPair) -> checkFutureDepartureDate(schedulePortPair);
+        return (Serializable & Predicate<SparkPortPairSchedule>) (SparkPortPairSchedule schedulePortPair) -> checkFutureDepartureDate(schedulePortPair);
     }
 
     private boolean checkFutureDepartureDate(SparkPortPairSchedule schedulePortPair) {
-        if (acceptFutureDepartureDate == null || acceptFutureDepartureDate) {
-            return true;
-        }
-        LocalDateTime loadPortDepartureDate = DataFormatter.parsePortPairDateString(schedulePortPair.getLoadPortDepartureDate());
-        if (scheduleProcessingStartTime != null && scheduleProcessingStartTime.isAfter(loadPortDepartureDate)) {
+        if (acceptFutureDepartureDate == null || !acceptFutureDepartureDate) {
             return true;
         } else {
-            reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
-            return false;
+            LocalDateTime loadPortDepartureDate = DataFormatter.parsePortPairDateString(schedulePortPair.getLoadPortDepartureDate());
+            if (scheduleProcessingStartTime != null && scheduleProcessingStartTime.isBefore(loadPortDepartureDate)) {
+                return true;
+            } else {
+                reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
+                return false;
+            }
         }
     }
 

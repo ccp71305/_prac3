@@ -201,15 +201,15 @@ OUTER PACK 1 DETAILS:
       Cargo Height:  392.16500750027 Meter
 
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_T02PLIADP (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 1):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  76.33416745464783 Pounds
       Gross Volume:  905.3454 CubicFeet
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_RFVZ6ILF (OUTER PACK 1):
+   EQUIPMENTIDENT (OUTER PACK 1):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  101.2124362026432 Pounds
       Gross Volume:  140.3454 CubicFeet
 --------------------------------------------------
@@ -236,15 +236,15 @@ OUTER PACK 2 DETAILS:
       Cargo Height:  229.27648271054 Meter
 
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_XJI6H3PLD (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  30.030399986825216 Kilograms
       Gross Volume:  940.3454 CubicMeters
    --------------------------------------------------
-   EQUIPMENTIDENTIFIER_0KJIVW (OUTER PACK 2):
+   EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
-      Number of Packages:  
+      Number of Packages:  1
       Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
       Gross Volume:  470.3454 CubicMeters
 

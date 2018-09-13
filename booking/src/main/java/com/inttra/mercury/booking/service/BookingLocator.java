@@ -44,7 +44,7 @@ public class BookingLocator {
     }
 
 
-    private List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
+    public List<Booking> findByBookerIdAndShipmentId(String submitterId, String shipmentId) {
 
         List<Booking> bookings = bookingDetailDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId)
                 .stream()
@@ -126,7 +126,7 @@ public class BookingLocator {
         	// matches exactly one booking.
         	
             String carrierReferenceNumber = input.getCarrierReferenceNumber();
-            String originalCarrierReferenceNumber = input.getOriginalCarrierReferenceNumber();
+            String originalCarrierReferenceNumber = input.calcCarrierSourceBookingNumber();
             String carrierReferenceNumberToUse = Boolean.valueOf(input.isSplit()) ? originalCarrierReferenceNumber : carrierReferenceNumber;
             if (carrierId != null && carrierReferenceNumberToUse != null) {
                 List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumberToUse);
@@ -167,12 +167,14 @@ public class BookingLocator {
                         return null;
                     } else {
                         throw new BookingNotFoundException(CODE_221005, messages.resolveMessage(CODE_221005,
-                                MessageSupport.newELContext("action", input.getBookingStateValue(), "shipmentId", shipmentId)),
+                                MessageSupport.newELContext("action",
+                                        input.getBookingStateValue() == null ? "" : input.getBookingStateValue().getEmailTitle(),
+                                        "shipmentId", shipmentId)),
                                 input, null);
                     }
                 } else {
                     if (input.getBookingStateValue() == BookingState.REQUEST) {
-                        throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                        throw new ResolutionException("221001", messages.resolveMessage("221001",
                                 MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                     }
                     if (bookings.size() == 1) {
@@ -182,9 +184,9 @@ public class BookingLocator {
                         if (active.size() == 1) {
                             return active.get(0);
                         } else {
-                            // UR-1: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
+                            // 221001: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
                             // Submitter company.
-                            throw new ResolutionException("UR-1", messages.resolveMessage("UR-1",
+                            throw new ResolutionException("221001", messages.resolveMessage("221001",
                                     MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                         }
                     }

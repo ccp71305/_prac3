@@ -45,7 +45,7 @@
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
     </#if>
 </#if>
-<#if (migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA"))>
+<#if ((migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA")))>
   - itemName: bookingNew
     itemLabel: Book
     childItems: 

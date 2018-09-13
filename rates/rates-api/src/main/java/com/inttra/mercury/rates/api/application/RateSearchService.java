@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.api.application;
 
+import com.inttra.mercury.rates.commons.application.DateRangeOverlapPredicate;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
@@ -31,7 +32,8 @@ public class RateSearchService {
         List<CanonicalRate> unexpired = rateRepository.findUnexpired(context, originUnloc, destinationUnloc, dateFrom);
         Comparator<CanonicalRate> sortingByPriceAsc = Comparator.comparingDouble(rate -> rate.getTotalRate().getAmount());
         return unexpired.stream()
-                .filter(new DateRangePredicate(dateFrom, dateTo))
+                .filter(CanonicalRate::isValid)
+                .filter(new DateRangeOverlapPredicate(dateFrom, dateTo))
                 .peek(outboundEnricher::enrich)
                 .sorted(sortingByPriceAsc)
                 .collect(Collectors.toList());

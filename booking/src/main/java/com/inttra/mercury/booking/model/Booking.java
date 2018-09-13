@@ -1,15 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -32,12 +22,23 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
+@Slf4j
 public class Booking {
 
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
@@ -54,22 +55,6 @@ public class Booking {
 		details.add(detail);
 	}
 
-	/**
-	 * Compute all of the parties indexed for search.
-	 */
-	public Set<Party> calcAllIndexedParties() {
-		return CollectionSupport.list(
-				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName1(getShipperName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Forwarder).partyId(getForwarderId()).partyName1(getForwarderName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Booker).partyId(getBookerId()).partyName1(getBookerName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(getCarrierId()).partyName1(getCarrierName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.Consignee).partyId(getConsigneeId()).partyName1(getConsigneeName()).build(),
-				SimpleParty.builder().partyRole(PartyRole.ContractParty).partyId(getContractPartyId()).partyName1(getContractPartyName()).build())
-				.stream()
-				.filter(x -> x.getPartyId() != null)
-				.collect(Collectors.toSet());
-	}
-
 	public Set<Party> calcValidRequestParties() {
 		return CollectionSupport.list(
 				SimpleParty.builder().partyRole(PartyRole.Shipper).partyId(getShipperId()).partyName1(getShipperName()).build(),
@@ -80,18 +65,40 @@ public class Booking {
 				.collect(Collectors.toSet());
 	}
 
-	public Party calcCarrier() {
-		String carrierId = getCarrierId();
-		if (carrierId != null) {
-			return SimpleParty.builder().partyRole(PartyRole.Carrier).partyId(carrierId).partyName1(getCarrierName()).partyScac(calcCarrierScac()).build();
-		} else {
-			return null;
-		}
-	}
-	
-	public String calcCarrierScac() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierScac);
-	}
+    public TransactionParty calcCarrier() {
+        if (details != null && !details.isEmpty()) {
+            TransactionParty carrier = null;
+            for (BookingDetail detail : details) {
+                if (detail.getState().isCarrierStatus() && detail.getEnrichedAttributes() != null) {
+                    carrier = detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+                    break;
+                }
+            }
+
+            if (carrier != null) {
+                return carrier;
+            } else {
+                // Falls on the first request's resolved party
+                BookingDetail request = details.get(0);
+                EnrichedAttributes enrichedAttributes = request.getEnrichedAttributes();
+                if (enrichedAttributes != null) {
+                    carrier = enrichedAttributes.getResolvedParty(PartyRole.Carrier);
+                    if (carrier != null) {
+                        return carrier;
+                    } else {
+                        // Should never happen but keep this to make test cases consistent
+                        log.error("Enrichment party should never be null");
+                        return (TransactionParty) request.getPayload().getCarrier();
+                    }
+                } else {
+                    // Should never happen but keep this to make test cases consistent
+                    log.error("Enrichment party should never be null");
+                    return (TransactionParty) request.getPayload().getCarrier();
+                }
+            }
+        }
+        return null;
+    }
 
 	public BookingState calcState() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getState);
@@ -117,13 +124,38 @@ public class Booking {
 		return CollectionSupport.firstOrNull(details, BookingDetail::getBookerName);
 	}
 
-	public String getCarrierId() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierId);
-	}
+    public String getCarrierId() {
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyId() != null) {
+            return carrier.getPartyId();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierId();
+        } else {
+            return null;
+        }
+    }
 
-	public String getCarrierName() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierName);
-	}
+    public String getCarrierScac() {
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyScac() != null) {
+            return carrier.getPartyScac();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierScac();
+        } else {
+            return null;
+        }
+    }
+
+    public String getCarrierName() {
+        Party carrier = calcCarrier();
+        if (carrier != null && carrier.getPartyName() != null) {
+            return carrier.getPartyName();
+        } else if (details != null && !details.isEmpty()){
+            return details.get(0).getCarrierName();
+        } else {
+            return null;
+        }
+    }
 
 	public String getCarrierReferenceNumber() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
@@ -160,7 +192,7 @@ public class Booking {
 	public String getContractPartyId() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyId);
 	}
-	
+
 	public String getContractPartyName() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getContractPartyName);
 	}
@@ -506,16 +538,18 @@ public class Booking {
 	}
 	
 	public String calcFullContainerDropoffLocation() {
-		List<Equipment> equipment = calcEquipment();
-		for (Equipment e : equipment) {
-			EquipmentHaulage haulage = e.getHaulage();
-			if (haulage != null) {
-				List<HaulagePoint> points = haulage.getPoints();
-				if (points != null) {
-					for (HaulagePoint point : points) {
-						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
-							return party.getPartyName();
+		List<Equipment> equipment = calcEquipment(x -> x.getState() == BookingState.CONFIRM || x.getState() == BookingState.PENDING);
+		if (equipment != null) {
+			for (Equipment e : equipment) {
+				EquipmentHaulage haulage = e.getHaulage();
+				if (haulage != null) {
+					List<HaulagePoint> points = haulage.getPoints();
+					if (points != null) {
+						for (HaulagePoint point : points) {
+							TransactionParty party = point.getHaulageParty();
+							if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
+								return party.getPartyName();
+							}
 						}
 					}
 				}
@@ -527,6 +561,12 @@ public class Booking {
 	public List<Equipment> calcEquipment() {
 		BookingState state = calcState();
 		return calcEquipment(state);
+	}
+	
+	public List<Equipment> calcEquipment(Predicate<BookingDetail> predicate) {
+		return CollectionSupport.lastOrNull(details.stream().filter(predicate)
+				.map(BookingDetail::getPayload)
+				.collect(Collectors.toList()), Contract::calcEquipment);
 	}
 	
 	public List<Equipment> calcEquipment(BookingState state) {
@@ -547,20 +587,22 @@ public class Booking {
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {
-		List<Equipment> equipment = calcEquipment();
-		for (Equipment e : equipment) {
-			EquipmentHaulage haulage = e.getHaulage();
-			if (haulage != null) {
-				List<HaulagePoint> points = haulage.getPoints();
-				if (points != null) {
-					for (HaulagePoint point : points) {
-						TransactionParty party = point.getHaulageParty();
-						if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
-							List<HaulageDate> dates = point.getDates();
-							if (dates != null) {
-								for (HaulageDate date : dates) {
-									if (BCHaulageDateType.ClosingDate.toString().equals(date.getHaulageDateType())) { // ???
-										return date;
+		List<Equipment> equipment = calcEquipment(x -> x.getState() == BookingState.CONFIRM || x.getState() == BookingState.PENDING);
+		if (equipment != null) {
+			for (Equipment e : equipment) {
+				EquipmentHaulage haulage = e.getHaulage();
+				if (haulage != null) {
+					List<HaulagePoint> points = haulage.getPoints();
+					if (points != null) {
+						for (HaulagePoint point : points) {
+							TransactionParty party = point.getHaulageParty();
+							if (party != null && party.calcPartyRole() == PartyRole.FullDropOFF) {
+								List<HaulageDate> dates = point.getDates();
+								if (dates != null) {
+									for (HaulageDate date : dates) {
+										if (BCHaulageDateType.ClosingDate.toString().equals(date.getHaulageDateType())) { // ???
+											return date;
+										}
 									}
 								}
 							}
@@ -578,7 +620,7 @@ public class Booking {
 				.orElse(Collections.emptyList())
 				.stream()
 				.filter(x -> x.getEquipmentSizeCode() != null)
-				.map(x -> x.getEquipmentSizeCode().getSizeCodeDescription())
+				.map(x -> x.getEquipmentSizeCode().getSizeCodeValue())
 				.collect(Collectors.toList());
 	}
 	
@@ -663,7 +705,8 @@ public class Booking {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getOriginalInttraReferenceNumber);
 	}
 	
-	public String getOriginalCarrierReferenceNumber() {
-		return CollectionSupport.lastOrNull(details, BookingDetail::getOriginalCarrierReferenceNumber);
+	public String calcCarrierSourceBookingNumber() {
+		return CollectionSupport.lastOrNull(details, x -> x.getPayload().calcCarrierSourceBookingNumber());
 	}
+	
 }

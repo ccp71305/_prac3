@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.TargetType;
@@ -13,9 +15,11 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.mode
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -29,6 +33,7 @@ import java.util.stream.Collectors;
  *
  *
  */
+@Slf4j
 public class PreferenceResolver implements Serializable {
 
     public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate) {
@@ -56,10 +61,15 @@ public class PreferenceResolver implements Serializable {
                 }
             }
         }
+        String integrationProfileFormatId = resolveIntegrationProfileFormatId(subscription);
+        if (integrationProfileFormatId == null) {
+            return null;
+        }
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(
                 populateScheduleExportRequest(excludedCarriers, preferencesMap, processDate, subscription));
         scheduleExportSummary.setLogContext(buildLogContext(subscription, scac));
         scheduleExportSummary.setExportStartTime(ZonedDateTime.now());
+        scheduleExportSummary.setIntegrationProfileFormatId(integrationProfileFormatId);
         return scheduleExportSummary;
     }
 
@@ -84,6 +94,7 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(subscription.getConditions()));
         scheduleExportRequest.setReceiveDeltaSchedules(DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName()));
         scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName()));
+        scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         return scheduleExportRequest;
     }
 
@@ -120,7 +131,7 @@ public class PreferenceResolver implements Serializable {
                 }
                 if (preferencesMap.containsKey(OSOB_EXPORT_DAY_OF_THE_WEEK.getName())) {
                     String dayOfWeekPreference = preferencesMap.get(OSOB_EXPORT_DAY_OF_THE_WEEK.getName());
-                    ZonedDateTime parsedDate = ZonedDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
+                    LocalDate parsedDate = LocalDate.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
                     DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
                     if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
                         return true;
@@ -129,5 +140,19 @@ public class PreferenceResolver implements Serializable {
             }
         }
         return false;
+    }
+
+    private String resolveIntegrationProfileFormatId(Subscription subscription) {
+        List<Action> actions = subscription.getActions();
+        if (actions != null && actions.size() > 0) {
+            if (actions.size() > 1) {
+                log.info("More than 1 Integration Profile Formats Found");
+            }
+            String refId = actions.get(0).getRefId();
+            if (!Strings.isNullOrEmpty(refId)) {
+                return refId;
+            }
+        }
+        return null;
     }
 }

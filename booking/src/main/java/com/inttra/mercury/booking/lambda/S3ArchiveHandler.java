@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.lambda;
 
 import com.amazonaws.ClientConfiguration;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
@@ -65,13 +67,11 @@ public class S3ArchiveHandler {
 			SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(objectMapper, sns);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
-				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
-				String bookingId = keys.get("bookingId").getS();
-				String sequenceNumber = keys.get("sequenceNumber").getS();
-				String inttraReferenceNumber = dynamoDbRecord.getDynamodb().getNewImage().get("inttraReferenceNumber").getS();
-				String key = calcKey(inttraReferenceNumber, bookingId, sequenceNumber);
-				String convertedPayload = HandlerSupport.extractPayload(JsonSupport.OBJECT_MAPPER, dynamoDbRecord);
-				writeToS3(key, convertedPayload);
+				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getNewImage();
+				DynamoDBMapper mapper = new DynamoDBMapper(null);
+				DynamoDBMapperTableModel<BookingDetail> tableModel = mapper.getTableModel(BookingDetail.class);
+				BookingDetail bookingDetail = tableModel.unconvert(keys);
+				writeToS3(bookingDetail);
 			}
 		}
 		return true;
@@ -91,8 +91,8 @@ public class S3ArchiveHandler {
 	}
 	
 	public String writeToS3(BookingDetail bookingDetail) {
-		String key = calcKey(bookingDetail.getInttraReferenceNumber(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-		String convertedPayload = JsonSupport.toJson(objectMapper, bookingDetail.getPayload());
+		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getInttraReferenceNumber(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+		String convertedPayload = JsonSupport.toJson(objectMapper, bookingDetail);
 		return writeToS3(key, convertedPayload);
 	}
 	
@@ -103,12 +103,12 @@ public class S3ArchiveHandler {
 		return url;
 	}
 	
-	public static final String calcKey(String inttraReferenceNumber, String bookingId, String sequenceNumber) {
-		OffsetDateTime instant = Instant.ofEpochMilli(IdGenerator.extractTimestamp(inttraReferenceNumber)).atOffset(ZoneOffset.UTC);
-		return String.format("%d/%02d/%02d/%s/%s_%s", 
+	public static final String calcKey(OffsetDateTime instant, String inttraReferenceNumber, String bookingId, String sequenceNumber) {
+		return String.format("%d/%02d/%02d/%02d/%s/%s_%s", 
 				instant.get(ChronoField.YEAR),
 				instant.get(ChronoField.MONTH_OF_YEAR),
 				instant.get(ChronoField.DAY_OF_MONTH),
+				instant.get(ChronoField.HOUR_OF_DAY),
 				inttraReferenceNumber,
 				bookingId,
 				sequenceNumber);

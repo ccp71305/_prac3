@@ -7,4 +7,7 @@ import org.hibernate.validator.constraints.NotBlank;
 public class FileStorageConfig {
     @NotBlank
     private String bucket;
+
+    @NotBlank
+    private String logPath;
 }

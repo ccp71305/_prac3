@@ -5,12 +5,13 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.io.Closeable;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Queue;
 
-public class CsvReader implements Closeable {
+public class CsvReader implements Closeable, Iterator<UnresolvedRate> {
     private final PeekableScanner scanner;
     private final CsvRecordFactory csvRecordFactory;
     private final CsvHeaderFactory csvHeaderFactory = new CsvHeaderFactory();
@@ -31,14 +32,6 @@ public class CsvReader implements Closeable {
         }
         String header = scanner.nextLine();
         return csvHeaderFactory.fromString(header);
-    }
-
-    public UnresolvedRate readUnresolvedRate() {
-        if (!unresolvedRatesQueue.isEmpty()) {
-            return unresolvedRatesQueue.poll();
-        }
-        unresolvedRatesQueue.addAll(readNextBatchOfRates());
-        return unresolvedRatesQueue.isEmpty() ? null : unresolvedRatesQueue.poll();
     }
 
     private List<UnresolvedRate> readNextBatchOfRates() {
@@ -75,5 +68,18 @@ public class CsvReader implements Closeable {
     @Override
     public void close() {
         scanner.close();
+    }
+
+    @Override
+    public boolean hasNext() {
+        if (unresolvedRatesQueue.isEmpty()) {
+            unresolvedRatesQueue.addAll(readNextBatchOfRates());
+        }
+        return !unresolvedRatesQueue.isEmpty();
+    }
+
+    @Override
+    public UnresolvedRate next() {
+        return unresolvedRatesQueue.poll();
     }
 }

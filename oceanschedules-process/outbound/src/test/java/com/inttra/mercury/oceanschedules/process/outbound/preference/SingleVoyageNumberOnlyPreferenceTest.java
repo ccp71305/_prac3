@@ -176,6 +176,6 @@ public class SingleVoyageNumberOnlyPreferenceTest {
         scheduleExportRequest.setAcceptSingleVoyageNumber(false);
         SingleVoyageNumberOnlyPreference singleVoyageNumberOnlyPreference = new SingleVoyageNumberOnlyPreference(scheduleExportSummary);
         boolean result = singleVoyageNumberOnlyPreference.getExportPreferenceFilter().test(schedulePortPair);
-        Assert.assertFalse(result);
+        Assert.assertTrue(result);
     }
 }

@@ -13,6 +13,7 @@ public class ScheduleExportSummary implements Serializable {
     private ZonedDateTime exportStartTime;
     private final ScheduleExportRequest scheduleExportRequest;
     private LogContext logContext;
+    private String integrationProfileFormatId;
 
     public ScheduleExportSummary(ScheduleExportRequest scheduleExportRequest) {
         this.scheduleExportRequest = scheduleExportRequest;
@@ -37,6 +38,14 @@ public class ScheduleExportSummary implements Serializable {
 
     public void setLogContext(LogContext logContext) {
         this.logContext = logContext;
+    }
+
+    public String getIntegrationProfileFormatId() {
+        return integrationProfileFormatId;
+    }
+
+    public void setIntegrationProfileFormatId(String integrationProfileFormatId) {
+        this.integrationProfileFormatId = integrationProfileFormatId;
     }
 
     @Override

@@ -28,10 +28,18 @@
 
   <xs:complexType name="Addon">
     <xs:sequence>
-      <xs:element name="Origin" type="commons:Location" minOccurs="1"/>
-      <!-- origin of the addon, required -->
-	  <xs:element name="Destination" type="commons:Location" minOccurs="1"/>
-      <!-- destination of the addon, required -->
+      <xs:element name="AmendmentVersion" type="xs:string" minOccurs="0"/>
+      <!-- Amendment version for the AddOn data -->
+      <xs:element name="AddOnLocation" type="commons:Location" minOccurs="1"/>
+      <!-- AddOn location, required -->
+	  <xs:element name="PortLocation" type="commons:Location" minOccurs="1"/>
+      <!-- Port Location, required -->
+      <xs:element name="PortOfTransshipment" type="commons:Location" minOccurs="0" maxOccurs="unbounded"/>
+      <!-- Transshipment Ports, not required, possible many -->
+      <xs:element name="PortOfLoad" type="commons:Location" minOccurs="0"/>
+      <!-- Port of Load for the AddOn Rate if specified, not required-->
+      <xs:element name="PortOfDischarge" type="commons:Location" minOccurs="0"/>
+      <!-- Port for Discharge for the AddOn Rate if specified, not required-->
       <xs:element name="ContainerType" type="commons:ContainerTypeCode" minOccurs="1"/>
       <!-- ISO 6346 container type as defined in the enumeration below, required -->
 	  <xs:element name="Cost" type="xs:double" minOccurs="1"/>
@@ -39,7 +47,9 @@
 	  <xs:element name="Currency" type="commons:CurrencyTypeCode" minOccurs="1"/>
 	  <!-- Currency of the addon cost, as defined in the enumeration below, required -->
 	  <xs:element name="ServiceModeLocation" type="commons:ServiceModeLocationType" minOccurs="1"/>
-      <!-- Enumeration defined below: Port to Door, Door to Port ..., required-->
+      <!-- Enumeration of: Port,Door, Ramp, required-->
+      <xs:element name="TransMode" type="commons:TransModeType" minOccurs="1"/>
+      <!-- Transport mode for the AddOn rate, required-->
 	  <xs:element name="TradeLane" type="xs:string" minOccurs="1"/>
       <xs:element name="Charges" type="commons:Charges" minOccurs="0"/>
       <xs:element name="Comments" type="xs:string" minOccurs="0"/>

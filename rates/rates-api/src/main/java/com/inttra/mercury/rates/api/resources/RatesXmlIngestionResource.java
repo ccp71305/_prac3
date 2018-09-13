@@ -41,11 +41,12 @@ public class RatesXmlIngestionResource {
     @POST
     @Produces(MediaType.APPLICATION_XML)
     @Consumes(MediaType.APPLICATION_XML)
-    public List<CanonicalRate> importXmlRates(@Context SecurityContext securityContext, @ApiParam String ratesXml) {
+    public String importXmlRates(@Context SecurityContext securityContext, @ApiParam String ratesXml) {
         try {
             Rates rates = xmlMapper.readValue(ratesXml, Rates.class);
             RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-            return rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
+            List<CanonicalRate> canonicalRates = rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
+            return xmlMapper.writeValueAsString(canonicalRates);
         } catch (IOException e) {
             log.error("Cannot parse xml", e);
             throw new BadRequestException(e);

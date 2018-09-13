@@ -20,7 +20,7 @@ public interface PTUIUserMapper {
             "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.MIDDLE_NAME as middleName, np.name as companyName, LU.EMAIL_ADDRESS as emailAddress, " +
             "LU.PRIMARY_PHONE as primaryPhone, LU.MOBILE_PHONE as mobilePhone, LU.FAX as fax, LU.`POSITION` as position, " +
             "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
-            "npi.networkParticipantId as networkParticipantId FROM Network.LEGACY_USERS LU " +
+            "npi.networkParticipantId as networkParticipantId, LU.ADMIN as admin FROM Network.LEGACY_USERS LU " +
             "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
             "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
 
@@ -29,7 +29,7 @@ public interface PTUIUserMapper {
 
     @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, " +
             "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.PRIMARY_PHONE as primaryPhone, LU.EMAIL_ADDRESS as emailAddress, " +
-            "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, LU.COMPANY_ID as inttraCompanyId " +
+            "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, LU.COMPANY_ID as inttraCompanyId, LU.ADMIN as admin " +
             "FROM Network.LEGACY_USERS LU  where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
     List<PTUIUserDetails> getUserForLogin(String loginName);
 
@@ -91,8 +91,8 @@ public interface PTUIUserMapper {
 
     @Update("UPDATE Network.LEGACY_USERS " +
             "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, " +
-            "PRIMARY_PHONE=#{primaryPhone}, MOBILE_PHONE=#{mobilePhone}, FAX=#{fax}, PREFERRED_LANGUAGE=#{preferredLanguage} " +
-            "WHERE USER_ID=#{legacyUserId}")
+            "PRIMARY_PHONE=#{primaryPhone}, MOBILE_PHONE=#{mobilePhone}, FAX=#{fax}, PREFERRED_LANGUAGE=#{preferredLanguage}, " +
+            "ADMIN=#{legacyAdmin} WHERE USER_ID=#{legacyUserId}")
     void updateUser(User user);
 
     @Update("UPDATE Network.LEGACY_USERS " +

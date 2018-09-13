@@ -42,9 +42,6 @@
         <module>oceanschedules-process/osInitialLoad</module>
         <module>network/referencedata</module>
         <module>shipment</module>
-        <module>rates/rates-commons</module>
-        <module>rates/rates-api</module>
-        <module>rates/rates-batch</module>
-        <module>rates/rates-integrationtests</module>
+        <module>rates</module>
     </modules>
 </project>

@@ -8,20 +8,18 @@ import java.util.List;
 
 @Singleton
 public class BatchRateSaver {
-    private final RateKeyFactory rateKeyFactory;
+    private final IRateKeyFactory rateKeyFactory;
     private final RateDao rateDao;
 
     @Inject
-    public BatchRateSaver(RateKeyFactory rateKeyFactory, RateDao rateDao) {
+    public BatchRateSaver(IRateKeyFactory rateKeyFactory, RateDao rateDao) {
         this.rateKeyFactory = rateKeyFactory;
         this.rateDao = rateDao;
     }
 
-    public List<CanonicalRate> batchSave(List<CanonicalRate> rates) {
+    List<CanonicalRate> batchSave(List<CanonicalRate> rates) {
         rates.forEach(rate -> {
-            rate.setHashKey(rateKeyFactory.createHashKey(rate));
-            rate.setSearchHashKey(rateKeyFactory.createSearchHashKey(rate));
-            rate.setSearchRangeKey(rateKeyFactory.createSearchRangeKey(rate));
+            rate.assignKeys(rateKeyFactory);
             rate.setVersion(1);
         });
         return rateDao.saveAll(rates);

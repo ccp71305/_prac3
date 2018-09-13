@@ -24,7 +24,8 @@ public class RateOwnerValidator implements Validator<RateOwner, NetworkParticipa
         if (value == null || value.getInttraCompanyId() == null) {
             return Result.failure("Rate owner company id cannot be blank");
         }
-        Optional<NetworkParticipant> participant = networkParticipantClient.getNetworkParticipantByInttraCompanyId(value.getInttraCompanyId());
+        Optional<NetworkParticipant> participant = networkParticipantClient
+                .getNetworkParticipantByInttraCompanyId(value.getInttraCompanyId());
         return participant.map(Result::success)
                 .orElseGet(() -> Result.failure("Cannot resolve rate owner by inttraCompanyId: " + value.getInttraCompanyId()));
     }

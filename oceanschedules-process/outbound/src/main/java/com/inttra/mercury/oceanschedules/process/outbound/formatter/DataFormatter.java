@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.formatter;
 import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  *
  *
  */
+@Slf4j
 public class DataFormatter {
 
     private static final String COMMA = ",";
@@ -28,6 +30,10 @@ public class DataFormatter {
             .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
             .toFormatter();
     private static final DateTimeFormatter PORT_PAIR_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(PORT_PAIR_DATE_TIME_FORMAT);
+    private static final int MIN_LIMIT = 10000;
+    private static final int MAX_LIMIT = 100000;
+    private static final int MIN_WEEKS_OUT = 2;
+    private static final int MAX_WEEKS_OUT = 8;
 
     public static DateTimeFormatter getExportPreferenceDateTimeFormatter() {
         return EXPORT_PREFERENCE_DATE_TIME_FORMATTER;
@@ -82,17 +88,39 @@ public class DataFormatter {
         if (preferencesMap.containsKey(key)) {
             String weeksOut = preferencesMap.get(key);
             if (weeksOut != null) {
-                return Integer.parseInt(preferencesMap.get(key));
+                int weeksOutCount = Integer.parseInt(preferencesMap.get(key));
+                if (weeksOutCount % 2 != 0) {
+                    log.info("Weeks Out cannot be odd, setting it to closest even number");
+                    weeksOutCount = weeksOutCount + 1;
+                }
+                if (weeksOutCount < MIN_WEEKS_OUT) {
+                    log.info("Weeks Out is less than min limit, setting it to min limit");
+                    weeksOutCount = MIN_WEEKS_OUT;
+                }
+                if (weeksOutCount > MAX_WEEKS_OUT) {
+                    log.info("Weeks Out is greater than max limit, setting it to max limit");
+                    weeksOutCount = MAX_WEEKS_OUT;
+                }
+                return weeksOutCount;
             }
         }
-        return 0;
+        return MAX_WEEKS_OUT;
     }
 
     public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key) {
         if (preferencesMap.containsKey(key)) {
             String transactionsPerFile = preferencesMap.get(key);
             if (transactionsPerFile != null) {
-                return Integer.parseInt(transactionsPerFile);
+                int transactionCount = Integer.parseInt(transactionsPerFile);
+                if (transactionCount < MIN_LIMIT) {
+                    log.info("Transactions Per File less than min limit, setting it to min limit");
+                    transactionCount = MIN_LIMIT;
+                }
+                if (transactionCount > MAX_LIMIT) {
+                    log.info("Transactions Per File greater than max limit, setting it to max limit");
+                    transactionCount = MAX_LIMIT;
+                }
+                return transactionCount;
             }
         }
         return null;

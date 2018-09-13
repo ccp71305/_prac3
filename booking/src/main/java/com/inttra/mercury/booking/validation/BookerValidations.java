@@ -45,16 +45,15 @@ public class BookerValidations {
         String inputCarrierReferenceNumber = contract.getCarrierReferenceNumber();
         String bookingCarrierReferenceNumber = booking.getCarrierReferenceNumber();
 
-        if (inputCarrierReferenceNumber == null && bookingCarrierReferenceNumber == null) {
-            // ok
-        } else if (inputCarrierReferenceNumber != null
-            && bookingCarrierReferenceNumber != null
-            && inputCarrierReferenceNumber.equals(bookingCarrierReferenceNumber)) {
-            // ok
-        } else {
-        	errors.add(ValidationError.builder(messages, ERROR_200069).build());
+        if (StringUtils.isNotBlank(inputCarrierReferenceNumber)) {
+            if (StringUtils.isNotBlank(bookingCarrierReferenceNumber)
+                    && inputCarrierReferenceNumber.equals(bookingCarrierReferenceNumber)) {
+                // ok
+            } else {
+                errors.add(ValidationError.builder(messages, ERROR_200069).build());
+            }
         }
-
+        
         return errors;
     }
 

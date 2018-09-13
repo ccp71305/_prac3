@@ -35,6 +35,7 @@ import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
 
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -115,12 +116,12 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
         if (appianWayConfig.isOutboundEnabled()) {
-            int noprocessors = Runtime.getRuntime().availableProcessors();
+            int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
             ExecutorService outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)
                     .maxThreads(noprocessors)
                     .keepAliveTime(Duration.seconds(0))
-                    .workQueue(new SynchronousQueue<>())
+                    .workQueue(new ArrayBlockingQueue<>(256))
                     .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                     .build();
             bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);

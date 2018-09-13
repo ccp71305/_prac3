@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -25,6 +27,7 @@ import java.util.Set;
 public class EquipmentValidations {
 
     private static final MessageSupport messages = new MessageSupport("EquipmentValidations");
+    private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
 
@@ -33,6 +36,7 @@ public class EquipmentValidations {
     private static final String ERROR_200801 = "200801";
     private static final String ERROR_200663 = "200663";
     private static final String ERROR_215285 = "215285";
+    private static final String ERROR_999990 = "999990";
 
     private static final Set<String> validHaulagePartyRoleSet =
             new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp.toString(),
@@ -128,6 +132,11 @@ public class EquipmentValidations {
                             validationHelper));
                 }
             }
+
+            //check references
+            if(equipment.getReferences() != null){
+                checkReferenceLength(equipment.getReferences(), errors);
+            }
         }
         return errors;
     }
@@ -151,5 +160,33 @@ public class EquipmentValidations {
                     .partyRole(haulageParty.calcPartyRole().getDescription())
                     .build());
         }
+    }
+
+
+    private void checkReferenceLength(List<EquipmentReference> references, List<ValidationError> errors) {
+        references.forEach(reference -> {
+            switch (reference.getEquipmentReferenceType()) {
+                case "UniqueConsignmentNumber":
+                case "CanadianCargoControlNumber":
+                    if (StringUtils.isNotBlank(reference.getEquipmentReferenceValue()) && reference.getEquipmentReferenceValue().length() > 45) {
+                        errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                .name(EquipmentReferenceType.valueOf(reference.getEquipmentReferenceType()).getDescription())
+                                .actualLength(45)
+                                .identifierValue(reference.getEquipmentReferenceValue().substring(0, 25))
+                                .build());
+                    }
+                    break;
+                default:
+                    if (StringUtils.isNotBlank(reference.getEquipmentReferenceValue()) && reference.getEquipmentReferenceValue().length() > 35) {
+                        errors.add(ValidationError.builder(referenceMessages, ERROR_999990)
+                                .name(EquipmentReferenceType.valueOf(reference.getEquipmentReferenceType()).getDescription())
+                                .actualLength(35)
+                                .identifierValue(reference.getEquipmentReferenceValue().substring(0, 25))
+                                .build());
+                    }
+                    break;
+
+            }
+        });
     }
 }

@@ -15,6 +15,10 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
+import lombok.Builder;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -27,9 +31,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-import javax.inject.Inject;
-import javax.inject.Singleton;
-import lombok.Builder;
 
 @Singleton
 @Builder
@@ -159,20 +160,19 @@ public class ValidationPlanFactory {
         rules.add(requestAmendLocationValidations::checkForLocationDates);
         rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
         rules.add(partyValidations::checkForCharges);
+		rules.add(requestAmendReferenceValidations::checkReferenceLength);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
-            rules.add(carrierValidations::bookingMustNotExist);
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
             addCarrierRules(rules, context);
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
-            rules.add(carrierValidations::bookingMustExist);
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
             addCarrierRules(rules, context);
         }
 
         rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
-        rules.add(requestAmendCargoValidations::checkForGrossWeightVolume);
+        rules.add(requestAmendCargoValidations::executeCargoValidations);
 
         return new ValidationPlan(rules);
     }
@@ -187,6 +187,8 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
 		rules.add(confirmPendingCargoValidations::executeCargoValidations);
 		rules.add(confirmPendingEquipmentValidations::checkEquipmentCodes);
+		// This validation is needed to ensure CBN should be provided,
+		// irrespective of whether booking locator uses inttraRef  or CBN to find booking
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }

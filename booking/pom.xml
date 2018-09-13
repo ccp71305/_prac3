@@ -351,6 +351,13 @@
 	    <version>2.9.6</version>
 	    <scope>test</scope>
 	</dependency>
+        <dependency>
+            <groupId>com.inttra.mercury.transformer</groupId>
+            <artifactId>transformer</artifactId>
+            <version>1.0-SNAPSHOT</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/native-libs/transformer-1.0-SNAPSHOT.jar</systemPath>
+        </dependency>
     </dependencies>
     <build>
         <finalName>booking-${project.version}</finalName>
@@ -537,6 +544,19 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.9</version>
+                <executions>
+                    <execution>
+                        <phase>test</phase>
+                    </execution>
+                </executions>
+                <configuration>
+                    <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
+                </configuration>
             </plugin>
         </plugins>
     </build>

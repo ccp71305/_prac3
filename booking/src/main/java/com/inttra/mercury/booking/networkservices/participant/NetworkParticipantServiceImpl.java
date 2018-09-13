@@ -1,28 +1,31 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
+import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.config.ServiceDefinition;
-import javax.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Singleton
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
+
     private static final String NETWORK_SERVICE_KEY = "network-participants";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
@@ -33,7 +36,20 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        this.companyIdToParticipantCache = new ServiceCache<>(createCacheLoaderForCompanyIdToParticipantCache());
+
+        final NetworkParticipantServiceImpl networkParticipantService = this;
+        this.companyIdToParticipantCache = new ServiceCache<>(CacheBuilder.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES) // Force to expire after 5 min creation
+            .build(new CacheLoader<String, Optional<NetworkParticipant>>() {
+                @Override
+                public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
+                    NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                            .inttraCompanyId(inttraCompanyId)
+                            .build();
+                    final List<NetworkParticipant> networkParticipants = networkParticipantService.getNetworkParticipants(query);
+                    return networkParticipantService.getSingleResult(networkParticipants);
+                }
+            }));
     }
 
     @Override
@@ -104,22 +120,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                 .orElse(Collections.emptyList());
     }
 
-    private CacheLoader<String, Optional<NetworkParticipant>> createCacheLoaderForCompanyIdToParticipantCache() {
-        final NetworkParticipantServiceImpl service = this;
-        return new CacheLoader<String, Optional<NetworkParticipant>>() {
-            @Override
-            public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
-                NetworkParticipantQuery query = NetworkParticipantQuery.builder()
-                        .inttraCompanyId(inttraCompanyId)
-                        .build();
-                final List<NetworkParticipant> networkParticipants = service.getNetworkParticipants(query);
-
-                return service.getSingleResult(networkParticipants);
-            }
-        };
-    }
-
-    private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
+    public Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
         if (networkParticipants == null || networkParticipants.size() == 0) {
             return Optional.empty();
         } else if (networkParticipants.size() == 1) {

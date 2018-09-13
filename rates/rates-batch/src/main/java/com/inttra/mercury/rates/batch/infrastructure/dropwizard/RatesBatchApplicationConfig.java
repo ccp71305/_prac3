@@ -19,8 +19,6 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private DynamoDbOptions dynamoDbOptions;
 
-    private boolean enableIngestion;
-
     @Valid
     @NotNull
     private FileStorageConfig fileStorageConfig;

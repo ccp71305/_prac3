@@ -129,6 +129,9 @@ public class ValidationError<T> {
 
 	@JsonIgnore
 	private String invalidListValue;
+	
+	@JsonIgnore
+	private int equipmentLineNumber;
 
 	@JsonIgnore
 	@Getter
@@ -295,7 +298,9 @@ public class ValidationError<T> {
 								"invalidFieldValue",
 								invalidFieldValue,
 								"invalidListValue",
-								 calcListInvalidValue()),
+								 calcListInvalidValue(),
+								 "equipmentLineNumber",
+								 equipmentLineNumber),
 						context.getLocale());
 	}
 

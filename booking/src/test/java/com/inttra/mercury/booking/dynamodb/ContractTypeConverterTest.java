@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.dynamodb;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class ContractTypeConverterTest {
 
@@ -42,6 +42,21 @@ public class ContractTypeConverterTest {
         ConfirmPendingMessage splitConfirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         Assert.assertNotNull(splitConfirm);
         Assert.assertTrue(splitConfirm.isSplit());
+    }
+    
+    @Test
+    public void testConfirmPendingWithOriginalCarrierReferenceNumberProperty() throws Exception {
+    	// deform the json of a confirm message to contain the obsolete
+    	// originalCarrierReferenceNumber property and ensure that it still deserializes
+    	// properly
+        String json = TestSupport.getResourceAsString("confirm.json");
+        json = json.replaceFirst("\"CONFIRM\"", "\"CONFIRM\",\"originalCarrierReferenceNumber\":\"XXX\"");
+        
+		ContractTypeConverter converter = new ContractTypeConverter();
+
+		ConfirmPendingMessage confirm = (ConfirmPendingMessage)converter.unconvert(ConfirmPendingMessage.class.getName() + ":" + json);
+		
+		Assert.assertNotNull(confirm);
     }
 
 }

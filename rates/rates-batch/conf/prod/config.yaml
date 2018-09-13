@@ -1,0 +1,80 @@
+server:
+  type: default
+  rootPath: /rates/batch
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: ERROR
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com
+    clientId: ${awsps:/inttra2/prod/rates/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra2/prod/rates/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
+  - name: geography
+    uri: https://api.inttra.com
+  - name: carrier-service
+    uri: https://api.inttra.com
+  - name: reference-data-service
+    uri: https://api.inttra.com
+
+fileQueueConfig:
+  queueName: inttra2_pr_sqs_rates_inbound
+  maxMessages: 1
+  visibilityTimeoutSeconds: 7200 # 2 hours
+  waitTimeSeconds: 5
+
+dynamoBackpressureQueueConfig:
+  queueName: inttra2_pr_sqs_rates_dynamo
+  maxMessages: 5
+  visibilityTimeoutSeconds: 60
+  waitTimeSeconds: 5
+
+dynamoDbOptions:
+  tablesPrefix: inttra2_prod_rates_
+
+fileStorageConfig:
+  bucket: inttra2-pr-rates-workspace
+  logPath: rates/logs/ingestion
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - rates-batch:prod                   # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

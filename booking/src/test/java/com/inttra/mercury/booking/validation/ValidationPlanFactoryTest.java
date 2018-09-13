@@ -1,9 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
 
-import com.inttra.mercury.booking.inbound.confirmation.validation.*;
-import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations;
@@ -12,14 +11,18 @@ import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
+
 import java.util.List;
 import java.util.Set;
+
 import javax.validation.constraints.NotNull;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 public class ValidationPlanFactoryTest {
 
@@ -120,11 +123,14 @@ public class ValidationPlanFactoryTest {
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
     	Assert.assertNotNull(ruleNames);
-    	Assert.assertEquals(ruleNames.size(), 4);
+    	Assert.assertEquals(ruleNames.size(), 7);
     	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
     	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
     	Assert.assertTrue(ruleNames.contains("cargoWeightRequired"));
     	Assert.assertTrue(ruleNames.contains("hsCodeRequired"));
+    	Assert.assertTrue(ruleNames.contains("emptyPositioningDateRequiredWithShipFrom"));
+    	Assert.assertTrue(ruleNames.contains("fullPickUpDateTimeRequiredWithShipFrom"));
+    	Assert.assertTrue(ruleNames.contains("bookingOfficeRequired"));
     }
     
     @Test
