@@ -1,10 +1,10 @@
 serviceDefinitions:
   - name: auth
-    uri: https://api.inttra.com/
+    uri: https://api.inttra.com
     clientId: /inttra2/prod/oceanschedules/mercuryservices/authclientid
     clientSecret: /inttra2/prod/oceanschedules/mercuryservices/authclientsecret
   - name: network-participant
-    uri: https://api.inttra.com/
+    uri: https://api.inttra.com
   - name: network-participants
     uri: https://api.inttra.com//network/reference/participants
   - name: geography
@@ -12,7 +12,7 @@ serviceDefinitions:
   - name: geography-alias
     uri: https://api.inttra.com//network/geography/aliases
   - name: alias
-    uri: https://api.inttra.com/
+    uri: https://api.inttra.com
   - name: country
     uri: https://api.inttra.com//network/reference/country
   - name: format
