@@ -3,13 +3,13 @@ package com.inttra.mercury.rates.batch.application.parsing.maersk
 import com.google.inject.Guice
 import com.inttra.mercury.rates.batch.utils.shouldBe
 import com.inttra.mercury.rates.batch.utils.toJson
-import com.inttra.mercury.rates.commons.infrastructure.AliasService
+import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
 import org.junit.Test
-import java.util.Arrays
+import java.util.*
 
 class UnresolvedRateToCanonicalRateMapperTest {
-    private val aliasService = Guice.createInjector(AliasModule()).getInstance(AliasService::class.java)
+    private val aliasService = Guice.createInjector(AliasModule()).getInstance(MaerskAliasService::class.java)
     private val mapper = UnresolvedRateToCanonicalRateMapper(aliasService)
 
     @Test
@@ -45,8 +45,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
         rate.toJson() shouldBe """
         {
             "rateOwner": {
-                "name": "Jas Forwarding",
-                "inttraCompanyId": 834286
+                "name": "INTTRA",
+                "inttraCompanyId": 1000
             },
             "carrier": {
                 "id": 0,
@@ -110,7 +110,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 .commodityName("FAK")
                 .inclusiveSurcharges(Arrays.asList("DPA", "ERS", "OPA", "ODF"))
                 .quoteNumber("QT-MAEU-30521236-2")
-                .customerName("Jas Forwarding")
+                .customerName("INTTRA")
                 .lastAcceptance("07-20-2018 00:00:00")
                 .contractNumber("7720083")
                 .carrier("MAEU")

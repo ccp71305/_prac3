@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -11,12 +11,12 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class AliasProviderTest {
-    private AliasService aliasService;
+    private MaerskAliasService aliasService;
 
     @Before
     public void setUp() {
         Injector injector = Guice.createInjector(new AliasModule());
-        aliasService = injector.getInstance(AliasService.class);
+        aliasService = injector.getInstance(MaerskAliasService.class);
     }
 
     @Test
@@ -44,11 +44,11 @@ public class AliasProviderTest {
     public void shouldReturnIdForCompanyName() {
         //given
         //when
-        Optional<Integer> companyId = aliasService.getCompanyIdByName("Jas Forwarding");
+        Optional<Integer> companyId = aliasService.getCompanyIdByName("INTTRA");
 
         //then
         assertThat(companyId).isPresent();
-        assertThat(companyId.get()).isEqualTo(834286);
+        assertThat(companyId.get()).isEqualTo(1000);
     }
 
     @Test

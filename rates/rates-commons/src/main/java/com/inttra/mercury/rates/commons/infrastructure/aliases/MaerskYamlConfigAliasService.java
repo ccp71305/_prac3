@@ -1,19 +1,19 @@
 package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Singleton;
 import java.util.Optional;
 
 @Singleton
-public class MaerskAliasService implements AliasService {
+public class MaerskYamlConfigAliasService implements MaerskAliasService {
     private static final String WHITESPACE_REGEX = "\\s+";
     private AliasConfig config;
 
     @Inject
-    public MaerskAliasService(AliasConfig config) {
+    public MaerskYamlConfigAliasService(AliasConfig config) {
         this.config = config;
     }
 

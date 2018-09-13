@@ -3,14 +3,14 @@ package com.inttra.mercury.rates.commons.infrastructure.aliases;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 
 import java.io.IOException;
 
 public class AliasModule extends AbstractModule {
     @Override
     protected void configure() {
-        bind(AliasService.class).to(MaerskAliasService.class);
+        bind(MaerskAliasService.class).to(MaerskYamlConfigAliasService.class);
     }
 
     @Provides

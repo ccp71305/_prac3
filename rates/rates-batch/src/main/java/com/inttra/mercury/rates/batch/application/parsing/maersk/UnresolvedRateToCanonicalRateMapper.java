@@ -10,7 +10,7 @@ import com.inttra.mercury.rates.commons.domain.model.Carrier;
 import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
-import com.inttra.mercury.rates.commons.infrastructure.AliasService;
+import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
@@ -29,10 +29,10 @@ public class UnresolvedRateToCanonicalRateMapper {
             .appendPattern("dd-MMM-yyyy")
             .toFormatter(Locale.ENGLISH);
 
-    private final AliasService aliasService;
+    private final MaerskAliasService aliasService;
 
     @Inject
-    public UnresolvedRateToCanonicalRateMapper(AliasService aliasService) {
+    public UnresolvedRateToCanonicalRateMapper(MaerskAliasService aliasService) {
         this.aliasService = aliasService;
     }
 
