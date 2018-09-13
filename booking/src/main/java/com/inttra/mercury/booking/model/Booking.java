@@ -678,4 +678,8 @@ public class Booking {
 		return CollectionSupport.lastOrNull(details, x -> x.getPayload().calcCarrierSourceBookingNumber());
 	}
 	
+	public boolean isEquivalent(Contract contract) {
+		return details.size() > 0 && details.get(details.size() - 1).isEquivalent(contract);
+	}
+	
 }

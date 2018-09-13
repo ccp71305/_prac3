@@ -191,18 +191,23 @@ public class BookingService {
 
     BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
 
-        Audit a = new Audit(context.getActor());
         Booking booking = context.getBooking();
-        String inttraReferenceNumber = booking.getInttraReferenceNumber();
-        contract.setInttraReference(inttraReferenceNumber);
-        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
-                inttraReferenceNumber, booking.getExpiresOn(), a, channel, booking.getOriginalInttraReferenceNumber());
-        booking.addDetail(detail);
-        relay.bookingWasUpdated(booking, context);
-        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
-                booking.getBookingId(), booking.calcState());
-
-        return new BookingResult(booking, booking.getDetails());
+    	if (booking.isEquivalent(contract)) {
+    		return ignore(to, booking);
+    	}
+    	else {
+	        Audit a = new Audit(context.getActor());
+	        String inttraReferenceNumber = booking.getInttraReferenceNumber();
+	        contract.setInttraReference(inttraReferenceNumber);
+	        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
+	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, booking.getOriginalInttraReferenceNumber());
+	        booking.addDetail(detail);
+	        relay.bookingWasUpdated(booking, context);
+	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
+	                booking.getBookingId(), booking.calcState());
+	
+	        return new BookingResult(booking, booking.getDetails());
+    	}
     }
 
     BookingResult ignore(BookingState state, Booking booking) {

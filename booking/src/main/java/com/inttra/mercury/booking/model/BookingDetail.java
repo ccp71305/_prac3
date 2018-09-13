@@ -194,6 +194,8 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     }
     
     public boolean isEquivalent(Contract contract) {
-    	return canonicalize(payload).equals(canonicalize(contract));
+    	Contract canonicalPayload = canonicalize(payload);
+    	Contract canonicalContract = canonicalize(contract); 
+    	return canonicalPayload.equals(canonicalContract);
     }
 }

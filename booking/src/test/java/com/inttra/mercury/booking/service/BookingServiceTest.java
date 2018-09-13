@@ -630,8 +630,8 @@ public class BookingServiceTest {
         Mockito.when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
                 .thenReturn(bookerParty);
 
-
-        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
+        Contract prior = getContract(currentState, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, prior, expiresOn);
         detail.setState(currentState);
         detail.setChannel(Channel.WEB);
         Booking booking = new Booking(detail);
