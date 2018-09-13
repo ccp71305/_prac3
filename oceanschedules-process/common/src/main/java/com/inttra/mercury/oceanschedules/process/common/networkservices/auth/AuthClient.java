@@ -9,6 +9,7 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.WebTarget;
+import java.io.Serializable;
 
 @Singleton
 @Slf4j

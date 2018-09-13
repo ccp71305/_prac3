@@ -11,6 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Named;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -31,9 +34,8 @@ public class AliasServiceImpl {
     public Optional<Alias> findAlias(Integer participantId, Integer ownerId) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
         params.add(OWNER_ID, ownerId);
-        String serviceUri = serviceDefinition + String.valueOf(participantId) + "/aliases";
-        final Optional<Alias> alias = client.get(serviceUri, params, new GenericType<Optional<Alias>>() {
-        });
-        return alias;
+        String serviceUri = serviceDefinition.getUri() + "/" + String.valueOf(participantId) + "/aliases";
+        final Alias alias = client.get(serviceUri, params, Alias.class);
+        return Optional.ofNullable(alias);
     }
 }

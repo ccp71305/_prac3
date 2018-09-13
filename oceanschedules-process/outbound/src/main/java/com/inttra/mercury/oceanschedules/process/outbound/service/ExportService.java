@@ -1,13 +1,16 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
@@ -107,7 +110,9 @@ public class ExportService implements Serializable {
         }
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
             log.info("Processing Company - " + scheduleExportSummary.getLogContext().getInttraCompanyId());
-            List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary, aliasServiceImpl, networkParticipantServiceImpl).buildPreferenceValidator();
+            List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
+            String alias = resolveAlias(scheduleExportSummary);
+            Broadcast<String> aliasBroadcast = jsc.broadcast(alias);
             Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {
                 SparkPortPairSchedule portPair = setSparkPortPairSchedule(row);
@@ -115,6 +120,9 @@ public class ExportService implements Serializable {
                         .stream().reduce(Predicate::and).orElse(t -> false);
                 boolean withinPreferences = finalPredicate.test(portPair);
                 if (withinPreferences) {
+                    if (!Strings.isNullOrEmpty(aliasBroadcast.value())) {
+                        portPair.setScacCode(aliasBroadcast.value());
+                    }
                     return portPair;
                 } else {
                     return null;
@@ -280,5 +288,40 @@ public class ExportService implements Serializable {
                 UUID.randomUUID().toString() + BACK_SLASH;
         log.info("Output File: " + transformerOutputFileName);
         return transformerOutputFileName;
+    }
+
+    private String resolveAlias(ScheduleExportSummary scheduleExportSummary) {
+        Boolean acceptAlias = scheduleExportSummary.getScheduleExportRequest().getAcceptAlias();
+        if (acceptAlias != null && acceptAlias) {
+            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac());
+            Integer ownerId = extractOwnerId(scheduleExportSummary.getLogContext().getInttraCompanyId());
+            if (participantId != null && ownerId != null) {
+                Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
+                if (aliasOptional.isPresent()) {
+                    Alias alias = aliasOptional.get();
+                    return alias.getAlias();
+                }
+            }
+            log.info("Alias requested but cannot be resolved");
+        }
+        return null;
+    }
+
+    private Integer extractParticipantId(String scac) {
+        Optional<NetworkParticipant> networkParticipantScacOptional = networkParticipantServiceImpl.getByScacCode(scac);
+        if (networkParticipantScacOptional.isPresent()) {
+            return networkParticipantScacOptional.get().getId();
+        }
+        log.info("No Network Participant found for given scac");
+        return null;
+    }
+
+    private Integer extractOwnerId(String inttraCompanyId) {
+        Optional<NetworkParticipant> networkParticipantInttraCompanyIdOptional = networkParticipantServiceImpl.getByInttraCompanyId(inttraCompanyId);
+        if (networkParticipantInttraCompanyIdOptional.isPresent()) {
+            return networkParticipantInttraCompanyIdOptional.get().getId();
+        }
+        log.info("No Network Participant found for given inttra company id");
+        return null;
     }
 }

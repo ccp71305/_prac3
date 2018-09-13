@@ -3,6 +3,8 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.Token;
+
+import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;

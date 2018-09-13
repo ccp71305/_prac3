@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkS
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;

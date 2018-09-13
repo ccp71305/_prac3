@@ -19,16 +19,10 @@ public class ExportPreferenceValidatorBuilder implements Serializable {
 
     private final ScheduleExportSummary scheduleExportSummary;
     private final List<Predicate<SparkPortPairSchedule>> preferences;
-    private final AliasServiceImpl aliasServiceImpl;
-    private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    public ExportPreferenceValidatorBuilder(ScheduleExportSummary scheduleExportSummary,
-                                            AliasServiceImpl aliasServiceImpl,
-                                            NetworkParticipantServiceImpl networkParticipantServiceImpl) {
+    public ExportPreferenceValidatorBuilder(ScheduleExportSummary scheduleExportSummary) {
         this.scheduleExportSummary = scheduleExportSummary;
         this.preferences = new ArrayList<>();
-        this.aliasServiceImpl = aliasServiceImpl;
-        this.networkParticipantServiceImpl = networkParticipantServiceImpl;
     }
 
     public List<Predicate<SparkPortPairSchedule>> buildPreferenceValidator() {
@@ -38,7 +32,6 @@ public class ExportPreferenceValidatorBuilder implements Serializable {
         //addExportPreference(new PortCombinationFilterPreference(scheduleExportSummary));
         addExportPreference(new ShortenedScheduleIdPreference(scheduleExportSummary));
         addExportPreference(new SingleVoyageNumberOnlyPreference(scheduleExportSummary));
-        addExportPreference(new AliasPreference(scheduleExportSummary, aliasServiceImpl, networkParticipantServiceImpl));
         return preferences;
     }
 
