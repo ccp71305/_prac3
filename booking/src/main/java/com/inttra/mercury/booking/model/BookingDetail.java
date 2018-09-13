@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import java.math.BigInteger;
 import java.util.Date;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
