@@ -1,14 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BinaryOperator;
 import java.util.function.Predicate;
 
 /**

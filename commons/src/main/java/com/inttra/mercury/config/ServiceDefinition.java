@@ -5,11 +5,10 @@ import javax.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 
 @Data
 @NoArgsConstructor
-public class ServiceDefinition implements Serializable {
+public class ServiceDefinition {
 
     @NotNull
     private String name;

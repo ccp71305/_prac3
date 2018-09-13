@@ -9,11 +9,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.mo
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
-import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
-import java.io.Serializable;
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 @Slf4j
