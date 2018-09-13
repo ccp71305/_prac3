@@ -13,13 +13,9 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.util.JsonSupport;
 
-import java.math.BigInteger;
-import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
