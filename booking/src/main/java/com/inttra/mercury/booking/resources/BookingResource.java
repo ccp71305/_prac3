@@ -474,10 +474,9 @@ public class BookingResource {
                             // sort by received date asc
                             .sorted(Comparator.comparing(BookingDetail::getExpiresOn))
                             .collect(Collectors.toList());
-            OptionalInt index = IntStream.range(0, sortedBookingDetails.size())
+            return IntStream.range(0, sortedBookingDetails.size())
                     .filter(i -> sequenceNumber.equals(sortedBookingDetails.get(i).getSequenceNumber()))
-                    .findFirst();
-            return !index.isPresent() ? 1 : index.getAsInt();
+                    .findFirst().orElse(1); // if no version is found, return 1
         } else {
             throw new NotFoundException(
                     messages.resolveMessage(
