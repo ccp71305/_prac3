@@ -6,17 +6,17 @@ serviceDefinitions:
   - name: network-participant
     uri: https://api.inttra.com
   - name: network-participants
-    uri: https://api.inttra.com//network/reference/participants
+    uri: https://api.inttra.com/network/reference/participants
   - name: geography
-    uri: https://api.inttra.com//network/reference/geography
+    uri: https://api.inttra.com/network/reference/geography
   - name: geography-alias
-    uri: https://api.inttra.com//network/geography/aliases
+    uri: https://api.inttra.com/network/geography/aliases
   - name: alias
     uri: https://api.inttra.com
   - name: country
-    uri: https://api.inttra.com//network/reference/country
+    uri: https://api.inttra.com/network/reference/country
   - name: format
-    uri: https://api.inttra.com//network/message/format
+    uri: https://api.inttra.com/network/message/format
 
 awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_os_inbound
