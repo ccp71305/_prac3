@@ -49,7 +49,7 @@ public class ExampleCaller {
 
         List<String> s = new ArrayList<>();
         s.add("xin.wang@inttra.com");
-        s.add("wangxin_85@hotmail.com");
+        s.add("bad");
 
         templateEmailSender.sendTemplateEmail("ExampleTemplate", s, vars);
     }
