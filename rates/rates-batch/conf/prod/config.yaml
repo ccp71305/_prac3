@@ -50,22 +50,20 @@ serviceDefinitions:
     uri: https://api.inttra.com
 
 fileQueueConfig:
-  queueName: inttra2_pr_rates_file_queue
+  queueName: inttra2_pr_sqs_rates_inbound
   maxMessages: 1
   visibilityTimeoutSeconds: 7200 # 2 hours
   waitTimeSeconds: 5
 
 dynamoBackpressureQueueConfig:
-  queueName: inttra2_pr_rates_dynamo_queue
+  queueName: inttra2_pr_sqs_rates_dynamo
   maxMessages: 5
   visibilityTimeoutSeconds: 60
   waitTimeSeconds: 5
 
 dynamoDbOptions:
-  tablesPrefix: inttra2_pr_rates_
+  tablesPrefix: inttra2_prod_rates_
 
-fileStorageConfig:
-  bucket: inttra2-pr-rates-workspace
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

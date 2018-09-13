@@ -63,6 +63,3 @@ dynamoBackpressureQueueConfig:
 
 dynamoDbOptions:
   tablesPrefix: [name]_inttra_dev_rates_
-
-fileStorageConfig:
-  bucket: inttra-[name]-rates-workspace

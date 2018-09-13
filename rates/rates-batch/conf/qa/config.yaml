@@ -64,8 +64,6 @@ dynamoBackpressureQueueConfig:
 dynamoDbOptions:
   tablesPrefix: inttra2_qa_rates_
 
-fileStorageConfig:
-  bucket: inttra2-qa-rates-workspace
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
