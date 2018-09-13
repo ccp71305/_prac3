@@ -3,7 +3,7 @@
   "properties" : {
     "bookingState" : {
       "type" : "string",
-      "enum" : [ "BookingRequest", "BookingAmendment" ]
+      "enum" : [ "BookingRequest", "BookingAmendment", "BookingCancelled" ]
     },
     "senderID" : {
       "type" : "string"
@@ -758,9 +758,6 @@
       "enum" : [ "Accepted", "ConditionallyAccepted", "Pending" ]
     },
     "carrierReferenceNumber" : {
-      "type" : "string"
-    },
-    "originalCarrierReferenceNumber" : {
       "type" : "string"
     },
     "siDueDate" : {
@@ -2028,4 +2025,3 @@
     }
   }
 } ]
-
