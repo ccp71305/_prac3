@@ -27,6 +27,6 @@ public class BatchJobFactory {
                 log.info("Unsupported format of inbound file.");
             }
         }
-        return (fileItem, logger) -> logger.addInfoLog("Skip job for " + fileItem);
+        return (fileItem, spy) -> spy.obtainInfoData("Skip job for " + fileItem);
     }
 }

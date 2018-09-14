@@ -7,14 +7,16 @@ import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.InformationLogger;
 import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
+import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
-import com.inttra.mercury.rates.batch.infrastructure.logging.InformationLoggerFactory;
-import com.inttra.mercury.rates.batch.infrastructure.logging.S3InformationLogger;
+import com.inttra.mercury.rates.batch.infrastructure.logging.InMemorySpy;
+import com.inttra.mercury.rates.batch.infrastructure.logging.LoggingSpy;
+import com.inttra.mercury.rates.batch.infrastructure.logging.PrettifiedSpy;
+import com.inttra.mercury.rates.batch.infrastructure.logging.SpyWriterFactory;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -28,17 +30,16 @@ public class RatesFileDispatcher implements MessagesHandler {
     private final RatesFileProcessor ratesFileProcessor;
     private final FileStorageConfig fileStorageConfig;
     private final ObjectMapper mapper;
-    private final InformationLoggerFactory loggerFactory;
+    private final SpyWriterFactory spyFactory;
 
-    private static final String PICKUP_FILE_NAME_KEY = "pickupFileName";
     private static final String S3_PATH_DELIMITER = "/";
     private final Clock clock;
     private static final DateTimeFormatter UTC_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
 
     @Inject
     public RatesFileDispatcher(RatesFileProcessor ratesFileProcessor, RatesBatchApplicationConfig config,
-                               ObjectMapper mapper, Clock clock, InformationLoggerFactory loggerFactory) {
-        this.loggerFactory = loggerFactory;
+                               ObjectMapper mapper, Clock clock, SpyWriterFactory spyFactory) {
+        this.spyFactory = spyFactory;
         this.fileStorageConfig = config.getFileStorageConfig();
         this.mapper = mapper;
         this.clock = clock;
@@ -50,36 +51,34 @@ public class RatesFileDispatcher implements MessagesHandler {
     public void onMessagesPolled(MessageQueue queue, List<Message> messages) {
         String processDate = LocalDateTime.now(clock).format(UTC_DATE_FORMATTER);
         String logPath = fileStorageConfig.getLogPath() + S3_PATH_DELIMITER + processDate;
-        InformationLogger informationLogger = loggerFactory.getS3InformationLogger(fileStorageConfig.getBucket(), logPath);
+        Spy spy = new PrettifiedSpy(new LoggingSpy(new InMemorySpy()), clock);
 
         if (messages != null && !messages.isEmpty()) {
-            informationLogger.addInfoLog("Received messages for file processing: " + messages.size());
+            spy.obtainInfoData("Received messages for file processing: " + messages.size());
 
             for (Message message : messages) {
                 try {
-                    informationLogger.addDebugLog("Message for processing: " + message);
+                    spy.obtainDebugData("Message for processing: " + message);
                     MetaData metaData = getMetaData(message);
-                    informationLogger.addInfoLog("MetaData extracted: " + metaData);
+                    spy.obtainInfoData("MetaData extracted: " + metaData);
 
                     if (metaData.getProjections() == null || metaData.getProjections().isEmpty()) {
-                        informationLogger.addErrorLog("No Projections found in Metadata");
+                        spy.obtainErrorData("No Projections found in Metadata");
                         throw new IllegalArgumentException("No Projections found in Metadata");
                     }
-                    informationLogger.addDebugLog("Projections in metadata: "
+                    spy.obtainDebugData("Projections in metadata: "
                             + Joiner.on(", ").withKeyValueSeparator(" - ").join(metaData.getProjections()));
 
                     FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
-                    informationLogger.addInfoLog("Started item processing: " + fileStorageItem);
-                    ratesFileProcessor.process(fileStorageItem, informationLogger);
+                    spy.obtainInfoData("Started item processing: " + fileStorageItem);
+                    ratesFileProcessor.process(fileStorageItem, spy);
 
-                    informationLogger.addDebugLog("Sending acknowledge to queue");
+                    spy.obtainDebugData("Sending acknowledge to queue");
                     queue.ack(message.getReceiptHandle());
-
-                    String pickupFileName = metaData.getProjections().get(PICKUP_FILE_NAME_KEY);
-                    loggerFactory.getS3InformationLoggerWithFileName((S3InformationLogger) informationLogger, pickupFileName)
-                            .save();
                 } catch (Exception ex) {
-                    informationLogger.addErrorLog("Error while processing message " + message, ex);
+                    spy.obtainErrorData("Error while processing message " + message, ex);
+                } finally {
+                    spyFactory.getS3SpyWriter(fileStorageConfig.getBucket(), logPath).writeData(spy);
                 }
             }
         }

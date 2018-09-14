@@ -1,0 +1,42 @@
+package com.inttra.mercury.rates.batch.infrastructure.logging;
+
+import com.inttra.mercury.rates.batch.infrastructure.Spy;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+
+@Slf4j
+@AllArgsConstructor
+public class LoggingSpy implements Spy {
+    private final Spy recruiter;
+
+    @Override
+    public void obtainInfoData(String message) {
+        log.info(message);
+        recruiter.obtainInfoData(message);
+    }
+
+    @Override
+    public void obtainDebugData(String message) {
+        log.debug(message);
+        recruiter.obtainDebugData(message);
+    }
+
+    @Override
+    public void obtainErrorData(String message) {
+        log.error(message);
+        recruiter.obtainErrorData(message);
+    }
+
+    @Override
+    public void obtainErrorData(String message, Exception ex) {
+        log.error(message, ex);
+        recruiter.obtainErrorData(message, ex);
+    }
+
+    @Override
+    public List<String> getData() {
+        return recruiter.getData();
+    }
+}
