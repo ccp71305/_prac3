@@ -86,6 +86,17 @@ securityResources:
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
+s3Config:
+  oceanSchedulesBucket: inttra2-cv-osng-workspace
+  oceanSchedulesPaths:
+  - os/staging/
+  - os/staging/temp/
+  - os/current/
+
+snsConfig:
+  oceanSchedulesLoaderArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_loader
+  oceanSchedulesOutboundArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_outbound
+  oceanSchedulesStagingArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_staging
 
 serviceDiscovery:
   inttraResources:
@@ -156,6 +167,45 @@ serviceDiscovery:
       domain: api-test.inttra.com
       port:
       baseUri: /network/reference/geography
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: integration-profile
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-test.inttra.com
+      port:
+      baseUri: /network/participant/integrationProfile
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: integration-profile-format
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-test.inttra.com
+      port:
+      baseUri: /network/participant/integrationProfile/format
+      path:
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: true
+    - type: format
+      id: 0
+      owner: inttra
+      method: GET
+      protocol: https
+      domain: api-test.inttra.com
+      port:
+      baseUri: /network/message/format
       path:
       queryParams:
       headers:
