@@ -56,7 +56,7 @@ public class TemplateEmailSenderTest {
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
             .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin <xin.wang@inttra.com>"}))
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("'s Subscription Preferences"))
                 .withBody(body));
@@ -77,7 +77,7 @@ public class TemplateEmailSenderTest {
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
             .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin <xin.wang@inttra.com>"}))
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("'s Subscription Preferences"))
                 .withBody(body));
@@ -120,7 +120,7 @@ public class TemplateEmailSenderTest {
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
             .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin <xin.wang@inttra.com>"}))
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("xin's Subscription Preferences"))
                 .withBody(body));
