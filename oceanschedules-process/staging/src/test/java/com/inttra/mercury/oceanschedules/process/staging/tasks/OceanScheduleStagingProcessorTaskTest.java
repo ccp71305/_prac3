@@ -1,10 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
@@ -55,6 +58,8 @@ public class OceanScheduleStagingProcessorTaskTest {
     private String metaData;
 
     private String snsBody;
+
+    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
 
     @Before
     public void setup() {
@@ -123,69 +128,6 @@ public class OceanScheduleStagingProcessorTaskTest {
         assertEquals(eventLogger, actualEventLogger);
     }
 
-    /**
-     * Test null message list
-     */
-    @Test(expected = NullPointerException.class)
-    public void testNullMessageList() {
-
-        Deencapsulation.invoke(
-                task,
-                "getMessage",
-                new Class<?>[]{List.class},
-                (Object) null
-        );
-    }
-
-    /**
-     * Test empty message list
-     */
-    @Test(expected = NullPointerException.class)
-    public void testEmptyMessageList() {
-
-        List<Message> messages = new ArrayList<>();
-        Deencapsulation.invoke(
-                task,
-                "getMessage",
-                new Class<?>[]{List.class},
-                messages
-        );
-    }
-
-    /**
-     * Test null message in message list
-     */
-    @Test(expected = NullPointerException.class)
-    public void testNullMessageMessageList() {
-
-        List<Message> messages = new ArrayList<>();
-        messages.add(null);
-        Deencapsulation.invoke(
-                task,
-                "getMessage",
-                new Class<?>[]{List.class},
-                messages
-        );
-    }
-
-    /**
-     * Test valid message list
-     */
-    @Test
-    public void testValidMessageList() {
-
-        List<Message> messages = new ArrayList<>();
-        Message message = new Message();
-        messages.add(message);
-
-        Message actualMessage = Deencapsulation.invoke(
-                task,
-                "getMessage",
-                new Class<?>[]{List.class},
-                messages
-        );
-        assertEquals(message, actualMessage);
-    }
 
     /**
      * Test get metaData - no value
@@ -222,10 +164,12 @@ public class OceanScheduleStagingProcessorTaskTest {
      * Test get metaData - valid data
      */
     @Test
-    public void testValidMetaData() {
-
+    public void testValidMetaData() throws IOException {
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(metaData);
+        String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
         Message message = new Message();
-        message.setBody(metaData);
+        message.setBody(sqsMessageBody);
         MetaData actualMetaData = Deencapsulation.invoke(
                 task,
                 "getMetaData",
