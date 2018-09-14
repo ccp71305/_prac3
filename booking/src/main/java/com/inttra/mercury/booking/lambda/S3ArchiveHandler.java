@@ -12,7 +12,11 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.time.OffsetDateTime;
@@ -20,16 +24,23 @@ import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import lombok.Getter;
 
+import javax.ws.rs.core.GenericType;
+
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-	
+
+	private NetworkServiceClient bookingClient;
+	private ServiceDefinition serviceDefinition;
+	private final String NETWORK_SERVICE_KEY = "bookingVersion";
+
 	static {
 		HandlerSupport.configureLogging();
 	}
@@ -44,13 +55,17 @@ public class S3ArchiveHandler {
 	private String s3ArchiveBucket;
 	
 	private AmazonS3 s3;
-	
-	public S3ArchiveHandler() {
+
+	@Inject
+	public S3ArchiveHandler(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+							final NetworkServiceClient bookingClient) {
 		this(HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
 				.build());
+		this.bookingClient = bookingClient;
+		this.serviceDefinition = serviceDefinition;
 	}
 	
 	public S3ArchiveHandler(String s3ArchiveBucket, AmazonS3 s3) {
@@ -113,9 +128,7 @@ public class S3ArchiveHandler {
 	}
 
 	private Long calcUniqueVersionId(BookingDetail bookingDetail) {
-		// Todo
-		// call getBookingVersionIndex api
-		Integer index = 1;
-		return Long.valueOf(String.format("%s/%02d", bookingDetail.getInttraReferenceNumber(), index));
+		Optional<Integer> index = bookingClient.get(serviceDefinition.getUri(), null,  new GenericType<Integer>(){});
+		return Long.valueOf(String.format("%s/%03d", bookingDetail.getInttraReferenceNumber(), index.orElse(0)));
 	}
 }
