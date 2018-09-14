@@ -66,7 +66,7 @@ dynamoDbOptions:
 
 fileStorageConfig:
   bucket: inttra2-qa-rates-workspace
-    logPath: rates/logs/ingestion
+  logPath: rates/logs/ingestion
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
