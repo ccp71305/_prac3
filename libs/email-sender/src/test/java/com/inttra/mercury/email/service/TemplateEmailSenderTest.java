@@ -15,7 +15,6 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -43,7 +42,7 @@ public class TemplateEmailSenderTest {
     public void setUp() throws Exception {
         simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
         emailTemplatesLoader = new EmailTemplatesLoader();
-        templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
+        templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, null, emailTemplatesLoader);
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
     }
@@ -57,7 +56,7 @@ public class TemplateEmailSenderTest {
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
             .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin <xin.wang@inttra.com>"}))
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("'s Subscription Preferences"))
                 .withBody(body));
@@ -78,7 +77,7 @@ public class TemplateEmailSenderTest {
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
             .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin <xin.wang@inttra.com>"}))
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("'s Subscription Preferences"))
                 .withBody(body));
@@ -121,7 +120,7 @@ public class TemplateEmailSenderTest {
         SendEmailRequest request = new SendEmailRequest()
             .withSource("Xin Wang <example@alpha.inttra.com>")
             .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin <xin.wang@inttra.com>"}))
+                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
             .withMessage(new Message()
                 .withSubject(new Content().withData("xin's Subscription Preferences"))
                 .withBody(body));

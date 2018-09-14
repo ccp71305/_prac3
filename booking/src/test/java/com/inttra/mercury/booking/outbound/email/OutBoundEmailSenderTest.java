@@ -1,12 +1,8 @@
 package com.inttra.mercury.booking.outbound.email;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.model.Body;
-import com.amazonaws.services.simpleemail.model.Content;
-import com.amazonaws.services.simpleemail.model.Destination;
-import com.amazonaws.services.simpleemail.model.Message;
-import com.amazonaws.services.simpleemail.model.SendEmailRequest;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
+import com.amazonaws.services.simpleemail.model.SendRawEmailResult;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -33,9 +29,11 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.email.service.RawEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
@@ -49,10 +47,18 @@ import org.testng.Assert;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
 import java.nio.charset.Charset;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @Slf4j
 public class OutBoundEmailSenderTest {
@@ -64,6 +70,8 @@ public class OutBoundEmailSenderTest {
     private BookingConfig bookingConfig;
 
     private SimpleEmailSender simpleEmailSender;
+
+    private RawEmailSender rawEmailSender;
 
     private EmailTemplatesLoader emailTemplatesLoader;
 
@@ -90,8 +98,9 @@ public class OutBoundEmailSenderTest {
         amazonSimpleEmailService = mock(AmazonSimpleEmailService.class);
         emailSenderConfig = mock(EmailSenderConfig.class);
         simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
+        rawEmailSender = mock(RawEmailSender.class);
         emailTemplatesLoader = new EmailTemplatesLoader();
-        templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, emailTemplatesLoader);
+        templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, rawEmailSender, emailTemplatesLoader);
         bookingConfig = new BookingConfig();
         successSubjectGenerator = new SuccessSubjectGenerator();
         errorEmailSubjectGenerator = new ErrorEmailSubjectGenerator();
@@ -112,6 +121,7 @@ public class OutBoundEmailSenderTest {
             emailSenderConfig));
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
+        when(amazonSimpleEmailService.sendRawEmail(any())).thenReturn(new SendRawEmailResult().withMessageId("messageId"));
         when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(declineReplaceEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
@@ -128,19 +138,6 @@ public class OutBoundEmailSenderTest {
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_request_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email.html");
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Request, IR=null, REV=3, CARR=888999, " +
-                    "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent))
-                ));
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -149,7 +146,11 @@ public class OutBoundEmailSenderTest {
             null, null, 3);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
+               "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+               "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
@@ -168,26 +169,17 @@ public class OutBoundEmailSenderTest {
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_amend_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_amend_email.html");
-        SendEmailRequest amend = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Amended, IR=null, REV=2, CARR=888999, " +
-                    "SR=NUMBER_234, BPC=999999, PLR=AEDAS, PLD=ADCAN, MT=DP, SH=QATest-Booking-Shipper, " +
-                    "BP=QATest-Booking-Booker1"))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent)))
-            );
 
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(amendContract, null, null, Collections.singletonList("xin.wang@inttra.com"),
-            channel, null, null, 2);
+        outboundEmailSender.sendSuccessEmail(amendContract, null, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(amend);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+            "no-reply@booking-alpha.inttra.com", "Booking Amended, IR=null, REV=2, " +
+            "CARR=888999, SR=NUMBER_234, BPC=999999, PLR=AEDAS, PLD=ADCAN, MT=DP, SH=QATest-Booking-Shipper, " +
+            "BP=QATest-Booking-Booker1", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
@@ -207,17 +199,6 @@ public class OutBoundEmailSenderTest {
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("Your Booking Confirmed, IR=16282-161441519-358590514, " +
-                    "REV=2, CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, " +
-                    "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD"))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
@@ -225,7 +206,11 @@ public class OutBoundEmailSenderTest {
             Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Your Booking Confirmed, IR=16282-161441519-358590514, " +
+                "REV=2, CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, " +
+                "SID=1, SR=2, FFR=3, BPC=999999, POL=CNSHA, POD=USSAV, VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD",
+            expectedEmailHtmlContent, expectedEmailContent));
     }
 
 
@@ -248,18 +233,6 @@ public class OutBoundEmailSenderTest {
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_pending_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_pending_email.html");
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("Your Booking in Pending Status, " +
-                    "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
-                    "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3, " +
-                    "BPC=999999, POL=ADORD, POD=ADORD, VES=LNAME, VOY=Byd9hX, MT=DP, BP=PARTYNAME_6ne1E18nD"))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
@@ -267,7 +240,12 @@ public class OutBoundEmailSenderTest {
             Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Your Booking in Pending Status, " +
+            "IR=INTTRAREFERENCE_G5tHXHX, REV=2, CARR=888999, " +
+            "BN=CARRIERREFERENCENUMBER_QGQjpmJMj, SID=1, SR=2, FFR=3, " +
+            "BPC=999999, POL=ADORD, POD=ADORD, VES=LNAME, VOY=Byd9hX, MT=DP, BP=PARTYNAME_6ne1E18nD",
+            expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
@@ -288,18 +266,6 @@ public class OutBoundEmailSenderTest {
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_decline_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_decline_email.html");
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData(StringUtils.abbreviate("Your Booking Declined, IR=null, REV=2, " +
-                    "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", SuccessSubjectGenerator.MAX_SUBJECT_LENGTH)))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -308,7 +274,13 @@ public class OutBoundEmailSenderTest {
         Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Your Booking Declined, IR=null, REV=2, " +
+            "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+            "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+            "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eX...",
+            expectedEmailHtmlContent, expectedEmailContent));
+
     }
 
     @Test
@@ -330,18 +302,6 @@ public class OutBoundEmailSenderTest {
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_cancel_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_cancel_email.html");
-        SendEmailRequest request = new SendEmailRequest()
-            .withSource("no-reply@booking-alpha.inttra.com")
-            .withDestination(new Destination()
-                .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-            .withMessage(new Message()
-                .withSubject(new Content().withData("Booking Cancelled, IR=null, REV=2, CARR=888999, " +
-                    "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-                    "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-                    "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU"))
-                .withBody(new Body()
-                    .withHtml(new Content().withData(expectedEmailHtmlContent))
-                    .withText(new Content().withData(expectedEmailContent))));
 
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
@@ -350,7 +310,11 @@ public class OutBoundEmailSenderTest {
             Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
 
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Booking Cancelled, IR=null, REV=2, CARR=888999, " +
+              "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+              "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+              "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
@@ -379,7 +343,7 @@ public class OutBoundEmailSenderTest {
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
-                .workflowId("workflowId")
+            .workflowId("workflowId")
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
@@ -389,15 +353,14 @@ public class OutBoundEmailSenderTest {
             metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
+        EmailContent actualEmail = actual.getValue();
 
-        System.out.println(actualEmail.getMessage().getSubject().getData());
+        System.out.println(actualEmail.getSubject());
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
-        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+        Assert.assertEquals(actualEmail.getContentText(), expectedEmailContent);
     }
 
     @Test
@@ -422,14 +385,14 @@ public class OutBoundEmailSenderTest {
             metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
-        System.out.println(actualEmail.getMessage().getSubject().getData());
+        EmailContent actualEmail = actual.getValue();
+        System.out.println(actualEmail.getSubject());
 
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail.getContentText());
     }
 
     @Test
@@ -441,14 +404,14 @@ public class OutBoundEmailSenderTest {
             null, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture());
 
-        SendEmailRequest actualEmail = actual.getValue();
+        EmailContent actualEmail = actual.getValue();
 
-        System.out.println(actualEmail.getMessage());
+        log.debug(actualEmail.getContentText());
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail.getContentText());
     }
 
     @Test
@@ -496,20 +459,19 @@ public class OutBoundEmailSenderTest {
             Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
 
-        ArgumentCaptor<SendEmailRequest> actual = ArgumentCaptor.forClass(SendEmailRequest.class);
-        verify(amazonSimpleEmailService, times(1)).sendEmail(actual.capture());
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender, times(1)).sendEmail(actual.capture());
 
-        List<SendEmailRequest> emails = actual.getAllValues();
+        List<EmailContent> emails = actual.getAllValues();
 
-        SendEmailRequest actualEmail = emails.get(0);
+        EmailContent actualEmail = emails.get(0);
 
-        log.debug("Actual Email: " + actualEmail.getMessage());
+        log.debug("Actual Email: " + actualEmail.getContentText());
         Assert.assertNotNull(actualEmail);
-        Assert.assertNotNull(actualEmail.getMessage());
+        Assert.assertNotNull(actualEmail.getContentText());
 
-        System.out.println("index: " + StringUtils.difference(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent));
-
-        Assert.assertEquals(actualEmail.getMessage().getBody().getText().getData(), expectedEmailContent);
+        log.debug("index: " + StringUtils.difference(actualEmail.getContentText(), expectedEmailContent));
+        Assert.assertEquals(actualEmail.getContentText(), expectedEmailContent);
     }
 
     private String loadExpectedEmailContent(String fileName) throws Exception {
@@ -526,38 +488,13 @@ public class OutBoundEmailSenderTest {
                                            BookingRequestContract latestCustomerContract,
                                            EmailReferences emailReferences,
                                            int versionNumber) throws Exception {
-        Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent(expectedEmailFileName);
         String expectedEmailHtmlContent = Strings.isNullOrEmpty(expectedEmailHTMLFileName) ? "" : loadExpectedEmailContent(expectedEmailHTMLFileName);
-        SendEmailRequest request = null;
-        if(!Strings.isNullOrEmpty(expectedEmailHtmlContent)) {
-            request = new SendEmailRequest()
-                .withSource("no-reply@booking-alpha.inttra.com")
-                .withDestination(new Destination()
-                    .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-                .withMessage(new Message()
-                    .withSubject(new Content().withData(expectedSubject))
-                    .withBody(new Body()
-                        .withHtml(new Content().withData(expectedEmailHtmlContent))
-                        .withText(new Content().withData(expectedEmailContent))
-                    ));
-        }
-        else
-        {
-            request = new SendEmailRequest()
-                .withSource("no-reply@booking-alpha.inttra.com")
-                .withDestination(new Destination()
-                    .withToAddresses(new String[]{"xin.wang@inttra.com"}))
-                .withMessage(new Message()
-                    .withSubject(new Content().withData(expectedSubject))
-                    .withBody(new Body()
-                        .withText(new Content().withData(expectedEmailContent))
-                    ));
-        }
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, versionNumber);
+            Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, emailReferences, null, versionNumber);
         // verify
-        verify(amazonSimpleEmailService).sendEmail(request);
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+            "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent));
     }
 }
