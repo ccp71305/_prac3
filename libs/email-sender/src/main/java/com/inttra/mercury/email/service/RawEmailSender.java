@@ -68,16 +68,20 @@ public class RawEmailSender {
 
         // content wrapper
         MimeBodyPart wrap = new MimeBodyPart();
-        MimeBodyPart textPart = new MimeBodyPart();
-        MimeBodyPart htmlPart = new MimeBodyPart();
-        textPart.setContent(content.getContentText(), "text/plain; charset=UTF-8");
-        htmlPart.setContent(content.getContentHtml(), "text/html; charset=UTF-8");
-
         MimeMultipart messageBody = new MimeMultipart("alternative");
-        messageBody.addBodyPart(textPart);
-        messageBody.addBodyPart(htmlPart);
-        wrap.setContent(messageBody);
 
+        if (content.getContentText() != null) {
+            MimeBodyPart textPart = new MimeBodyPart();
+            textPart.setContent(content.getContentText(), "text/plain; charset=UTF-8");
+            messageBody.addBodyPart(textPart);
+        }
+        if (content.getContentHtml() != null) {
+            MimeBodyPart htmlPart = new MimeBodyPart();
+            htmlPart.setContent(content.getContentHtml(), "text/html; charset=UTF-8");
+            messageBody.addBodyPart(htmlPart);
+        }
+
+        wrap.setContent(messageBody);
         mixed.addBodyPart(wrap);
         return message;
     }
