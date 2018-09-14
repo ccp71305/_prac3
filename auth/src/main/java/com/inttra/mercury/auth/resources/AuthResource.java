@@ -203,7 +203,6 @@ public class AuthResource {
             User user = getUserFromToken(token);
             if (user.isLegacyUser()) {
                 entitlementsService.checkLegacyUserEntitlements(rootPath);
-
             } else {
                 //TODO: eliminate entitlements call for performance
                 entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);

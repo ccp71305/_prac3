@@ -63,7 +63,7 @@ public class UserRolesResource {
         List<UserRole> networkRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(NETWORK_ROLE_TYPE)).collect(Collectors.toList());
         List<UserRole> legacyRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(LEGACY_ROLE_TYPE)).collect(Collectors.toList());
 
-        if (networkRoles.size() > 0) {
+        if (networkRoles.size() > 0 && (!user.isLegacyUser())) {
             persistenceLayer.deleteRoles(userId);
             for (UserRole userRole : networkRoles) {
                 persistenceLayer.addUserRole(userRole);
