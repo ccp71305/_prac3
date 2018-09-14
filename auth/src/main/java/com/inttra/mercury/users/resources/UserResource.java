@@ -397,7 +397,9 @@ public class UserResource {
     @Timed
     @Path("/ofac")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public List<UserOfacStatus> getUserOfacStatus() {
+    public List<UserOfacStatus> getUserOfacStatus(@Context SecurityContext securityContext) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        verifyIfInttraUser(loggedInUser);
         return persistenceLayer.getUserOfacStatus();
     }
 

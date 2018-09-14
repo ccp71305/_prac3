@@ -16,6 +16,8 @@ public class EntitlementsService {
     public static final String AUTH = "auth";
     public static final String NETWORK = "network";
     public static final String OCEANSCHEDULES = "oceanschedules";
+    public static final String BOOKING = "booking";
+
     public static final String AUTH_ENTITLEMENT = "Auth";
 
     private final EntitlementsDao entitlementsDao;
@@ -44,7 +46,7 @@ public class EntitlementsService {
     }
 
     public void checkLegacyUserEntitlements(String rootPath) {
-        if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath))) {
+        if (!(AUTH.equals(rootPath) || NETWORK.equals(rootPath) || OCEANSCHEDULES.equals(rootPath) || BOOKING.equals(rootPath))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
