@@ -50,13 +50,13 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com
 
 fileQueueConfig:
-  queueName: inttra2_qa_rates_file_queue
+  queueName: inttra2_qa_sqs_rates_inbound
   maxMessages: 1
   visibilityTimeoutSeconds: 7200 # 2 hours
   waitTimeSeconds: 5
 
 dynamoBackpressureQueueConfig:
-  queueName: inttra2_qa_rates_dynamo_queue
+  queueName: inttra2_qa_sqs_rates_dynamo
   maxMessages: 5
   visibilityTimeoutSeconds: 60
   waitTimeSeconds: 5

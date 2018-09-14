@@ -39,8 +39,6 @@ public class RatesDynamoWriter implements MessagesHandler {
                     log.error("Unable to handle backpressure message: " + message, e);
                 }
             }
-        } else {
-            log.debug("Polled 0 messages. DynamoDB backpressure queue is empty.");
         }
     }
 }
