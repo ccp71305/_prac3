@@ -11,6 +11,7 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
 	private static final ObjectMapper om = new ObjectMapper();
 	static {
 		om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+		om.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
 	}
 
     @Override

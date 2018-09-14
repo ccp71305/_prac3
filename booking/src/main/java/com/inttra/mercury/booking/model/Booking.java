@@ -679,7 +679,13 @@ public class Booking {
 	}
 	
 	public boolean isEquivalent(Contract contract) {
-		return details.size() > 0 && details.get(details.size() - 1).isEquivalent(contract);
+		if (details.size() > 0) {
+			BookingDetail last = details.get(details.size() - 1);
+			return last.getState() == contract.getBookingStateValue() && last.isEquivalent(contract);
+		}
+		else {
+			return false;
+		}
 	}
 	
 }
