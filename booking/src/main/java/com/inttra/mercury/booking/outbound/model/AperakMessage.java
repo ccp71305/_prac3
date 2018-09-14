@@ -11,7 +11,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +24,6 @@ public class AperakMessage {
     private BookingState bookingState;
 
     @JsonProperty
-    @Valid
     private Date creationDate;
 
     @JsonProperty
@@ -34,11 +32,9 @@ public class AperakMessage {
     @JsonProperty
     private String shipmentId;
 
-    @Valid
     @JsonProperty
     private List<BRReference> references = new ArrayList<>();
 
-    @Valid
     @JsonProperty
     private List<TransactionParty> parties = new ArrayList<>();
 
