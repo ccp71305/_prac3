@@ -43,7 +43,7 @@ public class OSProcessResource {
     @POST
     @Path("/loader/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Response startLoader(@Context SecurityContext sc, MetaData metaData) {
         if (metaData == null) {
@@ -57,7 +57,7 @@ public class OSProcessResource {
     @POST
     @Path("/outbound/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
+    @RolesAllowed({"NETWORK_ADMIN"})
     @Timed
     public Response startOutbound(@Context SecurityContext sc, MetaData metaData) {
         if (metaData == null) {
