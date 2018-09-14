@@ -10,7 +10,6 @@ import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.validator.valuehandling.UnwrapValidatedValue;
 
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;

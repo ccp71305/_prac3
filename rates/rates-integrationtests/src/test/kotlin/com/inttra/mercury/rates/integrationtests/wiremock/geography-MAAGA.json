@@ -1,0 +1,71 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/MAAGA",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 275638,
+        "locationName": "Agadir",
+        "countryId": 1979,
+        "countryName": "MOROCCO",
+        "unLocode": "MAAGA",
+        "identifiers": [
+          {
+            "id": 1249117,
+            "type": "UNLOCODE",
+            "value": "MAAGA",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:20:04",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:20:04",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 352371,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:20:04",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:20:04",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 352372,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:20:04",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:20:04",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 402818,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

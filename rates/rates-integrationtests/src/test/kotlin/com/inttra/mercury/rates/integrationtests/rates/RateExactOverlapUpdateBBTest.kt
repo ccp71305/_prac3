@@ -1,28 +1,18 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
-import com.inttra.mercury.rates.integrationtests.BlackBoxRule
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
-import com.inttra.mercury.rates.integrationtests.functions.shouldBe
-import com.inttra.mercury.rates.integrationtests.functions.toJson
-import io.restassured.RestAssured
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import io.restassured.http.ContentType
-import io.restassured.parsing.Parser
-import lombok.`val`
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class RateExactOverlapUpdateBBTest {
     @get:Rule
-    val bbRule = BlackBoxRule()
-
-    @Before
-    fun setUp() {
-        RestAssured.baseURI = bbRule.applicationUrl()
-        RestAssured.defaultParser = Parser.JSON
-    }
+    val bbRule = RatesAPIBBRule()
 
     @Test
     fun `should handle exact overlapping`() {

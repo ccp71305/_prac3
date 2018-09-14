@@ -1,26 +1,17 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
-import com.inttra.mercury.rates.integrationtests.BlackBoxRule
 import com.inttra.mercury.rates.integrationtests.functions.FxRatesFunctions
-import com.inttra.mercury.rates.integrationtests.functions.shouldBe
-import com.inttra.mercury.rates.integrationtests.functions.toJson
-import io.restassured.RestAssured
-import io.restassured.parsing.Parser
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.data.Offset
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class FxRatesBBTest {
     @get:Rule
-    val bbRule = BlackBoxRule()
-
-    @Before
-    fun setUp() {
-        RestAssured.baseURI = bbRule.applicationUrl()
-        RestAssured.defaultParser = Parser.JSON
-    }
+    val bbRule = RatesAPIBBRule()
 
     @Test
     fun `should return 1 fx rate for base currency`() {

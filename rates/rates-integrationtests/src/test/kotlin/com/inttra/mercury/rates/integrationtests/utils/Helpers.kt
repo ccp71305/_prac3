@@ -1,8 +1,9 @@
-package com.inttra.mercury.rates.integrationtests.functions
+package com.inttra.mercury.rates.integrationtests.utils
 
 import com.fasterxml.jackson.databind.JsonNode
-import com.inttra.mercury.rates.integrationtests.utils.TestUtil
 import org.assertj.core.api.ObjectAssert
+import org.awaitility.Awaitility
+import java.util.concurrent.TimeUnit
 
 val userAccessToken = "Bearer {{user_access_token}}"
 
@@ -28,6 +29,13 @@ fun <T> String.fromXml(classOfT: Class<T>): T {
 
 infix fun String.shouldBe(json: String) {
     ObjectAssert(this.toJsonTree()).isEqualTo(json.toJsonTree())
+}
+
+fun awaitUntilAsserted(assertion: () -> Unit) {
+    Awaitility.await()
+            .atMost(5, TimeUnit.SECONDS)
+            .pollInterval(100, TimeUnit.MILLISECONDS)
+            .untilAsserted(assertion)
 }
 
 class NotFound404Exception : RuntimeException()

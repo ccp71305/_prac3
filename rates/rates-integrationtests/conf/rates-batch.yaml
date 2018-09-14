@@ -7,21 +7,45 @@ server:
   adminContextPath: /admin
   applicationConnectors:
     - type: http
-      port: 100000 # out of rance to be overridden dynamically
+      port: 100002 # out of rance to be overridden dynamically
   adminConnectors:
     - type: http
-      port: 100001 # out of rance to be overridden dynamically
+      port: 100002 # out of rance to be overridden dynamically
   detailedJsonProcessingExceptionMapper: true
 
 logging:
   level: DEBUG
   loggers:
     "org.eclipse.jetty":
-      level: DEBUG
+      level: ERROR
     "org.apache.http":
-      level: DEBUG
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws.auth":
+      level: ERROR
+    "org.hibernate.validator":
+      level: ERROR
+    "io.dropwizard.serve":
+      level: ERROR
+    "com.amazonaws.http":
+      level: ERROR
+    "com.amazonaws.internal":
+      level: ERROR
+    "io.dropwizard.setup":
       level: INFO
+    "com.amazonaws.request":
+      level: INFO
+    "com.amazonaws.requestId":
+      level: INFO
+    "com.codahale.metrics":
+      level: INFO
+    "com.inttra.mercury.filters":
+      level: WARN
+    "org.apache.commons.beanutils":
+      level: WARN
+    "com.amazonaws.services.sqs":
+      level: ERROR
 
 jerseyClient:
   minThreads: 32
@@ -33,7 +57,6 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: http://localhost:100002/auth/validate # to be overridden
   userInfoUri: http://localhost:100002/auth/validate-user # to be overridden
   userPrincipalUri: http://localhost:100002/auth/principal # to be overridden
@@ -52,26 +75,31 @@ serviceDefinitions:
   - name: reference-data-service
     uri: http://localhost:100002 # to be overridden
 
+fileQueueConfig:
+  queueName: test_sqs_rates_inbound # to be overridden
+  maxMessages: 1
+  visibilityTimeoutSeconds: 7200 # 2 hours
+  waitTimeSeconds: 5
+
+dynamoBackpressureQueueConfig:
+  queueName: test_sqs_rates_dynamo # to be overridden
+  maxMessages: 5
+  visibilityTimeoutSeconds: 60
+  waitTimeSeconds: 5
+
 dynamoDbOptions:
   tablesPrefix: test_
   serviceEndpoint: http://localhost:100005 # to be overridden
   signingRegion: http://localhost:100006 # to be overridden
 
+fileStorageConfig:
+  bucket: test-rates-workspace # to be overridden
+  logPath: rates/logs/ingestion
+
 testingPurposeConfig:
   clockTime: 2018-08-06T10:15:30.001Z
   useIntegerIdGenerator: true
-
-fileQueueConfig:
-  queueName: inttra_int_rates_file_queue
-  maxMessages: 1
-  visibilityTimeoutSeconds: 300
-  waitTimeSeconds: 20 # valid [0, 20]
-
-dynamoBackpressureQueueConfig:
-  queueName: inttra_int_rates_dynamo_queue
-  maxMessages: 5
-  visibilityTimeoutSeconds: 300
-  waitTimeSeconds: 20 # valid [0, 20]
-
-fileStorageConfig:
-  bucket: inttra-int-rates-workspace
+  sqsServiceEndpoint: http://localhost:100002 # to be overridden
+  sqsSigningRegion: x
+  s3ServiceEndpoint: http://localhost:100002 # to be overridden
+  s3SigningRegion: x

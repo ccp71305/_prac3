@@ -13,7 +13,7 @@ import com.inttra.mercury.rates.batch.application.RatesFileDispatcher;
 import com.inttra.mercury.rates.batch.application.persistence.RatesDynamoWriter;
 import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
-import com.inttra.mercury.rates.batch.infrastructure.dropwizard.TestingPurposeConfig;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 
 public class QueuesModule extends AbstractModule {
     @Override

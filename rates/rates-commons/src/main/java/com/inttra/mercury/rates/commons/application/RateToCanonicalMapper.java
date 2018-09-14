@@ -7,10 +7,8 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
-import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.Customer;
 import com.inttra.mercury.rates.commons.domain.model.Money;
-import com.inttra.mercury.rates.commons.domain.model.RateBasis;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 
 import java.util.Collections;

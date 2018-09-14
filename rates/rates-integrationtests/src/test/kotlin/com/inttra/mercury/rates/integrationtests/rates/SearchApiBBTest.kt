@@ -1,26 +1,17 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
 import com.inttra.mercury.rates.commons.api.v1.Rates
-import com.inttra.mercury.rates.integrationtests.BlackBoxRule
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
-import com.inttra.mercury.rates.integrationtests.functions.fromJson
-import com.inttra.mercury.rates.integrationtests.functions.shouldBe
-import com.inttra.mercury.rates.integrationtests.functions.toJson
-import io.restassured.RestAssured
-import io.restassured.parsing.Parser
-import org.junit.Before
+import com.inttra.mercury.rates.integrationtests.utils.fromJson
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import org.junit.Rule
 import org.junit.Test
 
 class SearchApiBBTest {
     @get:Rule
-    val bbRule = BlackBoxRule()
-
-    @Before
-    fun setUp() {
-        RestAssured.baseURI = bbRule.applicationUrl()
-        RestAssured.defaultParser = Parser.JSON
-    }
+    val bbRule = RatesAPIBBRule()
 
     @Test
     fun `should save rates from json and find rates`() {

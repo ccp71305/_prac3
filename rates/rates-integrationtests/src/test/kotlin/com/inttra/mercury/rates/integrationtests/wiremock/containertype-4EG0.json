@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/containertype?typeCode=4EG0",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 1377,
+        "typeCode": "4EG0",
+        "groupCode": "4EGP",
+        "typeCategory": "Not Controlled",
+        "description": "Unventilated general purpose container with Openings at one or both end(s)",
+        "shortDescription": "40 High Cube Dry (4EG0)",
+        "oogFlag": false,
+        "listHeight": "9ft 6in",
+        "height": 9.5,
+        "listLength": "40ft",
+        "length": 40,
+        "listWidth": "8ft 2in",
+        "width": 8.17,
+        "spareIndicator": false,
+        "nonStandardType": "9",
+        "displayFlag": true,
+        "displayCategory": "General Purpose",
+        "statusCode": "active",
+        "teu": 2,
+        "lastModifiedDateUtc": "2018-02-27 16:59:38",
+        "lastModifiedBy": "Admin"
+      }
+    ]
+  }
+}

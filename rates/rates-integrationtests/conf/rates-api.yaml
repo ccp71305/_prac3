@@ -7,21 +7,43 @@ server:
   adminContextPath: /admin
   applicationConnectors:
     - type: http
-      port: 100000 # out of rance to be overridden dynamically
+      port: 100002 # to be overriddenŁ
   adminConnectors:
     - type: http
-      port: 100001 # out of rance to be overridden dynamically
+      port: 100002 # to be overridden
   detailedJsonProcessingExceptionMapper: true
 
 logging:
   level: DEBUG
   loggers:
     "org.eclipse.jetty":
-      level: DEBUG
+      level: ERROR
     "org.apache.http":
-      level: DEBUG
+      level: ERROR
     "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws.auth":
+      level: ERROR
+    "org.hibernate.validator":
+      level: ERROR
+    "io.dropwizard.serve":
+      level: ERROR
+    "com.amazonaws.http":
+      level: ERROR
+    "com.amazonaws.internal":
+      level: ERROR
+    "io.dropwizard.setup":
       level: INFO
+    "com.amazonaws.request":
+      level: INFO
+    "com.amazonaws.requestId":
+      level: INFO
+    "com.codahale.metrics":
+      level: INFO
+    "com.inttra.mercury.filters":
+      level: WARN
+    "org.apache.commons.beanutils":
+      level: WARN
 
 jerseyClient:
   minThreads: 32
@@ -33,24 +55,24 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: http://localhost:100002/auth/validate # to be overridden
   userInfoUri: http://localhost:100002/auth/validate-user # to be overridden
   userPrincipalUri: http://localhost:100002/auth/principal # to be overridden
 
+
 serviceDefinitions:
-  - name: auth
-    uri: http://localhost:100002 # to be overridden
-    clientId: RATES_APP
-    clientSecret: RATES_APP_PWD
-  - name: network-participant
-    uri: http://localhost:100002 # to be overridden
-  - name: geography
-    uri: http://localhost:100002 # to be overridden
-  - name: carrier-service
-    uri: http://localhost:100002 # to be overridden
-  - name: reference-data-service
-    uri: http://localhost:100002 # to be overridden
+- name: auth
+  uri: http://localhost:100002 # to be overridden
+  clientId: RATES_APP
+  clientSecret: RATES_APP_PWD
+- name: network-participant
+  uri: http://localhost:100002 # to be overridden
+- name: geography
+  uri: http://localhost:100002 # to be overridden
+- name: carrier-service
+  uri: http://localhost:100002 # to be overridden
+- name: reference-data-service
+  uri: http://localhost:100002 # to be overridden
 
 dynamoDbOptions:
   tablesPrefix: test_

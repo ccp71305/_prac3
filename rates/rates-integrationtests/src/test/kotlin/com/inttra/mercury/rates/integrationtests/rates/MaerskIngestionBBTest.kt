@@ -1,0 +1,340 @@
+package com.inttra.mercury.rates.integrationtests.rates
+
+import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
+import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
+import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
+import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
+import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import org.junit.Rule
+import org.junit.Test
+
+class MaerskIngestionBBTest {
+    @get:Rule
+    val bbRule = RatesBBRule()
+    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
+    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+
+    @Test
+    fun `should ingest maersk csv correctly`() {
+        //given
+        val fileName = "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
+        val csv = createCsv()
+        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+
+        //when
+        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, csv)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+
+        //then
+        awaitUntilAsserted {
+            val rates = RatesFunctions.searchRates("MAAGA", "JPAXT", "2018-07-01", "2018-09-30")
+            rates.toJson() shouldBe """
+            {
+                "rates": [{
+                    "rateOwner": {
+                        "id": 119,
+                        "globalParentId": 119,
+                        "name": "INTTRA",
+                        "inttraCompanyId": 1000
+                    },
+                    "carrier": {
+                        "id": 122,
+                        "name": "SAFMARINE",
+                        "inttraCompanyId": 800100,
+                        "scac": "SAFM"
+                    },
+                    "origin": {
+                        "locationId": 275638,
+                        "unloCode": "MAAGA",
+                        "countryId": 1979,
+                        "locationName": "Agadir",
+                        "countryName": "MOROCCO",
+                        "countryCode": "MA"
+                    },
+                    "destination": {
+                        "locationId": 272283,
+                        "unloCode": "JPAXT",
+                        "countryId": 1956,
+                        "locationName": "Akita",
+                        "subdivisionName": "Akita",
+                        "countryName": "JAPAN",
+                        "countryCode": "JP"
+                    },
+                    "contractNumber": "8206755",
+                    "effectiveFrom": "2018-08-01",
+                    "effectiveUntil": "2018-08-31",
+                    "containerType": "4EG0",
+                    "containerTypeDescription": "40 High Cube Dry (4EG0)",
+                    "serviceId": 0,
+                    "moveType": "PORT_TO_PORT",
+                    "moveTypeDescription": "Port To Port",
+                    "totalRate": {
+                        "amount": 3034.3908999447995,
+                        "currency": "USD"
+                    },
+                    "charges": [{
+                        "name": "Basic Ocean Freight",
+                        "code": "BAS",
+                        "cost": {
+                            "amount": 2200.0,
+                            "currency": "USD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 1.0,
+                        "baseCurrencyCost": {
+                            "amount": 2200.0,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Congestion Fee Destination",
+                        "code": "CFD",
+                        "cost": {
+                            "amount": 0.0,
+                            "currency": "USD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 1.0,
+                        "baseCurrencyCost": {
+                            "amount": 0.0,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Congestion Fee Origin",
+                        "code": "CFO",
+                        "cost": {
+                            "amount": 0.0,
+                            "currency": "USD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 1.0,
+                        "baseCurrencyCost": {
+                            "amount": 0.0,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Documentation fee - Destination",
+                        "code": "DDF",
+                        "cost": {
+                            "amount": 3000.0,
+                            "currency": "JPY"
+                        },
+                        "rateBasis": "DOCUMENT",
+                        "fxRate": 0.0090071897,
+                        "baseCurrencyCost": {
+                            "amount": 27.021569099999997,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Terminal Handling Service - Destination",
+                        "code": "DHC",
+                        "cost": {
+                            "amount": 48000.0,
+                            "currency": "JPY"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 0.0090071897,
+                        "baseCurrencyCost": {
+                            "amount": 432.34510559999995,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Documentation Fee Origin",
+                        "code": "ODF",
+                        "cost": {
+                            "amount": 310.0,
+                            "currency": "MAD"
+                        },
+                        "rateBasis": "DOCUMENT",
+                        "fxRate": 0.1058631072,
+                        "baseCurrencyCost": {
+                            "amount": 32.817563232,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Peak Season Surcharge",
+                        "code": "PSS",
+                        "cost": {
+                            "amount": 0.0,
+                            "currency": "USD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 1.0,
+                        "baseCurrencyCost": {
+                            "amount": 0.0,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Terminal Handling Service - Origin",
+                        "code": "OHC",
+                        "cost": {
+                            "amount": 1205.0,
+                            "currency": "MAD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 0.1058631072,
+                        "baseCurrencyCost": {
+                            "amount": 127.565044176,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Emergency Bunker Fee",
+                        "code": "EBS",
+                        "cost": {
+                            "amount": 120.0,
+                            "currency": "USD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 1.0,
+                        "baseCurrencyCost": {
+                            "amount": 120.0,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Free In Service",
+                        "code": "FRI",
+                        "cost": {
+                            "amount": 860.0,
+                            "currency": "MAD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 0.1058631072,
+                        "baseCurrencyCost": {
+                            "amount": 91.042272192,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    },
+                    {
+                        "name": "Government and port tax Export",
+                        "code": "GTE",
+                        "cost": {
+                            "amount": 34.0,
+                            "currency": "MAD"
+                        },
+                        "rateBasis": "CONTAINER",
+                        "fxRate": 0.1058631072,
+                        "baseCurrencyCost": {
+                            "amount": 3.5993456448,
+                            "currency": "USD"
+                        },
+                        "included": false,
+                        "applicable": true
+                    }],
+                    "reeferDryUseIndicator": false,
+                    "commodityCategory": "FAK",
+                    "audit": {
+                        "changeLog": [{
+                            "dateTimeUtc": "2018-08-06T10:15:30",
+                            "updateTrigger": "FILE",
+                            "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
+                        }],
+                        "lastUpdatedUtc": "2018-08-06T10:15:30",
+                        "createdUtc": "2018-08-06T10:15:30"
+                    },
+                    "hashKey": "000",
+                    "searchHashKey": "119|MAAGA|JPAXT",
+                    "searchRangeKey": "2018-08-31",
+                    "version": 1,
+                    "amountOfTransshipments": 0
+                }]
+            }
+            """.trimIndent()
+        }
+    }
+
+    private fun createNotification(bucket: String, fileName: String): String {
+        return """
+            {
+                "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+                "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+                "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "bucket": "$bucket",
+                "fileName": "$fileName",
+                "component": "router",
+                "exitStatus": "success",
+                "timestamp": "2018-09-10 09:59:10.33",
+                "projections": {
+                    "pickupFileName": "$fileName",
+                    "formatId": "128",
+                    "mftId": "CA2000",
+                    "s3EventCreationTime": "2018-09-10 09:59:08.94",
+                    "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+                    "contextCode": "publishRate",
+                    "integrationProfileId": "2",
+                    "fileType": "Rates_v1",
+                    "integrationProfileFormatId": "365"
+                }
+            }
+        """.trimIndent()
+    }
+
+    private fun createCsv(): String {
+        return """Receipt;Port of Loading;Port Of Discharge;Delivery;Effective Date;Expiry Date;Service Mode;Commodity Name;Inclusive Surcharge;Charge;Rate Basis;CNTR_20DRY;CNTR_40DRY;CNTR_40HDRY;CNTR_20REEF   NOR;Quote Number;Customer Name;Last Acceptance Date;Contract Number;Carrier
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;;;2200 USD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFD;PER_CONTAINER;;;0 USD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFO;PER_CONTAINER;;;0 USD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;DDF;PER_DOC;;;3000 JPY;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;DHC;PER_CONTAINER;;;48000 JPY;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;ODF;PER_DOC;;;310 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;PSS;PER_CONTAINER;;;0 USD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;OHC;PER_CONTAINER;;;1205 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;;;120 USD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;;;860 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;;;34 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;1155 USD;1700 USD;1700 USD;2200 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFD;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFO;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;DDF;PER_DOC;450 CNY;450 CNY;450 CNY;450 CNY;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;DHC;PER_CONTAINER;625 CNY;980 CNY;980 CNY;1380 CNY;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;IMP;PER_CONTAINER;74 CNY;111 CNY;111 CNY;111 CNY;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;ODF;PER_DOC;310 MAD;310 MAD;310 MAD;310 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;PSS;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;OHC;PER_CONTAINER;1110 MAD;1205 MAD;1205 MAD;1205 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;60 USD;120 USD;120 USD;120 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;230 MAD;860 MAD;860 MAD;860 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;9 MAD;34 MAD;34 MAD;34 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;1070 USD;1475 USD;1475 USD;1975 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFD;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFO;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;DDF;PER_DOC;1200 THB;1200 THB;1200 THB;1200 THB;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;DHC;PER_CONTAINER;2800 THB;4300 THB;4300 THB;4300 THB;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;IMP;PER_CONTAINER;1950 THB;3330 THB;3330 THB;3330 THB;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;ODF;PER_DOC;310 MAD;310 MAD;310 MAD;310 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;PSS;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;OHC;PER_CONTAINER;1110 MAD;1205 MAD;1205 MAD;1205 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;60 USD;120 USD;120 USD;120 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;230 MAD;860 MAD;860 MAD;860 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;9 MAD;34 MAD;34 MAD;34 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"""".trimIndent()
+    }
+}

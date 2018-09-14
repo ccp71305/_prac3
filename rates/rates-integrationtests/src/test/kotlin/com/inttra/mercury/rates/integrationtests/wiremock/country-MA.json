@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1979",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1979,
+      "standardName": "MOROCCO",
+      "identifiers": [
+        {
+          "id": 5899,
+          "type": "ISOAlpha2",
+          "value": "MA",
+          "effectiveFromUtc": "2017-08-15 16:08:35",
+          "createdDateUtc": "2017-08-15 20:08:35",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:08:35",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5900,
+          "type": "ISOAlpha3",
+          "value": "MAR",
+          "effectiveFromUtc": "2017-08-15 16:08:35",
+          "createdDateUtc": "2017-08-15 20:08:36",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:08:36",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5901,
+          "type": "ISONumericUNM49",
+          "value": "504",
+          "effectiveFromUtc": "2017-08-15 16:08:35",
+          "createdDateUtc": "2017-08-15 20:08:36",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:08:36",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:08:35",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:08:35",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:08:35",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

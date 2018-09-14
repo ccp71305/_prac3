@@ -1,24 +1,19 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
-import com.inttra.mercury.rates.integrationtests.BlackBoxRule
-import com.inttra.mercury.rates.integrationtests.functions.*
-import io.restassured.RestAssured
+import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
+import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
+import com.inttra.mercury.rates.integrationtests.utils.fromXml
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import io.restassured.http.ContentType
-import io.restassured.parsing.Parser
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class XmlRatesApiBBTest {
     @get:Rule
-    val bbRule = BlackBoxRule()
-
-    @Before
-    fun setUp() {
-        RestAssured.baseURI = bbRule.applicationUrl()
-        RestAssured.defaultParser = Parser.JSON
-    }
+    val bbRule = RatesAPIBBRule()
 
     @Test
     fun `should accept rate as xml`() {

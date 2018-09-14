@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.infrastructure.dropwizard;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory;
 import com.inttra.mercury.rates.commons.infrastructure.utils.RandomUniqueIdFactory;

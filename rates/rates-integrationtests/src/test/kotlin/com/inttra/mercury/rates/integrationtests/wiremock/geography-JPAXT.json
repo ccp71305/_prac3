@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/JPAXT",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 272283,
+        "locationName": "Akita",
+        "subdivisionName": "Akita",
+        "countryId": 1956,
+        "countryName": "JAPAN",
+        "unLocode": "JPAXT",
+        "identifiers": [
+          {
+            "id": 1245762,
+            "type": "UNLOCODE",
+            "value": "JPAXT",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:19:13",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:19:13",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 348039,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:19:13",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:19:13",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 348040,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:19:13",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:19:13",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

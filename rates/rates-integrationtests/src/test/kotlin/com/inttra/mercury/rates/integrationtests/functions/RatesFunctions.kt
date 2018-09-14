@@ -4,6 +4,8 @@ import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse
 import com.inttra.mercury.rates.commons.api.v1.Rates
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.integrationtests.utils.XmlJacksonFactory
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import com.inttra.mercury.rates.integrationtests.utils.userAccessToken
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.internal.mapping.Jackson2Mapper
