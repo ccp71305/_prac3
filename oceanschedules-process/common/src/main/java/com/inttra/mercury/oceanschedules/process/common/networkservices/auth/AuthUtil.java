@@ -11,7 +11,7 @@ import java.util.Optional;
 @Slf4j
 public class AuthUtil {
 
-    public static boolean setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions, String authServiceName) {
+    public static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions, String authServiceName) throws Exception{
         if (serviceDefinitions == null || serviceDefinitions.isEmpty()) {
             throw new IllegalArgumentException("Service Definition List cannot be null or empty");
         }
@@ -22,8 +22,7 @@ public class AuthUtil {
                 .filter(serviceDefinition -> authServiceName.equalsIgnoreCase(serviceDefinition.getName()))
                 .findFirst();
         if (!optionalAuthService.isPresent()) {
-            log.error("Could not find auth service {} in list of services", authServiceName);
-            return false;
+            throw new Exception(String.format("Could not find auth service %s in list of services", authServiceName));
         }
         ServiceDefinition authService = optionalAuthService.get();
         ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
@@ -31,6 +30,5 @@ public class AuthUtil {
         String authClientSecret = parameterStoreLookup.lookup(authService.getClientSecret());
         authService.setClientId(authClientId);
         authService.setClientSecret(authClientSecret);
-        return true;
     }
 }
