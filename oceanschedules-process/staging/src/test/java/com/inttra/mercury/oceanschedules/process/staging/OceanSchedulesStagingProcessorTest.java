@@ -7,6 +7,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
@@ -138,10 +139,11 @@ public class OceanSchedulesStagingProcessorTest {
      */
     @Test(expected = CreationException.class)
     public void guiceFailure(@Mocked ObjectMapper mapper,
-            @Mocked OceanSchedulesLoaderConfig config,
-            @Mocked Validation validation,
-            @Mocked ValidatorFactory factory,
-            @Mocked Validator validator) throws Exception {
+                             @Mocked AuthUtil authUtil,
+                             @Mocked OceanSchedulesLoaderConfig config,
+                             @Mocked Validation validation,
+                             @Mocked ValidatorFactory factory,
+                             @Mocked Validator validator) throws Exception {
         new MockUp<Files>() {
             @Mock
             boolean exists(Path path, LinkOption... options) {
@@ -234,12 +236,13 @@ public class OceanSchedulesStagingProcessorTest {
      */
     @Test
     public void validMain(@Mocked ObjectMapper mapper,
-            @Mocked OceanSchedulesStagingProcessorModule module,
-            @Mocked SQSListener listener,
-            @Mocked OceanSchedulesLoaderConfig config,
-            @Mocked Validation validation,
-            @Mocked ValidatorFactory factory,
-            @Mocked Validator validator) throws Exception {
+                          @Mocked AuthUtil authUtil,
+                          @Mocked OceanSchedulesStagingProcessorModule module,
+                          @Mocked SQSListener listener,
+                          @Mocked OceanSchedulesLoaderConfig config,
+                          @Mocked Validation validation,
+                          @Mocked ValidatorFactory factory,
+                          @Mocked Validator validator) throws Exception {
         new MockUp<Files>() {
             @Mock
             boolean exists(Path path, LinkOption... options) {
