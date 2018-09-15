@@ -10,7 +10,6 @@ import java.util.Optional;
 
 @Slf4j
 public class AuthUtil {
-
     public static final String DEFAULT_AUTH_SERVICE_NAME = "auth";
 
     public static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions, String authServiceName) throws Exception {
