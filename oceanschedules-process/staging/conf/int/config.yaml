@@ -1,3 +1,9 @@
+serviceDefinitions:
+- name: auth
+  uri: https://api-alpha.inttra.com
+  clientId: /inttra/int/oceanschedules/mercuryservices/authclientid
+  clientSecret: /inttra/int/oceanschedules/mercuryservices/authclientsecret
+
 awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_staging
   waitTimeSeconds: 20
