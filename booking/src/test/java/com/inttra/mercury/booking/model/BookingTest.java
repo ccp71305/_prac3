@@ -1046,6 +1046,23 @@ public class BookingTest {
     	Assert.assertEquals(booking2.calcContainerTypes().size(), 2);
     	Assert.assertEquals(booking2.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeValue());
     	Assert.assertEquals(booking2.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeValue());
+    	
+    	DeclineReplaceMessage decline = Mockito.mock(DeclineReplaceMessage.class);
+    	
+    	BookingDetail detail3 = Mockito.mock(BookingDetail.class);
+    	Mockito.when(detail3.getState()).thenReturn(BookingState.DECLINE);
+    	Mockito.when(detail3.getPayload()).thenReturn(decline);
+    	
+    	Booking booking3 = new Booking(CollectionSupport.list(detail0, detail1, detail3));
+
+    	// and decline too
+
+    	Assert.assertNotNull(booking3.calcNumContainers());
+    	Assert.assertEquals(booking3.calcNumContainers(), new Integer(9));
+    	Assert.assertNotNull(booking3.calcContainerTypes());
+    	Assert.assertEquals(booking3.calcContainerTypes().size(), 2);
+    	Assert.assertEquals(booking3.calcContainerTypes().get(0), e0a.getEquipmentSizeCode().getSizeCodeValue());
+    	Assert.assertEquals(booking3.calcContainerTypes().get(1), e0b.getEquipmentSizeCode().getSizeCodeValue());
 
     }
     
