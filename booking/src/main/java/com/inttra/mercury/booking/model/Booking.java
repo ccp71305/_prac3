@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @Data
@@ -676,15 +677,21 @@ public class Booking {
 	}
 	
 	public Set<String> calcAllCompanyIdsWithAccess() {
+				
 		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND);
-		return details.stream()
+		Set<String> allCompaniesAccess = details.stream()
 		.map(BookingDetail::getPayload)
 		.filter(x -> states.contains(x.getBookingStateValue()))
-		.map(Contract::getParties)
+		.map(Contract::getTransactionParties)
 		.flatMap(List::stream)
+				.filter(p -> p.calcPartyRole() != PartyRole.Carrier)
 		.map(Party::getPartyId)
 		.filter(x -> x != null)
 		.collect(Collectors.toSet());
+
+		
+		allCompaniesAccess.add(calcCarrier().getPartyId());
+		return allCompaniesAccess;
 	}
 
 	public BookingDetail getLatestCustomerBookingDetail() {

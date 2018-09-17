@@ -1238,7 +1238,7 @@ public class BookingTest {
     	
     	// pending
     	List<TransactionParty> pendingParties = CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId("123").build(),
+    			TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId("123").build(),
     			TransactionParty.builder().partyINTTRACompanyId("456").build(),
     			TransactionParty.builder().partyINTTRACompanyId("789").build());
     	ConfirmPendingMessage pending = new ConfirmPendingMessage();
@@ -1273,12 +1273,21 @@ public class BookingTest {
     	List<TransactionParty> declineParties = CollectionSupport.list(
     			TransactionParty.builder().partyINTTRACompanyId("888").build());
     	DeclineReplaceMessage decline = new DeclineReplaceMessage();
+    	decline.setBookingState(BookingState.DECLINE);
     	decline.setParties(declineParties);
 
     	List<Contract> contracts = CollectionSupport.list(req, pending, conf, amend, cancel, decline);
     	
     	List<BookingDetail> details = contracts.stream()
-    			.map(x -> { BookingDetail detail = new BookingDetail(); detail.setPayload(x); return detail; })
+    			.map(x -> {
+    			    BookingDetail detail = new BookingDetail();
+    			    detail.setPayload(x);
+    			    detail.setState(x.getBookingStateValue());
+    			    detail.setEnrichedAttributes(EnrichedAttributes.builder()
+                        .transactionPartyList(x.getTransactionParties())
+                        .build());
+    			    return detail;
+    			})
     			.collect(Collectors.toList());
     	
     	Booking booking = new Booking(details);
