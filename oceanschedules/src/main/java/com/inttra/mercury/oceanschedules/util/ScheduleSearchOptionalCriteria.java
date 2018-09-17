@@ -6,6 +6,7 @@ package com.inttra.mercury.oceanschedules.util;
  */
 public enum ScheduleSearchOptionalCriteria {
 
+    SCACS("scacs"),
     SERVICES("services"),
     VESSEL_NAME("vesselName"),
     DIRECT_ONLY("directOnly"),

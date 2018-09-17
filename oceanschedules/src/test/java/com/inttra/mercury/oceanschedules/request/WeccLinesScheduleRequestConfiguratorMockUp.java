@@ -86,7 +86,6 @@ public class WeccLinesScheduleRequestConfiguratorMockUp extends MockUpBase {
 
     public Map<String, Object> getAllRequiredRequestParameters() {
         Map<String, Object> queryParams = new HashMap<>();
-        queryParams.put(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "wecc");
         queryParams.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), "USEWR");
         queryParams.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), "INNSA");
         queryParams.put(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute(), "2017-07-07");
