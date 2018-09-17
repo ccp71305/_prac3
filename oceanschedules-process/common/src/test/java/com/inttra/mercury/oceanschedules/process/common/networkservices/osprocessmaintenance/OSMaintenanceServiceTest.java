@@ -1,0 +1,154 @@
+package com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance;
+
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
+import mockit.Expectations;
+import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RunWith(JMockit.class)
+public class OSMaintenanceServiceTest {
+    private static final String SCAC = "scac";
+    private static final String OS_PROCESS_API_SUCCESS = "Successfully submitted message to SNS";
+    private static final String OS_PROCESS_API_FAILURE = "FAILED submitted message to SNS";
+
+    @Mocked
+    private NetworkServiceClient client;
+
+    @Mocked
+    private ServiceDefinition osLoaderProcessDefinition;
+
+    @Mocked
+    private ServiceDefinition osOutboundProcessDefinition;
+
+    private MetaData metaData;
+
+    private OSMaintenanceService osMaintenanceService;
+
+    @Before
+    public void setUp() throws Exception {
+        Map<String, String> projections = new HashMap<>();
+        projections.put("scac",SCAC);
+
+        metaData = new MetaData("messageId",
+                "workflowId",
+                "rootWorkflowId",
+                "parentWorkflowId",
+                "bucket",
+                "fileName",
+                "exitStatus",
+                projections
+        );
+        osLoaderProcessDefinition = new ServiceDefinition();
+        osLoaderProcessDefinition.setUri("osLoader");
+
+        osOutboundProcessDefinition = new ServiceDefinition();
+        osOutboundProcessDefinition.setUri("osOutbound");
+
+        osMaintenanceService = new OSMaintenanceService(osLoaderProcessDefinition, osOutboundProcessDefinition, client);
+    }
+
+    /**
+     * Valid invocation of OS Loader
+     */
+    @Test
+    public void testValidStartOceanScheduleLoaderProcess() {
+        Map<String, String> submitResult = new HashMap<>();
+        submitResult.put(SCAC, OS_PROCESS_API_SUCCESS);
+        List<Map> apiResult = Arrays.asList(submitResult);
+
+        new Expectations() {{
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            result = apiResult;
+        }};
+
+        osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
+    }
+
+    /**
+     * Failed invocation of OS Loader
+     */
+    @Test(expected = Exception.class)
+    public void testSystemFailureStartOceanScheduleLoaderProcess() {
+        new Expectations() {{
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            result = new Exception("Mocked error");
+        }};
+
+        osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
+    }
+
+    /**
+     * Failed invocation of OS Loader
+     */
+    @Test(expected = OSMaintenanceServiceException.class)
+    public void testOSApiFailureStartOceanScheduleLoaderProcess() {
+        Map<String, String> submitResult = new HashMap<>();
+        submitResult.put(SCAC, OS_PROCESS_API_FAILURE);
+        List<Map> apiResult = Arrays.asList(submitResult);
+
+        new Expectations() {{
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            result = apiResult;
+        }};
+
+        osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
+    }
+
+    /**
+     * Valid invocation of OS Outbound
+     */
+    @Test
+    public void testValidStartOceanScheduleOutboundProcess() {
+        Map<String, String> submitResult = new HashMap<>();
+        submitResult.put(SCAC, OS_PROCESS_API_SUCCESS);
+        List<Map> apiResult = Arrays.asList(submitResult);
+
+        new Expectations() {{
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            result = apiResult;
+        }};
+
+        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+    }
+
+    /**
+     * Failed invocation of OS Loader
+     */
+    @Test(expected = Exception.class)
+    public void testSystemFailureStartOceanScheduleOutboundProcess() {
+        new Expectations() {{
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            result = new Exception("Mocked error");
+        }};
+
+        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+    }
+
+    /**
+     * Failed invocation of OS Outbound
+     */
+    @Test(expected = OSMaintenanceServiceException.class)
+    public void testOSApiFailureStartOceanScheduleOutboundProcess() {
+        Map<String, String> submitResult = new HashMap<>();
+        submitResult.put(SCAC, OS_PROCESS_API_FAILURE);
+        List<Map> apiResult = Arrays.asList(submitResult);
+
+        new Expectations() {{
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            result = apiResult;
+        }};
+
+        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+    }
+}
