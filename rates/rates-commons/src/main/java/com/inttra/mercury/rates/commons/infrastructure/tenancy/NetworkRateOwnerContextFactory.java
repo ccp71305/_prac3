@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
-import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantClient;
+import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
 import com.inttra.mercury.rates.commons.infrastructure.external.NetworkParticipant;
@@ -14,17 +14,17 @@ import java.util.Optional;
 
 @Singleton
 public class NetworkRateOwnerContextFactory implements RateOwnerContextFactory {
-    private final NetworkParticipantClient networkParticipantClient;
+    private final NetworkParticipantByCompanyIdClient networkParticipantByCompanyIdClient;
 
     @Inject
-    public NetworkRateOwnerContextFactory(NetworkParticipantClient networkParticipantClient) {
-        this.networkParticipantClient = networkParticipantClient;
+    public NetworkRateOwnerContextFactory(NetworkParticipantByCompanyIdClient networkParticipantByCompanyIdClient) {
+        this.networkParticipantByCompanyIdClient = networkParticipantByCompanyIdClient;
     }
 
     @Override
     public RateOwnerContext createContext(Principal userPrincipal) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) userPrincipal;
-        Optional<NetworkParticipant> networkParticipantOptional = networkParticipantClient
+        Optional<NetworkParticipant> networkParticipantOptional = networkParticipantByCompanyIdClient
                 .getNetworkParticipantByInttraCompanyId(inttraPrincipal.getCompanyId());
 
         NetworkParticipant participant = networkParticipantOptional

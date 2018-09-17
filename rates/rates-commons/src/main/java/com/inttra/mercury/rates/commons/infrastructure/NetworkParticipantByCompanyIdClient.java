@@ -4,9 +4,7 @@ import com.inttra.mercury.rates.commons.infrastructure.external.NetworkParticipa
 
 import java.util.Optional;
 
-public interface NetworkParticipantClient {
+public interface NetworkParticipantByCompanyIdClient {
 
     Optional<NetworkParticipant> getNetworkParticipantByInttraCompanyId(Integer inttraCompanyId);
-
-    Optional<NetworkParticipant> findNetworkParticipantByScac(String scac);
 }

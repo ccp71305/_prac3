@@ -3,7 +3,7 @@ package com.inttra.mercury.rates.commons.infrastructure.external;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantClient;
+import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.junit.Before;
 import org.junit.Test;
@@ -28,7 +28,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 @RunWith(MockitoJUnitRunner.class)
-public class NetworkParticipantServiceClientTest {
+public class NetworkParticipantByCompanyIdServiceClientTest {
 
     private static final String NP_PATH = "/some/path";
     private static final Integer INTTRA_COMPANY_ID = 12345;
@@ -47,13 +47,13 @@ public class NetworkParticipantServiceClientTest {
     @Mock
     private Invocation.Builder invocation;
 
-    private NetworkParticipantClient npClient;
+    private NetworkParticipantByCompanyIdClient npClient;
 
     @Before
     public void setUp() throws Exception {
         final ServiceDefinition service = new ServiceDefinition("network-participant", NP_PATH);
         given(serviceLocator.findService(any())).willReturn(Optional.of(service));
-        npClient = new NetworkParticipantServiceClient(client, serviceLocator, authClient);
+        npClient = new NetworkParticipantByCompanyIdServiceClient(client, serviceLocator, authClient);
 
         given(authClient.getToken()).willReturn(createToken());
     }
