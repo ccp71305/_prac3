@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -157,7 +158,6 @@ public class MockUpBase {
 
     public MultivaluedMap<String, String> populateRequiredQueryParams() {
         MultivaluedMap<String, String> mvmap = new MultivaluedHashMap();
-        mvmap.add(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "scac1001");
         mvmap.add(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute(), "someDate");
         mvmap.add(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(), "ByDepartureDate");
         mvmap.add(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(), "5");
@@ -171,7 +171,7 @@ public class MockUpBase {
         map.put("aaa", "zzz");
         map.put("bbb", "yyy");
         map.put("ccc", "xxx");
-        map.put(ScheduleSearchRequiredCriteria.SCACS.getAttribute(), "scac1001");
+        map.put(ScheduleSearchOptionalCriteria.SCACS.getAttribute(), "scac1001");
         return map;
     }
 

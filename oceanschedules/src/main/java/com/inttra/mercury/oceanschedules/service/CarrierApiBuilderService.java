@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestCon
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.ArrayList;
@@ -51,9 +52,9 @@ public class CarrierApiBuilderService {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
-        if (mapContainsKey(resolvedQueryParams, ScheduleSearchRequiredCriteria.SCACS.
+        if (mapContainsKey(resolvedQueryParams, ScheduleSearchOptionalCriteria.SCACS.
                 getAttribute())) {
-            String scacString = resolvedQueryParams.get(ScheduleSearchRequiredCriteria.SCACS.
+            String scacString = resolvedQueryParams.get(ScheduleSearchOptionalCriteria.SCACS.
                     getAttribute()).toString();
             List<String> requestedScacCodes = ScheduleSearchHelper.splitScacCodeStringToUppercase(
                     scacString);
@@ -69,6 +70,14 @@ public class CarrierApiBuilderService {
                 }
                 return apiServices;
             }
+        } else {
+            List<CarrierData> carrierData = carrierService.getCarriers();
+            List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
+            addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+            if (!carrierData.isEmpty()) {
+                addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+            }
+            return apiServices;
         }
         return null;
     }
