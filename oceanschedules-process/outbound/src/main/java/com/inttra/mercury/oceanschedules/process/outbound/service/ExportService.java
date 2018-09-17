@@ -220,7 +220,7 @@ public class ExportService implements Serializable {
                 sparkPortPairScheduleList.add(iterator.next());
                 if (sparkPortPairScheduleList.size() == SPARK_PORT_PAIR_GROUP) {
                     sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
-                    sparkPortPairScheduleList.clear();
+                    sparkPortPairScheduleList = new ArrayList<>();
                     if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
                         writeToS3AndSendSNSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
                         sparkPortPairScheduleGroupList.clear();
@@ -236,7 +236,7 @@ public class ExportService implements Serializable {
                 sparkPortPairScheduleList.add(iterator.next());
                 if (sparkPortPairScheduleList.size() == SPARK_PORT_PAIR_GROUP) {
                     sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
-                    sparkPortPairScheduleList.clear();
+                    sparkPortPairScheduleList = new ArrayList<>();
                 }
             }
             if (!sparkPortPairScheduleList.isEmpty()) {
@@ -322,7 +322,9 @@ public class ExportService implements Serializable {
 
     private void writeToS3(String bucketName, String transformerOutputFileName, List<List<SparkPortPairSchedule>> sparkPortPairScheduleGroupList) throws Exception {
         log.info("Output File: " + transformerOutputFileName);
+        log.info("Before Object Mapping");
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
+        log.info("After Object Mapping - " + content);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
         log.info("File Written to Transformer");
     }
