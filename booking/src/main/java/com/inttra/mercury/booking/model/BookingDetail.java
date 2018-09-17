@@ -179,23 +179,36 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
         this.expiresOn = expiresOn;
     }
-    
+
     /**
-     * Create a clone of the supplied contract, nulling out fields that are not relevant to
-     * determining the equivalence of two Contract objects.
+     * Compare two contract objects for equivalence, disregarding the following properties:
+     * - messageDate
+     * - creationDate
+     * - payloadID
      */
-    public static final Contract canonicalize(Contract contract) {
-    	ContractTypeConverter converter = new ContractTypeConverter();
-    	Contract clone = converter.unconvert(converter.convert(contract));
-    	clone.setMessageDate(null);
-    	clone.setCreationDate(null);
-    	clone.setPayloadID(null);
-    	return clone;
-    }
-    
     public boolean isEquivalent(Contract contract) {
-    	Contract canonicalPayload = canonicalize(payload);
-    	Contract canonicalContract = canonicalize(contract); 
-    	return canonicalPayload.equals(canonicalContract);
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date payloadMessageDate = payload.getMessageDate();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date payloadCreationDate = payload.getCreationDate();
+    	String payloadPayloadID = payload.getPayloadID();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractMessageDate = payload.getMessageDate();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractCreationDate = payload.getCreationDate();
+    	String contractPayloadID = payload.getPayloadID();
+    	try {
+    		payload.setMessageDate(null);
+    		payload.setCreationDate(null);
+    		payload.setPayloadID(null);
+    		contract.setMessageDate(null);
+    		contract.setCreationDate(null);
+    		contract.setPayloadID(null);
+    		return contract.equals(payload);
+    	}
+    	finally {
+    		payload.setMessageDate(payloadMessageDate);
+    		payload.setCreationDate(payloadCreationDate);
+    		payload.setPayloadID(payloadPayloadID);
+    		contract.setMessageDate(contractMessageDate);
+    		contract.setCreationDate(contractCreationDate);
+    		contract.setPayloadID(contractPayloadID);
+    	}
     }
 }
