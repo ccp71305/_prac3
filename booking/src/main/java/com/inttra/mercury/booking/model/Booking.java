@@ -572,6 +572,7 @@ public class Booking {
 	
 	public List<Equipment> calcEquipment(BookingState state) {
 		switch (state) {
+		case DECLINE:
 		case CANCEL:
 			return CollectionSupport.lastOrNull(details.stream().filter(x -> x.getState() == BookingState.REQUEST || x.getState() == BookingState.AMEND)
 					.map(BookingDetail::getPayload)
