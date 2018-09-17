@@ -18,7 +18,6 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
-import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -380,7 +379,7 @@ public class AuthResource {
 
         if (inttraUser.isLegacyUser()) {
             List<String> migratedModules = userService.getMigratedModulesForCompany(inttraUser.getCompanyId());
-            if (migratedModules.contains("Booking") || inttraUser.getCompanyId().equals(1000)) {
+            if (migratedModules.contains("Booking") || inttraUser.getCompanyId().equals(1000) || inttraUser.isForceSecurityUpgrade()) {
                 token.setForceSecurityUpgrade(true);
             }
         }
