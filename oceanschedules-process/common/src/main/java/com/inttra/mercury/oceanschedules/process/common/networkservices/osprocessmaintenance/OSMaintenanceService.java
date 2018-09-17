@@ -16,8 +16,8 @@ import java.util.Map;
 @Slf4j
 @Singleton
 public class OSMaintenanceService {
-    private final String OS_LOADER_KEY = "osLoaderProcess";
-    private final String OS_OUTBOUND_KEY = "osOutboundProcess";
+    private final String OS_LOADER_KEY = "os-loader=process";
+    private final String OS_OUTBOUND_KEY = "os-outbound-process";
 
     private final NetworkServiceClient client;
     private final ServiceDefinition osLoaderProcessDefinition;
