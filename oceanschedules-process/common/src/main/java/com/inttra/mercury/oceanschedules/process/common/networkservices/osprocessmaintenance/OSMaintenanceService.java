@@ -17,18 +17,18 @@ import java.util.Map;
 @Singleton
 public class OSMaintenanceService {
     private static final String OS_PROCESS_API_SUCCESS = "Successfully submitted message to SNS";
-    private static final String OS_LOADER_KEY = "os-loader=process";
+    private static final String OS_LOADER_KEY = "os-loader-process";
     private static final String OS_OUTBOUND_KEY = "os-outbound-process";
 
-    private final NetworkServiceClient client;
+    private final NetworkServiceClient networkServiceClient;
     private final ServiceDefinition osLoaderProcessDefinition;
     private final ServiceDefinition osOutboundProcessDefinition;
 
     @Inject
     public OSMaintenanceService(@Named(OS_LOADER_KEY) final ServiceDefinition osLoaderProcessDefinition,
                                 @Named(OS_OUTBOUND_KEY) final ServiceDefinition osOutboundProcessDefinition,
-                                final NetworkServiceClient client) {
-        this.client = client;
+                                final NetworkServiceClient networkServiceClient) {
+        this.networkServiceClient = networkServiceClient;
         this.osLoaderProcessDefinition = osLoaderProcessDefinition;
         this.osOutboundProcessDefinition = osOutboundProcessDefinition;
     }
@@ -40,9 +40,9 @@ public class OSMaintenanceService {
      */
     @ExternalCall
     public void startOceanScheduleLoaderProcess(MetaData parentMetaData) {
-        final MultivaluedHashMap<String, MetaData> params = new MultivaluedHashMap<>();
-        params.putSingle("metaData", parentMetaData);
-        validateOsProcessResult(client.post(osLoaderProcessDefinition.getUri(), params, List.class), "OS Loader Process");
+        final MultivaluedHashMap<String, MetaData> payload = new MultivaluedHashMap<>();
+        payload.putSingle("metaData", parentMetaData);
+        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), payload, List.class), "OS Loader Process");
     }
 
     /**
@@ -52,15 +52,15 @@ public class OSMaintenanceService {
      */
     @ExternalCall
     public void startOceanScheduleOutboundProcess(MetaData parentMetaData) {
-        final MultivaluedHashMap<String, MetaData> params = new MultivaluedHashMap<>();
-        params.putSingle("metaData", parentMetaData);
-        validateOsProcessResult(client.post(osOutboundProcessDefinition.getUri(), params, List.class), "OS Outbound Process");
+        final MultivaluedHashMap<String, MetaData> payload = new MultivaluedHashMap<>();
+        payload.putSingle("metaData", parentMetaData);
+        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), payload, List.class), "OS Outbound Process");
     }
 
-    private void validateOsProcessResult(List results, String message) {
+    private void validateOsProcessResult(List<Map> results, String message) {
         if (results != null && !results.isEmpty()) {
-            Map resultMap = (Map)results.get(0);
-            Map.Entry resultEntry = (Map.Entry)resultMap.entrySet().stream().findFirst().orElse(null);
+            Map<String, String> resultMap = results.get(0);
+            Map.Entry resultEntry = resultMap.entrySet().stream().findFirst().orElse(null);
             if (resultEntry != null) {
                 String submissionResult = (String) resultEntry.getValue();
                 if (OS_PROCESS_API_SUCCESS.equalsIgnoreCase(submissionResult)) {
