@@ -7,7 +7,7 @@
           - itemName: scheduleSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
-<#if !migratedModules?contains("Booking") || companyFunction?contains("INTTRA")>
+<#if !migratedModules?contains("Booking") || companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
   - itemName: booking
     itemLabel: Book
     childItems: 
@@ -31,7 +31,7 @@
           - itemName: bookingSearch
             itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}
-    <#if companyFunction?contains("INTTRA")>
+    <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
       - itemName: bookingsub
         itemLabel: Booking (New)
         childItems:
@@ -45,7 +45,7 @@
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
     </#if>
 </#if>
-<#if ((migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA")))>
+<#if ((migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA"))) && (!(companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")))>
   - itemName: bookingNew
     itemLabel: Book
     childItems: 

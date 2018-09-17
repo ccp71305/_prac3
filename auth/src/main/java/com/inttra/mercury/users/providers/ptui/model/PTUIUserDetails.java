@@ -82,4 +82,6 @@ public class PTUIUserDetails {
     private String userOfacStatus;
 
     private boolean admin;
+
+    private boolean forceMigration;
 }

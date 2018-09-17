@@ -141,6 +141,7 @@ public class PTUIUserService {
                 .address(ptuiUserDetails.getAddress()).migrated(ptuiUserDetails.getMigrated())
                 .userOfacStatus(ptuiUserDetails.getUserOfacStatus())
                 .legacyAdmin(ptuiUserDetails.isAdmin())
+                .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .build();
         return prepareUser(inttraUser);
     }
@@ -153,6 +154,7 @@ public class PTUIUserService {
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
                 .legacyAdmin(ptuiUserDetails.isAdmin())
+                .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .build();
         return prepareUser(inttraUser);
     }

@@ -63,16 +63,16 @@ public class UserRolesResource {
         List<UserRole> networkRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(NETWORK_ROLE_TYPE)).collect(Collectors.toList());
         List<UserRole> legacyRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(LEGACY_ROLE_TYPE)).collect(Collectors.toList());
 
-        if (networkRoles.size() > 0 && (!user.isLegacyUser())) {
+        if (!user.isLegacyUser()) {
             persistenceLayer.deleteRoles(userId);
-            for (UserRole userRole : networkRoles) {
-                persistenceLayer.addUserRole(userRole);
+            if (networkRoles.size() > 0) {
+                for (UserRole userRole : networkRoles) {
+                    persistenceLayer.addUserRole(userRole);
+                }
             }
         }
 
-        if (legacyRoles.size() > 0) {
-            ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
-        }
+        ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
     }
 
     @DELETE

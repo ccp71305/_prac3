@@ -15,7 +15,7 @@ public class PTUIUserSearchSQLBuilder {
                         "LU.FIRST_NAME as firstName, LU.SURNAME as surname, LU.MIDDLE_NAME as middleName, np.name as companyName, LU.EMAIL_ADDRESS as emailAddress, " +
                         "LU.PRIMARY_PHONE as primaryPhone, LU.MOBILE_PHONE as mobilePhone, LU.FAX as fax, LU.`POSITION` as position, " +
                         "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
-                        "npi.networkParticipantId as networkParticipantId, uos.ofacStatus as userOfacStatus, LU.ADMIN as admin ")
+                        "npi.networkParticipantId as networkParticipantId, uos.ofacStatus as userOfacStatus, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration ")
 
                     .FROM ("Network.LEGACY_USERS LU ")
                     .LEFT_OUTER_JOIN ("Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' ")
