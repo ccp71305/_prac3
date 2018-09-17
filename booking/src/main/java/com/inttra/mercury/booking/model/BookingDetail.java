@@ -49,8 +49,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     @DynamoDBIgnore
     private String sequenceNumber;
-
-    @JsonIgnore
+    
     @DynamoDBIgnore
     private Long uniqueVersionId;
 

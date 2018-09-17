@@ -132,10 +132,11 @@ public class S3ArchiveHandler {
 		// use default version as zero
 		int index = 0;
 		if (booking != null) {
-			for (int i = 0; i < booking.getDetails().size(); i++) {
+			for (int i = booking.getDetails().size(); i > 0; i--) {
 				if (booking.getDetails() != null &&
-						booking.getDetails().get(i).getSequenceNumber().equals(sequenceNumber)) {
-					index = i+1;
+						booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
+					index = i;
+					break;
 				}
 			}
 		}
