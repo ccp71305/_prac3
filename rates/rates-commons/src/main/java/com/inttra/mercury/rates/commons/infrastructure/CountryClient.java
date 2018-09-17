@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
-import com.inttra.mercury.rates.commons.infrastructure.external.Country;
+import com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier.Country;
 
 import java.util.Optional;
 

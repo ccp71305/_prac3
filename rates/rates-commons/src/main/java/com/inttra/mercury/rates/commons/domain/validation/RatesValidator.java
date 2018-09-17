@@ -14,9 +14,9 @@ import com.inttra.mercury.rates.commons.domain.validation.validators.LocationVal
 import com.inttra.mercury.rates.commons.domain.validation.validators.MoneyValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.MoveTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.RateOwnerValidator;
-import com.inttra.mercury.rates.commons.infrastructure.external.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
-import com.inttra.mercury.rates.commons.infrastructure.external.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
+import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;

@@ -6,6 +6,11 @@ import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerTypeServiceClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier.CountryServiceClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.geography.GeographyServiceClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.companyid.NetworkParticipantByCompanyIdServiceClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.scac.NetworkParticipantByScacServiceClient;
 
 public class NetworkServicesModule extends AbstractModule {
     @Override

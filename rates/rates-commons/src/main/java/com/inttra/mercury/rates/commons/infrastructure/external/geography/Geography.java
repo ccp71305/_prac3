@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.commons.infrastructure.external;
+package com.inttra.mercury.rates.commons.infrastructure.external.geography;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;

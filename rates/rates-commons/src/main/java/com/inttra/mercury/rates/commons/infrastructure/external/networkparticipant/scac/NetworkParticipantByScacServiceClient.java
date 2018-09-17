@@ -1,10 +1,12 @@
-package com.inttra.mercury.rates.commons.infrastructure.external;
+package com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.scac;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
+import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,7 +21,7 @@ import java.util.Optional;
 
 @Slf4j
 @Singleton
-public class NetworkParticipantByCompanyIdServiceClient implements NetworkParticipantByCompanyIdClient {
+public class NetworkParticipantByScacServiceClient implements NetworkParticipantByScacClient {
     private static final String SERVICE_NAME = "network-participant";
     private static final String GET_NP_PATH = "/network/reference/participants";
 
@@ -28,9 +30,9 @@ public class NetworkParticipantByCompanyIdServiceClient implements NetworkPartic
     private final AuthClient authClient;
 
     @Inject
-    public NetworkParticipantByCompanyIdServiceClient(final Client jerseyClient,
-                                                      final ServiceLocator serviceLocator,
-                                                      final AuthClient authClient) {
+    public NetworkParticipantByScacServiceClient(final Client jerseyClient,
+                                                 final ServiceLocator serviceLocator,
+                                                 final AuthClient authClient) {
         this.jerseyClient = jerseyClient;
         final ServiceDefinition npService = serviceLocator.findService(SERVICE_NAME)
                 .orElseThrow(() -> new RuntimeException("Cannot find service:" + SERVICE_NAME));
@@ -39,22 +41,23 @@ public class NetworkParticipantByCompanyIdServiceClient implements NetworkPartic
     }
 
     @Override
-    public Optional<NetworkParticipant> getNetworkParticipantByInttraCompanyId(final Integer inttraCompanyId) {
+    public Optional<NetworkParticipant> getNetworkParticipantByScac(String scac) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_PATH)
-                .queryParam("inttraCompanyId", inttraCompanyId)
+                .queryParam("scacCode", scac)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         try {
             final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
             });
+
             if (networkParticipants != null && !networkParticipants.isEmpty()) {
                 return Optional.of(networkParticipants.get(0));
             }
             return Optional.empty();
         } catch (NotFoundException ex) {
-            log.error("Cannot get networkParticipant with inttraCompanyId: " + inttraCompanyId, ex);
+            log.error("Cannot get networkParticipant with scac code: " + scac, ex);
             return Optional.empty();
         }
     }

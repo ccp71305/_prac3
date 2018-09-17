@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.companyid.NetworkParticipantByCompanyIdServiceClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.junit.Before;
 import org.junit.Test;

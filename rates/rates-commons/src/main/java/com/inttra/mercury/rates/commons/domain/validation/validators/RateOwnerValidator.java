@@ -6,7 +6,7 @@ import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 
 import java.util.Optional;
 

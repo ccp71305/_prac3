@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
-import com.inttra.mercury.rates.commons.infrastructure.external.ContainerType;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
 
 import java.util.Optional;
 

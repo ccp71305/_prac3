@@ -7,7 +7,7 @@ import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
-import com.inttra.mercury.rates.commons.infrastructure.external.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 
 import java.security.Principal;
 import java.util.Optional;

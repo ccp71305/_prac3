@@ -6,8 +6,8 @@ import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
 import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.Country;
-import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
+import com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier.Country;
+import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
 
 import javax.inject.Inject;
 import java.util.Optional;

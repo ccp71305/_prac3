@@ -1,10 +1,11 @@
-package com.inttra.mercury.rates.commons.infrastructure.external;
+package com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 

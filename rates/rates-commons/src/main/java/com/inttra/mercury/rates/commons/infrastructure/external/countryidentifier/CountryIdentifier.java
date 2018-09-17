@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.commons.infrastructure.external;
+package com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -7,16 +7,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ContainerType {
-    private int id;
-
-    private String typeCode;
-
-    private String groupCode;
-
-    private String shortDescription;
+@Builder
+public class CountryIdentifier {
+    private Integer id;
+    private String value;
+    private CountryIdentifierType type;
 }
+

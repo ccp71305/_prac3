@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.commons.domain.validation.validators;
 
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.ContainerType;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

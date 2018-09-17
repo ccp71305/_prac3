@@ -1,9 +1,9 @@
 package com.inttra.mercury.rates.commons.domain.validation;
 
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
-import com.inttra.mercury.rates.commons.infrastructure.external.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.Geography;
-import com.inttra.mercury.rates.commons.infrastructure.external.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
+import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import lombok.Builder;
 import lombok.Value;
 

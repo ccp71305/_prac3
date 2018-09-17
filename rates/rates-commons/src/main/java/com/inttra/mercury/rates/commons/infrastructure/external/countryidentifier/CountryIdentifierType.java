@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.commons.infrastructure.external;
+package com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier;
 
 public enum CountryIdentifierType {
     ISOAlpha2,

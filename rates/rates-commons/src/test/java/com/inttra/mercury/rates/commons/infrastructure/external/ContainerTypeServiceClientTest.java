@@ -3,6 +3,8 @@ package com.inttra.mercury.rates.commons.infrastructure.external;
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerTypeServiceClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
