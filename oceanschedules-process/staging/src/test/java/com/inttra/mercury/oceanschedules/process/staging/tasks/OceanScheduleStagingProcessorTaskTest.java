@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
 import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 
@@ -36,7 +37,7 @@ import org.junit.runner.RunWith;
 public class OceanScheduleStagingProcessorTaskTest {
 
     @Mocked
-    private SQSClient sqsClient;
+    private OSMaintenanceService osMaintenanceService;
 
     @Mocked
     private OceanSchedulesLoaderConfig config;
@@ -63,7 +64,7 @@ public class OceanScheduleStagingProcessorTaskTest {
 
     @Before
     public void setup() {
-        task = new OceanScheduleStagingProcessorTask(sqsClient, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor);
+        task = new OceanScheduleStagingProcessorTask(osMaintenanceService, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor);
         metaData = "{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
                 "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
@@ -106,10 +107,10 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testNewInstance() {
-        SQSClient actualSQS = Deencapsulation.getField(
+        OSMaintenanceService actualOsMaintenanceService = Deencapsulation.getField(
                 task,
-                "sqsClient");
-        assertEquals(sqsClient, actualSQS);
+                "osMaintenanceService");
+        assertEquals(osMaintenanceService, actualOsMaintenanceService);
 
         OceanSchedulesLoaderConfig actualConfig = Deencapsulation.getField(
                 task,
@@ -324,7 +325,7 @@ public class OceanScheduleStagingProcessorTaskTest {
         MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
         new Expectations() {
             {
-                sqsClient.sendMessage(anyString, anyString);
+                osMaintenanceService.startOceanScheduleLoaderProcess(metaDataObj);
                 result = new Exception("fake error");
             }
         };
@@ -332,8 +333,8 @@ public class OceanScheduleStagingProcessorTaskTest {
         Deencapsulation.invoke(
                 task,
                 "sendOsLoaderMessage",
-                new Class<?>[]{MetaData.class},
-                metaDataObj
+                new Class<?>[]{String.class, MetaData.class},
+                "scac", metaDataObj
         );
     }
 
@@ -348,15 +349,59 @@ public class OceanScheduleStagingProcessorTaskTest {
         Deencapsulation.invoke(
                 task,
                 "sendOsLoaderMessage",
-                new Class<?>[]{MetaData.class},
-                metaDataObj
+                new Class<?>[]{String.class, MetaData.class},
+                "scac", metaDataObj
         );
         new Verifications() {
             {
-                sqsClient.sendMessage(anyString, anyString);
+                osMaintenanceService.startOceanScheduleLoaderProcess(metaDataObj);
                 times = 1;
             }
         };
-
     }
+
+    /**
+     * Test sendOsOutboundMessage - failed SQS submission
+     */
+    @Test(expected = Exception.class)
+    public void testSendOsOutboundMessageFailed() throws IOException {
+
+        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
+        new Expectations() {
+            {
+                osMaintenanceService.startOceanScheduleOutboundProcess(metaDataObj);
+                result = new Exception("fake error");
+            }
+        };
+
+        Deencapsulation.invoke(
+                task,
+                "sendOsOutboundMessage",
+                new Class<?>[]{String.class, MetaData.class},
+                "scac", metaDataObj
+        );
+    }
+
+    /**
+     * Test sendOsLoaderMessage - failed SQS submission
+     */
+    @Test
+    public void testSendOsOutboundMessagePassed() throws IOException {
+
+        MetaData metaDataObj = ModelHelper.OBJECT_MAPPER.readValue(metaData, MetaData.class);
+
+        Deencapsulation.invoke(
+                task,
+                "sendOsOutboundMessage",
+                new Class<?>[]{String.class, MetaData.class},
+                "scac", metaDataObj
+        );
+        new Verifications() {
+            {
+                osMaintenanceService.startOceanScheduleOutboundProcess(metaDataObj);
+                times = 1;
+            }
+        };
+    }
+
 }

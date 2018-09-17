@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +43,7 @@ public class OSMaintenanceService {
     public void startOceanScheduleLoaderProcess(MetaData parentMetaData) {
         final MultivaluedHashMap<String, MetaData> payload = new MultivaluedHashMap<>();
         payload.putSingle("metaData", parentMetaData);
-        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), payload, List.class), "OS Loader Process");
+        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), payload, new GenericType<List<Map>>(){}), "OS Loader Process");
     }
 
     /**
@@ -54,7 +55,7 @@ public class OSMaintenanceService {
     public void startOceanScheduleOutboundProcess(MetaData parentMetaData) {
         final MultivaluedHashMap<String, MetaData> payload = new MultivaluedHashMap<>();
         payload.putSingle("metaData", parentMetaData);
-        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), payload, List.class), "OS Outbound Process");
+        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), payload, new GenericType<List<Map>>(){}), "OS Outbound Process");
     }
 
     private void validateOsProcessResult(List<Map> results, String message) {

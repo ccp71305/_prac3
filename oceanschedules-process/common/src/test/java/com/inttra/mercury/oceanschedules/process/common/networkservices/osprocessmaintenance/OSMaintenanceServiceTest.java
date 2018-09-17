@@ -10,6 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -68,7 +69,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = Arrays.asList(submitResult);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
             result = apiResult;
         }};
 
@@ -81,7 +82,7 @@ public class OSMaintenanceServiceTest {
     @Test(expected = Exception.class)
     public void testSystemFailureStartOceanScheduleLoaderProcess() {
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
             result = new Exception("Mocked error");
         }};
 
@@ -98,7 +99,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = Arrays.asList(submitResult);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
             result = apiResult;
         }};
 
@@ -115,7 +116,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = Arrays.asList(submitResult);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
             result = apiResult;
         }};
 
@@ -128,7 +129,7 @@ public class OSMaintenanceServiceTest {
     @Test(expected = Exception.class)
     public void testSystemFailureStartOceanScheduleOutboundProcess() {
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
             result = new Exception("Mocked error");
         }};
 
@@ -145,7 +146,7 @@ public class OSMaintenanceServiceTest {
         List<Map> apiResult = Arrays.asList(submitResult);
 
         new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, List.class);
+            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
             result = apiResult;
         }};
 

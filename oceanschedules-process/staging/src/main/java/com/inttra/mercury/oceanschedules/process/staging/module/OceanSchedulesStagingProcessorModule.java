@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.staging.module;
 
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -10,6 +9,8 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Names;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
@@ -24,6 +25,9 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
 import java.time.Clock;
 
 /**
@@ -44,6 +48,8 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
 
         bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
+        Client client = ClientBuilder.newClient();
+        bind(Client.class).toInstance(client);
         bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());
         bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(MessageSender.class).to(SQSClient.class);
@@ -51,6 +57,14 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
         bind(Clock.class).toInstance(Clock.systemUTC());
 
         install(new ExternalWrapperModule());
+
+        if (this.configuration.getServiceDefinitions() != null) {
+            this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
+                bind(ServiceDefinition.class)
+                        .annotatedWith(Names.named(serviceDefinition.getName()))
+                        .toInstance(serviceDefinition);
+            });
+        }
     }
 
     @Provides
