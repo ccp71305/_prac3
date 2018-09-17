@@ -26,7 +26,7 @@ public class IndexerHandlerTest {
 
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public void testNewBookingDetailDaoNoEnvironmentProperty() {
-		IndexerHandler.newBookingDetailDao();
+		HandlerSupport.newBookingDetailDao();
 	}
 
 }

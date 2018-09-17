@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.lambda;
 
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
@@ -11,7 +15,22 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
+import java.util.ArrayList;
+import java.util.Collections;
+
 public class S3ArchiveHandlerTest {
+
+	@Test(expectedExceptions = IllegalArgumentException.class)
+	public void testGetBookingNotFound() {
+
+		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
+
+		handler.getBooking("inttraRef");
+	}
 
 	@Test
 	public void testHandle() throws Exception {
@@ -24,11 +43,16 @@ public class S3ArchiveHandlerTest {
 		
 		SQSEvent sqsEvent = new SQSEvent();
 		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
-		
+
+		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
-		
-		S3ArchiveHandler handler = new S3ArchiveHandler("S3ArchiveHandlerTest", s3);
-		
+		BookingDetail bookingDetail = Mockito.mock(BookingDetail.class);
+		Mockito.when(bookingDetailDao.findByInttraReferenceNumber("2682894366034433"))
+				.thenReturn(Collections.singletonList(bookingDetail));
+		Mockito.when(bookingDetail.getSequenceNumber())
+				.thenReturn("m_2682894366034433_REQUEST");
+
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.handle(sqsEvent);
 		
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), 

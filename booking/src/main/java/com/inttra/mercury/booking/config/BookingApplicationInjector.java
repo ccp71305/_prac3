@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
@@ -136,8 +137,9 @@ public class BookingApplicationInjector extends AbstractModule {
             bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
-        
-        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingConfig.getS3ArchiveBucket(), s3));
+
+        BookingDetailDao bookingDetailDao = new BookingDetailDao(mapper, dynamoDBMapperConfig);
+        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
     }
     
     

@@ -459,25 +459,4 @@ public class BookingResource {
 		return bookingService.s3Archive(actor, inttraReferenceNumber);
 	}
 
-    @Timed
-    @GET
-    @Path("/{inttraReferenceNumber}/{sequenceNumber}")
-    @ApiOperation("Retrieve index of a booking version given its INTTRA reference Number and sequence Number")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public Integer getBookingVersionIndex(@Context SecurityContext sc,
-                                          @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber,
-                                          @NotNull @NotEmpty @PathParam("sequenceNumber") String sequenceNumber) throws Exception {
-        Booking booking = bookingService.getBooking((InttraPrincipal) sc.getUserPrincipal(), inttraReferenceNumber);
-        if (booking != null) {
-            return IntStream.range(0, booking.getDetails().size())
-                    .filter(i -> sequenceNumber.equals(booking.getDetails().get(i).getSequenceNumber()))
-                    .findFirst().orElse(1); // if no version is found, return 1
-        } else {
-            throw new NotFoundException(
-                    messages.resolveMessage(
-                            "bookingNotFound",
-                            MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
-        }
-    }
-
 }

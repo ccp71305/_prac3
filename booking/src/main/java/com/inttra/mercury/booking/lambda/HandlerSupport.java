@@ -3,6 +3,12 @@ package com.inttra.mercury.booking.lambda;
 import java.util.Date;
 import java.util.function.Function;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dynamodb.DynamoSupport;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +28,8 @@ import com.inttra.mercury.util.JsonSupport;
 import ch.qos.logback.classic.Level;
 
 public class HandlerSupport {
+
+	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
 
 	/**
 	 * Get an environment property and convert it to the desired type, with a
@@ -105,5 +113,19 @@ public class HandlerSupport {
 		return convertedPayload;
 	}
 
+	public static BookingDetailDao newBookingDetailDao() {
+		String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
+		if (!StringUtils.isBlank(dynamoDbEnvironment)) {
+			AmazonDynamoDB client = DynamoSupport.newClient();
+			DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
+			dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
+			DynamoDBMapperConfig mapperConfig = DynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
+			DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
+			return new BookingDetailDao(mapper, mapperConfig);
+		}
+		else {
+			throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", DYNAMODB_ENVIRONMENT_PROPERTY));
+		}
+	}
 
 }

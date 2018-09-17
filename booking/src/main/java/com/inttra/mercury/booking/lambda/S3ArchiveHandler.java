@@ -12,11 +12,9 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.Inject;
-import com.google.inject.name.Named;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.time.OffsetDateTime;
@@ -24,22 +22,15 @@ import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import lombok.Getter;
 
-import javax.ws.rs.core.GenericType;
-
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-
-	private NetworkServiceClient bookingClient;
-	private ServiceDefinition serviceDefinition;
-	private final String NETWORK_SERVICE_KEY = "bookingVersion";
 
 	static {
 		HandlerSupport.configureLogging();
@@ -48,7 +39,9 @@ public class S3ArchiveHandler {
 	public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
 	
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
-	
+
+	private BookingDetailDao bookingDetailDao;
+
 	private ObjectMapper objectMapper;
 	
 	@Getter
@@ -56,22 +49,19 @@ public class S3ArchiveHandler {
 	
 	private AmazonS3 s3;
 
-	@Inject
-	public S3ArchiveHandler(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-							final NetworkServiceClient bookingClient) {
-		this(HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
+	public S3ArchiveHandler() {
+		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
 				.build());
-		this.bookingClient = bookingClient;
-		this.serviceDefinition = serviceDefinition;
 	}
 	
-	public S3ArchiveHandler(String s3ArchiveBucket, AmazonS3 s3) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
+		this.bookingDetailDao = bookingDetailDao;
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
@@ -83,7 +73,7 @@ public class S3ArchiveHandler {
 				DynamoDBMapper mapper = new DynamoDBMapper(null);
 				DynamoDBMapperTableModel<BookingDetail> tableModel = mapper.getTableModel(BookingDetail.class);
 				BookingDetail bookingDetail = tableModel.unconvert(keys);
-				bookingDetail.setUniqueVesionId(calcUniqueVersionId(bookingDetail));
+				bookingDetail.setUniqueVesionId(calcUniqueVersionId(bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
 				writeToS3(bookingDetail);
 			}
 		}
@@ -127,8 +117,28 @@ public class S3ArchiveHandler {
 				sequenceNumber);
 	}
 
-	private Long calcUniqueVersionId(BookingDetail bookingDetail) {
-		Optional<Integer> index = bookingClient.get(serviceDefinition.getUri(), null,  new GenericType<Integer>(){});
-		return Long.valueOf(String.format("%s/%03d", bookingDetail.getInttraReferenceNumber(), index.orElse(0)));
+	Booking getBooking(String inttraRef) {
+		List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraRef);
+		if (details != null && !details.isEmpty()) {
+			return new Booking(details);
+		}
+		else {
+			throw new IllegalArgumentException(String.format("Can't find details for booking %s", inttraRef));
+		}
+	}
+
+	public Long calcUniqueVersionId(String inttraRef, String sequenceNumber) {
+		Booking booking = getBooking(inttraRef);
+		// use default version as zero
+		int index = 0;
+		if (booking != null) {
+			for (int i = 0; i < booking.getDetails().size(); i++) {
+				if (booking.getDetails() != null &&
+						booking.getDetails().get(i).getSequenceNumber().equals(sequenceNumber)) {
+					index = i+1;
+				}
+			}
+		}
+		return Long.valueOf(String.format("%s%03d", inttraRef, index));
 	}
 }
