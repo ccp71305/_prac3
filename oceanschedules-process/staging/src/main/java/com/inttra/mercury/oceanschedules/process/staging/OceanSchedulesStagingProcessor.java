@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
 import java.io.File;
@@ -67,6 +68,7 @@ public class OceanSchedulesStagingProcessor {
         String configFile = args[0];
         OceanSchedulesLoaderConfig osLoaderConfig = loadConfig(configFile);
         validateConfig(osLoaderConfig, configFile);
+        AuthUtil.setClientIdAndClientSecret(osLoaderConfig.getServiceDefinitions(), AuthUtil.DEFAULT_AUTH_SERVICE_NAME);
         Listener sqsListener = null;
         try {
             final Injector injector = Guice.createInjector(new OceanSchedulesStagingProcessorModule(osLoaderConfig));

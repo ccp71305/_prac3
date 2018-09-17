@@ -10,8 +10,9 @@ import java.util.Optional;
 
 @Slf4j
 public class AuthUtil {
+    public static final String DEFAULT_AUTH_SERVICE_NAME = "auth";
 
-    public static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions, String authServiceName) throws Exception{
+    public static void setClientIdAndClientSecret(List<ServiceDefinition> serviceDefinitions, String authServiceName) throws Exception {
         if (serviceDefinitions == null || serviceDefinitions.isEmpty()) {
             throw new IllegalArgumentException("Service Definition List cannot be null or empty");
         }
