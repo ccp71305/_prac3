@@ -190,9 +190,9 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     	com.inttra.mercury.booking.model.Common.Artifacts.Date payloadMessageDate = payload.getMessageDate();
     	com.inttra.mercury.booking.model.Common.Artifacts.Date payloadCreationDate = payload.getCreationDate();
     	String payloadPayloadID = payload.getPayloadID();
-    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractMessageDate = payload.getMessageDate();
-    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractCreationDate = payload.getCreationDate();
-    	String contractPayloadID = payload.getPayloadID();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractMessageDate = contract.getMessageDate();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractCreationDate = contract.getCreationDate();
+    	String contractPayloadID = contract.getPayloadID();
     	try {
     		payload.setMessageDate(null);
     		payload.setCreationDate(null);
