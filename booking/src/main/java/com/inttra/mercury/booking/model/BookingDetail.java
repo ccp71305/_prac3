@@ -50,6 +50,9 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBIgnore
     private String sequenceNumber;
 
+    @DynamoDBIgnore
+    private Long uniqueVersionId;
+
     @DynamoDBVersionAttribute
     private Integer version;
 

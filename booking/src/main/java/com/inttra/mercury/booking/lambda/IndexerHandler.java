@@ -56,7 +56,7 @@ public class IndexerHandler {
 	private int maxRetries = 5;
 	
 	public IndexerHandler() {
-		this(newBookingDetailDao(), new Indexer(newJestClient()));
+		this(HandlerSupport.newBookingDetailDao(), new Indexer(newJestClient()));
 	}
 	
 	public IndexerHandler(BookingDetailDao bookingDetailDao, Indexer indexer) {
@@ -71,21 +71,6 @@ public class IndexerHandler {
 		int connTimeoutMillis = HandlerSupport.getenv(CONN_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 5000);
 		int readTimeoutMillis = HandlerSupport.getenv(READ_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 10000);
 		return JestModule.newAwsSigningClient(endpointUrl, region, ElasticsearchSupport.AWS_SERVICE_NAME, connTimeoutMillis, readTimeoutMillis);
-	}
-	
-	static final BookingDetailDao newBookingDetailDao() {
-		String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
-		if (!StringUtils.isBlank(dynamoDbEnvironment)) {
-			AmazonDynamoDB client = DynamoSupport.newClient();
-			DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-			dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
-			DynamoDBMapperConfig mapperConfig = DynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
-			DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
-			return new BookingDetailDao(mapper, mapperConfig);
-		}
-		else {
-			throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", DYNAMODB_ENVIRONMENT_PROPERTY));
-		}
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {

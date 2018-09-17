@@ -12,13 +12,12 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.util.JsonSupport;
 
-import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +31,7 @@ import lombok.Getter;
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-	
+
 	static {
 		HandlerSupport.configureLogging();
 	}
@@ -40,26 +39,29 @@ public class S3ArchiveHandler {
 	public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
 	
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
-	
+
+	private BookingDetailDao bookingDetailDao;
+
 	private ObjectMapper objectMapper;
 	
 	@Getter
 	private String s3ArchiveBucket;
 	
 	private AmazonS3 s3;
-	
+
 	public S3ArchiveHandler() {
-		this(HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
+		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
 				.build());
 	}
 	
-	public S3ArchiveHandler(String s3ArchiveBucket, AmazonS3 s3) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
+		this.bookingDetailDao = bookingDetailDao;
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
@@ -71,6 +73,7 @@ public class S3ArchiveHandler {
 				DynamoDBMapper mapper = new DynamoDBMapper(null);
 				DynamoDBMapperTableModel<BookingDetail> tableModel = mapper.getTableModel(BookingDetail.class);
 				BookingDetail bookingDetail = tableModel.unconvert(keys);
+				bookingDetail.setUniqueVersionId(calcUniqueVersionId(bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
 				writeToS3(bookingDetail);
 			}
 		}
@@ -112,5 +115,31 @@ public class S3ArchiveHandler {
 				inttraReferenceNumber,
 				bookingId,
 				sequenceNumber);
+	}
+
+	Booking getBooking(String inttraRef) {
+		List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraRef);
+		if (details != null && !details.isEmpty()) {
+			return new Booking(details);
+		}
+		else {
+			throw new IllegalArgumentException(String.format("Can't find details for booking %s", inttraRef));
+		}
+	}
+
+	public Long calcUniqueVersionId(String inttraRef, String sequenceNumber) {
+		Booking booking = getBooking(inttraRef);
+		// use default version as zero
+		int index = 0;
+		if (booking != null) {
+			for (int i = booking.getDetails().size(); i > 0; i--) {
+				if (booking.getDetails() != null &&
+						booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
+					index = i;
+					break;
+				}
+			}
+		}
+		return Long.valueOf(String.format("%s%03d", inttraRef, index));
 	}
 }
