@@ -45,6 +45,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceIntegrationTest;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
@@ -413,6 +414,8 @@ public class BookingServiceTest {
 
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(), BookingDisposition.IGNORED);
+        
+        Mockito.verifyNoMoreInteractions(outboundService);
     }
 
     @Test
