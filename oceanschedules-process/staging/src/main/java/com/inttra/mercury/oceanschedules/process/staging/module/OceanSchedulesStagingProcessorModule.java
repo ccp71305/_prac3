@@ -58,13 +58,11 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
 
         install(new ExternalWrapperModule());
 
-        if (this.configuration.getServiceDefinitions() != null) {
-            this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
-                bind(ServiceDefinition.class)
-                        .annotatedWith(Names.named(serviceDefinition.getName()))
-                        .toInstance(serviceDefinition);
-            });
-        }
+        this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
+            bind(ServiceDefinition.class)
+                    .annotatedWith(Names.named(serviceDefinition.getName()))
+                    .toInstance(serviceDefinition);
+        });
     }
 
     @Provides
