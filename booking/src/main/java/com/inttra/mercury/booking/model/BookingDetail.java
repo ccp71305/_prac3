@@ -52,7 +52,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     @JsonIgnore
     @DynamoDBIgnore
-    private Long uniqueVesionId;
+    private Long uniqueVersionId;
 
     @DynamoDBVersionAttribute
     private Integer version;
