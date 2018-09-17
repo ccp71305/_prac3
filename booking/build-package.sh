@@ -16,7 +16,7 @@ app_dir=booking
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -pl ${app_dir} --also-make -Dbuild.number=${rel_name} -X
 
 # maven compile and package
 jar_s3_key=inttra-deployment/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
