@@ -110,4 +110,10 @@ The integration tests can be run with the command:
 
 `mvn -DbookingConfig=conf/local.yaml -pl booking -am clean verify`
 
+## AWS Maven repository
+AWS S3 is used as maven repository.
+
+Add settings.xml to local .m2 folder.
+add aws access key & secret key for username and password.
+
 
