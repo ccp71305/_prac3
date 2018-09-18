@@ -147,17 +147,7 @@ public class AuthResource {
             }
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    User user = userService.getUserById(token.getUserId());
-                    if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
-                            && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
-                        if (entitlementList != null && entitlementList.size() > 0) {
-                            user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                            user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
-                            user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
-                        }
-                    }
-                    return user;
+                    return getLoggedInPrincipal(sudoInttraCompanyId, token);
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
                     case AdminSudo: {
@@ -175,8 +165,13 @@ public class AuthResource {
                         return userService.getUserByLogin(token.getSwitchLoginName());
                     }
                     case UserCompanySwitch: {
-                        User user = userService.getUserById(token.getUserId());
-                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), user.getCompanyId()));
+                        User user;
+                        if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
+                            user = userService.getUserByLogin(token.getSwitchLoginName());
+                        } else {
+                            user = userService.getUserById(token.getUserId());
+                        }
+                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
                         user.setCompanyId(token.getSwitchCompanyId());
                         return user;
                     }
@@ -189,6 +184,20 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         }
+    }
+
+    private InttraPrincipal getLoggedInPrincipal(@HeaderParam("sudoCompanyId") String sudoInttraCompanyId, Token token) {
+        User user = userService.getUserById(token.getUserId());
+        if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
+                && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
+            List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
+            if (entitlementList != null && entitlementList.size() > 0) {
+                user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
+                user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+            }
+        }
+        return user;
     }
 
     @GET
