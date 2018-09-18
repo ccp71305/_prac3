@@ -1,10 +1,13 @@
 package com.inttra.mercury.oceanschedules.process.loader.tasks;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.loader.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoaderConfig;
 import java.io.IOException;
@@ -25,6 +28,7 @@ import org.junit.runner.RunWith;
 
 @RunWith(JMockit.class)
 public class OceanScheduleLoaderTaskTest {
+    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
 
     @Mocked
     private OceanSchedulesLoaderConfig config;
@@ -36,9 +40,6 @@ public class OceanScheduleLoaderTaskTest {
     private EventLogger eventLogger;
 
     @Mocked
-    private InformationLogger informationLogger;
-
-    @Mocked
     private ExceptionEventHandler exceptionEventHandler;
 
     private OceanScheduleLoaderTask task;
@@ -47,7 +48,7 @@ public class OceanScheduleLoaderTaskTest {
 
     @Before
     public void setup() {
-        task = new OceanScheduleLoaderTask(config, processor, exceptionEventHandler, eventLogger, informationLogger);
+        task = new OceanScheduleLoaderTask(config, processor, exceptionEventHandler, eventLogger);
         metaData = "{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
                 "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
@@ -125,10 +126,12 @@ public class OceanScheduleLoaderTaskTest {
      * Test get metaData - valid data
      */
     @Test
-    public void testValidMetaData() {
-
+    public void testValidMetaData() throws IOException {
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(metaData);
+        String sqsMessageBody = OBJECT_MAPPER.writeValueAsString(snsNotification);
         Message message = new Message();
-        message.setBody(metaData);
+        message.setBody(sqsMessageBody);
         MetaData actualMetaData = Deencapsulation.invoke(
                 task,
                 "getMetaData",
