@@ -73,8 +73,7 @@ public class SimpleEmailSender {
         return input;
     }
 
-    // TODO: refactor this later
-    public static String toAddress(String toEmail, String toName) {
+    private String toAddress(String toEmail, String toName) {
         if (toName == null) {
             return toEmail;
         } else {
