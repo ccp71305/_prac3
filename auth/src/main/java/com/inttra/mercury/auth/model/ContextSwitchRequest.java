@@ -9,4 +9,5 @@ public class ContextSwitchRequest {
     private Integer switchCompanyId;
     private String switchLoginName;
     private ContextSwitchType contextSwitchType;
+    private Integer switchUserId;
 }

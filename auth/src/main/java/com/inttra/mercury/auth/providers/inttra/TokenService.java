@@ -84,6 +84,7 @@ public class TokenService {
         token.setSwitchCompanyId(contextSwitchRequest.getSwitchCompanyId());
         token.setSwitchLoginName(contextSwitchRequest.getSwitchLoginName());
         token.setContextSwitchType(contextSwitchRequest.getContextSwitchType().toString());
+        token.setSwitchUserId(contextSwitchRequest.getSwitchUserId());
         return tokenDao.updateToken(token);
     }
 
