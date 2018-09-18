@@ -20,7 +20,26 @@ public interface Bindings {
     @BindingAnnotation
     @Target({FIELD, PARAMETER, METHOD})
     @Retention(RUNTIME)
-    @interface DynamoBackpressureQueue {
+    @interface FileErrorQueue {
+    }
+
+    @BindingAnnotation
+    @Target({FIELD, PARAMETER, METHOD})
+    @Retention(RUNTIME)
+    @interface DynamoDropOffQueue {
+    }
+
+    @BindingAnnotation
+    @Target({FIELD, PARAMETER, METHOD})
+    @Retention(RUNTIME)
+    @interface DynamoErrorDropOffQueue {
+    }
+
+
+    @BindingAnnotation
+    @Target({FIELD, PARAMETER, METHOD})
+    @Retention(RUNTIME)
+    @interface DynamoPickUpQueue {
     }
 
     @BindingAnnotation

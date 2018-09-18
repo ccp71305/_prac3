@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.batch.infrastructure.dropwizard;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueueConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
@@ -31,6 +32,10 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration {
     @Valid
     @NotNull
     private QueueConfig dynamoBackpressureQueueConfig;
+
+    @Valid
+    @NotNull
+    private RatesAppianWayConfig appianWayConfig;
 
     private TestingPurposeConfig testingPurposeConfig;
 }

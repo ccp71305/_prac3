@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.batch.application.persistence
 
 
 import com.amazonaws.services.sqs.model.Message
+import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommandHandler
 import io.dropwizard.jackson.Jackson
@@ -18,8 +19,8 @@ class RatesDynamoWriterTest {
     fun shouldHandleCommandMessages() {
         //given
         val queueCommandHandler = mock(QueueCommandHandler::class.java)
-        val messageQueue = mock(com.inttra.mercury.rates.batch.infrastructure.MessageQueue::class.java)
-        val writer = com.inttra.mercury.rates.batch.application.persistence.RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
+        val messageQueue = mock(PickUpQueue::class.java)
+        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
         val command = """
                 {
                     "@type": "CanonicalRateSaveCommand",
@@ -44,8 +45,8 @@ class RatesDynamoWriterTest {
         //given
         val queueCommandHandler = mock(QueueCommandHandler::class.java)
         given(queueCommandHandler.onCanonicalRateSaveCommand(any())).willThrow(RuntimeException())
-        val messageQueue = mock(com.inttra.mercury.rates.batch.infrastructure.MessageQueue::class.java)
-        val writer = com.inttra.mercury.rates.batch.application.persistence.RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
+        val messageQueue = mock(PickUpQueue::class.java)
+        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
         val command = """
                 {
                     "@type": "CanonicalRateSaveCommand",
@@ -70,8 +71,8 @@ class RatesDynamoWriterTest {
     fun shouldProceedWithNextMessageOnException() {
         //given
         val queueCommandHandler = mock(QueueCommandHandler::class.java)
-        val messageQueue = mock(com.inttra.mercury.rates.batch.infrastructure.MessageQueue::class.java)
-        val writer = com.inttra.mercury.rates.batch.application.persistence.RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
+        val messageQueue = mock(PickUpQueue::class.java)
+        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
         val invalidCommand = "{}"
         val command = """
                 {

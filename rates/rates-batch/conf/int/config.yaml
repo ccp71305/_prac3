@@ -75,12 +75,14 @@ serviceDefinitions:
 
 fileQueueConfig:
   queueName: inttra_int_sqs_rates_inbound
+  queueNameDlq: inttra_int_sqs_rates_inbound_dlq
   maxMessages: 1
   visibilityTimeoutSeconds: 7200 # 2 hours
   waitTimeSeconds: 5
 
 dynamoBackpressureQueueConfig:
   queueName: inttra_int_sqs_rates_dynamo
+  queueNameDlq: inttra_int_sqs_rates_dynamo_dlq
   maxMessages: 5
   visibilityTimeoutSeconds: 60
   waitTimeSeconds: 5
@@ -91,6 +93,10 @@ dynamoDbOptions:
 fileStorageConfig:
   bucket: inttra-int-rates-workspace
   logPath: rates/logs/ingestion
+
+appianWayConfig:
+  componentName: rates
+  snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

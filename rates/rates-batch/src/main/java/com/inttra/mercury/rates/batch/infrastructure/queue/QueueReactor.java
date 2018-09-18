@@ -1,16 +1,16 @@
 package com.inttra.mercury.rates.batch.infrastructure.queue;
 
-import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
+import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class QueueReactor implements Runnable {
     private volatile boolean done = false;
-    private final MessageQueue queue;
+    private final PickUpQueue queue;
     private final MessagesHandler handler;
 
-    public QueueReactor(MessageQueue queue, MessagesHandler handler) {
+    public QueueReactor(PickUpQueue queue, MessagesHandler handler) {
         this.queue = queue;
         this.handler = handler;
     }

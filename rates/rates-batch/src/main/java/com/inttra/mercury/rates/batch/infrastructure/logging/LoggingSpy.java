@@ -14,25 +14,33 @@ public class LoggingSpy implements Spy {
     @Override
     public void obtainInfoData(String message) {
         log.info(message);
-        recruiter.obtainInfoData(message);
+        if (log.isInfoEnabled()) {
+            recruiter.obtainInfoData(message);
+        }
     }
 
     @Override
     public void obtainDebugData(String message) {
         log.debug(message);
-        recruiter.obtainDebugData(message);
+        if (log.isDebugEnabled()) {
+            recruiter.obtainDebugData(message);
+        }
     }
 
     @Override
     public void obtainErrorData(String message) {
         log.error(message);
-        recruiter.obtainErrorData(message);
+        if (log.isErrorEnabled()) {
+            recruiter.obtainErrorData(message);
+        }
     }
 
     @Override
     public void obtainErrorData(String message, Exception ex) {
         log.error(message, ex);
-        recruiter.obtainErrorData(message, ex);
+        if (log.isErrorEnabled()) {
+            recruiter.obtainErrorData(message, ex);
+        }
     }
 
     @Override

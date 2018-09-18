@@ -6,7 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
+import com.inttra.mercury.rates.batch.infrastructure.DropOffQueue;
 import com.inttra.mercury.rates.batch.infrastructure.queue.Bindings;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import lombok.extern.slf4j.Slf4j;
@@ -14,11 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Singleton
 public class RatesPersistenceQueue {
-    private final MessageQueue persistenceQueue;
+    private final DropOffQueue persistenceQueue;
     private final ObjectMapper objectMapper;
 
     @Inject
-    public RatesPersistenceQueue(@Bindings.DynamoBackpressureQueue MessageQueue persistenceQueue, ObjectMapper objectMapper) {
+    public RatesPersistenceQueue(@Bindings.DynamoDropOffQueue DropOffQueue persistenceQueue, ObjectMapper objectMapper) {
         this.persistenceQueue = persistenceQueue;
         this.objectMapper = objectMapper;
     }

@@ -14,4 +14,6 @@ public class TestingPurposeConfig {
 
     private String s3ServiceEndpoint;
     private String s3SigningRegion;
+
+    private boolean useDummySns;
 }

@@ -2,26 +2,21 @@ package com.inttra.mercury.rates.batch.infrastructure.queue;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
+import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
 @Slf4j
-public class RateLimitingQueue implements MessageQueue {
-    private final MessageQueue messageQueue;
+public class RateLimitingQueue implements PickUpQueue {
+    private final PickUpQueue messageQueue;
     private final QueueConfig queueConfig;
     private final RateLimiter rateLimiter;
 
-    public RateLimitingQueue(MessageQueue messageQueue, QueueConfig queueConfig) {
+    RateLimitingQueue(PickUpQueue messageQueue, QueueConfig queueConfig) {
         this.messageQueue = messageQueue;
         this.queueConfig = queueConfig;
         rateLimiter = RateLimiter.create(1.0 / queueConfig.getWaitTimeSeconds());
-    }
-
-    @Override
-    public void put(Message message) {
-        messageQueue.put(message);
     }
 
     @Override
@@ -40,6 +35,6 @@ public class RateLimitingQueue implements MessageQueue {
 
     @Override
     public String toString() {
-        return "RateLimitingQueue{" + messageQueue + '}';
+        return messageQueue.toString();
     }
 }

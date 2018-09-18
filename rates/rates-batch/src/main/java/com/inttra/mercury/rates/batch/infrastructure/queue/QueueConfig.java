@@ -9,6 +9,8 @@ import javax.validation.constraints.Min;
 public class QueueConfig {
     @NotBlank
     private String queueName;
+    @NotBlank
+    private String queueNameDlq;
     @Min(1)
     private int maxMessages;
     @Min(1)

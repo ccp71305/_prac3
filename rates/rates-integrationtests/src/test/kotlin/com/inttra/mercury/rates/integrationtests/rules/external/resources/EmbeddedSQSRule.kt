@@ -25,7 +25,9 @@ class EmbeddedSQSRule(val configuration: SQSConfiguration): ExternalResource() {
                                 .EndpointConfiguration("http://127.0.0.1:${configuration.port}", "x"))
                 .build()
         client.createQueue(configuration.dynamoQueueName)
+        client.createQueue(configuration.dynamoQueueNameDlq)
         client.createQueue(configuration.inboundQueueName)
+        client.createQueue(configuration.inboundQueueNameDlq)
     }
 
     override fun after() {

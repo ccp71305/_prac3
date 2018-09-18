@@ -6,29 +6,21 @@ import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.QueueDoesNotExistException;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
-import com.amazonaws.services.sqs.model.SendMessageRequest;
-import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
+import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
 @Slf4j
-public class SQSMessageQueue implements MessageQueue {
+public class SQSPickUpQueue implements PickUpQueue {
     private final AmazonSQS amazonSQS;
     private final QueueConfig queueConfig;
     private final String queueUrl;
 
-    SQSMessageQueue(AmazonSQS amazonSQS, QueueConfig queueConfig) {
+    SQSPickUpQueue(AmazonSQS amazonSQS, QueueConfig queueConfig) {
         this.amazonSQS = amazonSQS;
         this.queueConfig = queueConfig;
         queueUrl = getQueueUrl(amazonSQS, queueConfig.getQueueName());
-    }
-
-    @Override
-    public void put(Message message) {
-        amazonSQS.sendMessage(new SendMessageRequest()
-                .withQueueUrl(queueUrl)
-                .withMessageBody(message.getBody()));
     }
 
     @Override
@@ -60,6 +52,6 @@ public class SQSMessageQueue implements MessageQueue {
 
     @Override
     public String toString() {
-        return "SQSMessageQueue{" + queueUrl + '}';
+        return queueUrl;
     }
 }

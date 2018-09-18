@@ -2,6 +2,8 @@ package com.inttra.mercury.rates.batch.infrastructure.dropwizard;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
+import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
@@ -29,6 +31,8 @@ public final class RatesBatchBootstrapModule extends AbstractModule {
     protected void configure() {
         bind(RatesBatchApplicationConfig.class).toInstance(config);
         bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
+        bind(FileStorageConfig.class).toInstance(config.getFileStorageConfig());
+        bind(RatesAppianWayConfig.class).toInstance(config.getAppianWayConfig());
         bind(Clock.class).toInstance(initClock());
         bind(UniqueIdFactory.class).to(getIdFactory());
 

@@ -4,8 +4,8 @@ import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
 import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
+import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommandHandler;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,7 @@ public class RatesDynamoWriter implements MessagesHandler {
     }
 
     @Override
-    public void onMessagesPolled(MessageQueue queue, List<Message> messages) {
+    public void onMessagesPolled(PickUpQueue queue, List<Message> messages) {
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
                 try {

@@ -11,7 +11,8 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.application.RatesFileDispatcher;
 import com.inttra.mercury.rates.batch.application.persistence.RatesDynamoWriter;
-import com.inttra.mercury.rates.batch.infrastructure.MessageQueue;
+import com.inttra.mercury.rates.batch.infrastructure.DropOffQueue;
+import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 
@@ -32,30 +33,50 @@ public class QueuesModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.FileQueue
-    MessageQueue createFileQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
-        SQSMessageQueue sqsMessageQueue = new SQSMessageQueue(amazonSQS, config.getFileQueueConfig());
+    PickUpQueue createFilePickupQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
+        PickUpQueue sqsMessageQueue = new SQSPickUpQueue(amazonSQS, config.getFileQueueConfig());
         return new RateLimitingQueue(sqsMessageQueue, config.getFileQueueConfig());
     }
 
     @Provides
     @Singleton
+    @Bindings.FileErrorQueue
+    DropOffQueue createFileErrorQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
+        return new SQSDropOffQueue(amazonSQS, config.getFileQueueConfig().getQueueNameDlq());
+    }
+
+    @Provides
+    @Singleton
     @Bindings.FileQueueReactor
-    QueueReactor createFileQueueReactor(@Bindings.FileQueue MessageQueue fileQueue, RatesFileDispatcher ratesFileDispatcher) {
+    QueueReactor createFileQueueReactor(@Bindings.FileQueue PickUpQueue fileQueue, RatesFileDispatcher ratesFileDispatcher) {
         return new QueueReactor(fileQueue, ratesFileDispatcher);
     }
 
     @Provides
     @Singleton
-    @Bindings.DynamoBackpressureQueue
-    MessageQueue createDynamoBackpressureQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
-        SQSMessageQueue sqsMessageQueue = new SQSMessageQueue(amazonSQS, config.getDynamoBackpressureQueueConfig());
-        return new RateLimitingQueue(sqsMessageQueue, config.getDynamoBackpressureQueueConfig());
+    @Bindings.DynamoPickUpQueue
+    PickUpQueue createDynamoPickUpQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
+        return new SQSPickUpQueue(amazonSQS, config.getDynamoBackpressureQueueConfig());
+    }
+
+    @Provides
+    @Singleton
+    @Bindings.DynamoDropOffQueue
+    DropOffQueue createDynamoDropOffQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
+        return new SQSDropOffQueue(amazonSQS, config.getDynamoBackpressureQueueConfig().getQueueName());
+    }
+
+    @Provides
+    @Singleton
+    @Bindings.DynamoErrorDropOffQueue
+    DropOffQueue createDynamoDropOffErrorQueue(AmazonSQS amazonSQS, RatesBatchApplicationConfig config) {
+        return new SQSDropOffQueue(amazonSQS, config.getDynamoBackpressureQueueConfig().getQueueNameDlq());
     }
 
     @Provides
     @Singleton
     @Bindings.DynamoBackpressureReactor
-    QueueReactor createDynamoBackpressureQueueReactor(@Bindings.DynamoBackpressureQueue MessageQueue queue,
+    QueueReactor createDynamoBackpressureQueueReactor(@Bindings.DynamoPickUpQueue PickUpQueue queue,
                                                       RatesDynamoWriter dynamoWriter) {
         return new QueueReactor(queue, dynamoWriter);
     }

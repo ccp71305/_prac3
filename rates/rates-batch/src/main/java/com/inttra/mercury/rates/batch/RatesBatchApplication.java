@@ -4,6 +4,7 @@ import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
+import com.inttra.mercury.rates.batch.infrastructure.appianway.AppianWayIntegrationModule;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchBootstrapModule;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.ReactorLaunchpadHook;
@@ -80,6 +81,7 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
         modules.add(new TenancyContextModule());
         modules.add(new QueuesModule());
         modules.add(new FileStorageModule());
+        modules.add(new AppianWayIntegrationModule());
         return modules;
     }
 
