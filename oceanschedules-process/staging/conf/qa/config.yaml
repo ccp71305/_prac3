@@ -1,3 +1,13 @@
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com
+    clientId: /inttra2/qa/oceanschedules/mercuryservices/authclientid
+    clientSecret: /inttra2/qa/oceanschedules/mercuryservices/authclientsecret
+  - name: os-loader-process
+    uri: https://api-beta.inttra.com/oceanschedules/process-maintenance/loader/start
+  - name: os-outbound-process
+    uri: https://api-beta.inttra.com/oceanschedules/process-maintenance/outbound/start
+
 awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_os_staging
   waitTimeSeconds: 20
