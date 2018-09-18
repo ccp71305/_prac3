@@ -43,8 +43,8 @@ public class UserResource {
     public static final String INTTRA_ROLES_CATEGORY = "INTTRA";
     public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
-    public static final String USER_STAGED_STATUS = "STAGED";
-    public static final String USER_SUSPENDED_STATUS = "SUSPENDED";
+    public static final String USER_STATUS_STAGED = "STAGED";
+    public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
     public static final String NEW_USER = "New";
     public static final String MIGRATED_USER = "Migrated";
 
@@ -101,18 +101,31 @@ public class UserResource {
     @PUT
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         user.setLastModifiedBy(loggedInUser.getId());
-        User updatedUser = userService.updateUser(userId, user, loggedInUser.getCompanyId());
+        user.setLastModifiedDateUtc(new Date());
+
+        User requestedUser = userService.getUserById(userId);
+
+        if (!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains("NETWORK_ADMIN"))) {
+            if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED) || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+
+            if (!requestedUser.getCompanyId().equals(loggedInUser.getCompanyId())) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+        }
+
+        User updatedUser = userService.updateUser(user, requestedUser);
 
         if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
-            if (USER_STAGED_STATUS.equals(updatedUser.getUserStatus())) {
+            if (USER_STATUS_STAGED.equals(updatedUser.getUserStatus())) {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
                 userService.sendActivationEmail(updatedUser);
             }
-            if (USER_SUSPENDED_STATUS.equals(updatedUser.getUserStatus())) {
+            if (USER_STATUS_SUSPENDED.equals(updatedUser.getUserStatus())) {
                 unsuspendUser(securityContext, updatedUser);
             }
         }
@@ -234,7 +247,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
-        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
+        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)){
             tokenService.invalidateActiveOTTForUser(user.getUserId());
             if (MIGRATED_USER.equals(user.getUserType())) {
                 userService.sendMigrationEmail(user);
@@ -255,7 +268,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
         User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
-        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STAGED_STATUS)){
+        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)){
             tokenService.invalidateActiveOTTForUser(user.getUserId());
             userService.sendMigrationEmail(user);
         } else {

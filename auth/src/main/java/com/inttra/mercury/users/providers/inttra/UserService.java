@@ -2,6 +2,7 @@ package com.inttra.mercury.users.providers.inttra;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -237,16 +238,8 @@ public class UserService {
         } return legacyUserCompanyMap;
     }
 
-    public User updateUser(Integer userId, User user, Integer loggedInUserCompany){
+    public User updateUser(User user, User requestedUser){
         validateUserBeforeUpdate(user);
-        User requestedUser = getUserById(userId);
-
-        if (!loggedInUserCompany.equals(INTTRA_COMPANY_ID)) {
-            if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED) || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            }
-        }
-
         user.setUserId(requestedUser.getUserId());
         user.setLegacyUserId(requestedUser.getLegacyUserId());
         if(requestedUser.isLegacyUser()) {
