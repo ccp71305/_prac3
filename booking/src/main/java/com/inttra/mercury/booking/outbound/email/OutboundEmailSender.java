@@ -301,6 +301,8 @@ public class OutboundEmailSender {
                 vars.put("CarrierBookingNumber", latestCarrierContract.getCarrierReferenceNumber());
             }
 
+            subjectVars.put("Carrier", currentContract.getCarrier());
+
             boolean isPushNotification = vars.get("PushNotification") == null ? false : (boolean) vars.get("PushNotification");
             if(isPushNotification) {
                 vars.put("Subject", successSubjectGenerator.generateShortSubject(subjectVars));
