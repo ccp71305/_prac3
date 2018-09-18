@@ -43,6 +43,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import javax.ws.rs.client.Client;
+
 @RunWith(JMockit.class)
 public class StagedPortPairProcessorTest {
 
@@ -101,8 +103,11 @@ public class StagedPortPairProcessorTest {
      * Test creation of new instance with injections
      */
     @Test
-    public void testNewInstanceWithInjection() throws Exception {
-        final Injector injector = Guice.createInjector(new OceanSchedulesStagingProcessorModule(oceanSchedulesLoaderConfig));
+    public void testNewInstanceWithInjection(@Mocked Injector injector ) throws Exception {
+        new Expectations() {{
+            injector.getInstance(StagedPortPairProcessor.class);
+            result = stagedPortPairProcessor;
+        }};
         StagedPortPairProcessor processor = injector.getInstance(StagedPortPairProcessor.class);
 
         OceanSchedulesLoaderConfig actualConfig = Deencapsulation.getField(processor, "oceanSchedulesLoaderConfig");

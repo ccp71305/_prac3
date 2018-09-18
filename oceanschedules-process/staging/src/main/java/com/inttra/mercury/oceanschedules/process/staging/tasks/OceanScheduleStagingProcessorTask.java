@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 
 import java.io.IOException;
@@ -33,7 +34,7 @@ import org.slf4j.MDC;
 public class OceanScheduleStagingProcessorTask {
 
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
-    private final SQSClient sqsClient;
+    private final OSMaintenanceService osMaintenanceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
     private final DeltaProcessor deltaProcessor;
@@ -48,13 +49,13 @@ public class OceanScheduleStagingProcessorTask {
     private final static String STAGING_AND_LOADER_PROCESS = "stagingAndLoaderProcess";
 
     @Inject
-    public OceanScheduleStagingProcessorTask(SQSClient sqsClient,
+    public OceanScheduleStagingProcessorTask(OSMaintenanceService osMaintenanceService,
                                              OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
                                              StagedPortPairProcessor stagedPortPairProcessor,
                                              EventLogger eventLogger,
                                              ExceptionEventHandler exceptionEventHandler,
                                              DeltaProcessor deltaProcessor) {
-        this.sqsClient = sqsClient;
+        this.osMaintenanceService = osMaintenanceService;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
@@ -92,7 +93,8 @@ public class OceanScheduleStagingProcessorTask {
                 String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
                 stagedPortPairProcessor.process(scac, processDate);
                 deltaProcessor.process(scac, processDate);
-                sendOsLoaderMessage(initialMetaData);
+                sendOsLoaderMessage(scac, initialMetaData);
+                sendOsOutboundMessage(scac, initialMetaData);
                 result = true;
             } catch (Exception ex) {
                 log.error("Failure due to exception: ", ex);
@@ -134,10 +136,14 @@ public class OceanScheduleStagingProcessorTask {
         return scac;
     }
 
-    private void sendOsLoaderMessage(MetaData stagingMetaData) throws IOException {
-        String content = OBJECT_MAPPER.writeValueAsString(stagingMetaData);
-        sqsClient.sendMessage(oceanSchedulesLoaderConfig.getAwsConfig().getOsLoaderQueueUrl(), content);
-        log.info("Submitted message to OS Loader");
+    private void sendOsLoaderMessage(String scac, MetaData stagingMetaData) {
+        osMaintenanceService.startOceanScheduleLoaderProcess(stagingMetaData);
+        log.info("Submitted message to OS Loader for scac {}", scac);
+    }
+
+    private void sendOsOutboundMessage(String scac, MetaData stagingMetaData) {
+        osMaintenanceService.startOceanScheduleOutboundProcess(stagingMetaData);
+        log.info("Submitted message to OS Outbound for scac {}", scac);
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
