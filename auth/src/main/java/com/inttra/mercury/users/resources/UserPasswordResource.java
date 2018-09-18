@@ -141,17 +141,18 @@ public class UserPasswordResource {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
             User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
-            if (user.isLegacyUser()) {
-                try {
+            try {
+                if (user.isLegacyUser()) {
                     ptuiUserService.validateLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
-                } catch (WebApplicationException wae) {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                    ptuiUserService.setPassword(changePasswordRequest);
+                } else {
+                    userService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
+                    userService.setPassword(changePasswordRequest);
                 }
-                ptuiUserService.setPassword(changePasswordRequest);
-            } else {
-                userService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
-                userService.setPassword(changePasswordRequest);
+            } catch (WebApplicationException wae) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
+
             emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
         }
     }
