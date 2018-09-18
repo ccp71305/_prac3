@@ -30,8 +30,8 @@ public class DataFormatter {
             .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
             .toFormatter();
     private static final DateTimeFormatter PORT_PAIR_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(PORT_PAIR_DATE_TIME_FORMAT);
-    private static final int MIN_LIMIT = 10000;
-    private static final int MAX_LIMIT = 100000;
+    private static final int MIN_LIMIT = 10;
+    private static final int MAX_LIMIT = 100;
     private static final int MIN_WEEKS_OUT = 2;
     private static final int MAX_WEEKS_OUT = 8;
 
