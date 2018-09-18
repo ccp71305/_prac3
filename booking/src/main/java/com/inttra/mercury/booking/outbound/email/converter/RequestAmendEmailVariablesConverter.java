@@ -7,19 +7,13 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.TimeZone;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -67,7 +61,9 @@ public class RequestAmendEmailVariablesConverter {
         firstAndLastMainCarriage(vars);
 
         for (Location location : contract.getTransactionLocations()) {
-            vars.put(location.getLocationType().name(), location);
+            if (location.getLocationType() != null) {
+                vars.put(location.getLocationType().name(), location);
+            }
         }
 
         // convert reference to a map of list in case reference contains multiple values
