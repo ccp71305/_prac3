@@ -104,7 +104,11 @@ public class UserResourceTest {
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra")
+                .firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                .build());
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123457).build());

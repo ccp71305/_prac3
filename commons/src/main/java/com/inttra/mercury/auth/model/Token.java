@@ -68,6 +68,9 @@ public class Token {
     @JsonProperty("switchLoginName")
     private String switchLoginName;
 
+    @JsonProperty("switchUserId")
+    private Integer switchUserId;
+
     @JsonProperty("contextSwitchType")
     private String contextSwitchType;
 
@@ -76,7 +79,7 @@ public class Token {
 
     public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType,
                  int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails,
-                 Integer switchCompanyId, String switchLoginName, String contextSwitchType, Boolean forceSecurityUpgrade) {
+                 Integer switchCompanyId, String switchLoginName, Integer switchUserId, String contextSwitchType, Boolean forceSecurityUpgrade) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -90,6 +93,7 @@ public class Token {
         this.userDetails = userDetails;
         this.switchCompanyId = switchCompanyId;
         this.switchLoginName = switchLoginName;
+        this.switchUserId = switchUserId;
         this.contextSwitchType = contextSwitchType;
         this.forceSecurityUpgrade = forceSecurityUpgrade;
     }

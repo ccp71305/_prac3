@@ -18,6 +18,7 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -146,17 +147,7 @@ public class AuthResource {
             }
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    User user = userService.getUserById(token.getUserId());
-                    if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
-                            && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
-                        if (entitlementList != null && entitlementList.size() > 0) {
-                            user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                            user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
-                            user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
-                        }
-                    }
-                    return user;
+                    return getLoggedInPrincipal(sudoInttraCompanyId, token);
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
                     case AdminSudo: {
@@ -174,8 +165,13 @@ public class AuthResource {
                         return userService.getUserByLogin(token.getSwitchLoginName());
                     }
                     case UserCompanySwitch: {
-                        User user = userService.getUserById(token.getUserId());
-                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), user.getCompanyId()));
+                        User user;
+                        if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
+                            user = userService.getUserByLogin(token.getSwitchLoginName());
+                        } else {
+                            user = userService.getUserById(token.getUserId());
+                        }
+                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
                         user.setCompanyId(token.getSwitchCompanyId());
                         return user;
                     }
@@ -188,6 +184,20 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         }
+    }
+
+    private InttraPrincipal getLoggedInPrincipal(@HeaderParam("sudoCompanyId") String sudoInttraCompanyId, Token token) {
+        User user = userService.getUserById(token.getUserId());
+        if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
+                && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
+            List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
+            if (entitlementList != null && entitlementList.size() > 0) {
+                user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
+                user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+            }
+        }
+        return user;
     }
 
     @GET
@@ -290,6 +300,66 @@ public class AuthResource {
     public Token switchContext(@Context SecurityContext securityContext,
                                @HeaderParam("Authorization") String authorization,
                                ContextSwitchRequest contextSwitchRequest) {
+
+        final User loggedInUser = validateContextSwitchRequest(authorization, contextSwitchRequest);
+
+        // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
+        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
+        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(SUDO_ADMIN_ROLE)) {
+            switch (contextSwitchRequest.getContextSwitchType()) {
+                case AdminSudo: { //get all roles possible for entitlements of the company
+                    Set<String> rolesForModules = rolesDao.getRolesForModuleList(entitlements);
+                    contextSwitchRequest.setSwitchUserId(loggedInUser.getLegacyUserId());
+                    return switchToken(authorization, contextSwitchRequest, entitlements, rolesForModules);
+                }
+                case AdminReadOnly: { //Get only the Read Only Roles for entitlements of the company
+                    Set<String> readOnlyRolesForModules = rolesDao.getReadOnlyRolesForModuleList(entitlements);
+                    contextSwitchRequest.setSwitchUserId(loggedInUser.getLegacyUserId());
+                    return switchToken(authorization, contextSwitchRequest, entitlements, readOnlyRolesForModules);
+                }
+                case AdminUserSwitch: { // Admin capability to switch to any user of any company
+                    User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
+                    contextSwitchRequest.setSwitchUserId(switchUser.getLegacyUserId());
+                    if (!USER_STATUS_ACTIVE.equals(switchUser.getUserStatus())) {
+                        throw new WebApplicationException(Response.Status.FORBIDDEN);
+                    }
+                    return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
+                }
+                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles) + Any Company if INTTRA SUDO ADMIN
+                    User targetUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
+                    PTUIUserDetails legacySwitchUser = ptuiUserService.getLegacyUser(targetUser.getUserId(), contextSwitchRequest.getSwitchCompanyId());
+                    contextSwitchRequest.setSwitchUserId(legacySwitchUser.getUserId());
+                    return switchToken(authorization, contextSwitchRequest, entitlements, targetUser.getRoles());
+                }
+            }
+        }
+
+        if (contextSwitchRequest.getContextSwitchType().equals(ContextSwitchType.UserCompanySwitch)) {
+            return performUserCompanySwitch(authorization, contextSwitchRequest, loggedInUser, entitlements);
+        } else {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private Token performUserCompanySwitch(@HeaderParam("Authorization") String authorization, ContextSwitchRequest contextSwitchRequest, User loggedInUser, Set<String> entitlements) {
+        if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+
+        try {
+            PTUIUserDetails legacySwitchUser = ptuiUserService.getLegacyUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId());
+            if (null == legacySwitchUser) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            } else {
+                contextSwitchRequest.setSwitchUserId(legacySwitchUser.getUserId());
+            }
+            return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
+        } catch (IllegalArgumentException iae) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private User validateContextSwitchRequest(String authorization, ContextSwitchRequest contextSwitchRequest) {
         if (contextSwitchRequest.getContextSwitchType() == null || contextSwitchRequest.getSwitchCompanyId() == null
                 || contextSwitchRequest.getSwitchCompanyId() == 0) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -301,44 +371,7 @@ public class AuthResource {
         if (loggedInUser.isLegacyUser()) {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
         }
-
-        // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
-        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
-        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(SUDO_ADMIN_ROLE)) {
-            switch (contextSwitchRequest.getContextSwitchType()) {
-                case AdminSudo: { //get all roles possible for entitlements of the company
-                    Set<String> rolesForModules = rolesDao.getRolesForModuleList(entitlements);
-                    return switchToken(authorization, contextSwitchRequest, entitlements, rolesForModules);
-                }
-                case AdminReadOnly: { //Get only the Read Only Roles for entitlements of the company
-                    Set<String> readOnlyRolesForModules = rolesDao.getReadOnlyRolesForModuleList(entitlements);
-                    return switchToken(authorization, contextSwitchRequest, entitlements, readOnlyRolesForModules);
-                }
-                case AdminUserSwitch: { // Admin capability to switch to any user of any company
-                    User switchUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
-                    if (!USER_STATUS_ACTIVE.equals(switchUser.getUserStatus())) {
-                        throw new WebApplicationException(Response.Status.FORBIDDEN);
-                    }
-                    return switchToken(authorization, contextSwitchRequest, entitlements, switchUser.getRoles());
-                }
-                case UserCompanySwitch: { // As User - just switch companies with same roles (user level roles) + Any Company if INTTRA SUDO ADMIN
-                    return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
-                }
-            }
-        }
-
-        if (contextSwitchRequest.getContextSwitchType().equals(ContextSwitchType.UserCompanySwitch)) {
-            if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            }
-            try {
-                return switchToken(authorization, contextSwitchRequest, entitlements, loggedInUser.getRoles());
-            } catch (IllegalArgumentException iae) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            }
-        } else {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        return loggedInUser;
     }
 
     @POST
@@ -353,7 +386,7 @@ public class AuthResource {
         return restoredToken;
     }
 
-    private Token switchToken(@HeaderParam("Authorization") String authorization,
+    private Token switchToken(String authorization,
                               ContextSwitchRequest contextSwitchRequest,
                               Set<String> entitlements,
                               Set<String> roles) {

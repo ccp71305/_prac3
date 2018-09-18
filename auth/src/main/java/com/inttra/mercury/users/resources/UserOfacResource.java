@@ -17,6 +17,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 import java.util.List;
 
 @Singleton
@@ -94,9 +95,11 @@ public class UserOfacResource {
         user.setFirstName(userOfacStatus.getFirstName());
         user.setSurName(userOfacStatus.getSurName());
         user.setMiddleName(userOfacStatus.getMiddleName());
+        user.setLastModifiedDateUtc(new Date());
+        user.setLastModifiedBy(loggedInUser.getId());
 
         userService.checkOFACHit(user, loggedInUser.getId());
-        user = userService.updateUser(userId, user, loggedInUser.getCompanyId());
+        user = userService.updateUser(user, user);
 
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             userService.unsuspendUser(user.getLoginName());
