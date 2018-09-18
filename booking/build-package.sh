@@ -12,9 +12,6 @@ fi
 app=Booking
 app_dir=booking
 
-curl 169.254.170.2$AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
-printenv | more
-
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
