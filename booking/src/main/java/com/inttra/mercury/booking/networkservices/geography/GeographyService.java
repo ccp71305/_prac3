@@ -1,113 +1,25 @@
 package com.inttra.mercury.booking.networkservices.geography;
 
-import io.searchbox.core.Count;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.config.ServiceDefinition;
 
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
+import java.util.Optional;
 
-@Slf4j
-@Singleton
-public class GeographyService {
-    private final String GEO_SERVICE_KEY = "geography";
-    private final String GEO_ALIAS_SERVICE_KEY = "geography-alias";
-    private final String COUNTRY_SERVICE_KEY = "country";
+public interface GeographyService {
+    Optional<Geography> getByLocationCode(String code);
 
+    Optional<Geography> getByAlias(String alias, int ownerId);
 
-    private final NetworkServiceClient client;
-    private final ServiceDefinition geoDefinition;
-    private final ServiceDefinition geoAliasDefinition;
-    private final ServiceDefinition countryDefinition;
+    Optional<Alias> findAlias(int locationId, int ownerId);
 
-    @Inject
-    public GeographyService(@Named(GEO_SERVICE_KEY) final ServiceDefinition geoDefinition,
-                            @Named(GEO_ALIAS_SERVICE_KEY) final ServiceDefinition geoAliasDefinition,
-                            @Named(COUNTRY_SERVICE_KEY) final ServiceDefinition countryDefinition,
-                            final NetworkServiceClient client) {
-        this.client = client;
-        this.geoDefinition = geoDefinition;
-        this.geoAliasDefinition = geoAliasDefinition;
-        this.countryDefinition = countryDefinition;
-    }
+    List<Geography> getByLocationCodes(List<String> codes);
 
-    @ExternalCall
-    public Optional<Geography> getByLocationCode(String code) {
-        final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
+    Optional<Country> getCountryById(Integer id);
 
-        return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
-    }
+    Optional<Geography> getGeographyById(Integer id);
 
-    @ExternalCall
-    public Optional<Alias> getByAlias(String alias, int ownerId) {
-        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        // temp fix to queryparameter issue. network service currently uses ownerid but the QP is named as "participantid",
-        // this will be changed when its fixed in Network services.
-        params.putSingle("participantId", ownerId);
-
-        final Optional<Alias> al = client.get(geoAliasDefinition.getUri() + "/" + alias, params, Alias.class);
-        return al;
-    }
-
-    @ExternalCall
-    public Optional<Alias> findAlias(int locationId, int ownerId){
-        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        params.putSingle("ownerId", ownerId);
-        // temp hack as the current uri cannot used directly for this method.
-        ///network/geography/aliases  --> /network/geography/[locationId]/aliases
-        String geoFindAliasUri = geoAliasDefinition.getUri().replace("aliases","");
-        geoFindAliasUri = geoFindAliasUri.endsWith("/") ? geoFindAliasUri : geoFindAliasUri + "/";
-        final Optional<Alias> al = client.get(geoFindAliasUri + String.valueOf(locationId) + "/aliases", params, Alias.class);
-        return al;
-    }
-
-    @ExternalCall
-    public List<Geography> getByLocationCodes(List<String> codes) {
-        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-
-        params.put("code", codes);
-
-        final Optional<List<Geography>> geographies = client.get(geoDefinition.getUri() + "/codes", params, new GenericType<List<Geography>>() {
-        });
-
-        return geographies.orElse(Collections.emptyList());
-    }
-    
-    @ExternalCall
-    public Optional<Country> getCountryById(Integer id) {
-        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-    	// service returns null if record doesn't exist
-    	return client.get(countryDefinition.getUri() + "/" + id, params, Country.class);
-    }
-    
-    @ExternalCall
-    public Optional<Geography> getGeographyById(Integer id) {
-    	final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-    	return client.get(geoDefinition.getUri() + "/search/" + id, params, Geography.class);	
-    }
-
-    @ExternalCall
-    public Optional<Country> getCountryByISOCode(String isoCodeValue){
-        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        params.add("ISOAlpha2",isoCodeValue);
-        
-        final Optional<List<Country>> countryList = client.get(countryDefinition.getUri(), params, new GenericType<List<Country>>(){});
-        return countryList.flatMap(cl -> (cl.isEmpty() || cl.get(0) == null) ? Optional.empty() : Optional.of(cl.get(0)));
-    }
-
-
+    Optional<Country> getCountryByISOCode(String isoCodeValue);
 }
