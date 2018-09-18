@@ -75,8 +75,7 @@ public class TransshipmentAndUploadTask {
             if (Strings.isNullOrEmpty(scac)) {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
-            // TODO: Make this an event for event tracking api
-            informationLogger.addInfoLog("OS Loader Processor - Started");
+            log.info(String.format("OS Loader Processor - Started for SCAC: %s", scac));
             final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
             final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
