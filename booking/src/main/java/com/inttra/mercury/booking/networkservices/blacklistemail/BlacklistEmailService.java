@@ -33,8 +33,14 @@ public class BlacklistEmailService {
             return new ArrayList<>();
         }
         String serviceUri = serviceDefinition.getUri() + "/validate";
-        String payLoad = Json.toJsonString(sourceEmailAddressList);
-        log.info("Payload: "+ payLoad);
-        return client.post(serviceUri, payLoad, new GenericType<List<String>>(){});
+        try {
+            String payLoad = Json.toJsonString(sourceEmailAddressList);
+            log.info("Payload: "+ payLoad);
+            return client.post(serviceUri, payLoad, new GenericType<List<String>>(){});
+        }
+        catch (Exception ex) { // in case of any exceptions return the source list.
+            return new ArrayList<>(sourceEmailAddressList);
+        }
+
     }
 }
