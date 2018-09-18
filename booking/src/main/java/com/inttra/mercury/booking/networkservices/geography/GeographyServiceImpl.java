@@ -47,7 +47,6 @@ public class GeographyServiceImpl implements GeographyService {
         this.countryDefinition = countryDefinition;
     }
 
-    // Cached
     @Override
     @ExternalCall
     public Optional<Geography> getByLocationCode(String code) {
