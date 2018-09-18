@@ -40,14 +40,7 @@
       "description":"eInvoice Transaction History Viewer User",
       "category":"CARRIER",
       "type":"legacy"
-   },
-   {
-      "role":800149,
-      "name":"Dual Portal User",
-      "description":"Role to control the users access to New Pilot Portal",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
+   },,
    {
       "role":3020,
       "name":"Reports User",
@@ -182,13 +175,6 @@
       "type":"legacy"
    },
    {
-      "role":800149,
-      "name":"Dual Portal User",
-      "description":"Role to control the users access to New Pilot Portal",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
       "role":3020,
       "name":"Reports User",
       "description":"Reports User",
@@ -199,13 +185,6 @@
       "role":3004,
       "name":"Track and Trace User",
       "description":"Track and Trace User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":800148,
-      "name":"Visibility User",
-      "description":"Role to control the users access to Visibility Integration",
       "category":"CUSTOMER",
       "type":"legacy"
    },
@@ -438,20 +417,6 @@
       "name":"Shipping Instructions User",
       "description":"Shipping Instructions User",
       "category":"INTTRA",
-      "type":"legacy"
-   },
-   {
-      "role":3051,
-      "name":"Hierarchy User",
-      "description":"Hierarchy User",
-      "category":"UNKNOWN",
-      "type":"legacy"
-   },
-   {
-      "role":800150,
-      "name":"Schedules User",
-      "description":"Role to control the user access to OceanSchedule ",
-      "category":"",
       "type":"legacy"
    }
 ]
