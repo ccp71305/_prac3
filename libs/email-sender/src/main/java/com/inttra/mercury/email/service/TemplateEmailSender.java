@@ -18,7 +18,7 @@ public interface TemplateEmailSender {
     /**
      * Raw & Bulk Email Sender
      */
-    EmailSendResult sendTemplateEmail(String templateName,
+    void sendTemplateEmail(String templateName,
                                       List<String> toEmails,
                                       Map<String, Object> vars);
 

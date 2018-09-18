@@ -8,8 +8,12 @@ import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +26,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
     private SimpleEmailSender simpleEmailSender;
     private RawEmailSender rawEmailSender;
     private EmailTemplatesLoader emailTemplatesLoader;
+    private int MAX_RECIPIENTS_SIZE = 40;
 
     @Inject
     public HandlebarsTemplateEmailSender(SimpleEmailSender simpleEmailSender,
@@ -52,19 +57,28 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
     }
 
     @Override
-    public EmailSendResult sendTemplateEmail(String templateName,
-                                             List<String> toEmails,
-                                             Map<String, Object> vars) {
+    public void sendTemplateEmail(String templateName,
+                                  List<String> toEmails,
+                                  Map<String, Object> vars) {
         HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
-        EmailContent content = new EmailContent(
-            toEmails.toArray(new String[toEmails.size()]),
-            evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null),
-            evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null),
-            evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null),
-            evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null)
-        );
+        toEmails = filterInvalidAddress(toEmails);
+        String source = evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null);
+        String subject = evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null);
+        String contentHtml = evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null);
+        String contentText = evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null);
 
-        return rawEmailSender.sendEmail(content);
+        // AWS SES Email recipients list size is up to maximum 50
+        List<List<String>> partitionList = splitEmailEqually(toEmails);
+        partitionList.forEach(p -> {
+                EmailContent content = new EmailContent(
+                    p.toArray(new String[p.size()]),
+                    source,
+                    subject,
+                    contentHtml,
+                    contentText
+                );
+                rawEmailSender.sendEmail(content);
+            });
     }
 
     private Optional<String> evaluateTemplate(Template template, Map<String, Object> vars) {
@@ -78,5 +92,26 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
         }
     }
 
+    private List<String> filterInvalidAddress(List<String> toEmails) {
+        return toEmails.stream()
+            .filter(e -> {
+                 try {
+                    InternetAddress address = new InternetAddress(e, null);
+                    address.validate();
+                    return true;
+                } catch (UnsupportedEncodingException | AddressException ex) {
+                    log.error("Filter invalid email address: {}", e);
+                }
+                return false;
+            })
+            .collect(Collectors.toList());
+    }
 
+    private List<List<String>> splitEmailEqually(List<String> toEmails) {
+        List<List<String>> partitions = new ArrayList<>();
+        for (int i = 0; i < toEmails.size(); i += MAX_RECIPIENTS_SIZE) {
+            partitions.add(toEmails.subList(i, Math.min(i + MAX_RECIPIENTS_SIZE, toEmails.size())));
+        }
+        return partitions;
+    }
 }
