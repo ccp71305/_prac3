@@ -108,7 +108,7 @@ public class ExportService implements Serializable {
                 getS3Config().getS3InputPath(), scac, processDate);
         log.info("count of total current port pairs - " + javaRDD.count());
         if (deltaExists) {
-            deltaJavaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(), oceanSchedulesOutboundProcessorConfiguration.
+            deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(), oceanSchedulesOutboundProcessorConfiguration.
                     getS3Config().getS3DeltaPath(), scac, processDate);
             log.info("count of total delta port pairs - " + deltaJavaRDD.count());
         }
@@ -222,7 +222,7 @@ public class ExportService implements Serializable {
                     sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
                     sparkPortPairScheduleList = new ArrayList<>();
                     if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
-                        writeToS3AndSendSNSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+                        writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
                         sparkPortPairScheduleGroupList.clear();
                     }
                 }
@@ -230,7 +230,7 @@ public class ExportService implements Serializable {
             if (!sparkPortPairScheduleList.isEmpty()) {
                 sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
             }
-            writeToS3AndSendSNSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+            writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
         } else {
             while (iterator.hasNext()) {
                 sparkPortPairScheduleList.add(iterator.next());
@@ -242,13 +242,19 @@ public class ExportService implements Serializable {
             if (!sparkPortPairScheduleList.isEmpty()) {
                 sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
             }
-            writeToS3AndSendSNSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+            writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
         }
 
     }
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
+        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
+        return outboundPortPairs.javaRDD();
+    }
+
+    private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate) {
+        String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
         return outboundPortPairs.javaRDD();
     }
@@ -322,14 +328,12 @@ public class ExportService implements Serializable {
 
     private void writeToS3(String bucketName, String transformerOutputFileName, List<List<SparkPortPairSchedule>> sparkPortPairScheduleGroupList) throws Exception {
         log.info("Output File: " + transformerOutputFileName);
-        log.info("Before Object Mapping");
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
-        log.info("After Object Mapping - " + content);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
         log.info("File Written to Transformer");
     }
 
-    private void writeToS3AndSendSNSMessage(String transformerBucketName,
+    private void writeToS3AndSendSQSMessage(String transformerBucketName,
                                             List<List<SparkPortPairSchedule>> sparkPortPairScheduleGroupList,
                                             ScheduleExportSummary scheduleExportSummary,
                                             String targetBucket,
