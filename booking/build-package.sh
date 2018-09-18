@@ -12,6 +12,7 @@ fi
 app=Booking
 app_dir=booking
 
+
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
