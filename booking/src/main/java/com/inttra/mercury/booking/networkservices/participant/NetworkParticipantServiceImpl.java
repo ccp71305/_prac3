@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 public class NetworkParticipantServiceImpl implements NetworkParticipantService {
 
     private static final String NETWORK_SERVICE_KEY = "network-participants";
+    private static final String PARTICIPANT_CACHE = "PARTICIPANT_CACHE";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
     private final ServiceCache<String, NetworkParticipant> companyIdToParticipantCache;
@@ -46,10 +47,11 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                     NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                             .inttraCompanyId(inttraCompanyId)
                             .build();
+                    log.info("Loading {} with key {}", PARTICIPANT_CACHE, inttraCompanyId);
                     final List<NetworkParticipant> networkParticipants = networkParticipantService.getNetworkParticipants(query);
                     return networkParticipantService.getSingleResult(networkParticipants);
                 }
-            }));
+            }), PARTICIPANT_CACHE);
     }
 
     @Override
