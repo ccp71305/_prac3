@@ -187,9 +187,7 @@ public class CarrierApiBuilderService {
                                                                                      Map<String, Object> resolvedQueryParams,
                                                                                      List<ServiceDiscoveryConfig> apiServices) {
         addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-        if (!carrierData.isEmpty()) {
-            addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-        }
+        addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
         return apiServices;
     }
 }
