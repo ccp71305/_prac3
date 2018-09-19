@@ -12,7 +12,9 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -61,7 +64,7 @@ public class CarrierApiBuilderService {
             if (requestedScacCodes != null && !requestedScacCodes.isEmpty()) {
                 List<CarrierData> carrierData = carrierService.getCarriers();
                 carrierData = carrierData.stream()
-                        .filter((CarrierData data) ->requestedScacCodes.contains(data.getScacCode()))
+                        .filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode()))
                         .collect(Collectors.toList());
                 List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
                 addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
@@ -70,16 +73,14 @@ public class CarrierApiBuilderService {
                 }
                 return apiServices;
             }
-        } else {
-            List<CarrierData> carrierData = carrierService.getCarriers();
-            List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
-            addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-            if (!carrierData.isEmpty()) {
-                addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-            }
-            return apiServices;
         }
-        return null;
+        List<CarrierData> carrierData = carrierService.getCarriers();
+        List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
+        addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+        if (!carrierData.isEmpty()) {
+            addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+        }
+        return apiServices;
     }
 
     public ServiceDiscoveryConfig buildUnsubscribedCarrierApi(
