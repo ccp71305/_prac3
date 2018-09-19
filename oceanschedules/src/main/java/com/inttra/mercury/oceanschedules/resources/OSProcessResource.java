@@ -32,7 +32,7 @@ public class OSProcessResource {
 
     @POST
     @Path("/staging/start")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
     public Response startStaging(@Context SecurityContext sc, @QueryParam("scacs") List<String> scacs) {
         List<Map> result = osProcessService.startStaging(scacs);
@@ -43,7 +43,7 @@ public class OSProcessResource {
     @POST
     @Path("/loader/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
     public Response startLoader(@Context SecurityContext sc, MetaData metaData) {
         if (metaData == null) {
@@ -57,7 +57,7 @@ public class OSProcessResource {
     @POST
     @Path("/outbound/start")
     @Consumes(MediaType.APPLICATION_JSON)
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
     public Response startOutbound(@Context SecurityContext sc, MetaData metaData) {
         if (metaData == null) {
