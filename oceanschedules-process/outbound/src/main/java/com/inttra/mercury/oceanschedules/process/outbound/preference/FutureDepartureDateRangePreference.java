@@ -1,10 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 
+import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 /**
  * This preference filters schedule port pairs based on the future departure date range provided by the trading partner
  */
-public class FutureDepartureDateRangePreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
+public class FutureDepartureDateRangePreference implements ExportPreference<DeltaPortPairSchedule, ScheduleExportSummary>, Serializable {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName();
     private final ScheduleExportRequest scheduleExportRequest;
@@ -31,11 +31,11 @@ public class FutureDepartureDateRangePreference implements ExportPreference<Spar
     }
 
     @Override
-    public final Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (Serializable & Predicate<SparkPortPairSchedule>) (SparkPortPairSchedule schedulePortPair) -> checkScheduleWithinValidDateRange(schedulePortPair);
+    public final Predicate<DeltaPortPairSchedule> getExportPreferenceFilter() {
+        return (Serializable & Predicate<DeltaPortPairSchedule>) (DeltaPortPairSchedule schedulePortPair) -> checkScheduleWithinValidDateRange(schedulePortPair);
     }
 
-    private boolean checkScheduleWithinValidDateRange(SparkPortPairSchedule schedulePortPair) {
+    private boolean checkScheduleWithinValidDateRange(DeltaPortPairSchedule schedulePortPair) {
         LocalDateTime loadPortDepartureDate = DataFormatter.parsePortPairDateString(schedulePortPair.getLoadPortDepartureDate());
         if (loadPortDepartureDate != null && loadPortDepartureDate.isBefore(latestFutureDepartureDate)) {
             return true;

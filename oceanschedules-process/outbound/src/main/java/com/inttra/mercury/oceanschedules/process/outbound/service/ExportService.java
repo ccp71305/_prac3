@@ -6,7 +6,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
@@ -15,6 +14,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.subscrip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPreferenceValidatorBuilder;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 
@@ -40,7 +40,7 @@ public class ExportService implements Serializable {
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final PreferenceResolver preferenceResolver;
-    private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+    private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(DeltaPortPairSchedule.class).schema();
     private final static String BACK_SLASH = "/";
     private final static String STAR = "*";
     private final static String MOST_RECENT_PORT_PAIR = "most_recent_port_pair";
@@ -82,7 +82,6 @@ public class ExportService implements Serializable {
         sparkConf.set("spark.executor.instances", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorInstances());
         sparkConf.set("spark.executor.cores", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorCores());
         sparkConf.set("spark.executor.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorMemory());
-        sparkConf.set("spark.driver.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
     }
@@ -114,13 +113,13 @@ public class ExportService implements Serializable {
         }
         for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
             log.info("Processing Company - " + scheduleExportSummary.getLogContext().getInttraCompanyId());
-            List<Predicate<SparkPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
+            List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             String alias = resolveAlias(scheduleExportSummary);
             Broadcast<String> aliasBroadcast = jsc.broadcast(alias);
-            Broadcast<List<Predicate<SparkPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
-            Function createSparkPortPairSchedule = (Function<Row, SparkPortPairSchedule> & Serializable) row -> {
-                SparkPortPairSchedule portPair = setSparkPortPairSchedule(row);
-                Predicate<SparkPortPairSchedule> finalPredicate = predicateBroadcast.value()
+            Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
+            Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
+                DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row);
+                Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
                         .stream().reduce(Predicate::and).orElse(t -> false);
                 boolean withinPreferences = finalPredicate.test(portPair);
                 if (withinPreferences) {
@@ -135,14 +134,14 @@ public class ExportService implements Serializable {
             Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
             if (delta != null && delta) {
                 if (deltaExists) {
-                    JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                     log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                     saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
                 } else {
                     log.error("Delta requested but no delta file found");
                 }
             } else {
-                JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                 log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                 saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
             }
@@ -165,8 +164,8 @@ public class ExportService implements Serializable {
         return subscriptions;
     }
 
-    private static SparkPortPairSchedule setSparkPortPairSchedule(Row row) {
-        SparkPortPairSchedule sparkPortPairSchedule = new SparkPortPairSchedule();
+    private static DeltaPortPairSchedule setSparkPortPairSchedule(Row row) {
+        DeltaPortPairSchedule sparkPortPairSchedule = new DeltaPortPairSchedule();
         sparkPortPairSchedule.setShortenedScheduleId(row.getAs("shortenedScheduleId"));
         sparkPortPairSchedule.setHashString(row.getAs("hashString"));
         sparkPortPairSchedule.setInterchangeTimestamp(row.getAs("interchangeTimestamp"));
@@ -199,10 +198,11 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(row.getAs("destinationPortActualDepartureIndicator"));
         sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
+        sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
         return sparkPortPairSchedule;
     }
 
-    private void saveToS3(JavaRDD<SparkPortPairSchedule> sparkPortPairScheduleJavaRDD,
+    private void saveToS3(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD,
                           ScheduleExportSummary scheduleExportSummary,
                           String processDate) {
         String scac = scheduleExportSummary.getLogContext().getScac();
@@ -211,9 +211,9 @@ public class ExportService implements Serializable {
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
         String bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
         String transformerBucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket();
-        List<List<SparkPortPairSchedule>> sparkPortPairScheduleGroupList = new ArrayList<>();
-        List<SparkPortPairSchedule> sparkPortPairScheduleList = new ArrayList<>();
-        Iterator<SparkPortPairSchedule> iterator = sparkPortPairScheduleJavaRDD.toLocalIterator();
+        List<List<DeltaPortPairSchedule>> sparkPortPairScheduleGroupList = new ArrayList<>();
+        List<DeltaPortPairSchedule> sparkPortPairScheduleList = new ArrayList<>();
+        Iterator<DeltaPortPairSchedule> iterator = sparkPortPairScheduleJavaRDD.toLocalIterator();
         if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
             while (iterator.hasNext()) {
@@ -326,7 +326,7 @@ public class ExportService implements Serializable {
         return null;
     }
 
-    private void writeToS3(String bucketName, String transformerOutputFileName, List<List<SparkPortPairSchedule>> sparkPortPairScheduleGroupList) throws Exception {
+    private void writeToS3(String bucketName, String transformerOutputFileName, List<List<DeltaPortPairSchedule>> sparkPortPairScheduleGroupList) throws Exception {
         log.info("Output File: " + transformerOutputFileName);
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
@@ -334,7 +334,7 @@ public class ExportService implements Serializable {
     }
 
     private void writeToS3AndSendSQSMessage(String transformerBucketName,
-                                            List<List<SparkPortPairSchedule>> sparkPortPairScheduleGroupList,
+                                            List<List<DeltaPortPairSchedule>> sparkPortPairScheduleGroupList,
                                             ScheduleExportSummary scheduleExportSummary,
                                             String targetBucket,
                                             String targetFileName) {
