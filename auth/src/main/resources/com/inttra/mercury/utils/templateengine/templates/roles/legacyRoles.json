@@ -40,7 +40,7 @@
       "description":"eInvoice Transaction History Viewer User",
       "category":"CARRIER",
       "type":"legacy"
-   },,
+   },
    {
       "role":3020,
       "name":"Reports User",
