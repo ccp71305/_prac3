@@ -175,7 +175,7 @@ public class BookingLocator {
                 } else {
                     if (input.getBookingStateValue() == BookingState.REQUEST) {
                         throw new ResolutionException("221001", messages.resolveMessage("221001",
-                                MessageSupport.newELContext("bookingState", bookerId, "input", input)), input, null);
+                                MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                     }
                     if (bookings.size() == 1) {
                         return bookings.get(0);
