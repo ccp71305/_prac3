@@ -265,7 +265,7 @@ public class BookingLocatorTest {
     @Test(
         expectedExceptions = ResolutionException.class,
         expectedExceptionsMessageRegExp =
-            "Shipment ID .* provided for booking is invalid. It must be unique among all active bookings."
+            "Your .* cannot be processed because more than one booking exists for '.*'. A valid INTTRA Reference Number or a Carrier Booking Number must also be provided to identify the transaction that should be .*"
     )
     public void testGetBookingWithBookerIdAndShipmentIdMultipleActive() throws Exception {
 
