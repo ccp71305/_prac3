@@ -105,7 +105,7 @@ public class CarrierApiBuilderServiceTest {
         List<ServiceDiscoveryConfig> result = Deencapsulation.invoke(apiBuilderService, "getApiServices",
                 new Class<?>[]{Map.class},
                 apiBuilderServiceMockUp.populateDummyQueryParams());
-        Assert.assertEquals("Expected null result ", null, result);
+        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).getOwner());
     }
 
     /**
