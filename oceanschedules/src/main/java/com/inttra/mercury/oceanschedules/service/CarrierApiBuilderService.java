@@ -67,8 +67,6 @@ public class CarrierApiBuilderService {
                 carrierData = carrierData.stream()
                         .filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode()))
                         .collect(Collectors.toList());
-                apiServices = resolveSubscribedAndUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-                return apiServices;
             }
         }
         apiServices = resolveSubscribedAndUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
