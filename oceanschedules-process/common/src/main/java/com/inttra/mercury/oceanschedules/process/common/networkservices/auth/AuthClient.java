@@ -43,7 +43,7 @@ public class AuthClient {
                     .header("client_id", definition.getClientId())
                     .header("client_secret", definition.getClientSecret())
                     .get(Token.class);
-            log.debug("Get auth call: " + definition.getUri() + " in (ms): " + (System.currentTimeMillis() - start));
+            log.debug("Get call: " + definition.getUri() + " in (ms): " + (System.currentTimeMillis() - start));
             return true;
         }
         return false;
