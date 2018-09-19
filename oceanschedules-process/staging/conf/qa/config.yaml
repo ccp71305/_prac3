@@ -1,8 +1,8 @@
 serviceDefinitions:
   - name: auth
     uri: https://api-beta.inttra.com
-    clientId: /inttra2/qa/oceanschedules/mercuryservices/authclientid
-    clientSecret: /inttra2/qa/oceanschedules/mercuryservices/authclientsecret
+    clientId: /inttra2/qa/oceanschedules/admin/authclientid
+    clientSecret: /inttra2/qa/oceanschedules/admin/authclientsecret
   - name: os-loader-process
     uri: https://api-beta.inttra.com/oceanschedules/process-maintenance/loader/start
   - name: os-outbound-process
