@@ -8,12 +8,15 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -68,23 +71,8 @@ public class RequestAmendEmailVariablesConverter {
 
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream().filter(f -> f.getReferenceType() != null)
-            .collect(Collectors.toMap(
-                reference -> reference.getReferenceType(), // key mapper
-                reference -> new ArrayList<BRReference>() {{ // value mapper
-                    if (org.apache.commons.lang.StringUtils.isNotEmpty(reference.getReferenceValue())) {
-                        add(reference);
-                    }
-                }},
-                (r1, r2) -> {  // merge if key is same
-                    r1.addAll(r2);
-                    return r1;
-                })
-            )
-            .forEach((referenceName, referenceValues) -> {
-                if (!referenceValues.isEmpty()) {
-                    vars.put(referenceName.name(), referenceValues);
-                }
-            });
+                                            .filter(f -> f.getReferenceValue() != null)
+                                            .forEach(a -> vars.put(a.getReferenceType().name(), Arrays.asList(a)));
 
         vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }
