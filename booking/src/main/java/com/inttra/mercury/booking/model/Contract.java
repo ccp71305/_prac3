@@ -104,7 +104,15 @@ public interface Contract {
     
     public Date getCreationDate();
     
+    public void setCreationDate(Date creationDate);
+    
     public Date getMessageDate();
+    
+    public void setMessageDate(Date messageDate);
+    
+    public String getPayloadID();
+    
+    public void setPayloadID(String payloadId);
 
     @JsonIgnore
     public default boolean isSplit() {

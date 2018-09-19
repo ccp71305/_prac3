@@ -45,6 +45,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceIntegrationTest;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
@@ -406,10 +407,15 @@ public class BookingServiceTest {
             case CANCEL:
                 res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
                 break;
+            case CONFIRM:
+            	res = bookingService.confirm(actor, (ConfirmPendingMessage)input, Channel.WEB, null);
+            	break;
         }
 
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(), BookingDisposition.IGNORED);
+        
+        Mockito.verifyNoMoreInteractions(outboundService);
     }
 
     @Test
@@ -630,8 +636,8 @@ public class BookingServiceTest {
         Mockito.when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
                 .thenReturn(bookerParty);
 
-
-        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
+        Contract prior = getContract(currentState, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, prior, expiresOn);
         detail.setState(currentState);
         detail.setChannel(Channel.WEB);
         Booking booking = new Booking(detail);
@@ -804,7 +810,6 @@ public class BookingServiceTest {
         return validationService.buildValidationContext(actor, input, Channel.WEB);
     }
 
-
     private Contract getContract(BookingState state, SimpleParty booker, SimpleParty carrier, SimpleParty requestor, String inttraReferenceNumber) {
         Contract input;
         switch (state) {
@@ -829,6 +834,7 @@ public class BookingServiceTest {
                 confirm.addTransactionParty(carrier);
                 confirm.addTransactionParty(requestor);
                 confirm.setInttraReference(inttraReferenceNumber);
+                confirm.setCarrierReasonForChange(CollectionSupport.list(TestSupport.genRandomString("CARRIER_REASON_FOR_CHANGE_")));
                 input = confirm;
                 break;
             case REPLACE:
@@ -1094,6 +1100,16 @@ public class BookingServiceTest {
     	
     	Mockito.verifyNoMoreInteractions(bookingDetailDao);
 
+    }
+    
+    @Test
+    public void testIgnoreEquivalentPending() throws Exception {
+    	testIsIgnored(BookingState.PENDING, BookingState.PENDING);
+    }
+    
+    @Test
+    public void testIgnoreEquivalentConfirm() throws Exception {
+    	testIsIgnored(BookingState.CONFIRM, BookingState.CONFIRM);
     }
     
 }

@@ -717,4 +717,14 @@ public class Booking {
 		return CollectionSupport.lastOrNull(details, x -> x.getPayload().calcCarrierSourceBookingNumber());
 	}
 	
+	public boolean isEquivalent(Contract contract) {
+		if (details.size() > 0) {
+			BookingDetail last = details.get(details.size() - 1);
+			return last.getState() == contract.getBookingStateValue() && last.isEquivalent(contract);
+		}
+		else {
+			return false;
+		}
+	}
+	
 }

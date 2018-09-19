@@ -182,4 +182,36 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
         this.expiresOn = expiresOn;
     }
+
+    /**
+     * Compare two contract objects for equivalence, disregarding the following properties:
+     * - messageDate
+     * - creationDate
+     * - payloadID
+     */
+    public boolean isEquivalent(Contract contract) {
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date payloadMessageDate = payload.getMessageDate();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date payloadCreationDate = payload.getCreationDate();
+    	String payloadPayloadID = payload.getPayloadID();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractMessageDate = contract.getMessageDate();
+    	com.inttra.mercury.booking.model.Common.Artifacts.Date contractCreationDate = contract.getCreationDate();
+    	String contractPayloadID = contract.getPayloadID();
+    	try {
+    		payload.setMessageDate(null);
+    		payload.setCreationDate(null);
+    		payload.setPayloadID(null);
+    		contract.setMessageDate(null);
+    		contract.setCreationDate(null);
+    		contract.setPayloadID(null);
+    		return contract.equals(payload);
+    	}
+    	finally {
+    		payload.setMessageDate(payloadMessageDate);
+    		payload.setCreationDate(payloadCreationDate);
+    		payload.setPayloadID(payloadPayloadID);
+    		contract.setMessageDate(contractMessageDate);
+    		contract.setCreationDate(contractCreationDate);
+    		contract.setPayloadID(contractPayloadID);
+    	}
+    }
 }

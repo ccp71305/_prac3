@@ -1386,4 +1386,29 @@ public class BookingTest {
     	
     }
     
+    @Test
+    public void testIsEquivalent() throws Exception {
+    	
+    	String bookingId = TestSupport.genRandomString("BOOKING_");
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+    	BookingRequestContract request0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+    	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request0, new java.util.Date());
+    	
+    	// two identical messages are equivalent
+    	BookingRequestContract request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+    	Assert.assertTrue(detail0.isEquivalent(request1));
+    	
+    	// changing the ignored properties, still equivalent
+    	BookingRequestContract request2 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+    	request2.setMessageDate(new Date(LocalDateTime.now()));
+    	request2.setCreationDate(new Date(LocalDateTime.now()));
+    	request2.setPayloadID(TestSupport.genRandomString("PAYLOAD_ID"));
+    	Assert.assertTrue(detail0.isEquivalent(request2));
+
+    	// change any other property, not equivalent
+    	BookingRequestContract request3 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+    	request3.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_"));
+    	Assert.assertFalse(detail0.isEquivalent(request3));
+    }
+
 }
