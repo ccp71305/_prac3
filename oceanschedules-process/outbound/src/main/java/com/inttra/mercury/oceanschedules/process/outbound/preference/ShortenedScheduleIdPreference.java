@@ -1,7 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SHORTENED_SCHEDULE_ID;
+
+import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
@@ -15,7 +16,7 @@ import java.util.function.Predicate;
  * The shortened schedule Id will be no larger than 17 characters and correspond to the normal scheduleId of 35 characters
  *
  */
-public class ShortenedScheduleIdPreference implements ExportPreference<SparkPortPairSchedule, ScheduleExportSummary>, Serializable {
+public class ShortenedScheduleIdPreference implements ExportPreference<DeltaPortPairSchedule, ScheduleExportSummary>, Serializable {
 
     private static final String EXPORT_PREFERENCE_NAME = OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName();
     private final ScheduleExportRequest scheduleExportRequest;
@@ -29,11 +30,11 @@ public class ShortenedScheduleIdPreference implements ExportPreference<SparkPort
     }
 
     @Override
-    public final Predicate<SparkPortPairSchedule> getExportPreferenceFilter() {
-        return (Serializable & Predicate<SparkPortPairSchedule>)(SparkPortPairSchedule schedulePortPair) -> checkHasShortenedScheduleId(schedulePortPair);
+    public final Predicate<DeltaPortPairSchedule> getExportPreferenceFilter() {
+        return (Serializable & Predicate<DeltaPortPairSchedule>)(DeltaPortPairSchedule schedulePortPair) -> checkHasShortenedScheduleId(schedulePortPair);
     }
 
-    private boolean checkHasShortenedScheduleId(SparkPortPairSchedule schedulePortPair) {
+    private boolean checkHasShortenedScheduleId(DeltaPortPairSchedule schedulePortPair) {
         Long shortenedScheduleId = schedulePortPair.getShortenedScheduleId();
         if (acceptOnlyShortenedScheduleIds == null || !acceptOnlyShortenedScheduleIds) {
             return true;

@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import junit.framework.Assert;
@@ -46,7 +46,7 @@ public class ShortenedScheduleIdPreferenceTest {
         System.out.println("testGetExportPreferenceFilterNullAcceptShortenedScheduleId");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(new ScheduleExportSummary(scheduleExportRequest));
-        boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(new SparkPortPairSchedule());
+        boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(new DeltaPortPairSchedule());
         Assert.assertTrue(result);
     }
 
@@ -76,7 +76,7 @@ public class ShortenedScheduleIdPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(false);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setShortenedScheduleId(1234L);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertTrue(result);
@@ -93,7 +93,7 @@ public class ShortenedScheduleIdPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(false);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setShortenedScheduleId(1234L);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertTrue(result);
@@ -110,7 +110,7 @@ public class ShortenedScheduleIdPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setShortenedScheduleId(1234L);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertTrue(result);
@@ -127,7 +127,7 @@ public class ShortenedScheduleIdPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(new SparkPortPairSchedule());
+        boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(new DeltaPortPairSchedule());
         Assert.assertFalse(result);
     }
 
@@ -143,7 +143,7 @@ public class ShortenedScheduleIdPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setShortenedScheduleId(12341234123412345L);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertTrue(result);
@@ -160,7 +160,7 @@ public class ShortenedScheduleIdPreferenceTest {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(true);
         ShortenedScheduleIdPreference shortenedScheduleIdPreference = new ShortenedScheduleIdPreference(scheduleExportSummary);
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setShortenedScheduleId(12341234123412345L);
         boolean result = shortenedScheduleIdPreference.getExportPreferenceFilter().test(schedulePortPair);
         Assert.assertTrue(result);

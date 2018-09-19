@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.preference;
 
-import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
+import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.time.LocalDateTime;
@@ -90,7 +90,7 @@ public class FutureArrivalDatePreferenceTest {
         scheduleExportRequest.setAcceptFutureArrivalDate(true);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setDestinationPortArrivalDate(currentTime.minusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureArrivalDatePreference futureArrivalDatePreference =
@@ -112,7 +112,7 @@ public class FutureArrivalDatePreferenceTest {
         scheduleExportRequest.setAcceptFutureArrivalDate(false);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setDestinationPortArrivalDate(currentTime.minusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureArrivalDatePreference futureArrivalDatePreference =
@@ -134,7 +134,7 @@ public class FutureArrivalDatePreferenceTest {
         scheduleExportRequest.setAcceptFutureArrivalDate(true);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setDestinationPortArrivalDate(currentTime.plusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureArrivalDatePreference futureArrivalDatePreference =
@@ -156,7 +156,7 @@ public class FutureArrivalDatePreferenceTest {
         scheduleExportRequest.setAcceptFutureArrivalDate(false);
         scheduleExportRequest.setScheduleProcessingStartTime(currentTime);
 
-        SparkPortPairSchedule schedulePortPair = new SparkPortPairSchedule();
+        DeltaPortPairSchedule schedulePortPair = new DeltaPortPairSchedule();
         schedulePortPair.setDestinationPortArrivalDate(currentTime.plusHours(1).format(DataFormatter.getPortPairDateTimeFormatter()));
 
         FutureArrivalDatePreference futureArrivalDatePreference =

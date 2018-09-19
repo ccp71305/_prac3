@@ -11,7 +11,6 @@ public class SparkConfig implements Serializable {
     private String executorInstances;
     private String executorCores;
     private String executorMemory;
-    private String driverMemory;
     private String driverMaxResultSize;
     private String dynamicAllocation;
 }
