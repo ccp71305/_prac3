@@ -55,6 +55,8 @@ public class CarrierApiBuilderService {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
         }
+        List<CarrierData> carrierData = carrierService.getCarriers();
+        List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
         if (mapContainsKey(resolvedQueryParams, ScheduleSearchOptionalCriteria.SCACS.
                 getAttribute())) {
             String scacString = resolvedQueryParams.get(ScheduleSearchOptionalCriteria.SCACS.
@@ -62,24 +64,14 @@ public class CarrierApiBuilderService {
             List<String> requestedScacCodes = ScheduleSearchHelper.splitScacCodeStringToUppercase(
                     scacString);
             if (requestedScacCodes != null && !requestedScacCodes.isEmpty()) {
-                List<CarrierData> carrierData = carrierService.getCarriers();
                 carrierData = carrierData.stream()
                         .filter((CarrierData data) -> requestedScacCodes.contains(data.getScacCode()))
                         .collect(Collectors.toList());
-                List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
-                addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-                if (!carrierData.isEmpty()) {
-                    addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-                }
+                apiServices = resolveSubscribedAndUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
                 return apiServices;
             }
         }
-        List<CarrierData> carrierData = carrierService.getCarriers();
-        List<ServiceDiscoveryConfig> apiServices = new ArrayList<>();
-        addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-        if (!carrierData.isEmpty()) {
-            addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
-        }
+        apiServices = resolveSubscribedAndUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
         return apiServices;
     }
 
@@ -191,5 +183,15 @@ public class CarrierApiBuilderService {
         Map<String, CarrierData> carrierDataMap = new HashMap<>();
         carrierDataMap.put(carrierId, carrierData);
         serviceDiscoveryConfig.setCarrierDataMapping(carrierDataMap);
+    }
+
+    private List<ServiceDiscoveryConfig> resolveSubscribedAndUnsubscribedCarrierApis(List<CarrierData> carrierData,
+                                                                                     Map<String, Object> resolvedQueryParams,
+                                                                                     List<ServiceDiscoveryConfig> apiServices) {
+        addSubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+        if (!carrierData.isEmpty()) {
+            addUnsubscribedCarrierApis(carrierData, resolvedQueryParams, apiServices);
+        }
+        return apiServices;
     }
 }
