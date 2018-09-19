@@ -53,7 +53,7 @@ public class RatesFileDispatcher implements MessagesHandler {
 
     private void handleMessage(PickUpQueue queue, Message message) {
         Spy spy = new PrettifiedSpy(new LoggingSpy(new InMemorySpy()), clock);
-        spy.obtainDebugData("Message for processing: " + message);
+        spy.obtainInfoData("Message for processing: " + message);
 
         MetaData metaData = MetaData.from(message, mapper);
         Event startRunEvent = txTracking.start(metaData, queue.toString());
@@ -66,10 +66,10 @@ public class RatesFileDispatcher implements MessagesHandler {
             FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
             ratesFileProcessor.process(fileStorageItem, spy);
 
-            spy.obtainDebugData("Sending acknowledge to queue");
             SpyReportMeta spyReportMeta = spyWriter.writeData(spy);
-
             txTracking.success(startRunEvent, metaData, spyReportMeta.getReportPath());
+
+            spy.obtainDebugData("Sending acknowledge to queue");
             queue.ack(message.getReceiptHandle());
         } catch (Exception ex) {
             spy.obtainErrorData("Error while processing message " + message, ex);
