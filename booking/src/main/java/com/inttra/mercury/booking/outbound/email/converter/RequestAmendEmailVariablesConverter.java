@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
@@ -71,8 +72,16 @@ public class RequestAmendEmailVariablesConverter {
 
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream().filter(f -> f.getReferenceType() != null)
-                                            .filter(f -> f.getReferenceValue() != null)
-                                            .forEach(a -> vars.put(a.getReferenceType().name(), Arrays.asList(a)));
+                .filter(f -> f.getReferenceValue() != null)
+                .forEach(a -> {
+                    if (!vars.containsKey(a.getReferenceType().name())) {
+                        vars.put(a.getReferenceType().name(), Arrays.asList(a));
+                    } else {
+                        List<BRReference> brReferences = (List) vars.get(a.getReferenceType().name());
+                        brReferences.add(a);
+                        vars.put(a.getReferenceType().name(), brReferences);
+                    }
+                });
 
         vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }
