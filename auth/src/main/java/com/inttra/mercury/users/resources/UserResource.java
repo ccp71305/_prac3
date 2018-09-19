@@ -47,6 +47,8 @@ public class UserResource {
     public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
     public static final String NEW_USER = "New";
     public static final String MIGRATED_USER = "Migrated";
+    public static final String NETWORK_ADMIN = "NETWORK_ADMIN";
+    public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -67,12 +69,16 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User user = userService.getUserById(userId);
-        verifyUserCompany(loggedInUser, user);
 
+        if (!(loggedInUser.getRoles().contains(NETWORK_ADMIN) || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))) {
+            if (!user.getUserId().equals(userId)) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+        }
+        verifyUserCompany(loggedInUser, user);
         return user;
     }
 
@@ -108,7 +114,7 @@ public class UserResource {
 
         User requestedUser = userService.getUserById(userId);
 
-        if (!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains("NETWORK_ADMIN"))) {
+        if (!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(NETWORK_ADMIN))) {
             if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED) || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
