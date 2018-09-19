@@ -39,11 +39,8 @@ public class OSMaintenanceService {
      * Throws OSMaintenanceServiceException if result of call to OS API is not successful
      * @param parentMetaData - Metadata containing the root and parent workflow IDs, typically starting from staging process
      */
-    @ExternalCall
     public void startOceanScheduleLoaderProcess(MetaData parentMetaData) {
-        final MultivaluedHashMap<String, MetaData> payload = new MultivaluedHashMap<>();
-        payload.putSingle("metaData", parentMetaData);
-        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), payload, new GenericType<List<Map>>(){}), "OS Loader Process");
+        validateOsProcessResult(networkServiceClient.post(osLoaderProcessDefinition.getUri(), parentMetaData, new GenericType<List<Map>>(){}), "OS Loader Process");
     }
 
     /**
@@ -51,14 +48,12 @@ public class OSMaintenanceService {
      * Throws OSMaintenanceServiceException if result of call to OS API is not successful
      * @param parentMetaData - Metadata containing the root and parent workflow IDs, typically starting from staging process
      */
-    @ExternalCall
     public void startOceanScheduleOutboundProcess(MetaData parentMetaData) {
-        final MultivaluedHashMap<String, MetaData> payload = new MultivaluedHashMap<>();
-        payload.putSingle("metaData", parentMetaData);
-        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), payload, new GenericType<List<Map>>(){}), "OS Outbound Process");
+        validateOsProcessResult(networkServiceClient.post(osOutboundProcessDefinition.getUri(), parentMetaData, new GenericType<List<Map>>(){}), "OS Outbound Process");
     }
 
     private void validateOsProcessResult(List<Map> results, String message) {
+        log.debug("Submission result = {}", results);
         if (results != null && !results.isEmpty()) {
             Map<String, String> resultMap = results.get(0);
             Map.Entry resultEntry = resultMap.entrySet().stream().findFirst().orElse(null);
