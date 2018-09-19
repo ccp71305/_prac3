@@ -102,7 +102,7 @@ public class LocationEnrichment {
                 			.findFirst()
                 			.map(x -> x.getValue())
                 			.orElse(null);
-                } 
+                }
                 if (countryCodeValue == null && loc.getCountry() != null) {
                 	countryCodeValue = loc.getCountry().getCountryCodeValue();
                 }
@@ -132,8 +132,7 @@ public class LocationEnrichment {
         if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
             geography = geographyService.getByLocationCode(location.getIdentifierValue());
         } else if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue()) && location.getIdentifierType().equals(LocationIdentifierType.PartnerAlias)) {
-            geography = geographyService.getByAlias(location.getIdentifierValue(), ownerId)
-                    .flatMap(alias -> geographyService.getGeographyById(alias.getRefId()));
+            geography = geographyService.getByAlias(location.getIdentifierValue(), ownerId);
         } else {
             geography = Optional.empty();
         }

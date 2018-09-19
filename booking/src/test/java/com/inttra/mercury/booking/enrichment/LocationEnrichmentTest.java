@@ -82,7 +82,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
 
       Mockito.when(participantService.getByInttraCompanyId(Mockito.eq(partyID))).thenReturn(Optional.of(networkParticipant));
       Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography1));
-      Mockito.when(geographyService.getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(alias));
+      Mockito.when(geographyService.getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(geography2));
       Mockito.when(geographyService.getGeographyById(Mockito.eq(networkLocationID2))).thenReturn(Optional.of(geography2));
       Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode1))).thenReturn(Optional.of(country1));
       Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode2))).thenReturn(Optional.of(country2));
@@ -100,7 +100,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
       Mockito.verify(participantService).getByInttraCompanyId(Mockito.eq(partyID));
       Mockito.verify(geographyService).getByLocationCode(Mockito.eq(uncLocationCode));
       Mockito.verify(geographyService).getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()));
-      Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
+      //Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
       Mockito.verify(geographyService).getCountryByISOCode(countryCode1);
       Mockito.verify(geographyService).getCountryByISOCode(countryCode2);
       Mockito.verify(geographyService, times(2)).getCountryById(Mockito.eq(country1.getId()));
