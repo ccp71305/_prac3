@@ -26,7 +26,6 @@ public class OceanSchedulesOutboundProcessorApplication {
             throw new IllegalArgumentException("Must provide at most one configuration file");
         }
         try {
-            log.info("Max memory - " + Runtime.getRuntime().maxMemory());
             oceanSchedulesOutboundProcessorConfiguration = loadConfig(args[0]);
             setAuthClientIdAndAuthClientSecret(oceanSchedulesOutboundProcessorConfiguration);
             final Injector injector = Guice.createInjector(new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration));
