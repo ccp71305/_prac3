@@ -10,11 +10,11 @@ import java.util.List;
 
 @AllArgsConstructor
 public class PrettifiedSpy implements Spy {
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss SSS");
     private static final String INFO = "INFO";
     private static final String DEBUG = "DEBUG";
     private static final String ERROR = "ERROR";
 
-    private static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss SSS";
     private final Spy recruiter;
     private final Clock clock;
 
@@ -44,10 +44,6 @@ public class PrettifiedSpy implements Spy {
     }
 
     private String addWithDate(String level, String message) {
-        StringBuilder str = new StringBuilder();
-        str.append(level).append(" [").append(LocalDateTime.now(clock).format(DateTimeFormatter.ofPattern(DATE_FORMAT)))
-                .append("] - ").append(message);
-
-        return str.toString();
+        return level + " [" + LocalDateTime.now(clock).format(DATE_TIME_FORMATTER) + "] - " + message;
     }
 }
