@@ -162,8 +162,19 @@ public class OutboundServiceImpl implements OutboundService {
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         // get subscriptions
         List<TransactionParty> transactionPartyList = getAllHeaderParties(booking);
-        Set<Integer> inttraCompanyIdList = transactionPartyList.stream().filter(party -> StringUtils.isNumeric(party.getPartyId()))
-            .map(party -> Integer.valueOf(party.getPartyId())).collect(Collectors.toSet());
+
+        // Override Carrier from calcCarrier for Brand swap
+        for (int i=0; i<transactionPartyList.size(); i++) {
+            if (PartyRole.Carrier.name().equals(transactionPartyList.get(i).getPartyRole())){
+                transactionPartyList.set(i, booking.calcCarrier());
+                break;
+            }
+        }
+
+        Set<Integer> inttraCompanyIdList = transactionPartyList.stream()
+            .filter(party -> StringUtils.isNumeric(party.getPartyId()))
+            .map(party -> Integer.valueOf(party.getPartyId()))
+            .collect(Collectors.toSet());
 
         eventLogger.logCloseRunEvent(event, metaData,true, tokenAccumalator);
 
