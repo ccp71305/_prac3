@@ -134,7 +134,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Timed
     void process(Booking booking, MetaData metaData) {
-        Event event = eventLogger.logStartRunEvent(metaData, "-oubound");
+        Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
@@ -245,7 +245,7 @@ public class OutboundServiceImpl implements OutboundService {
     public void processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
     	Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
     	if (subscription != null) {
-			Event event = eventLogger.logStartRunEvent(metaData, "-oubound"); // spelling?
+			Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
 			eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
 			processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(), booking.getChannel(), bookingDetail.getEnrichedAttributes());
     	}
