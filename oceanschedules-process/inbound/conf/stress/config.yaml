@@ -1,8 +1,8 @@
 serviceDefinitions:
   - name: auth
     uri: https://api-gamma.inttra.com
-    clientId: /inttra2/stress/oceanschedules/mercuryservices/authclientid
-    clientSecret: /inttra2/stress/oceanschedules/mercuryservices/authclientsecret
+    clientId: /inttra2/stress/oceanschedules/admin/authclientid
+    clientSecret: /inttra2/stress/oceanschedules/admin/authclientsecret
   - name: network-participant
     uri: https://api-gamma.inttra.com
   - name: network-participants
