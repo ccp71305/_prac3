@@ -134,7 +134,7 @@ public class S3ArchiveHandler {
 		if (booking != null) {
 			logger.info(String.format("found booking %d details for %s", booking.getDetails().size(), inttraRef));
 			for (int i = booking.getDetails().size(); i > 0; i--) {
-				logger.info(String.format("sequence number %s", sequenceNumber);
+				logger.info(String.format("sequence number %s", sequenceNumber));
 				if (booking.getDetails() != null &&
 						booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
 					logger.info(String.format("matched at index %d", i));
