@@ -131,12 +131,11 @@ public class S3ArchiveHandler {
 		Booking booking = getBooking(inttraRef);
 		// use default version as zero
 		int index = 0;
-		if (booking != null) {
+		if (booking != null && booking.getDetails() != null) {
 			logger.info(String.format("found booking %d details for %s", booking.getDetails().size(), inttraRef));
 			for (int i = booking.getDetails().size(); i > 0; i--) {
 				logger.info(String.format("sequence number %s", sequenceNumber));
-				if (booking.getDetails() != null &&
-						booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
+				if (booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
 					logger.info(String.format("matched at index %d", i));
 					index = i;
 					break;
