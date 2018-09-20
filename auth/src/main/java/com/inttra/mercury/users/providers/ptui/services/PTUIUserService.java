@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
@@ -56,16 +55,6 @@ public class PTUIUserService {
 
     public PTUIUserDetails getLegacyUser(Integer userId, Integer inttraCompanyId) {
         return ptuiUserDao.getLegacyUser(userId, inttraCompanyId);
-    }
-
-    public User getUserByUserId(int userId) {
-        PTUIUserDetails ptuiUserDetails = getUserDetailsByUserId(userId);
-
-        if (ptuiUserDetails == null) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-
-        return buildUserFromLegacyUser(ptuiUserDetails);
     }
 
     public PTUIUserDetails validateLogin(String loginName, String password) {

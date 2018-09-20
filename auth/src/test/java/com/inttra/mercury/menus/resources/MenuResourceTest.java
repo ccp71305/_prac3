@@ -12,6 +12,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -25,15 +26,13 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
+import java.util.*;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -77,11 +76,13 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems() {
-        System.out.println(menuResource.getMenuItems(securityContext));
+        Assert.assertEquals(4, menuResource.getMenuItems(securityContext).size());
+        Assert.assertEquals(4, menuResource.getMenuItems(securityContext).size());
     }
 
     @Test
     public void getHeaderItems() {
-        System.out.println(menuResource.getHeaderItems(securityContext));
+        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext).size());
+        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext).size());
     }
 }
