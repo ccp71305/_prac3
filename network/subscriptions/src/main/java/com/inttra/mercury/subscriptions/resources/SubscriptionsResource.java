@@ -80,8 +80,8 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/{hashKey}")
-    public Subscription findById(@PathParam("hashKey") @NotNull String hashKey) {
-	Optional<Subscription> subscription =  subscriptionsService.findById(hashKey);
+    public Subscription findByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
+	Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
 	return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
 	

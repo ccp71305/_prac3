@@ -57,7 +57,7 @@ public class SubscriptionsService {
         return subscriptionsDao.findAll(subscriptionIds);
     }
 
-    public Optional<Subscription> findById(String hashKey) {
+    public Optional<Subscription> findByHashKey(String hashKey) {
 	return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
     }
 
