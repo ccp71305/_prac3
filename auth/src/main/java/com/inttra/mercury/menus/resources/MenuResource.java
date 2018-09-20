@@ -74,7 +74,7 @@ public class MenuResource {
 
         String cacheKey = buildCacheKey(loggedInUser);
         List<Menu> menu = menuCache.getIfPresent(cacheKey);
-        if (null != menu) {
+        if (menu != null) {
             return menu;
         } else {
             menu = getMenus(loggedInUser);
@@ -107,7 +107,7 @@ public class MenuResource {
         User loggedInUser = (User) securityContext.getUserPrincipal();
         String cacheKey = buildCacheKey(loggedInUser);
         List<Menu> header = headerCache.getIfPresent(cacheKey);
-        if (null != header) {
+        if (header != null) {
             return header;
         } else {
             header = getHeaders(loggedInUser);
