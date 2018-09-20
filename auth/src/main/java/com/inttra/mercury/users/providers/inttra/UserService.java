@@ -1,8 +1,8 @@
 package com.inttra.mercury.users.providers.inttra;
 
 import com.google.common.base.Strings;
+import com.google.common.cache.Cache;
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -23,9 +23,7 @@ import com.inttra.mercury.utils.email.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
-import org.mybatis.guice.transactional.Transactional;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
@@ -95,7 +93,6 @@ public class UserService {
     private final int resetTokenTTLSeconds;
     private final String cfastLandingPage;
     private final String shipLandingPage;
-
     private final CryptoLib cryptoLib;
 
     @Inject
@@ -254,35 +251,30 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User user = userDao.getUserbyLogin(loginName);
-
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
-
-            if (ptuiUserDetails == null) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByLogin(loginName);
+        if (ptuiUserDetails == null) {
+            User user = userDao.getUserbyLogin(loginName);
+            if (user == null) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
-
-            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            return prepareUser(user);
+        } else {
+            return ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
-
-        return prepareUser(user);
     }
 
     public User getUserById(int userId) throws WebApplicationException {
-        User user = userDao.getUserById(userId);
+        PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
 
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-
-            if (ptuiUserDetails == null) {
+        if (ptuiUserDetails == null) {
+            User user = userDao.getUserById(userId);
+            if (user == null) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
-
-            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            return prepareUser(user);
+        } else {
+            return ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
         }
-
-        return prepareUser(user);
     }
 
     private User prepareUser(User user) {

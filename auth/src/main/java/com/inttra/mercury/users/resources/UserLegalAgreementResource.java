@@ -1,6 +1,9 @@
 package com.inttra.mercury.users.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
@@ -16,6 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 @Singleton
 @Path("users/{userId}/legalagreement")
@@ -24,16 +29,28 @@ import javax.ws.rs.core.Response;
 @Slf4j
 public class UserLegalAgreementResource {
 
+    public static final String LATEST_LEGAL = "LatestLegal";
+    public static final String CACHE_FAILURE_ERROR = "Cache Failure";
     private final UserDao persistenceLayer;
-    private final LegalAgreementDao legalAgreementDao;
     private final PTUIUserService ptuiUserService;
+    LoadingCache<String, Integer> cache;
 
     @Inject
-    public UserLegalAgreementResource(ApplicationConfiguration applicationConfiguration,
-                        UserDao persistenceLayer, LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService) {
+    public UserLegalAgreementResource(UserDao persistenceLayer, LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
-        this.legalAgreementDao = legalAgreementDao;
         this.ptuiUserService = ptuiUserService;
+
+        cache = CacheBuilder.newBuilder()
+                            .expireAfterWrite(5, TimeUnit.MINUTES)
+                            .build(
+                                new CacheLoader<String, Integer>() {
+                                    @Override
+                                    public Integer load(String key) {
+                                        LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
+                                        return latestLegalAgreement.getId();
+                                    }
+                                }
+                            );
     }
 
     @POST
@@ -86,24 +103,30 @@ public class UserLegalAgreementResource {
     @Timed
     @Path("/checkLatest")
     public UserLegalAgreement validateLatestUserLegalAgreement(@PathParam("userId") int userId) {
-        LegalAgreement latestLegalAgreement = legalAgreementDao.getLatestLegalAgreement();
-
-        User user = persistenceLayer.getUserById(userId);
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-            if (ptuiUserDetails == null) {
+        PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+        if (ptuiUserDetails == null) {
+            User user = persistenceLayer.getUserById(userId);
+            if (user == null) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             } else {
-                if (ptuiUserDetails.getLastLegalAgreementId() == 0 || !(ptuiUserDetails.getLastLegalAgreementId() == latestLegalAgreement.getId())) {
+                if (user.getLastLegalAgreementId() == 0 || !(user.getLastLegalAgreementId() == getLatestLegalAgreement())) {
                     throw new WebApplicationException(Response.Status.NOT_FOUND);
                 }
-                return UserLegalAgreement.builder().lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId()).build();
+                return UserLegalAgreement.builder().lastLegalAgreementId(user.getLastLegalAgreementId()).build();
             }
         } else {
-            if (user.getLastLegalAgreementId() == 0 || !(user.getLastLegalAgreementId() == latestLegalAgreement.getId())) {
+            if (ptuiUserDetails.getLastLegalAgreementId() == 0 || !(ptuiUserDetails.getLastLegalAgreementId() == getLatestLegalAgreement())) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
-            return UserLegalAgreement.builder().lastLegalAgreementId(user.getLastLegalAgreementId()).build();
+            return UserLegalAgreement.builder().lastLegalAgreementId(ptuiUserDetails.getLastLegalAgreementId()).build();
+        }
+    }
+
+    private Integer getLatestLegalAgreement() {
+        try {
+            return cache.get(LATEST_LEGAL);
+        } catch (ExecutionException e) {
+            throw new WebApplicationException(CACHE_FAILURE_ERROR, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 }
