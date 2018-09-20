@@ -21,6 +21,7 @@ import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -70,7 +71,7 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
     }
 
     private static List<BiFunction<? super RatesBatchApplicationConfig, Environment, Module>> getModuleGenerators() {
-        return new ArrayList<>(Collections.singletonList(RatesBatchBootstrapModule::new));
+        return Collections.singletonList(RatesBatchBootstrapModule::new);
     }
 
     private static List<Module> getGuiceModules() {

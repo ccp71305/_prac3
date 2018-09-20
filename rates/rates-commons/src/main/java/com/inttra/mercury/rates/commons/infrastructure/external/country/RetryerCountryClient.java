@@ -1,0 +1,36 @@
+package com.inttra.mercury.rates.commons.infrastructure.external.country;
+
+import com.github.rholder.retry.RetryException;
+import com.github.rholder.retry.Retryer;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+
+@Slf4j
+@Singleton
+public class RetryerCountryClient implements CountryClient {
+    private static final String RETRYER_MESSAGE = "Cannot get country";
+
+    private final CountryClient countryClient;
+    private final Retryer<Optional<Country>> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+
+    @Inject
+    public RetryerCountryClient(CountryClient countryClient) {
+        this.countryClient = countryClient;
+    }
+
+    @Override
+    public Optional<Country> getByCountryId(Integer countryId) {
+        try {
+            return retryer.call(() -> countryClient.getByCountryId(countryId));
+        } catch (ExecutionException | RetryException e) {
+            log.error("Failed to get country after several attempts", e);
+            throw new RuntimeException(e);
+        }
+    }
+}

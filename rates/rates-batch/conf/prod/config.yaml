@@ -70,6 +70,23 @@ fileStorageConfig:
   bucket: inttra2-pr-rates-workspace
   logPath: rates/logs/ingestion
 
+cachingConfigs:
+  - name: GeographyClient
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 7200
+  - name: CountryClient
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 7200
+  - name: NPByScacClient
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 7200
+  - name: NPByCompanyIdClient
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  - name: ContainerTypeClient
+    cacheMaxSize: 20
+    invalidationTimeInSeconds: 7200
+
 appianWayConfig:
   componentName: rates
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event

@@ -9,7 +9,6 @@ import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.GenericType;
@@ -17,6 +16,8 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Optional;
+
+import static com.google.common.collect.Iterables.getFirst;
 
 @Slf4j
 @Singleton
@@ -49,16 +50,10 @@ public class GeographyServiceClient implements GeographyClient {
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
-        try {
-            final List<Geography> geographies = request.get(new GenericType<List<Geography>>(){});
-            if (geographies.isEmpty()) {
-                return Optional.empty();
-            }
-            return Optional.of(geographies.get(0));
-        } catch (NotFoundException ex) {
-            log.error("Cannot get geography with unlocCode: " + unlocCode, ex);
-            return Optional.empty();
-        }
+        final List<Geography> geographies = request.get(new GenericType<List<Geography>>() {
+        });
+
+        return Optional.ofNullable(getFirst(geographies, null));
     }
 
 }

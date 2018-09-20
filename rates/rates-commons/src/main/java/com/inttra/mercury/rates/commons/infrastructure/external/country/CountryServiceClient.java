@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier;
+package com.inttra.mercury.rates.commons.infrastructure.external.country;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -9,7 +9,6 @@ import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.GenericType;
@@ -47,13 +46,9 @@ public class CountryServiceClient implements CountryClient {
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
-        try {
-            final Country country = request.get(new GenericType<Country>() {
-            });
-            return Optional.ofNullable(country);
-        } catch (NotFoundException ex) {
-            log.error("Cannot get country with id: " + countryId, ex);
-            return Optional.empty();
-        }
+        final Country country = request.get(new GenericType<Country>() {
+        });
+
+        return Optional.ofNullable(country);
     }
 }

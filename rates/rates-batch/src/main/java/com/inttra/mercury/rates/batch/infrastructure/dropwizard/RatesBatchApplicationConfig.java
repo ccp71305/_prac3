@@ -4,7 +4,9 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueueConfig;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import lombok.Builder;
 import lombok.Data;
@@ -12,11 +14,12 @@ import lombok.EqualsAndHashCode;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @Data
 @Builder
 @EqualsAndHashCode(callSuper = false)
-public class RatesBatchApplicationConfig extends ApplicationConfiguration {
+public class RatesBatchApplicationConfig extends ApplicationConfiguration implements CachingConfigsProvider {
     @Valid
     @NotNull
     private DynamoDbOptions dynamoDbOptions;
@@ -24,6 +27,10 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration {
     @Valid
     @NotNull
     private FileStorageConfig fileStorageConfig;
+
+    @Valid
+    @NotNull
+    private List<CachingConfig> cachingConfigs;
 
     @Valid
     @NotNull
