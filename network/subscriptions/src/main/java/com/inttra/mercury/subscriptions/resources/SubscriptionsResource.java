@@ -24,6 +24,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/subscription")
@@ -76,4 +77,12 @@ public class SubscriptionsResource {
         }
     }
 
+    @GET
+    @Timed
+    @Path("/{hashKey}")
+    public Subscription findById(@PathParam("hashKey") @NotNull String hashKey) {
+	Optional<Subscription> subscription =  subscriptionsService.findById(hashKey);
+	return subscription.orElseThrow(() -> new NotFoundException(hashKey));
+    }
+	
 }

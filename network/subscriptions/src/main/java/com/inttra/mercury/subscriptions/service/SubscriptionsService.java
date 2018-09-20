@@ -3,12 +3,14 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class SubscriptionsService {
@@ -53,6 +55,10 @@ public class SubscriptionsService {
             .distinct()
             .collect(Collectors.toList());
         return subscriptionsDao.findAll(subscriptionIds);
+    }
+
+    public Optional<Subscription> findById(String hashKey) {
+	return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
     }
 
 }
