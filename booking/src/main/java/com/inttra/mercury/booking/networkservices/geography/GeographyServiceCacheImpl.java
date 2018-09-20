@@ -24,6 +24,9 @@ public class GeographyServiceCacheImpl implements GeographyService {
     private final ServiceCache<CountryCacheKey, Country> countryCache;
     private final ServiceCache<GeographyCacheKey, Geography> geographyCache;
 
+    private static final String COUNTRY_CACHE = "COUNTRY_CACHE";
+    private static final String GEOGRAPHY_CACHE = "GEOGRAPHY_CACHE";
+
     @Inject
     public GeographyServiceCacheImpl(GeographyServiceImpl geographyService) {
         this.geographyServiceImpl = geographyService;
@@ -34,24 +37,21 @@ public class GeographyServiceCacheImpl implements GeographyService {
                 @Override
                 public Optional<Country> load(final CountryCacheKey key) throws Exception {
                     // By Code or By Id
+                    log.info("Loading {} with key {}", COUNTRY_CACHE, key);
                     if (key.getCountryCodeType() != null) {
-                        log.info("Loading country cache with key countryCodeType={}, countryCodeValue={}", key.getCountryCodeType(), key.getCountryCodeValue());
                         return geographyService.getCountryByISOCode(key.getCountryCodeValue());
                     } else {
-                        log.info("Loading country cache with key countryId={}", key.getCountryId());
                         return geographyService.getCountryById(key.getCountryId());
                     }
                 }
-            }));
+            }), COUNTRY_CACHE);
 
         this.geographyCache = new ServiceCache<>(CacheBuilder.newBuilder()
             .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES) // Force to expire after 5 min creation
             .build(new CacheLoader<GeographyCacheKey, Optional<Geography>>() {
                 @Override
                 public Optional<Geography> load(final GeographyCacheKey key) throws Exception {
-                    log.info("Loading geography with key identifierType={}, identifierValue={}, ownerId={}, geoId={}",
-                        key.getIdentifierType(), key.getIdentifierValue(), key.getOwnerId(), key.getGeographyId());
-
+                    log.info("Loading {} with key {}", GEOGRAPHY_CACHE, key);
                     if (LocationIdentifierType.UNLOC == key.getIdentifierType()) {
                         return geographyService.getByLocationCode(key.getIdentifierValue());
                     } else if (LocationIdentifierType.PartnerAlias == key.getIdentifierType()) {
@@ -60,7 +60,7 @@ public class GeographyServiceCacheImpl implements GeographyService {
                         return geographyService.getGeographyById(key.getGeographyId());
                     }
                 }
-            }));
+            }), GEOGRAPHY_CACHE);
     }
 
     @Override
