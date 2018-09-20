@@ -40,4 +40,12 @@ public class SubscriptionServiceImpl {
         Optional<List<Subscription>> subscriptions = client.get(serviceUri,params,new GenericType<List<Subscription>>(){});
         return subscriptions.orElse(Collections.emptyList());
     }
+    
+    @ExternalCall
+    public Subscription findByHashKey(String hashKey) {
+    	String serviceUri = serviceDefinition.getUri() + "/" + hashKey;
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        Optional<Subscription> subscription = client.get(serviceUri, params, Subscription.class);
+        return subscription.orElse(null);
+    }
 }

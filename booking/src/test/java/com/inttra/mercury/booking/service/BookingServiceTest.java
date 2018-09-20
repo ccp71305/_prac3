@@ -44,8 +44,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.outbound.services.OutboundServiceIntegrationTest;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
@@ -60,6 +59,7 @@ import com.inttra.mercury.util.CollectionSupport;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -158,7 +158,7 @@ public class BookingServiceTest {
     private BookingService bookingService;
 
     @Mock
-    private OutboundService outboundService;
+    private OutboundServiceImpl outboundService;
 
     @Mock
     private IdGenerator idGenerator;
@@ -1110,6 +1110,35 @@ public class BookingServiceTest {
     @Test
     public void testIgnoreEquivalentConfirm() throws Exception {
     	testIsIgnored(BookingState.CONFIRM, BookingState.CONFIRM);
+    }
+    
+    @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No booking .*")
+    public void testReprocessOutboundNoSuchBooking() {
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+    	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+    	
+    	bookingService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+    	
+    	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
+    	Mockito.verifyNoMoreInteractions(bookingDetailDao, outboundService);
+    }
+    
+    @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No detail .*")
+    public void testReprocessOutboundNoSuchBookingDetail() {
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+    	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+    	
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("BOOKING_"), inttraReferenceNumber, request, new java.util.Date());
+    	Mockito.when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
+    	
+    	bookingService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+    	
+    	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
+    	Mockito.verifyNoMoreInteractions(bookingDetailDao, outboundService);
     }
     
 }
