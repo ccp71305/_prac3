@@ -4,6 +4,7 @@
 
     <resultMap type="com.inttra.mercury.networkparticipant.model.NetworkParticipant" id="networkParticipantsResultMap">
         <id property="id" column="np_id"/>
+        <result property="inttraCompanyId" column="np_inttraCompanyId"/>
         <result property="globalId" column="np_global_id"/>
         <result property="name" column="np_name"/>
         <result property="name1" column="np_name_1"/>
@@ -93,6 +94,7 @@
     <select id="selectByIds" parameterType="list" resultMap="networkParticipantsResultMap" resultType="list">
         SELECT
         np.Id AS np_id,
+        np.inttraCompanyId As np_inttraCompanyId,
         np.globalId AS np_global_id,
         np.name AS np_name,
         np.name1 AS np_name_1,

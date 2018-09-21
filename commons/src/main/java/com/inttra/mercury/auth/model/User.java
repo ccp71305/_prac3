@@ -100,6 +100,7 @@ public class User extends InttraPrincipal {
                 String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated, String userType,
                 boolean legacyAdmin, boolean forceSecurityUpgrade) {
         this.userId = userId;
+        this.setId(String.valueOf(userId));
         this.legacyUserId = legacyUserId;
         this.firstName = firstName;
         this.surName = surName;

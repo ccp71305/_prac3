@@ -42,7 +42,7 @@ public class NetworkParticipantDao {
         return mapper.selectAllActiveParticipants();
     }
 
-    public List<NetworkParticipant> getNetworkParticipant(String globalId, String name, String status,
+    public List<NetworkParticipant> getNetworkParticipant(Integer inttraCompanyId, String globalId, String name, String status,
                                                           List<Identifier<NetworkParticipantIdentifierType>> identifiers,
                                                           List<NetworkFunction> functions, Integer globalParentId,
                                                           boolean includeUnregistered) {
@@ -51,7 +51,7 @@ public class NetworkParticipantDao {
             name = WILDCARD + name + WILDCARD;
         }
 
-        return mapper.search(globalId, name, status, identifiers, functions,
+        return mapper.search(inttraCompanyId, globalId, name, status, identifiers, functions,
                  globalParentId, includeUnregistered);
     }
 
@@ -69,38 +69,46 @@ public class NetworkParticipantDao {
         if (networkParticipant.getAddress() != null) {
             for (Address address : networkParticipant.getAddress()) {
                 address.setNetworkParticipantId(networkParticipant.getId());
+                address.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+                address.setLastModifiedDateUtc(new Date());
                 mapper.insertAddress(address);
             }
         }
 
         if (networkParticipant.getContact() != null) {
-            networkParticipant.getContact().setNetworkParticipantId(networkParticipant.getId());
-            mapper.insertContact(networkParticipant.getContact());
+            Contact contact = networkParticipant.getContact();
+            contact.setNetworkParticipantId(networkParticipant.getId());
+            contact.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+            contact.setLastModifiedDateUtc(new Date());
+            mapper.insertContact(contact);
         }
 
-        if (networkParticipant.getIdentifier() != null) {
-            for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
-                identifier.setParentId(networkParticipant.getId());
-                mapper.upsertIdentifier(identifier);
-            }
-        }
+        upsertIdentifiers(networkParticipant);
 
-        if (networkParticipant.getModuleStatus() != null) {
-            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
-                participantModule.setNetworkParticipantId(networkParticipant.getId());
-                participantModule.setMigratedDate(new Date());
-                mapper.upsertParticipantModule(participantModule);
-            }
-        }
+        upsertParticipantModuleStatus(networkParticipant);
 
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
+                networkFunction.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+                networkFunction.setLastModifiedDateUtc(new Date());
                 mapper.insertNetworkFunction(networkFunction);
             }
         }
 
         return getNetworkParticipantById(networkParticipant.getId());
+    }
+
+    private void upsertParticipantModuleStatus(NetworkParticipant networkParticipant) {
+        if (networkParticipant.getModuleStatus() != null) {
+            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
+                participantModule.setNetworkParticipantId(networkParticipant.getId());
+                participantModule.setMigratedDate(new Date());
+                participantModule.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+                participantModule.setLastModifiedDateUtc(new Date());
+                mapper.upsertParticipantModule(participantModule);
+            }
+        }
     }
 
     /**
@@ -118,6 +126,8 @@ public class NetworkParticipantDao {
         if (networkParticipant.getAddress() != null) {
             for (Address address : networkParticipant.getAddress()) {
                 address.setNetworkParticipantId(networkParticipant.getId());
+                address.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+                address.setLastModifiedDateUtc(new Date());
                 if (address.getId() == 0) {
                     mapper.insertAddress(address);
                 } else {
@@ -128,33 +138,38 @@ public class NetworkParticipantDao {
         }
 
         if (networkParticipant.getContact() != null) {
-            networkParticipant.getContact().setNetworkParticipantId(networkParticipant.getId());
-            mapper.upsertContact(networkParticipant.getContact());
+            Contact contact = networkParticipant.getContact();
+            contact.setNetworkParticipantId(networkParticipant.getId());
+            contact.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+            contact.setLastModifiedDateUtc(new Date());
+            mapper.upsertContact(contact);
         }
 
-        if (networkParticipant.getIdentifier() != null) {
-            for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
-                identifier.setParentId(networkParticipant.getId());
-                mapper.upsertIdentifier(identifier);
-            }
-        }
+        upsertIdentifiers(networkParticipant);
 
-        if (networkParticipant.getModuleStatus() != null) {
-            for (ParticipantModule participantModule : networkParticipant.getModuleStatus()) {
-                participantModule.setNetworkParticipantId(networkParticipant.getId());
-                participantModule.setMigratedDate(new Date());
-                mapper.upsertParticipantModule(participantModule);
-            }
-        }
+        upsertParticipantModuleStatus(networkParticipant);
 
         if (networkParticipant.getNetworkFunction() != null) {
             for (NetworkFunction networkFunction : networkParticipant.getNetworkFunction()) {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
+                networkFunction.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+                networkFunction.setLastModifiedDateUtc(new Date());
                 mapper.upsert(networkFunction);
             }
         }
 
         return getNetworkParticipantById(networkParticipant.getId());
+    }
+
+    private void upsertIdentifiers(NetworkParticipant networkParticipant) {
+        if (networkParticipant.getIdentifier() != null) {
+            for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
+                identifier.setParentId(networkParticipant.getId());
+                identifier.setLastModifiedBy(networkParticipant.getLastModifiedBy());
+                identifier.setLastModifiedDateUtc(new Date());
+                mapper.upsertIdentifier(identifier);
+            }
+        }
     }
 
     @Transactional
@@ -173,9 +188,10 @@ public class NetworkParticipantDao {
 
     public void migrateModule(ParticipantModule participantModule) {
         List<ParticipantModule> participantModules = mapper.getParticipantModule(participantModule.getNetworkParticipantId());
-        List<ParticipantModule> matchedModule= participantModules.stream().filter(module -> module.getModule().equals(participantModule.getModule())).collect(Collectors.toList());
+        List<ParticipantModule> matchedModule = participantModules.stream().filter(module -> module.getModule().equals(participantModule.getModule())).collect(Collectors.toList());
 
         if (matchedModule == null || matchedModule.size() == 0) {
+            participantModule.setLastModifiedDateUtc(new Date());
             mapper.upsertParticipantModule(participantModule);
         }
     }

@@ -91,7 +91,7 @@ public class NetworkParticipantDaoTest {
         np.setName("testget");
         np.setNetworkFunction(networkFunctions);
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null, "testget",
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null,null, "testget",
         null, null, networkFunctions, null, true);
 
         System.out.println(networkParticipants.size());
@@ -111,7 +111,7 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant searchBy = new NetworkParticipant();
         searchBy.setName("Nike%");
         searchBy.setHeadquarter(true);
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null, "Nike%",
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null,null, "Nike%",
                 null, null, null, null, true);
         assertThat(networkParticipants).hasSize(1);
         NetworkParticipant matchingParticipant = networkParticipants.get(0);
@@ -174,12 +174,12 @@ public class NetworkParticipantDaoTest {
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();
         networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         networkParticipantIdentifierTypeIdentifier1.setLastModifiedBy("Admin");
-        networkParticipantIdentifierTypeIdentifier1.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier1.setValue("123456");
         networkParticipantIdentifierTypeIdentifier1.setEffectiveFromUtc(Date.from(Instant.now()));
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier2 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier2.setType(NetworkParticipantIdentifierType.scacCode);
         networkParticipantIdentifierTypeIdentifier2.setLastModifiedBy("Admin");
-        networkParticipantIdentifierTypeIdentifier2.setValue("Fred");
+        networkParticipantIdentifierTypeIdentifier2.setValue("789012");
         networkParticipantIdentifierTypeIdentifier2.setEffectiveFromUtc(Date.from(Instant.now()));
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier3 = new Identifier<NetworkParticipantIdentifierType>();
         networkParticipantIdentifierTypeIdentifier3.setType(NetworkParticipantIdentifierType.carrierId);
@@ -205,6 +205,7 @@ public class NetworkParticipantDaoTest {
         np.setModuleStatus(participantModules);
         np.setStatus("Active");
         np.setRegistered(true);
+        np.setInttraCompanyId(123456);
         return np;
     }
 
