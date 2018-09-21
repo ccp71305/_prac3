@@ -455,16 +455,4 @@ public class BookingResource {
 		return bookingService.s3Archive(actor, inttraReferenceNumber);
 	}
 	
-	@POST
-	@Path("/outbound/reprocess/{inttraReferenceNumber}/{sequenceNumber}/{subscriptionHashKey}")
-	@RolesAllowed({"BOOKING_ADMIN"})
-	@ApiOperation(value = "Reprocess the outbound notifications for indicated booking message")
-	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public boolean reprocessOutbound(@Context SecurityContext sc, 
-			@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
-			@NotNull @NotEmpty @PathParam("sequenceNumber") String sequenceNumber,
-			@NotNull @NotEmpty @PathParam("subscriptionHashKey") String subscriptionHashKey) {
-		return bookingService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
-	}
-
 }

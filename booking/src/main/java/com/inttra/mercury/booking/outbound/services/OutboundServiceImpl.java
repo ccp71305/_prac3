@@ -242,12 +242,12 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public void processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
+    public List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
     	Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
     	if (subscription != null) {
 			Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
 			eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
-			processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(), booking.getChannel(), bookingDetail.getEnrichedAttributes());
+			return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(), booking.getChannel(), bookingDetail.getEnrichedAttributes());
     	}
     	else {
     		throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
@@ -279,13 +279,15 @@ public class OutboundServiceImpl implements OutboundService {
         return tokenAccumulator;
     }
 
-    void processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event, BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
+    List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event, BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         // Condition evaluation is performed only for Success processing.
         subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, this::successPredicate);
         log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
+        List<Action> actionsPerformed = new ArrayList<Action>();
+        
         if (subscriptionList != null && !subscriptionList.isEmpty()) {
             for (Subscription subscription : subscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
@@ -299,11 +301,11 @@ public class OutboundServiceImpl implements OutboundService {
                 List<Action> ediActions = subscription.getEDIActions();
                 List<Action> emailActions = subscription.getEmailActions();
 
-
                 // send to transformer if EDI Actions Exists
                 if(ediActions.size() > 0) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
                             metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
+                    actionsPerformed.addAll(ediActions);
                 }
 
                 //Send INTTRA Accepted APERAK if subscription exists
@@ -313,7 +315,7 @@ public class OutboundServiceImpl implements OutboundService {
                 ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
                 EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
                 // send to email.
-                Set<String> recipients = subscription.getEmailActions()
+                Set<String> recipients = emailActions
                         .stream()
                         .map(Action::getRefId)
                         .collect(Collectors.toSet());
@@ -326,9 +328,13 @@ public class OutboundServiceImpl implements OutboundService {
                     filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
                     booking.getDetails().size());
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
+                
+                emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).forEach(x -> actionsPerformed.add(x));
 
             }
         }
+        
+        return actionsPerformed;
 
     }
 
@@ -601,4 +607,20 @@ public class OutboundServiceImpl implements OutboundService {
                     metaData, event, tokenAccumalator, aperakMessage.getBookingState());
         }
     }
+    
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey) {
+    	List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
+    	if (details != null && details.size() > 0) {
+    		BookingDetail bookingDetail = details.stream()
+    				.filter(x -> x.getSequenceNumber().equals(sequenceNumber))
+    				.findFirst()
+    				.orElseThrow(() -> new IllegalArgumentException(String.format("No detail with sequence number %s on booking %s", sequenceNumber, inttraReferenceNumber)));
+    		Booking booking = new Booking(details);
+    		return processSubscription(booking, new MetaData(), bookingDetail, subscriptionHashKey);
+    	}
+    	else {
+    		throw new IllegalArgumentException(String.format("No booking %s", inttraReferenceNumber));
+    	}
+    }
+
 }

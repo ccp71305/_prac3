@@ -5,7 +5,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
@@ -594,19 +593,4 @@ public class BookingService {
     	return s3ArchiveHandler.writeToS3(booking.getDetails());
     }
     
-    public boolean reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey) {
-    	List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
-    	if (details != null && details.size() > 0) {
-    		BookingDetail bookingDetail = details.stream()
-    				.filter(x -> x.getSequenceNumber().equals(sequenceNumber))
-    				.findFirst()
-    				.orElseThrow(() -> new IllegalArgumentException(String.format("No detail with sequence number %s on booking %s", sequenceNumber, inttraReferenceNumber)));
-    		Booking booking = new Booking(details);
-    		outboundService.processSubscription(booking, new MetaData(), bookingDetail, subscriptionHashKey);
-    		return true;
-    	}
-    	else {
-    		throw new IllegalArgumentException(String.format("No booking %s", inttraReferenceNumber));
-    	}
-    }
 }
