@@ -79,7 +79,7 @@ public class SubscriptionsResource {
 
     @GET
     @Timed
-    @Path("/{hashKey}")
+    @Path("/subscription/{hashKey}")
     public Subscription findByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
 	Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
 	return subscription.orElseThrow(() -> new NotFoundException(hashKey));
