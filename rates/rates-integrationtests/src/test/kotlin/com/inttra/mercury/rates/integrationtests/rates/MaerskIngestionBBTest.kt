@@ -71,7 +71,7 @@ class MaerskIngestionBBTest {
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
                     "totalRate": {
-                        "amount": 3034.3908999447995,
+                        "amount": 2974.5517676127997,
                         "currency": "USD"
                     },
                     "charges": [{

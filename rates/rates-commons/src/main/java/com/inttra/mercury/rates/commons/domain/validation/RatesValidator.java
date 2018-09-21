@@ -4,14 +4,13 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.collect.Streams;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
 import com.inttra.mercury.rates.commons.domain.validation.validators.CarrierValidator;
+import com.inttra.mercury.rates.commons.domain.validation.validators.ChargeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.ContainerTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.EffectiveDatesValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.LocationValidator;
-import com.inttra.mercury.rates.commons.domain.validation.validators.MoneyValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.MoveTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.RateOwnerValidator;
 import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
@@ -33,20 +32,20 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
     private final EffectiveDatesValidator effectiveDatesValidator;
     private final LocationValidator locationValidator;
     private final ContainerTypeValidator containerTypeValidator;
-    private final MoneyValidator moneyValidator;
+    private final ChargeValidator chargeValidator;
     private final MoveTypeValidator moveTypeValidator;
 
     @Inject
     public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator,
                           EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator,
-                          ContainerTypeValidator containerTypeValidator, MoneyValidator moneyValidator,
+                          ContainerTypeValidator containerTypeValidator, ChargeValidator chargeValidator,
                           MoveTypeValidator moveTypeValidator) {
         this.containerTypeValidator = containerTypeValidator;
         this.rateOwnerValidator = rateOwnerValidator;
         this.carrierValidator = carrierValidator;
         this.effectiveDatesValidator = effectiveDatesValidator;
         this.locationValidator = locationValidator;
-        this.moneyValidator = moneyValidator;
+        this.chargeValidator = chargeValidator;
         this.moveTypeValidator = moveTypeValidator;
     }
 
@@ -64,8 +63,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         List<Result<Void>> chargesResults = Collections.emptyList();
         if (value.getCharges() != null) {
             chargesResults = value.getCharges().stream()
-                    .map(CanonicalCharge::getCost)
-                    .map(moneyValidator::validate)
+                    .map(chargeValidator::validate)
                     .collect(Collectors.toList());
         }
 

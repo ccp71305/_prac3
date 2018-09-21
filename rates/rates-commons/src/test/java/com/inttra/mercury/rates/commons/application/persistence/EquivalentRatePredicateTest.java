@@ -6,12 +6,12 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
 import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
+import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import com.inttra.mercury.rates.commons.domain.model.Customer;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
-import com.inttra.mercury.rates.commons.domain.model.RateBasis;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import org.junit.Test;
 
@@ -106,7 +106,7 @@ public class EquivalentRatePredicateTest {
                                         .amount(100)
                                         .currency(Currency.USD.name())
                                         .build())
-                                .rateBasis(RateBasis.CONTAINER.name())
+                                .rateBasis(ChargeRateBasis.CONTAINER.name())
                                 .build(),
                         CanonicalCharge.builder()
                                 .code("FIO")
@@ -114,7 +114,7 @@ public class EquivalentRatePredicateTest {
                                         .amount(20)
                                         .currency(Currency.EUR.name())
                                         .build())
-                                .rateBasis(RateBasis.CONTAINER.name())
+                                .rateBasis(ChargeRateBasis.CONTAINER.name())
                                 .build()
                 ))
                 .commodityCategory(CommodityCategory.NAC.name())

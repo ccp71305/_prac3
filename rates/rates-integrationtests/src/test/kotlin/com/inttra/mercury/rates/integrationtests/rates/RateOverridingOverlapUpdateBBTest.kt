@@ -99,7 +99,7 @@ class RateOverridingOverlapUpdateBBTest {
                         "amount": 1200.0,
                         "currency": "USD"
                       },
-                      "rateBasis":"PER_CONTAINER",
+                      "rateBasis":"CONTAINER",
                       "fxRate": 1.0,
                       "baseCurrencyCost": {
                         "amount": 1200.0,
@@ -115,7 +115,7 @@ class RateOverridingOverlapUpdateBBTest {
                         "amount": 500.0,
                         "currency": "EUR"
                       },
-                      "rateBasis":"PER_CONTAINER",
+                      "rateBasis":"CONTAINER",
                       "fxRate": 1.1699418032,
                       "baseCurrencyCost": {
                         "amount": 584.9709015999999,

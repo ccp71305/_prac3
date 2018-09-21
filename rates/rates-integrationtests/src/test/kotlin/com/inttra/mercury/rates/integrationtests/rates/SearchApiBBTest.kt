@@ -79,7 +79,7 @@ class SearchApiBBTest {
                     "amount": 1000.0,
                     "currency": "EUR"
                   },
-                  "rateBasis": "PER_CONTAINER",
+                  "rateBasis": "CONTAINER",
                   "fxRate": 1.1699418032,
                   "baseCurrencyCost": {
                     "amount": 1169.9418031999999,
