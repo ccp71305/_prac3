@@ -120,8 +120,12 @@ public class NetworkParticipantService {
         }
 
         Integer inttraCompany = null;
-        if (!Strings.isNullOrEmpty(inttraCompanyId)) {
-            inttraCompany = Integer.parseInt(inttraCompanyId);
+        try {
+            if (!Strings.isNullOrEmpty(inttraCompanyId)) {
+                inttraCompany = Integer.parseInt(inttraCompanyId);
+            }
+        } catch (NumberFormatException nfe) {
+            inttraCompany = null;
         }
 
         return networkParticipantDao.getNetworkParticipant(inttraCompany, globalId, name, status, identifiers,
