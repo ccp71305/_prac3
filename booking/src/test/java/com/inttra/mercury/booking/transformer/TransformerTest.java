@@ -99,6 +99,7 @@ public class TransformerTest {
         byte[] outputEDIByteArr = outputEDI.getBytes(Charset.forName("ISO-8859-1"));
         transformerTask.process(messageMock, TRANSFORMER_QUEUE);
         Assert.assertEquals(transformResultCaptor.getValue(), outputEDIByteArr);
+        
 
     }
 
