@@ -64,5 +64,16 @@ public class OutboundResource {
 		return outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
 	}
 
-
+	@POST
+	@Path("/reprocess/{inttraReferenceNumber}/{sequenceNumber}/{ownerCompanyId}/{email}")
+	@RolesAllowed({"BOOKING_ADMIN"})
+	@ApiOperation(value = "Send an outbound email notification for the indicated booking message enriched for the supplied company, returning the actions that were performed")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public List<Action> reprocessEmail(@Context SecurityContext sc, 
+				@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
+				@NotNull @NotEmpty @PathParam("sequenceNumber") String sequenceNumber,
+				@NotNull @PathParam("inttraCompanyId") Integer inttraCompanyId,
+				@NotNull @NotEmpty @PathParam("email") String email) {
+		return outboundService.reprocessEmail(inttraReferenceNumber, sequenceNumber, inttraCompanyId, email);
+	}
 }
