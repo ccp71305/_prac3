@@ -4,9 +4,10 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueueConfig;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import lombok.Builder;
 import lombok.Data;
@@ -43,6 +44,10 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration implem
     @Valid
     @NotNull
     private RatesAppianWayConfig appianWayConfig;
+
+    @Valid
+    @NotNull
+    private PodConfiguration podConfiguration;
 
     private TestingPurposeConfig testingPurposeConfig;
 }

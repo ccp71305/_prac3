@@ -90,3 +90,6 @@ cachingConfigs:
 appianWayConfig:
   componentName: rates
   snsTopicARN: [sns topic url]
+
+podConfiguration:
+  numberOfApplicationInstances: 1

@@ -3,7 +3,6 @@ package com.inttra.mercury.rates.integrationtests.rules
 import com.inttra.mercury.rates.integrationtests.rules.apps.RatesAPIRuleFactory
 import com.inttra.mercury.rates.integrationtests.rules.configs.RatesAPIRuleConfiguration
 import com.inttra.mercury.rates.integrationtests.rules.external.resources.EmbeddedDynamoDBRule
-import com.inttra.mercury.rates.integrationtests.rules.misc.TestingPurposeConfigFactory
 import com.inttra.mercury.rates.integrationtests.rules.external.resources.WireMockRuleFactory
 import com.inttra.mercury.rates.integrationtests.rules.misc.RestAssuredRule
 import org.junit.rules.RuleChain
@@ -18,7 +17,7 @@ class RatesAPIBBRule: TestRule {
     private val ruleChain = RuleChain
             .outerRule(RestAssuredRule(configuration.app.url()))
             .around(WireMockRuleFactory().create(configuration.wireMockPort))
-            .around(EmbeddedDynamoDBRule(configuration.dynamoPort, TestingPurposeConfigFactory().create()))
+            .around(EmbeddedDynamoDBRule(configuration.dynamoPort))
             .around(RatesAPIRuleFactory().create(configuration))
 
     init {

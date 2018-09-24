@@ -30,6 +30,12 @@ public class DynamoDbModule extends AbstractModule {
 
     @Provides
     @Singleton
+    ThrottledRateWriter createThrottledRateWriter(ThrottledRateWriterFactory throttledRateWriterFactory) {
+        return throttledRateWriterFactory.create();
+    }
+
+    @Provides
+    @Singleton
     AmazonDynamoDB createAmazonDDBClient(DynamoDbOptions dynamoDbOptions) {
         return AmazonDynamoDBClientBuilder.standard()
                 .withCredentials(getCredentialsProvider(dynamoDbOptions))

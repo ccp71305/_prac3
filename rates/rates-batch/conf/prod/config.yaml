@@ -91,6 +91,9 @@ appianWayConfig:
   componentName: rates
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
 
+podConfiguration:
+  numberOfApplicationInstances: 2
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:

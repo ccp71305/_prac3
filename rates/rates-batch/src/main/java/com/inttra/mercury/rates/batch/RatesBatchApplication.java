@@ -21,7 +21,6 @@ import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;

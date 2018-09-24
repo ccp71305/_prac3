@@ -15,7 +15,7 @@ public class RateSaver {
         this.rateKeyFactory = rateKeyFactory;
     }
 
-    public CanonicalRate save(CanonicalRate rate) {
+    CanonicalRate save(CanonicalRate rate) {
         rate.assignKeys(rateKeyFactory);
         return rateDao.save(rate);
     }

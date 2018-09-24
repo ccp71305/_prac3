@@ -7,9 +7,10 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory;
 import com.inttra.mercury.rates.commons.infrastructure.utils.RandomUniqueIdFactory;
@@ -53,6 +54,7 @@ public final class RatesBatchBootstrapModule extends AbstractModule {
         bind(RatesBatchApplicationConfig.class).toInstance(config);
         bind(CachingConfigsProvider.class).toInstance(config);
         bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
+        bind(PodConfiguration.class).toInstance(config.getPodConfiguration());
         bind(FileStorageConfig.class).toInstance(config.getFileStorageConfig());
         bind(RatesAppianWayConfig.class).toInstance(config.getAppianWayConfig());
         config.getCachingConfigs().forEach(cachingConfig ->
