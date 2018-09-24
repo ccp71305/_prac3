@@ -102,12 +102,13 @@ public class BookingApplicationInjector extends AbstractModule {
 
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
-        
+
+        SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
         ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
                 .minThreads(3)
                 .maxThreads(3)
                 .keepAliveTime(Duration.seconds(0))
-                .workQueue(new SynchronousQueue<>())
+                .workQueue(processorWorkQueue)
                 .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                 .build();
         bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
@@ -115,9 +116,11 @@ public class BookingApplicationInjector extends AbstractModule {
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
+        ExecutorService outboundExecutor;
+        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(256);
         if (appianWayConfig.isOutboundEnabled()) {
             int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
-            ExecutorService outboundExecutor = environment.lifecycle().executorService("outbound")
+            outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)
                     .maxThreads(noprocessors)
                     .keepAliveTime(Duration.seconds(0))
@@ -131,8 +134,8 @@ public class BookingApplicationInjector extends AbstractModule {
         } else {
             //Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
             //disables Outbound.
-            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(environment.lifecycle()
-                    .executorService("outbound").maxThreads(1).build());
+            outboundExecutor = environment.lifecycle().executorService("outbound").maxThreads(1).build();
+            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
             bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
@@ -142,6 +145,8 @@ public class BookingApplicationInjector extends AbstractModule {
 
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
 
+        environment.lifecycle().addLifeCycleListener(new BookingAppLifecycleListener(environment,
+            outboundExecutor, outboundWorkQueue, processorExecutor, processorWorkQueue));
     }
     
     
