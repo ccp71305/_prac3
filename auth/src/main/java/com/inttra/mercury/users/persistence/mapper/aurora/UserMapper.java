@@ -10,16 +10,16 @@ import java.util.List;
 public interface UserMapper {
 
     String SELECT_USER = "SELECT u.userId, LU.USER_ID as legacyUserId, u.login as loginName, u.password, " +
-            "u.networkParticipantId, npi.value as companyId, np.name as companyName, " +
+            "u.networkParticipantId, np.inttraCompanyId as companyId, np.name as companyName, " +
             "u.firstName, u.middleName, u.surName, " +
             "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
             "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
             "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
             "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType " +
-            "FROM `User` u LEFT OUTER JOIN Identifier npi on npi.networkParticipantId = u.networkParticipantId and npi.type = 'inttraCompanyId' " +
+            "FROM `User` u " +
+            "LEFT OUTER JOIN NetworkParticipant np on np.id = u.networkParticipantId " +
             "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) " +
-            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = npi.value " +
-            "LEFT OUTER JOIN NetworkParticipant np on np.id = u.networkParticipantId ";
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = np.inttraCompanyId ";
 
     @Select(SELECT_USER + "where u.userId = #{userId}")
     User getUserById(int userId);
@@ -59,7 +59,7 @@ public interface UserMapper {
             "(userId, login, password, networkParticipantId, firstName, middleName, surName, companyName, " +
             "emailAddress, secondaryEmailAddress, primaryPhone, mobilePhone, fax, " +
             "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus, loginFailure, userType) " +
-            "VALUES(null, #{loginName}, #{password}, (Select networkParticipantId from Identifier where type='inttraCompanyId' and value=#{companyId})," +
+            "VALUES(null, #{loginName}, #{password}, (Select Id from NetworkParticipant where inttraCompanyId=#{companyId})," +
             " #{firstName}, #{middleName}, #{surName}, #{companyName}, " +
             "#{emailAddress}, #{secondaryEmailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, " +
             "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED', 0, #{userType})")
@@ -98,9 +98,9 @@ public interface UserMapper {
             "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
     void addUserCompany(UserCompany userCompany);
 
-    @Select("SELECT uc.userId, uc.inttraCompanyId, npi.networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
-            "FROM UserCompany uc LEFT OUTER JOIN Identifier npi on npi.value = uc.inttraCompanyId and npi.type = 'inttraCompanyId' " +
-            "LEFT OUTER JOIN NetworkParticipant np on npi.networkParticipantId = np.id " +
+    @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc " +
+            "LEFT OUTER JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
@@ -112,7 +112,7 @@ public interface UserMapper {
     void deleteUserCompany(User user);
 
     @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
-            "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId}) " +
+            "(SELECT networkParticipantId from NetworkParticipant where inttraCompanyId = #{inttraCompanyId}) " +
             "and migratedDate <= CURRENT_TIMESTAMP")
     List<String> getMigratedModulesForCompany(Integer inttraCompanyId);
 
@@ -164,7 +164,7 @@ public interface UserMapper {
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where module in #{modules}")
     List<UserRole> getAllRolesForModules(String modules);
 
-    @Select("select functionCode from NetworkFunction where networkParticipantId = (select networkParticipantId from Identifier where value=#{inttraCompanyId} and type='inttraCompanyId')")
+    @Select("select functionCode from NetworkFunction where networkParticipantId = (select Id from NetworkParticipant where inttraCompanyId=#{inttraCompanyId})")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);
 
     @Update("Update Network.User set lastLogin = #{lastLogin} where login = #{loginName}")
@@ -191,7 +191,6 @@ public interface UserMapper {
     @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE' where login = #{loginName}")
     void setPasswordAndActivateUser(ChangePasswordRequest changePasswordRequest);
 
-    @Select("SELECT id as networkParticipantId, name as companyName FROM Network.NetworkParticipant where id = " +
-            "(SELECT networkParticipantId from Identifier where type='inttraCompanyId' and value = #{inttraCompanyId})")
+    @Select("SELECT id as networkParticipantId, name as companyName FROM Network.NetworkParticipant where inttraCompanyId = #{inttraCompanyId}")
     UserCompany getCompanyName(Integer inttraCompanyId);
 }
