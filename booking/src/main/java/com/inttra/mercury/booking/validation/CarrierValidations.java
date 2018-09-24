@@ -1,13 +1,16 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
+
+import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.List;
-import javax.inject.Singleton;
 
 @Singleton
 public class CarrierValidations {
+    static final String ERROR_200118 = "200118";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -30,6 +33,28 @@ public class CarrierValidations {
         if (validationContext.getBooking() != null) {
             errors.add(ValidationError.builder(messages, "CV-2").build());
         }
+        return errors;
+    }
+
+    public List<ValidationError> matchCarrierOnRecord(Contract contract, ValidationContext validationContext) {
+        List<ValidationError> errors = new ArrayList<ValidationError>();
+        boolean isCarrierMatch = true;
+        String resolvedCarrierId = validationContext.getResolvedParties().get(PartyRole.Carrier).getPartyINTTRACompanyId();
+        if (!resolvedCarrierId.equals(validationContext.getBooking().calcCarrier().getPartyINTTRACompanyId())) {
+            isCarrierMatch = false;
+        }
+
+        if (!resolvedCarrierId.equals(validationContext.getBooking().getDetails().get(0).getCarrierId())) {
+            isCarrierMatch = false;
+        }
+
+        if (!isCarrierMatch) {
+            errors.add(ValidationError.builder(messages, ERROR_200118)
+                    .name(contract.getCarrier().getPartyName())
+                    .invalidFieldName(validationContext.getBooking().calcCarrier().getPartyName())
+                    .build());
+        }
+
         return errors;
     }
 }
