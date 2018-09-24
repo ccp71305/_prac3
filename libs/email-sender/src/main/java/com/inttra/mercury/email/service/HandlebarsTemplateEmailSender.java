@@ -100,7 +100,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
                     address.validate();
                     return true;
                 } catch (UnsupportedEncodingException | AddressException ex) {
-                    log.error("Filter invalid email address: {}", e);
+                    log.error("Filter invalid email address: {}, reason: {}", e, ex.getMessage());
                 }
                 return false;
             })
