@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -184,12 +185,30 @@ public class BookingLocator {
                         if (active.size() == 1) {
                             return active.get(0);
                         } else {
-                            // 221001: For Bookings, Shipment ID must be Unique among all Active bookings for the booking
-                            // Submitter company.
-                            throw new ResolutionException("221006", messages.resolveMessage("221006",
-                                    MessageSupport.newELContext("bookingState", input.getBookingStateValue().getEmailTitle(),
-                                            "bookingState1", input.getBookingStateValue().getDisplayCode(),
-                                            "shipmentId", shipmentId)), input, null);
+                            // 221006: For Bookings, if Shipment ID is not Unique among all Active bookings for the booking
+                            // Submitter company, OCBN or INTTRA Ref# must be provided
+                            if (StringUtils.isBlank(input.getCarrierReferenceNumber())) {
+                                throw new ResolutionException("221006", messages.resolveMessage("221006",
+                                        MessageSupport.newELContext("bookingState", input.getBookingStateValue().getEmailTitle(),
+                                                "bookingState1", input.getBookingStateValue().getDisplayCode(),
+                                                "shipmentId", shipmentId)), input, null);
+                            }
+                            else{
+                                List<Booking> activeFiltered = active.stream()
+                                        .filter(x -> x.getCarrierReferenceNumber().equals(input.getCarrierReferenceNumber()))
+                                        .collect(Collectors.toList());
+
+                                if(activeFiltered.size() == 1){
+                                    return activeFiltered.get(0);
+                                }
+                                else{
+                                    throw new ResolutionException("221103", messages.resolveMessage("221103",
+                                            MessageSupport.newELContext("bookingState", input.getBookingStateValue().getEmailTitle(),
+                                                    "bookingNumber", input.getCarrierReferenceNumber(),
+                                                    "shipmentId", shipmentId)), input, null);
+
+                                }
+                            }
                         }
                     }
                 }
