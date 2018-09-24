@@ -1,13 +1,5 @@
 package com.inttra.mercury.booking.inbound;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.testng.Assert.fail;
-
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -29,21 +21,25 @@ import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import lombok.extern.slf4j.Slf4j;
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
-
-import lombok.extern.slf4j.Slf4j;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+import static org.testng.Assert.fail;
 
 /**
  *
@@ -80,7 +76,7 @@ public class BookingProcessorTaskTest {
     }
 
     @Test
-    public void testValidRequest() {
+    public void testValidRequest() throws IOException {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
@@ -96,7 +92,7 @@ public class BookingProcessorTaskTest {
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.request(any(), eq(contract), eq(Channel.EDI), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
         Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
@@ -113,7 +109,7 @@ public class BookingProcessorTaskTest {
     }
 
     @Test
-    public void testValidConfirm() {
+    public void testValidConfirm() throws IOException {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
@@ -132,7 +128,7 @@ public class BookingProcessorTaskTest {
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
@@ -147,7 +143,7 @@ public class BookingProcessorTaskTest {
     }
 
     @Test
-    public void testValidPending() {
+    public void testValidPending() throws IOException {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
@@ -165,7 +161,7 @@ public class BookingProcessorTaskTest {
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 
@@ -180,7 +176,7 @@ public class BookingProcessorTaskTest {
     }
 
     @Test
-    public void testInvalidRequestExternalError() {
+    public void testInvalidRequestExternalError() throws IOException {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
@@ -196,7 +192,7 @@ public class BookingProcessorTaskTest {
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         BookingValidationException ex = new BookingValidationException("Error", Collections.emptyList(), contract, new EnrichedAttributes());
@@ -223,7 +219,7 @@ public class BookingProcessorTaskTest {
     }
        
     @Test
-    public void testInvalidStateTransitionExternalError() {
+    public void testInvalidStateTransitionExternalError() throws IOException {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
@@ -242,7 +238,7 @@ public class BookingProcessorTaskTest {
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(confirm));
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirm));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         StateTransitionException ex = new StateTransitionException(BookingState.ERROR_213001, "Message", confirm, enrichedAttributes);
@@ -389,8 +385,8 @@ public class BookingProcessorTaskTest {
 
         String expectedCode = TestSupport.genRandomString("CODE_");
         String expectedMessage = TestSupport.genRandomString("MESSAGE_");
-        
-        when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
+
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(confirm));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.confirm(any(), eq(confirm), any(), eq(metaData)))
         .thenThrow(new BookingNotFoundException(expectedCode, expectedMessage, confirm, null));
