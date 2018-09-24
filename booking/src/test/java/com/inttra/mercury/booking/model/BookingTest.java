@@ -1247,48 +1247,46 @@ public class BookingTest {
     	
     	// request
     	List<TransactionParty> reqParties = CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId("123").build(),
-    			TransactionParty.builder().partyINTTRACompanyId("456").build());
+    			TransactionParty.builder().partyINTTRACompanyId("B").partyRole(PartyRole.Booker.name()).build(),
+    			TransactionParty.builder().partyINTTRACompanyId("C1").partyRole(PartyRole.Carrier.name()).build());
     	BookingRequestContract req = new BookingRequestContract();
     	req.setBookingState(BookingRequestStateType.BookingRequest);
     	req.setParties(reqParties);
     	
     	// pending
     	List<TransactionParty> pendingParties = CollectionSupport.list(
-    			TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId("123").build(),
-    			TransactionParty.builder().partyINTTRACompanyId("456").build(),
-    			TransactionParty.builder().partyINTTRACompanyId("789").build());
+    			TransactionParty.builder().partyINTTRACompanyId("B").partyRole(PartyRole.Booker.name()).build(),
+    			TransactionParty.builder().partyINTTRACompanyId("C2").partyRole(PartyRole.Carrier.name()).build(),
+    			TransactionParty.builder().partyINTTRACompanyId("S").partyRole(PartyRole.Shipper.name()).build());
     	ConfirmPendingMessage pending = new ConfirmPendingMessage();
     	pending.setBookingState(BookingState.PENDING);
     	pending.setParties(pendingParties);
     	
     	// confirm
     	List<TransactionParty> confParties = CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId("123").build(),
-    			TransactionParty.builder().partyINTTRACompanyId("456").build(),
-    			TransactionParty.builder().partyINTTRACompanyId("789").build(),
-    			TransactionParty.builder().partyINTTRACompanyId("001").build());
+    			TransactionParty.builder().partyINTTRACompanyId("C3").partyRole(PartyRole.Carrier.name()).build(),
+    			TransactionParty.builder().partyINTTRACompanyId("S").partyRole(PartyRole.Booker.name()).build());
     	ConfirmPendingMessage conf = new ConfirmPendingMessage();
     	conf.setBookingState(BookingState.CONFIRM);
     	conf.setParties(confParties);
 
     	// confirm
     	List<TransactionParty> amendParties = CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId("002").build());
+    			TransactionParty.builder().partyINTTRACompanyId("C3").partyRole(PartyRole.Carrier.name()).build());
     	BookingRequestContract amend = new BookingRequestContract();
     	amend.setBookingState(BookingRequestStateType.BookingAmendment);
     	amend.setParties(amendParties);
     	
     	// cancel
     	List<TransactionParty> cancelParties = CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId("999").build());
+    			TransactionParty.builder().partyINTTRACompanyId("C3").partyRole(PartyRole.Carrier.name()).build());
     	CancelMessage cancel = new CancelMessage();
     	cancel.setParties(cancelParties);
     	
     	
     	// decline
     	List<TransactionParty> declineParties = CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId("888").build());
+    			TransactionParty.builder().partyINTTRACompanyId("C3").partyRole(PartyRole.Carrier.name()).build());
     	DeclineReplaceMessage decline = new DeclineReplaceMessage();
     	decline.setBookingState(BookingState.DECLINE);
     	decline.setParties(declineParties);
@@ -1312,13 +1310,11 @@ public class BookingTest {
     	Set<String> companyIds = booking.calcAllCompanyIdsWithAccess();
     	
     	Assert.assertNotNull(companyIds);
-    	Assert.assertEquals(companyIds.size(), 5);
-    	Assert.assertTrue(companyIds.contains("123"));
-    	Assert.assertTrue(companyIds.contains("456"));
-    	Assert.assertTrue(companyIds.contains("789"));
-    	Assert.assertTrue(companyIds.contains("001"));
-    	Assert.assertTrue(companyIds.contains("002"));
-    	
+    	Assert.assertEquals(companyIds.size(), 3);
+    	Assert.assertTrue(companyIds.contains("B"));
+    	Assert.assertTrue(companyIds.contains("S"));
+    	Assert.assertTrue(companyIds.contains("C3"));
+
     }
     
     @Test

@@ -69,8 +69,16 @@ public class Booking {
     public TransactionParty calcCarrier() {
         if (details != null && !details.isEmpty()) {
             TransactionParty carrier = null;
+
+            // Carrier can be changed up until the first confirm
+            // depends on confirm to pending or decline to pending is invalid
+            if (details.get(details.size() -1).getState() == BookingState.PENDING) {
+                return details.get(details.size() -1).getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+            }
             for (BookingDetail detail : details) {
-                if (detail.getState().isCarrierStatus() && detail.getEnrichedAttributes() != null) {
+                if (detail.getState().isCarrierStatus() &&
+                    (detail.getState() == BookingState.DECLINE || detail.getState() == BookingState.CONFIRM)
+                    && detail.getEnrichedAttributes() != null) {
                     carrier = detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
                     break;
                 }

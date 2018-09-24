@@ -56,12 +56,12 @@ public class BookingAuthorizer {
     void checkCarrierAccess(ValidationContext context, Contract contract) throws AuthorizationException {
 
         // Allow brand swap: first carrier response do not have to validate
-        boolean carrierResponseExists = context.getBooking().getDetails().stream()
-            .filter(d -> d.getPayload().getBookingStateValue().isCarrierStatus())
+        boolean confirmDeclineExists = context.getBooking().getDetails().stream()
+            .filter(d -> d.getState() == BookingState.CONFIRM || d.getState() == BookingState.DECLINE)
             .findFirst()
             .isPresent();
-        if (!carrierResponseExists) {
-            // Skip
+        if (!confirmDeclineExists) {
+            // Skip validation
             return;
         }
 
