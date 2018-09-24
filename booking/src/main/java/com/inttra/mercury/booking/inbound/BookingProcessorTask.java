@@ -1,53 +1,24 @@
 package com.inttra.mercury.booking.inbound;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.function.Consumer;
-
-import javax.inject.Named;
-import javax.validation.constraints.NotNull;
-import javax.ws.rs.core.MultivaluedHashMap;
-
+import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.BeanDescription;
-import com.fasterxml.jackson.databind.DeserializationConfig;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.inttra.mercury.booking.exceptions.AuthorizationException;
-import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
-import com.inttra.mercury.booking.exceptions.CodedException;
-import com.inttra.mercury.booking.exceptions.InternalException;
-import com.inttra.mercury.booking.exceptions.ResolutionException;
-import com.inttra.mercury.booking.exceptions.StateTransitionException;
-import com.inttra.mercury.booking.exceptions.StructuralValidationException;
-import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
-import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
-import org.apache.commons.lang3.StringUtils;
-
-import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.exceptions.*;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
+import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -57,8 +28,20 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.inject.Named;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -70,6 +53,7 @@ public class BookingProcessorTask {
     protected static final String CPD = "confirmBooking";
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
+    private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
 
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;
@@ -125,12 +109,12 @@ public class BookingProcessorTask {
                     Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
                     if (isStructuralError) {
-                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON));
+                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON), CHARSET_UTF8);
                         log.debug("ResponseString" + responseString);
-                        annotations = s3WorkspaceService.getContent(bucketName, fileName);
+                        annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
                         log.debug("Annotations" + annotations);
                     } else {
-                        responseString = s3WorkspaceService.getContent(bucketName, fileName);
+                        responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
                         log.debug("ResponseString" + responseString);
                     }
 

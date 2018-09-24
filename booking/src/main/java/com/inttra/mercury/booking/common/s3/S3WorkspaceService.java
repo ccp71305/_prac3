@@ -5,16 +5,17 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
+import com.amazonaws.util.IOUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.common.AWSUtil;
 import com.inttra.mercury.booking.externalwrapper.exception.UnrecoverableAWSException;
-import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.Charset;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -98,12 +99,23 @@ public class S3WorkspaceService implements WorkspaceService {
         }
     }
 
+    @Override
+    public String getContent(String bucket, String fileName, Charset charset) throws IOException {
+        S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));
+        return read(s3object.getObjectContent(), charset);
+    }
+
     private String read(InputStream input) {
         try (BufferedReader buffer = new BufferedReader(new InputStreamReader(input))) {
             return buffer.lines().collect(Collectors.joining("\n"));
         } catch (IOException e) {
             throw new UnableToReadS3Object("Unable to read S3 object due too unexpected I/O error", e);
         }
+    }
+
+    private String read(InputStream input, Charset charset) throws IOException {
+        byte[] byteArray = IOUtils.toByteArray(input);
+        return new String(byteArray, charset);
     }
 
 }
