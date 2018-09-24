@@ -11,10 +11,11 @@ import java.util.List;
  */
 public interface NetworkParticipantMapper {
 
-    @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status, " +
+    @Select({"select n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status, " +
             "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.Id = #{id}"})
     @Results(id = "NetworkParticipantResult", value = {
             @Result(column = "Id", property = "id", id = true),
+            @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
             @Result(column = "globalId", property = "globalId"),
             @Result(column = "name", property = "name"),
             @Result(column = "name1", property = "name1"),
@@ -41,14 +42,15 @@ public interface NetworkParticipantMapper {
 
     List<NetworkParticipant> selectByIds(List<Integer> ids);
 
-    @Select({"select n.Id, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
+    @Select({"select n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
           "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active' and n.registered = 1"})
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAllActiveParticipants();
 
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
-    List<NetworkParticipant> search(@Param("globalId") final String globalId,
+    List<NetworkParticipant> search(@Param("inttraCompanyId") final Integer inttraCompanyId,
+                                    @Param("globalId") final String globalId,
                                     @Param("name") final String name,
                                     @Param("status") final String status,
                                     @Param("identifiers") final List<Identifier<NetworkParticipantIdentifierType>> identifiers,
@@ -97,8 +99,8 @@ public interface NetworkParticipantMapper {
     NetworkFunction getFunction(int id);
 
     @Insert({"INSERT INTO NetworkParticipant",
-            "(Id, globalId, name, name1, name2, registered, headquarter, globalParentId, status, createdBy, lastModifiedBy) ",
-    "VALUES (null, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{headquarter}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
+            "(Id, inttraCompanyId, globalId, name, name1, name2, registered, headquarter, globalParentId, status, createdBy, lastModifiedBy) ",
+    "VALUES (null, #{inttraCompanyId}, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{headquarter}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 

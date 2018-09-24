@@ -15,7 +15,8 @@ public class NetworkParticipantSQLBuilder {
 
     public static final String WILDCARD = "%";
 
-    public String buildNetworkParticipantQuery(@Param("globalId") final String globalId,
+    public String buildNetworkParticipantQuery(@Param("inttraCompanyId") final Integer inttraCompanyId,
+                                               @Param("globalId") final String globalId,
                                                @Param("name") final String name,
                                                @Param("status") final String status,
                                                @Param("identifiers") final List<Identifier> identifiers,
@@ -25,8 +26,12 @@ public class NetworkParticipantSQLBuilder {
 
         return new SQL() {
             {
-                SELECT("Id, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
+                SELECT("Id, inttraCompanyId, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
                         "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("NetworkParticipant n");
+
+                if ((inttraCompanyId != null) && (!inttraCompanyId.equals(0))) {
+                    WHERE("n.inttraCompanyId = #{inttraCompanyId}");
+                }
 
                 if (!Strings.isNullOrEmpty(globalId)) {
                     WHERE("n.globalId = #{globalId}");

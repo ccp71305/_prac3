@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -87,6 +88,13 @@ public class NetworkParticipantResource {
         if ( (networkParticipant.isRegistered()) && (!(context.isUserInRole("NETWORK_ADMIN"))) ) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        networkParticipant.setCreatedBy(inttraPrincipal.getId());
+        networkParticipant.setCreatedDateUtc(new Date());
+        networkParticipant.setLastModifiedDateUtc(new Date());
+        networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
+
         return networkParticipantService.addNetworkParticipant(networkParticipant);
     }
 
@@ -98,6 +106,11 @@ public class NetworkParticipantResource {
             if ( (networkParticipant.isRegistered()) && (!(context.isUserInRole("NETWORK_ADMIN"))) ) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
+
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            networkParticipant.setLastModifiedDateUtc(new Date());
+            networkParticipant.setLastModifiedBy(inttraPrincipal.getId());
+
             return networkParticipantService.upsertNetworkParticipant(networkParticipant);
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);

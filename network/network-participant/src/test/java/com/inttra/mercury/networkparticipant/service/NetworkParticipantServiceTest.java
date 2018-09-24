@@ -37,18 +37,18 @@ public class NetworkParticipantServiceTest {
 
     @Test
     public void shouldSearchByInttraCompanyId() throws ClientNotFoundException {
-        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), anyBoolean()))
+        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .willReturn(Collections.singletonList(new NetworkParticipant()));
 
         networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID);
-        verify(networkParticipantDao, only()).getNetworkParticipant(
+        verify(networkParticipantDao, only()).getNetworkParticipant(any(),
                 any(), any(), any(), npCaptor.capture(), any(), any(), anyBoolean());
         assertIdentifier(npCaptor.getValue());
     }
 
     @Test
     public void shouldReturnOptionalIfNotFound() {
-        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), anyBoolean()))
+        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .willReturn(Collections.emptyList());
 
         assertThat(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).isNotPresent();

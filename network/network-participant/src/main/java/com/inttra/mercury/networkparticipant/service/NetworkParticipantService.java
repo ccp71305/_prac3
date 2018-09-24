@@ -38,7 +38,7 @@ public class NetworkParticipantService {
         identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
         identifier.setValue(String.valueOf(inttraCompanyId));
 
-        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(null,null, null,
+        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(null,null,null, null,
                 Collections.singletonList(identifier), null, null, true);
         if (CollectionUtils.isNullOrEmpty(results)) {
             return Optional.empty();
@@ -65,6 +65,22 @@ public class NetworkParticipantService {
         if (Strings.isNullOrEmpty(participant.getStatus())) {
             participant.setStatus(STATUS_ACTIVE);
         }
+
+        Optional<Identifier<NetworkParticipantIdentifierType>> companyIdentifier =
+                participant.getIdentifier().stream().filter(identifier -> "inttraCompanyId".equals(identifier.getType().name())).findFirst();
+
+        if (companyIdentifier.isPresent()) {
+            if(participant.getInttraCompanyId() == null || participant.getInttraCompanyId().equals(0)) {
+                participant.setInttraCompanyId(Integer.parseInt(companyIdentifier.get().getValue()));
+            } else {
+                if (!participant.getInttraCompanyId().equals(Integer.parseInt(companyIdentifier.get().getValue()))) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
+            }
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
         return networkParticipantDao.addNetworkParticipant(participant);
     }
 
@@ -73,13 +89,6 @@ public class NetworkParticipantService {
                                                              String networkFunctionCode, Integer globalParentId,
                                                              boolean includeUnregistered) {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
-
-        if (!Strings.isNullOrEmpty(inttraCompanyId)) {
-            Identifier<NetworkParticipantIdentifierType> identifier1 = new Identifier<>();
-            identifier1.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-            identifier1.setValue(inttraCompanyId);
-            identifiers.add(identifier1);
-        }
 
         if (!Strings.isNullOrEmpty(carrierId)) {
             Identifier<NetworkParticipantIdentifierType> identifier2 = new Identifier<>();
@@ -110,12 +119,13 @@ public class NetworkParticipantService {
             status = STATUS_ACTIVE;
         }
 
-        return networkParticipantDao.getNetworkParticipant(globalId, name, status, identifiers,
-                networkFunctions, globalParentId, includeUnregistered);
-    }
+        Integer inttraCompany = null;
+        if (!Strings.isNullOrEmpty(inttraCompanyId)) {
+            inttraCompany = Integer.parseInt(inttraCompanyId);
+        }
 
-    public List<NetworkParticipant> getAllActiveNetworkParticipants() {
-        return networkParticipantDao.getAllActiveNetworkParticipants();
+        return networkParticipantDao.getNetworkParticipant(inttraCompany, globalId, name, status, identifiers,
+                networkFunctions, globalParentId, includeUnregistered);
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
@@ -125,7 +135,6 @@ public class NetworkParticipantService {
     public static int getGlobalParentId(NetworkParticipant participant) {
         return participant.getGlobalParentId() == null ? participant.getId() : participant.getGlobalParentId();
     }
-
 
     public void deleteNetworkParticipant(int id) {
         networkParticipantDao.deleteNetworkParticipant(id);

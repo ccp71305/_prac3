@@ -46,9 +46,9 @@ public class ConnectionsDaoTest {
             ServiceName.NETWORK_PARTICIPANT
     );
 
-    private static final NetworkParticipant globalParticipant = createNetworkParticipant(GLOBAL_NP_NAME);
-    private static final NetworkParticipant otherParticipant = createNetworkParticipant(OTHER_NP_NAME);
-    private static final NetworkParticipant customer = createNetworkParticipant(CUSTOMER_NP_NAME);
+    private static final NetworkParticipant globalParticipant = createNetworkParticipant(GLOBAL_NP_NAME, 123458);
+    private static final NetworkParticipant otherParticipant = createNetworkParticipant(OTHER_NP_NAME, 123450);
+    private static final NetworkParticipant customer = createNetworkParticipant(CUSTOMER_NP_NAME, 123490);
 
     private static ConnectionsMapper connectionsMapper;
     private static NetworkParticipantMapper npMapper;
@@ -76,9 +76,10 @@ public class ConnectionsDaoTest {
         connectionsDao = new ConnectionsDao(connectionsMapper);
     }
 
-    private static NetworkParticipant createNetworkParticipant(final String name) {
-        final NetworkParticipant networkParticipant = new NetworkParticipant();
+    private static NetworkParticipant createNetworkParticipant(final String name, final Integer inttraCompanyId) {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setName(name);
+        networkParticipant.setInttraCompanyId(inttraCompanyId);
         return networkParticipant;
     }
 
@@ -193,7 +194,7 @@ public class ConnectionsDaoTest {
 
         customer.setHeadquarter(true);
         npMapper.update(customer);
-        NetworkParticipant branchCustomer = createNetworkParticipant("Branch Customer");
+        NetworkParticipant branchCustomer = createNetworkParticipant("Branch Customer", 124567);
         branchCustomer.setGlobalParentId(customer.getId());
         npMapper.insert(branchCustomer);
 
