@@ -103,12 +103,15 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
 
+        int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
+        Duration shutdownTime = Duration.seconds(8 * noprocessors);
         SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
         ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
                 .minThreads(3)
                 .maxThreads(3)
                 .keepAliveTime(Duration.seconds(0))
                 .workQueue(processorWorkQueue)
+                .shutdownTime(shutdownTime)
                 .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                 .build();
         bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
@@ -119,12 +122,12 @@ public class BookingApplicationInjector extends AbstractModule {
         ExecutorService outboundExecutor;
         ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(256);
         if (appianWayConfig.isOutboundEnabled()) {
-            int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
             outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)
                     .maxThreads(noprocessors)
                     .keepAliveTime(Duration.seconds(0))
-                    .workQueue(new ArrayBlockingQueue<>(256))
+                    .workQueue(new ArrayBlockingQueue<>(noprocessors))
+                    .shutdownTime(shutdownTime)
                     .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                     .build();
             bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);

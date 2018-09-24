@@ -56,21 +56,20 @@ public class BookingAppLifecycleListener implements Listener {
     public void lifeCycleStopped(LifeCycle event) {
         List<LifeCycle> l = environment.lifecycle().getManagedObjects();
         l.forEach(e -> log.info("{} is stopped: {}", e, e.isStopped()));
-
-        if (outboundWorkQueue != null) {
-            log.info("Outbound queue size {}", outboundWorkQueue.size());
-        }
-        if (processorWorkQueue != null) {
-            log.info("Processor queue size {}", processorWorkQueue.size());
-        }
+        int outboundQueueSize = outboundWorkQueue == null ? 0 : outboundWorkQueue.size();
         if (outboundExecutorService.isTerminated()) {
+            log.info("Outbound queue size {}", outboundQueueSize);
             log.info("Outbound executor service is terminated successfully");
         } else {
+            log.error("Outbound queue size {}", outboundQueueSize);
             log.error("Outbound executor service shut down is not completed");
         }
+        int processorQueueSize = processorWorkQueue == null ? 0 : processorWorkQueue.size();
         if (processorExecutorService.isTerminated()) {
+            log.info("Processor queue size {}", processorQueueSize);
             log.info("Processor executor service is terminated successfully");
         } else {
+            log.error("Processor queue size {}", processorQueueSize);
             log.error("Processor executor service shut down is not completed");
         }
     }
