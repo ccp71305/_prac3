@@ -1,10 +1,10 @@
-package com.inttra.mercury.rates.commons.infrastructure.external;
+package com.inttra.mercury.rates.commons.infrastructure.external.containertype;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerTypeServiceClient;
+import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
+import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -23,6 +23,7 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MediaType;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,7 +54,7 @@ public class ContainerTypeServiceClientTest {
     @Rule
     public ExpectedException expectedEx = ExpectedException.none();
 
-    private ContainerTypeServiceClient containerClient;
+    private ContainerTypeClient containerClient;
 
     @Before
     public void setUp() {
@@ -71,21 +72,32 @@ public class ContainerTypeServiceClientTest {
     }
 
     @Test
-    public void shouldReturnNewTokenForNullOrInvalidOne() {
+    public void shouldReturnValidContainerType() {
         // given
         final ContainerType ct1 = createContainerType(1, "20G1");
         final ContainerType ct2 = createContainerType(2, "20G2");
         given(invocation.get(any(GenericType.class))).willReturn(ImmutableList.of(ct1, ct2));
 
         // when
-        final Optional<ContainerType> npOpt = containerClient.getContainerType("20G1");
+        final Optional<ContainerType> ctOpt = containerClient.getContainerType("20G1");
 
         // then
-        Assertions.assertThat(npOpt).isPresent().hasValue(ct1);
+        Assertions.assertThat(ctOpt).isPresent().hasValue(ct1);
     }
 
     @Test
-    public void getNetworkParticipantByInttraCompanyId_shouldReturnEmptyOptional() {
+    public void shouldReturnEmptyContainerType() {
+        given(invocation.get(any(GenericType.class))).willReturn(Collections.emptyList());
+
+        // when
+        final Optional<ContainerType> ctOpt = containerClient.getContainerType("20G1");
+
+        // then
+        Assertions.assertThat(ctOpt).isNotPresent();
+    }
+
+    @Test
+    public void shouldReThrowException() {
         // given
         given(invocation.get(any(GenericType.class))).willThrow(NotFoundException.class);
 
@@ -101,7 +113,7 @@ public class ContainerTypeServiceClientTest {
         return token;
     }
 
-    private ContainerType createContainerType(final int id, String typeCode) {
+    private ContainerType createContainerType(int id, String typeCode) {
         return ContainerType.builder()
                 .id(id)
                 .typeCode(typeCode)

@@ -96,30 +96,30 @@ public class MaerskBatchJob implements BatchJob {
     private String logKey(CanonicalRate canonicalRate) {
         StringBuilder stringBuilder = new StringBuilder();
         if (canonicalRate.getRateOwner() != null) {
-            stringBuilder.append(canonicalRate.getRateOwner().getGlobalParentId()).append(" - ");
+            stringBuilder.append(canonicalRate.getRateOwner().getGlobalParentId()).append("/");
         }
         if (canonicalRate.getCarrier() != null) {
-            stringBuilder.append(canonicalRate.getCarrier().getScac()).append(" - ");
+            stringBuilder.append(canonicalRate.getCarrier().getScac()).append(", ");
         }
         if (canonicalRate.getOrigin() != null) {
             stringBuilder.append(canonicalRate.getOrigin().getUnloCode()).append(" > ");
         }
         if (canonicalRate.getDestination() != null) {
-            stringBuilder.append(canonicalRate.getDestination().getUnloCode()).append(" ");
+            stringBuilder.append(canonicalRate.getDestination().getUnloCode()).append(", ");
         }
         if (canonicalRate.getEffectiveFrom() != null) {
-            stringBuilder.append(canonicalRate.getEffectiveFrom().format(FORMATTER)).append("-");
+            stringBuilder.append(canonicalRate.getEffectiveFrom().format(FORMATTER)).append(" to ");
         }
         if (canonicalRate.getEffectiveUntil() != null) {
-            stringBuilder.append(canonicalRate.getEffectiveUntil().format(FORMATTER)).append(" cost=");
+            stringBuilder.append(canonicalRate.getEffectiveUntil().format(FORMATTER)).append(" BAS=");
         }
         if (canonicalRate.getCharges() != null) {
-            stringBuilder.append(" BAS ").append(canonicalRate.getCharges().stream()
+            stringBuilder.append(canonicalRate.getCharges().stream()
                     .filter(charge -> BAS.name().equals(charge.getCode()))
                     .findFirst()
                     .map(CanonicalCharge::getCost)
                     .map(Money::getAmount)
-                    .orElse(null));
+                    .orElse(0.0));
         }
         return stringBuilder.toString();
     }

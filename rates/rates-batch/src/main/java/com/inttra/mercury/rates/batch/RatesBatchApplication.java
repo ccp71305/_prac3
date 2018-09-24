@@ -70,7 +70,7 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
     }
 
     private static List<BiFunction<? super RatesBatchApplicationConfig, Environment, Module>> getModuleGenerators() {
-        return new ArrayList<>(Collections.singletonList(RatesBatchBootstrapModule::new));
+        return Collections.singletonList(RatesBatchBootstrapModule::new);
     }
 
     private static List<Module> getGuiceModules() {

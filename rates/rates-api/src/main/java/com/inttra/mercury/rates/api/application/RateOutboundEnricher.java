@@ -8,6 +8,7 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import com.inttra.mercury.rates.commons.domain.model.Money;
+import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +40,7 @@ public class RateOutboundEnricher {
                             .amount(baseCurrencyAmount)
                             .currency(fxRatesProvider.getBaseCurrency().name())
                             .build());
-                    if ((canonicalCharge.isApplicable() && !canonicalCharge.isIncluded())
-                            || ChargeCodes.BAS.name().equals(canonicalCharge.getCode())) {
+                    if (includeInTotalPrice(canonicalCharge)) {
                         totalBaseCurrencyAmount += baseCurrencyAmount;
                     }
                 }
@@ -54,5 +54,15 @@ public class RateOutboundEnricher {
                 .amount(0)
                 .currency(fxRatesProvider.getBaseCurrency().name())
                 .build();
+    }
+
+    private boolean includeInTotalPrice(CanonicalCharge canonicalCharge) {
+        return ChargeRateBasis.CONTAINER.name().equals(canonicalCharge.getRateBasis())
+                && (notIncludedIntoBaseRate(canonicalCharge)
+                || ChargeCodes.BAS.name().equals(canonicalCharge.getCode()));
+    }
+
+    private boolean notIncludedIntoBaseRate(CanonicalCharge canonicalCharge) {
+        return canonicalCharge.isApplicable() && !canonicalCharge.isIncluded();
     }
 }

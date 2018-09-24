@@ -109,7 +109,7 @@ public class UserLegalAgreementResourceTest {
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
-        userLegalAgreementResource = new UserLegalAgreementResource(applicationConfiguration, userDao, legalAgreementDao, ptuiUserService);
+        userLegalAgreementResource = new UserLegalAgreementResource(userDao, legalAgreementDao, ptuiUserService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();

@@ -1,13 +1,15 @@
 package com.inttra.mercury.rates.commons.domain.model;
 
-public enum RateBasis {
+import lombok.Getter;
+
+@Getter
+public enum ChargeRateBasis {
     CONTAINER("Per Container"),
     DOCUMENT("Per Document");
 
-
     private final String description;
 
-    RateBasis(String description) {
+    ChargeRateBasis(String description) {
         this.description = description;
     }
 

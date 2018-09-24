@@ -53,3 +53,20 @@ dynamoDbOptions:
   tablesPrefix: [name]_inttra_dev_rates_
 
 swaggerEnabled: true
+
+cachingConfigs:
+  - name: GeographyClient
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 7200
+  - name: CountryClient
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 7200
+  - name: NPByScacClient
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 7200
+  - name: NPByCompanyIdClient
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  - name: ContainerTypeClient
+    cacheMaxSize: 20
+    invalidationTimeInSeconds: 7200

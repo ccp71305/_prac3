@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface RateRepository {
     CanonicalRate save(CanonicalRate rate);
 
+    void saveThrottled(CanonicalRate rate);
+
     List<CanonicalRate> saveBatch(List<CanonicalRate> rates);
 
     Optional<CanonicalRate> loadOne(RateOwnerContext context, String hashKey);

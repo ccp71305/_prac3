@@ -34,12 +34,12 @@ public class SavingCommandHandler implements QueueCommandHandler {
         List<CanonicalRate> overlappingRates = findOverlappingRates(canonicalRate);
         if (overlappingRates.isEmpty()) {
             canonicalRate.updateAuditLog(UpdateLogItem.from(command));
-            rateRepository.save(canonicalRate);
+            rateRepository.saveThrottled(canonicalRate);
         } else {
             List<CanonicalRate> ratesToSave = overlapHandler.handleOverlapping(canonicalRate, overlappingRates);
             ratesToSave.stream()
                     .peek(rate -> rate.updateAuditLog(UpdateLogItem.from(command)))
-                    .forEach(rateRepository::save);
+                    .forEach(rateRepository::saveThrottled);
         }
     }
 

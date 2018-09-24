@@ -73,7 +73,9 @@ public class S3ArchiveHandler {
 				DynamoDBMapper mapper = new DynamoDBMapper(null);
 				DynamoDBMapperTableModel<BookingDetail> tableModel = mapper.getTableModel(BookingDetail.class);
 				BookingDetail bookingDetail = tableModel.unconvert(keys);
-				bookingDetail.setUniqueVersionId(calcUniqueVersionId(bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
+				Long versionId = calcUniqueVersionId(bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber());
+				logger.info(String.format("versionId for this record is %d", versionId));
+				bookingDetail.setUniqueVersionId(versionId);
 				writeToS3(bookingDetail);
 			}
 		}
@@ -131,10 +133,9 @@ public class S3ArchiveHandler {
 		Booking booking = getBooking(inttraRef);
 		// use default version as zero
 		int index = 0;
-		if (booking != null) {
+		if (booking != null && booking.getDetails() != null) {
 			for (int i = booking.getDetails().size(); i > 0; i--) {
-				if (booking.getDetails() != null &&
-						booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
+				if (booking.getDetails().get(i - 1).getSequenceNumber().equals(sequenceNumber)) {
 					index = i;
 					break;
 				}

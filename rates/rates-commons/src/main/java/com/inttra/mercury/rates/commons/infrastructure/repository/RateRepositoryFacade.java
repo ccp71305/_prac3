@@ -14,16 +14,23 @@ import java.util.Optional;
 public class RateRepositoryFacade implements RateRepository {
     private final RateSaver rateSaver;
     private final BatchRateSaver batchRateSaver;
+    private final ThrottledRateSaver throttledRateSaver;
     private final RateReader rateReader;
     private final UnexpiredRateFinder unexpiredRateFinder;
 
     @Inject
-    public RateRepositoryFacade(RateSaver rateSaver, BatchRateSaver batchRateSaver,
+    public RateRepositoryFacade(RateSaver rateSaver, BatchRateSaver batchRateSaver, ThrottledRateSaver throttledRateSaver,
                                 RateReader rateReader, UnexpiredRateFinder unexpiredRateFinder) {
         this.rateSaver = rateSaver;
         this.batchRateSaver = batchRateSaver;
+        this.throttledRateSaver = throttledRateSaver;
         this.rateReader = rateReader;
         this.unexpiredRateFinder = unexpiredRateFinder;
+    }
+
+    @Override
+    public void saveThrottled(CanonicalRate rate) {
+        throttledRateSaver.save(rate);
     }
 
     @Override

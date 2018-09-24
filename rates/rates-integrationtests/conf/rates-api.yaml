@@ -79,6 +79,23 @@ dynamoDbOptions:
   serviceEndpoint: http://localhost:100005 # to be overridden
   signingRegion: http://localhost:100006 # to be overridden
 
+cachingConfigs:
+  - name: GeographyClient
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 7200
+  - name: CountryClient
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 7200
+  - name: NPByScacClient
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 7200
+  - name: NPByCompanyIdClient
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  - name: ContainerTypeClient
+    cacheMaxSize: 20
+    invalidationTimeInSeconds: 7200
+    
 testingPurposeConfig:
   clockTime: 2018-08-06T10:15:30.001Z
   useIntegerIdGenerator: true

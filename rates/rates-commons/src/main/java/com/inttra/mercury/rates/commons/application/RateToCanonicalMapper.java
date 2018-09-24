@@ -3,10 +3,12 @@ package com.inttra.mercury.rates.commons.application;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.api.v1.CommodityCategoryType;
 import com.inttra.mercury.rates.commons.api.v1.Rate;
+import com.inttra.mercury.rates.commons.api.v1.RateBasis;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
+import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Customer;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
@@ -56,7 +58,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                     .build();
             canonicalRate.setDestination(destination);
         }
-        
+
         if (rate.getPortOfTransshipment() != null) {
             List<CanonicalLocation> transhipments = rate.getPortOfTransshipment().stream()
                     .filter(Objects::nonNull)
@@ -107,11 +109,22 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                                 .amount(charge.getCost())
                                 .currency(asString(charge.getCurrencyCode()))
                                 .build())
-                        .rateBasis(asString(charge.getRateBasis()))
+                        .rateBasis(mapToCanonical(charge.getRateBasis()))
                         .isApplicable(charge.isIsApplicable())
                         .isIncluded(charge.isIsIncluded())
                         .build())
                 .collect(Collectors.toList());
+    }
+
+    private String mapToCanonical(RateBasis rateBasis) {
+        switch (rateBasis) {
+            case PER_DOCUMENT:
+                return ChargeRateBasis.DOCUMENT.name();
+            case PER_CONTAINER:
+                return ChargeRateBasis.CONTAINER.name();
+            default:
+                return null;
+        }
     }
 
     private static String asString(Enum<?> enm) {

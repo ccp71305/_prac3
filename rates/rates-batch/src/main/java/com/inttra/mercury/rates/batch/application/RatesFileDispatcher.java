@@ -65,11 +65,11 @@ public class RatesFileDispatcher implements MessagesHandler {
             }
             FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
             ratesFileProcessor.process(fileStorageItem, spy);
+            spy.obtainInfoData("File processing finished.");
 
             SpyReportMeta spyReportMeta = spyWriter.writeData(spy);
             txTracking.success(startRunEvent, metaData, spyReportMeta.getReportPath());
 
-            spy.obtainDebugData("Sending acknowledge to queue");
             queue.ack(message.getReceiptHandle());
         } catch (Exception ex) {
             spy.obtainErrorData("Error while processing message " + message, ex);

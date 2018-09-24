@@ -75,7 +75,7 @@ class XmlRatesApiBBTest {
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </cost>
-                    <rateBasis>PER_CONTAINER</rateBasis>
+                    <rateBasis>CONTAINER</rateBasis>
                     <baseCurrencyCost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
@@ -91,7 +91,7 @@ class XmlRatesApiBBTest {
                         <amount>320.0</amount>
                         <currency>EUR</currency>
                     </cost>
-                    <rateBasis>PER_CONTAINER</rateBasis>
+                    <rateBasis>CONTAINER</rateBasis>
                     <baseCurrencyCost>
                         <amount>374.381377024</amount>
                         <currency>USD</currency>

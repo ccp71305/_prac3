@@ -1,8 +1,8 @@
 serviceDefinitions:
   - name: auth
     uri: https://api.inttra.com
-    clientId: /inttra2/prod/oceanschedules/mercuryservices/authclientid
-    clientSecret: /inttra2/prod/oceanschedules/mercuryservices/authclientsecret
+    clientId: /inttra2/prod/oceanschedules/admin/authclientid
+    clientSecret: /inttra2/prod/oceanschedules/admin/authclientsecret
   - name: network-participant
     uri: https://api.inttra.com
   - name: network-participants

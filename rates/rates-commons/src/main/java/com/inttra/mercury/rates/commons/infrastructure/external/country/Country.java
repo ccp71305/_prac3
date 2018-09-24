@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.commons.infrastructure.external.countryidentifier;
+package com.inttra.mercury.rates.commons.infrastructure.external.country;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

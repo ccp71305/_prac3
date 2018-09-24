@@ -10,7 +10,6 @@ import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipa
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.GenericType;
@@ -18,6 +17,8 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Optional;
+
+import static com.google.common.collect.Iterables.getFirst;
 
 @Slf4j
 @Singleton
@@ -48,16 +49,9 @@ public class NetworkParticipantByCompanyIdServiceClient implements NetworkPartic
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
-        try {
-            final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
-            });
-            if (networkParticipants != null && !networkParticipants.isEmpty()) {
-                return Optional.of(networkParticipants.get(0));
-            }
-            return Optional.empty();
-        } catch (NotFoundException ex) {
-            log.error("Cannot get networkParticipant with inttraCompanyId: " + inttraCompanyId, ex);
-            return Optional.empty();
-        }
+        final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
+        });
+
+        return Optional.ofNullable(getFirst(networkParticipants, null));
     }
 }

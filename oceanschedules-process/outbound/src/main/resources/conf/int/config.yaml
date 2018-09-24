@@ -18,8 +18,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: /inttra/int/oceanschedules/mercuryservices/authclientid
-    clientSecret: /inttra/int/oceanschedules/mercuryservices/authclientsecret
+    clientId: /inttra/int/oceanschedules/admin/authclientid
+    clientSecret: /inttra/int/oceanschedules/admin/authclientsecret
   - name: subscription
     uri: https://api-alpha.inttra.com/network/subscription
   - name: network-participant

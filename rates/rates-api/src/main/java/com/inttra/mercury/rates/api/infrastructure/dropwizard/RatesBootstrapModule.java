@@ -1,9 +1,14 @@
 package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 
 
+import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.google.inject.name.Names;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory;
@@ -28,8 +33,7 @@ public final class RatesBootstrapModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(RatesApplicationConfig.class).toInstance(config);
-        bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
+        bindConfigurationOptions();
         bind(Clock.class).toInstance(initClock());
         bind(UniqueIdFactory.class).to(getIdFactory());
 
@@ -37,11 +41,29 @@ public final class RatesBootstrapModule extends AbstractModule {
         if (environment != null) {
             bind(Environment.class).toInstance(environment);
             bind(ObjectMapper.class).toInstance(environment.getObjectMapper());
+            bind(MetricRegistry.class).toInstance(environment.metrics());
 
             install(MetricsInstrumentationModule.builder()
                     .withMetricRegistry(environment.metrics())
                     .build());
         }
+    }
+
+
+    private void bindConfigurationOptions() {
+        bind(RatesApplicationConfig.class).toInstance(config);
+        bind(CachingConfigsProvider.class).toInstance(config);
+        bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
+        bind(PodConfiguration.class).toInstance(podConfiguration());
+        config.getCachingConfigs().forEach(cachingConfig ->
+                bind(CachingConfig.class).annotatedWith(Names.named(cachingConfig.getName())).toInstance(cachingConfig)
+        );
+    }
+
+    private PodConfiguration podConfiguration() {
+        return PodConfiguration.builder()
+                .numberOfApplicationInstances(1)
+                .build();
     }
 
     private Clock initClock() {

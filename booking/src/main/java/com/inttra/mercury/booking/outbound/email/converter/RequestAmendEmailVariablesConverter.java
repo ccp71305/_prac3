@@ -13,7 +13,7 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,16 +72,21 @@ public class RequestAmendEmailVariablesConverter {
 
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream().filter(f -> f.getReferenceType() != null)
-                .filter(f -> f.getReferenceValue() != null)
-                .forEach(a -> {
-                    if (!vars.containsKey(a.getReferenceType().name())) {
-                        vars.put(a.getReferenceType().name(), Arrays.asList(a));
-                    } else {
-                        List<BRReference> brReferences = (List) vars.get(a.getReferenceType().name());
-                        brReferences.add(a);
-                        vars.put(a.getReferenceType().name(), brReferences);
+                .collect(Collectors.toMap(BRReference::getReferenceType, // key mapper
+                reference -> new ArrayList<BRReference>() {{ // value mapper
+                    if (org.apache.commons.lang.StringUtils.isNotEmpty(reference.getReferenceValue())) {
+                        add(reference);
                     }
-                });
+                }},
+                (r1, r2) -> {  // merge if key is same
+                    r1.addAll(r2);
+                    return r1;
+                })
+        ).forEach((referenceName, referenceValues) -> {
+            if (!referenceValues.isEmpty()) {
+                vars.put(referenceName.name(), referenceValues);
+            }
+        });
 
         vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
     }

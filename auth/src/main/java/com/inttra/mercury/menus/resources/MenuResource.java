@@ -5,6 +5,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Joiner;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
@@ -25,6 +27,7 @@ import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Singleton
 @Path("/menus")
@@ -41,6 +44,9 @@ public class MenuResource {
 
     private UserService userService;
 
+    private Cache<String, List<Menu>> menuCache;
+    private Cache<String, List<Menu>> headerCache;
+
     @Inject
     public MenuResource(AuthServiceConfig authServiceConfig, TemplateEngine templateEngine, UserService userService) {
         this.templateEngine = templateEngine;
@@ -52,6 +58,9 @@ public class MenuResource {
             ObjectMapper objectMapper = new ObjectMapper();
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
             moduleItemsResponse = objectMapper.readValue(moduleItemsResponseString, new TypeReference<List<Menu>>(){});
+
+            menuCache = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
+            headerCache = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
         } catch (IOException | TemplateException e) {
             e.printStackTrace();
         }
@@ -61,8 +70,21 @@ public class MenuResource {
     @Timed
     @Path("/menu-items")
     public List<Menu> getMenuItems(@Context SecurityContext securityContext) {
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+
+        String cacheKey = buildCacheKey(loggedInUser);
+        List<Menu> menu = menuCache.getIfPresent(cacheKey);
+        if (menu != null) {
+            return menu;
+        } else {
+            menu = getMenus(loggedInUser);
+            menuCache.put(cacheKey, menu);
+            return menu;
+        }
+    }
+
+    private List<Menu> getMenus(User loggedInUser) {
         try {
-            User loggedInUser = (User) securityContext.getUserPrincipal();
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
                     .environmentConfig(environmentConfig)
                     .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
@@ -83,7 +105,18 @@ public class MenuResource {
     @Path("/header-items")
     public List<Menu> getHeaderItems(@Context SecurityContext securityContext) {
         User loggedInUser = (User) securityContext.getUserPrincipal();
+        String cacheKey = buildCacheKey(loggedInUser);
+        List<Menu> header = headerCache.getIfPresent(cacheKey);
+        if (header != null) {
+            return header;
+        } else {
+            header = getHeaders(loggedInUser);
+            headerCache.put(cacheKey, header);
+            return header;
+        }
+    }
 
+    private List<Menu> getHeaders(User loggedInUser) {
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
@@ -100,7 +133,7 @@ public class MenuResource {
         try {
             String headerItemsResponseString = templateEngine.prepareheaderItemsResponseTemplate(menuConfig);
             return new ObjectMapper(new YAMLFactory()).readValue(headerItemsResponseString, new TypeReference<List<Menu>>(){});
-        } catch (IOException | TemplateException  e) {
+        } catch (IOException | TemplateException e) {
             log.error("Header template Processing Failure", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
@@ -122,4 +155,7 @@ public class MenuResource {
         return moduleItems;
     }
 
+    private String buildCacheKey(User loggedInUser) {
+        return "P" + loggedInUser.getId() + "C" + loggedInUser.getCompanyId();
+    }
 }

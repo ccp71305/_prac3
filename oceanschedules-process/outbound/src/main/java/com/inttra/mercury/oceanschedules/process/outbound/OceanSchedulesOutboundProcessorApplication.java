@@ -7,6 +7,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import java.io.File;
@@ -27,7 +28,7 @@ public class OceanSchedulesOutboundProcessorApplication {
         }
         try {
             oceanSchedulesOutboundProcessorConfiguration = loadConfig(args[0]);
-            setAuthClientIdAndAuthClientSecret(oceanSchedulesOutboundProcessorConfiguration);
+            AuthUtil.setClientIdAndClientSecret(oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions(), AuthUtil.DEFAULT_AUTH_SERVICE_NAME);
             final Injector injector = Guice.createInjector(new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration));
             Listener sqsListener = injector.getInstance(Listener.class);
             sqsListener.startup();
@@ -52,11 +53,4 @@ public class OceanSchedulesOutboundProcessorApplication {
         }
     }
 
-    private static void setAuthClientIdAndAuthClientSecret(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration) {
-        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-        String authClientId = parameterStoreLookup.lookup(oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions().get(0).getClientId());
-        String authClientSecret = parameterStoreLookup.lookup(oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions().get(0).getClientSecret());
-        oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions().get(0).setClientId(authClientId);
-        oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions().get(0).setClientSecret(authClientSecret);
-    }
 }
