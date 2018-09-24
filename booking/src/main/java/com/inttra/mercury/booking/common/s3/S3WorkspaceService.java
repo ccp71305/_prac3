@@ -100,7 +100,7 @@ public class S3WorkspaceService implements WorkspaceService {
     }
 
     @Override
-    public String getContent(String bucket, String fileName, Charset charset) {
+    public String getContent(String bucket, String fileName, Charset charset) throws IOException {
         S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));
         return read(s3object.getObjectContent(), charset);
     }
@@ -113,13 +113,9 @@ public class S3WorkspaceService implements WorkspaceService {
         }
     }
 
-    private String read(InputStream input, Charset charset) {
-        try {
-            byte[] byteArray = IOUtils.toByteArray(input);
-            return new String(byteArray, charset);
-        } catch (IOException e) {
-            throw new com.inttra.mercury.shared.workspace.UnableToReadS3Object("Unable to read S3 object due to unexpected I/O error", e);
-        }
+    private String read(InputStream input, Charset charset) throws IOException {
+        byte[] byteArray = IOUtils.toByteArray(input);
+        return new String(byteArray, charset);
     }
 
 }
