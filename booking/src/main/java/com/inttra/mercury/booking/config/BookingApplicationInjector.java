@@ -120,13 +120,13 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
         ExecutorService outboundExecutor;
-        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(256);
+        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(noprocessors);
         if (appianWayConfig.isOutboundEnabled()) {
             outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)
                     .maxThreads(noprocessors)
                     .keepAliveTime(Duration.seconds(0))
-                    .workQueue(new ArrayBlockingQueue<>(noprocessors))
+                    .workQueue(outboundWorkQueue)
                     .shutdownTime(shutdownTime)
                     .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                     .build();
