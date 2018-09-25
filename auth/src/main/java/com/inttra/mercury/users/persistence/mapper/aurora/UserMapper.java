@@ -17,7 +17,7 @@ public interface UserMapper {
             "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
             "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType " +
             "FROM `User` u " +
-            "LEFT OUTER JOIN NetworkParticipant np on np.id = u.networkParticipantId " +
+            "JOIN NetworkParticipant np on np.id = u.networkParticipantId " +
             "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = np.inttraCompanyId ";
 
@@ -51,7 +51,7 @@ public interface UserMapper {
     UserRole getUserRole(int userId, String role);
 
     @Select("SELECT ur.userId, ur.inttraCompanyId, ur.role, r.description, r.category, 'new' as type, ur.effectiveStartDt as effectiveStartDateUtc, ur.effectiveEndDt as effectiveEndDateUtc, ur.lastModifiedBy, ur.lastModifiedDt as lastModifiedDateUtc " +
-            "FROM UserRole ur LEFT OUTER JOIN Role r on r.role = ur.role where userId = #{userId}")
+            "FROM UserRole ur JOIN Role r on r.role = ur.role where userId = #{userId}")
     @ResultMap("UserRoleResult")
     List<UserRole> getUserRoles(UserCompany userCompany);
 
@@ -100,7 +100,7 @@ public interface UserMapper {
 
     @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
             "FROM UserCompany uc " +
-            "LEFT OUTER JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
@@ -111,9 +111,9 @@ public interface UserMapper {
     @Delete("Delete from UserCompany where userId = #{userId} and inttraCompanyId = #{companyId}")
     void deleteUserCompany(User user);
 
-    @Select("SELECT module FROM Network.ParticipantModuleMigration where networkParticipantId = " +
-            "(SELECT networkParticipantId from NetworkParticipant where inttraCompanyId = #{inttraCompanyId}) " +
-            "and migratedDate <= CURRENT_TIMESTAMP")
+    @Select("SELECT pmm.module FROM Network.ParticipantModuleMigration pmm " +
+            "JOIN NetworkParticipant np on np.Id = pmm.networkParticipantId " +
+            "where np.inttraCompanyId = #{inttraCompanyId} and pmm.migratedDate <= CURRENT_TIMESTAMP")
     List<String> getMigratedModulesForCompany(Integer inttraCompanyId);
 
     @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy from UserOfacStatus")
@@ -164,7 +164,9 @@ public interface UserMapper {
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where module in #{modules}")
     List<UserRole> getAllRolesForModules(String modules);
 
-    @Select("select functionCode from NetworkFunction where networkParticipantId = (select Id from NetworkParticipant where inttraCompanyId=#{inttraCompanyId})")
+    @Select("select nf.functionCode from NetworkFunction nf " +
+            "JOIN NetworkParticipant np on np.Id = nf.networkParticipantId " +
+            "where np.inttraCompanyId = #{inttraCompanyId}")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);
 
     @Update("Update Network.User set lastLogin = #{lastLogin} where login = #{loginName}")
