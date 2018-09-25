@@ -1,29 +1,26 @@
 package com.inttra.mercury.booking.lambda;
 
-import java.util.Date;
-import java.util.function.Function;
-
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.dynamodb.DynamoSupport;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
-import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
-import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dynamodb.DynamoSupport;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.JsonSupport;
+
+import java.util.Date;
+import java.util.function.Function;
+
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ch.qos.logback.classic.Level;
 
@@ -102,17 +99,6 @@ public class HandlerSupport {
 		return JsonSupport.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
 	}
 	
-	/**
-	 * Extract the original JSON from the stored payload property of a DynamoDB record
-	 * using the supplied ObjectMapper to parse the data.
-	 */
-	static String extractPayload(ObjectMapper objectMapper, DynamodbStreamRecord dynamoDbRecord) {
-		String rawPayload = dynamoDbRecord.getDynamodb().getNewImage().get("payload").getS();
-		Contract parsedPayload = new ContractTypeConverter().unconvert(rawPayload);
-		String convertedPayload = JsonSupport.toJson(objectMapper, parsedPayload);
-		return convertedPayload;
-	}
-
 	public static BookingDetailDao newBookingDetailDao() {
 		String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
 		if (!StringUtils.isBlank(dynamoDbEnvironment)) {

@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking.lambda;
 
 import com.amazonaws.ClientConfiguration;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
@@ -69,14 +67,20 @@ public class S3ArchiveHandler {
 			SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(objectMapper, sns);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
-				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getNewImage();
-				DynamoDBMapper mapper = new DynamoDBMapper(null);
-				DynamoDBMapperTableModel<BookingDetail> tableModel = mapper.getTableModel(BookingDetail.class);
-				BookingDetail bookingDetail = tableModel.unconvert(keys);
-				Long versionId = calcUniqueVersionId(bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber());
-				logger.info(String.format("versionId for this record is %d", versionId));
-				bookingDetail.setUniqueVersionId(versionId);
-				writeToS3(bookingDetail);
+				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
+				String bookingId = keys.get("bookingId").getS();
+				String sequenceNumber = keys.get("sequenceNumber").getS();
+				Booking booking = getBooking(bookingId);
+				BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
+				if (bookingDetail != null) {
+					Long versionId = calcUniqueVersionId(booking, sequenceNumber);
+					logger.info(String.format("versionId for this record is %d", versionId));
+					bookingDetail.setUniqueVersionId(versionId);
+					writeToS3(bookingDetail);
+				}
+				else {
+					throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
+				}
 			}
 		}
 		return true;
@@ -119,18 +123,17 @@ public class S3ArchiveHandler {
 				sequenceNumber);
 	}
 
-	Booking getBooking(String inttraRef) {
-		List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraRef);
+	Booking getBooking(String bookingId) {
+		List<BookingDetail> details = bookingDetailDao.findByBookingId(bookingId);
 		if (details != null && !details.isEmpty()) {
 			return new Booking(details);
 		}
 		else {
-			throw new IllegalArgumentException(String.format("Can't find details for booking %s", inttraRef));
+			throw new IllegalArgumentException(String.format("Can't find booking %s", bookingId));
 		}
 	}
 
-	public Long calcUniqueVersionId(String inttraRef, String sequenceNumber) {
-		Booking booking = getBooking(inttraRef);
+	public Long calcUniqueVersionId(Booking booking, String sequenceNumber) {
 		// use default version as zero
 		int index = 0;
 		if (booking != null && booking.getDetails() != null) {
@@ -141,6 +144,6 @@ public class S3ArchiveHandler {
 				}
 			}
 		}
-		return Long.valueOf(String.format("%s%03d", inttraRef, index));
+		return Long.valueOf(String.format("%s%03d", booking.getInttraReferenceNumber(), index));
 	}
 }
