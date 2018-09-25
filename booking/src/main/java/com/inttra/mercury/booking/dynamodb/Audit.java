@@ -42,12 +42,16 @@ public class Audit {
     private OffsetDateTime lastModifiedDateUtc;
 
     public Audit(InttraPrincipal actor) {
+    	this(actor, OffsetDateTime.now(Clock.systemUTC()));
+    }
+
+    public Audit(InttraPrincipal actor, OffsetDateTime createdDateUtc) {
     	setCreatedById(actor.getId());
     	setCreatedByType(actor.getPrincipalType());
     	setCreatedBy(actor.getName());
     	setCreatedByFullName(actor.calcFullName());
     	setCreatedByChannel(actor.getChannel());
-    	setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+    	setCreatedDateUtc(createdDateUtc);
     }
     
 }
