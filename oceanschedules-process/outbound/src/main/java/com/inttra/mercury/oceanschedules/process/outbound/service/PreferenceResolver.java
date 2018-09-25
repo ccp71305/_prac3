@@ -30,12 +30,14 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.Ocea
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXCLUDED_CARRIERS;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXPORT_DAY_OF_THE_WEEK;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXPORT_TIME_TABLE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_ARRIVAL_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_RECEIVE_DELTA_SCHEDULES;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_TRANSACTIONS_PER_FILE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.daily;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
 
 /**
  *
@@ -124,18 +126,28 @@ public class PreferenceResolver implements Serializable {
     }
 
     private boolean isRequiredProcessDay(Map<String, String> preferencesMap, String processDate) {
-        if (preferencesMap.containsKey(OSOB_EXPORT_DAY_OF_THE_WEEK.getName())) {
-            String dayOfWeekPreference = preferencesMap.get(OSOB_EXPORT_DAY_OF_THE_WEEK.getName());
-            if (daily.toString().equalsIgnoreCase(dayOfWeekPreference)) {
-                return true;
-            }
-            Boolean delta = DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName());
-            if (delta != null && delta) {
+        if (preferencesMap.containsKey(OSOB_EXPORT_TIME_TABLE.getName())) {
+            String exportTimeTable = preferencesMap.get(OSOB_EXPORT_TIME_TABLE.getName());
+            if (exportTimeTable == null) {
                 return false;
             }
-            LocalDate parsedDate = LocalDate.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
-            DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
-            return (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString()));
+            exportTimeTable = exportTimeTable.toLowerCase();
+            if (daily.toString().equals(exportTimeTable)) {
+                return true;
+            } else if (weekly.toString().equals(exportTimeTable)) {
+                Boolean delta = DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName());
+                if (delta != null && delta) {
+                    return false;
+                }
+                if (preferencesMap.containsKey(OSOB_EXPORT_DAY_OF_THE_WEEK.getName())) {
+                    String dayOfWeekPreference = preferencesMap.get(OSOB_EXPORT_DAY_OF_THE_WEEK.getName());
+                    LocalDate parsedDate = LocalDate.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
+                    DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
+                    if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
+                        return true;
+                    }
+                }
+            }
         }
         return false;
     }
