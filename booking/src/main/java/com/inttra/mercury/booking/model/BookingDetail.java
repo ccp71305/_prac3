@@ -31,7 +31,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(exclude={"enrichedAttributes"})//XXX
-@DynamoDBStream(StreamViewType.KEYS_ONLY);
+@DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class BookingDetail implements Expires, DynamoHashAndSortKey<String, String> {
 
