@@ -171,8 +171,11 @@ public class AuthResource {
                         } else {
                             user = userService.getUserById(token.getUserId());
                         }
+                        UserCompany userCompany = userService.getCompanyName(token.getSwitchCompanyId());
                         user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
                         user.setCompanyId(token.getSwitchCompanyId());
+                        user.setCompanyName(userCompany.getCompanyName());
+                        user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
                         return user;
                     }
                     default: {
