@@ -26,6 +26,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -114,9 +115,11 @@ public class RestMapper {
         if (legs == null) {
             return Collections.emptyList();
         }
-        return legs.stream().map((BookingLegModel bookingLegModel) -> {
+        List<BookingLeg> bookingLegs =  legs.stream().map((BookingLegModel bookingLegModel) -> {
             return mapLeg(bookingLegModel);
         }).filter(Objects::nonNull).collect(Collectors.toList());
+        Collections.sort(bookingLegs, Comparator.comparingInt(BookingLeg::getSequenceNumber));
+        return bookingLegs;
     }
 
     public static List<SiLeg> mapSiLegs(List<SiLegModel> legs) {
