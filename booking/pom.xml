@@ -355,8 +355,7 @@
             <groupId>com.inttra.mercury.transformer</groupId>
             <artifactId>transformer</artifactId>
             <version>1.0-SNAPSHOT</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/native-libs/transformer-1.0-SNAPSHOT.jar</systemPath>
+            <scope>test</scope>
         </dependency>
     </dependencies>
     <build>
@@ -559,12 +558,24 @@
                 </configuration>
             </plugin>
         </plugins>
+        <extensions>
+            <extension>
+                <groupId>com.github.platform-team</groupId>
+                <artifactId>aws-maven</artifactId>
+                <version>6.0.0</version>
+            </extension>
+        </extensions>
     </build>
     <repositories>
         <repository>
             <id>dynamodb-local-oregon</id>
             <name>DynamoDB Local Release Repository</name>
             <url>https://s3-us-west-2.amazonaws.com/dynamodb-local/release</url>
+        </repository>
+        <repository>
+            <id>transformer-repo</id>
+            <name>tranformer-repo</name>
+            <url>s3://inttra-deployment/AppianWay/transformer/repo</url>
         </repository>
     </repositories>
 </project>
