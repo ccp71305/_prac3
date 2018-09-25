@@ -225,7 +225,7 @@ Container Number:  20A0 (Actual)
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_Ktcq5N
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_4IrvOi8
 
       COMPANY ADDRESS
@@ -262,7 +262,7 @@ Container Number:  20A0 (Actual)
    --------------------------------------------------
    SHIP TO
       Company Pass Thru Code:  PASSTHROUGHCODE_AfWHYpWal
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_oKEjl
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_YcXlO
 
       COMPANY ADDRESS
@@ -338,7 +338,7 @@ Container Number:  20B0 (Actual)
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_gaYPPGke
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_E84XkXW
 
       COMPANY ADDRESS
@@ -375,7 +375,7 @@ Container Number:  20B0 (Actual)
    --------------------------------------------------
    SHIP FROM
       Company Pass Thru Code:  PASSTHROUGHCODE_iaIEj4
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_z5dm36Ou
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_3vl7fXvCO
 
       COMPANY ADDRESS

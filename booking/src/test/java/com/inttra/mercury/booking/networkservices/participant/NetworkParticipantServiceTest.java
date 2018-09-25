@@ -37,7 +37,7 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
         NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
 
         Optional<NetworkParticipant> networkParticipant =
-            client.getByInttraCompanyId(TestSupport.genRandomString("NOT_FOUND_"));
+            client.getByInttraCompanyId(TestSupport.genRandomNumericString(111111111,222222222));
 
         Assert.assertFalse(networkParticipant.isPresent());
     }

@@ -285,7 +285,7 @@ Container Number:  HLCU1234567 (Actual)
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_VqWGMtgFP
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_StvXI
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_I51280
 
       COMPANY ADDRESS
@@ -319,7 +319,7 @@ Container Number:  HLCU1234567 (Actual)
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
       Company Pass Thru Code:  PASSTHROUGHCODE_z31lZ1qT
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_1GOCsw
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_lNtKO
 
       COMPANY ADDRESS
@@ -383,7 +383,7 @@ Container Number:  HLCU1234568 (Actual)
    --------------------------------------------------
    SHIP TO
       Company Pass Thru Code:  PASSTHROUGHCODE_1K7GpYbb
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_FncSNbbK
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_tdDrqj
 
       COMPANY ADDRESS
@@ -417,7 +417,7 @@ Container Number:  HLCU1234568 (Actual)
    --------------------------------------------------
    SHIP FROM
       Company Pass Thru Code:  PASSTHROUGHCODE_N0NZjX8L
-      Company ID (INTTRA):  PARTYINTTRACOMPANYID_hynIug
+      Company ID (INTTRA):  11111111
       Company Name:  PARTYNAME_povhh59zR
 
       COMPANY ADDRESS
