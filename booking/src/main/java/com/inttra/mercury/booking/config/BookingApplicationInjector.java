@@ -103,15 +103,14 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
 
-        int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
-        Duration shutdownTime = Duration.seconds(8 * noprocessors);
+        int numberOfThread = Runtime.getRuntime().availableProcessors() * 4; // depends on the ratio of thread wait and thread compute
         SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
         ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
-                .minThreads(3)
-                .maxThreads(3)
+                .minThreads(numberOfThread)
+                .maxThreads(numberOfThread)
                 .keepAliveTime(Duration.seconds(0))
                 .workQueue(processorWorkQueue)
-                .shutdownTime(shutdownTime)
+                .shutdownTime(Duration.seconds(60))
                 .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                 .build();
         bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
@@ -119,12 +118,19 @@ public class BookingApplicationInjector extends AbstractModule {
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
+        // depends on what the peak is assume :
+        // (1) peak is 2 times of thread can handle
+        // (2) the peak last 60s
+        // (3) each task takes 2s
+        int queueCapacity = numberOfThread * (60 / 2);
+        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(queueCapacity);
+        // The time to clean up the queue
+        Duration shutdownTime = Duration.seconds(60);
         ExecutorService outboundExecutor;
-        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(noprocessors);
         if (appianWayConfig.isOutboundEnabled()) {
             outboundExecutor = environment.lifecycle().executorService("outbound")
-                    .minThreads(noprocessors)
-                    .maxThreads(noprocessors)
+                    .minThreads(numberOfThread)
+                    .maxThreads(numberOfThread)
                     .keepAliveTime(Duration.seconds(0))
                     .workQueue(outboundWorkQueue)
                     .shutdownTime(shutdownTime)
