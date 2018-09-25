@@ -106,8 +106,8 @@ public class BookingApplicationInjector extends AbstractModule {
         int numberOfThread = Runtime.getRuntime().availableProcessors() * 4; // depends on the ratio of thread wait and thread compute
         SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
         ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
-                .minThreads(numberOfThread)
-                .maxThreads(numberOfThread)
+                .minThreads(3)
+                .maxThreads(3)
                 .keepAliveTime(Duration.seconds(0))
                 .workQueue(processorWorkQueue)
                 .shutdownTime(Duration.seconds(60))
