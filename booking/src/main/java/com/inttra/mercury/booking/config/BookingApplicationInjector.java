@@ -119,10 +119,10 @@ public class BookingApplicationInjector extends AbstractModule {
 
         int numberOfThread = Runtime.getRuntime().availableProcessors() * 4; // depends on the ratio of thread wait and thread compute
         // Assume : (Queue capacity depends on what the peak is)
-        // (1) peak is 2 times of thread can handle
+        // (1) number of peak requests is 2 times of the number of thread
         // (2) the peak last 60s
         // (3) each task takes 2s
-        int queueCapacity = numberOfThread * (60 / 2);
+        int queueCapacity = numberOfThread * (60 / 2) * (2 -1);
         ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(queueCapacity);
         // The time to clean up the queue
         Duration shutdownTime = Duration.seconds(2 * queueCapacity / numberOfThread);
