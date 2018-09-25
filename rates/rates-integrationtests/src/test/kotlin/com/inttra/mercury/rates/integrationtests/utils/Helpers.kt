@@ -33,8 +33,8 @@ infix fun String.shouldBe(json: String) {
 
 fun awaitUntilAsserted(assertion: () -> Unit) {
     Awaitility.await()
-            .atMost(5, TimeUnit.SECONDS)
-            .pollInterval(100, TimeUnit.MILLISECONDS)
+            .atMost(10, TimeUnit.SECONDS)
+            .pollInterval(500, TimeUnit.MILLISECONDS)
             .untilAsserted(assertion)
 }
 

@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.batch.infrastructure.logging;
 
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import lombok.AllArgsConstructor;
 
 import java.time.Clock;
@@ -41,6 +42,11 @@ public class PrettifiedSpy implements Spy {
     @Override
     public List<String> getData() {
         return recruiter.getData();
+    }
+
+    @Override
+    public String formatReportItem(CanonicalRate canonicalRate) {
+        return recruiter.formatReportItem(canonicalRate);
     }
 
     private String addWithDate(String level, String message) {

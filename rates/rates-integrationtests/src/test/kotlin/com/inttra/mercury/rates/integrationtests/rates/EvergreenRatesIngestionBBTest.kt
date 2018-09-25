@@ -1,0 +1,181 @@
+package com.inttra.mercury.rates.integrationtests.rates
+
+import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
+import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
+import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
+import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
+import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
+import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import org.junit.Rule
+import org.junit.Test
+
+class EvergreenRatesIngestionBBTest {
+    @get:Rule
+    val bbRule = RatesBBRule()
+    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
+    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+
+    @Test
+    fun `should ingest maersk csv correctly`() {
+        //given
+        val fileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesXml = RatesXmlTemplates.createRates()
+        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+
+        //when
+        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, ratesXml)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+
+        //then
+        awaitUntilAsserted {
+            val rates = RatesFunctions.searchRates("BEANR", "USNYC", "2018-07-01", "2018-09-30")
+            rates.toJson() shouldBe """
+            {
+                "rates": [
+                    {
+                        "rateOwner": {
+                            "id": 119,
+                            "globalParentId": 119,
+                            "name": "INTTRA",
+                            "inttraCompanyId": 1000
+                        },
+                        "carrier": {
+                            "id": 125,
+                            "name": "MSC",
+                            "inttraCompanyId": 800541,
+                            "scac": "MSCU"
+                        },
+                        "origin": {
+                            "locationId": 211076,
+                            "unloCode": "BEANR",
+                            "countryId": 1863,
+                            "locationName": "Antwerpen",
+                            "subdivisionName": "Antwerpen",
+                            "countryName": "BELGIUM",
+                            "countryCode": "BE"
+                        },
+                        "destination": {
+                            "locationId": 304030,
+                            "unloCode": "USNYC",
+                            "countryId": 2075,
+                            "locationName": "New York",
+                            "subdivisionName": "New York",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "effectiveFrom": "2018-01-01",
+                        "effectiveUntil": "2018-12-31",
+                        "containerType": "22G0",
+                        "containerTypeDescription": "20 Standard Dry (22G0)",
+                        "serviceId": 0,
+                        "serviceName": "TA1",
+                        "moveType": "PORT_TO_PORT",
+                        "moveTypeDescription": "Port To Port",
+                        "transitTimeInDays": 21,
+                        "transshipments": [],
+                        "totalRate": {
+                            "amount": 2374.381377024,
+                            "currency": "USD"
+                        },
+                        "charges": [
+                            {
+                                "name": "Base Ocean Freight",
+                                "code": "BAS",
+                                "cost": {
+                                    "amount": 2000.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 2000.0,
+                                    "currency": "USD"
+                                },
+                                "included": false,
+                                "applicable": true
+                            },
+                            {
+                                "name": "Bunker Charge",
+                                "code": "BUC",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "EUR"
+                                },
+                                "rateBasis": "CONTAINER",
+                                "fxRate": 1.1699418032,
+                                "baseCurrencyCost": {
+                                    "amount": 374.381377024,
+                                    "currency": "USD"
+                                },
+                                "included": false,
+                                "applicable": true
+                            }
+                        ],
+                        "dangerousGoodsIndicator": false,
+                        "reeferDryUseIndicator": false,
+                        "calculationType": "FIXED",
+                        "commodityCategory": "FAK",
+                        "nacCustomer": {
+                            "name": "Siemex Solutions HQ"
+                        },
+                        "includedCommodities": [
+                            "Boats",
+                            "Clay",
+                            "Cotton"
+                        ],
+                        "excludedCommodities": [
+                            "Hazardous Fertilizers"
+                        ],
+                        "comments": "string",
+                        "audit": {
+                            "changeLog": [
+                                {
+                                    "dateTimeUtc": "2018-08-06T10:15:30",
+                                    "updateTrigger": "FILE",
+                                    "byFilename": "FORWARDING_EGLV_201909221322.xml"
+                                }
+                            ],
+                            "createdUtc": "2018-08-06T10:15:30",
+                            "lastUpdatedUtc": "2018-08-06T10:15:30"
+                        },
+                        "hashKey": "002",
+                        "searchHashKey": "119|BEANR|USNYC",
+                        "searchRangeKey": "2018-12-31",
+                        "version": 1,
+                        "amountOfTransshipments": 0
+                    }
+                ]
+            }
+            """.trimIndent()
+        }
+    }
+
+    private fun createNotification(bucket: String, fileName: String): String {
+        return """
+            {
+                "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+                "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+                "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "bucket": "$bucket",
+                "fileName": "$fileName",
+                "component": "router",
+                "exitStatus": "success",
+                "timestamp": "2018-09-10 09:59:10.33",
+                "projections": {
+                    "pickupFileName": "$fileName",
+                    "formatId": "128",
+                    "mftId": "CA2000",
+                    "s3EventCreationTime": "2018-09-10 09:59:08.94",
+                    "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+                    "contextCode": "publishRate",
+                    "integrationProfileId": "2",
+                    "fileType": "Rates_v1",
+                    "integrationProfileFormatId": "365"
+                }
+            }
+        """.trimIndent()
+    }
+}

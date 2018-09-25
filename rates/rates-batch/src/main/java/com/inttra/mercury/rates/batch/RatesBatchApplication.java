@@ -14,6 +14,7 @@ import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
 import com.inttra.mercury.rates.commons.infrastructure.external.NetworkServicesModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.commons.infrastructure.tenancy.TenancyContextModule;
+import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
 import io.dropwizard.Bundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
@@ -81,6 +82,7 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
         modules.add(new TenancyContextModule());
         modules.add(new QueuesModule());
         modules.add(new FileStorageModule());
+        modules.add(new XmlMapperModule());
         modules.add(new AppianWayIntegrationModule());
         return modules;
     }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.application.format.detection.CarrierSpecificFormat;
 import com.inttra.mercury.rates.batch.application.format.detection.FormatDetector;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
@@ -12,8 +13,9 @@ import java.util.regex.Pattern;
  * CustomerName_Carrier_Route_Commodity_ContractNumber_SequenceNumber
  */
 @Slf4j
+@Singleton
 public class MaerskCsvFormatDetector implements FormatDetector {
-    private final Pattern filenamePattern = Pattern.compile(".*_(MAEU|SAFM)_.*.csv");
+    private static final Pattern filenamePattern = Pattern.compile(".*_(MAEU|SAFM)_.*.csv");
 
     @Override
     public CarrierSpecificFormat detect(FileStorageItem fileStorageItem) {

@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Singleton
 public class S3FileStorage implements FileStorage {
-
     private final AmazonS3 s3Client;
 
     @Inject
@@ -54,6 +53,22 @@ public class S3FileStorage implements FileStorage {
             log.error("Cannot download s3 file.", e);
             if (!RetryablePredicate.isRetryable(e)) {
                 throw new RuntimeException(String.format("Unable read object: %s/%s", bucket, fileName), e);
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public String head(String bucket, String path, int sizeInBytes) {
+        try {
+            log.info("Started downloading object: {}/{}", bucket, path);
+            S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, path)
+                    .withRange(0, sizeInBytes));
+            return read(s3object.getObjectContent());
+        } catch (SdkClientException e) {
+            log.error("Cannot download s3 file.", e);
+            if (!RetryablePredicate.isRetryable(e)) {
+                throw new RuntimeException(String.format("Unable read object: %s/%s", bucket, path), e);
             }
             throw e;
         }

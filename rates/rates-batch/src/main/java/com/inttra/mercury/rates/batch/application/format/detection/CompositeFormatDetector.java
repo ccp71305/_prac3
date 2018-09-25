@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.batch.application.format.detection;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.batch.application.parsing.evergreen.EvergreenFormatDetector;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.MaerskCsvFormatDetector;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import lombok.extern.slf4j.Slf4j;
@@ -12,8 +13,9 @@ public class CompositeFormatDetector implements FormatDetector {
     private final FormatDetector[] formatDetectors;
 
     @Inject
-    public CompositeFormatDetector(MaerskCsvFormatDetector maerskCsvFormatDetector) {
-        formatDetectors = new FormatDetector[]{maerskCsvFormatDetector};
+    public CompositeFormatDetector(MaerskCsvFormatDetector maerskCsvFormatDetector,
+                                   EvergreenFormatDetector evergreenFormatDetector) {
+        formatDetectors = new FormatDetector[]{maerskCsvFormatDetector, evergreenFormatDetector};
     }
 
     @Override

@@ -10,9 +10,7 @@ import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
-import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
-import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.validation.RateDataValidated;
 import com.inttra.mercury.rates.commons.domain.validation.RatesValidator;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
@@ -20,10 +18,6 @@ import com.inttra.mercury.rates.commons.infrastructure.repository.IRateKeyFactor
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-
-import static com.inttra.mercury.rates.commons.domain.model.ChargeCodes.BAS;
 
 @Singleton
 public class MaerskBatchJob implements BatchJob {
@@ -33,8 +27,6 @@ public class MaerskBatchJob implements BatchJob {
     private final RatesValidator ratesValidator;
     private final IRateKeyFactory rateKeyFactory;
     private final Clock clock;
-
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Inject
     public MaerskBatchJob(FileStorage fileStorage, UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper,
@@ -64,7 +56,7 @@ public class MaerskBatchJob implements BatchJob {
                 if (validated.isSuccess()) {
                     canonicalRate.onRateDataValidated(validated.get());
                     canonicalRate.assignKeys(rateKeyFactory);
-                    spy.obtainInfoData("OK: " + spyReportItem(canonicalRate));
+                    spy.obtainInfoData("OK: " + spy.formatReportItem(canonicalRate));
 
                     QueueCommand.CanonicalRateSaveCommand rateSaveCommand = QueueCommand.CanonicalRateSaveCommand.builder()
                             .canonicalRate(canonicalRate)
@@ -76,51 +68,11 @@ public class MaerskBatchJob implements BatchJob {
                     ratesPersistenceQueue.put(rateSaveCommand);
                 } else {
                     canonicalRate.onRateRejected(validated.getErrors());
-                    spy.obtainErrorData("ERR: " + spyReportItem(canonicalRate));
+                    spy.obtainErrorData("ERR: " + spy.formatReportItem(canonicalRate));
                 }
             }
         } catch (Exception ex) {
             spy.obtainErrorData("Error during processing", ex);
         }
-    }
-
-    private String spyReportItem(CanonicalRate canonicalRate) {
-        List<String> rejectionReasons = canonicalRate.getRejectionReasons();
-        if (rejectionReasons != null && !rejectionReasons.isEmpty()) {
-            return logKey(canonicalRate) + ", reasons: [" + String.join(", ", rejectionReasons) + "]";
-        } else {
-            return logKey(canonicalRate);
-        }
-    }
-
-    private String logKey(CanonicalRate canonicalRate) {
-        StringBuilder stringBuilder = new StringBuilder();
-        if (canonicalRate.getRateOwner() != null) {
-            stringBuilder.append(canonicalRate.getRateOwner().getGlobalParentId()).append("/");
-        }
-        if (canonicalRate.getCarrier() != null) {
-            stringBuilder.append(canonicalRate.getCarrier().getScac()).append(", ");
-        }
-        if (canonicalRate.getOrigin() != null) {
-            stringBuilder.append(canonicalRate.getOrigin().getUnloCode()).append(" > ");
-        }
-        if (canonicalRate.getDestination() != null) {
-            stringBuilder.append(canonicalRate.getDestination().getUnloCode()).append(", ");
-        }
-        if (canonicalRate.getEffectiveFrom() != null) {
-            stringBuilder.append(canonicalRate.getEffectiveFrom().format(FORMATTER)).append(" to ");
-        }
-        if (canonicalRate.getEffectiveUntil() != null) {
-            stringBuilder.append(canonicalRate.getEffectiveUntil().format(FORMATTER)).append(" BAS=");
-        }
-        if (canonicalRate.getCharges() != null) {
-            stringBuilder.append(canonicalRate.getCharges().stream()
-                    .filter(charge -> BAS.name().equals(charge.getCode()))
-                    .findFirst()
-                    .map(CanonicalCharge::getCost)
-                    .map(Money::getAmount)
-                    .orElse(0.0));
-        }
-        return stringBuilder.toString();
     }
 }

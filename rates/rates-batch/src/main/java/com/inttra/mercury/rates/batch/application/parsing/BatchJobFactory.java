@@ -9,10 +9,12 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class BatchJobFactory {
     private final MaerskBatchJob maerskBatchJob;
+    private final EvergreenRateBatchJob evergreenRateBatchJob;
 
     @Inject
-    public BatchJobFactory(MaerskBatchJob maerskBatchJob) {
+    public BatchJobFactory(MaerskBatchJob maerskBatchJob, EvergreenRateBatchJob evergreenRateBatchJob) {
         this.maerskBatchJob = maerskBatchJob;
+        this.evergreenRateBatchJob = evergreenRateBatchJob;
     }
 
     public BatchJob newJob(CarrierSpecificFormat format) {
@@ -21,7 +23,10 @@ public class BatchJobFactory {
                 log.info("Maersk CSV format of inbound file detected.");
                 return maerskBatchJob;
             case EVERGREEN_XML:
-                log.info("Evergreen XML format of inbound file detected.");
+                log.info("Evergreen Rates XML format of inbound file detected.");
+                return evergreenRateBatchJob;
+            case EVERGREEN_ADDON_XML:
+                log.info("Evergreen Addons XML format of inbound file detected.");
                 break;
             default: {
                 log.info("Unsupported format of inbound file.");
