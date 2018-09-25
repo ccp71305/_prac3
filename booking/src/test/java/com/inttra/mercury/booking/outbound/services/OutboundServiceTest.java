@@ -1,5 +1,14 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.when;
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertNotNull;
+
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
@@ -10,14 +19,17 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -45,10 +57,15 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.util.CollectionSupport;
+
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -58,27 +75,14 @@ import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.inttra.mercury.booking.util.Json;
-import com.inttra.mercury.booking.util.MessageSupport;
-import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.validation.ValidationError;
+import javax.ws.rs.core.MultivaluedHashMap;
+
 import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.testng.annotations.BeforeTest;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.when;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
 
 public class OutboundServiceTest {
 
@@ -112,7 +116,7 @@ public class OutboundServiceTest {
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
 
 
-    @BeforeTest
+    @BeforeMethod
     private void setUp() throws  Exception {
         setUpEnrichedAttributes();
         setUpEnrichmentService();
@@ -449,4 +453,222 @@ public class OutboundServiceTest {
                 eq(internalException), eq(metadata), eq(format), eq(profile));
 
     }
+    
+    @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No subscription .*")
+    public void testProcessSubscriptionNoSuchSubscription() {
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+    	
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        
+    	Booking booking = Mockito.mock(Booking.class);
+    	
+    	MetaData metaData = Mockito.mock(MetaData.class);
+    	
+    	OutboundServiceImpl outboundService =
+    			new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+    					integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+    					subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+    	
+    	outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+    	
+    	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, booking, metaData);
+
+    }
+    
+    @Test
+    public void testProcessSubscriptionConditionsNotSatisfied() {
+    	
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        
+    	Booking booking = Mockito.mock(Booking.class);
+    	
+    	MetaData metaData = Mockito.mock(MetaData.class);
+    	
+    	Event event = Mockito.mock(Event.class);
+    	
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+    	Mockito.when(eventLogger.logStartRunEvent(Mockito.eq(metaData), Mockito.any())).thenReturn(event);
+    	
+    	Subscription subscription = Mockito.mock(Subscription.class);
+    	Mockito.when(subscriptionProvider.findByHashKey(Mockito.eq(subscriptionHashKey))).thenReturn(subscription);
+    	
+    	// subscription list is filtered and returns nothing
+    	
+    	SubscriptionConditionEvaluator subscriptionConditionEvaluator = Mockito.mock(SubscriptionConditionEvaluator.class);
+    	Mockito.when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any())).thenReturn(Collections.emptyList());
+    	
+    	OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+    	
+    	List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+
+    	Assert.assertNotNull(actionsPerformed);
+    	Assert.assertTrue(actionsPerformed.isEmpty());
+    	
+    	// verify that only the event is logged, and that the conditions were evaluated 
+    	
+    	Mockito.verify(eventLogger).logStartRunEvent(Mockito.eq(metaData), Mockito.anyString());
+    	Mockito.verify(eventLogger).logCloseRunEvent(Mockito.any(), Mockito.eq(metaData), Mockito.eq(true), Mockito.any());
+    	Mockito.verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
+    	Mockito.verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any());
+    	
+    	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, metaData, event, subscription);
+
+    }
+    
+    @Test
+    public void testProcessSubscriptionConditionsSatisfied() {
+    	
+    	String bookingId = TestSupport.genRandomString("BOOKING_");
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
+    	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
+    	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());
+    	detail0.setState(BookingState.REQUEST);
+    	detail0.setEnrichedAttributes(enrichedAttributes);
+    	detail0.setChannel(Channel.WEB);
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
+    	confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
+    	confirm.setInttraReference(inttraReferenceNumber);
+    	BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, confirm, new java.util.Date());
+    	detail1.setState(BookingState.CONFIRM);
+    	detail1.setEnrichedAttributes(enrichedAttributes);
+    	detail1.setChannel(Channel.EDI);
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	MetaData metaData = Mockito.mock(MetaData.class);
+    	
+    	Event event = Mockito.mock(Event.class);
+    	
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+    	Mockito.when(eventLogger.logStartRunEvent(Mockito.eq(metaData), Mockito.any())).thenReturn(event);
+    	
+    	Subscription subscription = new Subscription();
+    	subscription.setInttraCompanyId(Integer.parseInt(bookerID));
+    	subscription.setActions(CollectionSupport.list(
+    			new Action(ActionType.EMAIL, "stooge@test.com"),
+    			new Action(ActionType.EMAIL, "nosoup4you@test.com"), // blacklisted
+    			new Action(ActionType.EDI, "fnord")));
+
+    	Mockito.when(subscriptionProvider.findByHashKey(Mockito.eq(subscriptionHashKey))).thenReturn(subscription);
+    	
+    	SubscriptionConditionEvaluator subscriptionConditionEvaluator = Mockito.mock(SubscriptionConditionEvaluator.class);
+    	Mockito.when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any())).thenReturn(CollectionSupport.list(subscription));
+    	
+    	Mockito.when(blacklistEmailService.validate(Mockito.any())).thenReturn(CollectionSupport.list("stooge@test.com"));
+    	
+    	OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+    	
+    	List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail1, subscriptionHashKey);
+    	
+    	Assert.assertNotNull(actionsPerformed);
+    	Assert.assertEquals(actionsPerformed.size(), 2);
+    	Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EMAIL, "stooge@test.com")));
+    	Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EDI, "fnord")));
+    	
+    	// one log event for the booking, one for the subscription
+    	Mockito.verify(eventLogger, Mockito.times(2)).logStartRunEvent(Mockito.eq(metaData), Mockito.anyString());
+    	Mockito.verify(eventLogger, Mockito.times(2)).logCloseRunEvent(Mockito.any(), Mockito.eq(metaData), Mockito.eq(true), Mockito.any());
+    	
+    	Mockito.verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
+    	Mockito.verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any());
+    	
+    	Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq(bookerID));
+    	
+    	Mockito.verify(transformerService).sendToTransformer(Mockito.any(ConfirmPendingMessage.class), // will differ from confirm as it has been enriched 
+    			Mockito.eq(subscription.getEDIActions()), 
+    			Mockito.eq(metaData), Mockito.any(Event.class), Mockito.anyMap(), Mockito.eq(BookingState.CONFIRM));
+    	
+    	Mockito.verify(blacklistEmailService).validate(Mockito.eq(subscription.getEmailActions().stream().filter(x -> x.getActionType() == ActionType.EMAIL).map(x -> x.getRefId()).collect(Collectors.toSet())));
+    	
+    	Mockito.verify(outboundEmailSender).sendSuccessEmail(Mockito.any(ConfirmPendingMessage.class), // also will differ from confirm as it has been enriched 
+    			Mockito.eq(request), Mockito.eq(confirm), Mockito.eq(CollectionSupport.list("stooge@test.com")), Mockito.eq(detail1.getChannel()),
+    			Mockito.any(EmailReferences.class), Mockito.eq(detail1.getOriginalInttraReferenceNumber()), 
+    			Mockito.eq(booking.getDetails().size()));
+    	
+    	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, metaData, event);
+
+    }
+
+    @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No booking .*")
+    public void testReprocessOutboundNoSuchBooking() {
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+    	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+    	
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+    	OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+    	
+    	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
+    	
+    	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator);
+
+    }
+    
+    @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No detail .*")
+    public void testReprocessOutboundNoSuchBookingDetail() {
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+    	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
+    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("BOOKING_"), inttraReferenceNumber, request, new java.util.Date());
+    	Mockito.when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
+    	
+    	OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+    	
+    	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
+
+    	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator);
+
+    }
+    
+
 }

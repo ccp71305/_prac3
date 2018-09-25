@@ -635,11 +635,11 @@ public class Booking {
 	}
 	
 	public String calcCreatedBy() {
-		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedBy();
+		return Optional.ofNullable(CollectionSupport.firstOrNull(details, BookingDetail::getAudit)).map(Audit::getCreatedBy).orElse(null);
 	}
 	
 	public String calcCreatedByFullName() {
-		return CollectionSupport.firstOrNull(details, BookingDetail::getAudit).getCreatedByFullName();
+		return Optional.ofNullable(CollectionSupport.firstOrNull(details, BookingDetail::getAudit)).map(Audit::getCreatedByFullName).orElse(null);
 	}
 		
 	public List<LocationAdditionalInfo> calcEnrichedLocations() {

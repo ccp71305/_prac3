@@ -16,12 +16,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -40,13 +40,8 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import com.inttra.mercury.util.CollectionSupport;
 
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.inject.Singleton;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -57,6 +52,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.apache.commons.lang3.StringUtils;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j
@@ -130,32 +134,12 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Timed
     void process(Booking booking, MetaData metaData) {
-        Event event = eventLogger.logStartRunEvent(metaData, "-oubound");
+        Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
 
-        Map<String, String> tokenAccumalator = new HashMap<>();
-        tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
-        tokenAccumalator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
-        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_REF,
-                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
-        tokenAccumalator.put(EventGenerator.TOKEN_FORWARDER_REF,
-                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
-        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
-        tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
-        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
-        tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getForwarderId());
-        tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getForwarderName());
-
-        tokenAccumalator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
-        tokenAccumalator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
-
+        Map<String, String> tokenAccumalator = calcTokens(booking);
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
@@ -180,55 +164,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
-
-            log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
-
-            // Condition evaluation is performed only for Success processing.
-            subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, this::successPredicate);
-            log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
-
-            if (subscriptionList != null && !subscriptionList.isEmpty()) {
-                for (Subscription subscription : subscriptionList) {
-                    Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
-                    Map<String, String> subscriptionTokens = new HashMap<>();
-                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
-
-                    Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-
-                    Contract copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes(), booking.calcCarrier());
-                    copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
-                    List<Action> ediActions = subscription.getEDIActions();
-                    List<Action> emailActions = subscription.getEmailActions();
-
-
-                    // send to transformer if EDI Actions Exists
-                    if(ediActions.size() > 0) {
-                        subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
-                                metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
-                    }
-
-                    //Send INTTRA Accepted APERAK if subscription exists
-                    sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
-
-                    BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
-                    ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
-                    EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
-                    // send to email.
-                    Set<String> recipients = subscription.getEmailActions()
-                            .stream()
-                            .map(Action::getRefId)
-                            .collect(Collectors.toSet());
-
-                    // filterout blacklisted email
-                    List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
-
-                    outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
-                        filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
-                        booking.getDetails().size());
-                    eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
-                }
-            }
+        	processSubscriptions(subscriptionList, booking, metaData, event, detail,inputContract, channel, enrichedAttributes);
         }
 
         // send notification(Push & NotifyMe).
@@ -311,6 +247,105 @@ public class OutboundServiceImpl implements OutboundService {
             detail.getOriginalInttraReferenceNumber(), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
+
+    }
+    
+    /**
+     * Entry point for manually (re)processing outbound for a single subscription.
+     */
+    public List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
+    	Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
+    	if (subscription != null) {
+			Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
+			eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
+			return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(), booking.getChannel(), bookingDetail.getEnrichedAttributes());
+    	}
+    	else {
+    		throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
+    	}
+    }
+    
+    Map<String, String> calcTokens(Booking booking) {
+        Map<String, String> tokenAccumulator = new HashMap<>();
+        tokenAccumulator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
+        tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
+        tokenAccumulator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
+        tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
+        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_REF,
+                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
+        tokenAccumulator.put(EventGenerator.TOKEN_FORWARDER_REF,
+                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
+        tokenAccumulator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
+        tokenAccumulator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
+        tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
+        tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
+        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
+        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
+        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getForwarderId());
+        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getForwarderName());
+
+        tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
+        tokenAccumulator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
+
+        return tokenAccumulator;
+    }
+
+    List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event, BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
+        log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
+
+        // Condition evaluation is performed only for Success processing.
+        subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, this::successPredicate);
+        log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
+
+        List<Action> actionsPerformed = new ArrayList<Action>();
+        
+        if (subscriptionList != null && !subscriptionList.isEmpty()) {
+            for (Subscription subscription : subscriptionList) {
+                Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
+                Map<String, String> subscriptionTokens = new HashMap<>();
+                subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
+
+                Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+
+                Contract copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes(), booking.calcCarrier());
+                copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
+                List<Action> ediActions = subscription.getEDIActions();
+                List<Action> emailActions = subscription.getEmailActions();
+
+                // send to transformer if EDI Actions Exists
+                if(ediActions.size() > 0) {
+                    subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
+                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
+                    actionsPerformed.addAll(ediActions);
+                }
+
+                //Send INTTRA Accepted APERAK if subscription exists
+                sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
+
+                BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
+                ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
+                EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
+                // send to email.
+                Set<String> recipients = emailActions
+                        .stream()
+                        .map(Action::getRefId)
+                        .collect(Collectors.toSet());
+
+                // filterout blacklisted email
+                List<String> filteredRecipients = blacklistEmailService.validate(recipients);
+                subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+                outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
+                    filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
+                    booking.getDetails().size());
+                eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
+                
+                emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).forEach(x -> actionsPerformed.add(x));
+
+            }
+        }
+        
+        return actionsPerformed;
 
     }
 
@@ -583,4 +618,20 @@ public class OutboundServiceImpl implements OutboundService {
                     metaData, event, tokenAccumalator, aperakMessage.getBookingState());
         }
     }
+    
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey) {
+    	List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
+    	if (details != null && details.size() > 0) {
+    		BookingDetail bookingDetail = details.stream()
+    				.filter(x -> x.getSequenceNumber().equals(sequenceNumber))
+    				.findFirst()
+    				.orElseThrow(() -> new IllegalArgumentException(String.format("No detail with sequence number %s on booking %s", sequenceNumber, inttraReferenceNumber)));
+    		Booking booking = new Booking(details);
+    		return processSubscription(booking, new MetaData(), bookingDetail, subscriptionHashKey);
+    	}
+    	else {
+    		throw new IllegalArgumentException(String.format("No booking %s", inttraReferenceNumber));
+    	}
+    }
+
 }

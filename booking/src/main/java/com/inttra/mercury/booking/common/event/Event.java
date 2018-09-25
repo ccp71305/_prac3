@@ -16,7 +16,7 @@ import java.util.Map;
 @JsonDeserialize(builder = Event.Builder.class)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public final class Event implements WorkflowAware {
+public class Event implements WorkflowAware {
     private final String eventId;
     private final String runId;
     private final String runTag;

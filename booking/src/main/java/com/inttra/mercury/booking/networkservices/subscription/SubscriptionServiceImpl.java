@@ -34,10 +34,23 @@ public class SubscriptionServiceImpl {
 
     @ExternalCall
     public List<Subscription> getSubscriptions(Integer inttraCompanyId) {
-        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/" + inttraCompanyId.toString();
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId.toString()) : "");
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
 
         Optional<List<Subscription>> subscriptions = client.get(serviceUri,params,new GenericType<List<Subscription>>(){});
         return subscriptions.orElse(Collections.emptyList());
+    }
+    
+    @ExternalCall
+    public List<Subscription> getSubscriptions() {
+    	return getSubscriptions(null);
+    }
+    
+    @ExternalCall
+    public Subscription findByHashKey(String hashKey) {
+    	String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        Optional<Subscription> subscription = client.get(serviceUri, params, Subscription.class);
+        return subscription.orElse(null);
     }
 }

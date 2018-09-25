@@ -3,17 +3,21 @@ package com.inttra.mercury.booking.outbound.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import java.time.LocalDate;
+import java.util.List;
+
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -47,4 +51,18 @@ public class OutboundResource {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return outboundService.getBookingDetail(actor, inttraReference, versionnumber);
     }
+    
+	@POST
+	@Path("/reprocess/{inttraReferenceNumber}/{sequenceNumber}/{subscriptionHashKey}")
+	@RolesAllowed({"BOOKING_ADMIN"})
+	@ApiOperation(value = "Reprocess the outbound messages for indicated booking message, returning the actions that were performed")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public List<Action> reprocessOutbound(@Context SecurityContext sc, 
+			@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
+			@NotNull @NotEmpty @PathParam("sequenceNumber") String sequenceNumber,
+			@NotNull @NotEmpty @PathParam("subscriptionHashKey") String subscriptionHashKey) {
+		return outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+	}
+
+
 }
