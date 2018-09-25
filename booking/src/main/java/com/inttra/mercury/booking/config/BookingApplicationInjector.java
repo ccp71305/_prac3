@@ -103,7 +103,6 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
 
-        int numberOfThread = Runtime.getRuntime().availableProcessors() * 4; // depends on the ratio of thread wait and thread compute
         SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
         ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
                 .minThreads(3)
@@ -118,6 +117,7 @@ public class BookingApplicationInjector extends AbstractModule {
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
+        int numberOfThread = Runtime.getRuntime().availableProcessors() * 4; // depends on the ratio of thread wait and thread compute
         // Assume : (Queue capacity depends on what the peak is)
         // (1) peak is 2 times of thread can handle
         // (2) the peak last 60s
