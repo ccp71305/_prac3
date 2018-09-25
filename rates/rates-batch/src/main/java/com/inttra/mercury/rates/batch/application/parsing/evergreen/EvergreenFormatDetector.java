@@ -31,9 +31,9 @@ public class EvergreenFormatDetector implements FormatDetector {
 
     @Override
     public CarrierSpecificFormat detect(FileStorageItem fileStorageItem) {
-        String path = fileStorageItem.getOriginalFileName();
-        if (filenamePattern.matcher(path).matches()) {
-            String head = fileStorage.head(fileStorageItem.getBucket(), path, HEAD_SIZE);
+        String originalFileName = fileStorageItem.getOriginalFileName();
+        if (filenamePattern.matcher(originalFileName).matches()) {
+            String head = fileStorage.head(fileStorageItem.getBucket(), fileStorageItem.getPath(), HEAD_SIZE);
             if (head.contains(RATE_ITEM_TAG)) {
                 return CarrierSpecificFormat.EVERGREEN_XML;
             }
