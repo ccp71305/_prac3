@@ -129,7 +129,16 @@ public class UserDao {
     }
 
     public List<UserCompany> getUserCompanies(int userId) {
-        return mapper.getUserCompanies(userId);
+        List<UserCompany> userCompanies =  mapper.getUserCompanies(userId);
+        if (userCompanies != null && userCompanies.size() > 0) {
+            userCompanies.forEach(userCompany -> {
+                if (userCompany.getNetworkParticipantId() != null && userCompany.getNetworkParticipantId() != 0) {
+                    Address address = mapper.getAddress(userCompany.getNetworkParticipantId());
+                    userCompany.setAddress(address);
+                }
+            });
+        }
+        return userCompanies;
     }
 
     public void addUserCompany(UserCompany userCompany) {

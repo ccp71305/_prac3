@@ -146,7 +146,14 @@ public class UserResource {
     public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyIfInttraUser(loggedInUser);
-        userService.deleteUser(userId);
+
+        User user = userService.getUserById(userId);
+
+        if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
+            userService.deleteUser(userId);
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
     }
 
     @POST
