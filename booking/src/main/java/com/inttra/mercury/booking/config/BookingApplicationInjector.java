@@ -118,7 +118,7 @@ public class BookingApplicationInjector extends AbstractModule {
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
-        // depends on what the peak is assume :
+        // Assume : (Queue capacity depends on what the peak is)
         // (1) peak is 2 times of thread can handle
         // (2) the peak last 60s
         // (3) each task takes 2s
