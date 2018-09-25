@@ -125,7 +125,7 @@ public class BookingApplicationInjector extends AbstractModule {
         int queueCapacity = numberOfThread * (60 / 2);
         ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(queueCapacity);
         // The time to clean up the queue
-        Duration shutdownTime = Duration.seconds(60);
+        Duration shutdownTime = Duration.seconds(2 * queueCapacity / numberOfThread);
         ExecutorService outboundExecutor;
         if (appianWayConfig.isOutboundEnabled()) {
             outboundExecutor = environment.lifecycle().executorService("outbound")
