@@ -166,6 +166,10 @@ public final class TestSupport {
     	return random.nextInt((max - min) + 1) + min;
     }
     
+    public static final String genRandomNumericString(int min, int max) {
+    	return String.valueOf(genRandomInt(min, max));
+    }
+    
     public static final double genRandomDouble() {
     	return random.nextDouble();
     }

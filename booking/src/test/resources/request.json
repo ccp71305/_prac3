@@ -564,7 +564,7 @@
       "arrangement": "CarrierMerchant",
       "points": [{
         "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_Ktcq5N",
+          "partyINTTRACompanyId": "11111111",
           "partyAlias": "PARTYALIAS_gkiTtmm",
           "partyName1": "PARTYNAME_4IrvOi8",
           "dunsNumber": "DUNSNUMBER_eWIJr4x",
@@ -613,7 +613,7 @@
         ]
       }, {
         "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_oKEjl",
+          "partyINTTRACompanyId": "11111111",
           "partyAlias": "PARTYALIAS_jVYjmsQZ6",
           "partyName1": "PARTYNAME_YcXlO",
           "dunsNumber": "DUNSNUMBER_YO15Ch",
@@ -720,7 +720,7 @@
       "arrangement": "MerchantCarrier",
       "points": [{
         "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_gaYPPGke",
+          "partyINTTRACompanyId": "11111111",
           "partyAlias": "PARTYALIAS_RKK4fb",
           "partyName1": "PARTYNAME_E84XkXW",
           "dunsNumber": "DUNSNUMBER_nijUx",
@@ -773,7 +773,7 @@
         ]
       }, {
         "haulageParty": {
-          "partyINTTRACompanyId": "PARTYINTTRACOMPANYID_z5dm36Ou",
+          "partyINTTRACompanyId": "11111111",
           "partyAlias": "PARTYALIAS_X4LogFy",
           "partyName1": "PARTYNAME_3vl7fXvCO",
           "dunsNumber": "DUNSNUMBER_EpTJRYKQq",
