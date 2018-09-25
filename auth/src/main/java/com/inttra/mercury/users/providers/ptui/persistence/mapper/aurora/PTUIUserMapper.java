@@ -20,9 +20,8 @@ public interface PTUIUserMapper {
             "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.MIDDLE_NAME as middleName, np.name as companyName, LU.EMAIL_ADDRESS as emailAddress, " +
             "LU.PRIMARY_PHONE as primaryPhone, LU.MOBILE_PHONE as mobilePhone, LU.FAX as fax, LU.`POSITION` as position, " +
             "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
-            "npi.networkParticipantId as networkParticipantId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration FROM Network.LEGACY_USERS LU " +
-            "LEFT OUTER JOIN Network.Identifier npi on npi.value = LU.COMPANY_ID and npi.type = 'inttraCompanyId' " +
-            "LEFT OUTER JOIN Network.NetworkParticipant np on np.id = npi.networkParticipantId ";
+            "np.Id as networkParticipantId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration FROM Network.LEGACY_USERS LU " +
+            "JOIN Network.NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID ";
 
     @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
     List<PTUIUserDetails> getUserDetailsByLogin(String loginName);
