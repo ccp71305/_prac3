@@ -9,6 +9,7 @@ import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -33,11 +34,13 @@ public class UserOfacResource {
 
     private final UserDao persistenceLayer;
     private final UserService userService;
+    private final PTUIUserService ptuiUserService;
 
     @Inject
-    public UserOfacResource(UserService userService, UserDao persistenceLayer) {
+    public UserOfacResource(UserService userService, PTUIUserService ptuiUserService, UserDao persistenceLayer) {
         this.persistenceLayer = persistenceLayer;
         this.userService = userService;
+        this.ptuiUserService = ptuiUserService;
     }
 
     @GET
@@ -66,12 +69,9 @@ public class UserOfacResource {
         ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
         ofacStatus.setLastModifiedBy(loggedInUser.getId());
         persistenceLayer.updateUserOfacStatus(ofacStatus);
-        User user = userService.getUserById(userId);
-        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
-            userService.unsuspendUser(user.getLoginName());
-        } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
-            userService.sendActivationEmail(user);
-        }
+
+        unsuspendUser(userService.getUserById(userId));
+
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 
@@ -101,11 +101,7 @@ public class UserOfacResource {
         userService.checkOFACHit(user, loggedInUser.getId());
         user = userService.updateUser(user, user);
 
-        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
-            userService.unsuspendUser(user.getLoginName());
-        } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
-            userService.sendActivationEmail(user);
-        }
+        unsuspendUser(user);
 
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
@@ -141,6 +137,18 @@ public class UserOfacResource {
     private void verifyIfInttraUser(InttraPrincipal loggedInUser) {
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private void unsuspendUser(User user) {
+        if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+            if (user.isLegacyUser()) {
+                ptuiUserService.unsuspend(user.getLoginName());
+            } else {
+                userService.unsuspendUser(user.getLoginName());
+            }
+        } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
+            userService.sendActivationEmail(user);
         }
     }
 }

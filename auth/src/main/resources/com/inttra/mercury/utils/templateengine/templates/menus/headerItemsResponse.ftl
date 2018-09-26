@@ -73,6 +73,9 @@
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId
         itemLabel: INTTRA ID ${(inttraCompanyId)!}
+      - itemName: myAccount
+        itemLabel: My Account
+        itemLinkUrl: ${environmentConfig.myAccountPortalURL}
       - itemName: logout
         itemLabel: Logout
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/portal/login?logout=true
