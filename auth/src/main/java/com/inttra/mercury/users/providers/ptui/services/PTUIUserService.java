@@ -119,7 +119,7 @@ public class PTUIUserService {
                 .legacyUserId(ptuiUserDetails.getUserId())
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
                 .companyName(ptuiUserDetails.getCompanyName())
-                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone())
+                .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone()).fax(ptuiUserDetails.getFax())
                 .emailAddress(ptuiUserDetails.getEmailAddress())
                 .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname()).middleName(ptuiUserDetails.getMiddleName())
                 .position(ptuiUserDetails.getPosition()).department(ptuiUserDetails.getDepartment())

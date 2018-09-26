@@ -1,5 +1,8 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
@@ -14,6 +17,7 @@ import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -29,13 +33,10 @@ import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapC
 public class CarrierService {
 
     // Constants for Elasticsearch Unique Carrier List Request
-    private static final String CARRIER_SEARCH_FIELD_LABEL = "field";
-    private static final String CARRIER_SEARCH_FIELD_VALUE = "CARRIER_ID";
-    private static final String CARRIER_SEARCH_TERMS_LABEL = "terms";
-    private static final String CARRIER_SEARCH_NAME = "unique_carrier_id";
-    private static final String CARRIER_SEARCH_RESULT_SIZE_LABEL = "size";
-    private static final int CARRIER_SEARCH_RESULT_SIZE_VALUE = 0;
-    private static final String CARRIER_SEARCH_QUERY_AGGREGATE_LABEL = "aggs";
+    private static final String ES_CARRIER_LIST_AGG_QUERY = "{\"size\":0,\"aggs\":{\"unique_carrier_id\":{\"terms\":{\"field\":\"CARRIER_ID\", \"size\": 500}}}}}";
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
+            .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private static final String APISUBSCRIBED = "apiSubscribed";
     private static final String ELASTIC = "elastic";
     private static final String EDI = "EDI";
@@ -55,7 +56,7 @@ public class CarrierService {
                           NetworkParticipantClient networkParticipantClient,
                           OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
                           S3Service s3Service,
-                          OceanSchedulesConfig oceanSchedulesConfig) {
+                          OceanSchedulesConfig oceanSchedulesConfig) throws IOException {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
@@ -64,16 +65,11 @@ public class CarrierService {
         setCarrierPayloadForES();
     }
 
-    private void setCarrierPayloadForES() {
-        Map<String, Object> field = new HashMap<>();
-        field.put(CARRIER_SEARCH_FIELD_LABEL, CARRIER_SEARCH_FIELD_VALUE);
-        Map<String, Object> terms = new HashMap<>();
-        terms.put(CARRIER_SEARCH_TERMS_LABEL, field);
-        Map<String, Object> unique_carrier_id = new HashMap<>();
-        unique_carrier_id.put(CARRIER_SEARCH_NAME, terms);
-        carrierListPayloadForES.put(CARRIER_SEARCH_RESULT_SIZE_LABEL, CARRIER_SEARCH_RESULT_SIZE_VALUE);
-        carrierListPayloadForES.put(CARRIER_SEARCH_QUERY_AGGREGATE_LABEL, unique_carrier_id);
-    }
+    private void setCarrierPayloadForES() throws IOException{
+            carrierListPayloadForES.clear();
+            TypeReference<HashMap<String,Object>> typeRef = new TypeReference<HashMap<String,Object>>() {};
+            carrierListPayloadForES.putAll(OBJECT_MAPPER.readValue(ES_CARRIER_LIST_AGG_QUERY, typeRef));
+   }
 
     /**
      * Get a list of Carriers who provide Ocean Schedules data via EDI or API
@@ -81,6 +77,7 @@ public class CarrierService {
      * @return List of CarrierData objects
      */
     public List<CarrierData> getCarriers() {
+        log.debug("ES Carrier Search = {}",  carrierListPayloadForES);
         if (serviceLocator == null || networkParticipantClient == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
@@ -92,11 +89,13 @@ public class CarrierService {
         Set<String> apiSubscribedCarrierIds = new HashSet<>();
         // Get "api subscribed carrier" (carriers with external API)
         getApiSubscribedCarriers(apiSubscribedCarrierIds);
+        log.debug("apiSubscribedCarrierIds = {}", apiSubscribedCarrierIds);
         carrierMap.put(APISUBSCRIBED, apiSubscribedCarrierIds);
 
         Set<String> elasticCarrierIds = new HashSet<>();
         // Get "elastic carrier" (Distinct list from elasticsearch)
         getElasticCarriers(elasticCarrierIds);
+        log.debug("elasticCarrierIds = {}", elasticCarrierIds);
         carrierMap.put(ELASTIC, elasticCarrierIds);
 
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();

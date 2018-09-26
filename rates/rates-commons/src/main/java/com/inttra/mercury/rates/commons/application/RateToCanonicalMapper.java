@@ -117,6 +117,9 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
     }
 
     private String mapToCanonical(RateBasis rateBasis) {
+        if (rateBasis == null) {
+            return null;
+        }
         switch (rateBasis) {
             case PER_DOCUMENT:
                 return ChargeRateBasis.DOCUMENT.name();

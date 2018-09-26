@@ -70,6 +70,7 @@ public class InMemorySpy implements Spy {
         }
         if (canonicalRate.getEffectiveUntil() != null) {
             stringBuilder.append(canonicalRate.getEffectiveUntil().format(FORMATTER))
+                    .append(" ")
                     .append(canonicalRate.getContainerType())
                     .append("=");
         }
