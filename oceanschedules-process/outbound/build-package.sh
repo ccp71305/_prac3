@@ -9,7 +9,7 @@ if [[ -z $RELEASE ]]; then
   exit 1
 fi
 
-app=OS-Outbound-Processor
+app=OS-Outbound
 app_dir=oceanschedules-process/outbound
 
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
@@ -17,8 +17,5 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 # maven compile and package
 rel_name=${app}-${RELEASE}
 
-bld_dir=/tmp/${app}_tmp
-mkdir -p ${bld_dir}
-
-cp ${app_dir}/target/os-outbound-processor-1.0.jar ${bld_dir}/${rel_name}.jar
+mv ${app_dir}/target/os-outbound-processor-1.0.jar /app/${rel_name}.jar
 
