@@ -180,7 +180,10 @@ public class BookingProcessorTask {
                                 continue;
                             }
                             log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
-                            if (carrierRequest.getBookingState() != null) {
+                            //throw error if State is missing
+                            if(carrierRequest.getBookingState() == null) {
+                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
+                            }
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
                                         //Throw error for struct validations
@@ -230,7 +233,6 @@ public class BookingProcessorTask {
                                         throw new InternalException("In context: " + contextCode +
                                                 ", unrecognized message: " + responseString);
                                 }
-                            }
                             break;
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
