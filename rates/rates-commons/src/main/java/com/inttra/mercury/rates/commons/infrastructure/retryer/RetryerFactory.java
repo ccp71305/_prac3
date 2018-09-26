@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.commons.infrastructure.retryer;
 
+import com.amazonaws.SdkBaseException;
 import com.github.rholder.retry.Attempt;
 import com.github.rholder.retry.RetryListener;
 import com.github.rholder.retry.Retryer;
@@ -22,17 +23,36 @@ public final class RetryerFactory {
                 .retryIfResult(Objects::isNull)
                 .withWaitStrategy(WaitStrategies.exponentialWait(200, 2, TimeUnit.SECONDS))
                 .withStopStrategy(StopStrategies.stopAfterAttempt(3))
-                .withRetryListener(new RetryListener() {
-                    @Override
-                    public <V> void onRetry(Attempt<V> attempt) {
-                        if (attempt.getAttemptNumber() > 1) {
-                            log.info("Attempt {} with delay {}", attempt.getAttemptNumber(), attempt.getDelaySinceFirstAttempt());
-                        }
-                        if (attempt.hasException()) {
-                            log.error(errorMessage, attempt.getExceptionCause());
-                        }
-                    }
-                })
+                .withRetryListener(new LoggingListener(errorMessage))
                 .build();
+    }
+
+    public static <T> Retryer<T> sqsRetryer(String errorMessage) {
+        RetryablePredicate retryablePredicate = new RetryablePredicate();
+        return RetryerBuilder.<T>newBuilder()
+                .retryIfException((Throwable ex) ->
+                        ex instanceof SdkBaseException && retryablePredicate.test((SdkBaseException) ex))
+                .withWaitStrategy(WaitStrategies.exponentialWait(200, 2, TimeUnit.SECONDS))
+                .withStopStrategy(StopStrategies.stopAfterAttempt(5))
+                .withRetryListener(new LoggingListener(errorMessage))
+                .build();
+    }
+
+    private static class LoggingListener implements RetryListener {
+        private final String errorMessage;
+
+        LoggingListener(String errorMessage) {
+            this.errorMessage = errorMessage;
+        }
+
+        @Override
+        public <V> void onRetry(Attempt<V> attempt) {
+            if (attempt.getAttemptNumber() > 1) {
+                log.info("Attempt {} with delay {}", attempt.getAttemptNumber(), attempt.getDelaySinceFirstAttempt());
+            }
+            if (attempt.hasException()) {
+                log.error(errorMessage, attempt.getExceptionCause());
+            }
+        }
     }
 }
