@@ -135,6 +135,11 @@ public class BookingProcessorTask {
                                 continue;
                             }
 
+                            //throw error if State is missing
+                            if(customerRequest.getBookingStateValue() == null) {
+                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
+                            }
+
                             //Throw error for struct validations
                             if (isStructuralError) {
                                 throw new StructuralValidationException(responseString, annotations, customerRequest);
