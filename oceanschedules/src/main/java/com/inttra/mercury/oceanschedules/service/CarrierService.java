@@ -36,7 +36,7 @@ public class CarrierService {
     private static final String ES_CARRIER_LIST_AGG_QUERY = "{\"size\":0,\"aggs\":{\"unique_carrier_id\":{\"terms\":{\"field\":\"CARRIER_ID\", \"size\": 500}}}}}";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);    private static final String CARRIER_SEARCH_FIELD_LABEL = "field";
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     private static final String APISUBSCRIBED = "apiSubscribed";
     private static final String ELASTIC = "elastic";
     private static final String EDI = "EDI";
