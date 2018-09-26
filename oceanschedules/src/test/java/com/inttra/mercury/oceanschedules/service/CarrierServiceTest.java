@@ -13,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -44,7 +45,7 @@ public class CarrierServiceTest {
 
 
     @Before
-    public void setUp() {
+    public void setUp() throws IOException {
         oceanSchedulesConfig = new OceanSchedulesConfig();
         S3Config s3Config = new S3Config();
         s3Config.setOceanSchedulesBucket(bucket);
