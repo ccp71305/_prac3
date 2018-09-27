@@ -235,7 +235,7 @@ class MaerskIngestionBBTest {
                         "applicable": true
                     },
                     {
-                        "name": "Government and port tax Export",
+                        "name": "Government and Port Tax Export",
                         "code": "GTE",
                         "cost": {
                             "amount": 34.0,

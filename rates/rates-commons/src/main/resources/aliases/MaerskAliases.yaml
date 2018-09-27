@@ -8,59 +8,161 @@ companyNameToId:
   Rim Logistics: 970304
 
 chargeCodeToDescription:
+  ADE: Agency Documentation Fee Export
+  ADI: Agency Documentation Fee Import
+  AME: Transport Document Amendment Fee - Export
+  AMI: Transport Document Amendment Fee - Import
+  ASC: Automatic Set-point Change Service
   ASD: Algerian Stamp Destination
+  ASE: Additional Export Service
+  ASI: Additional Import Service
   ASO: Algerian Stamp Origin
+  ATC: Additional Tonnage Charge
+  BAS: Basic Ocean Freight
+  BLE: Transport Document Issuance Service-Export
+  BLI: Transport Document Issuance Service-Import
+  CAD: Change of destination – Administrative Cost
+  CAS: Star Care Reefer Service
+  CCD: Customs Clearance Destination
+  CCE: Container Cleaning Export
+  CCI: Container Cleaning Import
+  CCO: Customs Clearance Origin
+  CED: Change of destination – Extra Restows
   CFD: Congestion Fee Destination
+  CFE: CFS Export activities
+  CFI: CFS Import activities
   CFO: Congestion Fee Origin
-  DDC: Destination Dangerous Cargo Service(InlandHaulage)
+  CID: Change of Inland Destination
+  CLD: Freight Collection Destination
+  CLL: Cancellation Fee
+  CLO: Freight Collection Origin
+  CNS: Container Nomination Service
+  COD: Change of Destination Service
+  CPP: Carrier Provided Packaging
+  CSD: Container Shifting Destination
+  CSO: Container Shifting Origin
+  CTS: Cold Treatment Service
+  DCG: Destination Certificate Charge
+  DDC: Destination Dangerous Cargo Service (Inland Haulage)
   DDF: Documentation fee - Destination
+  DGS: Cooling service - Destination
   DHC: Terminal Handling Service - Destination
+  DIT: Detention in Transit Service
+  DLR: Data Download request
+  DPA: Arbitrary - Destination
+  DPS: Dry port Surcharge (only for AFLS)
   DPS: Dry port Surcharge
+  DRP: Drop Off Charge (Imports)
+  DSC: Destination Specialised Chassis
   DSE: Document Stamp Tax Export
   DSI: Document Stamp Tax Import
+  DWL: Damage Waiver Limitation
+  EBS: Emergency Bunker Fee
+  EDC: De-coupling Export
   EDI: Electronic Data Interchange fee
+  EME: Equipment Management Export
+  EMI: Equipment Management Import
   ERS: Emergency Risk Surcharge
+  ESC: Extra Seal charge
   EXP: Export Service
   FDH: Discharge Fee - Destination
+  FID: 3rd Party Fine Import
+  FIO: 3rd Party Fine Export
+  FLD: Fish Loader
   FRI: Free In Service
   FRO: Free Out Service
+  FTE: Freight Tax Service Export
+  FTI: Freight Tax Service Import
+  GPE: GPS Service Export
+  GTE: Government and Port Tax Export
+  GTI: Government and Port Tax Import
+  GWM: Manual transmission for Verified Gross Mass
+  HBL: House Transport Document Service
+  HDE: Lift On Lift Off Export
+  HDI: Lift On Lift Off Import
+  HEC: Garments on Hangers Service
+  HWE: Heavy Weight Surcharge - Export
+  HWI: Heavy Weight Surcharge - Import
+  IBC: Transfer to Bonded Warehouse Service
+  ICE: Inland Cancellation Fee Export
+  ICI: Inland Cancellation Fee Import
+  IDC: De-coupling Import
+  IDD: Import Door Delivery Surcharge
+  IHE: Inland Haulage Export
+  IHI: Inland Haulage Import
+  ILD: ILD - IMO label removal Destination
+  ILH: Import Landside Haulage
+  ILO: IMO label add/removal Origin
+  IMO: Dangerous Cargo add on
   IMP: Import Service
-  LCE: Liquicool Export
-  LCI: Liquicool Import
+  INE: Inspection Fee - Export
+  INI: Inspection Fee - Import
+  IWD: Container Weighing - Destination
+  IWO: Container Weighing – Origin
+  JTC: Probe Service
+  LCE: LiquiCool Export
+  LCI: LiquiCool Import
+  LDS: Late Documentation Fee
+  LGE: Late Gate Service - Export
+  LGI: Late Gate Service - Import
+  LPF: Late Payment Fee
   LSS: Low Sulphur Surcharge
+  LWC: Low Water Surcharge
+  MBF: Manual Booking Fee
+  MDF: Manual Documentation Processing Fee
+  MGM: Magnum Reefer Service
+  MHE: Merchant Haulage Export
+  MHI: Merchant Haulage Import
+  MSE: Multi Stop Service Exports
+  MSI: Multi Stop Service Imports
+  OCG: Origin Certificate Charge
   ODC: Origin Dangerous Cargo Service (Inland Haulage)
   ODF: Documentation Fee Origin
+  OGS: Cooling service - Origin
   OHC: Terminal Handling Service - Origin
+  OPA: Abitrary - Orgin
+  OSC: Origin Specialised Chassis
   PAE: Port Additionals / Port Dues Export
   PAI: Port Additionals / Port Dues Import
+  PIC: Pick-Up Charge (Exports)
+  POS: Equipment Positioning Service
+  PQC: Premium Quality Container
   PSE: Port Security Service - Export
   PSI: Port Security Service - Import
   PSS: Peak Season Surcharge
+  RFE: Reefer Monitoring/Plug-in Service–Export
+  RFI: Reefer Monitoring/Plug-in Service–Import
   RHE: Recovery for Handling - Export
   RHI: Recovery for Handling - Import
   SBF: Standard Bunker Adjustment Factor
+  SDE: Additional driver Export
+  SDI: Additional driver Import
   SEP: Special Equipment Service
-  ULE: Agency Logistics Fee Export
-  ULI: Agency Logistic Fee Import
-  WSC: Winter Fee
-  IDD: Import Door Delivery Surcharge
-  LWC: Low Water Surcharge
+  SFR: Star Fresh Reefer Service
+  SOC: Shipper's own container
+  SOT: Sortie Reefer Service
+  SPE: Container Stuffing Service
+  SPI: Container Stripping Service
+  STF: Stuffie Reefer Service
+  SWC: Switch Transport Document Service
+  T1D: T1 Documentation Fee
   TCE: Temporary Customs Service - Export
   TCI: Temporary Customs Service - Import
-  ADE: Agency Logistics Export
-  ADI: Agency Logistics Import
-  GTE: Government and port tax Export
-  GTI: Government and port tax Import
-  IHE: Inland Haulage Export
-  IHI: Inland Haulage Import
-  IMO: Dangerous Cargo add on
-  SOC: Shipper's own container
-  BAS: Basic Ocean Freight
-  CCO: Customs Clearance Origin
-  EBS: Emergency Bunker Fee
-  DPA: Arbitrary - Destination
-  MHE: Merchant Haulage Export
-  OPA: Arbitrary - Origin
+  TLE: Electronic Cargo Release Service -Export
+  TLI: Electronic Cargo Release Service - Import
+  TRE: Triaxle Chassis Export
+  TRI: Triaxle Chassis Import
+  UIC: USDA Inspection Charge
+  ULE: Agency Logistics Fee Export
+  ULI: Agency Logistic Fee Import
+  ULT: Ultra Low Temperature
+  VGM: Verified Gross Mass Charge
+  WHE: Weekend and Holiday Haulage Export
+  WHI: Weekend and Holiday Haulage Import
+  WSC: Winter Fee
+  WTD: Waiting Time Destination
+  WTO: Waiting Time Origin
+  XBC: X-border charge
 
 
 containerCodeToInttraCode:

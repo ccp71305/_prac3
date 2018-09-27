@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.integrationtests.rules.external.resources
 
 import com.amazonaws.services.dynamodbv2.local.main.ServerRunner
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer
+import com.google.inject.Injector
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoResourceCreator
@@ -9,6 +10,7 @@ import org.junit.rules.ExternalResource
 
 class EmbeddedDynamoDBRule(val port: Int): ExternalResource() {
     private lateinit var server: DynamoDBProxyServer
+    lateinit var injector: Injector
 
     init {
         // This one should be copied during test-compile time. If project's basedir does not contains a folder
@@ -25,7 +27,7 @@ class EmbeddedDynamoDBRule(val port: Int): ExternalResource() {
     }
 
     private fun createResources() {
-        DynamoResourceCreator()
+        injector = DynamoResourceCreator()
                 .createResources(
                         StandAloneDynamoDBModule(
                                 dynamoDBConfiguration(port),

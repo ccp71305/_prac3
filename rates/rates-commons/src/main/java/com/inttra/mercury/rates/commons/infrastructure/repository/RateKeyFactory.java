@@ -2,19 +2,20 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 
 import com.google.common.base.Joiner;
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Optional;
+
 @Slf4j
 class RateKeyFactory implements IRateKeyFactory {
-    private final UniqueIdFactory uniqueIdFactory;
+    private static final String SEPARATOR = "|";
+    private static final String NO_VALUE = "X";
 
-    public static final String SEPARATOR = "|";
-    public static final String NO_VALUE = "X";
+    private final UniqueIdFactory uniqueIdFactory;
 
     @Inject
     public RateKeyFactory(UniqueIdFactory uniqueIdFactory) {
@@ -31,10 +32,16 @@ class RateKeyFactory implements IRateKeyFactory {
 
     @Override
     public String createSearchHashKey(CanonicalRate canonicalRate) {
-        RateOwner rateOwner = canonicalRate.getRateOwner();
-        CanonicalLocation origin = canonicalRate.getOrigin();
-        CanonicalLocation destination = canonicalRate.getDestination();
-        return createSearchHashKey(rateOwner.getGlobalParentId(), origin.getUnloCode(), destination.getUnloCode());
+        Integer globalParentId = Optional.ofNullable(canonicalRate.getRateOwner())
+                .map(RateOwner::getGlobalParentId)
+                .orElse(null);
+        String originUnloCode = Optional.ofNullable(canonicalRate.getOrigin())
+                .map(CanonicalLocation::getUnloCode)
+                .orElse(null);
+        String destinationUnloCode = Optional.ofNullable(canonicalRate.getDestination())
+                .map(CanonicalLocation::getUnloCode)
+                .orElse(null);
+        return createSearchHashKey(globalParentId, originUnloCode, destinationUnloCode);
     }
 
     public String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode) {
