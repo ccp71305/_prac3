@@ -51,6 +51,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -253,7 +255,11 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey) {
+    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, new MetaData(), bookingDetail, subscriptionHashKey));
+    }
+
+    List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
     	Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
     	if (subscription != null) {
 			Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
@@ -263,6 +269,32 @@ public class OutboundServiceImpl implements OutboundService {
     	else {
     		throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
     	}
+    }
+    
+    /**
+     * Entry point for manually (re)sending an outbound email enriched for a particular company.
+     */
+    public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer ownerCompanyId, String email) {
+    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email)); 
+    }
+
+    List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer ownerCompanyId, String email) {
+        Integer ownerNetworkParticipantId = getNetworkParticipant(ownerCompanyId);
+        if (ownerNetworkParticipantId != null) {
+        	Contract copyOfContract = enrichmentService.enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), ownerNetworkParticipantId, true, booking.calcCarrier());
+        	copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
+        	List<Action> emailActions = CollectionSupport.list(Action.builder().actionType(ActionType.EMAIL).refId(email).build());
+
+            Event event = eventLogger.logStartRunEvent(metaData, "-email");
+        	Map<String, String> tokens = new HashMap<String, String>();
+        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions);
+        	eventLogger.logCloseRunEvent(event, metaData, true, tokens);
+
+        	return actionsPerformed;
+        }
+        else {
+        	throw new IllegalArgumentException(String.format("No network participant for company %s", ownerCompanyId));
+        }
     }
     
     Map<String, String> calcTokens(Booking booking) {
@@ -290,7 +322,8 @@ public class OutboundServiceImpl implements OutboundService {
         return tokenAccumulator;
     }
 
-    List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event, BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
+    List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event, 
+    		BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         // Condition evaluation is performed only for Success processing.
@@ -322,30 +355,40 @@ public class OutboundServiceImpl implements OutboundService {
                 //Send INTTRA Accepted APERAK if subscription exists
                 sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
 
-                BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
-                ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
-                EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
-                // send to email.
-                Set<String> recipients = emailActions
-                        .stream()
-                        .map(Action::getRefId)
-                        .collect(Collectors.toSet());
-
-                // filterout blacklisted email
-                List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-                subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
-
-                outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
-                    filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size());
-                eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions));
                 
-                emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).forEach(x -> actionsPerformed.add(x));
+                eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
 
             }
         }
         
         return actionsPerformed;
+
+    }
+    
+    List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract, 
+    		Map<String, String> subscriptionTokens,	List<Action> emailActions) {
+    	
+        BookingRequestContract latestCustomerContract = getLatestCustomerContract(booking);
+        ConfirmPendingMessage latestCarrierContract = getLatestCarrierContract(booking);
+        EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
+        // send to email.
+        Set<String> recipients = emailActions
+                .stream()
+                .map(Action::getRefId)
+                .collect(Collectors.toSet());
+
+        // filterout blacklisted email
+        List<String> filteredRecipients = blacklistEmailService.validate(recipients);
+        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+        if (filteredRecipients.size() > 0) {
+	        outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
+	            filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
+	            booking.getDetails().size());
+        }
+        
+        return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
 
     }
 
@@ -619,7 +662,11 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
     
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey) {
+    /**
+     * Given an INTTRA ref and sequence number, find a booking and validate that both it and  the specified detail
+     * exist, passing them into the supplied function for further processing.
+     */
+    private List<Action> withBooking(String inttraReferenceNumber, String sequenceNumber, BiFunction<Booking, BookingDetail, List<Action>> f) {
     	List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
     	if (details != null && details.size() > 0) {
     		BookingDetail bookingDetail = details.stream()
@@ -627,11 +674,11 @@ public class OutboundServiceImpl implements OutboundService {
     				.findFirst()
     				.orElseThrow(() -> new IllegalArgumentException(String.format("No detail with sequence number %s on booking %s", sequenceNumber, inttraReferenceNumber)));
     		Booking booking = new Booking(details);
-    		return processSubscription(booking, new MetaData(), bookingDetail, subscriptionHashKey);
+    		return f.apply(booking, bookingDetail);
     	}
     	else {
     		throw new IllegalArgumentException(String.format("No booking %s", inttraReferenceNumber));
     	}
     }
-
+    
 }

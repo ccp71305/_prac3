@@ -53,6 +53,10 @@ public class DummyOutboundService implements OutboundService {
 		return Collections.emptyList();
 	}
     
+	@Override
+    public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer inttraCompanyId, String email) {
+		return Collections.emptyList();
+	}
     
 
 }
