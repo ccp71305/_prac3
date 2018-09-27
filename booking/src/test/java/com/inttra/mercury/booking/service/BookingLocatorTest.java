@@ -407,4 +407,45 @@ public class BookingLocatorTest {
         locator.getBooking(carrierId, bookerId, confirmPendingMessage);
     }
 
+    @Test(expectedExceptions = ResolutionException.class)
+    public void testFindByShipmentIdMultipleAndNoCarRef() throws Exception {
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+
+        String shipmentId = TestSupport.genRandomString("SHIPMENT_");
+
+        String bookingId0 = TestSupport.genRandomString("BOOKING_");
+
+        String bookingId1 = TestSupport.genRandomString("BOOKING_");
+
+        BookingDetail detail0 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail0.getBookingId()).thenReturn(bookingId0);
+        Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetail detail1 = Mockito.mock(BookingDetail.class);
+        Mockito.when(detail1.getBookingId()).thenReturn(bookingId1);
+        Mockito.when(detail1.getBookerId()).thenReturn(bookerId);
+        Mockito.when(detail1.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(detail1.getState()).thenReturn(BookingState.REQUEST);
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+        Mockito.when(
+                bookingDetailDao.findBySubmitterIdAndShipmentId(
+                        Mockito.eq(bookerId), Mockito.eq(shipmentId)))
+                .thenReturn(CollectionSupport.list(detail0, detail1));
+
+        BookingRequestContract bookingRequestContract = Mockito.mock(BookingRequestContract.class);
+        Mockito.when(bookingRequestContract.getBookerId()).thenReturn(bookerId);
+        Mockito.when(bookingRequestContract.getShipmentId()).thenReturn(shipmentId);
+        Mockito.when(bookingRequestContract.getBookingStateValue()).thenReturn(BookingState.AMEND);
+
+        BookingLocator locator = new BookingLocator(bookingDetailDao);
+
+        locator.getBooking(carrierId, bookerId, bookingRequestContract);
+    }
+
 }
