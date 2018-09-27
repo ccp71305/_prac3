@@ -22,13 +22,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Singleton
 @Slf4j
 public class OSProcessService {
     private static final String SUCCESS = "Successfully submitted message to SNS";
     private static final String FAILURE = "Failed submission to SNS";
-    private static final String INVALID_OR_EMPTY_SCAC_FAILURE = "SCAC code is missing or invalid";
-    private static final long ELAPSE_MINUTES = 15;
+    private static final String INVALID_SCAC_FAILURE = "SCAC code is invalid";
+    private static final String EMPTY_SCAC_FAILURE = "SCAC code is missing";
     private static final String EMPTY_SCAC = "";
     private static final String SCAC = "scac";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
@@ -39,24 +38,14 @@ public class OSProcessService {
     private final SNSClient snsClient;
     private final OceanSchedulesConfig oceanSchedulesConfig;
 
-    private Set<String> ediDataScacCodes;
-    private ZonedDateTime ediDataUpdateTime;
 
     @Inject
     public OSProcessService(CarrierService carrierService, SNSClient snsClient, OceanSchedulesConfig oceanSchedulesConfig){
         this.carrierService = carrierService;
         this.snsClient = snsClient;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
-        loadEdiDataScacCodes();
     }
 
-    private void loadEdiDataScacCodes() {
-        ZonedDateTime now = ZonedDateTime.now();
-        if (ediDataUpdateTime == null || ediDataUpdateTime.plusMinutes(ELAPSE_MINUTES).isBefore(now)) {
-            ediDataUpdateTime = now;
-            ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
-        }
-    }
 
     /**
      * Start staging process (send new MetaData message to Staging SNS)
@@ -91,12 +80,19 @@ public class OSProcessService {
     }
 
     private List<Map> startProcessByScac(List<String> scacCodes, String snsTopic) {
-        List<String> validScacCodes = validateOrGetScacCodes(scacCodes);
-        return validScacCodes.stream()
-                .map(scac -> {
+        Map<String, Boolean> validScacCodes = validateOrGetScacCodeList(scacCodes);
+        return validScacCodes.entrySet().stream()
+                .map(entry -> {
+                    String scac = entry.getKey();
                     try {
-                        sendSnsMessageByScac(scac, snsTopic);
-                        return ImmutableMap.of(scac, SUCCESS);
+                        if (entry.getValue()) {
+                            sendSnsMessageByScac(scac, snsTopic);
+                            log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
+                            return ImmutableMap.of(scac, SUCCESS);
+                        } else {
+                            log.error("Provided SCAC code is invalid {}", scac);
+                            return ImmutableMap.of(scac, INVALID_SCAC_FAILURE);
+                        }
                     } catch (Exception ex) {
                         log.error("Error while submitting staging message to SNS for carrier {}", scac, ex);
                         return ImmutableMap.of(scac, FAILURE);
@@ -106,14 +102,19 @@ public class OSProcessService {
     }
 
     private List<Map> startProcessByMetaData(MetaData metaData, String snsTopic) {
+        final Set<String> ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
         List<Map> result = new ArrayList<>();
         String scac = getScacFromMetaData(metaData);
         if (Strings.isNullOrEmpty(scac)) {
-            log.error("SCAC code is null within Staging MetaData {}", metaData);
-            result.add( ImmutableMap.of(EMPTY_SCAC, INVALID_OR_EMPTY_SCAC_FAILURE));
+            log.error("SCAC code is null within MetaData {}", metaData);
+            result.add( ImmutableMap.of(EMPTY_SCAC, EMPTY_SCAC_FAILURE));
+        } else if (!scacCodeIsValid(scac, ediDataScacCodes)) {
+            log.error("SCAC code is invalid within MetaData {}", metaData);
+            result.add( ImmutableMap.of(scac, INVALID_SCAC_FAILURE));
         } else {
             try {
                 sendSnsMessageByMetaData(metaData, snsTopic);
+                log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
                 result.add( ImmutableMap.of(scac, SUCCESS));
             } catch (Exception ex) {
                 log.error("Error while submitting loader message to SNS for carrier {}", scac, ex);
@@ -124,43 +125,36 @@ public class OSProcessService {
     }
 
     /**
-     * If scacCodes list is not null or empty, then ensure each scac code in list is valid
-     * If scacCodes list is null or empty, then return all scac codes providing EDI data
-     * @param scacCodes - List of scac codes
-     * @return Validated list of scac codes or list of scac codes who provide EDI data
+     * If scacCodes list to be validated is null or empty, then return all Scac Codes found in S3 folders (providied by EDI)
+     * If scacCodes list to be validated is not null and not empty, then validate each scac code in list
+     * @param scacCodes - List of scac codes to be validated
+     * @return Map with SCAC code as key and validated status as value
      */
-    private List<String> validateOrGetScacCodes(List<String> scacCodes) {
+    private Map<String, Boolean> validateOrGetScacCodeList(List<String> scacCodes) {
+        final Set<String> ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
+        final Map<String, Boolean> validatedScac = new HashMap<>();
         if (scacCodes == null || scacCodes.isEmpty()) {
-            return new ArrayList<>(ediDataScacCodes);
+            ediDataScacCodes.forEach(scac -> validatedScac.put(scac, true));
+        } else {
+            scacCodes.forEach(scac -> validatedScac.put(scac, scacCodeIsValid(scac, ediDataScacCodes)));
         }
-        return scacCodes
-                .stream()
-                .filter(scac -> {
-                    if (scacCodeIsValid(scac)) {
-                        return true;
-                    }
-                    log.warn("Invalid SCAC code {} was provided", scac);
-                    return false;
-                })
-                .collect(Collectors.toList());
+        return validatedScac;
     }
 
     /**
-     * Validates scac code again list of known scac code which provide EDI data
+     * Validates Scac Code
      * @param scacCode - Code to be validated
+     * @param ediDataScacCodes - List of scac codes from S3 bucket (provided via EDI)
      * @return True if scac code is found in list of known scac codes. False otherwise
      */
-    private boolean scacCodeIsValid(String scacCode) {
+    private boolean scacCodeIsValid(String scacCode, Set<String> ediDataScacCodes) {
         return ediDataScacCodes.contains(scacCode);
     }
 
     private String getScacFromMetaData(MetaData metaData) {
-        Map<String,String> projections = metaData.getProjections();
+        Map<String, String> projections = metaData.getProjections();
         if (projections != null) {
-            String scac = projections.get(SCAC);
-            if (scacCodeIsValid(scac)) {
-                return scac;
-            }
+            return projections.get(SCAC);
         }
         return null;
     }

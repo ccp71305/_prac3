@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -37,6 +38,7 @@ public class OSProcessServiceTest {
     private static final String STAGING_TOPIC = "stagingArn";
     private static final String LOADER_TOPIC = "loaderArn";
     private static final String OUTBOUND_TOPIC = "outboundArn";
+    private static final String uuid = "UUID";
 
     private static final Set<String> scacsSet1 = new HashSet<>(Arrays.asList("SCAC1", "SCAC2"));
     private static final Set<String> scacsSet2 = new HashSet<>(Arrays.asList("SCAC1", "SCAC2", "SCAC3"));
@@ -51,6 +53,12 @@ public class OSProcessServiceTest {
 
     @Before
     public void setUp() {
+        new MockUp<UUID>() {
+            @Mock
+            public String toString() {
+                return uuid;
+            }
+        };
         new MockUp<CarrierService>() {
             @Mock
             Set<String> getCarrierScacCodesByEdiData() {
@@ -70,67 +78,6 @@ public class OSProcessServiceTest {
         OceanSchedulesConfig oceanSchedulesConfig = new OceanSchedulesConfig();
         oceanSchedulesConfig.setSNSConfig(snsConfig);
         osProcessService = new OSProcessService(carrierService, snsClient, oceanSchedulesConfig);
-    }
-
-    /**
-     * Test loading of ediDataScacCodes on object instantiation
-     */
-    @Test
-    public void testInitLoadEdiDataScacCodes() {
-        Set<String> scacCodes = Deencapsulation.getField(osProcessService, "ediDataScacCodes");
-        assertEquals(scacsSet1, scacCodes);
-    }
-
-    /**
-     * Test loading of ediDataScacCodes after elapsed time has been reached
-     */
-    @Test
-    public void testAfterElapsedTimeLoadEdiDataScacCodes() {
-        ZonedDateTime mockedTime = ZonedDateTime.of(2018, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
-        ZonedDateTime now = mockedTime.plusMinutes(15).plusNanos(1);
-        new MockUp<ZonedDateTime>() {
-            @Mock
-            ZonedDateTime now() {
-                return now;
-            }
-        };
-        new MockUp<CarrierService>() {
-            @Mock
-            Set<String> getCarrierScacCodesByEdiData() {
-                return scacsSet2;
-            }
-        };
-        Deencapsulation.setField(osProcessService, "ediDataUpdateTime", mockedTime);
-        Deencapsulation.invoke(osProcessService, "loadEdiDataScacCodes");
-
-        Set<String> scacCodes = Deencapsulation.getField(osProcessService, "ediDataScacCodes");
-        assertEquals(scacsSet2, scacCodes);
-    }
-
-    /**
-     * Test loading of ediDataScacCodes before elapsed time has been reached
-     */
-    @Test
-    public void testBeforeElapsedTimeLoadEdiDataScacCodes() {
-        ZonedDateTime mockedTime = ZonedDateTime.of(2018, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
-        ZonedDateTime now = mockedTime.plusMinutes(14);
-        new MockUp<ZonedDateTime>() {
-            @Mock
-            ZonedDateTime now() {
-                return now;
-            }
-        };
-        new MockUp<CarrierService>() {
-            @Mock
-            Set<String> getCarrierScacCodesByEdiData() {
-                return scacsSet2;
-            }
-        };
-        Deencapsulation.setField(osProcessService, "ediDataUpdateTime", mockedTime);
-        Deencapsulation.invoke(osProcessService, "loadEdiDataScacCodes");
-
-        Set<String> scacCodes = Deencapsulation.getField(osProcessService, "ediDataScacCodes");
-        assertEquals(scacsSet1, scacCodes);
     }
 
     /**
@@ -159,21 +106,12 @@ public class OSProcessServiceTest {
         assertEquals("Failed submission to SNS", result.get(0).values().stream().findFirst().get());
     }
 
-
-
     /**
      * Test startLoader - valid
      */
     @Test
     public void testValidStartLoader() {
         String scac = "SCAC1";
-        String uuid = "AAAA";
-        new MockUp<UUID>() {
-            @Mock
-            public String toString() {
-                return uuid;
-            }
-        };
         MetaData metaData = Deencapsulation.invoke(osProcessService,
                 "createMetaDataByScac",
                 new Class[]{String.class},
@@ -187,22 +125,16 @@ public class OSProcessServiceTest {
      * Test startLoader - Invalid Scac Code
      */
     @Test
-    public void testInalidScacStartLoader() {
+    public void testInvalidScacStartLoader() {
+        String expectedResult = Deencapsulation.getField(osProcessService, "INVALID_SCAC_FAILURE");
         String scac = "SCAC";
-        String uuid = "AAAA";
-        new MockUp<UUID>() {
-            @Mock
-            public String toString() {
-                return uuid;
-            }
-        };
         MetaData metaData = Deencapsulation.invoke(osProcessService,
                 "createMetaDataByScac",
                 new Class[]{String.class},
                 scac);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        assertEquals("SCAC code is missing or invalid", result.get(0).values().stream().findFirst().get());
+        assertEquals(expectedResult, result.get(0).values().stream().findFirst().get());
     }
 
     /**
@@ -210,22 +142,16 @@ public class OSProcessServiceTest {
      */
     @Test
     public void testNullScacStartLoader() {
+        String expectedResult = Deencapsulation.getField(osProcessService, "EMPTY_SCAC_FAILURE");
         String scac = "SCAC";
-        String uuid = "AAAA";
-        new MockUp<UUID>() {
-            @Mock
-            public String toString() {
-                return uuid;
-            }
-        };
         MetaData metaData = Deencapsulation.invoke(osProcessService,
                 "createMetaDataByScac",
                 new Class[]{String.class},
                 scac);
-        metaData.getProjections().put("scac",null);
+        metaData.getProjections().put("scac", null);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        assertEquals("SCAC code is missing or invalid", result.get(0).values().stream().findFirst().get());
+        assertEquals(expectedResult, result.get(0).values().stream().findFirst().get());
     }
 
 
@@ -233,12 +159,22 @@ public class OSProcessServiceTest {
      * Test validating list of scac codes
      */
     @Test
-    public void testValidateOrGetScacCodes() {
-        List<String> scacCodes = Deencapsulation.invoke(osProcessService,
-                "validateOrGetScacCodes",
+    public void testVvalidateOrGetScacCodeList() {
+        Map<String, Boolean> scacCodeStatus = Deencapsulation.invoke(osProcessService,
+                "validateOrGetScacCodeList",
                 new Class[]{List.class},
                 new ArrayList<>(scacsSet2));
-        assertEquals(2, scacCodes.size());
+        AtomicInteger trueCnt = new AtomicInteger(0);
+        AtomicInteger falseCnt = new AtomicInteger(0);
+        scacCodeStatus.entrySet().forEach( entry -> {
+            if (entry.getValue()) {
+                trueCnt.incrementAndGet();
+            } else {
+                falseCnt.incrementAndGet();
+            }
+        });
+        assertEquals(2, trueCnt.get());
+        assertEquals(1, falseCnt.get());
     }
 
     /**
@@ -248,14 +184,14 @@ public class OSProcessServiceTest {
     public void testScacCodeIsValid() {
         boolean result = Deencapsulation.invoke(osProcessService,
                 "scacCodeIsValid",
-                new Class[]{String.class},
-                "SCAC1");
+                new Class[]{String.class, Set.class},
+                "SCAC1", new HashSet<>(scacsSet1));
         assertTrue(result);
 
         result = Deencapsulation.invoke(osProcessService,
                 "scacCodeIsValid",
-                new Class[]{String.class},
-                "SCAC4");
+                new Class[]{String.class, Set.class},
+                "SCAC4", new HashSet<>(scacsSet1));
         assertFalse(result);
     }
 
