@@ -137,6 +137,7 @@ public class ValidationPlanFactory {
         rules.add(carrierValidations::bookingMustExist);
         rules.add(partyValidations::checkParties);
         rules.add(partyValidations::checkForContactMaxOccurance);
+		rules.add(carrierValidations::matchCarrierOnRecord);
         return new ValidationPlan(rules);
     }
 
@@ -168,6 +169,7 @@ public class ValidationPlanFactory {
             addCarrierRules(rules, context);
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
+            rules.add(carrierValidations::matchCarrierOnRecord);
             addCarrierRules(rules, context);
         }
 
