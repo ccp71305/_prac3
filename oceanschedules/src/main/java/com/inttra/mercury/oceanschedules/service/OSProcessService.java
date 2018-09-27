@@ -132,12 +132,13 @@ public class OSProcessService {
      */
     private Map<String, Boolean> validateOrGetScacCodeList(List<String> scacCodes) {
         final Set<String> ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
+        final Map<String, Boolean> validatedScac = new HashMap<>();
         if (scacCodes == null || scacCodes.isEmpty()) {
-            return ediDataScacCodes.stream().collect(Collectors.toMap(scac -> scac, scac -> true));
+            ediDataScacCodes.forEach(scac -> validatedScac.put(scac, true));
+        } else {
+            scacCodes.forEach(scac -> validatedScac.put(scac, scacCodeIsValid(scac, ediDataScacCodes)));
         }
-        return scacCodes
-                .stream()
-                .collect(Collectors.toMap(scac -> scac, scac -> scacCodeIsValid(scac, ediDataScacCodes)));
+        return validatedScac;
     }
 
     /**
