@@ -1,108 +1,108 @@
   - itemName: plan
-    itemLabel: Plan
+    itemLabel: ${langBundle['header.label.plan']}
     childItems:
       - itemName: oceanSchedules
-        itemLabel: Ocean Schedules
+        itemLabel: ${langBundle['header.label.ocean.schedules']}
         childItems:
           - itemName: scheduleSearch
-            itemLabel: Search
+            itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
 <#if !migratedModules?contains("Booking") || companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
   - itemName: booking
-    itemLabel: Book
+    itemLabel: ${langBundle['header.label.book']}
     childItems: 
       - itemName: bookingsub
-        itemLabel: Booking
+        itemLabel: ${langBundle['header.label.booking']}
         childItems:
     <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO"))>
           - itemName: bookingCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}
           - itemName: bookFromSchedule
-            itemLabel: Book From Schedule
+            itemLabel: ${langBundle['header.label.booking.os']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
           - itemName: bookings
-            itemLabel: My Bookings
+            itemLabel: ${langBundle['header.label.workspace']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}
           - itemName: bookingTemplates
-            itemLabel: Templates
+            itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
     </#if>
           - itemName: bookingSearch
-            itemLabel: Search
+            itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}
     <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
-      - itemName: bookingsub
-        itemLabel: Booking (New)
+      - itemName: bookingnewsub
+        itemLabel: ${langBundle['header.label.booking']} (New)
         childItems:
         <#if roles?contains("BOOKING_RAC")>
           - itemName: bookingCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
         </#if>
           - itemName: bookings
-            itemLabel: My Bookings
+            itemLabel: ${langBundle['header.label.workspace']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
     </#if>
 </#if>
 <#if ((migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA"))) && (!(companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")))>
   - itemName: bookingNew
-    itemLabel: Book
+    itemLabel: ${langBundle['header.label.book']}
     childItems: 
-      - itemName: bookingsub
-        itemLabel: Booking
+      - itemName: bookingnewsub
+        itemLabel: ${langBundle['header.label.booking']}
         childItems:
     <#if roles?contains("BOOKING_RAC")>
           - itemName: bookingCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
     </#if>
           - itemName: bookings
-            itemLabel: My Bookings
+            itemLabel: ${langBundle['header.label.workspace']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
 </#if>
   - itemName: document
-    itemLabel: Document
+    itemLabel: ${langBundle['header.label.ship']}
     childItems:
       - itemName: shippingInstructions
-        itemLabel: Shipping Instructions
+        itemLabel: ${langBundle['header.label.shipping.instructions']}
         childItems:
     <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO")) >
           - itemName: siCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/create#/create/{ts}
           - itemName: siShippingInstructions
-            itemLabel: My Shipping Instructions
+            itemLabel: ${langBundle['header.label.workspace.shipping']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/siWorkspaceMenuClick?selectedPaneFromMenu=mysi&hashParams=/workspace/{ts}
           - itemName: siTemplates
-            itemLabel: Templates
+            itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/siWorkspaceMenuClick?selectedPaneFromMenu=template&hashParams=/workspace/{ts}
           - itemName: siDrafts
-            itemLabel: Drafts
+            itemLabel: ${langBundle['header.label.ship.drafts']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/siWorkspaceMenuClick?selectedPaneFromMenu=draft&hashParams=/workspace/{ts}
     </#if>
           - itemName: siSearch
-            itemLabel: Search
+            itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/siact/searchSi#/search/{ts}
 <#if roles?contains("3001") || roles?contains("3002") || roles?contains("3021") || roles?contains("3022") || roles?contains("3023") || roles?contains("3024") || roles?contains("3025") || roles?contains("3026") || roles?contains("3027") || roles?contains("3028")>
       - itemName: billOfLading
-        itemLabel: Bill Of Lading
+        itemLabel: ${langBundle['header.label.bill.of.lading']}
         childItems:
     <#if roles?contains("3026")>
           - itemName: blCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/create#/create/{ts}
     </#if>
           - itemName: blBillsOfLading
-            itemLabel: My Bills Of Lading
+            itemLabel: ${langBundle['header.label.workspace.myBl']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/workspace#/workspace/{ts}/myBL
     <#if roles?contains("3027")>
           - itemName: blSharedBillsOfLading
-            itemLabel: BLs Shared with Me
+            itemLabel: ${langBundle['header.label.workspace.shareBl']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/workspace#/workspace/{ts}/sharedBL
     </#if>
           - itemName: blSearch
-            itemLabel: Search
+            itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/blweb/search#/search/{ts}
 </#if>
 <#if roles?contains("800151") || roles?contains("800153")>
@@ -111,7 +111,7 @@
         childItems:
     <#if roles?contains("800151")>
           - itemName: evgmCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/create
           - itemName: evgmSpreadsheetUpload
             itemLabel: Spreadsheet Upload
@@ -122,36 +122,36 @@
     </#if>
     <#if roles?contains("800153") || roles?contains("800151")>
           - itemName: evgmSearch
-            itemLabel: Search
+            itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/search
     </#if>
 </#if>
   - itemName: track
-    itemLabel: Track
+    itemLabel: ${langBundle['header.label.track']}
     childItems: 
       - itemName: containerTracking
-        itemLabel: Container Tracking
+        itemLabel: ${langBundle['header.label.vision']}
         childItems: 
           - itemName: oneClickTracking
-            itemLabel: One Click Tracking
+            itemLabel: ${langBundle['header.label.vision.oneCLick']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/track/trackView#/search/{ts}
           - itemName: advancedTracking
-            itemLabel: Advanced Tracking
+            itemLabel: ${langBundle['header.label.vision.advancedTracking']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/track/trackView#/advancedSearch/{ts}
 <#if roles?contains("3020")>
   - itemName: analyze
-    itemLabel: Analyze
+    itemLabel: ${langBundle['header.label.analyze']}
     childItems: 
       - itemName: reports
-        itemLabel: Reports
+        itemLabel: ${langBundle['header.label.reports']}
         childItems: 
           - itemName: analyzeCreateNew
-            itemLabel: Create New
+            itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/create
           - itemName: analyzeReports
-            itemLabel: My Reports
+            itemLabel: ${langBundle['header.label.workspace.report']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/workspace/myReports/{ts}
           - itemName: analyzeTemplates
-            itemLabel: Templates
+            itemLabel: ${langBundle['header.label.templates.reports']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/workspace/myTemplates/{ts}
 </#if>

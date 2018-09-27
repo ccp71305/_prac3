@@ -142,6 +142,9 @@ public class AuthResource {
         Token token = tokenService.validateToken(access_token);
 
         switch (token.getGrantType()) {
+            case SESSION_KEY: {
+                return getUserFromToken(token);
+            }
             case CLIENT_CREDENTIALS: {
                 return clientService.getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
             }
@@ -258,33 +261,17 @@ public class AuthResource {
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         if (!Strings.isNullOrEmpty(authorization)) {
             Token token = tokenService.validateToken(authorization);
+            User user = (User) getPrincipal(authorization, null, null);
             if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
                 invalidateToken(authorization);
             }
-
-            switch (token.getGrantType()) {
-                case SESSION_KEY: {
-                    return getUserFromToken(token);
-                }
-                case PASSWORD: {
-                    User user;
-                    if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
-                        user = userService.getUserByLogin(token.getSwitchLoginName());
-                    } else {
-                        user = userService.getUserById(token.getUserId());
-                    }
-                    if (null != token.getClientId()) {
-                        Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
-                        if (partnerDetail.isPresent()) {
-                            return getPartnerSpecificResponse(user, partnerDetail.get());
-                        }
-                    }
-                    return user;
-                }
-                default: {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            if (null != token.getClientId()) {
+                Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
+                if (partnerDetail.isPresent()) {
+                    return getPartnerSpecificResponse(user, partnerDetail.get());
                 }
             }
+            return user;
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
