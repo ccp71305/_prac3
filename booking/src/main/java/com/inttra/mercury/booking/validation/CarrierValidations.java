@@ -37,18 +37,19 @@ public class CarrierValidations {
     }
 
     public List<ValidationError> matchCarrierOnRecord(Contract contract, ValidationContext validationContext) {
-        List<ValidationError> errors = new ArrayList<ValidationError>();
-        boolean isCarrierMatch = true;
+        List<ValidationError> errors = new ArrayList<>();
+        boolean calcCarrierMatch = false;
+        boolean origCarrierMatch = false;
         String resolvedCarrierId = validationContext.getResolvedParties().get(PartyRole.Carrier).getPartyINTTRACompanyId();
-        if (!resolvedCarrierId.equals(validationContext.getBooking().calcCarrier().getPartyINTTRACompanyId())) {
-            isCarrierMatch = false;
+        if (resolvedCarrierId.equals(validationContext.getBooking().calcCarrier().getPartyINTTRACompanyId())) {
+            calcCarrierMatch = true;
         }
 
-        if (!resolvedCarrierId.equals(validationContext.getBooking().getDetails().get(0).getCarrierId())) {
-            isCarrierMatch = false;
+        if (resolvedCarrierId.equals(validationContext.getBooking().getDetails().get(0).getCarrierId())) {
+            origCarrierMatch = true;
         }
 
-        if (!isCarrierMatch) {
+        if (!(origCarrierMatch || calcCarrierMatch)) {
             errors.add(ValidationError.builder(messages, ERROR_200118)
                     .name(contract.getCarrier().getPartyName())
                     .invalidFieldName(validationContext.getBooking().calcCarrier().getPartyName())
