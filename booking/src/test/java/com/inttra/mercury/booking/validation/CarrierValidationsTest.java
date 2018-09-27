@@ -26,13 +26,13 @@ public class CarrierValidationsTest {
         String swapCarrierName = TestSupport.genRandomString("CARRIER_");
 
         String newCarrierId = TestSupport.genRandomString("CARRIER_");
-        String newCarrierName= TestSupport.genRandomString("CAR_Name");
+        String newCarrierName = TestSupport.genRandomString("CAR_Name");
 
-        ValidationContext validationContext =Mockito.mock(ValidationContext.class);
+        ValidationContext validationContext = Mockito.mock(ValidationContext.class);
         TransactionParty newCarrier = new TransactionParty();
         newCarrier.setPartyINTTRACompanyId(newCarrierId);
-        Map<PartyRole,TransactionParty> resolvedParties = new HashMap<>();
-        resolvedParties.put(PartyRole.Carrier,newCarrier);
+        Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
+        resolvedParties.put(PartyRole.Carrier, newCarrier);
         Mockito.when(validationContext.getResolvedParties()).thenReturn(resolvedParties);
 
         Booking booking = Mockito.mock(Booking.class);
@@ -48,8 +48,6 @@ public class CarrierValidationsTest {
         bookingDetails.add(bookingDetail);
         Mockito.when(validationContext.getBooking()).thenReturn(booking);
         Mockito.when(validationContext.getBooking().getDetails()).thenReturn(bookingDetails);
-       // Mockito.when(validationContext.getBooking().getDetails().get(0)).thenReturn(bookingDetail);
-        //Mockito.when(validationContext.getBooking().getDetails().get(0).getCarrierId()).thenReturn(carrierId);
 
         BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
         Party newCarrier1 = Mockito.mock(Party.class);
@@ -57,7 +55,7 @@ public class CarrierValidationsTest {
         Mockito.when(contract.getCarrier().getPartyName()).thenReturn(newCarrierName);
 
         CarrierValidations carrierValidations = new CarrierValidations();
-        List<ValidationError> errors = carrierValidations.matchCarrierOnRecord(contract,validationContext);
+        List<ValidationError> errors = carrierValidations.matchCarrierOnRecord(contract, validationContext);
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
