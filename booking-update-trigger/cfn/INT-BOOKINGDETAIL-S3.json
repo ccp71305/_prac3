@@ -71,7 +71,11 @@
             "Description":"Max time in seconds before a message becomes available for reprocessing",
             "Type":"Number",
             "Default":30
-	}
+	},
+	"DynamoDbEnvironment":{
+            "Description":"Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
+            "Type":"String"
+	}	
     },
     "Resources":{
 	"S3ArchiveLambdaLogGroup":{
@@ -216,6 +220,9 @@
 		    "Variables":{
 			"s3ArchiveBucket":{
 			    "Ref":"S3ArchiveBucket"
+			},
+			"dynamoDbEnvironment":{
+			    "Fn::Sub":"${DynamoDbEnvironment}"
 			}
 		    }
 		},
