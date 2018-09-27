@@ -55,7 +55,7 @@ public class ExportService implements Serializable {
     private final static String PUBLISH_SCHEDULE = "publishSchedule";
     private final static String TARGET_TYPE = "targetType";
     private final static String INTEGRATION_PROFILE_FORMAT = "IntegrationProfileFormat";
-    private final static String SCAC = "scac";
+    private final static String SCAC = "fileNameToken.scac";
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final AliasServiceImpl aliasServiceImpl;
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
