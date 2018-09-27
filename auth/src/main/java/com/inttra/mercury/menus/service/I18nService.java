@@ -1,6 +1,7 @@
 package com.inttra.mercury.menus.service;
 
 import com.google.common.base.Strings;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -8,6 +9,7 @@ import java.util.Map;
 import java.util.Properties;
 
 @SuppressWarnings({ "unchecked", "rawtypes" })
+@Slf4j
 public class I18nService {
     private static Properties prop_en = new Properties();
     private static Properties prop_en_US = new Properties();
@@ -68,7 +70,7 @@ public class I18nService {
             resourceBundleMap.put("zh_TW", resourceBundle_zh_TW);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Language Template Load Failed");
         }
 }
 
