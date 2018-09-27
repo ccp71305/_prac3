@@ -1,67 +1,67 @@
 <#if (roles?contains("3034") || roles?contains("3035") || roles?contains("800101") || roles?contains("800102") || roles?contains("3001") || roles?contains("3002") || roles?contains("3003") || roles?contains("3004") || roles?contains("3006") || roles?contains("3007") || roles?contains("3008") || roles?contains("3009") || roles?contains("3010"))>
   - itemName: administration
-    itemLabel: Administration
+    itemLabel: ${langBundle['header.label.admin']}
     childItems:
       - itemName: accounts
-        itemLabel: Accounts
+        itemLabel: ${langBundle['header.label.accounts']}
         childItems:
           - itemName: myCompanyAccount
-            itemLabel: My Company's Account
+            itemLabel: ${langBundle['header.label.myCompanysAccount']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/profile
           - itemName: myCompanyUsers
-            itemLabel: Company Users
+            itemLabel: ${langBundle['header.label.adminCompanysUsersLabel']}
             itemLinkUrl: ${environmentConfig.myAdminPortalURL}
           - itemName: childCompanies
-            itemLabel: Child Companies
+            itemLabel: ${langBundle['header.label.adminChildCompaniesLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/childCompanies/{ts}
       - itemName: connections
-        itemLabel: Connections
+        itemLabel: ${langBundle['header.label.adminconnectionLabel']}
         childItems:
   <#if (companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")) && !(inttraCompanyId?contains("1000"))>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3008"))>
           - itemName: customerConnections
-            itemLabel: Customer Connections
+            itemLabel: ${langBundle['header.label.customerConnectionsLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
     </#if>
     <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006"))>
           - itemName: connectionRequests
-            itemLabel: Connection Requests
+            itemLabel: ${langBundle['header.label.connectionRequestsLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/connectionRequests/{ts}
     </#if>
     <#if (roles?contains("3002") || roles?contains("3006") || roles?contains("3008"))>
           - itemName: connectionRules
-            itemLabel: Connection Rules
+            itemLabel: ${langBundle['header.label.connectionRulesLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/connectionRules/{ts}
     </#if>
   </#if>
   <#if (!companyFunction?contains("Carrier_VO") && !companyFunction?contains("Carrier_NVO"))>
           - itemName: carrierConnections
-            itemLabel: Carrier Connections
+            itemLabel: ${langBundle['header.label.adminCarrierConnectionsLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/carrierConnections/{ts}
           - itemName: newCarrierConnections
-            itemLabel: New Carrier Connections
+            itemLabel: ${langBundle['header.label.adminNewCarrierConnectionLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/carrierConnFromDashBoard?searchType=newCarrierConnection&hashValues=/adminAccount/companyAccount/carrierConnections/{ts}
           - itemName: partnerConnections
-            itemLabel: Partner Connections
+            itemLabel: ${langBundle['header.label.partnerConnectionLabel']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/partnerConnections/{ts}
   </#if>
   <#if roles?contains("3008") || roles?contains("3006") || roles?contains("3007") || roles?contains("3010") || roles?contains("3003") || roles?contains("3000") || roles?contains("3002") || roles?contains("3001")>
       - itemName: search
-        itemLabel: Search
+        itemLabel: ${langBundle['header.label.search']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/search/companies/{ts}
       - itemName: tools
-        itemLabel: Tools
+        itemLabel: ${langBundle['header.label.toolsLabel']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/tools
   </#if>
 </#if>
   - itemName: support
-    itemLabel: Support
+    itemLabel: ${langBundle['header.label.support']}
     childItems:
       - itemName: liveChat
-        itemLabel: LiveChat
+        itemLabel: ${langBundle['header.label.live.chat']}
         itemLinkUrl: http://inttra.force.com/liveagent
       - itemName: customerService
-        itemLabel: Customer Service Center
+        itemLabel: ${langBundle['header.label.customer.service.center']}
         itemLinkUrl: https://na8.salesforce.com/home/home.jsp
   - itemName: profile
     itemLabel: ${(userName)!}
@@ -74,8 +74,8 @@
       - itemName: inttraCompanyId
         itemLabel: INTTRA ID ${(inttraCompanyId)!}
       - itemName: myAccount
-        itemLabel: My Account
+        itemLabel: ${langBundle['header.label.myAccount']}
         itemLinkUrl: ${environmentConfig.myAccountPortalURL}
       - itemName: logout
-        itemLabel: Logout
+        itemLabel: ${langBundle['header.label.log.out']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/portal/login?logout=true

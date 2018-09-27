@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Joiner;
+import com.google.common.base.Strings;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.inject.Inject;
@@ -14,6 +15,7 @@ import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
+import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
@@ -27,6 +29,7 @@ import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Singleton
@@ -44,16 +47,19 @@ public class MenuResource {
 
     private UserService userService;
 
+    private I18nService i18nService;
+
     private Cache<String, List<Menu>> menuCache;
     private Cache<String, List<Menu>> headerCache;
 
     @Inject
-    public MenuResource(AuthServiceConfig authServiceConfig, TemplateEngine templateEngine, UserService userService) {
+    public MenuResource(AuthServiceConfig authServiceConfig, TemplateEngine templateEngine, UserService userService, I18nService i18nService) {
         this.templateEngine = templateEngine;
 
         try {
             this.environmentConfig = authServiceConfig.getEnvironmentConfig();
             this.userService = userService;
+            this.i18nService = i18nService;
 
             ObjectMapper objectMapper = new ObjectMapper();
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
@@ -69,21 +75,37 @@ public class MenuResource {
     @GET
     @Timed
     @Path("/menu-items")
-    public List<Menu> getMenuItems(@Context SecurityContext securityContext) {
+    public List<Menu> getMenuItems(@Context SecurityContext securityContext,
+                                   @CookieParam("INTTRA_LANGUAGE_ID") String legacyLang,
+                                   @CookieParam("locale_pref") String newLang) {
         User loggedInUser = (User) securityContext.getUserPrincipal();
 
-        String cacheKey = buildCacheKey(loggedInUser);
+        String lang = deriveLanguage(legacyLang, newLang);
+        String cacheKey = buildCacheKey(loggedInUser, lang);
+
         List<Menu> menu = menuCache.getIfPresent(cacheKey);
         if (menu != null) {
             return menu;
         } else {
-            menu = getMenus(loggedInUser);
+            menu = getMenus(loggedInUser, i18nService.getBundles(lang));
             menuCache.put(cacheKey, menu);
             return menu;
         }
     }
 
-    private List<Menu> getMenus(User loggedInUser) {
+    private String deriveLanguage(@CookieParam("INTTRA_LANGUAGE_ID") String legacyLang, @CookieParam("locale_pref") String newLang) {
+        String lang = "en";
+        if (Strings.isNullOrEmpty(legacyLang)) {
+            if (!Strings.isNullOrEmpty(newLang)) {
+                lang = i18nService.toStandardLang(newLang);
+            }
+        } else {
+            lang = i18nService.toStandardLang(legacyLang);
+        }
+        return lang;
+    }
+
+    private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
         try {
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
                     .environmentConfig(environmentConfig)
@@ -91,6 +113,7 @@ public class MenuResource {
                     .migratedModules(Joiner.on(" ").join(userService.getMigratedModulesForCompany(loggedInUser.getCompanyId())))
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
+                    .langBundle(langBundle)
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
@@ -103,20 +126,24 @@ public class MenuResource {
     @GET
     @Timed
     @Path("/header-items")
-    public List<Menu> getHeaderItems(@Context SecurityContext securityContext) {
+    public List<Menu> getHeaderItems(@Context SecurityContext securityContext,
+                                     @CookieParam("INTTRA_LANGUAGE_ID") String legacyLang,
+                                     @CookieParam("locale_pref") String newLang) {
         User loggedInUser = (User) securityContext.getUserPrincipal();
-        String cacheKey = buildCacheKey(loggedInUser);
+        String lang = deriveLanguage(legacyLang, newLang);
+        String cacheKey = buildCacheKey(loggedInUser, lang);
+
         List<Menu> header = headerCache.getIfPresent(cacheKey);
         if (header != null) {
             return header;
         } else {
-            header = getHeaders(loggedInUser);
+            header = getHeaders(loggedInUser, i18nService.getBundles(lang));
             headerCache.put(cacheKey, header);
             return header;
         }
     }
 
-    private List<Menu> getHeaders(User loggedInUser) {
+    private List<Menu> getHeaders(User loggedInUser, Map<String, String> langBundle) {
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
@@ -124,6 +151,7 @@ public class MenuResource {
                 .environmentConfig(environmentConfig)
                 .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
                 .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
+                .langBundle(langBundle)
                 .build();
 
         if (loggedInUser.getAddress() != null) {
@@ -155,7 +183,9 @@ public class MenuResource {
         return moduleItems;
     }
 
-    private String buildCacheKey(User loggedInUser) {
-        return "P" + loggedInUser.getId() + "C" + loggedInUser.getCompanyId();
+    private String buildCacheKey(User loggedInUser, String lang) {
+        return "P" + loggedInUser.getId() + "C" + loggedInUser.getCompanyId() + "L" + lang;
     }
+
+
 }

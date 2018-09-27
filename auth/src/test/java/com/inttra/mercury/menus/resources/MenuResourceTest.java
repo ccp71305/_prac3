@@ -13,6 +13,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.menus.model.Menu;
+import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -68,7 +69,7 @@ public class MenuResourceTest {
                 mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class),
                 mock(PasswordValidationService.class), new CryptoLib());
 
-        menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService);
+        menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService, new I18nService());
 
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000).companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC"))).build());
@@ -76,13 +77,13 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems() {
-        Assert.assertEquals(4, menuResource.getMenuItems(securityContext).size());
-        Assert.assertEquals(4, menuResource.getMenuItems(securityContext).size());
+        Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
+        Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
     }
 
     @Test
     public void getHeaderItems() {
-        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext).size());
-        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext).size());
+        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
+        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
     }
 }

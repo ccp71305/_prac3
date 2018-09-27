@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Map;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,4 +22,5 @@ public class MenuConfig {
     private String migratedModules;
     private String entitlements;
     private String companyFunction;
+    private Map<String, String> langBundle;
 }
