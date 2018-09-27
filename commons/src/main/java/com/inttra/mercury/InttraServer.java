@@ -172,12 +172,13 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
             guiceModules = new ArrayList<>();
         }
 
+        guiceModules.add(new JerseyClientModule(configuration, environment));
+
         for (BiFunction<? super T, Environment, Module> moduleFunction : moduleGenerators) {
             Module m = moduleFunction.apply(configuration, environment);
             guiceModules.add(m);
         }
 
-        guiceModules.add(new JerseyClientModule(configuration, environment));
         guiceModules.add(new ApplicationConfigurationInjector<>(configuration, configurationClass));
 
         injector = Guice.createInjector(guiceModules);
