@@ -4,7 +4,7 @@ import com.google.inject.Guice
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions
-import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledRateWriterFactory
+import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledRateWriter
 import com.inttra.mercury.rates.integrationtests.rules.external.resources.StandAloneDynamoDBModule
 import com.inttra.mercury.rates.integrationtests.utils.fromJson
 import org.junit.Ignore
@@ -13,11 +13,23 @@ import java.util.UUID
 
 @Ignore
 class ThrottledRateWriterPerformanceTest {
+    private var numberOfApplicationInstances = 1
+    private val injector = Guice.createInjector(
+            StandAloneDynamoDBModule(
+                    DynamoDbOptions.builder()
+                            .tablesPrefix("mbo001_inttra_dev_rates_")
+                            .build(),
+                    PodConfiguration.builder()
+                            .numberOfApplicationInstances(numberOfApplicationInstances)
+                            .build(),
+                    false)
+    )
+
     @Test
     fun `should not exceed write capacity threshold with one writer`() {
         //given
-        val throttledRateWriterFactory = throttledRateWriterFactory(1)
-        val throttledSaver = throttledRateWriterFactory.create()
+        numberOfApplicationInstances = 1
+        val throttledSaver = injector.getInstance(ThrottledRateWriter::class.java)
         val rates = (0..50000).map { canonicalRate() }
 
         //when
@@ -31,9 +43,9 @@ class ThrottledRateWriterPerformanceTest {
     @Test
     fun `should not exceed write capacity threshold with two writers`() {
         //given
-        val throttledRateWriterFactory = throttledRateWriterFactory(2)
-        val throttledSaver1 = throttledRateWriterFactory.create()
-        val throttledSaver2 = throttledRateWriterFactory.create()
+        numberOfApplicationInstances = 2
+        val throttledSaver1 = injector.getInstance(ThrottledRateWriter::class.java)
+        val throttledSaver2 = injector.getInstance(ThrottledRateWriter::class.java)
         val rates = (0..50000).map { canonicalRate() }
 
         //when
@@ -43,18 +55,6 @@ class ThrottledRateWriterPerformanceTest {
         }
 
         //then
-    }
-
-    private fun throttledRateWriterFactory(numberOfApplicationInstances: Int): ThrottledRateWriterFactory {
-        val module = StandAloneDynamoDBModule(
-                DynamoDbOptions.builder()
-                        .tablesPrefix("mbo001_inttra_dev_rates_")
-                        .build(),
-                PodConfiguration.builder()
-                        .numberOfApplicationInstances(numberOfApplicationInstances)
-                        .build())
-        return Guice.createInjector(module)
-                .getInstance(ThrottledRateWriterFactory::class.java)
     }
 
     private fun canonicalRate(): CanonicalRate {

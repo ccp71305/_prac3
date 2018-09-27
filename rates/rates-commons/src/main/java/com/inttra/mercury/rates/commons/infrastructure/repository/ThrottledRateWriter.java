@@ -2,19 +2,18 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
-import com.google.common.util.concurrent.RateLimiter;
+import com.google.inject.Inject;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ThrottledRateWriter {
     private final DynamoDBMapper dynamoDBMapper;
-    private final RateLimiter rateLimiter;
+    private final DynamoRateLimiter rateLimiter;
     private final CapacityEstimator capacityEstimator;
 
-    ThrottledRateWriter(
-            DynamoDBMapper dynamoDBMapper,
-            RateLimiter rateLimiter) {
+    @Inject
+    ThrottledRateWriter(DynamoDBMapper dynamoDBMapper, DynamoRateLimiter rateLimiter) {
         this.dynamoDBMapper = dynamoDBMapper;
         this.rateLimiter = rateLimiter;
         this.capacityEstimator = new CapacityEstimator();

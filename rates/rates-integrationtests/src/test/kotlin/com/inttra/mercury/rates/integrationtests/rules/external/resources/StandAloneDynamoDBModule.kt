@@ -12,7 +12,8 @@ import java.time.ZoneOffset
 
 class StandAloneDynamoDBModule(
         val dynamoDbOptions: DynamoDbOptions,
-        val podConfiguration: PodConfiguration): AbstractModule() {
+        val podConfiguration: PodConfiguration,
+        val fixedClock: Boolean = true): AbstractModule() {
     override fun configure() {
         bind(DynamoDbOptions::class.java).toInstance(dynamoDbOptions)
         bind(PodConfiguration::class.java).toInstance(podConfiguration)
@@ -23,6 +24,6 @@ class StandAloneDynamoDBModule(
     }
 
     private fun clock(): Clock {
-        return Clock.fixed(Instant.parse("2018-08-06T10:15:30.001Z"), ZoneOffset.UTC)
+        return if (fixedClock) Clock.fixed(Instant.parse("2018-08-06T10:15:30.001Z"), ZoneOffset.UTC) else Clock.systemUTC()
     }
 }

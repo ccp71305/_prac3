@@ -17,9 +17,14 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
+import lombok.extern.slf4j.Slf4j;
+
+import java.time.Clock;
+import java.time.Duration;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
+@Slf4j
 public class DynamoDbModule extends AbstractModule {
 
     @Override
@@ -29,9 +34,17 @@ public class DynamoDbModule extends AbstractModule {
     }
 
     @Provides
-    @Singleton
-    ThrottledRateWriter createThrottledRateWriter(ThrottledRateWriterFactory throttledRateWriterFactory) {
-        return throttledRateWriterFactory.create();
+    ProvisionedWriteCapacityPeriodicReader createProvisionedWriteCapacityPeriodicReader(
+            Clock clock,
+            AmazonDynamoDB amazonDynamoDB,
+            DynamoDBMapperConfig dynamoDBMapperConfig) {
+        return new ProvisionedWriteCapacityPeriodicReader(
+                Timer.createExpiredTimer(clock, Duration.ofMinutes(1)),
+                new ProvisionedWriteCapacityReader(
+                        amazonDynamoDB,
+                        tableName(CanonicalRate.class, dynamoDBMapperConfig)
+                )
+        );
     }
 
     @Provides
@@ -84,5 +97,12 @@ public class DynamoDbModule extends AbstractModule {
             return new AWSStaticCredentialsProvider(new BasicAWSCredentials("fake", "fake"));
         }
         return new DefaultAWSCredentialsProviderChain();
+    }
+
+    private String tableName(Class<?> clazz, DynamoDBMapperConfig dynamoDBMapperConfig) {
+        if (dynamoDBMapperConfig.getTableNameResolver() == null) {
+            return DynamoDBMapperConfig.DefaultTableNameResolver.INSTANCE.getTableName(clazz, dynamoDBMapperConfig);
+        }
+        return dynamoDBMapperConfig.getTableNameResolver().getTableName(clazz, dynamoDBMapperConfig);
     }
 }
