@@ -54,7 +54,7 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		
 		Assert.assertNotNull(found);
 		Assert.assertTrue(found.size() > 0);
-		Assert.assertTrue(found.stream().allMatch(x -> x.getUserId().equals(user0.getUserId())));
+		Assert.assertTrue(found.stream().allMatch(x -> new Integer(x.getAudit().getCreatedById()).equals(user0.getUserId())));
 
 	}
 	
@@ -68,13 +68,13 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		TemplateSummary summary0 = new TemplateSummary(user0, TestSupport.genRandomString("TEMPLATE_"));
 		templateSummaryDao.save(summary0);
 
-		Optional<TemplateSummary> found = templateSummaryDao.findByCompanyIdUserIdAndName(summary0.getCompanyId(), summary0.getUserId(), summary0.getName());
+		Optional<TemplateSummary> found = templateSummaryDao.findByCompanyIdUserIdAndName(summary0.getCompanyId(), new Integer(summary0.getAudit().getCreatedById()), summary0.getName());
 		
 		Assert.assertNotNull(found);
 		Assert.assertTrue(found.isPresent());
 		Assert.assertEquals(found.get(), summary0);
 		
-		Optional<TemplateSummary> notFound = templateSummaryDao.findByCompanyIdUserIdAndName(summary0.getCompanyId(), summary0.getUserId(), TestSupport.genRandomString("TEMPLATE_"));
+		Optional<TemplateSummary> notFound = templateSummaryDao.findByCompanyIdUserIdAndName(summary0.getCompanyId(), new Integer(summary0.getAudit().getCreatedById()), TestSupport.genRandomString("TEMPLATE_"));
 		
 		Assert.assertNotNull(notFound);
 		Assert.assertFalse(notFound.isPresent());
