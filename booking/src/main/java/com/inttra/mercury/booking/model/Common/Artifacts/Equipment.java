@@ -3,9 +3,9 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSupplierType;
@@ -54,6 +54,21 @@ public class Equipment {
 
     @Valid
     private Volume netVolume;
+
+    @Valid
+    private AirFlow airFlow;
+
+    //covers oxygen,Nitrogen,CO2 and Humidity
+    @Valid
+    private Atmosphere atmosphere;
+
+    private boolean referHandling;
+
+    @Valid
+    private Temperature temperature;
+
+    @Valid
+    private ReeferHandling reeferHandling;
 
     @Valid
     private List<EquipmentReference> references = new ArrayList<>();
