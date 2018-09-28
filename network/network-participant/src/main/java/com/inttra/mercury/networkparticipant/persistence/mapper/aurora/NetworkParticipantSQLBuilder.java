@@ -26,8 +26,16 @@ public class NetworkParticipantSQLBuilder {
 
         return new SQL() {
             {
-                SELECT("Id, inttraCompanyId, globalId, name, name1, name2, registered,  headquarter, globalParentId, status, " +
-                        "createdDate, createdBy, lastModifiedDate, lastModifiedBy ").FROM("NetworkParticipant n");
+                SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
+                        "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy ").FROM("NetworkParticipant n");
+
+                if (networkFunctions != null) {
+                    String functionSubQuery = "";
+                    for (NetworkFunction networkFunction : networkFunctions) {
+                        functionSubQuery = functionSubQuery + " and functionCode='" + networkFunction.getFunctionCode() + "'";
+                    }
+                    JOIN ("NetworkFunction i on i.networkParticipantId = n.Id " + functionSubQuery) ;
+                }
 
                 if ((inttraCompanyId != null) && (!inttraCompanyId.equals(0))) {
                     WHERE("n.inttraCompanyId = #{inttraCompanyId}");
@@ -47,17 +55,12 @@ public class NetworkParticipantSQLBuilder {
                 if (globalParentId != null) {
                     WHERE("n.globalParentId = #{globalParentId}");
                 }
+
                 if (identifiers != null) {
                     for (Identifier<NetworkParticipantIdentifierType> identifier : identifiers) {
                         WHERE("exists (select 1 from Identifier i where type='"
                                 + identifier.getType() + "' and value = '" + identifier.getValue()
                                 + "' and i.networkParticipantId = n.Id)");
-                    }
-                }
-                if (networkFunctions != null) {
-                    for (NetworkFunction networkFunction : networkFunctions) {
-                        WHERE("exists (select 1 from NetworkFunction i where functionCode='"
-                                + networkFunction.getFunctionCode() + "' and i.networkParticipantId = n.Id)");
                     }
                 }
 

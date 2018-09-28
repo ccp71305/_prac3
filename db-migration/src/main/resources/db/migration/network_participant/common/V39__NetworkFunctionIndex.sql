@@ -1,0 +1,1 @@
+create index nwFunction_idx on NetworkFunction(functionCode);
