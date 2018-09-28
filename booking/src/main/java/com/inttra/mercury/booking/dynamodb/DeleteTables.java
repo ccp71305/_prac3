@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
-import com.inttra.mercury.booking.template.model.Template;
+import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.util.UniqueId;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.util.CollectionSupport;
@@ -41,7 +41,7 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class,
-            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, Template.class);
+            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
