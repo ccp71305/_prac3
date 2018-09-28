@@ -149,7 +149,7 @@
             itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/create
           - itemName: analyzeReports
-            itemLabel: ${langBundle['header.label.workspace.report']}
+            itemLabel: ${langBundle['header.label.workspace.reports']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/workspace/myReports/{ts}
           - itemName: analyzeTemplates
             itemLabel: ${langBundle['header.label.templates.reports']}
