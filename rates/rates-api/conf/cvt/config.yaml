@@ -50,7 +50,7 @@ serviceDefinitions:
     uri: https://api-test.inttra.com
 
 dynamoDbOptions:
-  tablesPrefix: inttra2_cvt_rates_
+  tablesPrefix: inttra2_test_rates_
 
 cachingConfigs:
   - name: GeographyClient

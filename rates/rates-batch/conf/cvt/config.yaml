@@ -64,7 +64,7 @@ dynamoBackpressureQueueConfig:
   waitTimeSeconds: 5
 
 dynamoDbOptions:
-  tablesPrefix: inttra2_cvt_rates_
+  tablesPrefix: inttra2_test_rates_
 
 fileStorageConfig:
   bucket: inttra2-cv-rates-workspace
