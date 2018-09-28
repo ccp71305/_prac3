@@ -31,7 +31,7 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 	private String name;
 	
 	@DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+	@DynamoDBTypeConverted(converter = DateToEpochSecond.class)
 	private Date expiresOn;
 	
 	private String data;

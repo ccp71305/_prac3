@@ -31,7 +31,7 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 	private String name;
 	
 	@DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+	@DynamoDBTypeConverted(converter = DateToEpochSecond.class)
 	private Date expiresOn;
 	
 	@DynamoDBAttribute
