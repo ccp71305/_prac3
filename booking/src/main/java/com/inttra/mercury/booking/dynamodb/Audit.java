@@ -40,36 +40,18 @@ public class Audit {
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime lastModifiedDateUtc;
-    
-    private String lastModifiedByFullName;
 
     public Audit(InttraPrincipal actor) {
     	this(actor, OffsetDateTime.now(Clock.systemUTC()));
     }
 
-    public Audit(InttraPrincipal createdBy, OffsetDateTime createdDateUtc) {
-    	this(createdBy, createdDateUtc, null, null);
-    }
-
-    public Audit(InttraPrincipal createdBy, InttraPrincipal lastModifiedBy) {
-    	this(createdBy, OffsetDateTime.now(Clock.systemUTC()), lastModifiedBy, OffsetDateTime.now(Clock.systemUTC()));
-    }
-    
-    public Audit(InttraPrincipal createdBy, OffsetDateTime createdDateUtc, InttraPrincipal lastModifiedBy, OffsetDateTime lastModifiedDateUtc) {
-    	setCreatedById(createdBy.getId());
-    	setCreatedByType(createdBy.getPrincipalType());
-    	setCreatedBy(createdBy.getName());
-    	setCreatedByFullName(createdBy.calcFullName());
-    	setCreatedByChannel(createdBy.getChannel());
+    public Audit(InttraPrincipal actor, OffsetDateTime createdDateUtc) {
+    	setCreatedById(actor.getId());
+    	setCreatedByType(actor.getPrincipalType());
+    	setCreatedBy(actor.getName());
+    	setCreatedByFullName(actor.calcFullName());
+    	setCreatedByChannel(actor.getChannel());
     	setCreatedDateUtc(createdDateUtc);
-    	setLastModifiedDateUtc(createdDateUtc);
-    	if (lastModifiedBy != null) {
-    		setLastModifiedBy(lastModifiedBy.getId());
-    		setLastModifiedByFullName(lastModifiedBy.calcFullName());
-    	}
-    	if (lastModifiedDateUtc != null) {
-    		setLastModifiedDateUtc(lastModifiedDateUtc);
-    	}
     }
     
 }

@@ -34,7 +34,7 @@ public class Template implements DynamoHashAndSortKey<String, String>{
 		this.sortKey = calcSortKey(createdBy.getUserId(), name);
 		this.name = name;
 		this.data = data;
-		this.audit = new Audit(createdBy, createdBy);
+		this.audit = new Audit(createdBy);
 	}
 
 	public static String calcHashKey(Integer companyId) {
