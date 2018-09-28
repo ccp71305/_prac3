@@ -13,6 +13,8 @@ public class ReeferHandling {
 
     private String comments;
 
+    private boolean equipmentControlledAtmosphere;
+
     private boolean superFreezerService;
 
     private boolean genSetRequired;
