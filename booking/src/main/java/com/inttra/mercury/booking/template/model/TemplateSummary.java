@@ -48,7 +48,7 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 		this.hashKey = String.valueOf(createdBy.getCompanyId());
 		this.sortKey = calcSortKey(name);
 		this.name = name;
-		this.audit = new Audit(createdBy);
+		this.audit = new Audit(createdBy, createdDateUtc);
 		this.audit.setLastModifiedBy(createdBy.getName());
 		this.audit.setLastModifiedById(createdBy.getId());
 		this.audit.setLastModifiedByFullName(createdBy.calcFullName());
