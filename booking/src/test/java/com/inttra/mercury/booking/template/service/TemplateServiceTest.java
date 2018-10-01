@@ -2,6 +2,10 @@ package com.inttra.mercury.booking.template.service;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.template.model.Template;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.persistence.TemplateDao;
@@ -16,10 +20,12 @@ import org.testng.annotations.Test;
 
 public class TemplateServiceTest {
 
-	@Test
-	public void testCreateOrReplaceTemplate() {
-		
-		User createdBy = TestSupport.genRandomUser(888999);
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "No such carrier .*")
+	public void testSaveTemplateInvalidCarrier() {
+
+		Integer carrierId = 888999;
+		String portOfDischargeLocationCode = TestSupport.genRandomString("POD_CODE_");
+		User createdBy = TestSupport.genRandomUser(999997);
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String data = TestSupport.genRandomString("DATA_");
 		OffsetDateTime now = OffsetDateTime.now();
@@ -27,10 +33,79 @@ public class TemplateServiceTest {
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
 
 		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+		
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 
-		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
 
-		templateService.createOrReplaceTemplate(createdBy, name, data, Optional.empty(), Optional.empty(), now);
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
+
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+		
+	}
+	
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "No such location .*")
+	public void testSaveTemplateInvalidPortOfDischarge() {
+
+		Integer carrierId = 888999;
+		String carrierName = TestSupport.genRandomString("CARRIER_");
+		String portOfDischargeLocationCode = TestSupport.genRandomString("POD_CODE_");
+		User createdBy = TestSupport.genRandomUser(999997);
+		String name = TestSupport.genRandomString("TEMPLATE_");
+		String data = TestSupport.genRandomString("DATA_");
+		OffsetDateTime now = OffsetDateTime.now();
+
+		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
+
+		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+		
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId))))
+		.thenReturn(Optional.of(NetworkParticipant.builder().name(carrierName).inttraCompanyId(String.valueOf(carrierId)).build()));
+
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
+
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+	}
+	
+	@Test
+	public void testSaveTemplate() {
+		
+		Integer carrierId = 888999;
+		String carrierName = TestSupport.genRandomString("CARRIER_");
+		String portOfDischargeLocationCode = TestSupport.genRandomString("POD_CODE_");
+		String portOfDischargeLocation = TestSupport.genRandomString("POD_");
+		User createdBy = TestSupport.genRandomUser(999997);
+		String name = TestSupport.genRandomString("TEMPLATE_");
+		String data = TestSupport.genRandomString("DATA_");
+		OffsetDateTime now = OffsetDateTime.now();
+
+		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
+
+		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+		
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId))))
+				.thenReturn(Optional.of(NetworkParticipant.builder().name(carrierName).inttraCompanyId(String.valueOf(carrierId)).build()));
+		
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+		Mockito.when(geographyService.getByLocationCode(portOfDischargeLocationCode))
+				.thenReturn(Optional.of(new Geography(0, portOfDischargeLocation, null, 0, null, portOfDischargeLocationCode, null)));
+
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
+
+		Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId)));
+
+		Mockito.verify(geographyService).getByLocationCode(portOfDischargeLocationCode);
 
 		Mockito.verify(templateDao).findByCompanyIdAndName(Mockito.eq(createdBy.getCompanyId()), Mockito.eq(name));
 		Mockito.verify(templateDao).save(Mockito.argThat(new ArgumentMatcher<Template>() {
@@ -65,14 +140,18 @@ public class TemplateServiceTest {
 			}
 		}));
 
-		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao);
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
 	}
 	
 	@Test
-	public void testCreateOrReplaceTemplateExists() {
+	public void testSaveTemplateExists() {
 		
-		User createdBy = TestSupport.genRandomUser(888999);
+		Integer carrierId = 888999;
+		String carrierName = TestSupport.genRandomString("CARRIER_");
+		String portOfDischargeLocationCode = TestSupport.genRandomString("POD_CODE_");
+		String portOfDischargeLocation = TestSupport.genRandomString("POD_");
+		User createdBy = TestSupport.genRandomUser(999997);
 		OffsetDateTime createdDateUtc = OffsetDateTime.parse("2018-08-29T02:00:00Z");
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String oldData = TestSupport.genRandomString("DATA_");
@@ -85,14 +164,26 @@ public class TemplateServiceTest {
 		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
 		Mockito.when(templateSummaryDao.findByCompanyIdAndName(Mockito.eq(createdBy.getCompanyId()), Mockito.eq(name))).thenReturn(Optional.of(oldTemplateSummary));
 		
-		User lastModifiedBy = TestSupport.genRandomUser(888999);
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId))))
+				.thenReturn(Optional.of(NetworkParticipant.builder().name(carrierName).inttraCompanyId(String.valueOf(carrierId)).build()));
+		
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+		Mockito.when(geographyService.getByLocationCode(portOfDischargeLocationCode))
+				.thenReturn(Optional.of(new Geography(0, portOfDischargeLocation, null, 0, null, portOfDischargeLocationCode, null)));
+
+		User lastModifiedBy = TestSupport.genRandomUser(999997);
 		String newData = TestSupport.genRandomString("DATA_");
 		OffsetDateTime now = OffsetDateTime.now();
 
-		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao);
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
-		templateService.createOrReplaceTemplate(lastModifiedBy, name, newData, Optional.empty(), Optional.empty(), now);
+		templateService.saveTemplate(lastModifiedBy, name, newData, carrierId, portOfDischargeLocationCode, now);
 		
+		Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId)));
+
+		Mockito.verify(geographyService).getByLocationCode(portOfDischargeLocationCode);
+
 		Mockito.verify(templateDao).findByCompanyIdAndName(Mockito.eq(createdBy.getCompanyId()), Mockito.eq(name));
 		Mockito.verify(templateDao).save(Mockito.argThat(new ArgumentMatcher<Template>() {
 			@Override
@@ -126,7 +217,7 @@ public class TemplateServiceTest {
 			}
 		}));
 
-		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao);
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 	}
 	
 	@Test
@@ -135,8 +226,12 @@ public class TemplateServiceTest {
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
 		
 		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		
-		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao);
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 		
 		User user = TestSupport.genRandomUser(888999);
 		
@@ -148,8 +243,9 @@ public class TemplateServiceTest {
 
 		Mockito.verify(templateSummaryDao).delete(Mockito.eq(user.getCompanyId()), Mockito.eq(name));
 
-		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao);
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
 
 	}
+	
 }

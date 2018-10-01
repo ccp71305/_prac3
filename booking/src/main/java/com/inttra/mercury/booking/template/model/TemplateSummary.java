@@ -5,10 +5,12 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
+import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 
@@ -39,10 +41,18 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 	@DynamoDBAttribute
 	private Integer carrierId;
 	
+	private String carrierName;
+	
 	@DynamoDBAttribute
 	private String portOfDischargeLocationCode;
+	
+	private String portOfDischargeLocationName;
 		
 	private Audit audit;
+	
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+	private OffsetDateTime lastUsedDateUtc;
 	
 	public TemplateSummary(User createdBy, OffsetDateTime createdDateUtc, String name) {
 		this.hashKey = String.valueOf(createdBy.getCompanyId());

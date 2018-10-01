@@ -1,6 +1,10 @@
 package com.inttra.mercury.booking.template.service;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.template.model.Template;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.persistence.TemplateDao;
@@ -19,10 +23,18 @@ public class TemplateService {
 	
 	private TemplateSummaryDao templateSummaryDao;
 	
+	private NetworkParticipantServiceImpl networkParticipantService;
+	
+	private GeographyService geographyService;
+	
 	@Inject
-	public TemplateService(TemplateDao templateDao, TemplateSummaryDao templateSummaryDao) {
+	public TemplateService(TemplateDao templateDao, TemplateSummaryDao templateSummaryDao,
+			NetworkParticipantServiceImpl networkParticipantService,
+			GeographyService geographyService) {
 		this.templateDao = templateDao;
 		this.templateSummaryDao = templateSummaryDao;
+		this.networkParticipantService = networkParticipantService;
+		this.geographyService = geographyService;
 	}
 	
 	public List<TemplateSummary> getTemplates(User actor, Optional<Integer> carrierId, Optional<String> portOfDischargeLocationCode) {
@@ -37,13 +49,13 @@ public class TemplateService {
 		}
 	}
 	
-	public TemplateSummary createOrReplaceTemplate(User actor, String name, String data,
-			Optional<Integer> carrierId, Optional<String> portOfDischargeLocationCode) {
-		return createOrReplaceTemplate(actor, name, data, carrierId, portOfDischargeLocationCode, OffsetDateTime.now());
+	public TemplateSummary saveTemplate(User actor, String name, String data,
+			Integer carrierId, String portOfDischargeLocationCode) {
+		return saveTemplate(actor, name, data, carrierId, portOfDischargeLocationCode, OffsetDateTime.now());
 	}
 
-	TemplateSummary createOrReplaceTemplate(User actor, String name, String data, 
-			Optional<Integer> carrierId, Optional<String> portOfDischargeLocationCode, 
+	TemplateSummary saveTemplate(User actor, String name, String data, 
+			Integer carrierId, String portOfDischargeLocationCode, 
 			OffsetDateTime now) {
 		
 		Template template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new Template(actor, now, name, data));
@@ -52,13 +64,37 @@ public class TemplateService {
 		template.getAudit().setLastModifiedById(actor.getId());
 		template.getAudit().setLastModifiedByFullName(actor.calcFullName());
 		template.getAudit().setLastModifiedDateUtc(now);
+		template.setExpiresOn(Template.calcExpiresOn(now));
 		templateDao.save(template);
 
 		TemplateSummary templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new TemplateSummary(actor, now, name));
+		
+		Optional<NetworkParticipant> carrier = Optional.empty();
+		if (carrierId != null) {
+			carrier = networkParticipantService.getByInttraCompanyId(String.valueOf(carrierId));
+			if (!carrier.isPresent()) {
+				throw new IllegalArgumentException(String.format("No such carrier %s", carrierId));
+			}
+		}
+
+		Optional<Geography> portOfDischarge = Optional.empty();
+		if (portOfDischargeLocationCode != null) {
+			portOfDischarge = geographyService.getByLocationCode(portOfDischargeLocationCode);
+			if (!portOfDischarge.isPresent()) {
+				throw new IllegalArgumentException(String.format("No such location %s", portOfDischargeLocationCode));
+			}
+		}
+		
+		templateSummary.setCarrierId(carrierId);
+		templateSummary.setCarrierName(carrier.map(x -> x.getName()).orElse(null));
+		templateSummary.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
+		templateSummary.setPortOfDischargeLocationName(portOfDischarge.map(x -> x.getLocationName()).orElse(null));
 		templateSummary.getAudit().setLastModifiedBy(actor.getName());
 		templateSummary.getAudit().setLastModifiedById(actor.getId());
 		templateSummary.getAudit().setLastModifiedByFullName(actor.calcFullName());
 		templateSummary.getAudit().setLastModifiedDateUtc(now);
+		templateSummary.setExpiresOn(template.getExpiresOn());
+		templateSummary.setLastUsedDateUtc(now);
 		templateSummaryDao.save(templateSummary);
 		
 		return templateSummary;

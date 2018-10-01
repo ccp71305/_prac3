@@ -44,7 +44,7 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 		this.hashKey = String.valueOf(createdBy.getCompanyId());
 		this.sortKey = calcSortKey(name);
 		this.name = name;
-		this.expiresOn = new Date((Date.from(createdDateUtc.plusDays(366).toInstant()).getTime() / 1000) * 1000);
+		this.expiresOn = calcExpiresOn(createdDateUtc);
 		this.data = data;
 		this.audit = new Audit(createdBy, createdDateUtc);
 		this.audit.setLastModifiedBy(createdBy.getName());
@@ -57,4 +57,8 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 		return String.format("t_%s", name);
 	}
 
+	public static Date calcExpiresOn(OffsetDateTime now) {
+		return new Date((Date.from(now.plusDays(366).toInstant()).getTime() / 1000) * 1000);
+	}
+	
 }
