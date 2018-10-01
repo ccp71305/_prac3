@@ -174,10 +174,11 @@ public class AuthResource {
                         } else {
                             user = userService.getUserById(token.getUserId());
                         }
-                        UserCompany userCompany = userService.getCompanyName(token.getSwitchCompanyId());
+                        UserCompany userCompany = userService.getCompany(token.getSwitchCompanyId());
                         user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
                         user.setCompanyId(token.getSwitchCompanyId());
                         user.setCompanyName(userCompany.getCompanyName());
+                        user.setAddress(userCompany.getAddress());
                         user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
                         return user;
                     }
@@ -387,10 +388,11 @@ public class AuthResource {
 
     private InttraPrincipal buildSwitchedPrincipal(Token token, List<Entitlement> entitlements, Set<String> readOnlyRoles) {
         User user = userService.getUserById(token.getUserId());
-        UserCompany userCompany = userService.getCompanyName(token.getSwitchCompanyId());
+        UserCompany userCompany = userService.getCompany(token.getSwitchCompanyId());
         user.setCompanyId(token.getSwitchCompanyId());
         user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
         user.setCompanyName(userCompany.getCompanyName());
+        user.setAddress(userCompany.getAddress());
         user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         user.setRoles(readOnlyRoles);
         return user;

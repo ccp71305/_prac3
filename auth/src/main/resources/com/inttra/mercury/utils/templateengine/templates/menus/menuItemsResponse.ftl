@@ -46,7 +46,7 @@
     </#if>
 </#if>
 <#if ((migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA"))) && (!(companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")))>
-  - itemName: bookingNew
+  - itemName: booking
     itemLabel: ${langBundle['header.label.book']}
     childItems: 
       - itemName: bookingnewsub
@@ -111,7 +111,7 @@
         childItems:
     <#if roles?contains("800151")>
           - itemName: evgmCreateNew
-            itemLabel: ${langBundle['header.label.new']}
+            itemLabel: Create New
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/create
           - itemName: evgmSpreadsheetUpload
             itemLabel: Spreadsheet Upload
@@ -122,7 +122,7 @@
     </#if>
     <#if roles?contains("800153") || roles?contains("800151")>
           - itemName: evgmSearch
-            itemLabel: ${langBundle['header.label.search']}
+            itemLabel: Search
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/evgm/search
     </#if>
 </#if>
