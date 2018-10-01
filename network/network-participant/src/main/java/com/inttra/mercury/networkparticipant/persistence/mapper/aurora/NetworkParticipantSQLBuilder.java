@@ -29,6 +29,7 @@ public class NetworkParticipantSQLBuilder {
                 SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
                         "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy ").FROM("NetworkParticipant n");
 
+                //only 1 function code at a time coming in (Refer NetworkParticipantResource)
                 if (networkFunctions != null) {
                     String functionSubQuery = "";
                     for (NetworkFunction networkFunction : networkFunctions) {
@@ -52,6 +53,7 @@ public class NetworkParticipantSQLBuilder {
                 if (!Strings.isNullOrEmpty(status)) {
                     WHERE("n.status = #{status}");
                 }
+
                 if (globalParentId != null) {
                     WHERE("n.globalParentId = #{globalParentId}");
                 }
@@ -64,9 +66,7 @@ public class NetworkParticipantSQLBuilder {
                     }
                 }
 
-                if (!includeUnregistered) {
-                    WHERE("registered = 1");
-                }
+                WHERE("registered = 1");
 
             }
         }.toString();
