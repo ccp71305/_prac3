@@ -31,21 +31,26 @@ public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, 
 	}
 	
 	public List<TemplateSummary> findByCompanyId(Integer companyId) {
-		return query(String.valueOf(companyId), "hashKey = :hashKeyValue");
+		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
+		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
+		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)");
 	}
 
 	public List<TemplateSummary> findByCompanyIdAndCarrierId(Integer companyId, Integer carrierId) {
 		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
 		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
+		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
 		expressionAttributeValues.put(":carrierId", new AttributeValue().withN(String.valueOf(carrierId)));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue", "carrierId = :carrierId");
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "carrierId = :carrierId");
 	}
 
 	public List<TemplateSummary> findByCompanyIdAndPortOfDischargeLocationCode(Integer companyId, String portOfDischargeLocationCode) {
 		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
 		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
+		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
 		expressionAttributeValues.put(":portOfDischargeLocationCode", new AttributeValue().withS(portOfDischargeLocationCode));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue", "portOfDischargeLocationCode = :portOfDischargeLocationCode");
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "portOfDischargeLocationCode = :portOfDischargeLocationCode");
 	}
 
 	public Optional<TemplateSummary> findByCompanyIdAndName(Integer companyId, String name) {

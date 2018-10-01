@@ -34,6 +34,7 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(found);
 		Assert.assertTrue(found.size() > 0);
 		Assert.assertTrue(found.contains(summary0));
+		Assert.assertTrue(found.stream().allMatch(x -> x.getSortKey().startsWith("s_")));
 	}
 	
 	@Test(groups={"integration"})
@@ -65,6 +66,7 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(found);
 		Assert.assertTrue(found.size() > 0);
 		Assert.assertTrue(found.stream().allMatch(x -> x.getCarrierId().equals(carrierId)));
+		Assert.assertTrue(found.stream().allMatch(x -> x.getSortKey().startsWith("s_")));
 		Assert.assertTrue(found.contains(summary0));
 		Assert.assertTrue(found.contains(summary1));
 
