@@ -12,10 +12,12 @@ import com.inttra.mercury.booking.template.persistence.TemplateSummaryDao;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 
 import java.time.OffsetDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import javax.inject.Inject;
+import javax.ws.rs.NotFoundException;
 
 public class TemplateService {
 
@@ -37,7 +39,7 @@ public class TemplateService {
 		this.geographyService = geographyService;
 	}
 	
-	public List<TemplateSummary> getTemplates(User actor, Optional<Integer> carrierId, Optional<String> portOfDischargeLocationCode) {
+	public List<TemplateSummary> listTemplates(User actor, Optional<Integer> carrierId, Optional<String> portOfDischargeLocationCode) {
 		if (carrierId.isPresent()) {
 			return templateSummaryDao.findByCompanyIdAndCarrierId(actor.getCompanyId(), carrierId.get());
 		}
@@ -109,8 +111,28 @@ public class TemplateService {
 		}
 	}
 	
-	public Optional<Template> getTemplate(User actor, String name) {
-		return templateDao.findByCompanyIdAndName(actor.getCompanyId(), name);
+	public Template getTemplate(User actor, String name) {
+		return getTemplate(actor, name, OffsetDateTime.now());
+	}
+
+	Template getTemplate(User actor, String name, OffsetDateTime now) {
+
+		Optional<Template> template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name);
+		Optional<TemplateSummary> templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name);
+
+		// update the expiry/last used of the template whenever it is fetched
+		if (template.isPresent() && templateSummary.isPresent()) {
+			Date expiresOn = Template.calcExpiresOn(now);
+			template.get().setExpiresOn(expiresOn);
+			templateDao.save(template.get());
+			templateSummary.get().setExpiresOn(expiresOn);
+			templateSummary.get().setLastUsedDateUtc(now);
+			templateSummaryDao.save(templateSummary.get());
+			return template.get();
+		}
+		else {
+			throw new NotFoundException(String.format("No such template %s for company %d", name, actor.getCompanyId()));
+		}
 	}
 
 }

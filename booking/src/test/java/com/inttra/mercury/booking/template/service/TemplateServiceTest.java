@@ -14,6 +14,8 @@ import com.inttra.mercury.booking.template.persistence.TemplateSummaryDao;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
+import javax.ws.rs.NotFoundException;
+
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
@@ -71,6 +73,28 @@ public class TemplateServiceTest {
 
 		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
 
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+	}
+	
+	@Test(expectedExceptions = NotFoundException.class, expectedExceptionsMessageRegExp = "No such template .*")
+	public void testGetTemplateNotFound() {
+
+		User user = TestSupport.genRandomUser(999997);
+		String name = TestSupport.genRandomString("TEMPLATE_");
+
+		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
+
+		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+		templateService.getTemplate(user, name);
+		
 		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
 	}
@@ -245,6 +269,50 @@ public class TemplateServiceTest {
 
 		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
+
+	}
+	
+	@Test
+	public void testGetTemplate() {
+		
+		User user = TestSupport.genRandomUser(888999);
+		String name = TestSupport.genRandomString("TEMPLATE_");
+		OffsetDateTime now = OffsetDateTime.now();
+
+		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
+		Mockito.when(templateDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))
+		.thenReturn(Optional.of(new Template(user, now, name, TestSupport.genRandomString("DATA_"))));
+		
+		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+		Mockito.when(templateSummaryDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))
+		.thenReturn(Optional.of(new TemplateSummary(user, now, name)));
+
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+		templateService.getTemplate(user, name, now);
+		
+		Mockito.verify(templateDao).findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name));
+		Mockito.verify(templateDao).save(Mockito.argThat(new ArgumentMatcher<Template>() {
+			@Override
+			public boolean matches(Template argument) {
+				return argument.getExpiresOn().equals(Template.calcExpiresOn(now));
+			}
+		}));
+		
+		Mockito.verify(templateSummaryDao).findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name));
+		Mockito.verify(templateSummaryDao).save(Mockito.argThat(new ArgumentMatcher<TemplateSummary>() {
+			@Override
+			public boolean matches(TemplateSummary argument) {
+				return argument.getExpiresOn().equals(Template.calcExpiresOn(now)) &&
+						argument.getLastUsedDateUtc().equals(now);
+			}
+		}));
+		
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
 	}
 	

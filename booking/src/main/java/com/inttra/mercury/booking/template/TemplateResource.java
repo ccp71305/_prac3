@@ -57,17 +57,17 @@ public class TemplateResource {
 		User actor = (User)secCtx.getUserPrincipal();
 		if (filterMode == FilterMode.CARRIER_ID) {
 			try {
-				return templateService.getTemplates(actor, Optional.of(Integer.parseInt(filterValue)), Optional.empty());
+				return templateService.listTemplates(actor, Optional.of(Integer.parseInt(filterValue)), Optional.empty());
 			}
 			catch (NumberFormatException e) {
 				return Collections.emptyList();
 			}
 		}
 		else if (filterMode == FilterMode.PORT_OF_DISCHARGE_LOCATION_CODE) {
-			return templateService.getTemplates(actor, Optional.empty(), Optional.of(filterValue));
+			return templateService.listTemplates(actor, Optional.empty(), Optional.of(filterValue));
 		}
 		else {
-			return templateService.getTemplates(actor, Optional.empty(), Optional.empty());
+			return templateService.listTemplates(actor, Optional.empty(), Optional.empty());
 		}
 	}
 	
@@ -78,7 +78,7 @@ public class TemplateResource {
 	public Template getTemplate(@Context SecurityContext secCtx, 
 			@NotEmpty @NotNull @PathParam("name") String name) {
 		User actor = (User)secCtx.getUserPrincipal();
-		return templateService.getTemplate(actor, name).orElseThrow(() -> new NotFoundException(name));
+		return templateService.getTemplate(actor, name);
 	}
 	
 	@POST
