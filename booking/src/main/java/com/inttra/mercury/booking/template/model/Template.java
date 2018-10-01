@@ -28,6 +28,8 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 	private String hashKey;
 	
 	@DynamoDBRangeKey
+	private String sortKey;
+	
 	private String name;
 	
 	@DynamoDBAttribute
@@ -39,7 +41,8 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 	private Audit audit;
 	
 	public Template(User createdBy, OffsetDateTime createdDateUtc, String name, String data) {
-		this.hashKey = calcHashKey(createdBy.getCompanyId());
+		this.hashKey = String.valueOf(createdBy.getCompanyId());
+		this.sortKey = calcSortKey(name);
 		this.name = name;
 		this.expiresOn = new Date((Date.from(createdDateUtc.plusDays(366).toInstant()).getTime() / 1000) * 1000);
 		this.data = data;
@@ -50,20 +53,8 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 		this.audit.setLastModifiedDateUtc(createdDateUtc);
 	}
 
-	public static String calcHashKey(Integer companyId) {
-		return String.format("t_%d", companyId);
+	public static String calcSortKey(String name) {
+		return String.format("t_%s", name);
 	}
 
-	@Override
-	public String getSortKey() {
-		return getName();
-	}
-
-	@Override
-	public void setSortKey(String sortKey) {
-		setName(sortKey);
-	}
-	
-	
-	
 }

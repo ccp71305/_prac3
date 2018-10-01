@@ -31,29 +31,29 @@ public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, 
 	}
 	
 	public List<TemplateSummary> findByCompanyId(Integer companyId) {
-		return query(String.format(TemplateSummary.calcHashKey(companyId)), "hashKey = :hashKeyValue");
+		return query(String.valueOf(companyId), "hashKey = :hashKeyValue");
 	}
 
 	public List<TemplateSummary> findByCompanyIdAndCarrierId(Integer companyId, Integer carrierId) {
 		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
-		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(TemplateSummary.calcHashKey(companyId)));
+		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
 		expressionAttributeValues.put(":carrierId", new AttributeValue().withN(String.valueOf(carrierId)));
 		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue", "carrierId = :carrierId");
 	}
 
 	public List<TemplateSummary> findByCompanyIdAndPortOfDischargeLocationCode(Integer companyId, String portOfDischargeLocationCode) {
 		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
-		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(TemplateSummary.calcHashKey(companyId)));
+		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
 		expressionAttributeValues.put(":portOfDischargeLocationCode", new AttributeValue().withS(portOfDischargeLocationCode));
 		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue", "portOfDischargeLocationCode = :portOfDischargeLocationCode");
 	}
 
 	public Optional<TemplateSummary> findByCompanyIdAndName(Integer companyId, String name) {
-		return findOne(new DynamoHashAndSortKeyImpl<String, String>(TemplateSummary.calcHashKey(companyId), name));
+		return findOne(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), TemplateSummary.calcSortKey(name)));
 	}
 	
 	public void delete(Integer companyId, String name) throws DBRecordNotFoundException {
-		deleteById(new DynamoHashAndSortKeyImpl<String, String>(TemplateSummary.calcHashKey(companyId), name));
+		deleteById(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), TemplateSummary.calcSortKey(name)));
 	}
 
 

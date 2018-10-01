@@ -27,11 +27,11 @@ public class TemplateDao extends DynamoDBCrudRepository<Template, DynamoHashAndS
 	}
 
 	public Optional<Template> findByCompanyIdAndName(Integer companyId, String name) {
-		return findOne(new DynamoHashAndSortKeyImpl<String, String>(Template.calcHashKey(companyId), name));
+		return findOne(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), Template.calcSortKey(name)));
 	}
 	
 	public void delete(Integer companyId, String name) throws DBRecordNotFoundException {
-		deleteById(new DynamoHashAndSortKeyImpl<String, String>(Template.calcHashKey(companyId), name));
+		deleteById(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), Template.calcSortKey(name)));
 	}
 
 }

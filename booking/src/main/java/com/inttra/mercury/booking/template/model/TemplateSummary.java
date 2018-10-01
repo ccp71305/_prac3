@@ -28,6 +28,8 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 	private String hashKey;
 	
 	@DynamoDBRangeKey
+	private String sortKey;
+	
 	private String name;
 	
 	@DynamoDBAttribute
@@ -43,7 +45,8 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 	private Audit audit;
 	
 	public TemplateSummary(User createdBy, OffsetDateTime createdDateUtc, String name) {
-		this.hashKey = calcHashKey(createdBy.getCompanyId());
+		this.hashKey = String.valueOf(createdBy.getCompanyId());
+		this.sortKey = calcSortKey(name);
 		this.name = name;
 		this.audit = new Audit(createdBy);
 		this.audit.setLastModifiedBy(createdBy.getName());
@@ -53,19 +56,8 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 		this.expiresOn = new Date((Date.from(createdDateUtc.plusDays(366).toInstant()).getTime() / 1000) * 1000);
 	}
 	
-	public static String calcHashKey(Integer companyId) {
-		return String.format("s_%d", companyId);
+	public static String calcSortKey(String name) {
+		return String.format("s_%s", name);
 	}
 
-	@Override
-	public String getSortKey() {
-		return getName();
-	}
-
-	@Override
-	public void setSortKey(String sortKey) {
-		setName(sortKey);
-	}
-	
-	
 }
