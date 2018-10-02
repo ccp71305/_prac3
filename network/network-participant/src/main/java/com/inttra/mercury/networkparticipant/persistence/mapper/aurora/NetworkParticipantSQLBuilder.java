@@ -30,7 +30,7 @@ public class NetworkParticipantSQLBuilder {
                         "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy ").FROM("NetworkParticipant n");
 
                 //only 1 function code at a time coming in (Refer NetworkParticipantResource)
-                if (networkFunctions != null) {
+                if (networkFunctions != null && networkFunctions.size() > 0) {
                     String functionSubQuery = "";
                     for (NetworkFunction networkFunction : networkFunctions) {
                         functionSubQuery = functionSubQuery + " and functionCode='" + networkFunction.getFunctionCode() + "'";
