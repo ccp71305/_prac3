@@ -78,8 +78,6 @@ public class UserResource {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             } else if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN) ) {
                 verifyUserCompany(loggedInUser, user);
-            } else {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
         }
 
