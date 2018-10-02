@@ -63,6 +63,7 @@ class SearchApiBBTest {
               "effectiveUntil": "2018-03-28",
               "containerType": "22G0",
               "containerTypeDescription":"20 Standard Dry (22G0)",
+              "containerDisplayCategory":"General Purpose",
               "serviceId": 0,
               "serviceName": "string",
               "moveType": "PORT_TO_PORT",

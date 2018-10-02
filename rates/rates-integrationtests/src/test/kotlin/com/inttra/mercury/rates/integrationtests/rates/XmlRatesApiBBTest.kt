@@ -59,6 +59,7 @@ class XmlRatesApiBBTest {
                 <effectiveUntil>2018-12-31</effectiveUntil>
                 <containerType>22G0</containerType>
                 <containerTypeDescription>20 Standard Dry (22G0)</containerTypeDescription>
+                <containerDisplayCategory>General Purpose</containerDisplayCategory>
                 <serviceId>0</serviceId>
                 <serviceName>TA1</serviceName>
                 <moveType>PORT_TO_PORT</moveType>

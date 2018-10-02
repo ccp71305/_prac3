@@ -92,6 +92,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 "applicable": true,
                 "included": true
             }],
+            "dangerousGoodsIndicator":false,
             "reeferDryUseIndicator": false,
             "commodityCategory": "FAK",
             "amountOfTransshipments": 0

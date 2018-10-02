@@ -82,6 +82,7 @@ class RateExactOverlapUpdateBBTest {
                   "effectiveUntil": "2018-09-30",
                   "containerType": "22G0",
                   "containerTypeDescription": "20 Standard Dry (22G0)",
+                  "containerDisplayCategory":"General Purpose",
                   "serviceId": 0,
                   "serviceName": "TA1",
                   "moveType": "PORT_TO_PORT",

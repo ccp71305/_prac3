@@ -81,6 +81,7 @@ class RateOverridingOverlapUpdateBBTest {
                   "effectiveUntil": "2018-10-15",
                   "containerType": "22G0",
                   "containerTypeDescription": "20 Standard Dry (22G0)",
+                  "containerDisplayCategory":"General Purpose",
                   "serviceId": 0,
                   "serviceName": "TA1",
                   "moveType": "PORT_TO_PORT",

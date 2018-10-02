@@ -19,4 +19,6 @@ public class ContainerType {
     private String groupCode;
 
     private String shortDescription;
+
+    private String displayCategory;
 }

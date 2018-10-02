@@ -18,7 +18,7 @@ class EvergreenRatesIngestionBBTest {
     val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
 
     @Test
-    fun `should ingest maersk csv correctly`() {
+    fun `should ingest evergreen xml correctly`() {
         //given
         val fileName = "FORWARDING_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createRates()
@@ -69,6 +69,7 @@ class EvergreenRatesIngestionBBTest {
                         "effectiveUntil": "2018-12-31",
                         "containerType": "22G0",
                         "containerTypeDescription": "20 Standard Dry (22G0)",
+                        "containerDisplayCategory":"General Purpose",
                         "serviceId": 0,
                         "serviceName": "TA1",
                         "moveType": "PORT_TO_PORT",

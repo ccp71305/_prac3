@@ -67,6 +67,7 @@ class MaerskIngestionBBTest {
                     "effectiveUntil": "2018-08-31",
                     "containerType": "4EG0",
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
+                    "containerDisplayCategory":"General Purpose",
                     "serviceId": 0,
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
@@ -250,6 +251,7 @@ class MaerskIngestionBBTest {
                         "included": false,
                         "applicable": true
                     }],
+                    "dangerousGoodsIndicator":false,
                     "reeferDryUseIndicator": false,
                     "commodityCategory": "FAK",
                     "audit": {
