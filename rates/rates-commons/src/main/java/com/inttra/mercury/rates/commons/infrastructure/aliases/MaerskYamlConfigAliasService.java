@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.apache.commons.lang3.StringUtils;
 
@@ -13,13 +14,8 @@ public class MaerskYamlConfigAliasService implements MaerskAliasService {
     private AliasConfig config;
 
     @Inject
-    public MaerskYamlConfigAliasService(AliasConfig config) {
+    public MaerskYamlConfigAliasService(@CarrierBindings.MaerskSpecific AliasConfig config) {
         this.config = config;
-    }
-
-    @Override
-    public Optional<Integer> getCompanyIdByName(String name) {
-        return Optional.ofNullable(config.getCompanyNameToId().get(name));
     }
 
     @Override
