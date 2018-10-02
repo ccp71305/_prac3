@@ -137,14 +137,7 @@ public class TemplateServiceTest {
 			public boolean matches(Template argument) {
 				return argument.getName().equals(name) &&
 						argument.getData().equals(data) &&
-						argument.getAudit().getCreatedBy().equals(createdBy.getName()) &&
-						argument.getAudit().getCreatedById().equals(createdBy.getId()) &&
-						argument.getAudit().getCreatedDateUtc().equals(now) &&
-						argument.getAudit().getCreatedByFullName().equals(createdBy.calcFullName()) &&
-						argument.getAudit().getLastModifiedBy().equals(createdBy.getName()) &&
-						argument.getAudit().getLastModifiedById().equals(createdBy.getId()) &&
-						argument.getAudit().getLastModifiedDateUtc().equals(now) &&
-						argument.getAudit().getLastModifiedByFullName().equals(createdBy.calcFullName());
+						argument.getExpiresOn().equals(Template.calcExpiresOn(now));
 			}
 		}));
 
@@ -153,14 +146,9 @@ public class TemplateServiceTest {
 			@Override
 			public boolean matches(TemplateSummary argument) {
 				return argument.getName().equals(name) &&
-						argument.getAudit().getCreatedBy().equals(createdBy.getName()) &&
-						argument.getAudit().getCreatedById().equals(createdBy.getId()) &&
-						argument.getAudit().getCreatedDateUtc().equals(now) &&
-						argument.getAudit().getCreatedByFullName().equals(createdBy.calcFullName()) &&
-						argument.getAudit().getLastModifiedBy().equals(createdBy.getName()) &&
-						argument.getAudit().getLastModifiedById().equals(createdBy.getId()) &&
-						argument.getAudit().getLastModifiedDateUtc().equals(now) &&
-						argument.getAudit().getLastModifiedByFullName().equals(createdBy.calcFullName());
+						argument.getLastModifiedDateUtc().equals(now) &&
+						argument.getLastModifiedByFullName().equals(createdBy.calcFullName()) &&
+						argument.getExpiresOn().equals(Template.calcExpiresOn(now));
 			}
 		}));
 
@@ -214,14 +202,7 @@ public class TemplateServiceTest {
 			public boolean matches(Template argument) {
 				return argument.getName().equals(name) &&
 						argument.getData().equals(newData) &&
-						argument.getAudit().getCreatedBy().equals(createdBy.getName()) &&
-						argument.getAudit().getCreatedById().equals(createdBy.getId()) &&
-						argument.getAudit().getCreatedDateUtc().equals(createdDateUtc) &&
-						argument.getAudit().getCreatedByFullName().equals(createdBy.calcFullName()) &&
-						argument.getAudit().getLastModifiedBy().equals(lastModifiedBy.getName()) &&
-						argument.getAudit().getLastModifiedById().equals(lastModifiedBy.getId()) &&
-						argument.getAudit().getLastModifiedDateUtc().equals(now) &&
-						argument.getAudit().getLastModifiedByFullName().equals(lastModifiedBy.calcFullName());
+						argument.getExpiresOn().equals(Template.calcExpiresOn(now));
 			}
 		}));
 
@@ -230,14 +211,9 @@ public class TemplateServiceTest {
 			@Override
 			public boolean matches(TemplateSummary argument) {
 				return argument.getName().equals(name) &&
-				argument.getAudit().getCreatedBy().equals(createdBy.getName()) &&
-				argument.getAudit().getCreatedById().equals(createdBy.getId()) &&
-				argument.getAudit().getCreatedDateUtc().equals(createdDateUtc) &&
-				argument.getAudit().getCreatedByFullName().equals(createdBy.calcFullName()) &&
-				argument.getAudit().getLastModifiedBy().equals(lastModifiedBy.getName()) &&
-				argument.getAudit().getLastModifiedById().equals(lastModifiedBy.getId()) &&
-				argument.getAudit().getLastModifiedDateUtc().equals(now) &&
-				argument.getAudit().getLastModifiedByFullName().equals(lastModifiedBy.calcFullName());
+				argument.getLastModifiedDateUtc().equals(now) &&
+				argument.getLastModifiedByFullName().equals(lastModifiedBy.calcFullName()) &&
+				argument.getExpiresOn().equals(Template.calcExpiresOn(now));
 			}
 		}));
 
@@ -277,19 +253,24 @@ public class TemplateServiceTest {
 		
 		User user = TestSupport.genRandomUser(888999);
 		String name = TestSupport.genRandomString("TEMPLATE_");
+		String portOfDischargeLocationCode = TestSupport.genRandomString("POD_");
+		String portOfDischargeLocationName = TestSupport.genRandomString("POD_NAME_");
 		OffsetDateTime now = OffsetDateTime.now();
 
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
 		Mockito.when(templateDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))
 		.thenReturn(Optional.of(new Template(user, now, name, TestSupport.genRandomString("DATA_"))));
 		
+		TemplateSummary templateSummary = new TemplateSummary(user, now, name);
+		templateSummary.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
 		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
 		Mockito.when(templateSummaryDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))
-		.thenReturn(Optional.of(new TemplateSummary(user, now, name)));
+		.thenReturn(Optional.of(templateSummary));
 
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
+		Mockito.when(geographyService.getByLocationCode(Mockito.eq(portOfDischargeLocationCode))).thenReturn(Optional.of(new Geography(0, portOfDischargeLocationName, null, null, null, portOfDischargeLocationCode, null)));
 
 		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
@@ -308,9 +289,12 @@ public class TemplateServiceTest {
 			@Override
 			public boolean matches(TemplateSummary argument) {
 				return argument.getExpiresOn().equals(Template.calcExpiresOn(now)) &&
-						argument.getLastUsedDateUtc().equals(now);
+						argument.getLastUsedDateUtc().equals(now) &&
+						argument.getPortOfDischargeLocationName().equals(portOfDischargeLocationName);
 			}
 		}));
+		
+		Mockito.verify(geographyService).getByLocationCode(Mockito.eq(portOfDischargeLocationCode));
 		
 		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 

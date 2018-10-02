@@ -39,16 +39,8 @@ public class TemplateService {
 		this.geographyService = geographyService;
 	}
 	
-	public List<TemplateSummary> listTemplates(User actor, Optional<Integer> carrierId, Optional<String> portOfDischargeLocationCode) {
-		if (carrierId.isPresent()) {
-			return templateSummaryDao.findByCompanyIdAndCarrierId(actor.getCompanyId(), carrierId.get());
-		}
-		else if (portOfDischargeLocationCode.isPresent()) {
-			return templateSummaryDao.findByCompanyIdAndPortOfDischargeLocationCode(actor.getCompanyId(), portOfDischargeLocationCode.get());
-		}
-		else {
-			return templateSummaryDao.findByCompanyId(actor.getCompanyId());
-		}
+	public List<TemplateSummary> listTemplates(User actor) {
+		return templateSummaryDao.findByCompanyId(actor.getCompanyId());
 	}
 	
 	public TemplateSummary saveTemplate(User actor, String name, String data,
@@ -62,10 +54,6 @@ public class TemplateService {
 		
 		Template template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new Template(actor, now, name, data));
 		template.setData(data);
-		template.getAudit().setLastModifiedBy(actor.getName());
-		template.getAudit().setLastModifiedById(actor.getId());
-		template.getAudit().setLastModifiedByFullName(actor.calcFullName());
-		template.getAudit().setLastModifiedDateUtc(now);
 		template.setExpiresOn(Template.calcExpiresOn(now));
 		templateDao.save(template);
 
@@ -91,10 +79,8 @@ public class TemplateService {
 		templateSummary.setCarrierName(carrier.map(x -> x.getName()).orElse(null));
 		templateSummary.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
 		templateSummary.setPortOfDischargeLocationName(portOfDischarge.map(x -> x.getLocationName()).orElse(null));
-		templateSummary.getAudit().setLastModifiedBy(actor.getName());
-		templateSummary.getAudit().setLastModifiedById(actor.getId());
-		templateSummary.getAudit().setLastModifiedByFullName(actor.calcFullName());
-		templateSummary.getAudit().setLastModifiedDateUtc(now);
+		templateSummary.setLastModifiedByFullName(actor.calcFullName());
+		templateSummary.setLastModifiedDateUtc(now);
 		templateSummary.setExpiresOn(template.getExpiresOn());
 		templateSummary.setLastUsedDateUtc(now);
 		templateSummaryDao.save(templateSummary);
@@ -117,22 +103,28 @@ public class TemplateService {
 
 	Template getTemplate(User actor, String name, OffsetDateTime now) {
 
-		Optional<Template> template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name);
-		Optional<TemplateSummary> templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name);
+		Template template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElseThrow(() -> new NotFoundException(String.format("No such template %s for company %d", name, actor.getCompanyId())));
+		TemplateSummary templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElseThrow(() -> new NotFoundException(String.format("No such template %s for company %d", name, actor.getCompanyId())));
 
 		// update the expiry/last used of the template whenever it is fetched
-		if (template.isPresent() && templateSummary.isPresent()) {
-			Date expiresOn = Template.calcExpiresOn(now);
-			template.get().setExpiresOn(expiresOn);
-			templateDao.save(template.get());
-			templateSummary.get().setExpiresOn(expiresOn);
-			templateSummary.get().setLastUsedDateUtc(now);
-			templateSummaryDao.save(templateSummary.get());
-			return template.get();
+		Date expiresOn = Template.calcExpiresOn(now);
+
+		// and also the port of discharge location name
+		String portOfDischargeLocationName = null;
+		if (templateSummary.getPortOfDischargeLocationCode() != null) {
+			Optional<Geography> portOfDischarge = geographyService.getByLocationCode(templateSummary.getPortOfDischargeLocationCode());
+			portOfDischargeLocationName = portOfDischarge.map(x -> x.getLocationName()).orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", templateSummary.getPortOfDischargeLocationCode())));
 		}
-		else {
-			throw new NotFoundException(String.format("No such template %s for company %d", name, actor.getCompanyId()));
-		}
+
+		template.setExpiresOn(expiresOn);
+		templateDao.save(template);
+
+		templateSummary.setExpiresOn(expiresOn);
+		templateSummary.setLastUsedDateUtc(now);
+		templateSummary.setPortOfDischargeLocationName(portOfDischargeLocationName);
+		templateSummaryDao.save(templateSummary);
+
+		return template;
 	}
 
 }

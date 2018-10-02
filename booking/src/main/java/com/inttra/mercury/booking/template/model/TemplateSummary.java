@@ -8,7 +8,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.DateToEpochSecond;
@@ -48,7 +47,11 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 	
 	private String portOfDischargeLocationName;
 		
-	private Audit audit;
+	private String lastModifiedByFullName;
+	
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+	private OffsetDateTime lastModifiedDateUtc;
 	
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
@@ -58,12 +61,9 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
 		this.hashKey = String.valueOf(createdBy.getCompanyId());
 		this.sortKey = calcSortKey(name);
 		this.name = name;
-		this.audit = new Audit(createdBy, createdDateUtc);
-		this.audit.setLastModifiedBy(createdBy.getName());
-		this.audit.setLastModifiedById(createdBy.getId());
-		this.audit.setLastModifiedByFullName(createdBy.calcFullName());
-		this.audit.setLastModifiedDateUtc(createdDateUtc);
 		this.expiresOn = new Date((Date.from(createdDateUtc.plusDays(366).toInstant()).getTime() / 1000) * 1000);
+		this.lastModifiedByFullName = createdBy.calcFullName();
+		this.lastModifiedDateUtc = createdDateUtc;
 	}
 	
 	public static String calcSortKey(String name) {

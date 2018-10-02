@@ -16,11 +16,6 @@ import lombok.NoArgsConstructor;
 @ApiModel
 public class SaveTemplateRequest {
 
-	@NotNull
-	@NotEmpty
-	@ApiModelProperty(value = "The name of the template")
-	private String name;
-
 	@ApiModelProperty(value = "The carrier company ID associated with this template", required = false)
 	private Integer carrierId;
 	

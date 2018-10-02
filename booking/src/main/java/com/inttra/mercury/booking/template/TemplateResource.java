@@ -6,9 +6,7 @@ import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.service.TemplateService;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import javax.inject.Inject;
 import javax.validation.Valid;
@@ -16,12 +14,10 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -38,9 +34,7 @@ import io.swagger.annotations.ApiOperation;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Template API")
 public class TemplateResource {
-	
-	public enum FilterMode { CARRIER_ID, PORT_OF_DISCHARGE_LOCATION_CODE };
-	
+		
 	private TemplateService templateService;
 
 	@Inject
@@ -49,26 +43,11 @@ public class TemplateResource {
 	}
 
 	@GET
-    @ApiOperation(value = "List all availabile templates, optionally filtering the results")
+    @ApiOperation(value = "List all availabile templates")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-	public List<TemplateSummary> listTemplates(@Context SecurityContext secCtx, 
-			@QueryParam("filterMode") FilterMode filterMode, 
-			@QueryParam("filterValue") String filterValue) {
+	public List<TemplateSummary> listTemplates(@Context SecurityContext secCtx) {
 		User actor = (User)secCtx.getUserPrincipal();
-		if (filterMode == FilterMode.CARRIER_ID) {
-			try {
-				return templateService.listTemplates(actor, Optional.of(Integer.parseInt(filterValue)), Optional.empty());
-			}
-			catch (NumberFormatException e) {
-				return Collections.emptyList();
-			}
-		}
-		else if (filterMode == FilterMode.PORT_OF_DISCHARGE_LOCATION_CODE) {
-			return templateService.listTemplates(actor, Optional.empty(), Optional.of(filterValue));
-		}
-		else {
-			return templateService.listTemplates(actor, Optional.empty(), Optional.empty());
-		}
+		return templateService.listTemplates(actor);
 	}
 	
 	@GET
@@ -81,13 +60,15 @@ public class TemplateResource {
 		return templateService.getTemplate(actor, name);
 	}
 	
-	@POST
+	@PUT
+	@Path("/{name}")
 	@ApiOperation(value = "Save the named template, creating it if it doesen't already exist. Returns the summarized data from the template.")
 	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-	public TemplateSummary saveTempalte(@Context SecurityContext secCtx, 
+	public TemplateSummary saveTemplate(@Context SecurityContext secCtx,
+			@NotNull @NotEmpty @PathParam("name") String name,
 			@NotNull @Valid SaveTemplateRequest request) {
 		User actor = (User)secCtx.getUserPrincipal();
-		return templateService.saveTemplate(actor, request.getName(), 
+		return templateService.saveTemplate(actor, name,
 				request.getData(), request.getCarrierId(), request.getPortOfDischargeLocationCode());
 	}
 	

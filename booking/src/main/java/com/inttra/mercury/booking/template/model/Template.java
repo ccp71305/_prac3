@@ -7,7 +7,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.model.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -37,8 +36,6 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 	private Date expiresOn;
 	
 	private String data;
-
-	private Audit audit;
 	
 	public Template(User createdBy, OffsetDateTime createdDateUtc, String name, String data) {
 		this.hashKey = String.valueOf(createdBy.getCompanyId());
@@ -46,11 +43,6 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 		this.name = name;
 		this.expiresOn = calcExpiresOn(createdDateUtc);
 		this.data = data;
-		this.audit = new Audit(createdBy, createdDateUtc);
-		this.audit.setLastModifiedBy(createdBy.getName());
-		this.audit.setLastModifiedById(createdBy.getId());
-		this.audit.setLastModifiedByFullName(createdBy.calcFullName());
-		this.audit.setLastModifiedDateUtc(createdDateUtc);
 	}
 
 	public static String calcSortKey(String name) {
