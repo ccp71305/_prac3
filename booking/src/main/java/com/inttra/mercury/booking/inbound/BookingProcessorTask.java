@@ -137,7 +137,7 @@ public class BookingProcessorTask {
 
                             //throw error if State is missing
                             if(customerRequest.getBookingStateValue() == null) {
-                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
+                                throw new Exception("Booking State is Invalid/Missing " + responseString);
                             }
 
                             //Throw error for struct validations
@@ -182,7 +182,7 @@ public class BookingProcessorTask {
                             log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
                             //throw error if State is missing
                             if(carrierRequest.getBookingState() == null) {
-                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
+                                throw new Exception("Booking State is Invalid/Missing " + responseString);
                             }
                                 switch (carrierRequest.getBookingState()) {
                                     case CONFIRM:
