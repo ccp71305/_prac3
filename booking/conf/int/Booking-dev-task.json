@@ -1,0 +1,51 @@
+ {
+    "family": "Booking-latest-dev-Task",
+    "taskRoleArn": "arn:aws:iam::081020446316:role/INTTRA-ECS-INT-BKAPI-Task",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "Booking-dev-Container",
+            "environment": [
+                            {
+                              "name": "s3_key",
+                              "value": "inttra-config/dev/Booking-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "int"
+                            }
+			],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jdk8_latest",
+             "command": [
+                          "init-s3.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 768,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+			"logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra-int-lg-bkapi",
+				 "awslogs-region": "us-east-1",
+				 "awslogs-stream-prefix": "Booking-latest-dev",
+                                 "awslogs-multiline-pattern": "^(INFO|ERROR|WARN|DEBUG)"
+			   }
+			}
+        }
+    ]
+ }
+
