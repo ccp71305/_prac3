@@ -73,7 +73,7 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User user = userService.getUserById(userId);
 
-        if (!loggedInUser.getId().equals(userId)) {
+        if (!loggedInUser.getId().equals(String.valueOf(userId))) {
             if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && (!loggedInUser.getRoles().contains(NETWORK_ADMIN))) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             } else if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN) ) {
