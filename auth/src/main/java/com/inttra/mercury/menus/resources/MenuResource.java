@@ -93,18 +93,6 @@ public class MenuResource {
         }
     }
 
-    private String deriveLanguage(@CookieParam("INTTRA_LANGUAGE_ID") String legacyLang, @CookieParam("locale_pref") String newLang) {
-        String lang = "en";
-        if (Strings.isNullOrEmpty(legacyLang)) {
-            if (!Strings.isNullOrEmpty(newLang)) {
-                lang = i18nService.toStandardLang(newLang);
-            }
-        } else {
-            lang = i18nService.toStandardLang(legacyLang);
-        }
-        return lang;
-    }
-
     private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
         try {
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
@@ -187,5 +175,16 @@ public class MenuResource {
         return "P" + loggedInUser.getId() + "C" + loggedInUser.getCompanyId() + "L" + lang;
     }
 
+    private String deriveLanguage(@CookieParam("INTTRA_LANGUAGE_ID") String legacyLang, @CookieParam("locale_pref") String newLang) {
+        String lang = "en";
+        if (Strings.isNullOrEmpty(newLang)) {
+            if (!Strings.isNullOrEmpty(legacyLang)) {
+                lang = i18nService.toStandardLang(legacyLang);
+            }
+        } else {
+            lang = i18nService.toStandardLang(newLang);
+        }
+        return lang;
+    }
 
 }
