@@ -219,8 +219,14 @@ public class UserDao {
         mapper.setPasswordAndActivateUser(changePasswordRequest);
     }
 
-    public UserCompany getCompanyName(Integer inttraCompanyId) {
-        return mapper.getCompanyName(inttraCompanyId);
+    public UserCompany getCompany(Integer inttraCompanyId) {
+        UserCompany userCompany = mapper.getCompanyName(inttraCompanyId);
+        if (userCompany != null) {
+            if ((userCompany.getNetworkParticipantId() != null) && (!userCompany.getNetworkParticipantId().equals(0))) {
+                userCompany.setAddress(mapper.getAddress(userCompany.getNetworkParticipantId()));
+            }
+        }
+        return userCompany;
     }
 
 }
