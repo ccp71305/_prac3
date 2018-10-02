@@ -221,7 +221,7 @@ public final class TestSupport {
     public static final Temperature genRandomTemperature() {
         return new Temperature(
             getRandomEnumValue(TemperatureType.class),
-                TestSupport.getRandomDoubleValue());
+                TestSupport.genRandomString(""));
     }
 
     public static final AirFlow genRandomAirFlowValue() {
