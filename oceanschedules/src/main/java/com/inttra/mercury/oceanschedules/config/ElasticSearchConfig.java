@@ -24,4 +24,7 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
 
     private int readTimeoutMillis = 3000;
 
+    @NotNull
+    @NotEmpty
+    private String oceanschedulesIndex;
 }

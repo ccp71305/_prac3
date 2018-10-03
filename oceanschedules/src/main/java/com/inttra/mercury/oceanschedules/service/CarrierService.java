@@ -4,9 +4,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -16,6 +18,8 @@ import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import io.searchbox.client.JestClient;
+import io.searchbox.client.JestResult;
+import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -44,6 +48,10 @@ public class CarrierService {
     private static final String API = "API";
     private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive");
     private static final int SCAC_INDEX = 2;
+    private static final String HYPHEN = "-";
+    private static final String ASTERISK = "*";
+    private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted index {}";
+    private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete index {} due to {}";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -201,4 +209,30 @@ public class CarrierService {
         }
         return null;
     }
+
+    /**
+     * Remove data from Elastic Search for given scac
+     * @param scac - SCAC code to purge from ElasticSearch
+     */
+    public Map<String, String> purgeElasticSearchData(String scac)  {
+        ElasticSearchConfig esConfig = oceanSchedulesConfig.getElasticSearchConfig();
+        String indexName = esConfig.getOceanschedulesIndex() + HYPHEN + scac.toLowerCase() + HYPHEN + ASTERISK;
+        DeleteIndex indicesExists = new DeleteIndex.Builder(indexName).build();
+        String deleteResult = null;
+        try {
+            JestResult result = jestClient.execute(indicesExists);
+            if (result.isSucceeded()) {
+                deleteResult = String.format(PURGE_ES_INDEX_SUCCESS, indexName);
+                log.info(deleteResult);
+            } else {
+                deleteResult = String.format(PURGE_ES_INDEX_FAILURE, indexName, result.getErrorMessage());
+                log.error(deleteResult);
+            }
+        } catch (IOException io) {
+            deleteResult = String.format(PURGE_ES_INDEX_FAILURE, indexName, io.getCause());
+            log.error(deleteResult);
+        }
+        return ImmutableMap.of(scac, deleteResult);
+    }
+
 }
