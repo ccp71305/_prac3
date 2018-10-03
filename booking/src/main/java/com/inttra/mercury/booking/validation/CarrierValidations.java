@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -40,18 +41,18 @@ public class CarrierValidations {
         List<ValidationError> errors = new ArrayList<>();
         boolean calcCarrierMatch = false;
         boolean origCarrierMatch = false;
-        String resolvedCarrierId = validationContext.getResolvedParties().get(PartyRole.Carrier).getPartyINTTRACompanyId();
-        if (resolvedCarrierId.equals(validationContext.getBooking().calcCarrier().getPartyINTTRACompanyId())) {
+        TransactionParty resolvedCarrier = validationContext.getResolvedParties().get(PartyRole.Carrier);
+        if (resolvedCarrier.getPartyINTTRACompanyId().equals(validationContext.getBooking().calcCarrier().getPartyINTTRACompanyId())) {
             calcCarrierMatch = true;
         }
 
-        if (resolvedCarrierId.equals(validationContext.getBooking().getDetails().get(0).getCarrierId())) {
+        if (resolvedCarrier.getPartyINTTRACompanyId().equals(validationContext.getBooking().getDetails().get(0).getCarrierId())) {
             origCarrierMatch = true;
         }
 
         if (!(origCarrierMatch || calcCarrierMatch)) {
             errors.add(ValidationError.builder(messages, ERROR_200118)
-                    .name(contract.getCarrier().getPartyName())
+                    .name(resolvedCarrier.getPartyName())
                     .invalidFieldName(validationContext.getBooking().calcCarrier().getPartyName())
                     .build());
         }
