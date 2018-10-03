@@ -15,6 +15,7 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
+import io.searchbox.client.JestClient;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -50,18 +51,21 @@ public class CarrierService {
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
     private final S3Service s3Service;
     private final OceanSchedulesConfig oceanSchedulesConfig;
+    private final JestClient jestClient;
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
                           NetworkParticipantClient networkParticipantClient,
                           OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
                           S3Service s3Service,
-                          OceanSchedulesConfig oceanSchedulesConfig) throws IOException {
+                          OceanSchedulesConfig oceanSchedulesConfig,
+                          JestClient jestClient) throws IOException {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
         this.s3Service = s3Service;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
+        this.jestClient = jestClient;
         setCarrierPayloadForES();
     }
 
