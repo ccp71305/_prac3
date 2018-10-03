@@ -86,8 +86,8 @@ public class ExportService implements Serializable {
         sparkConf.set("spark.executor.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
-        LogManager.getLogger("org").setLevel(Level.OFF);
-        LogManager.getLogger("akka").setLevel(Level.OFF);
+        LogManager.getLogger("org").setLevel(Level.ERROR);
+        LogManager.getLogger("akka").setLevel(Level.ERROR);
     }
 
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String processDate, boolean deltaExists) throws Exception {
