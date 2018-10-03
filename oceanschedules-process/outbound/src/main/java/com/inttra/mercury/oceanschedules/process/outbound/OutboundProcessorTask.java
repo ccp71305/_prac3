@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
@@ -35,14 +37,17 @@ public class OutboundProcessorTask {
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private final static String BACK_SLASH = "/";
+    private final ExceptionEventHandler exceptionEventHandler;
 
     @Inject
     public OutboundProcessorTask(ExportService oceanSchedulesOutboundProcess,
                                  S3WorkspaceService s3WorkspaceService,
-                                 OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration) {
+                                 OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
+                                 ExceptionEventHandler exceptionEventHandler) {
         this.exportService = oceanSchedulesOutboundProcess;
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
+        this.exceptionEventHandler = exceptionEventHandler;
     }
 
     /**
@@ -69,8 +74,8 @@ public class OutboundProcessorTask {
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
             } catch (Exception ex) {
                 log.error("Failure due to ", ex);
+                exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
             }
-
         }
     }
 
