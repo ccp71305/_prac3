@@ -116,14 +116,19 @@ public class UserResource {
 
         User requestedUser = userService.getUserById(userId);
 
-        if (!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(NETWORK_ADMIN))) {
-            if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED) || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
+        if (!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
+                && loggedInUser.getRoles().contains(NETWORK_ADMIN))) {
+
+            if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
+                    || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
 
-            if (!requestedUser.getCompanyId().equals(loggedInUser.getCompanyId())) {
+            if ((!loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId())))
+                    && (!requestedUser.getCompanyId().equals(loggedInUser.getCompanyId()))) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
+
         }
 
         User updatedUser = userService.updateUser(user, requestedUser);
