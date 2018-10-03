@@ -20,7 +20,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
@@ -94,7 +93,7 @@ public class BookingProcessorTaskTest {
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setBookingState(BookingState.REQUEST);
 
         //When
         Message message = mock(Message.class);
@@ -194,7 +193,7 @@ public class BookingProcessorTaskTest {
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setBookingState(BookingState.REQUEST);
 
         //When
         Message message = mock(Message.class);
@@ -283,7 +282,7 @@ public class BookingProcessorTaskTest {
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setBookingState(BookingState.REQUEST);
 
         //When
         Message message = mock(Message.class);
@@ -317,7 +316,7 @@ public class BookingProcessorTaskTest {
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setBookingState(BookingState.REQUEST);
 
         //When
         Message message = mock(Message.class);
@@ -351,7 +350,7 @@ public class BookingProcessorTaskTest {
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setBookingState(BookingState.REQUEST);
 
         //When
         Message message = mock(Message.class);
@@ -420,7 +419,7 @@ public class BookingProcessorTaskTest {
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        contract.setBookingState(BookingRequestStateType.BookingRequest);
+        contract.setBookingState(BookingState.REQUEST);
 
         //When
         Message message = mock(Message.class);

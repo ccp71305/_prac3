@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.util.CollectionSupport;
 
 import org.mockito.Mockito;
@@ -205,7 +204,7 @@ public class BookingLocatorTest {
         Mockito.when(requestContract.getShipmentId()).thenReturn(shipmentId);
         Mockito.when(requestContract.getBookerId()).thenReturn(bookerId);
         Mockito.when(requestContract.getBookingStateValue()).thenReturn(BookingState.AMEND);
-        Mockito.when(requestContract.getBookingState()).thenReturn(BookingRequestStateType.BookingAmendment);
+        Mockito.when(requestContract.getBookingState()).thenReturn(BookingState.AMEND);
 
 
 

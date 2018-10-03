@@ -16,6 +16,57 @@
                         "S": "BOOKING_1naHIlb"
                     }
                 },
+                "NewImage": {
+                    "sequenceNumber": {
+                        "S": "m_2682894366034433_REQUEST"
+                    },
+                    "channel": {
+                        "S": "WEB"
+                    },
+                    "version": {
+                        "N": "1"
+                    },
+                    "bookingId": {
+                        "S": "BOOKING_1naHIlb"
+                    },
+                    "inttraReferenceNumber": {
+                        "S": "2682894366034433"
+                    },
+                    "payloadType": {
+                        "S": "RequestAmend"
+                    },
+                    "bookerId": {
+                        "S": "SHIPPER_Yz9cHN"
+                    },
+                    "payload": {
+                        "S": "com.inttra.mercury.booking.model.BookingRequestContract:{\"bookingState\":\"REQUEST\",\"senderID\":null,\"payloadID\":null,\"messageDate\":null,\"creationDate\":null,\"inttraReference\":\"2682894366034433\",\"carrierReferenceNumber\":null,\"shipmentId\":\"SHIPMENT_a9IA2xU\",\"transactionContact\":null,\"contractVersion\":null,\"totalEquipmentCount\":null,\"totalPackageCount\":null,\"totalGrossWeight\":null,\"totalGrossVolume\":null,\"cargoHazardousIndicator\":null,\"cargoControlledEnvironmentIndicator\":null,\"cargoEnvironmentalPollutantIndicator\":null,\"cargoOutofGaugeIndicator\":null,\"moveType\":null,\"serviceType\":null,\"complianceDetails\":null,\"generalComments\":[],\"routingInstructions\":[],\"transactionLocations\":[],\"references\":[],\"parties\":[{\"partyRole\":\"Carrier\",\"partyINTTRACompanyId\":\"CARRIER_ynVFQ\",\"partyAlias\":null,\"partyName\":null,\"dunsNumber\":null,\"passThroughCode\":null,\"address\":null,\"contacts\":[],\"requestedDocuments\":[],\"charges\":[],\"partyResolvedAlias\":null},{\"partyRole\":\"Booker\",\"partyINTTRACompanyId\":\"CARRIER_ynVFQ\",\"partyAlias\":null,\"partyName\":null,\"dunsNumber\":null,\"passThroughCode\":null,\"address\":null,\"contacts\":[],\"requestedDocuments\":[],\"charges\":[],\"partyResolvedAlias\":null}],\"transportLegs\":[],\"cargoLines\":[],\"equipments\":[],\"perContainerReleaseFlag\":false}"
+                    },
+                    "audit": {
+                        "M": {
+                            "createdBy": {
+                                "S": "stooge@test.com"
+                            },
+                            "createdDateUtc": {
+                                "S": "2018-06-01T08:08:03.983-04:00"
+                            },
+                            "createdById": {
+                                "S": "1234"
+                            }
+                        }
+                    },
+                    "shipmentId": {
+                        "S": "SHIPMENT_a9IA2xU"
+                    },
+                    "expiresOn": {
+                        "N": "1562414883"
+                    },
+                    "state": {
+                        "S": "REQUEST"
+                    },
+                    "carrierId": {
+                        "S": "CARRIER_ynVFQ"
+                    }
+                },
                 "SequenceNumber": "4045500000000031069040861",
                 "SizeBytes": 1659,
                 "StreamViewType": "NEW_IMAGE"
