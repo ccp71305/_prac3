@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import junit.framework.Assert;
@@ -109,6 +110,19 @@ public class OceanSchedulesOutboundProcessorConfigurationTest {
         s3Config.setS3Bucket("someWorkspaceBucket");
         Deencapsulation.setField(instance, "s3Config", s3Config);
         Assert.assertEquals("someWorkspaceBucket", instance.getS3Config().getS3Bucket());
+    }
+
+    /**
+     * Test of getEventHandlerConfig method, of class OceanSchedulesOutboundProcessorConfiguration.
+     */
+    @Test
+    public void testGetEventHandlerConfig() {
+        System.out.println("getEventHandlerConfig");
+        OceanSchedulesOutboundProcessorConfiguration instance = new OceanSchedulesOutboundProcessorConfiguration();
+        EventHandlerConfig eventHandlerConfig = new EventHandlerConfig();
+        eventHandlerConfig.setErrorQueueUrl("someErrorUrl");
+        Deencapsulation.setField(instance, "eventHandlerConfig", eventHandlerConfig);
+        Assert.assertEquals("someErrorUrl", instance.getEventHandlerConfig().getErrorQueueUrl());
     }
 
 }

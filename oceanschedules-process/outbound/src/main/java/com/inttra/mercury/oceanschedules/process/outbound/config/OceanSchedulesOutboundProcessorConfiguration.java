@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,4 +28,5 @@ public class OceanSchedulesOutboundProcessorConfiguration implements Serializabl
     private Boolean exitOnEmptyQueue;
     private String outQueueUrl;
 
+    private EventHandlerConfig eventHandlerConfig;
 }

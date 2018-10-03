@@ -34,3 +34,6 @@ waitTimeSeconds: 20
 maxNumberOfMessages: 1
 exitOnEmptyQueue: true
 outQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_transformer_os_inbound
+
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_outbound_dlq
