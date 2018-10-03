@@ -64,8 +64,18 @@ scenarios:
           headers:
             Authorization: '${token_type} ${carrier_access_token}'
             Content-Type: application/json
-          extract-jsonpath:
-            inttra_reference_id: $.booking.details.payload.inttraReference
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+
+        - url: ${test_root_url}/booking/${inttra_reference_id}/amend
+          method: POST
+          label: booking-amend
+          body-file: ./amend.json
+          headers:
+            Authorization: '${token_type} ${booker_access_token}'
+            Content-Type: application/json
           assert:
             - contains:
               - 200
