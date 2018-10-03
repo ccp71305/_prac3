@@ -12,6 +12,9 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
@@ -41,6 +44,8 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
 
+        bind(EventHandlerConfig.class).toInstance(oceanSchedulesOutboundProcessorConfiguration.getEventHandlerConfig());
+        bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(OutboundSQSListener.class);
 
