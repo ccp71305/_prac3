@@ -78,6 +78,7 @@ snsConfig:
 
 elasticSearchConfig:
   endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+  oceanschedulesIndex: oceanschedulesdata
 
 serviceDiscovery:
   inttraResources:

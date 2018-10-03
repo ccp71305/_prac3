@@ -112,34 +112,6 @@
       "type":"legacy"
    },
    {
-      "role":3032,
-      "name":"Container Mgt View Role",
-      "description":"Container Mgt View Role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3031,
-      "name":"Container Mgt Update Role",
-      "description":"Container Mgt Update Role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3030,
-      "name":"Container Mgt Admin Role",
-      "description":"Container Mgt Admin Role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3027,
-      "name":"Share User role",
-      "description":"Share User role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
       "role":3024,
       "name":"Customer Web BL View User",
       "description":"Customer Web BL View User",
@@ -171,13 +143,6 @@
       "role":800020,
       "name":"Shipping Instructions User",
       "description":"Shipping Instructions User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3010,
-      "name":"Customer Parent\/Child Admin",
-      "description":"Customer Parent\/Child Admin",
       "category":"CUSTOMER",
       "type":"legacy"
    },
