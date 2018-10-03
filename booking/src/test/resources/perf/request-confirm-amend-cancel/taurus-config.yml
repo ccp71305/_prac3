@@ -10,7 +10,7 @@ scenarios:
   auth-request-confirm-amend-cancel:
     variables:
         auth_root_url: https://api-alpha.inttra.com
-        test_root_url: http://develop-alpha.inttra.com:8080
+        test_root_url: https://api-alpha.inttra.com
     requests:
       - once:
         - url: ${auth_root_url}/auth
