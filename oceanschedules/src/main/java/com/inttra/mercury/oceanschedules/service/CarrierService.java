@@ -50,8 +50,8 @@ public class CarrierService {
     private static final int SCAC_INDEX = 2;
     private static final String HYPHEN = "-";
     private static final String ASTERISK = "*";
-    private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted index {}";
-    private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete index {} due to {}";
+    private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted index %s";
+    private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete index %s due to %s";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -210,17 +210,22 @@ public class CarrierService {
         return null;
     }
 
+    private String buildIndexName(String scac) {
+        ElasticSearchConfig esConfig = oceanSchedulesConfig.getElasticSearchConfig();
+        return esConfig.getOceanschedulesIndex() + HYPHEN + scac.toLowerCase() + HYPHEN + ASTERISK;
+    }
+
     /**
-     * Remove data from Elastic Search for given scac
+     * Remove indices from Elastic Search for given scac
      * @param scac - SCAC code to purge from ElasticSearch
+     * @return Map of scac code and result of deleting any indices
      */
     public Map<String, String> purgeElasticSearchData(String scac)  {
-        ElasticSearchConfig esConfig = oceanSchedulesConfig.getElasticSearchConfig();
-        String indexName = esConfig.getOceanschedulesIndex() + HYPHEN + scac.toLowerCase() + HYPHEN + ASTERISK;
-        DeleteIndex indicesExists = new DeleteIndex.Builder(indexName).build();
+        String indexName = buildIndexName(scac);
+        DeleteIndex indicesToDelete = new DeleteIndex.Builder(indexName).build();
         String deleteResult = null;
         try {
-            JestResult result = jestClient.execute(indicesExists);
+            JestResult result = jestClient.execute(indicesToDelete);
             if (result.isSucceeded()) {
                 deleteResult = String.format(PURGE_ES_INDEX_SUCCESS, indexName);
                 log.info(deleteResult);
