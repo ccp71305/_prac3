@@ -1,5 +1,13 @@
 package com.inttra.mercury.booking.inbound;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.testng.Assert.fail;
+
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -7,11 +15,13 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingDisposition;
@@ -21,13 +31,8 @@ import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
-import lombok.extern.slf4j.Slf4j;
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import com.inttra.mercury.util.CollectionSupport;
 
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -35,11 +40,15 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
-import static org.testng.Assert.fail;
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
@@ -436,6 +445,58 @@ public class BookingProcessorTaskTest {
             e.printStackTrace();
             fail();
         }
+
+    }
+
+    @Test
+    public void testShouldProcessCarrierWithLegacyInttraRef() {
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setInttraReference("0123456789"); // less than 14 digits
+    	
+    	Assert.assertFalse(processor.shouldProcess(confirm));
+    }
+    
+    @Test
+    public void testShouldProcessNoInttraRefInvalidCarrierRef() {
+    	String carrierId = TestSupport.genRandomString("CARRIER_");
+    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+    	confirm.addTransactionParties(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierId).build());
+    	
+    	Assert.assertFalse(processor.shouldProcess(confirm));
+    	
+    	Mockito.verify(bookingService).getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+    }
+    
+    @Test
+    public void testShouldProcessNoInttraRefValidCarrierRef() {
+    	String carrierId = TestSupport.genRandomString("CARRIER_");
+    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+    	confirm.addTransactionParties(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierId).build());
+    	
+    	Mockito.when(bookingService.getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(new Booking()));
+    	
+    	Assert.assertTrue(processor.shouldProcess(confirm));
+    	
+    	Mockito.verify(bookingService).getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+    }
+    
+    @Test
+    public void testShouldProcessInttraRef() {
+
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_")); // needs to be longer than 14 chars
+    	
+    	Assert.assertTrue(processor.shouldProcess(confirm));
 
     }
 

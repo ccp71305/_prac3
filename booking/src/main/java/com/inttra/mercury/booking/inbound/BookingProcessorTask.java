@@ -4,7 +4,11 @@ import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.DeserializationConfig;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.google.inject.Inject;
@@ -13,12 +17,24 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
-import com.inttra.mercury.booking.exceptions.*;
+import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.CodedException;
+import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
+import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -28,12 +44,7 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
-import javax.inject.Named;
-import javax.validation.constraints.NotNull;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -42,6 +53,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
+
+import javax.inject.Named;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.apache.commons.lang3.StringUtils;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -89,6 +108,30 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
+    boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
+        if (carrierRequest.getInttraReference() == null) {
+        	// if no inttra ref is present, but the message does contain a
+        	// carrier reference number, see if we can identify a booking
+        	// on that basis.
+        	List<Booking> bookings = bookingService.getBookings(
+        			carrierRequest.getCarrierId(), 
+        			carrierRequest.getCarrierReferenceNumber());
+        	if (bookings.isEmpty()) {
+        		// must be a non-inttra booking, discard
+        		log.info(String.format("Ignoring non-INTTRA booking with from carrier %s and carrier reference %s", 
+        				carrierRequest.getCarrierId(), 
+        				carrierRequest.getCarrierReferenceNumber()));
+        		return false;
+        	}
+        }
+        else if (carrierRequest.getInttraReference().length() < 14) {
+            // exit for legacy bookings
+        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+        	return false;
+        }
+        return true;
+    }
+    
     @Timed
     private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
@@ -174,11 +217,11 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
-                            // exit for legacy bookings
-                            if (carrierRequest.getInttraReference() == null || carrierRequest.getInttraReference().length() < 14) {
-                                successCallback.accept(message);
-                                continue;
+                            if (!shouldProcess(carrierRequest)) {
+                        		successCallback.accept(message);
+                        		continue;
                             }
+                            
                             log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
                             //throw error if State is missing
                             if(carrierRequest.getBookingState() == null) {

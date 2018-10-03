@@ -106,9 +106,13 @@ public class BookingService {
         	return null;
         }
     }
-    
+
+    public List<Booking> getBookings(String carrierId, String carrierReferenceNumber) {
+    	return bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+    }
+
     public List<Booking> getBookings(InttraPrincipal actor, String carrierId, String carrierReferenceNumber) {
-    	List<Booking> bookings = bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+    	List<Booking> bookings = getBookings(carrierId, carrierReferenceNumber);
     	if (bookings != null) {
     		return bookings.stream().filter(x -> x.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))).collect(Collectors.toList());
     	}
