@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -345,7 +344,7 @@ public class RequestLegValidationsTest {
       brLeg.setStartLocation(transportLocation1);
       List<Leg> brLegs = new ArrayList<>();
       brLegs.add(brLeg);
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
         bookingRequestContract.setTransportLegs(brLegs);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfLoad,null,"666666",null,"IN");
         List<ValidationError> errors =

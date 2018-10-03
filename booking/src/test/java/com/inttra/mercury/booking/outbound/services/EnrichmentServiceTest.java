@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -11,7 +12,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
@@ -55,7 +55,7 @@ public class EnrichmentServiceTest {
 
       contract = new BookingRequestContract();
       enrichedAttributes = new EnrichedAttributes();
-      contract.setBookingState(BookingRequestStateType.BookingRequest);
+      contract.setBookingState(BookingState.REQUEST);
 
       // set parties.
       contract.getTransactionParties().add(OutboundSupport.getTransactionParty(bookerID, PartyRole.Booker));

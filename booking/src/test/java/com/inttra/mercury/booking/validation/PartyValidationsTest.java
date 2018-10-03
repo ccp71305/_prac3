@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
@@ -118,7 +117,7 @@ public class PartyValidationsTest {
     brTransactionParties.add(booker1);
 
     bookingRequestContract.setParties(brTransactionParties);
-    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+    bookingRequestContract.setBookingState(BookingState.REQUEST);
 
     List<ValidationError> errors =
         validations.checkPartyRoleCountForRequestAmend(bookingRequestContract, validationContext);
@@ -182,7 +181,7 @@ public class PartyValidationsTest {
     carrier.setPartyName1("TestCarrier1");
     brTransactionParties.add(carrier);
     bookingRequestContract.setParties(brTransactionParties);
-    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+    bookingRequestContract.setBookingState(BookingState.REQUEST);
 
     List<ValidationError> errors =
         validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
@@ -204,7 +203,7 @@ public class PartyValidationsTest {
     forwarder.setPartyName1("TestForwarder");
     brTransactionParties.add(forwarder);
     bookingRequestContract.setParties(brTransactionParties);
-    bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+    bookingRequestContract.setBookingState(BookingState.REQUEST);
 
     List<ValidationError> errors =
         validations.checkShipperFreightForwarderPartyId(bookingRequestContract, validationContext);
