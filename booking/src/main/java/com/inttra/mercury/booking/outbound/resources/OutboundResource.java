@@ -65,7 +65,7 @@ public class OutboundResource {
 	}
 
 	@POST
-	@Path("/reprocess/{inttraReferenceNumber}/{sequenceNumber}/{ownerCompanyId}/{email}")
+	@Path("/reprocess/{inttraReferenceNumber}/{sequenceNumber}/{inttraCompanyId}/{email}")
 	@RolesAllowed({"BOOKING_ADMIN"})
 	@ApiOperation(value = "Send an outbound email notification for the indicated booking message enriched for the supplied company, returning the actions that were performed")
 	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
