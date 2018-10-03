@@ -14,5 +14,5 @@ public class Temperature {
 
     private TemperatureType type;
 
-    private Double value;
+    private String value;
 }

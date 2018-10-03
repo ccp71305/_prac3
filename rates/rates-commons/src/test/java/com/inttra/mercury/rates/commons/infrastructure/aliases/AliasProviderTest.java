@@ -41,27 +41,6 @@ public class AliasProviderTest {
     }
 
     @Test
-    public void shouldReturnIdForCompanyName() {
-        //given
-        //when
-        Optional<Integer> companyId = aliasService.getCompanyIdByName("INTTRA");
-
-        //then
-        assertThat(companyId).isPresent();
-        assertThat(companyId.get()).isEqualTo(1000);
-    }
-
-    @Test
-    public void shouldReturnEmptyIdForNonExistentCompany() {
-        //given
-        //when
-        Optional<Integer> companyId = aliasService.getCompanyIdByName("COMPANY NAME");
-
-        //then
-        assertThat(companyId).isEmpty();
-    }
-
-    @Test
     public void shouldReturnInttraCodeForContainerCode() {
         //given
         //when

@@ -1,12 +1,3 @@
-companyNameToId:
-  INTTRA: 1000
-  CRANE WORLDWIDE LOGISTICS: 825598
-  JAS FORWARDING SERVICES IRELAND LTD: 834286
-  SAVINO DEL BENE POLAND SP Z O O: 847271
-  KERRY LOGISTICS (SPAIN) SAU: 842081
-  J F HILLEBRAND: 803506
-  Rim Logistics: 970304
-
 chargeCodeToDescription:
   ADE: Agency Documentation Fee Export
   ADI: Agency Documentation Fee Import

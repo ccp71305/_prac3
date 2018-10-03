@@ -1,16 +1,22 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk
 
 import com.google.inject.Guice
+import com.google.inject.Key
 import com.inttra.mercury.rates.batch.utils.shouldBe
 import com.inttra.mercury.rates.batch.utils.toJson
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
+import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
 import org.junit.Test
 import java.util.*
 
 class UnresolvedRateToCanonicalRateMapperTest {
-    private val aliasService = Guice.createInjector(AliasModule()).getInstance(MaerskAliasService::class.java)
-    private val mapper = UnresolvedRateToCanonicalRateMapper(aliasService)
+    private val injector = Guice.createInjector(AliasModule())
+    private val aliasService = injector.getInstance(MaerskAliasService::class.java)
+    private val companyToIdLookup = injector.getInstance(Key.get(CompanyToIdLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val mapper = UnresolvedRateToCanonicalRateMapper(companyToIdLookup, aliasService)
 
     @Test
     fun `should map unresolved rate to canonical rate`() {

@@ -10,6 +10,8 @@ import com.inttra.mercury.rates.commons.domain.model.Carrier;
 import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
+import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.apache.commons.lang3.StringUtils;
 
@@ -29,10 +31,13 @@ public class UnresolvedRateToCanonicalRateMapper {
             .appendPattern("dd-MMM-yyyy")
             .toFormatter(Locale.ENGLISH);
 
+    private final CompanyToIdLookup companyToIdLookup;
     private final MaerskAliasService aliasService;
 
     @Inject
-    public UnresolvedRateToCanonicalRateMapper(MaerskAliasService aliasService) {
+    public UnresolvedRateToCanonicalRateMapper(@CarrierBindings.MaerskSpecific CompanyToIdLookup companyToIdLookup,
+                                               MaerskAliasService aliasService) {
+        this.companyToIdLookup = companyToIdLookup;
         this.aliasService = aliasService;
     }
 
@@ -73,7 +78,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             throw new RuntimeException("Customer name cannot be blank");
         }
 
-        Optional<Integer> customerId = aliasService.getCompanyIdByName(customerName);
+        Optional<Integer> customerId = companyToIdLookup.lookupCompanyId(customerName);
 
         if (!customerId.isPresent()) {
             throw new RuntimeException("No corresponding id found for customer " + customerName);
