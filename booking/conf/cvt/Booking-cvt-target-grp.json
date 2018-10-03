@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-TG-CV-BKAPI/03d672cf03f55ceb",
+    "containerName": "Booking-cvt-Container",
+    "containerPort": 8080
+  }
+]
