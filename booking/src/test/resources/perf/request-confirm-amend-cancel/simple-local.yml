@@ -80,6 +80,18 @@ scenarios:
             - contains:
               - 200
               subject: http-code
+
+        - url: ${test_root_url}/booking/${inttra_reference_id}/cancel
+          method: POST
+          label: booking-cancel
+          body-file: ./cancel.json
+          headers:
+            Authorization: '${token_type} ${booker_access_token}'
+            Content-Type: application/json
+          assert:
+            - contains:
+              - 200
+              subject: http-code
 reporting:
 - module: final-stats
 - module: console
