@@ -30,6 +30,9 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     @Valid
     private SNSConfig snsConfig;
 
+    @Valid
+    private ElasticSearchConfig elasticSearchConfig;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;
@@ -86,5 +89,12 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     public void setSNSConfig(SNSConfig snsConfig) {
         this.snsConfig = snsConfig;
+    }
+
+    @JsonProperty("elasticSearchConfig")
+    public ElasticSearchConfig getElasticSearchConfig() { return elasticSearchConfig; }
+
+    public void setElasticSearchConfig(ElasticSearchConfig elasticSearchConfig) {
+        this.elasticSearchConfig = elasticSearchConfig;
     }
 }
