@@ -494,7 +494,7 @@ public class BookingProcessorTaskTest {
 
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
-    	confirm.setInttraReference(TestSupport.genRandomString("INTTRA_"));
+    	confirm.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_")); // needs to be longer than 14 chars
     	
     	Assert.assertTrue(processor.shouldProcess(confirm));
 
