@@ -109,7 +109,7 @@ public class BookingApplicationInjector extends AbstractModule {
                 .maxThreads(3)
                 .keepAliveTime(Duration.seconds(0))
                 .workQueue(processorWorkQueue)
-                .shutdownTime(Duration.seconds(60))
+                .shutdownTime(Duration.seconds(30))
                 .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                 .build();
         bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
@@ -117,17 +117,12 @@ public class BookingApplicationInjector extends AbstractModule {
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
-        int numberOfThread = Runtime.getRuntime().availableProcessors() * 4; // depends on the ratio of thread wait and thread compute
-        // Assume : (Queue capacity depends on what the peak is)
-        // (a) number of peak users is 2 times of the number of thread
-        // (b) the peak last 60s
-        // (c) each user submit interval is 2s
-        // (d) each task takes 2s to process
-        // Queue Capacity = a * thread * b / c - thread * b / d
-        int queueCapacity = numberOfThread * (60 / 2) * (2 -1);
-        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(queueCapacity);
-        // The time to clean up the queue
-        Duration shutdownTime = Duration.seconds(2 * queueCapacity / numberOfThread);
+        // Assume 4 core cpu will have 32 thread and in worst case each record takes 10s
+        // Then within 30s it can process (30/10)*32 = 96 records
+        // So choose any number smaller than 96 will be safe to be processed within 30s
+        int numberOfThread = Runtime.getRuntime().availableProcessors() * 8;
+        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(60);
+        Duration shutdownTime = Duration.seconds(30);
         ExecutorService outboundExecutor;
         if (appianWayConfig.isOutboundEnabled()) {
             outboundExecutor = environment.lifecycle().executorService("outbound")
