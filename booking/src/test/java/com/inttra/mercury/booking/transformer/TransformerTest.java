@@ -78,7 +78,7 @@ public class TransformerTest {
             paramsResolver, structuralValidationFAProcessor, randomGeneratorMock, Clock.systemUTC());
     }
 
-    @Test
+    @Test(enabled = false)
     public void testCanonicalToIFTMBF() throws Exception {
         String tranformName = "JSON_to_IFTMBF";
         String sqsRequestMessage = TestSupport.getResourceAsString("transformer/IFTMBF_OUT_Sqs_message.json");
