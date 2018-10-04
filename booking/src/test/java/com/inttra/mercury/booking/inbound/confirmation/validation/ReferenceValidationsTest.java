@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.Assert;
@@ -123,76 +124,69 @@ public class ReferenceValidationsTest {
     
     @Test
     public void testCarrierReferenceNumberMustBeUniqueValid() {
-    	
-    	String inttraReference = TestSupport.genRandomString("INTTRA_REFERENCE_");
-    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-    	
-    	Booking booking = Mockito.mock(Booking.class);
-    	Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReference);
-    	Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-    	
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
-    	Mockito.when(context.getBooking()).thenReturn(booking);
-    	
-    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
-    	confirm.setBookingState(BookingState.CONFIRM);
-    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
-    	
-        List<ValidationError> errorList = referenceValidations.carrierReferenceNumberMustBeUnique(confirm, context);
-        
-        Assert.assertNotNull(errorList);
-        Assert.assertTrue(errorList.isEmpty());
-
-    }
-    
-    @Test
-    public void testCarrierReferenceNumberMustBeUniqueDiffersFromExisting() {
-
-    	// presumes booking was located by inttra ref, but the message 
-    	// contains a different carrier reference # what is on record
 
     	String inttraReference = TestSupport.genRandomString("INTTRA_REFERENCE_");
     	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	String carrierId = TestSupport.genRandomString("CARRIER_");
 
     	Booking booking = Mockito.mock(Booking.class);
     	Mockito.when(booking.getInttraReferenceNumber()).thenReturn(inttraReference);
+    	Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
     	Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+    	Mockito.when(booking.calcState()).thenReturn(BookingState.PENDING);
     	
     	ValidationContext context = Mockito.mock(ValidationContext.class);
     	Mockito.when(context.getBooking()).thenReturn(booking);
+    	Mockito.when(context.getCarrier()).thenReturn(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId(carrierId).build());
+
+    	BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+    	Mockito.when(bookingLocator.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.anyString()))
+    			.thenReturn(CollectionSupport.list(booking));
     	
-    	// confirm has a different carrier reference than the booking
+    	// confirm with the same carrier ref as before
     	
     	ConfirmPendingMessage confirm0 = new ConfirmPendingMessage();
     	confirm0.setBookingState(BookingState.CONFIRM);
-    	confirm0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
+    	confirm0.setCarrierReferenceNumber(carrierReferenceNumber);
     	confirm0.setInttraReference(inttraReference);
+    	confirm0.addTransactionParties(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId(carrierId).build());
+
+    	ReferenceValidations validations = new ReferenceValidations(bookingLocator);
     	
-        List<ValidationError> errorList0 = referenceValidations.carrierReferenceNumberMustBeUnique(confirm0, context);
+        List<ValidationError> errorList0 = validations.carrierReferenceNumberMustBeUnique(confirm0, context);
         
         Assert.assertNotNull(errorList0);
-        Assert.assertEquals(errorList0.size(), 1);
-        Assert.assertEquals(errorList0.get(0).getCode(), ReferenceValidations.getERROR_206065());
+        Assert.assertTrue(errorList0.isEmpty());
         
-        // confirm has no carrier reference -- this should pass through
+        // confirm with a different, but unused, carrier ref 
         
-        ConfirmPendingMessage confirm1 = new ConfirmPendingMessage();
+    	ConfirmPendingMessage confirm1 = new ConfirmPendingMessage();
     	confirm1.setBookingState(BookingState.CONFIRM);
+    	confirm1.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
     	confirm1.setInttraReference(inttraReference);
-        
-        List<ValidationError> errorList1 = referenceValidations.carrierReferenceNumberMustBeUnique(confirm1, context);
+    	confirm1.addTransactionParties(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId(carrierId).build());
+
+        List<ValidationError> errorList1 = validations.carrierReferenceNumberMustBeUnique(confirm1, context);
 
         Assert.assertNotNull(errorList1);
-        Assert.assertEquals(errorList1.size(), 0);
+        Assert.assertTrue(errorList1.isEmpty());
+
+        // confirm with same carrier ref, but no inttra ref
+        
+    	ConfirmPendingMessage confirm2 = new ConfirmPendingMessage();
+    	confirm2.setBookingState(BookingState.CONFIRM);
+    	confirm2.setCarrierReferenceNumber(carrierReferenceNumber);
+    	confirm2.addTransactionParties(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId(carrierId).build());
+
+        List<ValidationError> errorList2 = validations.carrierReferenceNumberMustBeUnique(confirm2, context);
+
+        Assert.assertNotNull(errorList2);
+        Assert.assertTrue(errorList2.isEmpty());
 
     }
 
     @Test
     public void testCarrierReferenceNumberMustBeUniqueInvalidAlreadyInUse() {
-
-    	// presumes booking was located by inttra ref and the booking on
-    	// record doesn't have a carrier reference number, but the message
-    	// *does* container a carrier reference number
 
     	String inttraReference = TestSupport.genRandomString("INTTRA_REFERENCE_");
     	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
