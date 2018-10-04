@@ -2,11 +2,8 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -18,11 +15,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 import javax.inject.Inject;
 import javax.inject.Singleton;
+
+import org.apache.commons.lang3.StringUtils;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 
 @Singleton
 @NoArgsConstructor
@@ -36,6 +36,7 @@ public class ReferenceValidations {
     private static final String ERROR_215351 = "215351";
     @Getter
     private static final String ERROR_224160 = "224160";
+    @Getter
     private static final String ERROR_206065 = "206065";
     private static final String ERROR_999990 = "999990";
 
@@ -123,28 +124,43 @@ public class ReferenceValidations {
         );
         return errors;
     }
-
+    
     // 206065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
 
-        List<ValidationError> errors = new ArrayList<>();
+    	List<ValidationError> errors = new ArrayList<>();
 
-        if (StringUtils.isNotEmpty(confirmPendingMessage.getCarrierReferenceNumber())) {
-            List<Booking> bookings =
-                    bookingLocator.findByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber());
-            if (bookings != null && bookings.size() > 0) {
-                if (bookings
-                        .stream()
-                        .filter(x -> x.calcState().isActive() &&
-                                (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
-                                && !x.getInttraReferenceNumber().equals(confirmPendingMessage.getInttraReference()))
-                        .collect(Collectors.toList())
-                        .size()
-                        > 0) {
-                    errors.add(ValidationError.builder(messages, ERROR_206065).build());
-                }
-            }
-        }
+    	Booking booking = context.getBooking();
+    	
+    	if (booking != null && StringUtils.isNotBlank(confirmPendingMessage.getInttraReference())) {
+
+    		// a booking was located by inttra ref but might not have
+    		// triggered the logic in BookingLocator for detecting multiple
+    		// active bookings
+
+    		String actualCarrierReferenceNumber = booking.getCarrierReferenceNumber();
+    		String suppliedCarrierReferenceNumber = confirmPendingMessage.getCarrierReferenceNumber();  
+
+    		if (StringUtils.isNotBlank(suppliedCarrierReferenceNumber)) {
+
+    			if (StringUtils.isBlank(actualCarrierReferenceNumber) || confirmPendingMessage.isSplit()) {
+    				// make sure no other active booking has this value
+    				List<Booking> otherBookings  =
+            	                    Optional.ofNullable(bookingLocator.findByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber()))
+            	                    .orElse(Collections.emptyList())
+            	                    .stream()
+            	                    .filter(x -> x.calcState().isActive() && !x.getInttraReferenceNumber().equals(booking.getInttraReferenceNumber()))
+            	                    .collect(Collectors.toList());
+    				if (otherBookings.size() > 0) {
+    					errors.add(ValidationError.builder(messages, ERROR_206065).build());
+    				}
+    			}
+    			else if (!actualCarrierReferenceNumber.equals(suppliedCarrierReferenceNumber)) {
+    				errors.add(ValidationError.builder(messages, ERROR_206065).build());
+    			}	
+    		}
+    	}
+    	
 
         return errors;
     }
