@@ -109,7 +109,7 @@ public class BookingProcessorTask {
     }
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
-        if (carrierRequest.getInttraReference() == null && carrierRequest.getCarrierId() != null && carrierRequest.getCarrierReferenceNumber() != null) {
+        if (carrierRequest.getInttraReference() == null) {
         	// if no inttra ref is present, but the message does contain a
         	// carrier reference number, see if we can identify a booking
         	// on that basis.
