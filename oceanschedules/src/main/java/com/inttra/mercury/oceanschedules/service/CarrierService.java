@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
@@ -23,13 +24,7 @@ import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
@@ -111,7 +106,8 @@ public class CarrierService {
         carrierMap.put(ELASTIC, elasticCarrierIds);
 
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        if (carrierDataList == null) {
+        Set<CarrierData> carrierDataSet = Sets.newHashSet(carrierDataList);
+        if (carrierDataSet == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
         }
@@ -120,13 +116,15 @@ public class CarrierService {
         carrierIds.addAll(apiSubscribedCarrierIds);
         carrierIds.addAll(elasticCarrierIds);
 
-        carrierDataList = carrierDataList
+        carrierDataSet = carrierDataSet
                 .stream()
                 .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
                 .map((CarrierData carrier) -> {
                     return setCarrierSourceType(carrier, carrierMap);
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
+
+        carrierDataList = Lists.newArrayList(carrierDataSet);
 
         return carrierDataList;
     }
