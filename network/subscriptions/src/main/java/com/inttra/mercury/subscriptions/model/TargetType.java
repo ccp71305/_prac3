@@ -1,8 +1,6 @@
 package com.inttra.mercury.subscriptions.model;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.ToString;
 
 public enum TargetType {
 
@@ -15,7 +13,9 @@ public enum TargetType {
     BOOKER("Booker", ValueType.INTTRA_COMPANY_ID),
     NOTIFY_PARTY("Notify_Party", ValueType.INTTRA_COMPANY_ID),
     CONTEXT_CODE("Context_Code", ValueType.CONTEXT_CODE),
-    PORT_PAIR_COMBINATION("Port_Pair_Combination", ValueType.PORT_PAIR_COMBINATION);
+    PORT_PAIR_COMBINATION("Port_Pair_Combination", ValueType.PORT_PAIR_COMBINATION),
+    BOOKING_STATE("Booking_State", ValueType.BOOKING_STATE),
+    IS_DGS_BOOKING("Is_DGS_Booking", ValueType.BOOLEAN);
 
     @Getter
     private String description;

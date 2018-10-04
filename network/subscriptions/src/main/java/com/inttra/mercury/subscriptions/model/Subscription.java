@@ -9,6 +9,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import javax.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -72,6 +73,19 @@ public class Subscription implements DynamoHashKey<String> {
     @Override
     public void setHashKey(String hashKey) {
         this.hashKey = hashKey;
+    }
+
+    @Valid
+    @DynamoDBAttribute
+    @Pattern(regexp = "true|false", message = "Value can either be 'true' or 'false'.")
+    private String activeFlag;
+
+
+    public String getActiveFlag() {
+        if(activeFlag == null) {
+            return Boolean.TRUE.toString().toLowerCase();
+        }
+        return Boolean.valueOf(activeFlag).toString().toLowerCase();
     }
 
 }
