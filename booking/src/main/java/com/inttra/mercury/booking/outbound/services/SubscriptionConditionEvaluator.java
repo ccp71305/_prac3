@@ -63,8 +63,8 @@ public class SubscriptionConditionEvaluator {
         for (Subscription subscription : subscriptionList ) {
             if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
                 if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-                    // check for Contextcode.
 
+                    // check for Contextcode.
                     Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
                          .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
 
@@ -149,42 +149,66 @@ public class SubscriptionConditionEvaluator {
     }
 
     private Geography getPlaceOfReceipt(Booking booking) {
-        return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.PlaceOfReceipt);
+        try {
+            return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.PlaceOfReceipt);
+        }
+        catch (Exception ex) {
+            // do not break the flow if there is issues with fetching the values
+            return null;
+        }
     }
 
     private Geography getBookingOffice(Booking booking) {
-        return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
+        try {
+                return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
+            }
+        catch (Exception ex) {
+            // do not break the flow if there is issues with fetching the values
+            return null;
+        }
     }
 
     private Geography getPortOfLoad(Booking booking) {
-        BookingState bookingState =  booking.calcState();
-        switch (bookingState) {
-            case REQUEST:
-            case AMEND:
-            case PENDING:
-            case CONFIRM:
-                return getLocationFromTransportLegs(booking, Arrays.asList(bookingState));
+        try {
+            BookingState bookingState =  booking.calcState();
+            switch (bookingState) {
+                case REQUEST:
+                case AMEND:
+                case PENDING:
+                case CONFIRM:
+                    return getLocationFromTransportLegs(booking, Arrays.asList(bookingState));
 
-            case CANCEL:
-            case REPLACE:
-            case DECLINE:
-                return getLocationFromTransportLegs(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND));
+                case CANCEL:
+                case REPLACE:
+                case DECLINE:
+                    return getLocationFromTransportLegs(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND));
 
-            default:
-                return null;
+                default:
+                    return null;
+            }
+        }
+        catch (Exception ex) {
+            // do not break the flow if there is issues with fetching the values
+            return null;
         }
     }
 
     private Geography getBookersLocation(Booking booking) {
-        NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-        if(networkParticipant != null && networkParticipant.getAddress() != null) {
-             String geoLocationId = networkParticipant.getAddress().stream()
-                 .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
-             if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                 return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
-             }
+        try {
+            NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
+            if(networkParticipant != null && networkParticipant.getAddress() != null) {
+                 String geoLocationId = networkParticipant.getAddress().stream()
+                     .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
+                 if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
+                     return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
+                 }
+            }
+            return null;
         }
-        return null;
+        catch (Exception ex) {
+            // do not break the flow if there is issues with fetching the values
+            return null;
+        }
     }
 
     private Geography getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {

@@ -444,7 +444,7 @@ public class OutboundServiceImpl implements OutboundService {
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(Integer.valueOf(party.getPartyINTTRACompanyId()));
             log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
-            subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, newBooking, this::successPredicate);
+            subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, newBooking, this::failurePredicate);
             log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
             //Send Emails.
@@ -608,6 +608,14 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actions.stream().filter(action -> action.getActionType() == ActionType.EDI || action.getActionType() == ActionType.EMAIL)
                 .findFirst().isPresent();
+    }
+
+    private boolean failurePredicate(List<Action> actions) {
+        if (actions == null) {
+            return false;
+        }
+        return actions.stream().filter(action -> action.getActionType() == ActionType.ERROR_EMAIL)
+            .findFirst().isPresent();
     }
 
     private List<TransactionParty> getAllHeaderParties(Booking booking) {
