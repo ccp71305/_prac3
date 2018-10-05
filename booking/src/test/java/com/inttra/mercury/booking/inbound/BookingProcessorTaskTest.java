@@ -488,7 +488,20 @@ public class BookingProcessorTaskTest {
     	
     	Mockito.verify(bookingService).getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
     }
-    
+
+    @Test
+    public void testShouldProcessNoInttraRefValidCarrierRefNoCarrierId() {
+    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+    	    	
+    	Assert.assertFalse(processor.shouldProcess(confirm));
+    	
+    	Mockito.verifyNoMoreInteractions(bookingService);
+    }
+
     @Test
     public void testShouldProcessInttraRef() {
 
