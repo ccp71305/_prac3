@@ -7,6 +7,8 @@ import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
 import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
 import com.inttra.mercury.rates.integrationtests.utils.shouldBe
 import com.inttra.mercury.rates.integrationtests.utils.toJson
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.fail
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,7 +30,7 @@ class MaerskIngestionBBTest {
         sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
 
         //then
-        awaitUntilAsserted {
+        awaitUntilAsserted(20) {
             val rates = RatesFunctions.searchRates("MAAGA", "JPAXT", "2018-07-01", "2018-09-30")
             rates.toJson() shouldBe """
             {
@@ -272,6 +274,51 @@ class MaerskIngestionBBTest {
             }
             """.trimIndent()
         }
+
+        awaitUntilAsserted {
+            try {
+                val log = s3Client.getObjectAsString(bbRule.configuration.s3.bucket, "rates/logs/ingestion/2018-08-06/003.log")
+                assertThat(log).isEqualTo("""
+                INFO [2018-08-06 10:15:30 001] - Message for processing: {
+                    "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+                    "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+                    "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                    "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                    "bucket": "test-rates-workspace",
+                    "fileName": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+                    "component": "router",
+                    "exitStatus": "success",
+                    "timestamp": "2018-09-10 09:59:10.33",
+                    "projections": {
+                        "pickupFileName": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+                        "formatId": "128",
+                        "mftId": "CA2000",
+                        "s3EventCreationTime": "2018-09-10 09:59:08.94",
+                        "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+                        "contextCode": "publishRate",
+                        "integrationProfileId": "2",
+                        "fileType": "Rates_v1",
+                        "integrationProfileFormatId": "365"
+                    }
+                }
+                INFO [2018-08-06 10:15:30 001] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
+                INFO [2018-08-06 10:15:30 001] - Format detected: MAERSK_CSV
+                DEBUG [2018-08-06 10:15:30 001] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
+                INFO [2018-08-06 10:15:30 001] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Invalid currency MRU, Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 42G0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 4EG0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22R1=1975.0, reasons: [Cannot resolve unloCode: THBKK]
+                INFO [2018-08-06 10:15:30 001] - File processing finished.
+            """.trimIndent())
+            } catch (ex: Exception) {
+                fail("S3 bucket log has not been created", ex)
+            }
+        }
     }
 
     private fun createNotification(bucket: String, fileName: String): String {
@@ -335,7 +382,7 @@ class MaerskIngestionBBTest {
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;ODF;PER_DOC;310 MAD;310 MAD;310 MAD;310 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;PSS;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;OHC;PER_CONTAINER;1110 MAD;1205 MAD;1205 MAD;1205 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
-                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;60 USD;120 USD;120 USD;120 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;60 MRU;120 USD;120 USD;120 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;230 MAD;860 MAD;860 MAD;860 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;THBKK;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;9 MAD;34 MAD;34 MAD;34 MAD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"""".trimIndent()
     }

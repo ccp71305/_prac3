@@ -6,6 +6,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.junit.Before;
 import org.junit.Test;
@@ -24,6 +25,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
@@ -84,16 +86,14 @@ public class NetworkParticipantByScacServiceClientTest {
     }
 
     @Test
-    public void getNetworkParticipantByScac_shouldReturnEmptyOptional() {
+    public void getNetworkParticipantByScac_shouldThrowException() {
         // given
         initJerseyMocks();
         given(invocation.get(any(GenericType.class))).willReturn(Collections.emptyList());
 
-        // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByScac(SCAC);
-
-        // then
-        assertThat(npOpt).isNotPresent();
+        // when/then
+        assertThatThrownBy(() -> npClient.getNetworkParticipantByScac(SCAC))
+                .isInstanceOf(RuntimeException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(String scac) {

@@ -89,11 +89,9 @@ public class ContainerTypeServiceClientTest {
     public void shouldReturnEmptyContainerType() {
         given(invocation.get(any(GenericType.class))).willReturn(Collections.emptyList());
 
-        // when
-        final Optional<ContainerType> ctOpt = containerClient.getContainerType("20G1");
-
-        // then
-        Assertions.assertThat(ctOpt).isNotPresent();
+        // when/then
+        assertThatThrownBy(() -> containerClient.getContainerType("20G1"))
+                .isInstanceOf(ContainerTypeNotFoundException.class);
     }
 
     @Test

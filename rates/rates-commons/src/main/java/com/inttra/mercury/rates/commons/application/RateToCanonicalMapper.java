@@ -1,7 +1,9 @@
 package com.inttra.mercury.rates.commons.application;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.api.v1.CommodityCategoryType;
+import com.inttra.mercury.rates.commons.api.v1.NetworkParticipant;
 import com.inttra.mercury.rates.commons.api.v1.Rate;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
@@ -12,6 +14,8 @@ import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Customer;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
+import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 
 import java.util.Collections;
 import java.util.List;
@@ -21,6 +25,12 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
+    private final CompanyToIdLookup companyToIdLookup;
+
+    @Inject
+    public RateToCanonicalMapper(@CarrierBindings.EvergreenSpecific CompanyToIdLookup companyToIdLookup) {
+        this.companyToIdLookup = companyToIdLookup;
+    }
 
     @Override
     public CanonicalRate apply(Rate rate) {
@@ -69,12 +79,15 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             canonicalRate.setTransshipments(transhipments);
         }
 
-        if (rate.getRateOwner() != null) {
+        NetworkParticipant providedRateOwner = rate.getRateOwner();
+        if (providedRateOwner != null) {
             RateOwner rateOwner = RateOwner.builder()
-                    .name(rate.getRateOwner().getName())
-                    .alias(rate.getRateOwner().getAlias())
-                    .inttraCompanyId(rate.getRateOwner().getInttraCompanyId())
+                    .name(providedRateOwner.getName())
+                    .alias(providedRateOwner.getAlias())
+                    .inttraCompanyId(providedRateOwner.getInttraCompanyId())
                     .build();
+            companyToIdLookup.lookupCompanyId(providedRateOwner.getName())
+                    .ifPresent(rateOwner::setInttraCompanyId);
             canonicalRate.setRateOwner(rateOwner);
         }
 

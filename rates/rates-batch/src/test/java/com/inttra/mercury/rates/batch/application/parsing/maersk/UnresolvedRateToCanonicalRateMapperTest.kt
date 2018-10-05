@@ -71,7 +71,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "contractNumber": "7720083",
             "effectiveFrom": "2018-07-20",
             "effectiveUntil": "2018-07-31",
-            "containerType": "22G3",
+            "containerType": "22G0",
             "serviceId": 0,
             "moveType": "PORT_TO_PORT",
             "charges": [{
