@@ -33,7 +33,7 @@
          {{~/if ~}}
    {{~/xif ~}}
 
-   {{!-- Clean line break --}}
+   {{~#if reeferHandling.equipmentControlledAtmosphere }}
 
       CONTROLLED ATMOSPHERE REQUESTED
       {{~#each atmosphere}}
@@ -45,6 +45,7 @@
          Carbon Dioxide Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}
          {{~/equals ~}}
       {{~/each ~}}
+   {{~/if ~}}
 
    {{~#if reeferHandling.comments }}
 
