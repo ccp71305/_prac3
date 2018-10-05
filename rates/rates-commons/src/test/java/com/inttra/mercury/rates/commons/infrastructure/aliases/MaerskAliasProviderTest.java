@@ -54,7 +54,7 @@ public class MaerskAliasProviderTest {
     public void shouldReturnEmptyInttraCodeForContainerCode() {
         //given
         //when
-        Optional<String> inttraContainerCode = aliasService.getContainerCode("CONTAINER CODE");
+        Optional<String> inttraContainerCode = aliasService.getContainerCode("PER_CONTAINER CODE");
 
         //then
         assertThat(inttraContainerCode).isEmpty();
@@ -118,7 +118,7 @@ public class MaerskAliasProviderTest {
         Optional<String> rateBasis = aliasService.getRateBasis("PeR_DoC");
 
         //then
-        assertThat(rateBasis).hasValue("DOCUMENT");
+        assertThat(rateBasis).hasValue("PER_DOCUMENT");
     }
 
     @Test

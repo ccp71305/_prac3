@@ -106,7 +106,7 @@ public class EquivalentRatePredicateTest {
                                         .amount(100)
                                         .currency(Currency.USD.name())
                                         .build())
-                                .rateBasis(ChargeRateBasis.CONTAINER.name())
+                                .rateBasis(ChargeRateBasis.PER_CONTAINER.name())
                                 .build(),
                         CanonicalCharge.builder()
                                 .code("FIO")
@@ -114,7 +114,7 @@ public class EquivalentRatePredicateTest {
                                         .amount(20)
                                         .currency(Currency.EUR.name())
                                         .build())
-                                .rateBasis(ChargeRateBasis.CONTAINER.name())
+                                .rateBasis(ChargeRateBasis.PER_CONTAINER.name())
                                 .build()
                 ))
                 .commodityCategory(CommodityCategory.NAC.name())

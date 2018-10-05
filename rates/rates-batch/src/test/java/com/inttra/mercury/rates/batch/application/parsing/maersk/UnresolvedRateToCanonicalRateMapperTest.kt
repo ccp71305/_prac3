@@ -81,7 +81,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 704.0,
                     "currency": "NOK"
                 },
-                "rateBasis": "CONTAINER",
+                "rateBasis": "PER_CONTAINER",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": false
@@ -93,7 +93,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 754.0,
                     "currency": "EUR"
                 },
-                "rateBasis": "DOCUMENT",
+                "rateBasis": "PER_DOCUMENT",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": true

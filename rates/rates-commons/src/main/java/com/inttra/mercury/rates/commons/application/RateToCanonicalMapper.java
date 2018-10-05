@@ -135,9 +135,9 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
         }
         switch (rateBasis) {
             case PER_DOCUMENT:
-                return ChargeRateBasis.DOCUMENT.name();
+                return ChargeRateBasis.PER_DOCUMENT.name();
             case PER_CONTAINER:
-                return ChargeRateBasis.CONTAINER.name();
+                return ChargeRateBasis.PER_CONTAINER.name();
             default:
                 return null;
         }
