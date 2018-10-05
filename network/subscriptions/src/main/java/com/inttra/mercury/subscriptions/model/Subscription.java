@@ -77,15 +77,11 @@ public class Subscription implements DynamoHashKey<String> {
 
     @Valid
     @DynamoDBAttribute
-    @Pattern(regexp = "true|false", message = "Value can either be 'true' or 'false'.")
-    private String activeFlag;
+    private Boolean activeFlag;
 
 
-    public String getActiveFlag() {
-        if(activeFlag == null) {
-            return Boolean.TRUE.toString().toLowerCase();
-        }
-        return Boolean.valueOf(activeFlag).toString().toLowerCase();
+    public Boolean getActiveFlag() {
+        return activeFlag == null ? true : activeFlag;
     }
 
 }
