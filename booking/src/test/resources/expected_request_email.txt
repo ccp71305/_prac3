@@ -216,7 +216,7 @@ OUTER PACK 2 DETAILS:
 Container Number:  20A0 (Actual)
 --------------------------------------------------
    Size/Type Code:  20A0
-   Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
+   Size/Type Description:  SIZECODEDESCRIPTION_QobDG6 (20A0)
 
    Number of Containers:  1
    Net Weight:  17.9131125861565 Pounds
@@ -226,6 +226,27 @@ Container Number:  20A0 (Actual)
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
+   --------------------------------------------------
+   REEFER SETTINGS:
+   --------------------------------------------------
+      Temperature:  -8.5 Fahrenheit
+      Relative Humidity:  999911111111.99 Percent of Moisture in the Air
+      Air Flow:  999911111111.99 CubicMetersPerHour
+      Vent Setting:  Open
+
+      REEFER PREFERENCES
+         GenSet Requested
+         Dehumidification Requested
+
+      CONTROLLED ATMOSPHERE REQUESTED
+         Nitrogen Level:  9.99 Percent
+         Oxygen Level:  9.99 Percent
+         Carbon Dioxide Level:  9.99 Percent
+
+      TEMPERATURE CONTROL INSTRUCTIONS
+         REEFER COMMENTS REEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTS REEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTS REEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMEN12REEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSREEFER COMMENTSEND
+
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  278.64716958216 Feet
       Excess Width:  579.29093637114 Meter
@@ -329,7 +350,7 @@ Container Number:  20A0 (Actual)
 Container Number:  20B0 (Actual)
 --------------------------------------------------
    Size/Type Code:  20A0
-   Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
+   Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX (20A0)
 
    Number of Containers:  1
    Net Weight:  477.283 Kilograms
@@ -339,6 +360,12 @@ Container Number:  20B0 (Actual)
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Merchant haulage at Origin, Carrier haulage at Destination (MC)
 
+   --------------------------------------------------
+   REEFER SETTINGS:
+   --------------------------------------------------
+      NON-OPERATING REEFER REQUESTED
+
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  6.7897411239068 Meter
       Excess Width:  650.27393253072 Feet

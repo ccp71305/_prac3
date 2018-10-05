@@ -288,7 +288,7 @@ OUTER PACK 2 DETAILS:
 Container Number:  HLCU1234567 (Actual)
 --------------------------------------------------
    Size/Type Code:  20A0
-   Size/Type Description:  SIZECODEDESCRIPTION_VzKcdy
+   Size/Type Description:  SIZECODEDESCRIPTION_VzKcdy (20A0)
 
    Number of Containers:  1
    Net Weight:  256.958 Pounds
@@ -298,6 +298,7 @@ Container Number:  HLCU1234567 (Actual)
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  773.5853379704 Meter
       Excess Width:  36.594794484288 Feet
@@ -388,7 +389,7 @@ Container Number:  HLCU1234567 (Actual)
 Container Number:  HLCU1234568 (Actual)
 --------------------------------------------------
    Size/Type Code:  20A0
-   Size/Type Description:  SIZECODEDESCRIPTION_z99Br
+   Size/Type Description:  SIZECODEDESCRIPTION_z99Br (20A0)
 
    Number of Containers:  1
    Net Weight:  907.462 Kilograms
@@ -398,6 +399,7 @@ Container Number:  HLCU1234568 (Actual)
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  255.38335219987 Meter
       Excess Width:  670.79029130077 Feet

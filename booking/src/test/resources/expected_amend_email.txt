@@ -187,7 +187,7 @@ OUTER PACK 2 DETAILS:
 Container Number:  20A0 (Actual)
 --------------------------------------------------
    Size/Type Code:  20A0
-   Size/Type Description:  SIZECODEDESCRIPTION_QobDG6
+   Size/Type Description:  SIZECODEDESCRIPTION_QobDG6 (20A0)
 
    Number of Containers:  1
    Net Weight:  17.9131125861565 Pounds
@@ -197,6 +197,7 @@ Container Number:  20A0 (Actual)
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  278.64716958216 Feet
       Excess Width:  579.29093637114 Meter
@@ -300,7 +301,7 @@ Container Number:  20A0 (Actual)
 Container Number:  20B0 (Actual)
 --------------------------------------------------
    Size/Type Code:  20B0
-   Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX
+   Size/Type Description:  SIZECODEDESCRIPTION_1ldOaX (20B0)
 
    Number of Containers:  1
    Net Weight:  477.283 Kilograms
@@ -310,6 +311,7 @@ Container Number:  20B0 (Actual)
    Service Arrangement:  FCL/FCL
    Haulage Arrangement:  Merchant haulage at Origin, Carrier haulage at Destination (MC)
 
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
       Excess Length:  6.7897411239068 Meter
       Excess Width:  650.27393253072 Feet
