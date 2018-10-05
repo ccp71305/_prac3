@@ -1,6 +1,15 @@
 package com.inttra.mercury.booking.model.Common.Types;
 
+import lombok.Getter;
+
 public enum TemperatureType {
-    CEL,
-    FAH
+    CEL("Centigrade"),
+    FAH("Fahrenheit");
+
+    @Getter
+    private String description;
+
+    TemperatureType(String description) {
+        this.description = description;
+    }
 }
