@@ -104,7 +104,7 @@ public class UserResourceTest {
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra")
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
