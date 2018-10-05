@@ -205,7 +205,7 @@ public class BookingServiceTest {
                 rapidReservationService);
     }
 
-    @Test(expectedExceptions = NullPointerException.class)
+    @Test(expectedExceptions = IllegalArgumentException.class)
     public void testHandleNoAction() throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
