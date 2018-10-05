@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -43,8 +44,6 @@ public class BookingRequestContract implements Contract {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
-    @JsonProperty
-    @DynamoDBTypeConvertedEnum
     @Valid
     private BookingState bookingState;
 
@@ -230,6 +229,28 @@ public class BookingRequestContract implements Contract {
     @JsonIgnore
     public BookingState getBookingStateValue() {
         return this.getBookingState();
+    }
+    
+    @JsonProperty("bookingState")
+    private void unConvert(String value) {
+        try {
+            this.bookingState = BookingState.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            switch (value) {
+                case "BookingRequest":
+                    this.bookingState = BookingState.REQUEST;
+                    break;
+                case "BookingAmendment":
+                    this.bookingState = BookingState.AMEND;
+                    break;
+                case "BookingCancelled":
+                    this.bookingState = BookingState.CANCEL;
+                    break;
+                default:
+                    throw new IllegalArgumentException("No BookingState for Value: " + value);
+            }
+        }
+
     }
 
 
