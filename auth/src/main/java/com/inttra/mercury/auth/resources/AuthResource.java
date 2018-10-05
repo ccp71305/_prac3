@@ -104,6 +104,9 @@ public class AuthResource {
                 }
                 return generateTokenForClient(client);
             }
+            case SESSION_KEY: {
+                throw new WebApplicationException("Session Key Grant Not Supported", Response.Status.NOT_IMPLEMENTED);
+            }
             default: {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
