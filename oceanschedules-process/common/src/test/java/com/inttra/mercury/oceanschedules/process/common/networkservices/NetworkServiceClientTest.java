@@ -449,6 +449,40 @@ public class NetworkServiceClientTest {
         assertNull(actualValue);
     }
 
+    /**
+     * Valid call to url
+     * Successful on first attempt
+     */
+    @Test
+    public void testValidPutWithNoRetry() {
+        Logger root = (Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        root.setLevel(Level.INFO);
+        Format returnObject = new Format();
+        builder = new MockUp<Invocation.Builder>() {
+            @Mock
+            Invocation.Builder header(String name, Object value) {
+                return this.getMockInstance();
+            }
+
+            @Mock
+            Invocation.Builder accept(String... mediaTypes) {
+                return this.getMockInstance();
+            }
+
+            @Mock
+            <T> T put(Entity<?> entity, Class<T> responseType) {
+                return (T) returnObject;
+            }
+
+        }.getMockInstance();
+
+        networkServiceClient = new NetworkServiceClient(client, authClient);
+        networkServiceClient.put(validUrl, "{}", Format.class);
+
+        new Verifications() {{
+            builder.get(returnObject.getClass());
+        }};
+    }
 
 
 }
