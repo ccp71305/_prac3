@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 @Slf4j
 @Singleton
-public class OverlapHandler {
+public class RateOverlapHandler {
     public List<CanonicalRate> handleOverlapping(CanonicalRate incomingRate, List<CanonicalRate> overlappingRates) {
         return overlappingRates.stream()
                 .flatMap(overlapping -> handleEach(incomingRate, overlapping))

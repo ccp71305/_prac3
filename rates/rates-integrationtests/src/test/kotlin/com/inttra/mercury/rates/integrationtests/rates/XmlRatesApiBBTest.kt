@@ -62,6 +62,7 @@ class XmlRatesApiBBTest {
                 <containerDisplayCategory>General Purpose</containerDisplayCategory>
                 <serviceId>0</serviceId>
                 <serviceName>TA1</serviceName>
+                <tradeLane>EU-NA</tradeLane>
                 <moveType>PORT_TO_PORT</moveType>
                 <moveTypeDescription>Port To Port</moveTypeDescription>
                 <transitTimeInDays>21</transitTimeInDays>

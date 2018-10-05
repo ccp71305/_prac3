@@ -37,4 +37,12 @@ public class UpdateLogItem {
                 .updateTrigger(command.getCommandTrigger().name())
                 .build();
     }
+
+    public static UpdateLogItem from(QueueCommand.CanonicalAddonSaveCommand command) {
+        return UpdateLogItem.builder()
+                .dateTimeUtc(command.getCreated())
+                .byFilename(command.getByFilename())
+                .updateTrigger(command.getCommandTrigger().name())
+                .build();
+    }
 }

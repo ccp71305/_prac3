@@ -6,4 +6,6 @@ import com.google.inject.ImplementedBy;
 public interface QueueCommandHandler {
 
     void onCanonicalRateSaveCommand(QueueCommand.CanonicalRateSaveCommand command);
+
+    void onCanonicalAddonSaveCommand(QueueCommand.CanonicalAddonSaveCommand command);
 }

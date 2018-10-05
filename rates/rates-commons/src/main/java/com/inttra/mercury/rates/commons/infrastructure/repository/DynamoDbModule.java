@@ -15,7 +15,9 @@ import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.infrastructure.AddonRepository;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,7 +32,9 @@ public class DynamoDbModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(RateRepository.class).to(RateRepositoryFacade.class);
+        bind(AddonRepository.class).to(AddonRepositoryFacade.class);
         bind(IRateKeyFactory.class).to(RateKeyFactory.class);
+        bind(IAddonKeyFactory.class).to(AddonKeyFactory.class);
     }
 
     @Provides
@@ -76,6 +80,12 @@ public class DynamoDbModule extends AbstractModule {
     @Singleton
     DynamoDBTableMapper<CanonicalRate, String, ?> createRatesTableMapper(DynamoDBMapper dynamoDBMapper) {
         return dynamoDBMapper.newTableMapper(CanonicalRate.class);
+    }
+
+    @Provides
+    @Singleton
+    DynamoDBTableMapper<CanonicalAddon, String, ?> createAddonsTableMapper(DynamoDBMapper dynamoDBMapper) {
+        return dynamoDBMapper.newTableMapper(CanonicalAddon.class);
     }
 
     @Provides

@@ -66,6 +66,7 @@ class SearchApiBBTest {
               "containerDisplayCategory":"General Purpose",
               "serviceId": 0,
               "serviceName": "string",
+              "tradeLane":"string",
               "moveType": "PORT_TO_PORT",
               "moveTypeDescription":"Port To Port",
               "totalRate": {

@@ -72,6 +72,7 @@ class EvergreenRatesIngestionBBTest {
                         "containerDisplayCategory":"General Purpose",
                         "serviceId": 0,
                         "serviceName": "TA1",
+                        "tradeLane":"EU-NA",
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,

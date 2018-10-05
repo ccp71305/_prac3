@@ -19,7 +19,7 @@
 
     <xs:element name="Addons">
         <xs:complexType>
-            <xs:sequence>
+            <xs:sequence minOccurs="1" maxOccurs="unbounded">
                 <xs:element name="AddonItem" type="Addon"/>
             </xs:sequence>
         </xs:complexType>
