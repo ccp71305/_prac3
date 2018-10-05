@@ -63,16 +63,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
-        if ("/network/ui-configuration".equals(path) && Strings.isNullOrEmpty(authToken)) {
-            Cookie sessionKeyCookie = containerRequestContext.getCookies().get("SESSION_KEY_MERCURY");
-            if (sessionKeyCookie == null) {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
-            User user = ptuiAuthenticator.authenticate(sessionKeyCookie.getValue());
-            containerRequestContext.setSecurityContext(createSecurityContext(user));
-            return;
-        }
-
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
