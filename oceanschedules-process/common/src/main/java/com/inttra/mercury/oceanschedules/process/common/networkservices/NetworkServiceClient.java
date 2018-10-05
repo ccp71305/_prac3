@@ -32,6 +32,14 @@ public class NetworkServiceClient {
         this.authClient = authClient;
     }
 
+    public <T, U> T put(final String url, final U payload, final Class<T> response) {
+        return putInternal(url, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
+    public <T, U> T put(final String url, final U payload, final GenericType<T> response) {
+        return putInternal(url, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
     public <T, U> T post(final String url, final U payload, final Class<T> response) {
         return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
@@ -98,6 +106,30 @@ public class NetworkServiceClient {
         throw new WebApplicationException(String.format("Failed authorization after %d retries", retryLimit), 401);
     }
 
+    private <T> T putInternal(final String url, final Function<Invocation.Builder, T> function) {
+        long start = System.currentTimeMillis();
+        final WebTarget webTarget = prepareWebTarget(url, null);
+        int retry = 0;
+        while (retry < retryLimit) {
+            final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
+            try {
+                T response = function.apply(preparedRequest);
+                log.debug("Put call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
+                return response;
+            } catch (WebApplicationException wae) {
+                int returnStatus = handleException(webTarget, wae, "PUT");
+                if (returnStatus == 404) {
+                    return null;
+                } else if (returnStatus == 401) {
+                    retry++;
+                } else {
+                    throw wae;
+                }
+            }
+        }
+        throw new WebApplicationException(String.format("Failed authorization after %d retries", retryLimit), 401);
+    }
+
     private int handleException(final WebTarget webTarget,
             final WebApplicationException wae,
             final String method) {
@@ -107,7 +139,7 @@ public class NetworkServiceClient {
             log.debug("HTTP 401 Unauthorized was returned, Retrying {} with new token", url, wae);
             authClient.newToken();
         } else if (httpStatusCode == 404) {
-            log.debug("404 occurred while calling GET to service: " + url, wae);
+            log.debug("404 occurred while calling " + method + " to service: " + url, wae);
         } else {
             log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
         }
