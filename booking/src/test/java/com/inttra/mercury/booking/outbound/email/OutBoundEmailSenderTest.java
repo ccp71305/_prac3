@@ -154,6 +154,27 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testRequestReeferEmail() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_reefer_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_reefer_email.html");
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_reefer.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, null,
+            null, Collections.singletonList("xin.wang@inttra.com"), channel,
+            null, null, 3);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
+               "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+               "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
+    }
+
+    @Test
     public void testPushNotificationRequestEmail() throws Exception {
         String expectedSubject = "Booking Request, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);

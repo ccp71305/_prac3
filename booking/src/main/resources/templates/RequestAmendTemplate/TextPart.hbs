@@ -530,7 +530,7 @@ Container Number:  {{#if identifierValue ~}}
    Size/Type Code:  {{ equipmentSizeCode.sizeCodeValue }}
 {{~/if ~}}
 {{~#if equipmentSizeCode.sizeCodeDescription }}
-   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}
+   Size/Type Description:  {{ equipmentSizeCode.sizeCodeDescription }}{{~#if equipmentSizeCode.sizeCodeValue }} ({{ equipmentSizeCode.sizeCodeValue }}){{/if }}
 {{~/if ~}}
 {{~#if count }}
 
@@ -565,8 +565,11 @@ Container Number:  {{#if identifierValue ~}}
                         {{~/equals ~}}
 {{~/if ~}}
 
+{{> templates/CommonTemplateParts/ReeferTextPart ~}}
+
 {{!-- Clean line break --}}
 
+   --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
 {{~#if equipmentOutOfGaugeDetails }}
 {{~#if equipmentOutOfGaugeDetails.length.value }}
