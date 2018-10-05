@@ -1,10 +1,7 @@
 package com.inttra.mercury.auth.resources;
 
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.TokenWrapper;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -125,10 +122,6 @@ public class OAuthResourceTest {
 
         jerseyClient = ClientBuilder.newClient();
 
-        when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1000).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
-              .primaryPhone("1234567890").userId(1).roles(new HashSet<String>(Collections.singleton("ROLE_TEST"))).entitlements(new HashSet<>(Collections.singleton("Entitlement"))).build());
-
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000)
@@ -145,7 +138,7 @@ public class OAuthResourceTest {
 
     @Test
     public void OAuthResource() throws IOException {
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "session_key", "12345");
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build());
         assertTrue(token != null);
 
         if (token != null) {
@@ -164,7 +157,11 @@ public class OAuthResourceTest {
                 User validateUserResponse = resources.client().target("/validate-user")
                       .request().header("Authorization", authKey).get(User.class);
 
-                assertTrue("John".equals(validateUserResponse.getFirstName()));
+                assertTrue("dev".equals(validateUserResponse.getFirstName()));
+                assertTrue("test".equals(validateUserResponse.getSurName()));
+                assertTrue(validateUserResponse.getCompanyId().equals(1000));
+                assertTrue("devtest@inttra.com".equals(validateUserResponse.getEmailAddress()));
+                assertTrue("+1 (123) 456 7890".equals(validateUserResponse.getPrimaryPhone()));
             } catch (WebApplicationException wae) {
                 wae.printStackTrace();
                 assertTrue(false);

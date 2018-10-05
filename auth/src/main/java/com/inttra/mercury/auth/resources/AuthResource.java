@@ -104,12 +104,6 @@ public class AuthResource {
                 }
                 return generateTokenForClient(client);
             }
-            case SESSION_KEY: {
-                if (Strings.isNullOrEmpty(code)) {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
-                return generateTokenForUser(ptuiAuthenticator.authenticate(code), SESSION_KEY);
-            }
             default: {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
