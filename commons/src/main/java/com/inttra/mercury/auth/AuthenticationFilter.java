@@ -66,8 +66,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         if (!Strings.isNullOrEmpty(authToken)) {
             Token token = oAuthProvider.validateToken(authToken, rootPath);
             if (token != null) {
-                if (!("/network/auth/validate-user".equals(path) || "/network/auth/principal".equals(path)
-                        || ("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
+                if (!(("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
                     containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, sudoCompanyId, sudoModule));
                 }
             } else {
@@ -85,20 +84,14 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         if (path != null && !path.isEmpty()) {
-            if ("/network/auth".equals(path)
-                    || "/network/auth/validate".equals(path)
-                    || "/network/auth/token".equals(path)
-                    || "/network/auth".equals(path)
-                    || "/network/auth/users/password/reset".equals(path)
-                    || "/network/auth/users/password/change".equals(path)
-                    || "/auth".equals(path)
-                    || "/auth/validate".equals(path)
-                    || "/auth/token".equals(path)
-                    || "/auth/users/activate".equals(path)
-                    || "/auth/users/password/reset".equals(path)
-                    || "/auth/users/password/change".equals(path)
-                    || "/auth/users/password/validate".equals(path)
-                    || "/network/ui-configuration/chatbot-config".equals(path)) {
+            if ("/auth".equals(path)
+                || "/auth/validate".equals(path)
+                || "/auth/token".equals(path)
+                || "/auth/users/activate".equals(path)
+                || "/auth/users/password/reset".equals(path)
+                || "/auth/users/password/change".equals(path)
+                || "/auth/users/password/validate".equals(path)
+                || "/network/ui-configuration/chatbot-config".equals(path)) {
                 return true;
             }
 
