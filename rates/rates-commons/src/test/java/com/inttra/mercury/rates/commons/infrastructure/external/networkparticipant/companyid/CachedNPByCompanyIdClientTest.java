@@ -4,7 +4,9 @@ import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -41,23 +43,25 @@ public class CachedNPByCompanyIdClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidNetworkParticipant() {
         // given
         final NetworkParticipant networkParticipant = createNetworkParticipant(1);
-        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(Optional.of(networkParticipant));
+        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(networkParticipant);
 
         // when
-        final Optional<NetworkParticipant> npOpt = cachedNPClient.getNetworkParticipantByInttraCompanyId(1);
+        final NetworkParticipant npOpt = cachedNPClient.getNetworkParticipantByInttraCompanyId(1);
 
         // then
-        Assertions.assertThat(npOpt).isPresent().hasValue(networkParticipant);
+        Assertions.assertThat(npOpt).isEqualTo(networkParticipant);
     }
 
     @Test
+    @SneakyThrows
     public void shouldUseCachedValuesForNextCalls() {
         // given
         final NetworkParticipant networkParticipant = createNetworkParticipant(1);
-        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(Optional.of(networkParticipant));
+        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(networkParticipant);
 
         //when//then
         cachedNPClient.getNetworkParticipantByInttraCompanyId(1);
@@ -67,14 +71,14 @@ public class CachedNPByCompanyIdClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnEmptyNetworkParticipant() {
-        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(Optional.empty());
+        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class)))
+                .willThrow(NetworkParticipantNotFoundException.class);
 
         // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByInttraCompanyId(1);
-
-        // then
-        Assertions.assertThat(npOpt).isNotPresent();
+        Assertions.assertThatThrownBy(() -> npClient.getNetworkParticipantByInttraCompanyId(1))
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(int id) {

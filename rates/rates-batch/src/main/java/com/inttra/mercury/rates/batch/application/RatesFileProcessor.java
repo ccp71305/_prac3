@@ -21,11 +21,10 @@ public class RatesFileProcessor {
         this.batchJobFactory = batchJobFactory;
     }
 
-    public void process(FileStorageItem fileStorageItem, Spy spy) {
+    void process(FileStorageItem fileStorageItem, Spy spy) {
         CarrierSpecificFormat format = formatDetector.detect(fileStorageItem);
         spy.obtainInfoData("Format detected: " + format);
 
-        spy.obtainDebugData("File processing started");
         batchJobFactory.newJob(format).start(fileStorageItem, spy);
     }
 }

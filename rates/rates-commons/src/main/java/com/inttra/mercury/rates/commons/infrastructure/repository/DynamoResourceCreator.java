@@ -9,6 +9,7 @@ import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -30,7 +31,8 @@ public class DynamoResourceCreator {
         ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
-        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CanonicalRate.class, true));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CanonicalRate.class, false));
+        creationRequests.add(createTableRequest(dynamoDBMapper, throughput, CanonicalAddon.class, false));
 
         Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()
                 .map(createTableRequest -> {

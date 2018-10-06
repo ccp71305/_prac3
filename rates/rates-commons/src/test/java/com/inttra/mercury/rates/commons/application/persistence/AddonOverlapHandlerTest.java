@@ -1,7 +1,7 @@
 package com.inttra.mercury.rates.commons.application.persistence;
 
 
-import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import org.junit.Test;
 
 import java.time.LocalDate;
@@ -14,23 +14,23 @@ import java.util.Locale;
 import static java.util.Arrays.asList;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class OverlapHandlerTest {
+public class AddonOverlapHandlerTest {
     private static final DateTimeFormatter DATE_FORMATTER = new DateTimeFormatterBuilder()
             .parseCaseInsensitive()
             .appendPattern("dd-MMM-yyyy")
             .toFormatter(Locale.ENGLISH);
 
-    private final OverlapHandler overlapHandler = new OverlapHandler();
+    private final AddonOverlapHandler addonOverlapHandler = new AddonOverlapHandler();
 
     @Test
-    public void shouldIgnoreNonOverlappingRates() {
+    public void shouldIgnoreNonOverlappingAddons() {
         //given
-        CanonicalRate incoming = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate overlapping1 = createRate("01-Aug-2018", "31-Aug-2018");
-        CanonicalRate overlapping2 = createRate("01-Oct-2018", "30-Oct-2018");
+        CanonicalAddon incoming = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon overlapping1 = createAddon("01-Aug-2018", "31-Aug-2018");
+        CanonicalAddon overlapping2 = createAddon("01-Oct-2018", "30-Oct-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, asList(overlapping1, overlapping2));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, asList(overlapping1, overlapping2));
 
         //then
         assertThat(updateList).isEmpty();
@@ -39,12 +39,12 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleExactOverlap() {
         //given
-        CanonicalRate incoming = createRate("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon incoming = createAddon("01-Sep-2018", "30-Sep-2018");
         incoming.setComments("Hello!");
-        CanonicalRate overlapping1 = createRate("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon overlapping1 = createAddon("01-Sep-2018", "30-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, Collections.singletonList(overlapping1));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, Collections.singletonList(overlapping1));
 
         //then
         assertThat(updateList).hasSize(1);
@@ -55,16 +55,16 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleEndingOverlap() {
         //given
-        CanonicalRate existing = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate incoming = createRate("15-Sep-2018", "15-Oct-2018");
+        CanonicalAddon existing = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon incoming = createAddon("15-Sep-2018", "15-Oct-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
-        CanonicalRate shortened = updateList.get(0);
-        CanonicalRate saved = updateList.get(1);
+        CanonicalAddon shortened = updateList.get(0);
+        CanonicalAddon saved = updateList.get(1);
         assertThat(shortened.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(shortened.getEffectiveUntil()).isEqualTo(date("14-Sep-2018"));
         assertThat(saved.getEffectiveFrom()).isEqualTo(date("15-Sep-2018"));
@@ -75,16 +75,16 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleBeginningOverlap() {
         //given
-        CanonicalRate existing = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate incoming = createRate("15-Aug-2018", "15-Sep-2018");
+        CanonicalAddon existing = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon incoming = createAddon("15-Aug-2018", "15-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
-        CanonicalRate terminated = updateList.get(0);
-        CanonicalRate saved = updateList.get(1);
+        CanonicalAddon terminated = updateList.get(0);
+        CanonicalAddon saved = updateList.get(1);
         assertThat(terminated.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(terminated.getEffectiveUntil()).isEqualTo(date("14-Aug-2018"));
         assertThat(saved.getEffectiveFrom()).isEqualTo(date("15-Aug-2018"));
@@ -95,15 +95,15 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleTerminatingOverlap() {
         //given
-        CanonicalRate existing = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate terminating = createRate("14-Sep-2018", "13-Sep-2018");
+        CanonicalAddon existing = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon terminating = createAddon("14-Sep-2018", "13-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(terminating, Collections.singletonList(existing));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(terminating, Collections.singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(1);
-        CanonicalRate terminated = updateList.get(0);
+        CanonicalAddon terminated = updateList.get(0);
         assertThat(terminated.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(terminated.getEffectiveUntil()).isEqualTo(date("31-Aug-2018"));
         assertThat(existing).isNotSameAs(terminated);
@@ -112,16 +112,16 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleTotalOverlap() {
         //given
-        CanonicalRate existing = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate incoming = createRate("15-Aug-2018", "15-Oct-2018");
+        CanonicalAddon existing = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon incoming = createAddon("15-Aug-2018", "15-Oct-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
-        CanonicalRate terminated = updateList.get(0);
-        CanonicalRate saved = updateList.get(1);
+        CanonicalAddon terminated = updateList.get(0);
+        CanonicalAddon saved = updateList.get(1);
         assertThat(terminated.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(terminated.getEffectiveUntil()).isEqualTo(date("14-Aug-2018"));
         assertThat(saved.getEffectiveFrom()).isEqualTo(date("15-Aug-2018"));
@@ -132,16 +132,16 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleSmallerOverlap() {
         //given
-        CanonicalRate existing = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate incoming = createRate("15-Sep-2018", "20-Sep-2018");
+        CanonicalAddon existing = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon incoming = createAddon("15-Sep-2018", "20-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
-        CanonicalRate shortened = updateList.get(0);
-        CanonicalRate saved = updateList.get(1);
+        CanonicalAddon shortened = updateList.get(0);
+        CanonicalAddon saved = updateList.get(1);
         assertThat(shortened.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(shortened.getEffectiveUntil()).isEqualTo(date("14-Sep-2018"));
         assertThat(saved.getEffectiveFrom()).isEqualTo(date("15-Sep-2018"));
@@ -152,18 +152,18 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleMultipleOverlapsInBetween() {
         //given
-        CanonicalRate existing1 = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate existing2 = createRate("01-Oct-2018", "30-Oct-2018");
-        CanonicalRate incoming = createRate("15-Sep-2018", "15-Oct-2018");
+        CanonicalAddon existing1 = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon existing2 = createAddon("01-Oct-2018", "30-Oct-2018");
+        CanonicalAddon incoming = createAddon("15-Sep-2018", "15-Oct-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, asList(existing1, existing2));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, asList(existing1, existing2));
 
         //then
         assertThat(updateList).hasSize(3);
-        CanonicalRate shortened = updateList.get(0);
-        CanonicalRate saved = updateList.get(1);
-        CanonicalRate terminated = updateList.get(2);
+        CanonicalAddon shortened = updateList.get(0);
+        CanonicalAddon saved = updateList.get(1);
+        CanonicalAddon terminated = updateList.get(2);
         assertThat(shortened.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(shortened.getEffectiveUntil()).isEqualTo(date("14-Sep-2018"));
         assertThat(terminated.getEffectiveFrom()).isEqualTo(date("01-Oct-2018"));
@@ -175,18 +175,18 @@ public class OverlapHandlerTest {
     @Test
     public void shouldHandleMultipleOverlapsInCoveringAll() {
         //given
-        CanonicalRate existing1 = createRate("01-Sep-2018", "30-Sep-2018");
-        CanonicalRate existing2 = createRate("01-Oct-2018", "30-Oct-2018");
-        CanonicalRate incoming = createRate("01-Jan-2018", "31-Dec-2018");
+        CanonicalAddon existing1 = createAddon("01-Sep-2018", "30-Sep-2018");
+        CanonicalAddon existing2 = createAddon("01-Oct-2018", "30-Oct-2018");
+        CanonicalAddon incoming = createAddon("01-Jan-2018", "31-Dec-2018");
 
         //when
-        List<CanonicalRate> updateList = overlapHandler.handleOverlapping(incoming, asList(existing1, existing2));
+        List<CanonicalAddon> updateList = addonOverlapHandler.handleOverlapping(incoming, asList(existing1, existing2));
 
         //then
         assertThat(updateList).hasSize(3);
-        CanonicalRate terminated1 = updateList.get(0);
-        CanonicalRate saved = updateList.get(1);
-        CanonicalRate terminated2 = updateList.get(2);
+        CanonicalAddon terminated1 = updateList.get(0);
+        CanonicalAddon saved = updateList.get(1);
+        CanonicalAddon terminated2 = updateList.get(2);
         assertThat(terminated1.getEffectiveFrom()).isEqualTo(date("01-Sep-2018"));
         assertThat(terminated1.getEffectiveUntil()).isEqualTo(date("31-Dec-2017"));
         assertThat(terminated2.getEffectiveFrom()).isEqualTo(date("01-Oct-2018"));
@@ -195,8 +195,8 @@ public class OverlapHandlerTest {
         assertThat(saved.getEffectiveUntil()).isEqualTo(date("31-Dec-2018"));
     }
 
-    private CanonicalRate createRate(String start, String until) {
-        return CanonicalRate.builder()
+    private CanonicalAddon createAddon(String start, String until) {
+        return CanonicalAddon.builder()
                 .effectiveFrom(date(start))
                 .effectiveUntil(date(until))
                 .build();

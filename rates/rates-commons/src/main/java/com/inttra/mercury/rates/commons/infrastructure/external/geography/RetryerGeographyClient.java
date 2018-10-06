@@ -30,7 +30,7 @@ public class RetryerGeographyClient implements GeographyClient {
             return retryer.call(() -> geographyClient.getByUnlocCode(unlocCode));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get geography after several attempts", e);
-            throw new RuntimeException(e);
+            throw new GeographyNotFoundException(e.getMessage());
         }
     }
 }

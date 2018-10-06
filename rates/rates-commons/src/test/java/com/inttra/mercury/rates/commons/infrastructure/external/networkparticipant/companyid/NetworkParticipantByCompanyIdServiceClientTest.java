@@ -6,7 +6,9 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rest.ServiceLocator;
+import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,6 +26,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
@@ -52,7 +55,7 @@ public class NetworkParticipantByCompanyIdServiceClientTest {
     private NetworkParticipantByCompanyIdClient npClient;
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         final ServiceDefinition service = new ServiceDefinition("network-participant", NP_PATH);
         given(serviceLocator.findService(any())).willReturn(Optional.of(service));
         npClient = new NetworkParticipantByCompanyIdServiceClient(client, serviceLocator, authClient);
@@ -68,6 +71,7 @@ public class NetworkParticipantByCompanyIdServiceClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void getNetworkParticipantByInttraCompanyId_shouldReturnNonEmptyOptional_withFirstParticipant() {
         // given
         initJerseyMocks();
@@ -76,23 +80,21 @@ public class NetworkParticipantByCompanyIdServiceClientTest {
         given(invocation.get(any(GenericType.class))).willReturn(ImmutableList.of(np1, np2));
 
         // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByInttraCompanyId(INTTRA_COMPANY_ID);
+        final NetworkParticipant npOpt = npClient.getNetworkParticipantByInttraCompanyId(INTTRA_COMPANY_ID);
 
         // then
-        assertThat(npOpt.isPresent()).isTrue();
-        assertThat(npOpt.get()).isEqualTo(np1);
+        assertThat(npOpt).isEqualTo(np1);
     }
 
     @Test
+    @SneakyThrows
     public void getNetworkParticipantByInttraCompanyId_shouldReturnEmptyOptional() {
         // given
         initJerseyMocks();
         given(invocation.get(any(GenericType.class))).willReturn(Collections.emptyList());
-        // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByInttraCompanyId(INTTRA_COMPANY_ID);
-
-        // then
-        assertThat(npOpt).isNotPresent();
+        // when/then
+        assertThatThrownBy(() -> npClient.getNetworkParticipantByInttraCompanyId(INTTRA_COMPANY_ID))
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(final int id) {

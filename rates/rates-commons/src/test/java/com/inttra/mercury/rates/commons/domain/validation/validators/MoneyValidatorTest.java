@@ -21,21 +21,6 @@ public class MoneyValidatorTest {
     }
 
     @Test
-    public void shouldInvalidateNegativePrice() {
-        //given
-        MoneyValidator moneyValidator = new MoneyValidator();
-
-        //when
-        Result<Void> result = moneyValidator.validate(Money.builder()
-                .amount(-1000)
-                .build());
-
-        //then
-        assertThat(result.isFailure()).isTrue();
-        assertThat(result.getErrors()).contains("Cost cannot be negative");
-    }
-
-    @Test
     public void shouldInvalidateBlankCurrency() {
         //given
         MoneyValidator moneyValidator = new MoneyValidator();

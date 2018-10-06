@@ -71,7 +71,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "contractNumber": "7720083",
             "effectiveFrom": "2018-07-20",
             "effectiveUntil": "2018-07-31",
-            "containerType": "22G3",
+            "containerType": "22G0",
             "serviceId": 0,
             "moveType": "PORT_TO_PORT",
             "charges": [{
@@ -81,7 +81,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 704.0,
                     "currency": "NOK"
                 },
-                "rateBasis": "CONTAINER",
+                "rateBasis": "PER_CONTAINER",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": false
@@ -93,7 +93,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 754.0,
                     "currency": "EUR"
                 },
-                "rateBasis": "DOCUMENT",
+                "rateBasis": "PER_DOCUMENT",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": true

@@ -22,7 +22,6 @@ public class EvergreenRateBatchJob implements BatchJob {
     private final RateToCanonicalMapper rateToCanonicalMapper;
     private final PostParsingRateHandler postParsingRateHandler;
 
-
     @Inject
     public EvergreenRateBatchJob(FileStorage fileStorage, XmlMapper xmlMapper, RateToCanonicalMapper rateToCanonicalMapper,
                                  PostParsingRateHandler postParsingRateHandler) {

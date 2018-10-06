@@ -1,0 +1,97 @@
+execution:
+- concurrency: 1
+  ramp-up: 0m
+  hold-for: 2m
+  iterations: 1
+  scenario: auth-request-confirm-amend-cancel
+
+
+scenarios:
+  auth-request-confirm-amend-cancel:
+    variables:
+        auth_root_url: https://api-alpha.inttra.com
+        test_root_url: https://api-alpha.inttra.com
+    requests:
+      - once:
+        - url: ${auth_root_url}/auth
+          method: POST
+          label: auth
+          body: '{"grant_type":"password", "username":"roger.shipper.one@alpha.com", "password":"Password-1"}'
+          headers:
+            Content-Type: application/json
+          extract-jsonpath:
+            booker_access_token: $.access_token
+            token_type: $.token_type
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+
+        - url: ${auth_root_url}/auth
+          method: POST
+          label: auth
+          body: '{"grant_type":"password", "username":"beluga_user@inttra.com", "password":"Password-1"}'
+          headers:
+            Content-Type: application/json
+          extract-jsonpath:
+            carrier_access_token: $.access_token
+            token_type: $.token_type
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+
+      - loop: 2
+        do:
+        - url: ${test_root_url}/booking/request
+          method: POST
+          label: booking-request
+          body-file: ./request.json
+          headers:
+            Authorization: '${token_type} ${booker_access_token}'
+            Content-Type: application/json
+          extract-jsonpath:
+            inttra_reference_id: $.booking.details[0].payload.inttraReference
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+
+        - url: ${test_root_url}/booking/${inttra_reference_id}/confirm
+          method: POST
+          label: booking-confirm
+          body-file: ./confirm.json
+          headers:
+            Authorization: '${token_type} ${carrier_access_token}'
+            Content-Type: application/json
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+
+        - url: ${test_root_url}/booking/${inttra_reference_id}/amend
+          method: POST
+          label: booking-amend
+          body-file: ./amend.json
+          headers:
+            Authorization: '${token_type} ${booker_access_token}'
+            Content-Type: application/json
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+
+        - url: ${test_root_url}/booking/${inttra_reference_id}/cancel
+          method: POST
+          label: booking-cancel
+          body-file: ./cancel.json
+          headers:
+            Authorization: '${token_type} ${booker_access_token}'
+            Content-Type: application/json
+          assert:
+            - contains:
+              - 200
+              subject: http-code
+reporting:
+- module: final-stats
+- module: console

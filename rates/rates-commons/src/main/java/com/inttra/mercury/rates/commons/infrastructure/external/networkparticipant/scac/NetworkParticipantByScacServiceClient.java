@@ -52,6 +52,9 @@ public class NetworkParticipantByScacServiceClient implements NetworkParticipant
         final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
         });
 
-        return Optional.ofNullable(getFirst(networkParticipants, null));
+        if (networkParticipants != null && !networkParticipants.isEmpty() && networkParticipants.get(0) != null) {
+            return Optional.of(networkParticipants.get(0));
+        }
+        throw new RuntimeException("Cannot obtain network participant via SCAC");
     }
 }

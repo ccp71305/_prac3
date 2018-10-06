@@ -8,9 +8,9 @@ import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompa
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 import java.security.Principal;
-import java.util.Optional;
 
 @Singleton
 public class NetworkRateOwnerContextFactory implements RateOwnerContextFactory {
@@ -24,16 +24,16 @@ public class NetworkRateOwnerContextFactory implements RateOwnerContextFactory {
     @Override
     public RateOwnerContext createContext(Principal userPrincipal) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) userPrincipal;
-        Optional<NetworkParticipant> networkParticipantOptional = networkParticipantByCompanyIdClient
-                .getNetworkParticipantByInttraCompanyId(inttraPrincipal.getCompanyId());
-
-        NetworkParticipant participant = networkParticipantOptional
-                .orElseThrow(() -> new UnableObtainRateOwnerContextException(inttraPrincipal.getCompanyId()));
-        int globalParticipantId = getGlobalParticipantId(participant);
-
-        return GlobalRateOwnerContext.builder()
-                .globalRateOwnerId(globalParticipantId)
-                .build();
+        try {
+            NetworkParticipant participant = networkParticipantByCompanyIdClient
+                    .getNetworkParticipantByInttraCompanyId(inttraPrincipal.getCompanyId());
+            int globalParticipantId = getGlobalParticipantId(participant);
+            return GlobalRateOwnerContext.builder()
+                    .globalRateOwnerId(globalParticipantId)
+                    .build();
+        } catch (NetworkParticipantNotFoundException e) {
+            throw new UnableObtainRateOwnerContextException(inttraPrincipal.getCompanyId());
+        }
     }
 
     @Override

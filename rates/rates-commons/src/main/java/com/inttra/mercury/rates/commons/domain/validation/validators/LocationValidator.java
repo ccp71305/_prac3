@@ -7,7 +7,9 @@ import com.inttra.mercury.rates.commons.domain.validation.Validator;
 import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.country.Country;
+import com.inttra.mercury.rates.commons.infrastructure.external.country.CountryNotFoundException;
 import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
+import com.inttra.mercury.rates.commons.infrastructure.external.geography.GeographyNotFoundException;
 
 import javax.inject.Inject;
 import java.util.Optional;
@@ -30,7 +32,17 @@ public class LocationValidator implements Validator<CanonicalLocation, Geography
         if (value == null || isBlank(value.getUnloCode())) {
             return Result.failure("Geography unloCode cannot be blank");
         }
-        Optional<Geography> optionalGeography = geographyClient.getByUnlocCode(value.getUnloCode());
+        try {
+            return getGeographyResult(value.getUnloCode());
+        } catch (GeographyNotFoundException ex) {
+            return Result.failure("Cannot resolve unloCode: " + value.getUnloCode());
+        } catch (CountryNotFoundException ex) {
+            return Result.failure("Cannot resolve country for: " + value.getUnloCode());
+        }
+    }
+
+    private Result<Geography> getGeographyResult(String unloCode) throws GeographyNotFoundException {
+        Optional<Geography> optionalGeography = geographyClient.getByUnlocCode(unloCode);
         if (optionalGeography.isPresent()) {
             Geography geography = optionalGeography.get();
             Optional<Country> optionalCountry = countryClient.getByCountryId(geography.getCountryId());
@@ -42,7 +54,7 @@ public class LocationValidator implements Validator<CanonicalLocation, Geography
                 return Result.failure("Cannot resolve country with id: " + geography.getCountryId());
             }
         } else {
-            return Result.failure("Cannot resolve unloCode: " + value.getUnloCode());
+            return Result.failure("Cannot resolve unloCode: " + unloCode);
         }
     }
 }

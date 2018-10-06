@@ -2,6 +2,8 @@ package com.inttra.mercury.rates.commons.infrastructure.external.networkparticip
 
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -36,38 +38,40 @@ public class RetryerNPByCompanyIdClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidNetworkParticipant() {
         // given
         final NetworkParticipant networkParticipant = createNetworkParticipant(1);
-        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(Optional.of(networkParticipant));
+        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(networkParticipant);
 
         // when
-        final Optional<NetworkParticipant> npOpt = retryerNPClient.getNetworkParticipantByInttraCompanyId(1);
+        final NetworkParticipant npOpt = retryerNPClient.getNetworkParticipantByInttraCompanyId(1);
 
         // then
-        Assertions.assertThat(npOpt).isPresent().hasValue(networkParticipant);
+        Assertions.assertThat(npOpt).isEqualTo(networkParticipant);
     }
 
     @Test
+    @SneakyThrows
     public void shouldReThrowExceptionAfterRetry() {
         // given
         given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willThrow(RuntimeException.class);
 
         //when//then
         assertThatThrownBy(() -> retryerNPClient.getNetworkParticipantByInttraCompanyId(1))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
         verify(npClient, times(3)).getNetworkParticipantByInttraCompanyId(any());
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnEmptyNetworkParticipant() {
-        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class))).willReturn(Optional.empty());
+        given(npClient.getNetworkParticipantByInttraCompanyId(any(Integer.class)))
+                .willThrow(NetworkParticipantNotFoundException.class);
 
-        // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByInttraCompanyId(1);
-
-        // then
-        Assertions.assertThat(npOpt).isNotPresent();
+        // when/then
+        assertThatThrownBy(() -> retryerNPClient.getNetworkParticipantByInttraCompanyId(1))
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(int id) {

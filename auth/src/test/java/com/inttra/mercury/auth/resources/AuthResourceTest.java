@@ -169,13 +169,6 @@ public class AuthResourceTest {
         if (token != null) {
             assertTrue(!Strings.isNullOrEmpty(token1.getAccessToken()));
         }
-
-        when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
-              .primaryPhone("1234567890").userId(1).roles(new HashSet<>(Collections.singleton("ROLE_TEST"))).entitlements(new HashSet<>(Collections.singleton("Entitlement"))).build());
-
-        Token token2 = authenticationResource.authenticate(client.getClientId(), null, null, null, "session_key", "12345");
-        assertTrue(token2 != null);
     }
 
     @Test
@@ -193,22 +186,6 @@ public class AuthResourceTest {
         assertTrue(token != null);
         InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
         assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
-    }
-
-    @Test
-    public void getUserInfoForSessionKeyGrant() throws Exception {
-        when(ptuiAuthenticator.authenticate("12345")).thenReturn(User.builder().companyId(1).companyName("Test")
-              .emailAddress("a@b.com").firstName("John").surName("Doe").loginName("Tester")
-              .primaryPhone("1234567890").userId(1).roles(new HashSet<>(Collections.singleton("ROLE_TEST"))).entitlements(new HashSet<>(Collections.singleton("Entitlement"))).build());
-
-        Token token2 = authenticationResource.authenticate(client.getClientId(), null, null, null, "session_key", "12345");
-        assertTrue(token2 != null);
-
-        System.out.println(token2.getTokenType() + " " + token2.getAccessToken());
-
-        User user = authenticationResource.validateUser(token2.getTokenType() + " " + token2.getAccessToken());
-        assertTrue(user != null);
-        assertEquals("Test", user.getCompanyName());
     }
 
     @Test
