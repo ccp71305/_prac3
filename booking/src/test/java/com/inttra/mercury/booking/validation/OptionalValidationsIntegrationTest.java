@@ -111,7 +111,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	public void testAmendWithCargoWeightRequiredInvalid() throws Exception {
 		testAmendInvalid("cargoWeightRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
 	}
-	
+
 	@SuppressWarnings("rawtypes")
 	private void testAmendInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		
@@ -232,6 +232,12 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				req -> req.getTransactionLocations().removeIf(x -> x.getLocationType() == LocationType.BookingOffice));
 	}
 	
+	@Test(groups = {"integration"})
+	public void testRequestWithConsistentTemperatureSettingsRequiredValidAndInvalid() throws Exception {
+		testRequestValidAndInvalid("consistentTemperatureSettingsRequired", 
+				request -> request.getEquipments().forEach(x -> { x.setReferHandling(true); x.setTemperature(TestSupport.genRandomTemperature()); }));
+	}
+
 	@SuppressWarnings("rawtypes")
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		

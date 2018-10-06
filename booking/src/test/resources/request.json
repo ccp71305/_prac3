@@ -527,6 +527,11 @@
       "volumeType": "MTQ",
       "volumeValue": 294.0516
     },
+    "referHandling" : true,
+    "temperature" : {
+	"type" : "CEL",
+	"value" : "5.0"
+    },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_9mzatk"
@@ -682,6 +687,11 @@
     "netVolume": {
       "volumeType": "MTQ",
       "volumeValue": 7.3389
+    },
+    "referHandling" : true,
+    "temperature" : {
+	"type" : "CEL",
+	"value" : "5.0"
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
