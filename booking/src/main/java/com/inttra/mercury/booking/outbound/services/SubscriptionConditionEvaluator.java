@@ -154,7 +154,7 @@ public class SubscriptionConditionEvaluator {
         }
         catch (Exception ex) {
             // do not break the flow if there is issues with fetching the values
-            log.debug(String.format("Exception while fetching PlaceOfReceipt: %s",ex.getMessage()) );
+            log.error("Exception while fetching PlaceOfReceipt: ", ex);
             return null;
         }
     }
@@ -164,7 +164,7 @@ public class SubscriptionConditionEvaluator {
                 return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
             }
         catch (Exception ex) {
-            log.debug(String.format("Exception while fetching BookingOffice: %s",ex.getMessage()) );
+            log.error("Exception while fetching BookingOffice: ", ex);
             // do not break the flow if there is issues with fetching the values
             return null;
         }
@@ -190,7 +190,7 @@ public class SubscriptionConditionEvaluator {
             }
         }
         catch (Exception ex) {
-            log.debug(String.format("Exception while fetching PortOfLoad: %s",ex.getMessage()) );
+            log.error("Exception while fetching PortOfLoad: ", ex);
             // do not break the flow if there is issues with fetching the values
             return null;
         }
@@ -209,7 +209,7 @@ public class SubscriptionConditionEvaluator {
             return null;
         }
         catch (Exception ex) {
-            log.debug(String.format("Exception while fetching BookersLocation: %s",ex.getMessage()) );
+            log.error("Exception while fetching BookersLocation: ", ex);
             // do not break the flow if there is issues with fetching the values
             return null;
         }
