@@ -17,6 +17,16 @@ public class ConditionEvaluator {
     public static final String CONDITION_BOOKING_OFFICE_COUNTRY_CODE = "CONDITION_BO_CC";
     public static final String CONDITION_BOOKERS_LOCATION_COUNTRY_CODE = "CONDITION_BL_CC";
     public static final String CONDITION_BOOKERS_LOCATION_UNLOC = "CONDITION_BL_UNLOC";
+    public static final String CONDITION_IS_DGS_BOOKING = "CONDITION_IS_DGS_BOOKING";
+    public static final String CONDITION_BOOKING_STATE = "CONDITION_BOOKING_STATE";
+
+    public static boolean isDGSBooking(String isDGSBookingBooleanString, Operator operator, List<String> isDGSBookingBooleanStringValues) {
+        return evaluateValue(isDGSBookingBooleanString, operator, isDGSBookingBooleanStringValues);
+    }
+
+    public static boolean bookingStateEvaluation(String bookingState, Operator operator, List<String> bookingStates) {
+        return evaluateValue(bookingState, operator, bookingStates);
+    }
 
     public static boolean contextCodeEvaluation(String contextCode, Operator operator, List<String> contextCodes) {
         return evaluateValue(contextCode, operator, contextCodes);

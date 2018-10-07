@@ -107,8 +107,9 @@ public class SubscriptionConditionEvaluator {
         Geography portOfLoad = getPortOfLoad(booking);
         Geography bookingOffice = getBookingOffice(booking);
         Geography bookersLocation = getBookersLocation(booking);
+        BookingState bookingState = booking.calcState();
 
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, booking.calcState().getContextCode());
+        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, bookingState != null ? bookingState.getContextCode() : "");
         
         // PlaceOfReceipt UNLOC
         valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt));
@@ -134,11 +135,20 @@ public class SubscriptionConditionEvaluator {
         // BookersLocation Country Code
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, getCountryCode(bookersLocation));
 
+        // Booking State
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
+
+        // DGS Booking
+        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(isDGSBooking(booking)));
+
         return valuesMap;
 
     }
 
-
+    private boolean isDGSBooking(Booking booking) {
+        //TODO: to be implemented in future.
+        return false;
+    }
 
     private String getUnlocCode(Geography geography) {
         return geography != null ? Strings.nullToEmpty(geography.getUnLocode()) : "";

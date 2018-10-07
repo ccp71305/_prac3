@@ -66,6 +66,14 @@ public class Condition {
                 result = ConditionEvaluator.bookerLocationCountryCodeEvaluation(sourceValue, operator, values);
                 break;
 
+            case ConditionEvaluator.CONDITION_BOOKING_STATE:
+                result =  ConditionEvaluator.bookingStateEvaluation(sourceValue, operator, values);
+                break;
+
+            case ConditionEvaluator.CONDITION_IS_DGS_BOOKING:
+                result =  ConditionEvaluator.isDGSBooking(sourceValue, operator, values);
+                break;
+
             default:
                 result = false;
                 break;
