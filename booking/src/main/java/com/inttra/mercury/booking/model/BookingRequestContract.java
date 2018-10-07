@@ -233,6 +233,9 @@ public class BookingRequestContract implements Contract {
     
     @JsonProperty("bookingState")
     private void unConvert(String value) {
+        if (value == null) {
+            this.bookingState = null;
+        }
         try {
             this.bookingState = BookingState.valueOf(value);
         } catch (IllegalArgumentException e) {
@@ -247,12 +250,17 @@ public class BookingRequestContract implements Contract {
                     this.bookingState = BookingState.CANCEL;
                     break;
                 default:
-                    throw new IllegalArgumentException("No BookingState for Value: " + value);
+                    // Allow for invalid value enum validation will capture this.
+                    // TODO ensure API based calls also run enum validations. 
+                    this.bookingState = null;
             }
         }
-
     }
 
+    @JsonProperty("bookingState")
+    private String convert() {
+        return (bookingState == null) ? "" : bookingState.name();
+    }
 
     @DynamoDBIgnore
     @JsonIgnore
