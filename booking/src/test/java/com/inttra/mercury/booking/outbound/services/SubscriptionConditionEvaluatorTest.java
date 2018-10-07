@@ -23,6 +23,7 @@ public class SubscriptionConditionEvaluatorTest {
     GeographyService geographyService;
     NetworkParticipantServiceImpl networkParticipantService;
     Booking booking;
+    Condition contextCondition;
 
     @BeforeMethod
     private void setUp(){
@@ -30,6 +31,7 @@ public class SubscriptionConditionEvaluatorTest {
         networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
         subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService);
         booking = Mockito.mock(Booking.class);
+        contextCondition = getCondition(TargetType.CONTEXT_CODE, Operator.EQ, ValueType.CONTEXT_CODE, Arrays.asList("requestBooking", "confirmBooking"));
     }
 
     @Test
@@ -37,7 +39,7 @@ public class SubscriptionConditionEvaluatorTest {
         Mockito.when(booking.calcState()).thenReturn(BookingState.REQUEST);
         Condition bookingStateCondition = getCondition(TargetType.BOOKING_STATE, Operator.EQ,
             ValueType.BOOKING_STATE, Arrays.asList(BookingState.REQUEST.toString()));
-        Subscription bookingStateSubscription = Subscription.builder().conditions(Arrays.asList(bookingStateCondition))
+        Subscription bookingStateSubscription = Subscription.builder().conditions(Arrays.asList(contextCondition, bookingStateCondition))
             .actions(Collections.emptyList()).build();
 
         List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(bookingStateSubscription), booking, a -> true);
@@ -53,9 +55,10 @@ public class SubscriptionConditionEvaluatorTest {
 
     @Test
     public void testForIsDGSBooking() {
+        Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
         Condition isDGSBookingCondition = getCondition(TargetType.IS_DGS_BOOKING, Operator.EQ,
             ValueType.BOOLEAN, Arrays.asList(Boolean.FALSE.toString()));
-        Subscription isDGSSubscription = Subscription.builder().conditions(Arrays.asList(isDGSBookingCondition))
+        Subscription isDGSSubscription = Subscription.builder().conditions(Arrays.asList(contextCondition, isDGSBookingCondition))
             .actions(Collections.emptyList()).build();
 
         List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(isDGSSubscription), booking, a -> true);
