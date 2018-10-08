@@ -498,11 +498,11 @@ public class OptionalValidationsTest {
 		// hybrid -- two reefer, one not
 		
 		Equipment equipment0 = new Equipment();
-		equipment0.setReferHandling(true);
+		equipment0.setNonActiveReefer(true);
 		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
 		
 		Equipment equipment1 = new Equipment();
-		equipment1.setReferHandling(true);
+		equipment1.setNonActiveReefer(true);
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
 
 		Equipment equipment2 = new Equipment();
@@ -526,11 +526,11 @@ public class OptionalValidationsTest {
 	@Test
 	public void testConsistentTemperatureSettingsRequiredInvalid() {
 		Equipment equipment0 = new Equipment();
-		equipment0.setReferHandling(true);
+		equipment0.setNonActiveReefer(true);
 		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
 		
 		Equipment equipment1 = new Equipment();
-		equipment1.setReferHandling(true);
+		equipment1.setNonActiveReefer(true);
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
@@ -553,10 +553,10 @@ public class OptionalValidationsTest {
 	@Test
 	public void testConsistentTemperatureSettingsRequiredInvalidOneNull() {
 		Equipment equipment0 = new Equipment();
-		equipment0.setReferHandling(true);
+		equipment0.setNonActiveReefer(true);
 		
 		Equipment equipment1 = new Equipment();
-		equipment1.setReferHandling(true);
+		equipment1.setNonActiveReefer(true);
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();

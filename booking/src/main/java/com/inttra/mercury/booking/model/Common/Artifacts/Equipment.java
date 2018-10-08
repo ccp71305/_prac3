@@ -62,7 +62,7 @@ public class Equipment {
     @Valid
     private List<Atmosphere> atmosphere;
 
-    private boolean referHandling;
+    private boolean nonActiveReefer;
 
     @Valid
     private Temperature temperature;
