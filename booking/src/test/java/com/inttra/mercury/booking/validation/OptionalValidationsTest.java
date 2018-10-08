@@ -508,7 +508,7 @@ public class OptionalValidationsTest {
 		Equipment equipment2 = new Equipment();
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1, equipment2));
 		
@@ -534,7 +534,7 @@ public class OptionalValidationsTest {
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
 		
@@ -560,7 +560,7 @@ public class OptionalValidationsTest {
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
 		
