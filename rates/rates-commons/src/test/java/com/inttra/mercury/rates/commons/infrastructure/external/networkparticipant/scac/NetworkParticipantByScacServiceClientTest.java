@@ -8,6 +8,7 @@ import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rest.ServiceLocator;
+import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -70,7 +71,8 @@ public class NetworkParticipantByScacServiceClientTest {
     }
 
     @Test
-    public void getNetworkParticipantByScac_shouldReturnNonEmptyOptional_withFirstParticipant() {
+    @SneakyThrows
+    public void getNetworkParticipantByScac_shouldReturnValue_withFirstParticipant() {
         // given
         initJerseyMocks();
         final NetworkParticipant np1 = createNetworkParticipant("SCAC");
@@ -78,11 +80,10 @@ public class NetworkParticipantByScacServiceClientTest {
         given(invocation.get(any(GenericType.class))).willReturn(ImmutableList.of(np1, np2));
 
         // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByScac(SCAC);
+        final NetworkParticipant participant = npClient.getNetworkParticipantByScac(SCAC);
 
         // then
-        assertThat(npOpt.isPresent()).isTrue();
-        assertThat(npOpt.get()).isEqualTo(np1);
+        assertThat(participant).isEqualTo(np1);
     }
 
     @Test
@@ -93,7 +94,7 @@ public class NetworkParticipantByScacServiceClientTest {
 
         // when/then
         assertThatThrownBy(() -> npClient.getNetworkParticipantByScac(SCAC))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(String scac) {

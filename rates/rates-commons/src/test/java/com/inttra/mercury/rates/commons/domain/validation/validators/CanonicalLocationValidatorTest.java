@@ -43,13 +43,13 @@ public class CanonicalLocationValidatorTest {
                 .unLocode("USNYC")
                 .build();
         validation = new LocationValidator(geoClient, countryClient);
-        given(geoClient.getByUnlocCode(anyString())).willReturn(Optional.of(geography));
-        given(countryClient.getByCountryId(123)).willReturn(Optional.of(Country.builder()
+        given(geoClient.getByUnlocCode(anyString())).willReturn(geography);
+        given(countryClient.getByCountryId(123)).willReturn(Country.builder()
                 .identifiers(Collections.singletonList(CountryIdentifier.builder()
                         .type(CountryIdentifierType.ISOAlpha2)
                         .value("US")
                         .build()))
-                .build()));
+                .build());
     }
 
     @Test

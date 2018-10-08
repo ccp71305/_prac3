@@ -15,9 +15,6 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
-import java.util.Optional;
-
-import static com.google.common.collect.Iterables.getFirst;
 
 @Slf4j
 @Singleton
@@ -42,7 +39,7 @@ public class GeographyServiceClient implements GeographyClient {
     }
 
     @Override
-    public Optional<Geography> getByUnlocCode(final String unlocCode) throws GeographyNotFoundException {
+    public Geography getByUnlocCode(final String unlocCode) throws GeographyNotFoundException {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(serviceUrl)
                 .path(GET_LOCATION_BY_UNLOCCODE)
@@ -54,7 +51,7 @@ public class GeographyServiceClient implements GeographyClient {
         });
 
         if (geographies != null && !geographies.isEmpty() && geographies.get(0) != null) {
-            return Optional.of(geographies.get(0));
+            return geographies.get(0);
         }
         throw new GeographyNotFoundException("Cannot get geography by code: " + unlocCode);
     }

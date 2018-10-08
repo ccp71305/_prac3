@@ -12,7 +12,6 @@ import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geogra
 import com.inttra.mercury.rates.commons.infrastructure.external.geography.GeographyNotFoundException;
 
 import javax.inject.Inject;
-import java.util.Optional;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -33,28 +32,14 @@ public class LocationValidator implements Validator<CanonicalLocation, Geography
             return Result.failure("Geography unloCode cannot be blank");
         }
         try {
-            return getGeographyResult(value.getUnloCode());
+            Geography geography = geographyClient.getByUnlocCode(value.getUnloCode());
+            Country country = countryClient.getByCountryId(geography.getCountryId());
+            geography.setCountryCode(country.getAlphaCode().orElse(null));
+            return Result.success(geography);
         } catch (GeographyNotFoundException ex) {
             return Result.failure("Cannot resolve unloCode: " + value.getUnloCode());
         } catch (CountryNotFoundException ex) {
             return Result.failure("Cannot resolve country for: " + value.getUnloCode());
-        }
-    }
-
-    private Result<Geography> getGeographyResult(String unloCode) throws GeographyNotFoundException {
-        Optional<Geography> optionalGeography = geographyClient.getByUnlocCode(unloCode);
-        if (optionalGeography.isPresent()) {
-            Geography geography = optionalGeography.get();
-            Optional<Country> optionalCountry = countryClient.getByCountryId(geography.getCountryId());
-            if (optionalCountry.isPresent()) {
-                Country country = optionalCountry.get();
-                geography.setCountryCode(country.getAlphaCode().orElse(null));
-                return Result.success(geography);
-            } else {
-                return Result.failure("Cannot resolve country with id: " + geography.getCountryId());
-            }
-        } else {
-            return Result.failure("Cannot resolve unloCode: " + unloCode);
         }
     }
 }

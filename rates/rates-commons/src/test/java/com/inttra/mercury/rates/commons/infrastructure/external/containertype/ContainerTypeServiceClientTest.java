@@ -6,6 +6,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rest.ServiceLocator;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -72,6 +73,7 @@ public class ContainerTypeServiceClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidContainerType() {
         // given
         final ContainerType ct1 = createContainerType(1, "20G1");
@@ -79,10 +81,10 @@ public class ContainerTypeServiceClientTest {
         given(invocation.get(any(GenericType.class))).willReturn(ImmutableList.of(ct1, ct2));
 
         // when
-        final Optional<ContainerType> ctOpt = containerClient.getContainerType("20G1");
+        final ContainerType ctOpt = containerClient.getContainerType("20G1");
 
         // then
-        Assertions.assertThat(ctOpt).isPresent().hasValue(ct1);
+        Assertions.assertThat(ctOpt).isEqualTo(ct1);
     }
 
     @Test
@@ -95,13 +97,13 @@ public class ContainerTypeServiceClientTest {
     }
 
     @Test
-    public void shouldReThrowException() {
+    public void shouldReThrowToContainerNotFoundException() {
         // given
         given(invocation.get(any(GenericType.class))).willThrow(NotFoundException.class);
 
         //when//then
         assertThatThrownBy(() -> containerClient.getContainerType("20G1"))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(NotFoundException.class);
     }
 
     private Token createToken() {

@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.commons.infrastructure.external.geography;
 
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -9,8 +10,6 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,38 +34,40 @@ public class RetryerGeographyClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidGeography() {
         // given
         final Geography geography = createGeography(1, "USNYC");
-        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(Optional.of(geography));
+        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(geography);
 
         // when
-        final Optional<Geography> geographyOpt = retryerGeographyClient.getByUnlocCode("USNYC");
+        final Geography geographyOpt = retryerGeographyClient.getByUnlocCode("USNYC");
 
         // then
-        Assertions.assertThat(geographyOpt).isPresent().hasValue(geography);
+        Assertions.assertThat(geographyOpt).isEqualTo(geography);
     }
 
     @Test
+    @SneakyThrows
     public void shouldReThrowExceptionAfterRetry() {
         // given
         given(geographyClient.getByUnlocCode(any(String.class))).willThrow(RuntimeException.class);
 
         //when//then
         assertThatThrownBy(() -> retryerGeographyClient.getByUnlocCode("USNYC"))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(GeographyNotFoundException.class);
         verify(geographyClient, times(3)).getByUnlocCode(any());
     }
 
     @Test
-    public void shouldReturnEmptyGeography() {
-        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(Optional.empty());
+    @SneakyThrows
+    public void shouldThrowOnEmptyGeography() {
+        given(geographyClient.getByUnlocCode(any(String.class)))
+                .willThrow(GeographyNotFoundException.class);
 
         // when
-        final Optional<Geography> geographyOpt = geographyClient.getByUnlocCode("USNYC");
-
-        // then
-        Assertions.assertThat(geographyOpt).isNotPresent();
+        assertThatThrownBy(() -> retryerGeographyClient.getByUnlocCode("USNYC"))
+                .isInstanceOf(GeographyNotFoundException.class);
     }
 
     private Geography createGeography(int id, String unlocCode) {

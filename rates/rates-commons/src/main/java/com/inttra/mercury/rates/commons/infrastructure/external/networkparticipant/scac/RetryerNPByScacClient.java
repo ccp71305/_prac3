@@ -6,10 +6,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 @Slf4j
@@ -18,7 +18,7 @@ public class RetryerNPByScacClient implements NetworkParticipantByScacClient {
     private static final String RETRYER_MESSAGE = "Cannot get NetworkParticipant by SCAC";
 
     private final NetworkParticipantByScacClient networkParticipantClient;
-    private final Retryer<Optional<NetworkParticipant>> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<NetworkParticipant> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
 
     @Inject
     public RetryerNPByScacClient(NetworkParticipantByScacClient networkParticipantClient) {
@@ -26,12 +26,12 @@ public class RetryerNPByScacClient implements NetworkParticipantByScacClient {
     }
 
     @Override
-    public Optional<NetworkParticipant> getNetworkParticipantByScac(String scac) {
+    public NetworkParticipant getNetworkParticipantByScac(String scac) throws NetworkParticipantNotFoundException {
         try {
             return retryer.call(() -> networkParticipantClient.getNetworkParticipantByScac(scac));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get NetworkParticipant after several attempts", e);
-            throw new RuntimeException(e);
+            throw new NetworkParticipantNotFoundException(e.getMessage());
         }
     }
 }

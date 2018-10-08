@@ -10,12 +10,9 @@ import com.inttra.mercury.rates.commons.infrastructure.external.CacheFactory;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Nonnull;
-import java.util.Optional;
-import java.util.concurrent.ExecutionException;
 
 @Slf4j
 @Singleton
@@ -39,7 +36,7 @@ public class CachedNPByCompanyIdClient implements NetworkParticipantByCompanyIdC
         }
         try {
             return cachedNetworkParticipant.get(inttraCompanyId);
-        } catch (ExecutionException e) {
+        } catch (Exception e) {
             log.error("Failed to get NetworkParticipant from cache", e);
             throw new NetworkParticipantNotFoundException(e.getMessage());
         }

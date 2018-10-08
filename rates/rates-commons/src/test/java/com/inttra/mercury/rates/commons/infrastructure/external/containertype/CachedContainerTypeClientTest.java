@@ -4,6 +4,7 @@ import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -14,8 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Collections;
-import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
@@ -40,23 +41,25 @@ public class CachedContainerTypeClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidContainerType() {
         // given
-        final ContainerType ct1 = createContainerType(1, "20G1");
-        given(containerClient.getContainerType(any(String.class))).willReturn(Optional.of(ct1));
+        final ContainerType containerType = createContainerType(1, "20G1");
+        given(containerClient.getContainerType(any(String.class))).willReturn(containerType);
 
         // when
-        final Optional<ContainerType> ctOpt = cachedContainerClient.getContainerType("20G1");
+        final ContainerType result = cachedContainerClient.getContainerType("20G1");
 
         // then
-        Assertions.assertThat(ctOpt).isPresent().hasValue(ct1);
+        Assertions.assertThat(result).isEqualTo(containerType);
     }
 
     @Test
+    @SneakyThrows
     public void shouldUseCachedValuesForNextCalls() {
         // given
         final ContainerType ct1 = createContainerType(1, "20G1");
-        given(containerClient.getContainerType(any(String.class))).willReturn(Optional.of(ct1));
+        given(containerClient.getContainerType(any(String.class))).willReturn(ct1);
 
         //when//then
         cachedContainerClient.getContainerType("20G1");
@@ -66,14 +69,14 @@ public class CachedContainerTypeClientTest {
     }
 
     @Test
-    public void shouldReturnEmptyContainerType() {
-        given(containerClient.getContainerType(any(String.class))).willReturn(Optional.empty());
+    @SneakyThrows
+    public void shouldThrowOnEmptyContainerType() {
+        given(containerClient.getContainerType(any(String.class)))
+                .willThrow(ContainerTypeNotFoundException.class);
 
-        // when
-        final Optional<ContainerType> ctOpt = containerClient.getContainerType("20G1");
-
-        // then
-        Assertions.assertThat(ctOpt).isNotPresent();
+        // when/them
+        assertThatThrownBy(() -> cachedContainerClient.getContainerType("20G1"))
+                .isInstanceOf(ContainerTypeNotFoundException.class);
     }
 
     private ContainerType createContainerType(int id, String typeCode) {

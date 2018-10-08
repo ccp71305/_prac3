@@ -7,6 +7,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.AuthClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,9 +17,6 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
-import java.util.Optional;
-
-import static com.google.common.collect.Iterables.getFirst;
 
 @Slf4j
 @Singleton
@@ -42,7 +40,7 @@ public class NetworkParticipantByScacServiceClient implements NetworkParticipant
     }
 
     @Override
-    public Optional<NetworkParticipant> getNetworkParticipantByScac(String scac) {
+    public NetworkParticipant getNetworkParticipantByScac(String scac) throws NetworkParticipantNotFoundException {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_PATH)
                 .queryParam("scacCode", scac)
@@ -53,8 +51,8 @@ public class NetworkParticipantByScacServiceClient implements NetworkParticipant
         });
 
         if (networkParticipants != null && !networkParticipants.isEmpty() && networkParticipants.get(0) != null) {
-            return Optional.of(networkParticipants.get(0));
+            return networkParticipants.get(0);
         }
-        throw new RuntimeException("Cannot obtain network participant via SCAC");
+        throw new NetworkParticipantNotFoundException("Cannot obtain network participant via SCAC");
     }
 }

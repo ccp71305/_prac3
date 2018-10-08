@@ -10,9 +10,7 @@ import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipa
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
-import java.util.function.Predicate;
 
 @Slf4j
 @Singleton

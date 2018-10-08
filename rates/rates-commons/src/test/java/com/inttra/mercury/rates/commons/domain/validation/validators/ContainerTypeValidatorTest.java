@@ -3,13 +3,12 @@ package com.inttra.mercury.rates.commons.domain.validation.validators;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
+import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -27,6 +26,7 @@ public class ContainerTypeValidatorTest {
     private ContainerType containerType;
 
     @Before
+    @SneakyThrows
     public void setUp() {
         containerType = ContainerType.builder()
                 .id(123)
@@ -35,7 +35,7 @@ public class ContainerTypeValidatorTest {
                 .shortDescription(DESCRIPTION)
                 .build();
         validator = new ContainerTypeValidator(containerTypeClient);
-        given(containerTypeClient.getContainerType(anyString())).willReturn(Optional.of(containerType));
+        given(containerTypeClient.getContainerType(anyString())).willReturn(containerType);
     }
 
     @Test

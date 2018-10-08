@@ -2,6 +2,8 @@ package com.inttra.mercury.rates.commons.infrastructure.external.networkparticip
 
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -10,8 +12,6 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -36,38 +36,40 @@ public class RetryerNPByScacClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidNetworkParticipant() {
         // given
         final NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
-        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(Optional.of(networkParticipant));
+        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(networkParticipant);
 
         // when
-        final Optional<NetworkParticipant> npOpt = retryerNPClient.getNetworkParticipantByScac("SCAC");
+        final NetworkParticipant participant = retryerNPClient.getNetworkParticipantByScac("SCAC");
 
         // then
-        Assertions.assertThat(npOpt).isPresent().hasValue(networkParticipant);
+        Assertions.assertThat(participant).isEqualTo(networkParticipant);
     }
 
     @Test
+    @SneakyThrows
     public void shouldReThrowExceptionAfterRetry() {
         // given
         given(npClient.getNetworkParticipantByScac(any(String.class))).willThrow(RuntimeException.class);
 
         //when//then
         assertThatThrownBy(() -> retryerNPClient.getNetworkParticipantByScac("SCAC"))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
         verify(npClient, times(3)).getNetworkParticipantByScac(any());
     }
 
     @Test
-    public void shouldReturnEmptyNetworkParticipant() {
-        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(Optional.empty());
+    @SneakyThrows
+    public void shouldThrowOnEmptyNetworkParticipant() {
+        given(npClient.getNetworkParticipantByScac(any(String.class)))
+                .willThrow(NetworkParticipantNotFoundException.class);
 
         // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByScac("SCAC");
-
-        // then
-        Assertions.assertThat(npOpt).isNotPresent();
+        assertThatThrownBy(() -> retryerNPClient.getNetworkParticipantByScac("SCAC"))
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(String scac) {

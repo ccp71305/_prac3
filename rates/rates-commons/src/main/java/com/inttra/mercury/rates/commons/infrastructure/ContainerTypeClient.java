@@ -1,10 +1,9 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
 import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
-
-import java.util.Optional;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerTypeNotFoundException;
 
 public interface ContainerTypeClient {
 
-    Optional<ContainerType> getContainerType(String code);
+    ContainerType getContainerType(String code) throws ContainerTypeNotFoundException;
 }

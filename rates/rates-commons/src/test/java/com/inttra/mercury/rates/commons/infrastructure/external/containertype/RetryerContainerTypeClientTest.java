@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.commons.infrastructure.external.containertype;
 
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -9,8 +10,6 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,38 +34,41 @@ public class RetryerContainerTypeClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidContainerType() {
         // given
         final ContainerType ct1 = createContainerType(1, "20G1");
-        given(containerClient.getContainerType(any(String.class))).willReturn(Optional.of(ct1));
+        given(containerClient.getContainerType(any(String.class))).willReturn(ct1);
 
         // when
-        final Optional<ContainerType> ctOpt = retryerContainerClient.getContainerType("20G1");
+        final ContainerType containerType = retryerContainerClient.getContainerType("20G1");
 
         // then
-        Assertions.assertThat(ctOpt).isPresent().hasValue(ct1);
+        Assertions.assertThat(containerType).isEqualTo(ct1);
     }
 
     @Test
+    @SneakyThrows
     public void shouldReThrowExceptionAfterRetry() {
         // given
-        given(containerClient.getContainerType(any(String.class))).willThrow(RuntimeException.class);
+        given(containerClient.getContainerType(any(String.class)))
+                .willThrow(RuntimeException.class);
 
         //when//then
         assertThatThrownBy(() -> retryerContainerClient.getContainerType("20G1"))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(ContainerTypeNotFoundException.class);
         verify(containerClient, times(3)).getContainerType(any());
     }
 
     @Test
-    public void shouldReturnEmptyContainerType() {
-        given(containerClient.getContainerType(any(String.class))).willReturn(Optional.empty());
+    @SneakyThrows
+    public void shouldThrowOnEmptyContainerType() {
+        given(containerClient.getContainerType(any(String.class)))
+                .willThrow(ContainerTypeNotFoundException.class);
 
-        // when
-        final Optional<ContainerType> ctOpt = containerClient.getContainerType("20G1");
-
-        // then
-        Assertions.assertThat(ctOpt).isNotPresent();
+        // when/then
+        assertThatThrownBy(() -> retryerContainerClient.getContainerType("20G1"))
+                .isInstanceOf(ContainerTypeNotFoundException.class);
     }
 
     private ContainerType createContainerType(int id, String typeCode) {

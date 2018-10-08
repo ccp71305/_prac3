@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 @Slf4j
@@ -17,7 +16,7 @@ public class RetryerCountryClient implements CountryClient {
     private static final String RETRYER_MESSAGE = "Cannot get country";
 
     private final CountryClient countryClient;
-    private final Retryer<Optional<Country>> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<Country> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
 
     @Inject
     public RetryerCountryClient(CountryClient countryClient) {
@@ -25,12 +24,12 @@ public class RetryerCountryClient implements CountryClient {
     }
 
     @Override
-    public Optional<Country> getByCountryId(Integer countryId) {
+    public Country getByCountryId(Integer countryId) throws CountryNotFoundException {
         try {
             return retryer.call(() -> countryClient.getByCountryId(countryId));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get country after several attempts", e);
-            throw new RuntimeException(e);
+            throw new CountryNotFoundException(e.getMessage());
         }
     }
 }
