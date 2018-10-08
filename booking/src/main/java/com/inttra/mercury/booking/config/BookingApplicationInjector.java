@@ -121,7 +121,6 @@ public class BookingApplicationInjector extends AbstractModule {
 
         ExecutorService outboundExecutor;
         ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(noprocessors);
-        bind(ArrayBlockingQueue.class).annotatedWith(Names.named("outboundQueue")).toInstance(outboundWorkQueue);
         if (appianWayConfig.isOutboundEnabled()) {
             outboundExecutor = environment.lifecycle().executorService("outbound")
                     .minThreads(noprocessors)

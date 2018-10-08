@@ -50,9 +50,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -80,8 +80,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
-    private ArrayBlockingQueue outboundQueue;
-    
+
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
     private static final List<BookingState> confirmPendingStateList = Arrays.asList(BookingState.CONFIRM, BookingState.PENDING);
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
@@ -91,19 +90,18 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Inject
     public OutboundServiceImpl(
-        EnrichmentService enrichmentService,
-        SubscriptionServiceImpl subscriptionService,
-        TransformerService transformerService,
-        NetworkParticipantServiceImpl networkParticipantService,
-        IntegrationProfileService integrationProfileService,
-        FormatService formatService,
-        OutboundEmailSender outboundEmailSender,
-        BlacklistEmailService blacklistEmailService,
-        EventLogger eventLogger,
-        SubscriptionConditionEvaluator subscriptionConditionEvaluator,
-        BookingDetailDao bookingDetailDao,
-        @Named("outbound") ExecutorService executor,
-        @Named("outboundQueue")ArrayBlockingQueue outboundQueue) {
+            EnrichmentService enrichmentService,
+            SubscriptionServiceImpl subscriptionService,
+            TransformerService transformerService,
+            NetworkParticipantServiceImpl networkParticipantService,
+            IntegrationProfileService integrationProfileService,
+            FormatService formatService,
+            OutboundEmailSender outboundEmailSender,
+            BlacklistEmailService blacklistEmailService,
+            EventLogger eventLogger,
+            SubscriptionConditionEvaluator subscriptionConditionEvaluator,
+            BookingDetailDao bookingDetailDao,
+            @Named("outbound") ExecutorService executor) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -117,7 +115,6 @@ public class OutboundServiceImpl implements OutboundService {
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
         this.bookingDetailDao = bookingDetailDao;
         this.executorService = executor;
-        this.outboundQueue = outboundQueue;
     }
 
     @Override
@@ -125,7 +122,7 @@ public class OutboundServiceImpl implements OutboundService {
         final MetaData metaData = (inMetaData == null ) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
         executorService.submit(() -> {
             try {
-                log.info("Outbound queue size: {}", outboundQueue.size());
+                log.info("Outbound executor: {}", executorService);
                 process(booking, metaData);
             } catch (Exception ex) {
                 log.error(ex.getMessage());
