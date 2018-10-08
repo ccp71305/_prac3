@@ -43,7 +43,8 @@ public class RateApiService {
     public List<CanonicalRate> saveRates(RateOwnerContext context, List<Rate> rates) {
         List<CanonicalRate> canonicalRates = rates.stream()
                 .map(rateToCanonicalMapper)
-                .distinct().collect(Collectors.toList());
+                .distinct()
+                .collect(Collectors.toList());
 
         for (CanonicalRate canonicalRate : canonicalRates) {
             Result<RateDataValidated> validated = ratesValidator.validate(canonicalRate);

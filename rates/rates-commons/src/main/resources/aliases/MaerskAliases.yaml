@@ -157,12 +157,12 @@ chargeCodeToDescription:
 
 
 containerCodeToInttraCode:
-  20REEF: 22R1
-  20DRY: 22G3
-  40DRY: 42R1
-  40HREF: 45R1
-  40HDRY: 4EG0
-  45HDRY: L5G0
+  20REEF: 22R1   # 22R1	20' Reefer	20REEF
+  20DRY: 22G0    # 22G0	20' Standard Dry	20DRY
+  40DRY: 42G0    # 42G0	40' Standard Dry	40DRY
+  40HREF: 45R1   # 45R1	40' Reefer High Cube	40HREF
+  40HDRY: 4EG0   # 4EG0	40' High Cube Dry	40HDRY
+  45HDRY: L5G0   # L5G0	45' High Cube Dry	45HDRY
 
 locationToUnlocCode:
   AEAMN: AEAJM
@@ -1049,5 +1049,6 @@ moveTypeToInttraMoveType:
   SD/SD: DOOR_TO_DOOR
 
 rateBasisToInttraRateBasis:
-  PER_CONTAINER: CONTAINER
-  PER_DOC: DOCUMENT
+  PER_CONTAINER: PER_CONTAINER
+  PER_DOC: PER_DOCUMENT
+  TON: PER_TON

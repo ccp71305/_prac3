@@ -72,6 +72,7 @@ class EvergreenRatesIngestionBBTest {
                         "containerDisplayCategory":"General Purpose",
                         "serviceId": 0,
                         "serviceName": "TA1",
+                        "tradeLane":"EU-NA",
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,
@@ -88,7 +89,7 @@ class EvergreenRatesIngestionBBTest {
                                     "amount": 2000.0,
                                     "currency": "USD"
                                 },
-                                "rateBasis": "CONTAINER",
+                                "rateBasis": "PER_CONTAINER",
                                 "fxRate": 1.0,
                                 "baseCurrencyCost": {
                                     "amount": 2000.0,
@@ -104,7 +105,7 @@ class EvergreenRatesIngestionBBTest {
                                     "amount": 320.0,
                                     "currency": "EUR"
                                 },
-                                "rateBasis": "CONTAINER",
+                                "rateBasis": "PER_CONTAINER",
                                 "fxRate": 1.1699418032,
                                 "baseCurrencyCost": {
                                     "amount": 374.381377024,

@@ -12,19 +12,26 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 @Slf4j
 public final class RetryerFactory {
 
-    public static <T> Retryer<T> httpRetryer(String errorMessage) {
+    public static <T> Retryer<T> httpRetryer(String errorMessage, Predicate<Throwable> retryIfException) {
         return RetryerBuilder.<T>newBuilder()
                 .retryIfExceptionOfType(IOException.class)
+                .retryIfException(retryIfException::test)
                 .retryIfRuntimeException()
                 .retryIfResult(Objects::isNull)
                 .withWaitStrategy(WaitStrategies.exponentialWait(200, 2, TimeUnit.SECONDS))
                 .withStopStrategy(StopStrategies.stopAfterAttempt(3))
                 .withRetryListener(new LoggingListener(errorMessage))
                 .build();
+    }
+
+    public static <T> Retryer<T> httpRetryer(String errorMessage) {
+        return httpRetryer(errorMessage, (throwable) -> false);
+
     }
 
     public static <T> Retryer<T> sqsRetryer(String errorMessage) {

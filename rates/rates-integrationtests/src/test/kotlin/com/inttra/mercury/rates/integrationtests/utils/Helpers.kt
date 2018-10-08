@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.integrationtests.utils
 import com.fasterxml.jackson.databind.JsonNode
 import org.assertj.core.api.ObjectAssert
 import org.awaitility.Awaitility
+import org.awaitility.kotlin.withPollDelay
 import java.util.concurrent.TimeUnit
 
 val userAccessToken = "Bearer {{user_access_token}}"
@@ -31,10 +32,11 @@ infix fun String.shouldBe(json: String) {
     ObjectAssert(this.toJsonTree()).isEqualTo(json.toJsonTree())
 }
 
-fun awaitUntilAsserted(assertion: () -> Unit) {
+fun awaitUntilAsserted(pollDelayInSeconds: Long = 5, assertion: () -> Unit) {
     Awaitility.await()
-            .atMost(10, TimeUnit.SECONDS)
-            .pollInterval(500, TimeUnit.MILLISECONDS)
+            .pollDelay(pollDelayInSeconds, TimeUnit.SECONDS)
+            .pollInterval(1, TimeUnit.SECONDS)
+            .atMost(pollDelayInSeconds + 30, TimeUnit.SECONDS)
             .untilAsserted(assertion)
 }
 

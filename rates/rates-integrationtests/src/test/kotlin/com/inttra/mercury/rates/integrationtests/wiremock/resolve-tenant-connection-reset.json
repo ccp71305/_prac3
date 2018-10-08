@@ -1,0 +1,22 @@
+{
+  "scenarioName": "resolve-tenant",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "resolve-tenant-empty",
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?inttraCompanyId=1000",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "fault": "CONNECTION_RESET_BY_PEER"
+  }
+}
+
+

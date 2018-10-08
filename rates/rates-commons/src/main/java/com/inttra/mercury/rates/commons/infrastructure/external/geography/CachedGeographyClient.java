@@ -10,7 +10,6 @@ import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutionException;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -31,9 +30,9 @@ public class CachedGeographyClient implements GeographyClient {
         }
         try {
             return cachedGeography.get(unlocCode);
-        } catch (ExecutionException e) {
+        } catch (Exception e) {
             log.error("Failed to get geography from cache", e);
-            throw new RuntimeException(e);
+            throw new GeographyNotFoundException(e.getMessage());
         }
     }
 }

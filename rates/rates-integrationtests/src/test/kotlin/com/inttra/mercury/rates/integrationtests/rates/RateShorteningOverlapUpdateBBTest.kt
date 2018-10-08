@@ -86,6 +86,7 @@ class RateShorteningOverlapUpdateBBTest {
                   "containerDisplayCategory":"General Purpose",
                   "serviceId": 0,
                   "serviceName": "TA1",
+                  "tradeLane":"EU-NA",
                   "moveType": "PORT_TO_PORT",
                   "moveTypeDescription":"Port To Port",
                   "transitTimeInDays": 21,
@@ -102,7 +103,7 @@ class RateShorteningOverlapUpdateBBTest {
                         "amount": 1000.0,
                         "currency": "USD"
                       },
-                      "rateBasis":"CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.0,
                       "baseCurrencyCost": {
                         "amount": 1000.0,
@@ -118,7 +119,7 @@ class RateShorteningOverlapUpdateBBTest {
                         "amount": 400.0,
                         "currency": "EUR"
                       },
-                      "rateBasis":"CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.1699418032,
                       "baseCurrencyCost": {
                         "amount": 467.97672128,
@@ -204,6 +205,7 @@ class RateShorteningOverlapUpdateBBTest {
                   "containerDisplayCategory":"General Purpose",
                   "serviceId": 0,
                   "serviceName": "TA1",
+                  "tradeLane":"EU-NA",
                   "moveType": "PORT_TO_PORT",
                   "moveTypeDescription":"Port To Port",
                   "transitTimeInDays": 21,
@@ -220,7 +222,7 @@ class RateShorteningOverlapUpdateBBTest {
                         "amount": 1200.0,
                         "currency": "USD"
                       },
-                      "rateBasis":"CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.0,
                       "baseCurrencyCost": {
                         "amount": 1200.0,
@@ -236,7 +238,7 @@ class RateShorteningOverlapUpdateBBTest {
                         "amount": 500.0,
                         "currency": "EUR"
                       },
-                      "rateBasis":"CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.1699418032,
                       "baseCurrencyCost": {
                         "amount": 584.9709015999999,

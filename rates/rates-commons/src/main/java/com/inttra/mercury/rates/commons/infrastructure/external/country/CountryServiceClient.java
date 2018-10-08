@@ -49,6 +49,10 @@ public class CountryServiceClient implements CountryClient {
         final Country country = request.get(new GenericType<Country>() {
         });
 
-        return Optional.ofNullable(country);
+        if (country == null) {
+            throw new RuntimeException("Cannot find country by id");
+        }
+
+        return Optional.of(country);
     }
 }

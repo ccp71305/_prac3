@@ -30,8 +30,6 @@ public class MaerskBatchJob implements BatchJob {
         String content = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
 
         try (CsvReader csvReader = new CsvReader(content)) {
-            spy.obtainDebugData("Resolving rates from file");
-
             while (csvReader.hasNext()) {
                 UnresolvedRate unresolvedRate = csvReader.next();
                 CanonicalRate canonicalRate = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);

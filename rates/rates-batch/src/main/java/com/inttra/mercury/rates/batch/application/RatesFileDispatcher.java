@@ -53,7 +53,7 @@ public class RatesFileDispatcher implements MessagesHandler {
 
     private void handleMessage(PickUpQueue queue, Message message) {
         Spy spy = new PrettifiedSpy(new LoggingSpy(new InMemorySpy()), clock);
-        spy.obtainInfoData("Message for processing: " + message);
+        spy.obtainInfoData("Message for processing: " + message.getBody());
 
         MetaData metaData = MetaData.from(message, mapper);
         Event startRunEvent = txTracking.start(metaData, queue.toString());
@@ -64,6 +64,8 @@ public class RatesFileDispatcher implements MessagesHandler {
                 throw new IllegalArgumentException("Cannot obtain original filename from Metadata");
             }
             FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
+
+            spy.obtainInfoData("File processing started: " + fileStorageItem.getOriginalFileName());
             ratesFileProcessor.process(fileStorageItem, spy);
             spy.obtainInfoData("File processing finished.");
 

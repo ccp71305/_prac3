@@ -6,9 +6,11 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
@@ -488,6 +490,90 @@ public class OptionalValidationsTest {
 		Assert.assertEquals(errors.size(), 1);
 		Assert.assertTrue(errors.stream().allMatch(x -> x.getCode().equals(OptionalValidations.ERROR_201236)));
 
+	}
+
+	@Test
+	public void testConsistentTemperatureSettingsRequired() {
+
+		// hybrid -- two reefer, one not
+		
+		Equipment equipment0 = new Equipment();
+		equipment0.setReferHandling(true);
+		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
+		
+		Equipment equipment1 = new Equipment();
+		equipment1.setReferHandling(true);
+		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
+
+		Equipment equipment2 = new Equipment();
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1, equipment2));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+	}
+	
+	@Test
+	public void testConsistentTemperatureSettingsRequiredInvalid() {
+		Equipment equipment0 = new Equipment();
+		equipment0.setReferHandling(true);
+		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
+		
+		Equipment equipment1 = new Equipment();
+		equipment1.setReferHandling(true);
+		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_200617);
+	}
+	
+	@Test
+	public void testConsistentTemperatureSettingsRequiredInvalidOneNull() {
+		Equipment equipment0 = new Equipment();
+		equipment0.setReferHandling(true);
+		
+		Equipment equipment1 = new Equipment();
+		equipment1.setReferHandling(true);
+		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingRequestStateType.BookingRequest);
+
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations();
+
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_200617);
 	}
 
 }

@@ -62,6 +62,7 @@ class JsonRatesApiBBTest {
             "containerDisplayCategory":"General Purpose",
             "serviceId": 0,
             "serviceName": "string",
+            "tradeLane":"string",
             "moveType": "PORT_TO_PORT",
             "moveTypeDescription":"Port To Port",
             "transitTimeInDays": 0,
@@ -77,7 +78,7 @@ class JsonRatesApiBBTest {
                   "amount": 1000.0,
                   "currency": "EUR"
                 },
-                "rateBasis": "CONTAINER",
+                "rateBasis": "PER_CONTAINER",
                 "fxRate": 1.1699418032,
                 "baseCurrencyCost": {
                   "amount": 1169.9418031999999,

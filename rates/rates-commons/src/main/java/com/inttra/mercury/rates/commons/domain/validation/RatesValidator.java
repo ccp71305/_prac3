@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.commons.domain.validation;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -67,9 +68,11 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .collect(Collectors.toList());
         }
 
-        List<Result<?>> allResults = asList(rateOwnerResult, carrierResult, originResult,
-                destinationResult, containerTypeResult, effectivePeriod, moveTypeResult);
-        boolean valid = Stream.concat(allResults.stream(), chargesResults.stream())
+        List<Result<?>> allResults = ImmutableList.<Result<?>>builder().addAll(chargesResults)
+                .add(rateOwnerResult, carrierResult, originResult)
+                .add(destinationResult, containerTypeResult, effectivePeriod, moveTypeResult)
+                .build();
+        boolean valid = allResults.stream()
                 .allMatch(Result::isSuccess);
         if (valid) {
             RateDataValidated rateDataValidated = RateDataValidated.builder()

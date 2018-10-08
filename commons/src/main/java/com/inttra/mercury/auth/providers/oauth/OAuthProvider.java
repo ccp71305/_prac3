@@ -100,7 +100,7 @@ public class OAuthProvider {
         } else {
             response.close();
             log.error("Load User Exception: " + response.getStatus());
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException(response.getStatus());
         }
     }
 

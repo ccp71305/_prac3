@@ -10,7 +10,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class AliasProviderTest {
+public class MaerskAliasProviderTest {
     private MaerskAliasService aliasService;
 
     @Before
@@ -47,15 +47,14 @@ public class AliasProviderTest {
         Optional<String> inttraContainerCode = aliasService.getContainerCode("20DRY");
 
         //then
-        assertThat(inttraContainerCode).isPresent();
-        assertThat(inttraContainerCode.get()).isEqualTo("22G3");
+        assertThat(inttraContainerCode).isPresent().hasValue("22G0");
     }
 
     @Test
     public void shouldReturnEmptyInttraCodeForContainerCode() {
         //given
         //when
-        Optional<String> inttraContainerCode = aliasService.getContainerCode("CONTAINER CODE");
+        Optional<String> inttraContainerCode = aliasService.getContainerCode("PER_CONTAINER CODE");
 
         //then
         assertThat(inttraContainerCode).isEmpty();
@@ -119,7 +118,7 @@ public class AliasProviderTest {
         Optional<String> rateBasis = aliasService.getRateBasis("PeR_DoC");
 
         //then
-        assertThat(rateBasis).hasValue("DOCUMENT");
+        assertThat(rateBasis).hasValue("PER_DOCUMENT");
     }
 
     @Test

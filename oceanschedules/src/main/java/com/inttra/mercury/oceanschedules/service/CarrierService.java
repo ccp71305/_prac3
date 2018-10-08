@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
@@ -111,7 +112,8 @@ public class CarrierService {
         carrierMap.put(ELASTIC, elasticCarrierIds);
 
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        if (carrierDataList == null) {
+        Set<CarrierData> carrierDataSet = Sets.newHashSet(carrierDataList);
+        if (carrierDataSet == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
         }
@@ -120,13 +122,15 @@ public class CarrierService {
         carrierIds.addAll(apiSubscribedCarrierIds);
         carrierIds.addAll(elasticCarrierIds);
 
-        carrierDataList = carrierDataList
+        carrierDataSet = carrierDataSet
                 .stream()
                 .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
                 .map((CarrierData carrier) -> {
                     return setCarrierSourceType(carrier, carrierMap);
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
+
+        carrierDataList = Lists.newArrayList(carrierDataSet);
 
         return carrierDataList;
     }

@@ -42,7 +42,7 @@ public class GeographyServiceClient implements GeographyClient {
     }
 
     @Override
-    public Optional<Geography> getByUnlocCode(final String unlocCode) {
+    public Optional<Geography> getByUnlocCode(final String unlocCode) throws GeographyNotFoundException {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(serviceUrl)
                 .path(GET_LOCATION_BY_UNLOCCODE)
@@ -53,7 +53,10 @@ public class GeographyServiceClient implements GeographyClient {
         final List<Geography> geographies = request.get(new GenericType<List<Geography>>() {
         });
 
-        return Optional.ofNullable(getFirst(geographies, null));
+        if (geographies != null && !geographies.isEmpty() && geographies.get(0) != null) {
+            return Optional.of(geographies.get(0));
+        }
+        throw new GeographyNotFoundException("Cannot get geography by code: " + unlocCode);
     }
 
 }

@@ -57,7 +57,7 @@ public class RateOutboundEnricher {
     }
 
     private boolean includeInTotalPrice(CanonicalCharge canonicalCharge) {
-        return ChargeRateBasis.CONTAINER.name().equals(canonicalCharge.getRateBasis())
+        return !ChargeRateBasis.PER_DOCUMENT.name().equals(canonicalCharge.getRateBasis())
                 && (notIncludedIntoBaseRate(canonicalCharge)
                 || ChargeCodes.BAS.name().equals(canonicalCharge.getCode()));
     }

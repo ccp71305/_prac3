@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
@@ -40,6 +41,8 @@ public class OptionalValidations {
 	static final String ERROR_201233 = "201233";
 	
 	static final String ERROR_201236 = "201236";
+	
+	static final String ERROR_200617 = "200617";
 	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 
@@ -226,4 +229,22 @@ public class OptionalValidations {
 		return errors;
 	}
 
+	@ValidationRuleInfo(ruleName = "consistentTemperatureSettingsRequired")
+	@SuppressWarnings("unchecked")
+	public List<ValidationError<BookingRequestContract>> consistentTemperatureSettingsRequired(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			List<Temperature> temperatures = Optional.ofNullable(request.getEquipments())
+					.orElse(Collections.emptyList())
+					.stream()
+					.filter(x -> x.isReferHandling())
+					.map(x -> x.getTemperature())
+					.collect(Collectors.toList());
+			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
+				errors.add(ValidationError.builder(messages, ERROR_200617).build());
+			}
+		}
+		return errors;
+	}
 }

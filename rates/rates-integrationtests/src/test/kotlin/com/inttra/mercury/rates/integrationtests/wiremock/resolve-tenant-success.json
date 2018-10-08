@@ -1,4 +1,7 @@
 {
+  "scenarioName": "resolve-tenant",
+  "requiredScenarioState": "resolve-tenant-success",
+  "newScenarioState": "Started",
   "request": {
     "method": "GET",
     "url": "/network/reference/participants?inttraCompanyId=1000",
@@ -13,6 +16,10 @@
   },
   "response": {
     "status": 200,
+    "chunkedDribbleDelay": {
+      "numberOfChunks": 5,
+      "totalDuration": 1000
+    },
     "headers": {
       "Content-Type": "application/json"
     },

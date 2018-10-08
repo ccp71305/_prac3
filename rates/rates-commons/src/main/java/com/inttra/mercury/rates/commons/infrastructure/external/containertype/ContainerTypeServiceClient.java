@@ -49,6 +49,9 @@ public class ContainerTypeServiceClient implements ContainerTypeClient {
         List<ContainerType> containerTypes = request.get(new GenericType<List<ContainerType>>() {
         });
 
-        return Optional.ofNullable(getFirst(containerTypes, null));
+        if (containerTypes != null && !containerTypes.isEmpty() && containerTypes.get(0) != null) {
+            return Optional.of(containerTypes.get(0));
+        }
+        throw new ContainerTypeNotFoundException("Cannot get container type by code");
     }
 }

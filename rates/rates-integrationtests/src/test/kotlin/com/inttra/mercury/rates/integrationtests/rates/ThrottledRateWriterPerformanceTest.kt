@@ -108,7 +108,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 2200.0,
                         "currency": "USD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 1.0,
                     "baseCurrencyCost": {
                         "amount": 2200.0,
@@ -124,7 +124,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 0.0,
                         "currency": "USD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 1.0,
                     "baseCurrencyCost": {
                         "amount": 0.0,
@@ -140,7 +140,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 0.0,
                         "currency": "USD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 1.0,
                     "baseCurrencyCost": {
                         "amount": 0.0,
@@ -156,7 +156,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 3000.0,
                         "currency": "JPY"
                     },
-                    "rateBasis": "DOCUMENT",
+                    "rateBasis": "PER_DOCUMENT",
                     "fxRate": 0.0090071897,
                     "baseCurrencyCost": {
                         "amount": 27.021569099999997,
@@ -172,7 +172,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 48000.0,
                         "currency": "JPY"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 0.0090071897,
                     "baseCurrencyCost": {
                         "amount": 432.34510559999995,
@@ -188,7 +188,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 310.0,
                         "currency": "MAD"
                     },
-                    "rateBasis": "DOCUMENT",
+                    "rateBasis": "PER_DOCUMENT",
                     "fxRate": 0.1058631072,
                     "baseCurrencyCost": {
                         "amount": 32.817563232,
@@ -204,7 +204,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 0.0,
                         "currency": "USD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 1.0,
                     "baseCurrencyCost": {
                         "amount": 0.0,
@@ -220,7 +220,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 1205.0,
                         "currency": "MAD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 0.1058631072,
                     "baseCurrencyCost": {
                         "amount": 127.565044176,
@@ -236,7 +236,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 120.0,
                         "currency": "USD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 1.0,
                     "baseCurrencyCost": {
                         "amount": 120.0,
@@ -252,7 +252,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 860.0,
                         "currency": "MAD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 0.1058631072,
                     "baseCurrencyCost": {
                         "amount": 91.042272192,
@@ -268,7 +268,7 @@ class ThrottledRateWriterPerformanceTest {
                         "amount": 34.0,
                         "currency": "MAD"
                     },
-                    "rateBasis": "CONTAINER",
+                    "rateBasis": "PER_CONTAINER",
                     "fxRate": 0.1058631072,
                     "baseCurrencyCost": {
                         "amount": 3.5993456448,

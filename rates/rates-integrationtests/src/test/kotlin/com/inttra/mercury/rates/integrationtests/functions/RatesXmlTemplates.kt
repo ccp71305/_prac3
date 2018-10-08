@@ -7,7 +7,7 @@ object RatesXmlTemplates {
                     effectiveFrom: String = "2018-01-01",
                     effectiveUntil: String = "2018-12-31",
                     scacCode: String = "MSCU",
-                    rateOwnerInttraCompanyId: Int = 1000,
+                    rateOwnerName: String = "INTTRA",
                     nacCustomerName: String = "Siemex Solutions HQ",
                     serviceName: String = "TA1",
                     tradeLane: String = "EU-NA",
@@ -29,7 +29,7 @@ object RatesXmlTemplates {
                     <Scac>$scacCode</Scac>
                 </Carrier>
                 <RateOwner>
-                    <InttraCompanyId>$rateOwnerInttraCompanyId</InttraCompanyId>
+                    <Name>$rateOwnerName</Name>
                 </RateOwner>
                 <NACCustomer>
                     <Name>$nacCustomerName</Name>

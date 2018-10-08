@@ -6,11 +6,13 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Predicate;
 
 @Slf4j
 @Singleton
@@ -18,7 +20,8 @@ public class RetryerNPByCompanyIdClient implements NetworkParticipantByCompanyId
     private static final String RETRYER_MESSAGE = "Cannot get NetworkParticipant by inttraCompanyId";
 
     private final NetworkParticipantByCompanyIdClient networkParticipantClient;
-    private final Retryer<Optional<NetworkParticipant>> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<NetworkParticipant> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE,
+            throwable -> throwable instanceof NetworkParticipantNotFoundException);
 
     @Inject
     public RetryerNPByCompanyIdClient(NetworkParticipantByCompanyIdClient networkParticipantClient) {
@@ -26,12 +29,12 @@ public class RetryerNPByCompanyIdClient implements NetworkParticipantByCompanyId
     }
 
     @Override
-    public Optional<NetworkParticipant> getNetworkParticipantByInttraCompanyId(Integer inttraCompanyId) {
+    public NetworkParticipant getNetworkParticipantByInttraCompanyId(Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
         try {
             return retryer.call(() -> networkParticipantClient.getNetworkParticipantByInttraCompanyId(inttraCompanyId));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get NetworkParticipant after several attempts", e);
-            throw new RuntimeException(e);
+            throw new NetworkParticipantNotFoundException(e.getMessage());
         }
     }
 }
