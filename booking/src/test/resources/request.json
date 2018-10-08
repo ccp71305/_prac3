@@ -527,7 +527,7 @@
       "volumeType": "MTQ",
       "volumeValue": 294.0516
     },
-    "referHandling" : true,
+    "nonActiveReefer" : true,
     "temperature" : {
 	"type" : "CEL",
 	"value" : "5.0"
@@ -688,7 +688,7 @@
       "volumeType": "MTQ",
       "volumeValue": 7.3389
     },
-    "referHandling" : true,
+    "nonActiveReefer" : true,
     "temperature" : {
 	"type" : "CEL",
 	"value" : "5.0"

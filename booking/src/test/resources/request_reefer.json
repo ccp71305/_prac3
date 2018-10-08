@@ -732,7 +732,7 @@
          "settingValue":"999911111111.99"
       }
     ],
-    "referHandling":true,
+    "nonActiveReefer":true,
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_Td6Bj"
