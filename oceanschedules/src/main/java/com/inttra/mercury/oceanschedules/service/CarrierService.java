@@ -4,12 +4,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
-import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -18,9 +15,6 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
-import io.searchbox.client.JestClient;
-import io.searchbox.client.JestResult;
-import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -47,12 +41,8 @@ public class CarrierService {
     private static final String ELASTIC = "elastic";
     private static final String EDI = "EDI";
     private static final String API = "API";
-    private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive", "temp");
+    private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive");
     private static final int SCAC_INDEX = 2;
-    private static final String HYPHEN = "-";
-    private static final String ASTERISK = "*";
-    private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted index %s";
-    private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete index %s due to %s";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -60,29 +50,26 @@ public class CarrierService {
     private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
     private final S3Service s3Service;
     private final OceanSchedulesConfig oceanSchedulesConfig;
-    private final JestClient jestClient;
 
     @Inject
     public CarrierService(ServiceLocator serviceLocator,
                           NetworkParticipantClient networkParticipantClient,
                           OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
                           S3Service s3Service,
-                          OceanSchedulesConfig oceanSchedulesConfig,
-                          JestClient jestClient) throws IOException {
+                          OceanSchedulesConfig oceanSchedulesConfig) throws IOException {
         this.serviceLocator = serviceLocator;
         this.networkParticipantClient = networkParticipantClient;
         this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
         this.s3Service = s3Service;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
-        this.jestClient = jestClient;
         setCarrierPayloadForES();
     }
 
     private void setCarrierPayloadForES() throws IOException{
-        carrierListPayloadForES.clear();
-        TypeReference<HashMap<String,Object>> typeRef = new TypeReference<HashMap<String,Object>>() {};
-        carrierListPayloadForES.putAll(OBJECT_MAPPER.readValue(ES_CARRIER_LIST_AGG_QUERY, typeRef));
-    }
+            carrierListPayloadForES.clear();
+            TypeReference<HashMap<String,Object>> typeRef = new TypeReference<HashMap<String,Object>>() {};
+            carrierListPayloadForES.putAll(OBJECT_MAPPER.readValue(ES_CARRIER_LIST_AGG_QUERY, typeRef));
+   }
 
     /**
      * Get a list of Carriers who provide Ocean Schedules data via EDI or API
@@ -112,8 +99,7 @@ public class CarrierService {
         carrierMap.put(ELASTIC, elasticCarrierIds);
 
         List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        Set<CarrierData> carrierDataSet = Sets.newHashSet(carrierDataList);
-        if (carrierDataSet == null) {
+        if (carrierDataList == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
         }
@@ -122,15 +108,13 @@ public class CarrierService {
         carrierIds.addAll(apiSubscribedCarrierIds);
         carrierIds.addAll(elasticCarrierIds);
 
-        carrierDataSet = carrierDataSet
+        carrierDataList = carrierDataList
                 .stream()
                 .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
                 .map((CarrierData carrier) -> {
                     return setCarrierSourceType(carrier, carrierMap);
                 })
-                .collect(Collectors.toSet());
-
-        carrierDataList = Lists.newArrayList(carrierDataSet);
+                .collect(Collectors.toList());
 
         return carrierDataList;
     }
@@ -213,35 +197,4 @@ public class CarrierService {
         }
         return null;
     }
-
-    private String buildIndexName(String scac) {
-        ElasticSearchConfig esConfig = oceanSchedulesConfig.getElasticSearchConfig();
-        return esConfig.getOceanschedulesIndex() + HYPHEN + scac.toLowerCase() + HYPHEN + ASTERISK;
-    }
-
-    /**
-     * Remove indices from Elastic Search for given scac
-     * @param scac - SCAC code to purge from ElasticSearch
-     * @return Map of scac code and result of deleting any indices
-     */
-    public Map<String, String> purgeElasticSearchData(String scac)  {
-        String indexName = buildIndexName(scac);
-        DeleteIndex indicesToDelete = new DeleteIndex.Builder(indexName).build();
-        String deleteResult = null;
-        try {
-            JestResult result = jestClient.execute(indicesToDelete);
-            if (result.isSucceeded()) {
-                deleteResult = String.format(PURGE_ES_INDEX_SUCCESS, indexName);
-                log.info(deleteResult);
-            } else {
-                deleteResult = String.format(PURGE_ES_INDEX_FAILURE, indexName, result.getErrorMessage());
-                log.error(deleteResult);
-            }
-        } catch (IOException io) {
-            deleteResult = String.format(PURGE_ES_INDEX_FAILURE, indexName, io.getCause());
-            log.error(deleteResult);
-        }
-        return ImmutableMap.of(scac, deleteResult);
-    }
-
 }
