@@ -563,8 +563,7 @@ public class BookingServiceTest {
         enrichedAttributes.addTransactionParty(carrier);
 
         String expectedRRCarrierReferenceNumber = TestSupport.genRandomString("RR_CARRIER_REFERENCE");
-        Mockito.when(rapidReservationService.getCarrierReferenceNumber(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
-            .thenReturn(expectedRRCarrierReferenceNumber);
+        Mockito.when(rapidReservationService.getCarrierReferenceNumber(Mockito.any())).thenReturn(expectedRRCarrierReferenceNumber);
         BookingRequestContract inputContract = new BookingRequestContract();
         inputContract = bookingService.assignRapidReservedCarrierBookingNumber(inputContract, enrichedAttributes);
 

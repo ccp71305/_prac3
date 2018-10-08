@@ -4,7 +4,8 @@ import lombok.Getter;
 
 public enum TargetType {
     PLACE_OF_RECEIPT("Place_Of_Receipt", ValueType.UNLOC, ValueType.COUNTRY_CODE),
-    BOOKER("Booker", ValueType.INTTRA_COMPANY_ID);
+    BOOKER("Booker", ValueType.INTTRA_COMPANY_ID),
+    BOOKERS_LOCATION("Bookers Location", ValueType.UNLOC, ValueType.COUNTRY_CODE);
 
     @Getter
     private String description;
