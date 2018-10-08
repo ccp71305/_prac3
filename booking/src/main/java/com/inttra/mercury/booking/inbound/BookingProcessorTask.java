@@ -110,19 +110,7 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-        	// if no inttra ref is present, but the message does contain a
-        	// carrier reference number, see if we can identify a booking
-        	// on that basis.
-        	List<Booking> bookings = bookingService.getBookings(
-        			carrierRequest.getCarrierId(), 
-        			carrierRequest.getCarrierReferenceNumber());
-        	if (bookings.isEmpty()) {
-        		// must be a non-inttra booking, discard
-        		log.info(String.format("Ignoring non-INTTRA booking with from carrier %s and carrier reference %s", 
-        				carrierRequest.getCarrierId(), 
-        				carrierRequest.getCarrierReferenceNumber()));
-        		return false;
-        	}
+        	return true;
         }
         else if (carrierRequest.getInttraReference().length() < 14) {
             // exit for legacy bookings

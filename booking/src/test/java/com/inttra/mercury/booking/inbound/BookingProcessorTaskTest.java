@@ -457,37 +457,15 @@ public class BookingProcessorTaskTest {
     }
     
     @Test
-    public void testShouldProcessNoInttraRefInvalidCarrierRef() {
-    	String carrierId = TestSupport.genRandomString("CARRIER_");
-    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-    	
+    public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
-    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
-    	confirm.addTransactionParties(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierId).build());
-    	
-    	Assert.assertFalse(processor.shouldProcess(confirm));
-    	
-    	Mockito.verify(bookingService).getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
-    }
-    
-    @Test
-    public void testShouldProcessNoInttraRefValidCarrierRef() {
-    	String carrierId = TestSupport.genRandomString("CARRIER_");
-    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-    	
-    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
-    	confirm.setBookingState(BookingState.CONFIRM);
-    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
-    	confirm.addTransactionParties(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierId).build());
-    	
-    	Mockito.when(bookingService.getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(new Booking()));
-    	
+    	    	
     	Assert.assertTrue(processor.shouldProcess(confirm));
     	
-    	Mockito.verify(bookingService).getBookings(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber));
+    	Mockito.verifyNoMoreInteractions(bookingService);
     }
-    
+
     @Test
     public void testShouldProcessInttraRef() {
 
