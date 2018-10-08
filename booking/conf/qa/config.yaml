@@ -21,7 +21,7 @@ logging:
       level: INFO
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
   ptuiAuthenticationUri: https://www1.beta.inttra.com/portalservices/v1/user/session

@@ -49,7 +49,7 @@ public class BookingAppLifecycleListener implements Listener {
 
     @Override
     public void lifeCycleStopping(LifeCycle event) {
-        log.error("Booking life cycle stopping");
+        log.info("Booking life cycle stopping");
     }
 
     @Override
