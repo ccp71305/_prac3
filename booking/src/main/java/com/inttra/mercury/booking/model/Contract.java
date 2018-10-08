@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model;
 import java.util.Collections;
 import java.util.List;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;

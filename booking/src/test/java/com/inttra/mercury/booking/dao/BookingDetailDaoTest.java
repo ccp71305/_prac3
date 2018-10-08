@@ -19,7 +19,6 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -54,7 +53,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         BookingRequestContract requestContract = new BookingRequestContract();
         requestContract.setInttraReference(inttraReference);
-        requestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        requestContract.setBookingState(BookingState.REQUEST);
 
         BookingDetail detail0 = newBookingDetail(bookingId, inttraReference, BookingState.REQUEST, requestContract,
                Date.from(now.plusDays(400).toInstant()));
@@ -88,7 +87,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         BookingRequestContract requestContract = new BookingRequestContract();
         requestContract.setShipmentId(shipmentId);
         requestContract.setInttraReference(inttraReferenceNumber);
-        requestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        requestContract.setBookingState(BookingState.REQUEST);
         requestContract.getParties().add(TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(String.valueOf(PartyRole.Carrier)).build());
         requestContract.getParties().add(TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(String.valueOf(PartyRole.Booker)).build());
 

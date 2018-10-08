@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingServiceTest;
@@ -48,7 +47,7 @@ public class HeaderLocationValidationsTest {
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         brTransactionLocations.add(brTransactionLocation2);
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,identifierValue,null,null);
         List<ValidationError> errors =
@@ -119,7 +118,7 @@ public class HeaderLocationValidationsTest {
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
@@ -142,7 +141,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation.setIdentifierValue(locationIdentifier);
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null,null);
         List<ValidationError> errors =
@@ -172,7 +171,7 @@ public class HeaderLocationValidationsTest {
         brTransactionLocation.setIdentifierValue(locationIdentifier);
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null,null);
         List<ValidationError> errors =
@@ -205,7 +204,7 @@ public class HeaderLocationValidationsTest {
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocation.setCountry(country);
         brTransactionLocations.add(brTransactionLocation);
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.GoodsOrigin,null,locationIdentifier,null,null);
         List<ValidationError> errors =

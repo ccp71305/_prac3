@@ -98,6 +98,8 @@ public class TransformerTest {
         outputEDI = String.format(outputEDI, DateTime.now().toString("yyMMdd"), DateTime.now().toString("HHmm"));
         byte[] outputEDIByteArr = outputEDI.getBytes(Charset.forName("ISO-8859-1"));
         transformerTask.process(messageMock, TRANSFORMER_QUEUE);
+        System.out.println(transformResultCaptor.getValue());
+        
         Assert.assertEquals(transformResultCaptor.getValue(), outputEDIByteArr);
         
 

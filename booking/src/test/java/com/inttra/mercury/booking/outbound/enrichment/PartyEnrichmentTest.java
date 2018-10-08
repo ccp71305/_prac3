@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.enrichment;
 
 import java.util.Optional;
 
+import com.inttra.mercury.booking.model.BookingState;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -11,7 +12,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -24,7 +24,7 @@ public class PartyEnrichmentTest {
   public void testEnrichTransactionParties() throws Exception {
 
       BookingRequestContract contract = new BookingRequestContract();
-      contract.setBookingState(BookingRequestStateType.BookingRequest);
+      contract.setBookingState(BookingState.REQUEST);
 
       String carrierId = "99999";
       String bookerId = "88888";

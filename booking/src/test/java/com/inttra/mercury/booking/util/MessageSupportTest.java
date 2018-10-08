@@ -2,10 +2,10 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.request.types.BRTransactionPartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+
 import java.util.Locale;
 import java.util.MissingResourceException;
 import javax.el.ELContext;
@@ -79,7 +79,7 @@ public class MessageSupportTest {
         transactionParty.setPartyINTTRACompanyId("800000");
         input.addTransactionParty(transactionParty);
         input.setInttraReference("12345");
-        input.setBookingState(BookingRequestStateType.BookingRequest);
+        input.setBookingState(BookingState.REQUEST);
 
         ELContext context = MessageSupport.newELContext("input", input);
 

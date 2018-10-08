@@ -7,13 +7,11 @@ import com.inttra.mercury.booking.common.event.DummyEventPublisher;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
-import com.inttra.mercury.booking.common.event.RandomGenerator;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
-import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -34,7 +32,7 @@ public class TransformerServiceTest {
   public void testSendToTransformer() throws Exception {
 
       BookingRequestContract bookingRequestContract = new BookingRequestContract();
-      bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+      bookingRequestContract.setBookingState(BookingState.REQUEST);
       bookingRequestContract.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_"));
 
       List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();

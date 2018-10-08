@@ -35,7 +35,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -209,7 +208,7 @@ public class BookingTest {
     	java.util.Date expiresOn = new java.util.Date();
     	
     	BookingRequestContract req = new BookingRequestContract();
-    	req.setBookingState(BookingRequestStateType.BookingRequest);
+    	req.setBookingState(BookingState.REQUEST);
     	req.addTransportLeg(reqLeg);
     	
     	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, req, expiresOn);
@@ -226,7 +225,7 @@ public class BookingTest {
     	if (amendLeg != null) {
 
     		BookingRequestContract amend = new BookingRequestContract();
-        	amend.setBookingState(BookingRequestStateType.BookingAmendment);
+        	amend.setBookingState(BookingState.AMEND);
         	amend.addTransportLeg(amendLeg);
         	if (amendLeg != null) {
         		amend.addTransportLeg(amendLeg);
@@ -1102,7 +1101,7 @@ public class BookingTest {
     	Equipment e1 = new Equipment();
 
     	BookingRequestContract amend = Mockito.mock(BookingRequestContract.class);
-    	Mockito.when(amend.getBookingState()).thenReturn(BookingRequestStateType.BookingAmendment);
+    	Mockito.when(amend.getBookingState()).thenReturn(BookingState.AMEND);
     	Mockito.when(amend.calcEquipment()).thenReturn(CollectionSupport.list(e1));
 
     	BookingDetail detail2 = Mockito.mock(BookingDetail.class);
@@ -1250,7 +1249,7 @@ public class BookingTest {
     			TransactionParty.builder().partyINTTRACompanyId("B").partyRole(PartyRole.Booker.name()).build(),
     			TransactionParty.builder().partyINTTRACompanyId("C1").partyRole(PartyRole.Carrier.name()).build());
     	BookingRequestContract req = new BookingRequestContract();
-    	req.setBookingState(BookingRequestStateType.BookingRequest);
+    	req.setBookingState(BookingState.REQUEST);
     	req.setParties(reqParties);
     	
     	// pending
@@ -1274,7 +1273,7 @@ public class BookingTest {
     	List<TransactionParty> amendParties = CollectionSupport.list(
     			TransactionParty.builder().partyINTTRACompanyId("C3").partyRole(PartyRole.Carrier.name()).build());
     	BookingRequestContract amend = new BookingRequestContract();
-    	amend.setBookingState(BookingRequestStateType.BookingAmendment);
+    	amend.setBookingState(BookingState.AMEND);
     	amend.setParties(amendParties);
     	
     	// cancel
