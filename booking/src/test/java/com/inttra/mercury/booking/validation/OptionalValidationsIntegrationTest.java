@@ -235,7 +235,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	@Test(groups = {"integration"})
 	public void testRequestWithConsistentTemperatureSettingsRequiredValidAndInvalid() throws Exception {
 		testRequestValidAndInvalid("consistentTemperatureSettingsRequired", 
-				request -> request.getEquipments().forEach(x -> { x.setReferHandling(true); x.setTemperature(TestSupport.genRandomTemperature()); }));
+				request -> request.getEquipments().forEach(x -> { x.getEquipmentSizeCode().setSizeCodeValue("22KD"); x.setTemperature(TestSupport.genRandomTemperature()); }));
 	}
 
 	@SuppressWarnings("rawtypes")

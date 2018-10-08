@@ -1,10 +1,14 @@
 package com.inttra.mercury.booking.networkservices.referencedata;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+
+import java.util.List;
 import java.util.Optional;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -42,5 +46,25 @@ public class ReferenceDataServiceTest extends AbstractIntegrationTest {
         ReferenceDataService referenceDataService = getInstance(ReferenceDataService.class);
         Optional<ContainerType> containerType = referenceDataService.getContainerGroupType("NOT_FOUND");
         Assert.assertFalse(containerType.isPresent());
+    }
+    
+    @Test(groups = { "integration"})
+    public void testGetContainersByTypeCategory() throws Exception {
+        ReferenceDataService referenceDataService = getInstance(ReferenceDataService.class);
+        List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
+        		ContainerType.TYPE_CATEGORY_REEFER, 
+        		ContainerType.TYPE_CATEGORY_HYBRID);
+        Assert.assertTrue(containerTypes.size() > 0);
+    	Assert.assertTrue(containerTypes.stream()
+    			.allMatch(x -> ContainerType.TYPE_CATEGORY_REEFER.equals(x.getTypeCategory()) || 
+    					ContainerType.TYPE_CATEGORY_HYBRID.equals(x.getTypeCategory())));
+    }
+    
+    @Test(groups = { "integration"})
+    public void testGetContainersByTypeCategoryNotFound() throws Exception {
+        ReferenceDataService referenceDataService = getInstance(ReferenceDataService.class);
+        List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
+        		TestSupport.genRandomString("CONTAINER_TYPE_CATEGORY_"));
+        Assert.assertTrue(containerTypes.isEmpty());
     }
 }

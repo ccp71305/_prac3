@@ -16,6 +16,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -23,8 +25,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
+import javax.inject.Inject;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -45,7 +50,14 @@ public class OptionalValidations {
 	static final String ERROR_200617 = "200617";
 	
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
-
+	
+	private ReferenceDataService referenceDataService;
+	
+	@Inject
+	public OptionalValidations(ReferenceDataService referenceDataService) {
+		this.referenceDataService = referenceDataService;
+	}
+	
 	@SuppressWarnings("unchecked")
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
 	public List<ValidationError<BookingRequestContract>> contractOrTariffNumberRequired(Contract contract, ValidationContext context) {
@@ -229,16 +241,21 @@ public class OptionalValidations {
 		return errors;
 	}
 
+	
 	@ValidationRuleInfo(ruleName = "consistentTemperatureSettingsRequired")
 	@SuppressWarnings("unchecked")
 	public List<ValidationError<BookingRequestContract>> consistentTemperatureSettingsRequired(Contract contract, ValidationContext context) {
+		Set<String> reeferAndHybridContainerTypes = referenceDataService.getContainersByTypeCategory(ContainerType.TYPE_CATEGORY_REEFER, ContainerType.TYPE_CATEGORY_HYBRID)
+				.stream()
+				.map(x -> x.getTypeCode())
+				.collect(Collectors.toSet());
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
 			List<Temperature> temperatures = Optional.ofNullable(request.getEquipments())
 					.orElse(Collections.emptyList())
 					.stream()
-					.filter(x -> x.isReferHandling())
+					.filter(x -> x.getEquipmentSizeCode() != null && reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
 					.map(x -> x.getTemperature())
 					.collect(Collectors.toList());
 			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {

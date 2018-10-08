@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
@@ -22,6 +23,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.time.LocalDateTime;
@@ -39,6 +42,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testContractOrTariffNumberRequired() {
 
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		
 		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
 
 		for (BookingRequestStateType state : states) {
@@ -49,7 +54,7 @@ public class OptionalValidationsTest {
 
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 
-			OptionalValidations optional = new OptionalValidations();
+			OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 			List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
 
@@ -64,6 +69,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testContractOrTariffNumberRequiredMissingReferenceValue() {
 
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		
 		BRReference ref = new BRReference();
 		ref.setReferenceType(BRReferenceType.ContractNumber);
 		
@@ -72,7 +79,7 @@ public class OptionalValidationsTest {
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
 		
@@ -85,6 +92,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testContractOrTariffNumberRequiredBothPresent() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		BRReference ref1 = new BRReference();
 		ref1.setReferenceType(BRReferenceType.ContractNumber);
 		ref1.setReferenceValue(TestSupport.genRandomString("CONTRACT_NUMBER_"));
@@ -98,7 +107,7 @@ public class OptionalValidationsTest {
 
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
 		
@@ -224,6 +233,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testCargoWeightRequired() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
 
 		for (BookingRequestStateType state : states) {
@@ -243,7 +254,7 @@ public class OptionalValidationsTest {
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-			OptionalValidations optional = new OptionalValidations();
+			OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 			List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(contract, context);
 
@@ -320,6 +331,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testHsCodeRequired() {
 
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
 
 		for (BookingRequestStateType state : states) {
@@ -339,7 +352,7 @@ public class OptionalValidationsTest {
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-			OptionalValidations optional = new OptionalValidations();
+			OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(contract, context);
 
@@ -367,6 +380,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testEmptyPositioningDateRequiredWithShipFromValid() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		Equipment equipment0 = newEquipmentWithHaulagePoint(
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPositioningDate)));
 		
@@ -377,7 +392,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(contract, context);
 
@@ -388,6 +403,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testFullPickUpDateTimeRequiredWithShipFromValid() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		Equipment equipment0 = newEquipmentWithHaulagePoint(
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.FullPickUpDateTime)));
 		
@@ -398,7 +415,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(contract, context);
 
@@ -409,6 +426,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testEmptyPositioningDateRequiredWithShipFromInvalid() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		Equipment equipment0 = newEquipmentWithHaulagePoint(Collections.emptyList());
 
 		Equipment equipment1 = newEquipmentWithHaulagePoint(
@@ -421,7 +440,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(contract, context);
 
@@ -433,6 +452,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testFullPickUpDateTimeRequiredWithShipFromInvalid() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		Equipment equipment0 = newEquipmentWithHaulagePoint(Collections.emptyList());
 
 		Equipment equipment1 = newEquipmentWithHaulagePoint(
@@ -445,7 +466,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(contract, context);
 
@@ -457,6 +478,8 @@ public class OptionalValidationsTest {
 	@Test
 	public void testBookingOfficeRequiredValid() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		BookingRequestContract contract = new BookingRequestContract();
 		contract.setBookingState(BookingRequestStateType.BookingRequest);
 		contract.setTransactionLocations(CollectionSupport.list(TestSupport.genRandomLocation(LocationType.BookingOffice)));
@@ -464,7 +487,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(contract, context);
 
@@ -476,13 +499,15 @@ public class OptionalValidationsTest {
 	@Test
 	public void testBookingOfficeRequiredInvalid() {
 		
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
 		BookingRequestContract contract = new BookingRequestContract();
 		contract.setBookingState(BookingRequestStateType.BookingRequest);
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(contract, context);
 
@@ -495,17 +520,29 @@ public class OptionalValidationsTest {
 	@Test
 	public void testConsistentTemperatureSettingsRequired() {
 
-		// hybrid -- two reefer, one not
-		
+		String reeferTypeCode = TestSupport.genRandomString("REEFER_");
+		String hybridTypeCode = TestSupport.genRandomString("HYBRID_");
+		String notControlledTypeCode = TestSupport.genRandomString("NOT_CONTROLLED_");
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		Mockito.when(referenceDataService.getContainersByTypeCategory(
+				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
+				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				.thenReturn(CollectionSupport.list(
+						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
+						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
+
 		Equipment equipment0 = new Equipment();
-		equipment0.setReferHandling(true);
+		equipment0.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
 		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
 		
 		Equipment equipment1 = new Equipment();
-		equipment1.setReferHandling(true);
+		equipment1.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(hybridTypeCode).build());
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
 
 		Equipment equipment2 = new Equipment();
+		equipment2.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(notControlledTypeCode).build());
+		equipment2.setTemperature(new Temperature(TemperatureType.CEL, "999.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
 		contract.setBookingState(BookingRequestStateType.BookingRequest);
@@ -515,7 +552,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
@@ -525,12 +562,24 @@ public class OptionalValidationsTest {
 	
 	@Test
 	public void testConsistentTemperatureSettingsRequiredInvalid() {
+
+		String reeferTypeCode = TestSupport.genRandomString("REEFER_");
+		String hybridTypeCode = TestSupport.genRandomString("HYBRID_");
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		Mockito.when(referenceDataService.getContainersByTypeCategory(
+				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
+				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				.thenReturn(CollectionSupport.list(
+						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
+						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
+
 		Equipment equipment0 = new Equipment();
-		equipment0.setReferHandling(true);
+		equipment0.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
 		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
 		
 		Equipment equipment1 = new Equipment();
-		equipment1.setReferHandling(true);
+		equipment1.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(hybridTypeCode).build());
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
@@ -541,7 +590,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
@@ -552,11 +601,23 @@ public class OptionalValidationsTest {
 	
 	@Test
 	public void testConsistentTemperatureSettingsRequiredInvalidOneNull() {
+		
+		String reeferTypeCode = TestSupport.genRandomString("REEFER_");
+		String hybridTypeCode = TestSupport.genRandomString("HYBRID_");
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		Mockito.when(referenceDataService.getContainersByTypeCategory(
+				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
+				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				.thenReturn(CollectionSupport.list(
+						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
+						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
+
 		Equipment equipment0 = new Equipment();
-		equipment0.setReferHandling(true);
+		equipment0.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
 		
 		Equipment equipment1 = new Equipment();
-		equipment1.setReferHandling(true);
+		equipment1.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(hybridTypeCode).build());
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
@@ -567,7 +628,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations();
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
