@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
@@ -17,7 +18,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -44,9 +44,9 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		
-		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND };
 
-		for (BookingRequestStateType state : states) {
+		for (BookingState state : states) {
 
 			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
 			Mockito.when(contract.getBookingState()).thenReturn(state);
@@ -235,9 +235,9 @@ public class OptionalValidationsTest {
 		
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 
-		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND };
 
-		for (BookingRequestStateType state : states) {
+		for (BookingState state : states) {
 
 			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
 			Mockito.when(contract.getBookingState()).thenReturn(state);
@@ -333,9 +333,9 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 
-		BookingRequestStateType[] states = { BookingRequestStateType.BookingRequest, BookingRequestStateType.BookingAmendment };
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND };
 
-		for (BookingRequestStateType state : states) {
+		for (BookingState state : states) {
 
 			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
 			Mockito.when(contract.getBookingState()).thenReturn(state);
@@ -386,7 +386,7 @@ public class OptionalValidationsTest {
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPositioningDate)));
 		
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 		contract.setEquipments(CollectionSupport.list(equipment0));
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -409,7 +409,7 @@ public class OptionalValidationsTest {
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.FullPickUpDateTime)));
 		
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 		contract.setEquipments(CollectionSupport.list(equipment0));
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -434,7 +434,7 @@ public class OptionalValidationsTest {
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPickupDate)));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -460,7 +460,7 @@ public class OptionalValidationsTest {
 				CollectionSupport.list(new HaulageDate(LocalDateTime.now(), HaulageDateType.EmptyPickupDate)));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -481,7 +481,7 @@ public class OptionalValidationsTest {
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 		contract.setTransactionLocations(CollectionSupport.list(TestSupport.genRandomLocation(LocationType.BookingOffice)));
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -502,7 +502,7 @@ public class OptionalValidationsTest {
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
@@ -545,7 +545,7 @@ public class OptionalValidationsTest {
 		equipment2.setTemperature(new Temperature(TemperatureType.CEL, "999.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1, equipment2));
 		
@@ -583,7 +583,7 @@ public class OptionalValidationsTest {
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
 		
@@ -621,7 +621,7 @@ public class OptionalValidationsTest {
 		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
 
 		BookingRequestContract contract = new BookingRequestContract();
-		contract.setBookingState(BookingRequestStateType.BookingRequest);
+		contract.setBookingState(BookingState.REQUEST);
 
 		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
 		

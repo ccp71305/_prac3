@@ -36,6 +36,7 @@ public class ReferenceValidations {
     private static final String ERROR_215351 = "215351";
     @Getter
     private static final String ERROR_224160 = "224160";
+    @Getter
     private static final String ERROR_206065 = "206065";
     private static final String ERROR_999990 = "999990";
 
@@ -132,12 +133,13 @@ public class ReferenceValidations {
         if (StringUtils.isNotEmpty(confirmPendingMessage.getCarrierReferenceNumber())) {
             List<Booking> bookings =
                     bookingLocator.findByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber());
+            String inttraRef = context.getBooking() != null ? context.getBooking().getInttraReferenceNumber() : confirmPendingMessage.getInttraReference();
             if (bookings != null && bookings.size() > 0) {
                 if (bookings
                         .stream()
                         .filter(x -> x.calcState().isActive() &&
                                 (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
-                                && !x.getInttraReferenceNumber().equals(confirmPendingMessage.getInttraReference()))
+                                && !x.getInttraReferenceNumber().equals(inttraRef))
                         .collect(Collectors.toList())
                         .size()
                         > 0) {

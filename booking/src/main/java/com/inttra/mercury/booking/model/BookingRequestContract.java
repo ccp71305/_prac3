@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -9,7 +10,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -19,7 +19,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
@@ -29,7 +28,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -46,10 +44,8 @@ public class BookingRequestContract implements Contract {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
-    @JsonProperty
-    @DynamoDBTypeConvertedEnum
     @Valid
-    private BookingRequestStateType bookingState;
+    private BookingState bookingState;
 
     @JsonProperty
     private String senderID;
@@ -232,10 +228,36 @@ public class BookingRequestContract implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public BookingState getBookingStateValue() {
-        return this.getBookingState().getValue();
+        return this.getBookingState();
     }
-
-
+    
+    @JsonProperty("bookingState")
+    private void unConvert(String value) {
+        if (value == null) {
+            this.bookingState = null;
+            return;
+        }
+        try {
+            this.bookingState = BookingState.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            switch (value) {
+                case "BookingRequest":
+                    this.bookingState = BookingState.REQUEST;
+                    break;
+                case "BookingAmendment":
+                    this.bookingState = BookingState.AMEND;
+                    break;
+                case "BookingCancelled":
+                    this.bookingState = BookingState.CANCEL;
+                    break;
+                default:
+                    // Allow for invalid value enum validation will capture this.
+                    // TODO ensure API based calls also run enum validations. 
+                    this.bookingState = null;
+            }
+        }
+    }
+    
     @DynamoDBIgnore
     @JsonIgnore
     public List<TransactionParty> getPartyList()

@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
@@ -41,6 +42,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import io.searchbox.core.SearchResult;
+import scala.collection.generic.GenTraversableFactory;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -1114,5 +1116,70 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }
+    
+    @Test(groups = {"integration"})
+    public void testRequestConfirmSplitReconfirmSplit() throws Exception {
+    	
+    	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
+
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+
+        User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+
+        String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REF_");
+        ConfirmPendingMessage confirm =
+            TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+        confirm.setCarrierReferenceNumber(originalCarrierReferenceNumber);
+
+        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB, null);
+
+        verifyConfirm(bookingService, booker, request, confirm, res1, 2);
+        
+        String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REF_");
+        ConfirmPendingMessage split = 
+                TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
+        split.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+        split.setCarrierReferenceNumber(splitCarrierReferenceNumber);
+        split.getReferences().stream()
+        .filter(x -> x.getReferenceType().equals(String.valueOf(ReferenceType.CarrierSourceBookingNumber)))
+        .findFirst()
+        .ifPresent(x -> x.setReferenceValue(originalCarrierReferenceNumber));
+        
+        BookingResult res2 = bookingService.confirm(carrier, split, Channel.WEB, null);
+
+        Assert.assertNotEquals(res2.getBooking().getInttraReferenceNumber(), res0.getBooking().getInttraReferenceNumber());
+        Assert.assertEquals(res2.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
+        Assert.assertEquals(res2.getBooking().calcCarrierReferenceNumber(), splitCarrierReferenceNumber);
+        Assert.assertEquals(res2.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
+        
+        verifyConfirm(bookingService, booker, request, split, res2, 3);
+        
+        ConfirmPendingMessage splitReconfirm = 
+                TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
+        splitReconfirm.setInttraReference(null); // omit inttra ref so booking is resolved via carrier ref
+        splitReconfirm.setCarrierReferenceNumber(splitCarrierReferenceNumber);
+        splitReconfirm.setSplit(false);
+        splitReconfirm.setSplitDetails(null);
+        splitReconfirm.getReferences().stream()
+        .filter(x -> x.getReferenceType().equals(String.valueOf(ReferenceType.CarrierSourceBookingNumber)))
+        .findFirst()
+        .ifPresent(x -> x.setReferenceValue(originalCarrierReferenceNumber));
+
+        BookingResult res3 = bookingService.confirm(carrier, splitReconfirm, Channel.WEB, null);
+
+        Assert.assertEquals(res3.getBooking().getInttraReferenceNumber(), res2.getBooking().getInttraReferenceNumber());
+        Assert.assertEquals(res3.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
+        Assert.assertEquals(res3.getBooking().calcCarrierReferenceNumber(), splitCarrierReferenceNumber);
+        Assert.assertEquals(res3.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
+
+        verifyConfirm(bookingService, booker, request, splitReconfirm, res3, 4);
+
+    }
+
 
 }

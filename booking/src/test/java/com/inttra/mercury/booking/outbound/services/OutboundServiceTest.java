@@ -33,7 +33,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -77,6 +76,8 @@ import java.util.stream.Collectors;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
 import org.apache.commons.lang.StringUtils;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -135,7 +136,7 @@ public class OutboundServiceTest {
         String inttraReferenceNumber = TestSupport.genRandomString("inttraRefNumber_");
 
         bookingRequestContract = new BookingRequestContract();
-        bookingRequestContract.setBookingState(BookingRequestStateType.BookingRequest);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
 
         bookingRequestContract.setInttraReference(inttraReferenceNumber);
 
@@ -536,7 +537,7 @@ public class OutboundServiceTest {
     	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 
     	BookingRequestContract request = new BookingRequestContract();
-    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.setBookingState(BookingState.REQUEST);
     	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
     	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
     	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());
@@ -651,7 +652,7 @@ public class OutboundServiceTest {
     	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 
     	BookingRequestContract request = new BookingRequestContract();
-    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.setBookingState(BookingState.REQUEST);
     	BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("BOOKING_"), inttraReferenceNumber, request, new java.util.Date());
     	Mockito.when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
 
@@ -706,7 +707,7 @@ public class OutboundServiceTest {
     	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 
     	BookingRequestContract request = new BookingRequestContract();
-    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.setBookingState(BookingState.REQUEST);
     	BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("BOOKING_"), inttraReferenceNumber, request, new java.util.Date());
     	Mockito.when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
 
@@ -737,7 +738,7 @@ public class OutboundServiceTest {
     	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 
     	BookingRequestContract request = new BookingRequestContract();
-    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.setBookingState(BookingState.REQUEST);
     	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
     	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
     	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());
@@ -803,7 +804,7 @@ public class OutboundServiceTest {
     	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 
     	BookingRequestContract request = new BookingRequestContract();
-    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.setBookingState(BookingState.REQUEST);
     	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
     	request.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
     	BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());

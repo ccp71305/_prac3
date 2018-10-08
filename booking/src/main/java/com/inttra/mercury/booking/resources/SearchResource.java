@@ -1,6 +1,18 @@
 package com.inttra.mercury.booking.resources;
 
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
+import com.inttra.mercury.booking.elasticsearch.Indexer;
+import com.inttra.mercury.booking.elasticsearch.Searcher;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.util.MessageSupport;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -20,15 +32,6 @@ import javax.ws.rs.core.SecurityContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
-
-import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
-import com.inttra.mercury.booking.elasticsearch.Indexer;
-import com.inttra.mercury.booking.elasticsearch.Searcher;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.util.MessageSupport;
 
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
@@ -51,11 +54,14 @@ public class SearchResource {
 	
 	private BookingService bookingService;
 	
+	private NetworkParticipantServiceImpl networkParticipantService;
+	
 	@Inject
-	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantServiceImpl networkParticipantService) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;
+		this.networkParticipantService = networkParticipantService;
 	}
 	
 	@GET
@@ -115,7 +121,7 @@ public class SearchResource {
 	}
 	
 	@Timed
-	private SearchResponse newSearchResponse(SearchResult result, long from) {
+	SearchResponse newSearchResponse(SearchResult result, long from) {
 		
 		if (result != null) {
 
@@ -133,11 +139,40 @@ public class SearchResource {
 						.map(x -> new SearchResultSummaryEntry(x))
 						.collect(Collectors.toList()));
 
-				summary.setCarrierId(aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
+				// due to an old indexing bug, there may be redundant aggregations that
+				// contain a blank carrier name. so sort the aggregations by carrier ID
+				Map<String, List<SearchResultSummaryEntry>> byCarrierId = aggregations.getTermsAggregation(Searcher.CARRIER_ID_AGGREGATION_NAME)
 						.getBuckets()
 						.stream()
 						.map(x -> { String[] parts = x.getKey().split("\\|", 2); return new SearchResultSummaryEntry(x, parts[0], parts[1]); })
-						.collect(Collectors.toList()));
+						.collect(Collectors.groupingBy(x -> x.getKey()));
+
+				// then merge them together, preserving their counts
+				List<SearchResultSummaryEntry> carrierId = new ArrayList<SearchResultSummaryEntry>();
+				for (List<SearchResultSummaryEntry> entries : byCarrierId.values()) {
+					SearchResultSummaryEntry entry;
+					if (entries.size() > 1) {
+						entry = entries.stream().reduce((a, b) -> {
+							if (StringUtils.isBlank(b.getKeyAsString())) {
+								b.setKeyAsString(a.getKeyAsString());
+							}
+							b.setCount(a.getCount() + b.getCount()); 
+							return b; 
+						}).get();
+					}
+					else {
+						entry = entries.get(0);
+					}
+					
+					// and if there still isn't a carrier name, look it up from network
+					if (StringUtils.isBlank(entry.getKeyAsString())) {
+						String keyAsString = networkParticipantService.getByInttraCompanyId(entry.getKey()).map(x -> x.getName()).orElse(entry.getKey());
+						entry.setKeyAsString(keyAsString);
+					}
+					
+					carrierId.add(entry);
+				}
+				summary.setCarrierId(carrierId);
 
 				summary.setLastModifiedDateUtc(aggregations.getTermsAggregation(Searcher.LAST_MODIFIED_DATE_AGGREGATION_NAME)
 						.getBuckets()

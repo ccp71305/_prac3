@@ -6,7 +6,20 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.RuleType;
@@ -25,16 +38,22 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import static java.util.stream.Collectors.groupingBy;
 
 @Slf4j
 public class RapidReservationService {
 
     private RapidReservationDao rapidReservationDao;
+    private GeographyService geographyService;
+    private NetworkParticipantServiceImpl networkParticipantService;
+
 
     @Inject
-    public RapidReservationService(RapidReservationDao rapidReservationDao) {
+    public RapidReservationService(RapidReservationDao rapidReservationDao, GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
         this.rapidReservationDao = rapidReservationDao;
+        this.geographyService = geographyService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
@@ -94,7 +113,21 @@ public class RapidReservationService {
         rapidReservationDao.delete(rapidReservationList);
     }
 
-    public String getCarrierReferenceNumber(String carrierId, String bookerId, Geography placeOfReceipt) {
+    public String getCarrierReferenceNumber(EnrichedAttributes enrichedAttributes) {
+        TransactionParty carrier = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).orElse(null);
+        TransactionParty booker = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Booker)).orElse(null);
+        String carrierId = carrier != null ? carrier.getPartyId() : "";
+        String bookerId = booker != null ? booker.getPartyId() : "";
+
+        Geography placeOfReceipt = null;
+        Geography bookersLocation = null;
+        if (enrichedAttributes.getTransactionLocationInfoList() != null && !enrichedAttributes.getTransactionLocationInfoList().isEmpty()) {
+            placeOfReceipt = enrichedAttributes.getTransactionLocationInfoList().stream().filter(Objects::nonNull)
+                .filter(locationAdditionalInfo -> LocationType.PlaceOfReceipt.equals(locationAdditionalInfo.getLocationType()))
+                .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
+        }
+        bookersLocation = getPartyLocation(booker);
+
         String nextCarrierReferenceNumber = "";
         // Master List for Carrier
         List<RapidReservation> rrMasterList = rapidReservationDao.findByInttraCompanyId(carrierId);
@@ -107,7 +140,13 @@ public class RapidReservationService {
         RapidReservation rrWithNoConditions = rrMasterList.stream().filter(Objects::nonNull)
                 .filter(rrc -> !rrc.hasConditions() && rrc.hasRange()).findFirst().orElse(null);
 
-        Map<RuleType, String> conditionValueMap = getRuleTypeValueMap(bookerId, placeOfReceipt);
+        Map<RuleType, String> conditionValueMap = new HashMap<>();
+        conditionValueMap.put(RuleType.PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt)); // PlaceOfReceipt UNLOC
+        conditionValueMap.put(RuleType.PLACE_OF_RECEIPT_COUNTRY_CODE , getCountryCode(placeOfReceipt)); // placeofReceopt CountryCode
+        conditionValueMap.put(RuleType.BOOKERS_INTTRACOMPANYID, bookerId);// booker Id
+        conditionValueMap.put(RuleType.BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation)); // Bookers Location
+        conditionValueMap.put(RuleType.BOOKERS_LOCATION_COUNTRY_CODE, getCountryCode(bookersLocation));
+
         for (RapidReservation rapidReservation : rrWithConditionsList) {
             // Evaluate Conditions.
             boolean rrConditionStatus = rapidReservation.getConditionList().stream().filter(Objects::nonNull)
@@ -243,14 +282,6 @@ public class RapidReservationService {
         }
     }
 
-    private Map<RuleType, String> getRuleTypeValueMap(String bookerId, Geography placeOfReceipt) {
-        Map<RuleType, String> conditionValueMap = new HashMap<>();
-        conditionValueMap.put(RuleType.PLACE_OF_RECEIPT_UNLOC, placeOfReceipt.getUnLocode()); // PlaceOfReceipt UNLOC
-        conditionValueMap.put(RuleType.PLACE_OF_RECEIPT_COUNTRY_CODE , placeOfReceipt.getCountryCode()); // placeofReceopt CountryCode
-        conditionValueMap.put(RuleType.BOOKERS_INTTRACOMPANYID, bookerId);// booker Id
-        return conditionValueMap;
-    }
-
     private String supplementNextNumber(Long nextNumber, RapidReservation rrConfig) {
         return String.join("", Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
@@ -265,5 +296,39 @@ public class RapidReservationService {
             }
         }
         return false;
+    }
+
+
+    private Geography getPartyLocation(TransactionParty party) {
+        if(party != null && !Strings.isNullOrEmpty(party.getPartyId())) {
+            NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(party.getPartyId()).orElse(null);
+            if(networkParticipant != null && networkParticipant.getAddress() != null) {
+                String geoLocationId = networkParticipant.getAddress().stream()
+                    .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
+                if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
+                    return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
+                }
+            }
+        }
+        return null;
+    }
+
+    private String getCountryCodeFromGeography(Geography geography) {
+        if(geography != null) {
+            Country country = geographyService.getCountryById(geography.getCountryId()).orElse(null);
+            if(country != null && country.getIdentifiers() != null) {
+                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                    .map(CountryIdentifier::getValue).findFirst().orElse("");
+            }
+        }
+        return "";
+    }
+
+    private String getUnlocCode(Geography geography) {
+        return geography != null ? Strings.nullToEmpty(geography.getUnLocode()) : "";
+    }
+
+    private String getCountryCode(Geography geography) {
+        return geography != null ? getCountryCodeFromGeography(geography) : "";
     }
 }
