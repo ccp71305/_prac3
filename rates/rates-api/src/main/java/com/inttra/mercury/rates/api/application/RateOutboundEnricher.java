@@ -6,9 +6,9 @@ import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
+import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import com.inttra.mercury.rates.commons.domain.model.Money;
-import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 
 import java.util.List;
 import java.util.Optional;
@@ -57,7 +57,7 @@ public class RateOutboundEnricher {
     }
 
     private boolean includeInTotalPrice(CanonicalCharge canonicalCharge) {
-        return !ChargeRateBasis.PER_DOCUMENT.name().equals(canonicalCharge.getRateBasis())
+        return ChargeRateBasis.PER_CONTAINER.name().equalsIgnoreCase(canonicalCharge.getRateBasis())
                 && (notIncludedIntoBaseRate(canonicalCharge)
                 || ChargeCodes.BAS.name().equals(canonicalCharge.getCode()));
     }

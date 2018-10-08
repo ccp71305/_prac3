@@ -74,7 +74,7 @@ class MaerskIngestionBBTest {
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
                     "totalRate": {
-                        "amount": 2974.5517676127997,
+                        "amount": 2970.9524219679997,
                         "currency": "USD"
                     },
                     "charges": [{
@@ -244,7 +244,7 @@ class MaerskIngestionBBTest {
                             "amount": 34.0,
                             "currency": "MAD"
                         },
-                        "rateBasis": "PER_CONTAINER",
+                        "rateBasis": "PER_TON",
                         "fxRate": 0.1058631072,
                         "baseCurrencyCost": {
                             "amount": 3.5993456448,
@@ -360,7 +360,7 @@ class MaerskIngestionBBTest {
                 "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;OHC;PER_CONTAINER;;;1205 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;EBS;PER_CONTAINER;;;120 USD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;FRI;PER_CONTAINER;;;860 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
-                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;PER_CONTAINER;;;34 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;GTE;TON;;;34 MAD;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;1155 USD;1700 USD;1700 USD;2200 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFD;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
                 "MAAGA;;;CNAQG;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFO;PER_CONTAINER;0 USD;0 USD;0 USD;0 USD;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"

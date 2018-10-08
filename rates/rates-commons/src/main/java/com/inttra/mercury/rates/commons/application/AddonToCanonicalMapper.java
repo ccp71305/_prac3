@@ -75,6 +75,8 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
                 return ChargeRateBasis.PER_DOCUMENT.name();
             case PER_CONTAINER:
                 return ChargeRateBasis.PER_CONTAINER.name();
+            case PER_TON:
+                return ChargeRateBasis.PER_TON.name();
             default:
                 return null;
         }
