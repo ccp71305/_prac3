@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -16,6 +17,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.rapidreservation.model.Condition;
 import com.inttra.mercury.booking.rapidreservation.model.Operator;
@@ -288,17 +290,41 @@ public class RapidReservationServiceTest {
     @Test
     public void testGetCarrierReferenceNumber_WITHBookersLocationCondition() {
         String bookerID = "802441";
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        Condition condition = Condition.builder().targetType(TargetType.BOOKERS_LOCATION)
+            .operator(Operator.IN).valueType(ValueType.COUNTRY_CODE)
+            .values(Arrays.asList("US").stream().collect(Collectors.toSet())).build();
+
+        RapidReservation rrConfig = RapidReservation.builder().inttraCompanyId(carrierId)
+            .name(TestSupport.genRandomString("TEST_NAME_")).suffix("SU")
+            .prefix("BL").conditionList(Arrays.asList(condition))
+            .range1(Range.builder().startingValue(1L).endingValue(100L).replenishAt(90L).build())
+            .range2(Range.builder().startingValue(101L).endingValue(200L).replenishAt(150L).build())
+            .build();
+
+        NetworkParticipant bookerNetworkParticipant = NetworkParticipant.builder().inttraCompanyId(bookerID)
+            .address(Arrays.asList(Address.builder()
+                .geoLocationId("999")
+                .build())).build();
+
         Geography geography = Geography.builder().countryId(10).countryCode("US").build();
-        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierID).partyRole(PartyRole.Carrier.toString()).build();
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
         TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId(bookerID).partyRole(PartyRole.Booker.toString()).build();
         EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
             .transactionPartyList(Arrays.asList(carrier, booker))
-            .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder().geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
+            .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder()
+                .geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
             .build();
-        Country country = Country.builder().identifiers(Arrays.asList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build())).build();
+        Country country = Country.builder().identifiers(Arrays.asList(CountryIdentifier.builder()
+            .type(CountryIdentifierType.ISOAlpha2).value("US").build())).build();
+
         Mockito.when(geographyService.getCountryById(Mockito.anyInt())).thenReturn(Optional.of(country));
+        Mockito.when(rapidReservationDao.findByInttraCompanyId(carrierId)).thenReturn(Arrays.asList(rrConfig));
+        Mockito.when(geographyService.getGeographyById(Mockito.anyInt())).thenReturn(Optional.of(geography));
+        Mockito.when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.of(bookerNetworkParticipant));
+
         String carrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(enrichedAttributes);
         Assert.assertNotNull(carrierReferenceNumber);
-        Assert.assertEquals(carrierReferenceNumber, "PR1SU");
+        Assert.assertEquals(carrierReferenceNumber, "BL1SU");
     }
 }

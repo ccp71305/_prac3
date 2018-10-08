@@ -321,7 +321,7 @@ public class RapidReservationService {
                     .map(CountryIdentifier::getValue).findFirst().orElse("");
             }
         }
-        return null;
+        return "";
     }
 
     private String getUnlocCode(Geography geography) {
