@@ -15,6 +15,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @DynamoDBDocument
 public class ContainerType {
+	
+	public static final String TYPE_CATEGORY_REEFER = "Reefer";
+	
+	public static final String TYPE_CATEGORY_HYBRID = "Hybrid";
+	
+	public static final String TYPE_CATEGORY_NOT_CONTROLLED = "Not Controlled";
 
     private int id;
 
