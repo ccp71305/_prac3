@@ -29,6 +29,7 @@ public class Subscription {
     private ConditionOperator conditionOperator;
     private List<Action> actions;
     private Map<String, String> preferences;
+    private Boolean activeFlag;
 
     public List<Action> getEDIActions(){
         return actions.stream()
@@ -69,5 +70,9 @@ public class Subscription {
 
     public ConditionOperator getConditionOperator() {
         return conditionOperator == null ? ConditionOperator.AND : conditionOperator;
+    }
+
+    public Boolean getActiveFlag() {
+        return activeFlag == null ? true : activeFlag;
     }
 }

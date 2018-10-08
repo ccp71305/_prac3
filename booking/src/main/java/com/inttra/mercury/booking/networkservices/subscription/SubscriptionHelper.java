@@ -27,6 +27,8 @@ public class SubscriptionHelper {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_OFFICE, ValueType.COUNTRY_CODE), ConditionEvaluator.CONDITION_BOOKING_OFFICE_COUNTRY_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKERS_LOCATION, ValueType.COUNTRY_CODE), ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKERS_LOCATION, ValueType.UNLOC), ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.IS_DGS_BOOKING, ValueType.BOOLEAN), ConditionEvaluator.CONDITION_IS_DGS_BOOKING);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_STATE, ValueType.BOOKING_STATE), ConditionEvaluator.CONDITION_BOOKING_STATE);
         return conditionRuleNames;
     }
 

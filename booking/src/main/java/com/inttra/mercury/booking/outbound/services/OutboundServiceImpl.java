@@ -16,12 +16,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -41,10 +41,9 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
-import java.time.OffsetDateTime;
+
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,13 +52,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
-import lombok.extern.slf4j.Slf4j;
+
 import org.apache.commons.lang3.StringUtils;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j
@@ -431,22 +434,9 @@ public class OutboundServiceImpl implements OutboundService {
         }
         
         if (party != null) {
-
-            BookingDetail newBookingDetail = new BookingDetail(null, null, inputContract, Date.from(OffsetDateTime.now().toInstant()));
-            newBookingDetail.setState(inputContract.getBookingStateValue());
-            newBookingDetail.setEnrichedAttributes(enrichedAttributes);
-            newBookingDetail.setBookerId(inputContract.getBookerId());
-            newBookingDetail.setCarrierId(inputContract.getCarrierId());
-
-            Booking newBooking = new Booking(newBookingDetail);
-
             // get subscriptions
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(Integer.valueOf(party.getPartyINTTRACompanyId()));
             log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
-
-            subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, newBooking, this::failurePredicate);
-            log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
-
             //Send Emails.
             if (subscriptionList != null) {
                 for (Subscription subscription : subscriptionList) {
@@ -608,14 +598,6 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actions.stream().filter(action -> action.getActionType() == ActionType.EDI || action.getActionType() == ActionType.EMAIL)
                 .findFirst().isPresent();
-    }
-
-    private boolean failurePredicate(List<Action> actions) {
-        if (actions == null) {
-            return false;
-        }
-        return actions.stream().filter(action -> action.getActionType() == ActionType.ERROR_EMAIL)
-            .findFirst().isPresent();
     }
 
     private List<TransactionParty> getAllHeaderParties(Booking booking) {
