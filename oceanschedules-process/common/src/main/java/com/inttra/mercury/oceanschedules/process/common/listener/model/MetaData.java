@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Workf
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.Map;
 
@@ -14,6 +15,7 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
+@ToString
 public class MetaData implements WorkflowAware {
 
     private String messageId;

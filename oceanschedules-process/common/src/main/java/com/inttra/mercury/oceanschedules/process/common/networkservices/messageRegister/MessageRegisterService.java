@@ -23,7 +23,7 @@ import java.util.Map;
 public class MessageRegisterService {
     private static final String MESSAGE_REGISTER_KEY = "message-register";
     private static final String RESPONSE_KEY = "response";
-    private static final int DEFAULT_START_TIMEOUT = 45 * 60; // 45 minutes
+    private static final int DEFAULT_START_TIMEOUT = 5 * 60; // 5 minutes
     private static final int DEFAULT_END_TIMEOUT = 1; // 1 second
 
     private final NetworkServiceClient networkServiceClient;
