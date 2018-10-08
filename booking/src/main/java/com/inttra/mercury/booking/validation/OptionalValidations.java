@@ -1,23 +1,16 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
-import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,8 +18,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-
-import org.apache.commons.lang3.StringUtils;
 
 public class OptionalValidations {
 	
@@ -238,7 +229,7 @@ public class OptionalValidations {
 			List<Temperature> temperatures = Optional.ofNullable(request.getEquipments())
 					.orElse(Collections.emptyList())
 					.stream()
-					.filter(x -> x.isReferHandling())
+					.filter(x -> x.isNonActiveReefer())
 					.map(x -> x.getTemperature())
 					.collect(Collectors.toList());
 			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
