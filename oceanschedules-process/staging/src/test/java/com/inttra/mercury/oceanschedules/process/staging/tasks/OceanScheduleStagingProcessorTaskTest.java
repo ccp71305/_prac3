@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
 import com.inttra.mercury.oceanschedules.process.staging.ModelHelper;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
@@ -27,6 +28,7 @@ import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
@@ -54,6 +56,9 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Mocked
     private ExceptionEventHandler exceptionEventHandler;
 
+    @Mocked
+    private MessageRegisterService messageRegisterService;
+
     private OceanScheduleStagingProcessorTask task;
 
     private String metaData;
@@ -64,7 +69,7 @@ public class OceanScheduleStagingProcessorTaskTest {
 
     @Before
     public void setup() {
-        task = new OceanScheduleStagingProcessorTask(osMaintenanceService, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor);
+        task = new OceanScheduleStagingProcessorTask(osMaintenanceService, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor, messageRegisterService);
         metaData = "{  \n" +
                 "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
                 "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
@@ -404,4 +409,48 @@ public class OceanScheduleStagingProcessorTaskTest {
         };
     }
 
+    /**
+     * Test canProcess - true response
+     */
+    @Test
+    public void testCanProcessTrue()  {
+        String scac = "SCAC";
+        new Expectations() {
+            {
+                messageRegisterService.blockMessage("staging-" + scac);
+                result = true;
+            }
+        };
+
+        boolean actualResponse = Deencapsulation.invoke(
+                task,
+                "canProcess",
+                new Class<?>[]{String.class},
+                scac
+        );
+        assertTrue(actualResponse);
+
+    }
+
+    /**
+     * Test canProcess - false response
+     */
+    @Test
+    public void testCanProcessFalse()  {
+        String scac = "SCAC";
+        new Expectations() {
+            {
+                messageRegisterService.blockMessage("staging-" + scac);
+                result = false;
+            }
+        };
+
+        boolean actualResponse = Deencapsulation.invoke(
+                task,
+                "canProcess",
+                new Class<?>[]{String.class},
+                scac
+        );
+        assertFalse(actualResponse);
+    }
 }
