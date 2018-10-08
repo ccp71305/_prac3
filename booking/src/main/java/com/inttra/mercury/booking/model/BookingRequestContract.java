@@ -235,6 +235,7 @@ public class BookingRequestContract implements Contract {
     private void unConvert(String value) {
         if (value == null) {
             this.bookingState = null;
+            return;
         }
         try {
             this.bookingState = BookingState.valueOf(value);
@@ -256,12 +257,7 @@ public class BookingRequestContract implements Contract {
             }
         }
     }
-
-    @JsonProperty("bookingState")
-    private String convert() {
-        return (bookingState == null) ? "" : bookingState.name();
-    }
-
+    
     @DynamoDBIgnore
     @JsonIgnore
     public List<TransactionParty> getPartyList()
