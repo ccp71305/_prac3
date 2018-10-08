@@ -42,7 +42,7 @@ public class CarrierService {
     private static final String ELASTIC = "elastic";
     private static final String EDI = "EDI";
     private static final String API = "API";
-    private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive");
+    private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive", "temp");
     private static final int SCAC_INDEX = 2;
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
