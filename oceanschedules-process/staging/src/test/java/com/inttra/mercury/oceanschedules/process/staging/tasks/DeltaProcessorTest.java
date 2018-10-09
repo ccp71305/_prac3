@@ -21,6 +21,8 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 @RunWith(JMockit.class)
 public class DeltaProcessorTest {
@@ -93,6 +95,56 @@ public class DeltaProcessorTest {
 
         assertEquals("scac/2018-01-02", actualResult.get(0));
         assertEquals("scac/2018-01-03", actualResult.get(1));
+    }
+
+    /**
+     * Test valid check if delta is to be calculated
+     */
+    @Test
+    public void testCheckIfDeltaToBeCalculatedValid() {
+        List<String> subFolder = new ArrayList<>();
+        subFolder.add("scac/2018-01-03");
+        subFolder.add("scac/2018-01-01");
+        subFolder.add("scac/2018-01-02");
+
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+            }
+        };
+
+        boolean result = Deencapsulation.invoke(deltaProcessor,
+                "checkIfDeltaToBeCalculated",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                "bucket", "folder", "scac", "2018-01-03");
+
+        assertTrue(result);
+    }
+
+    /**
+     * Test invalid if delta is to be calculated
+     */
+    @Test
+    public void testCheckIfDeltaToBeCalculatedInvalid() {
+        List<String> subFolder = new ArrayList<>();
+        subFolder.add("scac/2018-01-03");
+        subFolder.add("scac/2018-01-01");
+        subFolder.add("scac/2018-01-02");
+
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+            }
+        };
+
+        boolean result = Deencapsulation.invoke(deltaProcessor,
+                "checkIfDeltaToBeCalculated",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                "bucket", "folder", "scac", "2018-01-04");
+
+        assertFalse(result);
     }
 
     /**
