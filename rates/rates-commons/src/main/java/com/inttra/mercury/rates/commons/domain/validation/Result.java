@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.commons.domain.validation;
 
 import com.google.common.collect.ImmutableList;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -13,12 +14,15 @@ import java.util.function.Predicate;
 
 import static java.util.Collections.emptyList;
 import static java.util.Optional.empty;
+import static java.util.stream.Collectors.toList;
 
 /**
  * May contain either errors or value. Cannot be both at the same time (inspired by Either monad).
  * For convenience successful result will always contain empty errors collection.
  */
 public abstract class Result<T> {
+    private static final String ERROR_DELIMITER = " ";
+
     private final T value;
     private final List<String> errors;
 
@@ -42,6 +46,40 @@ public abstract class Result<T> {
 
     public static <T> Result<T> success() {
         return new SuccessfulResult<>();
+    }
+
+    public static <T> Result<List<T>> combineToList(List<Result<T>> results) {
+        List<Result<T>> failedResults = results.stream()
+                .filter(Result::isFailure)
+                .collect(toList());
+
+        if (failedResults.isEmpty()) {
+            return Result.success(
+                    results.stream().map(Result::get).collect(toList())
+            );
+        }
+
+        List<String> errorMessages = failedResults.stream()
+                .map(Result::getErrors)
+                .flatMap(Collection::stream)
+                .collect(toList());
+        return Result.failure(String.join(ERROR_DELIMITER, errorMessages));
+    }
+
+    public static Result<Void> combineToVoid(Result<?>... results) {
+        List<Result<?>> failedResults = Arrays.stream(results)
+                .filter(Result::isFailure)
+                .collect(toList());
+
+        if (failedResults.isEmpty()) {
+            return Result.success();
+        }
+
+        List<String> errorMessages = failedResults.stream()
+                .map(Result::getErrors)
+                .flatMap(Collection::stream)
+                .collect(toList());
+        return Result.failure(String.join(ERROR_DELIMITER, errorMessages));
     }
 
     private Result(Collection<String> errors) {
@@ -71,6 +109,10 @@ public abstract class Result<T> {
 
     public List<String> getErrors() {
         return ImmutableList.copyOf(errors);
+    }
+
+    public String getErrorsJoined() {
+        return String.join(ERROR_DELIMITER, errors);
     }
 
     public <U> Optional<U> map(Function<? super T, ? extends U> mapper) {

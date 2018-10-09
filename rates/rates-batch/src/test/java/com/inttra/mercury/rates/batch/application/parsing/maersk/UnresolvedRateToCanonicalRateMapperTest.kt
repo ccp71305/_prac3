@@ -8,6 +8,7 @@ import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.*
 
@@ -48,7 +49,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
         val rate = mapper.map(unresolvedRate)
 
         //then
-        rate.toJson() shouldBe """
+        assertThat(rate.isSuccess).isTrue()
+        rate.get().toJson() shouldBe """
         {
             "rateOwner": {
                 "name": "INTTRA",

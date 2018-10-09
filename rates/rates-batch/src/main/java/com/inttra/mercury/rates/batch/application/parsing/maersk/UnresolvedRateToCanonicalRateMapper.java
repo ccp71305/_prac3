@@ -10,6 +10,7 @@ import com.inttra.mercury.rates.commons.domain.model.Carrier;
 import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
+import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
@@ -42,103 +43,122 @@ public class UnresolvedRateToCanonicalRateMapper {
     }
 
     @Timed
-    public CanonicalRate map(UnresolvedRate unresolvedRate) {
+    public Result<CanonicalRate> map(UnresolvedRate unresolvedRate) {
         UnresolvedRateKey key = unresolvedRate.getKey();
-        return CanonicalRate.builder()
-                .carrier(Carrier.builder().scac(key.getCarrier()).build())
-                .contractNumber(key.getContractNumber())
-                .effectiveFrom(localDateFrom(key.getEffectiveDate()))
-                .effectiveUntil(localDateFrom(key.getExpiryDate()))
-                .commodityCategory(commodityCategoryFrom(key.getCommodityName()))
-                .moveType(moveTypeFrom(key.getServiceMode()))
-                .containerType(containerCodeFrom(unresolvedRate.getContainerType()))
-                .rateOwner(rateOwnerFrom(key.getCustomerName()))
-                .charges(chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges()))
-                .origin(locationFrom(key.getReceipt()))
-                .destination(locationFrom(key.getDelivery()))
-                .reeferDryUseIndicator(unresolvedRate.isNonOperatingReefer())
-                .build();
+
+        Result<LocalDate> effectiveFrom = localDateFrom(key.getEffectiveDate());
+        Result<LocalDate> effectiveUntil = localDateFrom(key.getExpiryDate());
+        Result<String> commodityCategory = commodityCategoryFrom(key.getCommodityName());
+        Result<String> moveType = moveTypeFrom(key.getServiceMode());
+        Result<String> containerCode = containerCodeFrom(unresolvedRate.getContainerType());
+        Result<RateOwner> rateOwner = rateOwnerFrom(key.getCustomerName());
+        Result<List<CanonicalCharge>> charges = chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges());
+        Result<CanonicalLocation> origin = locationFrom(key.getReceipt());
+        Result<CanonicalLocation> destination = locationFrom(key.getDelivery());
+
+        Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, commodityCategory,
+                moveType, containerCode, rateOwner, origin, destination, charges);
+        if (combinedResult.isFailure()) {
+            return Result.failure(combinedResult.getErrors());
+        } else {
+            return Result.success(
+                    CanonicalRate.builder()
+                            .carrier(Carrier.builder().scac(key.getCarrier()).build())
+                            .contractNumber(key.getContractNumber())
+                            .effectiveFrom(effectiveFrom.get())
+                            .effectiveUntil(effectiveUntil.get())
+                            .commodityCategory(commodityCategory.get())
+                            .moveType(moveType.get())
+                            .containerType(containerCode.get())
+                            .rateOwner(rateOwner.get())
+                            .charges(charges.get())
+                            .origin(origin.get())
+                            .destination(destination.get())
+                            .reeferDryUseIndicator(unresolvedRate.isNonOperatingReefer())
+                            .build()
+            );
+        }
     }
 
-    private String moveTypeFrom(String serviceMode) {
+    private Result<String> moveTypeFrom(String serviceMode) {
         if (StringUtils.isBlank(serviceMode)) {
-            throw new RuntimeException("Service mode cannot be blank");
+            return Result.failure("Service mode cannot be blank");
         }
 
-        Optional<String> moveType = aliasService.getMoveType(serviceMode);
-        if (!moveType.isPresent()) {
-            throw new RuntimeException("Could not resolve Maersk-specific move type " + serviceMode);
-        }
+        Optional<String> moveTypeOrEmpty = aliasService.getMoveType(serviceMode);
+        return moveTypeOrEmpty
+                .map(Result::success)
+                .orElse(Result.failure("Could not resolve Maersk-specific move type " + serviceMode));
 
-        return moveType.get();
     }
 
-    private RateOwner rateOwnerFrom(String customerName) {
+    private Result<RateOwner> rateOwnerFrom(String customerName) {
         if (StringUtils.isBlank(customerName)) {
-            throw new RuntimeException("Customer name cannot be blank");
+            return Result.failure("Customer name cannot be blank");
         }
 
-        Optional<Integer> customerId = companyToIdLookup.lookupCompanyId(customerName);
+        Optional<Integer> customerIdOrEmpty = companyToIdLookup.lookupCompanyId(customerName);
+        return customerIdOrEmpty
+                .map(customerId -> Result.success(
+                        RateOwner.builder()
+                                .name(customerName)
+                                .inttraCompanyId(customerId)
+                                .build()
+                ))
+                .orElse(Result.failure("No corresponding id found for customer " + customerName));
 
-        if (!customerId.isPresent()) {
-            throw new RuntimeException("No corresponding id found for customer " + customerName);
-        }
-
-        return RateOwner.builder()
-                .name(customerName)
-                .inttraCompanyId(customerId.get())
-                .build();
     }
 
-    private String commodityCategoryFrom(String commodityName) {
+    private Result<String> commodityCategoryFrom(String commodityName) {
         if (commodityName != null
                 && commodityName.equalsIgnoreCase(CommodityCategory.FAK.name())) {
-            return CommodityCategory.FAK.name();
+            return Result.success(CommodityCategory.FAK.name());
         }
-        return "Unknown Commodity";
+        return Result.success("Unknown Commodity");
     }
 
-    private LocalDate localDateFrom(String date) {
+    private Result<LocalDate> localDateFrom(String date) {
         if (StringUtils.isBlank(date)) {
-            throw new RuntimeException("Date cannot be blank");
+            return Result.failure("Date cannot be blank");
         }
-        return LocalDate.parse(date, DATE_TIME_FORMATTER);
+        return Result.success(LocalDate.parse(date, DATE_TIME_FORMATTER));
     }
 
-    private CanonicalLocation locationFrom(String unloCodeAlias) {
+    private Result<CanonicalLocation> locationFrom(String unloCodeAlias) {
         if (StringUtils.isBlank(unloCodeAlias)) {
-            throw new RuntimeException("Unlo code cannot be blank");
+            return Result.failure("Unlo code cannot be blank");
         }
 
         String unloCode = aliasService.getUnlocCodeByAlias(unloCodeAlias)
                 .orElse(unloCodeAlias);
 
-        return CanonicalLocation.builder()
-                .unloCode(unloCode)
-                .build();
+        return Result.success(
+                CanonicalLocation.builder()
+                        .unloCode(unloCode)
+                        .build()
+        );
     }
 
-    private String containerCodeFrom(String maerskContainerCode) {
+    private Result<String> containerCodeFrom(String maerskContainerCode) {
         if (StringUtils.isBlank(maerskContainerCode)) {
-            throw new RuntimeException("Container code cannot be blank");
+            return Result.failure("Container code cannot be blank");
         }
 
-        Optional<String> containerCode = aliasService.getContainerCode(maerskContainerCode);
+        Optional<String> containerCodeOrEmpty = aliasService.getContainerCode(maerskContainerCode);
+        return containerCodeOrEmpty
+                .map(Result::success)
+                .orElse(Result.failure("Maersk container code " + maerskContainerCode + " could not be resolved"));
 
-        if (!containerCode.isPresent()) {
-            throw new RuntimeException("Maersk container code " + maerskContainerCode + " could not be resolved");
-        }
-
-        return containerCode.get();
     }
 
-    private List<CanonicalCharge> chargesFrom(List<CsvCharge> csvCharges, List<String> inclusiveSurcharges) {
-        return csvCharges.stream()
+    private Result<List<CanonicalCharge>> chargesFrom(List<CsvCharge> csvCharges, List<String> inclusiveSurcharges) {
+        List<Result<CanonicalCharge>> canonicalCharges = csvCharges.stream()
                 .map(csvCharge -> chargeFrom(csvCharge, inclusiveSurcharges))
                 .collect(toList());
+        return Result.combineToList(canonicalCharges);
     }
 
-    private CanonicalCharge chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
+    private Result<CanonicalCharge> chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
         String chargeCodeDescription = aliasService
                 .getChargeCodeDescription(csvCharge.getChargeCode())
                 .orElse(null);
@@ -148,27 +168,33 @@ public class UnresolvedRateToCanonicalRateMapper {
                         inclusiveSurcharge.equalsIgnoreCase(csvCharge.getChargeCode())
                 );
 
-        return CanonicalCharge.builder()
-                .code(csvCharge.getChargeCode())
-                .name(chargeCodeDescription)
-                .cost(moneyFrom(csvCharge.getCost()))
-                .rateBasis(rateBasisFrom(csvCharge.getRateBasis()))
-                .isApplicable(true)
-                .isIncluded(isIncluded)
-                .build();
+        Result<String> rateBasisOrError = rateBasisFrom(csvCharge.getRateBasis());
+        if (rateBasisOrError.isFailure()) {
+            return Result.failure(rateBasisOrError.getErrors());
+        }
+
+        return Result.success(
+                CanonicalCharge.builder()
+                        .code(csvCharge.getChargeCode())
+                        .name(chargeCodeDescription)
+                        .cost(moneyFrom(csvCharge.getCost()))
+                        .rateBasis(rateBasisOrError.get())
+                        .isApplicable(true)
+                        .isIncluded(isIncluded)
+                        .build()
+        );
     }
 
-    private String rateBasisFrom(String rateBasis) {
+    private Result<String> rateBasisFrom(String rateBasis) {
         if (StringUtils.isBlank(rateBasis)) {
-            throw new RuntimeException("Rate basis cannot be blank");
+            return Result.failure("Rate basis cannot be blank");
         }
 
-        Optional<String> rateBasisOptional = aliasService.getRateBasis(rateBasis);
-        if (!rateBasisOptional.isPresent()) {
-            throw new RuntimeException("Could not resolve Maersk-specific rate basis " + rateBasis);
-        }
+        Optional<String> rateBasisOrEmpty = aliasService.getRateBasis(rateBasis);
+        return rateBasisOrEmpty
+                .map(Result::success)
+                .orElse(Result.failure("Could not resolve Maersk-specific rate basis " + rateBasis));
 
-        return rateBasisOptional.get();
     }
 
     private Money moneyFrom(CsvCost cost) {
