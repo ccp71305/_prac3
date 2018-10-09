@@ -80,7 +80,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
-    
+
     private static final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
     private static final List<BookingState> confirmPendingStateList = Arrays.asList(BookingState.CONFIRM, BookingState.PENDING);
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
@@ -122,6 +122,7 @@ public class OutboundServiceImpl implements OutboundService {
         final MetaData metaData = (inMetaData == null ) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
         executorService.submit(() -> {
             try {
+                log.info("Outbound executor: {}", executorService);
                 process(booking, metaData);
             } catch (Exception ex) {
                 log.error(ex.getMessage());

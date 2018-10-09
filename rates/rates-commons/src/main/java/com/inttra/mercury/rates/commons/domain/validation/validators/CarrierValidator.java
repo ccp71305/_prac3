@@ -7,8 +7,7 @@ import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
-
-import java.util.Optional;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -26,9 +25,12 @@ public class CarrierValidator implements Validator<Carrier, NetworkParticipant> 
         if (carrier == null || isBlank(carrier.getScac())) {
             return Result.failure("Carrier SCAC cannot be blank");
         }
-        Optional<NetworkParticipant> networkParticipantByScac =
-                networkParticipantByScacClient.getNetworkParticipantByScac(carrier.getScac());
-        return networkParticipantByScac.map(Result::success)
-                .orElseGet(() -> Result.failure("Cannot resolve carrier by scac: " + carrier.getScac()));
+        try {
+            NetworkParticipant networkParticipantByScac =
+                    networkParticipantByScacClient.getNetworkParticipantByScac(carrier.getScac());
+            return Result.success(networkParticipantByScac);
+        } catch (NetworkParticipantNotFoundException e) {
+            return Result.failure("Cannot resolve carrier by scac: " + carrier.getScac());
+        }
     }
 }

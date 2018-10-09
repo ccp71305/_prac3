@@ -54,6 +54,7 @@ public final class RatesBootstrapModule extends AbstractModule {
         bind(RatesApplicationConfig.class).toInstance(config);
         bind(CachingConfigsProvider.class).toInstance(config);
         bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
+        bind(CurrencyLayerConfig.class).toInstance(config.getCurrencyLayerConfig());
         bind(PodConfiguration.class).toInstance(podConfiguration());
         config.getCachingConfigs().forEach(cachingConfig ->
                 bind(CachingConfig.class).annotatedWith(Names.named(cachingConfig.getName())).toInstance(cachingConfig)

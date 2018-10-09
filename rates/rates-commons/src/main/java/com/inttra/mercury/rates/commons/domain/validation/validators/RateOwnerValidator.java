@@ -7,6 +7,7 @@ import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 import java.util.Optional;
 
@@ -24,9 +25,12 @@ public class RateOwnerValidator implements Validator<RateOwner, NetworkParticipa
         if (value == null || value.getInttraCompanyId() == null) {
             return Result.failure("Rate owner company id cannot be blank");
         }
-        Optional<NetworkParticipant> participant = networkParticipantByCompanyIdClient
-                .getNetworkParticipantByInttraCompanyId(value.getInttraCompanyId());
-        return participant.map(Result::success)
-                .orElseGet(() -> Result.failure("Cannot resolve rate owner by inttraCompanyId: " + value.getInttraCompanyId()));
+        try {
+            NetworkParticipant participant = networkParticipantByCompanyIdClient
+                    .getNetworkParticipantByInttraCompanyId(value.getInttraCompanyId());
+            return Result.success(participant);
+        } catch (NetworkParticipantNotFoundException e) {
+            return Result.failure("Cannot resolve rate owner by inttraCompanyId: " + value.getInttraCompanyId());
+        }
     }
 }

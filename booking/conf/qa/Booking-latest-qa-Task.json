@@ -1,0 +1,51 @@
+ {
+    "family": "Booking-latest-qa-Task",
+    "taskRoleArn": "arn:aws:iam::642960533737:role/INTTRA2-ECS-QA-BKAPI-Task",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "Booking-qa-Container",
+            "environment": [
+                            {
+                              "name": "s3_key",
+                              "value": "inttra-config/qa/Booking-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "qa"
+                            }
+			],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jdk8_latest",
+             "command": [
+                          "init-s3.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 768,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+			"logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra2-qa-lg-bkapi",
+				 "awslogs-region": "us-east-1",
+				 "awslogs-stream-prefix": "Booking-latest-qa",
+                                 "awslogs-multiline-pattern": "^(INFO|ERROR|WARN|DEBUG)"
+			   }
+			}
+        }
+    ]
+ }
+

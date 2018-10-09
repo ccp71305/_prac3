@@ -9,16 +9,15 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-
-import java.time.OffsetDateTime;
-import java.util.Collections;
-
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.time.OffsetDateTime;
+import java.util.Collections;
 
 public class S3ArchiveHandlerTest {
 
@@ -60,7 +59,7 @@ public class S3ArchiveHandlerTest {
 		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
 
 		BookingRequestContract request = new BookingRequestContract();
-		request.setBookingState(BookingRequestStateType.BookingRequest);
+		request.setBookingState(BookingState.REQUEST);
 		
 		BookingDetail bookingDetail = new BookingDetail();
 		bookingDetail.setBookingId("BOOKING_1naHIlb");
@@ -96,7 +95,7 @@ public class S3ArchiveHandlerTest {
 		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
 
 		BookingRequestContract request = new BookingRequestContract();
-		request.setBookingState(BookingRequestStateType.BookingRequest);
+		request.setBookingState(BookingState.REQUEST);
 		
 		BookingDetail bookingDetail = new BookingDetail();
 		bookingDetail.setBookingId("BOOKING_1naHIlb");

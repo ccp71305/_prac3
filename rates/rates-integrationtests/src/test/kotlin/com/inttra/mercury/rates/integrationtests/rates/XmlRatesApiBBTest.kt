@@ -59,13 +59,15 @@ class XmlRatesApiBBTest {
                 <effectiveUntil>2018-12-31</effectiveUntil>
                 <containerType>22G0</containerType>
                 <containerTypeDescription>20 Standard Dry (22G0)</containerTypeDescription>
+                <containerDisplayCategory>General Purpose</containerDisplayCategory>
                 <serviceId>0</serviceId>
                 <serviceName>TA1</serviceName>
+                <tradeLane>EU-NA</tradeLane>
                 <moveType>PORT_TO_PORT</moveType>
                 <moveTypeDescription>Port To Port</moveTypeDescription>
                 <transitTimeInDays>21</transitTimeInDays>
                 <totalRate>
-                    <amount>2374.381377024</amount>
+                    <amount>2374.381377009391</amount>
                     <currency>USD</currency>
                 </totalRate>
                 <charges>
@@ -75,7 +77,7 @@ class XmlRatesApiBBTest {
                         <amount>2000.0</amount>
                         <currency>USD</currency>
                     </cost>
-                    <rateBasis>CONTAINER</rateBasis>
+                    <rateBasis>PER_CONTAINER</rateBasis>
                     <baseCurrencyCost>
                         <amount>2000.0</amount>
                         <currency>USD</currency>
@@ -91,12 +93,12 @@ class XmlRatesApiBBTest {
                         <amount>320.0</amount>
                         <currency>EUR</currency>
                     </cost>
-                    <rateBasis>CONTAINER</rateBasis>
+                    <rateBasis>PER_CONTAINER</rateBasis>
                     <baseCurrencyCost>
-                        <amount>374.381377024</amount>
+                        <amount>374.3813770093911</amount>
                         <currency>USD</currency>
                     </baseCurrencyCost>
-                    <fxRate>1.1699418032</fxRate>
+                    <fxRate>1.1699418031543471</fxRate>
                     <included>false</included>
                     <applicable>true</applicable>
                 </charges>

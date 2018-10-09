@@ -15,9 +15,6 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
-import java.util.Optional;
-
-import static com.google.common.collect.Iterables.getFirst;
 
 @Slf4j
 @Singleton
@@ -39,7 +36,7 @@ public class ContainerTypeServiceClient implements ContainerTypeClient {
     }
 
     @Override
-    public Optional<ContainerType> getContainerType(String code) {
+    public ContainerType getContainerType(String code) throws ContainerTypeNotFoundException {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(referenceDataServiceUrl + CONTAINER_TYPE_PATH)
                 .queryParam("typeCode", code)
@@ -49,6 +46,9 @@ public class ContainerTypeServiceClient implements ContainerTypeClient {
         List<ContainerType> containerTypes = request.get(new GenericType<List<ContainerType>>() {
         });
 
-        return Optional.ofNullable(getFirst(containerTypes, null));
+        if (containerTypes != null && !containerTypes.isEmpty() && containerTypes.get(0) != null) {
+            return containerTypes.get(0);
+        }
+        throw new ContainerTypeNotFoundException("Cannot get container type by code: " + code);
     }
 }

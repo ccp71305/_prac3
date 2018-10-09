@@ -49,6 +49,10 @@ serviceDefinitions:
   - name: reference-data-service
     uri: https://api-test.inttra.com
 
+currencyLayerConfig:
+  uri: https://apilayer.net
+  accessKey: 5083c79c0e2a5578e5782da12b446dbe
+
 dynamoDbOptions:
   tablesPrefix: inttra2_test_rates_
 

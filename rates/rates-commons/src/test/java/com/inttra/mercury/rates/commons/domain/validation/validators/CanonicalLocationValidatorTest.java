@@ -8,6 +8,7 @@ import com.inttra.mercury.rates.commons.infrastructure.external.country.Country;
 import com.inttra.mercury.rates.commons.infrastructure.external.country.CountryIdentifier;
 import com.inttra.mercury.rates.commons.infrastructure.external.country.CountryIdentifierType;
 import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
+import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -33,6 +34,7 @@ public class CanonicalLocationValidatorTest {
     private Geography geography;
 
     @Before
+    @SneakyThrows
     public void setUp() {
         geography = Geography.builder()
                 .countryId(123)
@@ -41,13 +43,13 @@ public class CanonicalLocationValidatorTest {
                 .unLocode("USNYC")
                 .build();
         validation = new LocationValidator(geoClient, countryClient);
-        given(geoClient.getByUnlocCode(anyString())).willReturn(Optional.of(geography));
-        given(countryClient.getByCountryId(123)).willReturn(Optional.of(Country.builder()
+        given(geoClient.getByUnlocCode(anyString())).willReturn(geography);
+        given(countryClient.getByCountryId(123)).willReturn(Country.builder()
                 .identifiers(Collections.singletonList(CountryIdentifier.builder()
                         .type(CountryIdentifierType.ISOAlpha2)
                         .value("US")
                         .build()))
-                .build()));
+                .build());
     }
 
     @Test

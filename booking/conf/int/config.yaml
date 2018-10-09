@@ -23,7 +23,7 @@ logging:
       level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 
 securityResources:
@@ -39,6 +39,7 @@ jerseyClient:
   gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
+  retries: 2
   timeout: 2s
 
 serviceDefinitions:

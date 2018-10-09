@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:081020446316:targetgroup/INTTRA-TG-INT-BKAPI/d2160f06c4ec9d1b",
+    "containerName": "Booking-dev-Container",
+    "containerPort": 8080
+  }
+]

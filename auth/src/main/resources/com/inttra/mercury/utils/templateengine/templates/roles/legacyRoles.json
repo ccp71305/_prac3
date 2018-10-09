@@ -14,34 +14,6 @@
       "type":"legacy"
    },
    {
-      "role":3043,
-      "name":"eInvoice Dispute Submission User",
-      "description":"eInvoice Dispute Submission User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
-      "role":3042,
-      "name":"eInvoice Dispute Viewer User",
-      "description":"eInvoice Dispute Viewer User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
-      "role":3041,
-      "name":"eInvoice Viewer User",
-      "description":"eInvoice Viewer User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
-      "role":3052,
-      "name":"eInvoice Transaction History Viewer User",
-      "description":"eInvoice Transaction History Viewer User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
       "role":3020,
       "name":"Reports User",
       "description":"Reports User",
@@ -52,27 +24,6 @@
       "role":3004,
       "name":"Track and Trace User",
       "description":"Track and Trace User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
-      "role":3044,
-      "name":"eInvoice Dispute Response User",
-      "description":"eInvoice Dispute Response User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
-      "role":3038,
-      "name":"Business Rule Viewer User",
-      "description":"Business Rule Viewer User",
-      "category":"CARRIER",
-      "type":"legacy"
-   },
-   {
-      "role":3037,
-      "name":"Business Rule Manager User",
-      "description":"Business Rule Manager User",
       "category":"CARRIER",
       "type":"legacy"
    },
@@ -147,34 +98,6 @@
       "type":"legacy"
    },
    {
-      "role":3043,
-      "name":"eInvoice Dispute Submission User",
-      "description":"eInvoice Dispute Submission User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3042,
-      "name":"eInvoice Dispute Viewer User",
-      "description":"eInvoice Dispute Viewer User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3041,
-      "name":"eInvoice Viewer User",
-      "description":"eInvoice Viewer User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3052,
-      "name":"eInvoice Transaction History Viewer User",
-      "description":"eInvoice Transaction History Viewer User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
       "role":3020,
       "name":"Reports User",
       "description":"Reports User",
@@ -185,34 +108,6 @@
       "role":3004,
       "name":"Track and Trace User",
       "description":"Track and Trace User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3032,
-      "name":"Container Mgt View Role",
-      "description":"Container Mgt View Role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3031,
-      "name":"Container Mgt Update Role",
-      "description":"Container Mgt Update Role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3030,
-      "name":"Container Mgt Admin Role",
-      "description":"Container Mgt Admin Role",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3027,
-      "name":"Share User role",
-      "description":"Share User role",
       "category":"CUSTOMER",
       "type":"legacy"
    },
@@ -248,20 +143,6 @@
       "role":800020,
       "name":"Shipping Instructions User",
       "description":"Shipping Instructions User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":800102,
-      "name":"Platinum Booking User",
-      "description":"Platinum Booking User",
-      "category":"CUSTOMER",
-      "type":"legacy"
-   },
-   {
-      "role":3010,
-      "name":"Customer Parent\/Child Admin",
-      "description":"Customer Parent\/Child Admin",
       "category":"CUSTOMER",
       "type":"legacy"
    },

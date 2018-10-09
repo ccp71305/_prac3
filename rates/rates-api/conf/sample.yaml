@@ -70,3 +70,8 @@ cachingConfigs:
   - name: ContainerTypeClient
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
+
+currencyLayerConfig:
+  uri: https://apilayer.net
+  accessKey: 5083c79c0e2a5578e5782da12b446dbe
+

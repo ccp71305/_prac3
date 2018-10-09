@@ -14,7 +14,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
-import java.util.Optional;
 
 @Singleton
 @Slf4j
@@ -38,7 +37,7 @@ public class CountryServiceClient implements CountryClient {
     }
 
     @Override
-    public Optional<Country> getByCountryId(Integer countryId) {
+    public Country getByCountryId(Integer countryId) throws CountryNotFoundException {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(serviceUrl)
                 .path(GET_COUNTRY_BY_ID)
@@ -49,6 +48,10 @@ public class CountryServiceClient implements CountryClient {
         final Country country = request.get(new GenericType<Country>() {
         });
 
-        return Optional.ofNullable(country);
+        if (country == null) {
+            throw new CountryNotFoundException("Cannot find country by id: " + countryId);
+        }
+
+        return country;
     }
 }

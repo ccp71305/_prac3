@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 @Slf4j
@@ -17,7 +16,7 @@ public class RetryerGeographyClient implements GeographyClient {
     private static final String RETRYER_MESSAGE = "Cannot get geography";
 
     private final GeographyClient geographyClient;
-    private final Retryer<Optional<Geography>> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<Geography> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
 
     @Inject
     public RetryerGeographyClient(GeographyClient geographyClient) {
@@ -25,12 +24,12 @@ public class RetryerGeographyClient implements GeographyClient {
     }
 
     @Override
-    public Optional<Geography> getByUnlocCode(String unlocCode) {
+    public Geography getByUnlocCode(String unlocCode) throws GeographyNotFoundException {
         try {
             return retryer.call(() -> geographyClient.getByUnlocCode(unlocCode));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get geography after several attempts", e);
-            throw new RuntimeException(e);
+            throw new GeographyNotFoundException(e.getMessage());
         }
     }
 }

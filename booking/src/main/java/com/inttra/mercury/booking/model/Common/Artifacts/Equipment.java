@@ -60,9 +60,9 @@ public class Equipment {
 
     //covers oxygen,Nitrogen,CO2 and Humidity
     @Valid
-    private Atmosphere atmosphere;
+    private List<Atmosphere> atmosphere;
 
-    private boolean referHandling;
+    private boolean nonActiveReefer;
 
     @Valid
     private Temperature temperature;

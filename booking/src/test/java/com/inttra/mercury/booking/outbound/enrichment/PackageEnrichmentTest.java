@@ -2,17 +2,15 @@ package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+
 import org.junit.Assert;
 import org.testng.annotations.Test;
 
@@ -22,7 +20,7 @@ public class PackageEnrichmentTest {
   public void testEnrichCargoLineOuterPackage() throws Exception {
 
       BookingRequestContract contract = new BookingRequestContract();
-      contract.setBookingState(BookingRequestStateType.BookingRequest);
+      contract.setBookingState(BookingState.REQUEST);
 
       String packageCodeTypeValue = TestSupport.genRandomString("PKG_CODETYPE_VAL_");
       String packageCodeTypeValueEDI = "AE";

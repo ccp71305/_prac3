@@ -1,5 +1,5 @@
 {
-  "bookingState": "BookingRequest",
+  "bookingState": "REQUEST",
   "senderID": "SENDERID_eXLKGB",
   "payloadID": "PAYLOADID_ThH6QohC",
   "messageDate": {
@@ -527,6 +527,11 @@
       "volumeType": "MTQ",
       "volumeValue": 294.0516
     },
+    "nonActiveReefer" : true,
+    "temperature" : {
+	"type" : "CEL",
+	"value" : "5.0"
+    },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_9mzatk"
@@ -682,6 +687,11 @@
     "netVolume": {
       "volumeType": "MTQ",
       "volumeValue": 7.3389
+    },
+    "nonActiveReefer" : true,
+    "temperature" : {
+	"type" : "CEL",
+	"value" : "5.0"
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",

@@ -10,11 +10,14 @@ import lombok.extern.slf4j.Slf4j;
 public class BatchJobFactory {
     private final MaerskBatchJob maerskBatchJob;
     private final EvergreenRateBatchJob evergreenRateBatchJob;
+    private final EvergreenAddonBatchJob evergreenAddonBatchJob;
 
     @Inject
-    public BatchJobFactory(MaerskBatchJob maerskBatchJob, EvergreenRateBatchJob evergreenRateBatchJob) {
+    public BatchJobFactory(MaerskBatchJob maerskBatchJob, EvergreenRateBatchJob evergreenRateBatchJob,
+                           EvergreenAddonBatchJob evergreenAddonBatchJob) {
         this.maerskBatchJob = maerskBatchJob;
         this.evergreenRateBatchJob = evergreenRateBatchJob;
+        this.evergreenAddonBatchJob = evergreenAddonBatchJob;
     }
 
     public BatchJob newJob(CarrierSpecificFormat format) {
@@ -27,7 +30,7 @@ public class BatchJobFactory {
                 return evergreenRateBatchJob;
             case EVERGREEN_ADDON_XML:
                 log.info("Evergreen Addons XML format of inbound file detected.");
-                break;
+                return evergreenAddonBatchJob;
             default: {
                 log.info("Unsupported format of inbound file.");
             }

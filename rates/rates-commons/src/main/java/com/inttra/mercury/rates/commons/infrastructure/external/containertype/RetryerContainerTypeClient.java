@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
 import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 @Slf4j
@@ -17,7 +16,7 @@ public class RetryerContainerTypeClient implements ContainerTypeClient {
     private static final String RETRYER_MESSAGE = "Cannot get containerType";
 
     private final ContainerTypeClient containerTypeClient;
-    private final Retryer<Optional<ContainerType>> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<ContainerType> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
 
     @Inject
     public RetryerContainerTypeClient(ContainerTypeClient containerTypeClient) {
@@ -25,12 +24,12 @@ public class RetryerContainerTypeClient implements ContainerTypeClient {
     }
 
     @Override
-    public Optional<ContainerType> getContainerType(String code) {
+    public ContainerType getContainerType(String code) throws ContainerTypeNotFoundException {
         try {
             return retryer.call(() -> containerTypeClient.getContainerType(code));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get containerType after several attempts", e);
-            throw new RuntimeException(e);
+            throw new ContainerTypeNotFoundException(e.getMessage());
         }
     }
 }

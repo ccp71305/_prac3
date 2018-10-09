@@ -27,7 +27,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -206,7 +205,7 @@ public class BookingServiceTest {
                 rapidReservationService);
     }
 
-    @Test(expectedExceptions = NullPointerException.class)
+    @Test(expectedExceptions = IllegalArgumentException.class)
     public void testHandleNoAction() throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
@@ -564,8 +563,7 @@ public class BookingServiceTest {
         enrichedAttributes.addTransactionParty(carrier);
 
         String expectedRRCarrierReferenceNumber = TestSupport.genRandomString("RR_CARRIER_REFERENCE");
-        Mockito.when(rapidReservationService.getCarrierReferenceNumber(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
-            .thenReturn(expectedRRCarrierReferenceNumber);
+        Mockito.when(rapidReservationService.getCarrierReferenceNumber(Mockito.any())).thenReturn(expectedRRCarrierReferenceNumber);
         BookingRequestContract inputContract = new BookingRequestContract();
         inputContract = bookingService.assignRapidReservedCarrierBookingNumber(inputContract, enrichedAttributes);
 
@@ -819,8 +817,8 @@ public class BookingServiceTest {
             case AMEND:
                 BookingRequestContract request = new BookingRequestContract();
 
-                BookingRequestStateType stateType = (state==BookingState.REQUEST)?
-                        BookingRequestStateType.BookingRequest : BookingRequestStateType.BookingAmendment;
+                BookingState stateType = (state==BookingState.REQUEST)?
+                        BookingState.REQUEST : BookingState.AMEND;
                 request.setBookingState(stateType);
                 request.addTransactionParty(booker);
                 request.addTransactionParty(carrier);
@@ -1035,7 +1033,7 @@ public class BookingServiceTest {
     	BookingRequestContract request = new BookingRequestContract();
     	request.addTransactionParty(carrier);
     	request.addTransactionParty(booker);
-    	request.setBookingState(BookingRequestStateType.BookingRequest);
+    	request.setBookingState(BookingState.REQUEST);
     	BookingDetail detail0 = mockDetailAndPayload(request, originalInttraReference, BookingState.REQUEST, "999999", "888999");
 
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();

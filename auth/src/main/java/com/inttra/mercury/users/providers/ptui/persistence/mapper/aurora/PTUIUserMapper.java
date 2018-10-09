@@ -30,7 +30,8 @@ public interface PTUIUserMapper {
             "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.PRIMARY_PHONE as primaryPhone, LU.EMAIL_ADDRESS as emailAddress, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, " +
             "LU.COMPANY_ID as inttraCompanyId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration " +
-            "FROM Network.LEGACY_USERS LU  where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
+            "FROM Network.LEGACY_USERS LU JOIN NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID and np.status = 'Active' " +
+            "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
     List<PTUIUserDetails> getUserForLogin(String loginName);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")

@@ -1,7 +1,6 @@
 package com.inttra.mercury.users.providers.inttra;
 
 import com.google.common.base.Strings;
-import com.google.common.cache.Cache;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
@@ -671,11 +670,15 @@ public class UserService {
         userDao.setPasswordAndActivateUser(changePasswordRequest);
     }
 
-    public UserCompany getCompanyName(Integer inttraCompanyId) {
-        return userDao.getCompanyName(inttraCompanyId);
+    public UserCompany getCompany(Integer inttraCompanyId) {
+        return userDao.getCompany(inttraCompanyId);
     }
 
     public void deleteUser(Integer userId) {
         userDao.deleteUser(userId);
+    }
+
+    public List<UserCompany> getUserCompanies(int userId) {
+        return userDao.getUserCompanies(userId);
     }
 }

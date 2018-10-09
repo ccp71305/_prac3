@@ -4,9 +4,9 @@ import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
+import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerTypeNotFoundException;
 
 import javax.inject.Inject;
-import java.util.Optional;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
@@ -24,10 +24,11 @@ public class ContainerTypeValidator implements Validator<String, ContainerType> 
             return Result.failure("Container type cannot be blank");
         }
 
-        Optional<ContainerType> containerType = containerTypeClient.getContainerType(value);
-
-
-        return containerType.map(Result::success)
-                .orElse(Result.failure("Cannot resolve container type: " + value));
+        try {
+            ContainerType containerType = containerTypeClient.getContainerType(value);
+            return Result.success(containerType);
+        } catch (ContainerTypeNotFoundException e) {
+            return Result.failure("Cannot resolve container type: " + value);
+        }
     }
 }

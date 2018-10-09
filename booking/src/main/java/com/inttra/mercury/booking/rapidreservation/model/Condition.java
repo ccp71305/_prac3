@@ -69,6 +69,14 @@ public class Condition {
                 result = inttraCompanyIdEvaluation(sourceValue, operator, values);
                 break;
 
+            case BOOKERS_LOCATION_UNLOC:
+                result = bookersLocationReceiptUnlocEvaluation(sourceValue, operator, values);
+                break;
+
+            case BOOKERS_LOCATION_COUNTRY_CODE:
+                result = bookersLocationReceiptCountryCodeEvaluation(sourceValue, operator, values);
+                break;
+
             default:
                 result = false;
                 break;
@@ -84,6 +92,9 @@ public class Condition {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.UNLOC), RuleType.PLACE_OF_RECEIPT_UNLOC);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.COUNTRY_CODE), RuleType.PLACE_OF_RECEIPT_COUNTRY_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKER, ValueType.INTTRA_COMPANY_ID), RuleType.BOOKERS_INTTRACOMPANYID);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKERS_LOCATION, ValueType.UNLOC), RuleType.BOOKERS_LOCATION_UNLOC);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKERS_LOCATION, ValueType.COUNTRY_CODE), RuleType.BOOKERS_LOCATION_COUNTRY_CODE);
+
         return conditionRuleNames;
     }
 
@@ -105,6 +116,16 @@ public class Condition {
 
     @DynamoDBIgnore
     private boolean placeOfCarrierReceiptCountryCodeEvaluation(String countryCode, Operator operator, Set<String> configuredValues) {
+        return evaluateValue(countryCode, operator, configuredValues);
+    }
+
+    @DynamoDBIgnore
+    private boolean bookersLocationReceiptUnlocEvaluation(String unloc , Operator operator, Set<String> configuredValues) {
+        return evaluateValue(unloc, operator, configuredValues);
+    }
+
+    @DynamoDBIgnore
+    private boolean bookersLocationReceiptCountryCodeEvaluation(String countryCode, Operator operator, Set<String> configuredValues) {
         return evaluateValue(countryCode, operator, configuredValues);
     }
 

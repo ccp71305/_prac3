@@ -1,9 +1,9 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
 import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
-
-import java.util.Optional;
+import com.inttra.mercury.rates.commons.infrastructure.external.geography.GeographyNotFoundException;
 
 public interface GeographyClient {
-    Optional<Geography> getByUnlocCode(String unlocCode);
+
+    Geography getByUnlocCode(String unlocCode) throws GeographyNotFoundException;
 }

@@ -76,6 +76,10 @@ snsConfig:
   oceanSchedulesOutboundArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_outbound
   oceanSchedulesStagingArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_staging
 
+elasticSearchConfig:
+  endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+  oceanschedulesIndex: oceanschedulesdata
+
 serviceDiscovery:
   inttraResources:
   - type: inttra-oauth

@@ -233,7 +233,7 @@ public class OutboundEmailSender {
 
         vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(contract));
 
-        if (contract != null) {
+        if (contract != null && contract.getBookingStateValue() != null) {
             switch (contract.getBookingStateValue()) {
                 case REQUEST:
                 case AMEND:

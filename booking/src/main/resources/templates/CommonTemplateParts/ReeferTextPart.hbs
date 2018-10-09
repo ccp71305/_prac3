@@ -1,0 +1,55 @@
+{{~#if nonActiveReefer }}
+
+   --------------------------------------------------
+   REEFER SETTINGS:
+   --------------------------------------------------
+      NON-OPERATING REEFER REQUESTED
+{{~else if temperature }}
+
+   --------------------------------------------------
+   REEFER SETTINGS:
+   --------------------------------------------------
+   {{~#if temperature.value }}
+      Temperature:  {{ temperature.value }} {{ temperature.type.description }}
+   {{~/if ~}}
+   {{~#if reeferHandling.humidity }}
+      Relative Humidity:  {{#each atmosphere}}{{#equals 'HUMIDITY' gasType }}{{ settingValue }} {{ atmosphereSettingType.description }}{{/equals }}{{/each ~}}
+   {{~/if ~}}
+   {{~#if airFlow.value }}
+      Air Flow:  {{ formatDouble airFlow.value }} {{ airFlow.type.description }}
+   {{~/if ~}}
+   {{~#if reeferHandling.ventOpened }}
+      Vent Setting:  {{#if reeferHandling.ventOpened }}Open{{/if}}
+   {{~/if ~}}
+
+   {{~#xif 'or' reeferHandling.genSetRequired reeferHandling.humidity }}
+
+      REEFER PREFERENCES
+         {{~#if reeferHandling.genSetRequired }}
+         GenSet Requested
+         {{~/if ~}}
+         {{~#if reeferHandling.humidity }}
+         Dehumidification Requested
+         {{~/if ~}}
+   {{~/xif ~}}
+
+   {{~#if reeferHandling.equipmentControlledAtmosphere }}
+
+      CONTROLLED ATMOSPHERE REQUESTED
+      {{~#each atmosphere}}
+         {{~#equals 'OXYGEN' gasType }}
+         Oxygen Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}
+         {{~else equals 'NITROGEN' gasType }}
+         Nitrogen Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}
+         {{~else equals 'CARBON_DIOXIDE' gasType }}
+         Carbon Dioxide Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}
+         {{~/equals ~}}
+      {{~/each ~}}
+   {{~/if ~}}
+
+   {{~#if reeferHandling.comments }}
+
+      TEMPERATURE CONTROL INSTRUCTIONS
+         {{ reeferHandling.comments }}
+   {{~/if ~}}
+{{~/if ~}}

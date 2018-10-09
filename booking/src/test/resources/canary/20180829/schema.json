@@ -3,7 +3,7 @@
   "properties" : {
     "bookingState" : {
       "type" : "string",
-      "enum" : [ "BookingRequest", "BookingAmendment", "BookingCancelled" ]
+      "enum" : [ "REQUEST", "AMEND", "BookingCancelled" ]
     },
     "senderID" : {
       "type" : "string"

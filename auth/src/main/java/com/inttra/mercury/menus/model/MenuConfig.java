@@ -23,4 +23,6 @@ public class MenuConfig {
     private String entitlements;
     private String companyFunction;
     private Map<String, String> langBundle;
+    private Boolean showSwitchCompanyLink;
+    private Boolean switchedContext;
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
@@ -34,6 +35,7 @@ import org.apache.spark.api.java.function.Function;
 import org.apache.spark.broadcast.Broadcast;
 import org.apache.spark.sql.*;
 import org.apache.spark.sql.types.StructType;
+import scala.Tuple2;
 
 @Slf4j
 public class ExportService implements Serializable {
@@ -63,6 +65,7 @@ public class ExportService implements Serializable {
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private final static int SPARK_PORT_PAIR_GROUP = 999;
     private final S3WorkspaceService s3WorkspaceService;
+    private final static String KEY_DELIMITER = "_";
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -138,14 +141,16 @@ public class ExportService implements Serializable {
             Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
             if (delta != null && delta) {
                 if (deltaExists) {
-                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
                     log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                     saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
                 } else {
                     log.error("Delta requested but no delta file found");
                 }
             } else {
-                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
                 log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                 saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
             }
@@ -215,38 +220,50 @@ public class ExportService implements Serializable {
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
         String bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
         String transformerBucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket();
-        List<List<DeltaPortPairSchedule>> sparkPortPairScheduleGroupList = new ArrayList<>();
-        List<DeltaPortPairSchedule> sparkPortPairScheduleList = new ArrayList<>();
+        List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList = new ArrayList<>();
+        List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList = new ArrayList<>();
+        Map<String, List<DeltaPortPairSchedule>> listMap = new HashMap<>();
         Iterator<DeltaPortPairSchedule> iterator = sparkPortPairScheduleJavaRDD.toLocalIterator();
+        int count = 0;
         if (scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile() != null) {
             int transactionsPerFile = scheduleExportSummary.getScheduleExportRequest().getTransactionsPerFile();
             while (iterator.hasNext()) {
-                sparkPortPairScheduleList.add(iterator.next());
-                if (sparkPortPairScheduleList.size() == SPARK_PORT_PAIR_GROUP) {
-                    sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
+                DeltaPortPairSchedule deltaPortPairSchedule = iterator.next();
+                String key = deltaPortPairSchedule.getVesselName() + KEY_DELIMITER + deltaPortPairSchedule.getLloydsNumber()
+                        + KEY_DELIMITER + deltaPortPairSchedule.getVoyageNumber() + KEY_DELIMITER + deltaPortPairSchedule.getServiceName();
+                count = groupScheduleToMap(deltaPortPairSchedule, key, count, listMap);
+                if (count == SPARK_PORT_PAIR_GROUP) {
+                    addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
                     sparkPortPairScheduleList = new ArrayList<>();
+                    listMap = new HashMap<>();
+                    count = 0;
                     if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
                         writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
                         sparkPortPairScheduleGroupList.clear();
                     }
                 }
             }
-            if (!sparkPortPairScheduleList.isEmpty()) {
-                sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
+            if (count != 0) {
+                addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
+                writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
             }
-            writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
         } else {
             while (iterator.hasNext()) {
-                sparkPortPairScheduleList.add(iterator.next());
-                if (sparkPortPairScheduleList.size() == SPARK_PORT_PAIR_GROUP) {
-                    sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
+                DeltaPortPairSchedule deltaPortPairSchedule = iterator.next();
+                String key = deltaPortPairSchedule.getVesselName() + KEY_DELIMITER + deltaPortPairSchedule.getLloydsNumber()
+                        + KEY_DELIMITER + deltaPortPairSchedule.getVoyageNumber() + KEY_DELIMITER + deltaPortPairSchedule.getServiceName();
+                count = groupScheduleToMap(deltaPortPairSchedule, key, count, listMap);
+                if (count == SPARK_PORT_PAIR_GROUP) {
+                    addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
                     sparkPortPairScheduleList = new ArrayList<>();
+                    listMap = new HashMap<>();
+                    count = 0;
                 }
             }
-            if (!sparkPortPairScheduleList.isEmpty()) {
-                sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
+            if (count != 0) {
+                addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
+                writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
             }
-            writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
         }
 
     }
@@ -330,7 +347,7 @@ public class ExportService implements Serializable {
         return null;
     }
 
-    private void writeToS3(String bucketName, String transformerOutputFileName, List<List<DeltaPortPairSchedule>> sparkPortPairScheduleGroupList) throws Exception {
+    private void writeToS3(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) throws Exception {
         log.info("Output File: " + transformerOutputFileName);
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
@@ -338,7 +355,7 @@ public class ExportService implements Serializable {
     }
 
     private void writeToS3AndSendSQSMessage(String transformerBucketName,
-                                            List<List<DeltaPortPairSchedule>> sparkPortPairScheduleGroupList,
+                                            List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
                                             ScheduleExportSummary scheduleExportSummary,
                                             String targetBucket,
                                             String targetFileName) {
@@ -359,5 +376,45 @@ public class ExportService implements Serializable {
         String outputFileName = targetFileName + UUID.randomUUID().toString() + ".json";
         s3WorkspaceService.copyObject(sourceBucket, sourceFileName, targetBucket, outputFileName);
         log.info("File Written to Outbound");
+    }
+
+    private int groupScheduleToMap(DeltaPortPairSchedule deltaPortPairSchedule,
+                                   String key,
+                                   int count,
+                                   Map<String, List<DeltaPortPairSchedule>> listMap) {
+        if (listMap.containsKey(key)) {
+            List<DeltaPortPairSchedule> deltaPortPairScheduleList = listMap.get(key);
+            deltaPortPairScheduleList.add(deltaPortPairSchedule);
+            listMap.put(key, deltaPortPairScheduleList);
+        } else {
+            listMap.put(key, Lists.newArrayList(deltaPortPairSchedule));
+        }
+        count++;
+        return count;
+    }
+
+    private void addToScheduleGroupList(Map<String, List<DeltaPortPairSchedule>> listMap,
+                                        List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList,
+                                        List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) {
+        Set<String> keys = listMap.keySet();
+        for (String uniqueKey : keys) {
+            sparkPortPairScheduleList.add(listMap.get(uniqueKey));
+        }
+        sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
+    }
+
+    private JavaRDD<DeltaPortPairSchedule> groupSchedulesByKey(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD) {
+        return sparkPortPairScheduleJavaRDD.mapToPair(deltaPortPairSchedule -> {
+            String key = deltaPortPairSchedule.getVesselName() + KEY_DELIMITER + deltaPortPairSchedule.getLloydsNumber()
+                    + KEY_DELIMITER + deltaPortPairSchedule.getVoyageNumber() + KEY_DELIMITER + deltaPortPairSchedule.getServiceName();
+            return new Tuple2<>(key, deltaPortPairSchedule);
+        }).groupByKey().mapPartitions(row -> {
+            List<DeltaPortPairSchedule> deltaPortPairScheduleList = new ArrayList<>();
+            while (row.hasNext()) {
+                deltaPortPairScheduleList.addAll(Lists.newArrayList(row.next()._2));
+            }
+            Collections.sort(deltaPortPairScheduleList, Comparator.comparing(DeltaPortPairSchedule::getVesselName));
+            return deltaPortPairScheduleList.iterator();
+        });
     }
 }

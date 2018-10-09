@@ -36,7 +36,7 @@ public class Audit {
     private OffsetDateTime createdDateUtc;
 
     private String lastModifiedBy;
-
+    
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime lastModifiedDateUtc;

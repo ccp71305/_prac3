@@ -41,6 +41,7 @@
         <xs:restriction base="xs:string">
             <xs:enumeration value="PerContainer"/>
             <xs:enumeration value="PerDocument"/>
+            <xs:enumeration value="PerTon"/>
         </xs:restriction>
     </xs:simpleType>
 

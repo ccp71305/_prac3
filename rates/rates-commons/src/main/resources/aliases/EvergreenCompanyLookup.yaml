@@ -1,0 +1,10 @@
+# search by inclusion
+
+companyNameToId:
+  inttra: 1000
+  crane: 825598       # Crane Worldwide (825598)
+  jas: 834286         # Jas Forwarding (834286)
+  savino: 847271      # Savino del Bene (847271)
+  kerry: 842081       # Kerry Logistics (842081)
+  hillebrand: 803506 # JF Hillebrand (803506)
+  rim: 970304         # Rim Logistics (970304)

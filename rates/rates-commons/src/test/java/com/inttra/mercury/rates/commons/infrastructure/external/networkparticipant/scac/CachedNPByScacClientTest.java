@@ -4,7 +4,9 @@ import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -15,8 +17,8 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Collections;
-import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
@@ -41,23 +43,25 @@ public class CachedNPByScacClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidNetworkParticipant() {
         // given
         final NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
-        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(Optional.of(networkParticipant));
+        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(networkParticipant);
 
         // when
-        final Optional<NetworkParticipant> npOpt = cachedNPClient.getNetworkParticipantByScac("SCAC");
+        final NetworkParticipant participantByScac = cachedNPClient.getNetworkParticipantByScac("SCAC");
 
         // then
-        Assertions.assertThat(npOpt).isPresent().hasValue(networkParticipant);
+        Assertions.assertThat(participantByScac).isEqualTo(networkParticipant);
     }
 
     @Test
+    @SneakyThrows
     public void shouldUseCachedValuesForNextCalls() {
         // given
         final NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
-        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(Optional.of(networkParticipant));
+        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(networkParticipant);
 
         //when//then
         cachedNPClient.getNetworkParticipantByScac("SCAC");
@@ -67,14 +71,14 @@ public class CachedNPByScacClientTest {
     }
 
     @Test
-    public void shouldReturnEmptyNetworkParticipant() {
-        given(npClient.getNetworkParticipantByScac(any(String.class))).willReturn(Optional.empty());
+    @SneakyThrows
+    public void shouldThrowOnEmptyNetworkParticipant() {
+        given(npClient.getNetworkParticipantByScac(any(String.class)))
+                .willThrow(NetworkParticipantNotFoundException.class);
 
         // when
-        final Optional<NetworkParticipant> npOpt = npClient.getNetworkParticipantByScac("SCAC");
-
-        // then
-        Assertions.assertThat(npOpt).isNotPresent();
+        assertThatThrownBy(() -> npClient.getNetworkParticipantByScac("SCAC"))
+                .isInstanceOf(NetworkParticipantNotFoundException.class);
     }
 
     private NetworkParticipant createNetworkParticipant(String scac) {

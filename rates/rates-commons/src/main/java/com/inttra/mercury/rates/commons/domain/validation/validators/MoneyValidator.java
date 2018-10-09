@@ -18,10 +18,6 @@ public class MoneyValidator implements Validator<Money, Void> {
             return Result.failure("Cost cannot be empty");
         }
 
-        if (value.getAmount() < 0) {
-            return Result.failure("Cost cannot be negative");
-        }
-
         if (isBlank(value.getCurrency())) {
             return Result.failure("Currency cannot be blank");
         }

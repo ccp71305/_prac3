@@ -106,9 +106,13 @@ public class BookingService {
         	return null;
         }
     }
-    
+
+    public List<Booking> getBookings(String carrierId, String carrierReferenceNumber) {
+    	return bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+    }
+
     public List<Booking> getBookings(InttraPrincipal actor, String carrierId, String carrierReferenceNumber) {
-    	List<Booking> bookings = bookingLocator.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
+    	List<Booking> bookings = getBookings(carrierId, carrierReferenceNumber);
     	if (bookings != null) {
     		return bookings.stream().filter(x -> x.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))).collect(Collectors.toList());
     	}
@@ -530,24 +534,15 @@ public class BookingService {
     }
 
     public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {
-        Geography placeOfReceipt = null;
         String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
-        String bookerId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse("");
-
         try{
-            if (enrichedAttributes.getTransactionLocationInfoList() != null && !enrichedAttributes.getTransactionLocationInfoList().isEmpty()) {
-                placeOfReceipt = enrichedAttributes.getTransactionLocationInfoList().stream().filter(Objects::nonNull)
-                    .filter(locationAdditionalInfo -> LocationType.PlaceOfReceipt.equals(locationAdditionalInfo.getLocationType()))
-                    .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
-            }
-
             String rrCarrierReferenceNumber;
             boolean rrNumberAlreadyExists;
             int attempt = 0;
             do{
                 attempt++;
                 rrNumberAlreadyExists = false; // initiate to false;
-                rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(carrierId, bookerId, placeOfReceipt);
+                rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(enrichedAttributes);
                 log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
 
                 // check if this carrierReferenceNumber is been used before.

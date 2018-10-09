@@ -2,13 +2,13 @@ package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingRequestStateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -34,7 +34,7 @@ public class LocationEnrichmentTest {
       String locationIdentifierValue = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
       String locationIdentifierWithOutDetails = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
       BookingRequestContract contract = new BookingRequestContract();
-      contract.setBookingState(BookingRequestStateType.BookingRequest);
+      contract.setBookingState(BookingState.REQUEST);
 
       Location locationWithDetails = new Location();
       locationWithDetails.setIdentifierValue(locationIdentifierValue);
@@ -135,7 +135,7 @@ public class LocationEnrichmentTest {
       String endLocationIdentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
 
       BookingRequestContract contract = new BookingRequestContract();
-      contract.setBookingState(BookingRequestStateType.BookingRequest);
+      contract.setBookingState(BookingState.REQUEST);
 
       Location startLocation = getNamedLocation(startLocationIdentifier, LocationType.PlaceOfLoad);
       Location endLocation = getNamedLocation(endLocationIdentifier, LocationType.PlaceOfDelivery);
@@ -210,7 +210,7 @@ public class LocationEnrichmentTest {
       int locationId = 99999;
 
       BookingRequestContract contract = new BookingRequestContract();
-      contract.setBookingState(BookingRequestStateType.BookingRequest);
+      contract.setBookingState(BookingState.REQUEST);
 
 
       Location paymentLocation = new Location();

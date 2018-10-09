@@ -4,6 +4,7 @@ import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
+import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
 import org.junit.Rule;
@@ -14,8 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Collections;
-import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
@@ -40,23 +41,25 @@ public class CachedGeographyClientTest {
     }
 
     @Test
+    @SneakyThrows
     public void shouldReturnValidGeography() {
         // given
         final Geography geography = createGeography(1, "USNYC");
-        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(Optional.of(geography));
+        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(geography);
 
         // when
-        final Optional<Geography> geographyOpt = cachedGeographyClient.getByUnlocCode("USNYC");
+        final Geography geographyResult = cachedGeographyClient.getByUnlocCode("USNYC");
 
         // then
-        Assertions.assertThat(geographyOpt).isPresent().hasValue(geography);
+        Assertions.assertThat(geographyResult).isEqualTo(geography);
     }
 
     @Test
+    @SneakyThrows
     public void shouldUseCachedValuesForNextCalls() {
         // given
         final Geography geography = createGeography(1, "USNYC");
-        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(Optional.of(geography));
+        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(geography);
 
         //when//then
         cachedGeographyClient.getByUnlocCode("USNYC");
@@ -66,14 +69,14 @@ public class CachedGeographyClientTest {
     }
 
     @Test
-    public void shouldReturnEmptyGeography() {
-        given(geographyClient.getByUnlocCode(any(String.class))).willReturn(Optional.empty());
+    @SneakyThrows
+    public void shouldNotReturnEmptyGeographyButThrowException() {
+        given(geographyClient.getByUnlocCode(any(String.class)))
+                .willThrow(GeographyNotFoundException.class);
 
-        // when
-        final Optional<Geography> geographyOpt = geographyClient.getByUnlocCode("USNYC");
-
-        // then
-        Assertions.assertThat(geographyOpt).isNotPresent();
+        // when/then
+        assertThatThrownBy(() -> cachedGeographyClient.getByUnlocCode("USNYC"))
+                .isInstanceOf(GeographyNotFoundException.class);
     }
 
     private Geography createGeography(int id, String unlocCode) {

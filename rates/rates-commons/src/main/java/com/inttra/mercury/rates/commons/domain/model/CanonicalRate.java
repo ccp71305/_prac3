@@ -52,6 +52,7 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private String containerType;
     private String containerTypeDescription;
+    private String containerDisplayCategory;
 
     private int serviceId;
 
@@ -76,11 +77,11 @@ public class CanonicalRate implements RateOwnerSpecific {
 
     private List<CanonicalCharge> charges;
 
-    private Boolean isTransshipmentAllowed;
+    @Builder.Default
+    private Boolean dangerousGoodsIndicator = false;
 
-    private Boolean dangerousGoodsIndicator;
-
-    private Boolean reeferDryUseIndicator;
+    @Builder.Default
+    private Boolean reeferDryUseIndicator = false;
 
     private String calculationType;
 
@@ -129,6 +130,7 @@ public class CanonicalRate implements RateOwnerSpecific {
         origin = CanonicalLocation.fromGeography(validData.getOrigin());
         destination = CanonicalLocation.fromGeography(validData.getDestination());
         containerTypeDescription = validData.getContainerType().getShortDescription();
+        containerDisplayCategory = validData.getContainerType().getDisplayCategory();
         moveTypeDescription = validData.getMoveType().getDescription();
     }
 

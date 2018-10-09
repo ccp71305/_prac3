@@ -81,14 +81,16 @@ class RateOverridingOverlapUpdateBBTest {
                   "effectiveUntil": "2018-10-15",
                   "containerType": "22G0",
                   "containerTypeDescription": "20 Standard Dry (22G0)",
+                  "containerDisplayCategory":"General Purpose",
                   "serviceId": 0,
                   "serviceName": "TA1",
+                  "tradeLane":"EU-NA",
                   "moveType": "PORT_TO_PORT",
                   "moveTypeDescription":"Port To Port",
                   "transitTimeInDays": 21,
                   "transshipments": [],
                   "totalRate": {
-                    "amount": 1784.9709016,
+                    "amount": 1784.9709015771737,
                     "currency": "USD"
                   },
                   "charges": [
@@ -99,7 +101,7 @@ class RateOverridingOverlapUpdateBBTest {
                         "amount": 1200.0,
                         "currency": "USD"
                       },
-                      "rateBasis":"CONTAINER",
+                      "rateBasis":"PER_CONTAINER",
                       "fxRate": 1.0,
                       "baseCurrencyCost": {
                         "amount": 1200.0,
@@ -115,10 +117,10 @@ class RateOverridingOverlapUpdateBBTest {
                         "amount": 500.0,
                         "currency": "EUR"
                       },
-                      "rateBasis":"CONTAINER",
-                      "fxRate": 1.1699418032,
+                      "rateBasis":"PER_CONTAINER",
+                      "fxRate": 1.1699418031543471,
                       "baseCurrencyCost": {
-                        "amount": 584.9709015999999,
+                        "amount": 584.9709015771735,
                         "currency": "USD"
                       },
                       "applicable": true,

@@ -160,6 +160,38 @@ public class NetworkParticipantResource {
                 globalParentId, false);
     }
 
+    /**
+     * Returns All companies related to the the logged-in participant
+     *
+     * @param securityContext
+     * @return list of matching participants
+     */
+    @GET
+    @Timed
+    @Path("/all")
+    public List<NetworkParticipant> getParticipantsFullTree(@Context SecurityContext securityContext) {
+        final User user = (User) securityContext.getUserPrincipal();
+        final Integer inttraCompanyId = Optional.ofNullable(user)
+                .map(User::getCompanyId)
+                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+
+        Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
+        final NetworkParticipant networkParticipant = participantOptional.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+        final int globalParentId = NetworkParticipantService.getGlobalParentId(networkParticipant);
+
+        List<NetworkParticipant> allRelatedParticipants = networkParticipantService.searchNetworkParticipant(null, null, null, null, null, null, null,
+                globalParentId, false);
+
+        if (globalParentId != 0) {
+            Optional<NetworkParticipant> globalParent = networkParticipantService.getNetworkParticipantById(globalParentId);
+            if (globalParent.isPresent()) {
+                allRelatedParticipants.add(globalParent.get());
+            }
+        }
+
+        return allRelatedParticipants;
+    }
+
     @GET
     @Timed
     @Path("/entitlements")

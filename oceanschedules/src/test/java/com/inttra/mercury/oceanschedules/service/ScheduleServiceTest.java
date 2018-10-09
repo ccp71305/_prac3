@@ -22,6 +22,8 @@ import java.util.Map;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MultivaluedMap;
+
+import io.searchbox.client.JestClient;
 import mockit.Deencapsulation;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -78,6 +80,9 @@ public class ScheduleServiceTest {
     @Mocked
     private S3Service s3Service;
 
+    @Mocked
+    private JestClient jestClient;
+
     public ScheduleServiceTest() throws IOException {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -86,7 +91,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
         networkParticipantClient = new NetworkParticipantClient(restExchangeService, serviceLocator);
-        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, s3Service, scheduleServiceMockUp.getConfig());
+        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, s3Service, scheduleServiceMockUp.getConfig(), jestClient);
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);

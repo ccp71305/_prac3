@@ -4,13 +4,13 @@ import lombok.Getter;
 
 @Getter
 public enum ChargeRateBasis {
-    CONTAINER("Per Container"),
-    DOCUMENT("Per Document");
+    PER_CONTAINER("Per Container"),
+    PER_DOCUMENT("Per Document"),
+    PER_TON("Per Ton");
 
     private final String description;
 
     ChargeRateBasis(String description) {
         this.description = description;
     }
-
 }

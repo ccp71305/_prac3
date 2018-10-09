@@ -1,16 +1,6 @@
 package com.inttra.mercury.booking.dynamodb;
 
 import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
-import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -30,11 +20,23 @@ import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
+import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.util.UniqueId;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.CollectionSupport;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -62,7 +64,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class,
-            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class);
+            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class);
 
         for (Class<?> table : tables) {
 

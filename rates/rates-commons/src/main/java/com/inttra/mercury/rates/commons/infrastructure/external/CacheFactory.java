@@ -16,6 +16,33 @@ import java.util.function.Function;
 
 @Slf4j
 public class CacheFactory {
+    public static <K, V> LoadingCache<K, V> create(CacheMetrics metrics,
+                                                   CachingConfig cachingConfig,
+                                                   CacheLoader<K, V> cacheLoader) {
+        LoadingCache<K, V> cache = CacheBuilder.newBuilder()
+                .maximumSize(cachingConfig.getCacheMaxSize())
+                .expireAfterWrite(cachingConfig.getInvalidationTimeInSeconds(), TimeUnit.SECONDS)
+                .removalListener(new Listener<K, V>(cachingConfig))
+                .recordStats()
+                .build(cacheLoader);
+        metrics.meter(cachingConfig.getName(), cache);
+        return cache;
+    }
+
+    private static final class Listener<K, V> implements RemovalListener<K, V> {
+        private final CachingConfig cachingConfig;
+
+        Listener(CachingConfig cachingConfig) {
+            this.cachingConfig = cachingConfig;
+        }
+
+        @Override
+        public void onRemoval(RemovalNotification<K, V> notification) {
+            log.debug("Cache " + cachingConfig.getName() + " expired: "
+                    + notification.getCause() + " " + notification.getKey());
+        }
+    }
+
     public static <K, V> LoadingCache<K, Optional<V>> create(CacheMetrics metrics,
                                                              CachingConfig cachingConfig,
                                                              Function<K, Optional<V>> loader) {

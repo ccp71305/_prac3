@@ -1,10 +1,9 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
 import com.inttra.mercury.rates.commons.infrastructure.external.country.Country;
-
-import java.util.Optional;
+import com.inttra.mercury.rates.commons.infrastructure.external.country.CountryNotFoundException;
 
 public interface CountryClient {
 
-    Optional<Country> getByCountryId(Integer countryId);
+    Country getByCountryId(Integer countryId) throws CountryNotFoundException;
 }

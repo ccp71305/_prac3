@@ -1,5 +1,7 @@
 package com.inttra.mercury.rates.commons.domain.model;
 
+import lombok.Getter;
+
 /**
  * ISO 4217 codes and their descriptions.
  * Source: https://www.xe.com/iso4217.php#J
@@ -172,6 +174,7 @@ public enum Currency {
     GGP("Guernsey Pound"),
     ZMW("Zambian Kwacha");
 
+    @Getter
     private final String description;
 
     Currency(String description) {

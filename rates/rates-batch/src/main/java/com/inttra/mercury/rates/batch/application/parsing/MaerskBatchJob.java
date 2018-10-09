@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.validation.Result;
 
 @Singleton
 public class MaerskBatchJob implements BatchJob {
@@ -30,12 +31,14 @@ public class MaerskBatchJob implements BatchJob {
         String content = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
 
         try (CsvReader csvReader = new CsvReader(content)) {
-            spy.obtainDebugData("Resolving rates from file");
-
             while (csvReader.hasNext()) {
                 UnresolvedRate unresolvedRate = csvReader.next();
-                CanonicalRate canonicalRate = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);
-                postParsingRateHandler.handle(canonicalRate, spy, fileStorageItem);
+                Result<CanonicalRate> canonicalRateOrError = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);
+                if (canonicalRateOrError.isSuccess()) {
+                    postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem);
+                } else {
+                    spy.obtainErrorData("Error during mapping to canonical rate. " + canonicalRateOrError.getErrorsJoined());
+                }
             }
         } catch (Exception ex) {
             spy.obtainErrorData("Error during processing", ex);

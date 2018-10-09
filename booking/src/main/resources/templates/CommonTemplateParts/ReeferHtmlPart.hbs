@@ -1,0 +1,52 @@
+{{~#if nonActiveReefer }}
+            <br/>
+            <strong>REEFER SETTINGS</strong><br/>
+            <span class="data_nopad">
+            Non-Operating Reefer Requested<br/>
+            </span>
+{{~else if temperature }}
+            <br/>
+            <strong>REEFER SETTINGS</strong><br/>
+            <span class="data_nopad">
+            {{~#if temperature.value }}
+               Temperature:  {{ temperature.value }} {{ temperature.type.description }}<br/>
+            {{~/if ~}}
+            {{~#if reeferHandling.humidity }}
+               Relative Humidity:  {{#each atmosphere}}{{#equals 'HUMIDITY' gasType }}{{ settingValue }} {{ atmosphereSettingType.description }}{{/equals }}{{/each }}<br/>
+            {{~/if ~}}
+            {{~#if airFlow.value }}
+               Air Flow:  {{ formatDouble airFlow.value }} {{ airFlow.type.description }}<br/>
+            {{~/if ~}}
+            {{~#if reeferHandling.ventOpened }}
+               Vent Setting:  {{#if reeferHandling.ventOpened }}Open{{/if}}<br/>
+            {{~/if ~}}
+
+            {{~#xif 'or' reeferHandling.genSetRequired reeferHandling.humidity }}
+               <br/>
+               {{~#if reeferHandling.genSetRequired }}
+               GenSet Requested<br/>
+               {{~/if ~}}
+               {{~#if reeferHandling.humidity }}
+               Dehumidification Requested<br/>
+               {{~/if ~}}
+            {{~/xif ~}}
+
+            {{~#if reeferHandling.equipmentControlledAtmosphere }}
+               Controlled Atmosphere Requested
+               {{~#each atmosphere}}
+               {{~#equals 'OXYGEN' gasType }}
+               Oxygen Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}<br/>
+               {{~else equals 'NITROGEN' gasType }}
+               Nitrogen Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}<br/>
+               {{~else equals 'CARBON_DIOXIDE' gasType }}
+               Carbon Dioxide Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}<br/>
+               {{~/equals ~}}
+               {{~/each ~}}
+            {{~/if~}}
+
+            {{~#if reeferHandling.comments }}
+               <br/>
+               Temperature Control Instructions: {{ reeferHandling.comments }}<br/>
+            {{/if }}
+            </span>
+{{~/if ~}}

@@ -1,10 +1,9 @@
 package com.inttra.mercury.rates.commons.infrastructure;
 
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
-
-import java.util.Optional;
+import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 public interface NetworkParticipantByScacClient {
 
-    Optional<NetworkParticipant> getNetworkParticipantByScac(String scac);
+    NetworkParticipant getNetworkParticipantByScac(String scac) throws NetworkParticipantNotFoundException;
 }

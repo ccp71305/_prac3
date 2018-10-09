@@ -6,6 +6,7 @@ import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import io.dropwizard.setup.Environment;
@@ -25,6 +26,8 @@ public class OceanschedulesModule  extends AbstractModule {
 
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
+
+        install(new JestModule(configuration.getElasticSearchConfig()));
 
         this.configuration.getServiceDiscovery().getInttraResources()
                 .forEach(serviceDiscoveryConfig -> {

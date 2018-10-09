@@ -74,6 +74,10 @@ serviceDefinitions:
 - name: reference-data-service
   uri: http://localhost:100002 # to be overridden
 
+currencyLayerConfig:
+  uri: https://localhost:133756 # to be overridden
+  accessKey: thisisanultrasecretkeyguarditwithyourlife
+
 dynamoDbOptions:
   tablesPrefix: test_
   serviceEndpoint: http://localhost:100005 # to be overridden

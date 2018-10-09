@@ -18,7 +18,7 @@ class EvergreenRatesIngestionBBTest {
     val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
 
     @Test
-    fun `should ingest maersk csv correctly`() {
+    fun `should ingest evergreen xml correctly`() {
         //given
         val fileName = "FORWARDING_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createRates()
@@ -69,14 +69,16 @@ class EvergreenRatesIngestionBBTest {
                         "effectiveUntil": "2018-12-31",
                         "containerType": "22G0",
                         "containerTypeDescription": "20 Standard Dry (22G0)",
+                        "containerDisplayCategory":"General Purpose",
                         "serviceId": 0,
                         "serviceName": "TA1",
+                        "tradeLane":"EU-NA",
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,
                         "transshipments": [],
                         "totalRate": {
-                            "amount": 2374.381377024,
+                            "amount": 2374.381377009391,
                             "currency": "USD"
                         },
                         "charges": [
@@ -87,7 +89,7 @@ class EvergreenRatesIngestionBBTest {
                                     "amount": 2000.0,
                                     "currency": "USD"
                                 },
-                                "rateBasis": "CONTAINER",
+                                "rateBasis": "PER_CONTAINER",
                                 "fxRate": 1.0,
                                 "baseCurrencyCost": {
                                     "amount": 2000.0,
@@ -103,10 +105,10 @@ class EvergreenRatesIngestionBBTest {
                                     "amount": 320.0,
                                     "currency": "EUR"
                                 },
-                                "rateBasis": "CONTAINER",
-                                "fxRate": 1.1699418032,
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.1699418031543471,
                                 "baseCurrencyCost": {
-                                    "amount": 374.381377024,
+                                    "amount": 374.3813770093911,
                                     "currency": "USD"
                                 },
                                 "included": false,

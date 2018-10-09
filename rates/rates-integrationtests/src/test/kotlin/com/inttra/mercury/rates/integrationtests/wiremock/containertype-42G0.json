@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/containertype?typeCode=42G0",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 831,
+        "typeCode": "42G0",
+        "groupCode": "42GP",
+        "typeCategory": "Not Controlled",
+        "description": "Unventilated general purpose container - Openings at one or both ends",
+        "shortDescription": "40 Standard Dry (42G0)",
+        "oogFlag": false,
+        "listHeight": "8ft 6in",
+        "height": 8.5,
+        "listLength": "40ft",
+        "length": 40,
+        "listWidth": "8ft",
+        "width": 8,
+        "spareIndicator": false,
+        "nonStandardType": "9",
+        "displayFlag": true,
+        "displayCategory": "General Purpose",
+        "statusCode": "active",
+        "teu": 2,
+        "lastModifiedDateUtc": "2018-03-23 12:00:00",
+        "lastModifiedBy": "Admin"
+      }
+    ]
+  }
+}

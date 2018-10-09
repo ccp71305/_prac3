@@ -63,12 +63,14 @@ class SearchApiBBTest {
               "effectiveUntil": "2018-03-28",
               "containerType": "22G0",
               "containerTypeDescription":"20 Standard Dry (22G0)",
+              "containerDisplayCategory":"General Purpose",
               "serviceId": 0,
               "serviceName": "string",
+              "tradeLane":"string",
               "moveType": "PORT_TO_PORT",
               "moveTypeDescription":"Port To Port",
               "totalRate": {
-                "amount": 1169.9418031999999,
+                "amount": 1169.941803154347,
                 "currency": "USD"
               },
               "charges": [
@@ -79,10 +81,10 @@ class SearchApiBBTest {
                     "amount": 1000.0,
                     "currency": "EUR"
                   },
-                  "rateBasis": "CONTAINER",
-                  "fxRate": 1.1699418032,
+                  "rateBasis": "PER_CONTAINER",
+                  "fxRate": 1.1699418031543471,
                   "baseCurrencyCost": {
-                    "amount": 1169.9418031999999,
+                    "amount": 1169.941803154347,
                     "currency": "USD"
                   },
                   "included": true,

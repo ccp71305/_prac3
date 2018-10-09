@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.inbound.confirmation.validation.LegValidations
 import com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations;
 import com.inttra.mercury.booking.inbound.decline.validation.CommentValidations;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -103,8 +104,9 @@ public class ValidationPlanFactoryTest {
         CommentValidations declineCommentValidations = Mockito.mock(CommentValidations.class);
 		EquipmentValidations equipmentValidations =  Mockito.mock(EquipmentValidations.class);
 		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
     	
-    	OptionalValidations optionalValidations = new OptionalValidations() {
+    	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService) {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
@@ -123,7 +125,7 @@ public class ValidationPlanFactoryTest {
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
     	Assert.assertNotNull(ruleNames);
-    	Assert.assertEquals(ruleNames.size(), 7);
+    	Assert.assertEquals(ruleNames.size(), 8);
     	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
     	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
     	Assert.assertTrue(ruleNames.contains("cargoWeightRequired"));
@@ -131,6 +133,7 @@ public class ValidationPlanFactoryTest {
     	Assert.assertTrue(ruleNames.contains("emptyPositioningDateRequiredWithShipFrom"));
     	Assert.assertTrue(ruleNames.contains("fullPickUpDateTimeRequiredWithShipFrom"));
     	Assert.assertTrue(ruleNames.contains("bookingOfficeRequired"));
+    	Assert.assertTrue(ruleNames.contains("consistentTemperatureSettingsRequired"));
     }
     
     @Test
@@ -148,7 +151,9 @@ public class ValidationPlanFactoryTest {
 				Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations.class);
     	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
-    	OptionalValidations optionalValidations = new OptionalValidations() {
+    	ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+    	
+    	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService) {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());

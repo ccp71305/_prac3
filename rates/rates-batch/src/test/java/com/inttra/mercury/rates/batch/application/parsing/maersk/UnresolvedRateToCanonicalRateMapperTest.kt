@@ -1,16 +1,23 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk
 
 import com.google.inject.Guice
+import com.google.inject.Key
 import com.inttra.mercury.rates.batch.utils.shouldBe
 import com.inttra.mercury.rates.batch.utils.toJson
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
+import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.*
 
 class UnresolvedRateToCanonicalRateMapperTest {
-    private val aliasService = Guice.createInjector(AliasModule()).getInstance(MaerskAliasService::class.java)
-    private val mapper = UnresolvedRateToCanonicalRateMapper(aliasService)
+    private val injector = Guice.createInjector(AliasModule())
+    private val aliasService = injector.getInstance(MaerskAliasService::class.java)
+    private val companyToIdLookup = injector.getInstance(Key.get(CompanyToIdLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val mapper = UnresolvedRateToCanonicalRateMapper(companyToIdLookup, aliasService)
 
     @Test
     fun `should map unresolved rate to canonical rate`() {
@@ -42,7 +49,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
         val rate = mapper.map(unresolvedRate)
 
         //then
-        rate.toJson() shouldBe """
+        assertThat(rate.isSuccess).isTrue()
+        rate.get().toJson() shouldBe """
         {
             "rateOwner": {
                 "name": "INTTRA",
@@ -65,7 +73,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "contractNumber": "7720083",
             "effectiveFrom": "2018-07-20",
             "effectiveUntil": "2018-07-31",
-            "containerType": "22G3",
+            "containerType": "22G0",
             "serviceId": 0,
             "moveType": "PORT_TO_PORT",
             "charges": [{
@@ -75,7 +83,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 704.0,
                     "currency": "NOK"
                 },
-                "rateBasis": "CONTAINER",
+                "rateBasis": "PER_CONTAINER",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": false
@@ -87,11 +95,12 @@ class UnresolvedRateToCanonicalRateMapperTest {
                     "amount": 754.0,
                     "currency": "EUR"
                 },
-                "rateBasis": "DOCUMENT",
+                "rateBasis": "PER_DOCUMENT",
                 "fxRate": 0.0,
                 "applicable": true,
                 "included": true
             }],
+            "dangerousGoodsIndicator":false,
             "reeferDryUseIndicator": false,
             "commodityCategory": "FAK",
             "amountOfTransshipments": 0

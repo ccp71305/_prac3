@@ -16,6 +16,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
@@ -93,18 +94,6 @@ public class MenuResource {
         }
     }
 
-    private String deriveLanguage(@CookieParam("INTTRA_LANGUAGE_ID") String legacyLang, @CookieParam("locale_pref") String newLang) {
-        String lang = "en";
-        if (Strings.isNullOrEmpty(legacyLang)) {
-            if (!Strings.isNullOrEmpty(newLang)) {
-                lang = i18nService.toStandardLang(newLang);
-            }
-        } else {
-            lang = i18nService.toStandardLang(legacyLang);
-        }
-        return lang;
-    }
-
     private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
         try {
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
@@ -144,14 +133,31 @@ public class MenuResource {
     }
 
     private List<Menu> getHeaders(User loggedInUser, Map<String, String> langBundle) {
+        List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
+
+        String displayName = loggedInUser.getFirstName() + " " + loggedInUser.getSurName();
+        Boolean showSwitchCompanyLink = false;
+        Boolean switchedContext = false;
+
+        if (userCompanies != null && userCompanies.size() > 1 && (!loggedInUser.isLegacyUser())) {
+            UserCompany userPrimaryCompany = userCompanies.stream().filter(userCompany -> userCompany.getPreferred()).findFirst().get();
+            if (!loggedInUser.getCompanyId().equals(userPrimaryCompany.getInttraCompanyId())) {
+                displayName = displayName + " (" + loggedInUser.getCompanyName() + ")";
+                switchedContext = true;
+            }
+             showSwitchCompanyLink = true;
+        }
+
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
-                .userName(loggedInUser.getFirstName() + " " + loggedInUser.getSurName())
+                .userName(displayName)
                 .environmentConfig(environmentConfig)
                 .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
                 .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                 .langBundle(langBundle)
+                .showSwitchCompanyLink(showSwitchCompanyLink)
+                .switchedContext(switchedContext)
                 .build();
 
         if (loggedInUser.getAddress() != null) {
@@ -187,5 +193,16 @@ public class MenuResource {
         return "P" + loggedInUser.getId() + "C" + loggedInUser.getCompanyId() + "L" + lang;
     }
 
+    private String deriveLanguage(@CookieParam("INTTRA_LANGUAGE_ID") String legacyLang, @CookieParam("locale_pref") String newLang) {
+        String lang = "en";
+        if (Strings.isNullOrEmpty(newLang)) {
+            if (!Strings.isNullOrEmpty(legacyLang)) {
+                lang = i18nService.toStandardLang(legacyLang);
+            }
+        } else {
+            lang = i18nService.toStandardLang(newLang);
+        }
+        return lang;
+    }
 
 }
