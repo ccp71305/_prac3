@@ -322,7 +322,7 @@ public class DeltaProcessorTest {
      * Test compare routine - compare current to previous port pairs
      */
     @Test
-    public void tesCompareCurrent(@Mocked final SparkConf sparkConf,
+    public void testCompareCurrent(@Mocked final SparkConf sparkConf,
                                   @Mocked final JavaSparkContext javaSparkContext,
                                   @Mocked SparkSession sparkSession,
                                   @Mocked Dataset<Row> dataset) {
@@ -349,15 +349,6 @@ public class DeltaProcessorTest {
 
             sparkSession.sql(anyString);
             result = dataset;
-
-            oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-            result = partitionCount;
-
-            dataset.repartition(partitionCount);
-            result = dataset;
-
-            dataset.write().format("json").save(anyString);
-            result = null;
         }};
 
         Deencapsulation.invoke(deltaProcessor,
@@ -383,7 +374,7 @@ public class DeltaProcessorTest {
         String currentFolder = "current";
         String deltaFolder = "delta";
         String scac = "scac";
-        String processDate = "2018-01-01";
+        String processDate = "2018-01-02";
         int partitionCount = 10;
 
         new Expectations() {{
@@ -410,15 +401,6 @@ public class DeltaProcessorTest {
 
             sparkSession.sql(anyString);
             result = dataset;
-
-            oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-            result = partitionCount;
-
-            dataset.repartition(partitionCount);
-            result = dataset;
-
-            dataset.write().format("json").save(anyString);
-            result = null;
         }};
 
         Deencapsulation.invoke(deltaProcessor,
