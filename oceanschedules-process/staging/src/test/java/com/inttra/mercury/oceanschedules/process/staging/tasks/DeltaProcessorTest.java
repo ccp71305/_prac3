@@ -21,6 +21,8 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 @RunWith(JMockit.class)
 public class DeltaProcessorTest {
@@ -93,6 +95,56 @@ public class DeltaProcessorTest {
 
         assertEquals("scac/2018-01-02", actualResult.get(0));
         assertEquals("scac/2018-01-03", actualResult.get(1));
+    }
+
+    /**
+     * Test valid check if delta is to be calculated
+     */
+    @Test
+    public void testCheckIfDeltaToBeCalculatedValid() {
+        List<String> subFolder = new ArrayList<>();
+        subFolder.add("scac/2018-01-03");
+        subFolder.add("scac/2018-01-01");
+        subFolder.add("scac/2018-01-02");
+
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+            }
+        };
+
+        boolean result = Deencapsulation.invoke(deltaProcessor,
+                "checkIfDeltaToBeCalculated",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                "bucket", "folder", "scac", "2018-01-03");
+
+        assertTrue(result);
+    }
+
+    /**
+     * Test invalid if delta is to be calculated
+     */
+    @Test
+    public void testCheckIfDeltaToBeCalculatedInvalid() {
+        List<String> subFolder = new ArrayList<>();
+        subFolder.add("scac/2018-01-03");
+        subFolder.add("scac/2018-01-01");
+        subFolder.add("scac/2018-01-02");
+
+        new Expectations() {
+            {
+                s3WorkspaceService.listSubFolders(anyString, anyString);
+                result = subFolder;
+            }
+        };
+
+        boolean result = Deencapsulation.invoke(deltaProcessor,
+                "checkIfDeltaToBeCalculated",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                "bucket", "folder", "scac", "2018-01-04");
+
+        assertFalse(result);
     }
 
     /**
@@ -270,7 +322,7 @@ public class DeltaProcessorTest {
      * Test compare routine - compare current to previous port pairs
      */
     @Test
-    public void tesCompareCurrent(@Mocked final SparkConf sparkConf,
+    public void testCompareCurrent(@Mocked final SparkConf sparkConf,
                                   @Mocked final JavaSparkContext javaSparkContext,
                                   @Mocked SparkSession sparkSession,
                                   @Mocked Dataset<Row> dataset) {
@@ -297,15 +349,6 @@ public class DeltaProcessorTest {
 
             sparkSession.sql(anyString);
             result = dataset;
-
-            oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-            result = partitionCount;
-
-            dataset.repartition(partitionCount);
-            result = dataset;
-
-            dataset.write().format("json").save(anyString);
-            result = null;
         }};
 
         Deencapsulation.invoke(deltaProcessor,
@@ -331,7 +374,7 @@ public class DeltaProcessorTest {
         String currentFolder = "current";
         String deltaFolder = "delta";
         String scac = "scac";
-        String processDate = "2018-01-01";
+        String processDate = "2018-01-02";
         int partitionCount = 10;
 
         new Expectations() {{
@@ -358,15 +401,6 @@ public class DeltaProcessorTest {
 
             sparkSession.sql(anyString);
             result = dataset;
-
-            oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-            result = partitionCount;
-
-            dataset.repartition(partitionCount);
-            result = dataset;
-
-            dataset.write().format("json").save(anyString);
-            result = null;
         }};
 
         Deencapsulation.invoke(deltaProcessor,

@@ -7,6 +7,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/oceanschedules/process-maintenance/loader/start
   - name: os-outbound-process
     uri: https://api-beta.inttra.com/oceanschedules/process-maintenance/outbound/start
+  - name: message-register
+    uri: https://api-beta.inttra.com/network/utility/message-register
 
 awsConfig:
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_os_staging

@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 
@@ -40,6 +41,7 @@ public class OceanScheduleStagingProcessorTask {
     private final DeltaProcessor deltaProcessor;
     private final EventLogger eventLogger;
     private final ExceptionEventHandler exceptionEventHandler;
+    private final MessageRegisterService messageRegisterService;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
     private final static String CONTEXT_CODE = "contextCode";
@@ -54,13 +56,15 @@ public class OceanScheduleStagingProcessorTask {
                                              StagedPortPairProcessor stagedPortPairProcessor,
                                              EventLogger eventLogger,
                                              ExceptionEventHandler exceptionEventHandler,
-                                             DeltaProcessor deltaProcessor) {
+                                             DeltaProcessor deltaProcessor,
+                                             MessageRegisterService messageRegisterService) {
         this.osMaintenanceService = osMaintenanceService;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
         this.exceptionEventHandler = exceptionEventHandler;
         this.deltaProcessor = deltaProcessor;
+        this.messageRegisterService = messageRegisterService;
     }
 
     public void process(List<Message> messages) {
@@ -85,16 +89,21 @@ public class OceanScheduleStagingProcessorTask {
                 projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
                 String messageId = getMessageId(metaData);
                 scac = getScac(projections, messageId);
-                MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
-                initialMetaData = buildInitialMetaData(rootWorkflowId, projections);
-                publishStartWorkflowEvent(initialMetaData, sqsMessage, workflowResult);
-                startRunEvent = publishStartRunEvent(initialMetaData, sqsMessage, runId);
-                log.info("Published Start Event");
                 String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
-                stagedPortPairProcessor.process(scac, processDate);
-                deltaProcessor.process(scac, processDate);
-                sendOsLoaderMessage(scac, initialMetaData);
-                sendOsOutboundMessage(scac, initialMetaData);
+                MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
+                log.info("Processing Message: {}", metaData.toString());
+                if (canProcess(scac)) {
+                    initialMetaData = buildInitialMetaData(rootWorkflowId, projections);
+                    publishStartWorkflowEvent(initialMetaData, sqsMessage, workflowResult);
+                    startRunEvent = publishStartRunEvent(initialMetaData, sqsMessage, runId);
+                    log.info("Published Start Event");
+                    stagedPortPairProcessor.process(scac, processDate);
+                    deltaProcessor.process(scac, processDate);
+                    sendOsLoaderMessage(scac, initialMetaData);
+                    sendOsOutboundMessage(scac, initialMetaData);
+                } else {
+                    log.info("Another process is already processing SCAC Code {}. Ignoring this SQS message", scac);
+                }
                 result = true;
             } catch (Exception ex) {
                 log.error("Failure due to exception: ", ex);
@@ -104,6 +113,7 @@ public class OceanScheduleStagingProcessorTask {
                     publishCloseRunEvent(initialMetaData, sqsMessage, startRunEvent, result, scac);
                     log.info("Published Close Event");
                 }
+                MDC.put(MDC_TAG.ID.getValue(), "");
             }
         }
     }
@@ -205,4 +215,12 @@ public class OceanScheduleStagingProcessorTask {
         );
     }
 
+    private String buildMessageKey(String scac) {
+        return STAGING + "-" + scac;
+    }
+
+    private boolean canProcess(String scac) {
+        String messageKey = buildMessageKey(scac);
+        return messageRegisterService.blockMessage(messageKey);
+    }
 }
