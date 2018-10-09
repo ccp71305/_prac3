@@ -30,6 +30,7 @@ public class TemplateServiceTest {
 		User createdBy = TestSupport.genRandomUser(999997);
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String data = TestSupport.genRandomString("DATA_");
+		String formatVersion = TestSupport.genRandomString("FORMAT_VERSION_");
 		OffsetDateTime now = OffsetDateTime.now();
 
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
@@ -42,7 +43,7 @@ public class TemplateServiceTest {
 
 		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
-		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
+		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, formatVersion, now);
 
 		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 		
@@ -57,6 +58,7 @@ public class TemplateServiceTest {
 		User createdBy = TestSupport.genRandomUser(999997);
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String data = TestSupport.genRandomString("DATA_");
+		String formatVersion = TestSupport.genRandomString("FORMAT_VERSION_");
 		OffsetDateTime now = OffsetDateTime.now();
 
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
@@ -71,7 +73,7 @@ public class TemplateServiceTest {
 
 		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
-		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
+		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, formatVersion, now);
 
 		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
@@ -109,6 +111,7 @@ public class TemplateServiceTest {
 		User createdBy = TestSupport.genRandomUser(999997);
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String data = TestSupport.genRandomString("DATA_");
+		String formatVersion = TestSupport.genRandomString("FORMAT_VERSION_");
 		OffsetDateTime now = OffsetDateTime.now();
 
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
@@ -125,7 +128,7 @@ public class TemplateServiceTest {
 
 		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
-		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, now);
+		templateService.saveTemplate(createdBy, name, data, carrierId, portOfDischargeLocationCode, formatVersion, now);
 
 		Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId)));
 
@@ -167,12 +170,13 @@ public class TemplateServiceTest {
 		OffsetDateTime createdDateUtc = OffsetDateTime.parse("2018-08-29T02:00:00Z");
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String oldData = TestSupport.genRandomString("DATA_");
+		String oldFormatVersion = "0";
 
-		Template oldTemplate = new Template(createdBy, createdDateUtc, name, oldData);
+		Template oldTemplate = new Template(createdBy, createdDateUtc, name, oldData, oldFormatVersion);
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
 		Mockito.when(templateDao.findByCompanyIdAndName(Mockito.eq(createdBy.getCompanyId()), Mockito.eq(name))).thenReturn(Optional.of(oldTemplate));
 
-		TemplateSummary oldTemplateSummary = new TemplateSummary(createdBy, createdDateUtc, name);
+		TemplateSummary oldTemplateSummary = new TemplateSummary(createdBy, createdDateUtc, name, oldFormatVersion);
 		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
 		Mockito.when(templateSummaryDao.findByCompanyIdAndName(Mockito.eq(createdBy.getCompanyId()), Mockito.eq(name))).thenReturn(Optional.of(oldTemplateSummary));
 		
@@ -186,11 +190,12 @@ public class TemplateServiceTest {
 
 		User lastModifiedBy = TestSupport.genRandomUser(999997);
 		String newData = TestSupport.genRandomString("DATA_");
+		String newFormatVersion = "1";
 		OffsetDateTime now = OffsetDateTime.now();
 
 		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
-		templateService.saveTemplate(lastModifiedBy, name, newData, carrierId, portOfDischargeLocationCode, now);
+		templateService.saveTemplate(lastModifiedBy, name, newData, carrierId, portOfDischargeLocationCode, newFormatVersion, now);
 		
 		Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq(String.valueOf(carrierId)));
 
@@ -202,6 +207,7 @@ public class TemplateServiceTest {
 			public boolean matches(Template argument) {
 				return argument.getName().equals(name) &&
 						argument.getData().equals(newData) &&
+						argument.getFormatVersion().equals(newFormatVersion) &&
 						argument.getExpiresOn().equals(Template.calcExpiresOn(now));
 			}
 		}));
@@ -213,7 +219,8 @@ public class TemplateServiceTest {
 				return argument.getName().equals(name) &&
 				argument.getLastModifiedDateUtc().equals(now) &&
 				argument.getLastModifiedByFullName().equals(lastModifiedBy.calcFullName()) &&
-				argument.getExpiresOn().equals(Template.calcExpiresOn(now));
+				argument.getExpiresOn().equals(Template.calcExpiresOn(now)) &&
+				argument.getFormatVersion().equals(newFormatVersion);
 			}
 		}));
 
@@ -255,13 +262,15 @@ public class TemplateServiceTest {
 		String name = TestSupport.genRandomString("TEMPLATE_");
 		String portOfDischargeLocationCode = TestSupport.genRandomString("POD_");
 		String portOfDischargeLocationName = TestSupport.genRandomString("POD_NAME_");
+		String data = TestSupport.genRandomString("DATA_");
+		String formatVersion = TestSupport.genRandomString("FORMAT_VERSION_");
 		OffsetDateTime now = OffsetDateTime.now();
 
 		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
 		Mockito.when(templateDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))
-		.thenReturn(Optional.of(new Template(user, now, name, TestSupport.genRandomString("DATA_"))));
+		.thenReturn(Optional.of(new Template(user, now, name, data, formatVersion)));
 		
-		TemplateSummary templateSummary = new TemplateSummary(user, now, name);
+		TemplateSummary templateSummary = new TemplateSummary(user, now, name, formatVersion);
 		templateSummary.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
 		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
 		Mockito.when(templateSummaryDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))

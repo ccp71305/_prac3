@@ -22,7 +22,8 @@ public class TemplateDaoTest extends AbstractIntegrationTest {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 
-		Template template0 = new Template(user0, now, TestSupport.genRandomString("TEMPLATE_"), TestSupport.genRandomString("DATA_"));
+		Template template0 = new Template(user0, now, TestSupport.genRandomString("TEMPLATE_"), 
+				TestSupport.genRandomString("DATA_"), TestSupport.genRandomString("FORMAT_VERSION_"));
 		templateDao.save(template0);
 
 		Optional<Template> found = templateDao.findByCompanyIdAndName(user0.getCompanyId(), template0.getName());
@@ -48,7 +49,8 @@ public class TemplateDaoTest extends AbstractIntegrationTest {
 
 		OffsetDateTime now = OffsetDateTime.now();
 
-		Template template0 = new Template(user0, now, TestSupport.genRandomString("TEMPLATE_"), TestSupport.genRandomString("DATA_"));
+		Template template0 = new Template(user0, now, TestSupport.genRandomString("TEMPLATE_"), 
+				TestSupport.genRandomString("DATA_"), TestSupport.genRandomString("FORMAT_VERSION_"));
 		templateDao.save(template0);
 
 		Optional<Template> found = templateDao.findByCompanyIdAndName(user0.getCompanyId(), template0.getName());

@@ -37,12 +37,15 @@ public class Template implements DynamoHashAndSortKey<String, String>, Expires {
 	
 	private String data;
 	
-	public Template(User createdBy, OffsetDateTime createdDateUtc, String name, String data) {
+	private String formatVersion;
+	
+	public Template(User createdBy, OffsetDateTime createdDateUtc, String name, String data, String formatVersion) {
 		this.hashKey = String.valueOf(createdBy.getCompanyId());
 		this.sortKey = calcSortKey(name);
 		this.name = name;
 		this.expiresOn = calcExpiresOn(createdDateUtc);
 		this.data = data;
+		this.formatVersion = formatVersion;
 	}
 
 	public static String calcSortKey(String name) {
