@@ -63,7 +63,7 @@
       - itemName: customerService
         itemLabel: ${langBundle['header.label.customer.service.center']}
         itemLinkUrl: https://na8.salesforce.com/home/home.jsp
-  - itemName: profile
+  - itemName: profile<#if switchedContext>Switched</#if>
     itemLabel: ${(userName)!}
     childItems: 
       - itemName: companyName
@@ -76,6 +76,11 @@
       - itemName: myAccount
         itemLabel: ${langBundle['header.label.myAccount']}
         itemLinkUrl: ${environmentConfig.myAccountPortalURL}
+      <#if showSwitchCompanyLink>
+      - itemName: switchCompanyLink
+        itemLabel: Switch Company
+        itemLinkUrl: ${environmentConfig.myAccountPortalURL}/openSwitchCompanyModal=true&redirect_url=ORIGIN_BASE_64
+      </#if>
       - itemName: logout
         itemLabel: ${langBundle['header.label.log.out']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/portal/login?logout=true

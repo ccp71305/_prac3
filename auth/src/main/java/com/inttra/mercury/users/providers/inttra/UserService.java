@@ -677,4 +677,8 @@ public class UserService {
     public void deleteUser(Integer userId) {
         userDao.deleteUser(userId);
     }
+
+    public List<UserCompany> getUserCompanies(int userId) {
+        return userDao.getUserCompanies(userId);
+    }
 }
