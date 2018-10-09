@@ -74,7 +74,7 @@ class MaerskIngestionBBTest {
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
                     "totalRate": {
-                        "amount": 2970.9524219679997,
+                        "amount": 2960.1654600261127,
                         "currency": "USD"
                     },
                     "charges": [{
@@ -133,9 +133,9 @@ class MaerskIngestionBBTest {
                             "currency": "JPY"
                         },
                         "rateBasis": "PER_DOCUMENT",
-                        "fxRate": 0.0090071897,
+                        "fxRate": 0.008774123278415013,
                         "baseCurrencyCost": {
-                            "amount": 27.021569099999997,
+                            "amount": 26.32236983524504,
                             "currency": "USD"
                         },
                         "included": false,
@@ -149,9 +149,9 @@ class MaerskIngestionBBTest {
                             "currency": "JPY"
                         },
                         "rateBasis": "PER_CONTAINER",
-                        "fxRate": 0.0090071897,
+                        "fxRate": 0.008774123278415013,
                         "baseCurrencyCost": {
-                            "amount": 432.34510559999995,
+                            "amount": 421.15791736392066,
                             "currency": "USD"
                         },
                         "included": false,
@@ -165,9 +165,9 @@ class MaerskIngestionBBTest {
                             "currency": "MAD"
                         },
                         "rateBasis": "PER_DOCUMENT",
-                        "fxRate": 0.1058631072,
+                        "fxRate": 0.10605692138604943,
                         "baseCurrencyCost": {
-                            "amount": 32.817563232,
+                            "amount": 32.87764562967532,
                             "currency": "USD"
                         },
                         "included": false,
@@ -197,9 +197,9 @@ class MaerskIngestionBBTest {
                             "currency": "MAD"
                         },
                         "rateBasis": "PER_CONTAINER",
-                        "fxRate": 0.1058631072,
+                        "fxRate": 0.10605692138604943,
                         "baseCurrencyCost": {
-                            "amount": 127.565044176,
+                            "amount": 127.79859027018956,
                             "currency": "USD"
                         },
                         "included": false,
@@ -229,9 +229,9 @@ class MaerskIngestionBBTest {
                             "currency": "MAD"
                         },
                         "rateBasis": "PER_CONTAINER",
-                        "fxRate": 0.1058631072,
+                        "fxRate": 0.10605692138604943,
                         "baseCurrencyCost": {
-                            "amount": 91.042272192,
+                            "amount": 91.2089523920025,
                             "currency": "USD"
                         },
                         "included": false,
@@ -245,9 +245,9 @@ class MaerskIngestionBBTest {
                             "currency": "MAD"
                         },
                         "rateBasis": "PER_TON",
-                        "fxRate": 0.1058631072,
+                        "fxRate": 0.10605692138604943,
                         "baseCurrencyCost": {
-                            "amount": 3.5993456448,
+                            "amount": 3.6059353271256804,
                             "currency": "USD"
                         },
                         "included": false,

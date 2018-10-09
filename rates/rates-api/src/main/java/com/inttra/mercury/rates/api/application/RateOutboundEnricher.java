@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.api.application;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
+import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRatesConfig;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
@@ -28,17 +29,18 @@ public class RateOutboundEnricher {
     }
 
     private Money calculateTotalRate(List<CanonicalCharge> canonicalCharges) {
+        FxRatesConfig fxRatesConfig = fxRatesConfig();
         if (canonicalCharges != null) {
             double totalBaseCurrencyAmount = 0;
             for (CanonicalCharge canonicalCharge : canonicalCharges) {
                 double amount = canonicalCharge.getCost().getAmount();
-                Optional<Double> fxRate = fxRatesProvider.getFxRate(Currency.valueOf(canonicalCharge.getCost().getCurrency()));
+                Optional<Double> fxRate = fxRatesConfig.getFxRate(Currency.valueOf(canonicalCharge.getCost().getCurrency()));
                 if (fxRate.isPresent()) {
                     canonicalCharge.setFxRate(fxRate.get());
                     double baseCurrencyAmount = fxRate.get() * amount;
                     canonicalCharge.setBaseCurrencyCost(Money.builder()
                             .amount(baseCurrencyAmount)
-                            .currency(fxRatesProvider.getBaseCurrency().name())
+                            .currency(fxRatesConfig.getBaseCurrency().name())
                             .build());
                     if (includeInTotalPrice(canonicalCharge)) {
                         totalBaseCurrencyAmount += baseCurrencyAmount;
@@ -47,13 +49,18 @@ public class RateOutboundEnricher {
             }
             return Money.builder()
                     .amount(totalBaseCurrencyAmount)
-                    .currency(fxRatesProvider.getBaseCurrency().name())
+                    .currency(fxRatesConfig.getBaseCurrency().name())
                     .build();
         }
         return Money.builder()
                 .amount(0)
-                .currency(fxRatesProvider.getBaseCurrency().name())
+                .currency(fxRatesConfig.getBaseCurrency().name())
                 .build();
+    }
+
+    private FxRatesConfig fxRatesConfig() {
+        return fxRatesProvider.getFxRatesConfig()
+                .orElseThrow(() -> new RuntimeException("No fx rates found."));
     }
 
     private boolean includeInTotalPrice(CanonicalCharge canonicalCharge) {

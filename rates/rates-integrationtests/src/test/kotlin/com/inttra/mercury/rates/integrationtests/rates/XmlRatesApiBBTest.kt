@@ -67,7 +67,7 @@ class XmlRatesApiBBTest {
                 <moveTypeDescription>Port To Port</moveTypeDescription>
                 <transitTimeInDays>21</transitTimeInDays>
                 <totalRate>
-                    <amount>2374.381377024</amount>
+                    <amount>2374.381377009391</amount>
                     <currency>USD</currency>
                 </totalRate>
                 <charges>
@@ -95,10 +95,10 @@ class XmlRatesApiBBTest {
                     </cost>
                     <rateBasis>PER_CONTAINER</rateBasis>
                     <baseCurrencyCost>
-                        <amount>374.381377024</amount>
+                        <amount>374.3813770093911</amount>
                         <currency>USD</currency>
                     </baseCurrencyCost>
-                    <fxRate>1.1699418032</fxRate>
+                    <fxRate>1.1699418031543471</fxRate>
                     <included>false</included>
                     <applicable>true</applicable>
                 </charges>

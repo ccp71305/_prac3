@@ -26,6 +26,7 @@ class RatesAPIRuleFactory {
                 ConfigOverride.config("serviceDefinitions[1].uri", wireMockEndpoint),
                 ConfigOverride.config("serviceDefinitions[2].uri", wireMockEndpoint),
                 ConfigOverride.config("serviceDefinitions[3].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint))
+                ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
+                ConfigOverride.config("currencyLayerConfig.uri", wireMockEndpoint))
     }
 }

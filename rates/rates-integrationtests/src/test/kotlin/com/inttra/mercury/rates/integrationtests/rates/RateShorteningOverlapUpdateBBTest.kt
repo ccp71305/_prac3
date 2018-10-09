@@ -92,7 +92,7 @@ class RateShorteningOverlapUpdateBBTest {
                   "transitTimeInDays": 21,
                   "transshipments": [],
                   "totalRate": {
-                    "amount": 1467.97672128,
+                    "amount": 1467.976721261739,
                     "currency": "USD"
                   },
                   "charges": [
@@ -120,9 +120,9 @@ class RateShorteningOverlapUpdateBBTest {
                         "currency": "EUR"
                       },
                       "rateBasis":"PER_CONTAINER",
-                      "fxRate": 1.1699418032,
+                      "fxRate": 1.1699418031543471,
                       "baseCurrencyCost": {
-                        "amount": 467.97672128,
+                        "amount": 467.9767212617389,
                         "currency": "USD"
                       },
                       "included": false,
@@ -211,7 +211,7 @@ class RateShorteningOverlapUpdateBBTest {
                   "transitTimeInDays": 21,
                   "transshipments": [],
                   "totalRate": {
-                    "amount": 1784.9709016,
+                    "amount": 1784.9709015771737,
                     "currency": "USD"
                   },
                   "charges": [
@@ -239,9 +239,9 @@ class RateShorteningOverlapUpdateBBTest {
                         "currency": "EUR"
                       },
                       "rateBasis":"PER_CONTAINER",
-                      "fxRate": 1.1699418032,
+                      "fxRate": 1.1699418031543471,
                       "baseCurrencyCost": {
-                        "amount": 584.9709015999999,
+                        "amount": 584.9709015771735,
                         "currency": "USD"
                       },
                       "included": false,

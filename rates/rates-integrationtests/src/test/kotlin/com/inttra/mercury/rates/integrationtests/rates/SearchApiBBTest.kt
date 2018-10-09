@@ -70,7 +70,7 @@ class SearchApiBBTest {
               "moveType": "PORT_TO_PORT",
               "moveTypeDescription":"Port To Port",
               "totalRate": {
-                "amount": 1169.9418031999999,
+                "amount": 1169.941803154347,
                 "currency": "USD"
               },
               "charges": [
@@ -82,9 +82,9 @@ class SearchApiBBTest {
                     "currency": "EUR"
                   },
                   "rateBasis": "PER_CONTAINER",
-                  "fxRate": 1.1699418032,
+                  "fxRate": 1.1699418031543471,
                   "baseCurrencyCost": {
-                    "amount": 1169.9418031999999,
+                    "amount": 1169.941803154347,
                     "currency": "USD"
                   },
                   "included": true,

@@ -67,7 +67,7 @@ class JsonRatesApiBBTest {
             "moveTypeDescription":"Port To Port",
             "transitTimeInDays": 0,
             "totalRate": {
-              "amount": 1169.9418031999999,
+              "amount": 1169.941803154347,
               "currency": "USD"
             },
             "charges": [
@@ -79,9 +79,9 @@ class JsonRatesApiBBTest {
                   "currency": "EUR"
                 },
                 "rateBasis": "PER_CONTAINER",
-                "fxRate": 1.1699418032,
+                "fxRate": 1.1699418031543471,
                 "baseCurrencyCost": {
-                  "amount": 1169.9418031999999,
+                  "amount": 1169.941803154347,
                   "currency": "USD"
                 },
                 "applicable": true,

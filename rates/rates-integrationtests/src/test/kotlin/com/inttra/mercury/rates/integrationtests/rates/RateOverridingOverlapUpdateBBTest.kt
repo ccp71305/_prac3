@@ -90,7 +90,7 @@ class RateOverridingOverlapUpdateBBTest {
                   "transitTimeInDays": 21,
                   "transshipments": [],
                   "totalRate": {
-                    "amount": 1784.9709016,
+                    "amount": 1784.9709015771737,
                     "currency": "USD"
                   },
                   "charges": [
@@ -118,9 +118,9 @@ class RateOverridingOverlapUpdateBBTest {
                         "currency": "EUR"
                       },
                       "rateBasis":"PER_CONTAINER",
-                      "fxRate": 1.1699418032,
+                      "fxRate": 1.1699418031543471,
                       "baseCurrencyCost": {
-                        "amount": 584.9709015999999,
+                        "amount": 584.9709015771735,
                         "currency": "USD"
                       },
                       "applicable": true,

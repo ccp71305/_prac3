@@ -26,6 +26,10 @@ public class RatesApplicationConfig extends ApplicationConfiguration implements 
     @NotNull
     private List<CachingConfig> cachingConfigs;
 
+    @Valid
+    @NotNull
+    private CurrencyLayerConfig currencyLayerConfig;
+
     private TestingPurposeConfig testingPurposeConfig;
 
     private boolean swaggerEnabled;

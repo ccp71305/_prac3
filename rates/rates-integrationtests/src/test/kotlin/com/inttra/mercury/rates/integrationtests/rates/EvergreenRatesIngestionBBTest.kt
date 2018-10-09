@@ -78,7 +78,7 @@ class EvergreenRatesIngestionBBTest {
                         "transitTimeInDays": 21,
                         "transshipments": [],
                         "totalRate": {
-                            "amount": 2374.381377024,
+                            "amount": 2374.381377009391,
                             "currency": "USD"
                         },
                         "charges": [
@@ -106,9 +106,9 @@ class EvergreenRatesIngestionBBTest {
                                     "currency": "EUR"
                                 },
                                 "rateBasis": "PER_CONTAINER",
-                                "fxRate": 1.1699418032,
+                                "fxRate": 1.1699418031543471,
                                 "baseCurrencyCost": {
-                                    "amount": 374.381377024,
+                                    "amount": 374.3813770093911,
                                     "currency": "USD"
                                 },
                                 "included": false,

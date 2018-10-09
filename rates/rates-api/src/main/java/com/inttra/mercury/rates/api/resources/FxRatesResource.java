@@ -21,23 +21,22 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "FX API")
 public class FxRatesResource {
-    private final FxRatesConfig fxRatesConfig;
     private final FxRatesProvider fxRatesProvider;
 
     @Inject
-    public FxRatesResource(FxRatesConfig fxRatesConfig, FxRatesProvider fxRatesProvider) {
-        this.fxRatesConfig = fxRatesConfig;
+    public FxRatesResource(FxRatesProvider fxRatesProvider) {
         this.fxRatesProvider = fxRatesProvider;
     }
 
     @GET
-    public FxRatesConfig getFxRatesConfig() {
-        return fxRatesConfig;
+    public Optional<FxRatesConfig> getFxRatesConfig() {
+        return fxRatesProvider.getFxRatesConfig();
     }
 
     @GET
     @Path("/{currency}")
     public Optional<Double> getFxRatesConfig(@PathParam("currency") Currency currency) {
-        return fxRatesProvider.getFxRate(currency);
+        return fxRatesProvider.getFxRatesConfig()
+                .flatMap(fxRatesConfig -> fxRatesConfig.getFxRate(currency));
     }
 }

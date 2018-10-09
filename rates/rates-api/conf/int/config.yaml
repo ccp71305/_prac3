@@ -57,7 +57,6 @@ securityResources:
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
-
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com
@@ -71,6 +70,10 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: reference-data-service
     uri: https://api-alpha.inttra.com
+
+currencyLayerConfig:
+  uri: https://apilayer.net
+  accessKey: 5083c79c0e2a5578e5782da12b446dbe
 
 dynamoDbOptions:
   tablesPrefix: inttra_int_rates_

@@ -48,1006 +48,976 @@ class FxRatesBBTest {
 
         //then
         fxRates.toJson() shouldBe """
+        {
+            "fxRates": [{
+                "currencyCode": "AED",
+                "usdPerUnit": 0.2722584931036924,
+                "unitsPerUsd": 3.67298,
+                "currencyName": "Emirati Dirham"
+            },
             {
-              "fxRateList": [
-                {
-                  "currencyCode": "USD",
-                  "currencyName": "US Dollar",
-                  "usdPerUnit": 1.0,
-                  "unitsPerUsd": 1.0
-                },
-                {
-                  "currencyCode": "EUR",
-                  "currencyName": "Euro",
-                  "usdPerUnit": 1.1699418032,
-                  "unitsPerUsd": 0.8547433704
-                },
-                {
-                  "currencyCode": "GBP",
-                  "currencyName": "British Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "INR",
-                  "currencyName": "Indian Rupee",
-                  "usdPerUnit": 0.0145671299,
-                  "unitsPerUsd": 68.6477024474
-                },
-                {
-                  "currencyCode": "AUD",
-                  "currencyName": "Australian Dollar",
-                  "usdPerUnit": 0.7400585461,
-                  "unitsPerUsd": 1.3512444459
-                },
-                {
-                  "currencyCode": "CAD",
-                  "currencyName": "Canadian Dollar",
-                  "usdPerUnit": 0.7671603911,
-                  "unitsPerUsd": 1.3035083818
-                },
-                {
-                  "currencyCode": "SGD",
-                  "currencyName": "Singapore Dollar",
-                  "usdPerUnit": 0.7341930856,
-                  "unitsPerUsd": 1.3620395229
-                },
-                {
-                  "currencyCode": "CHF",
-                  "currencyName": "Swiss Franc",
-                  "usdPerUnit": 1.0091584175,
-                  "unitsPerUsd": 0.9909246979
-                },
-                {
-                  "currencyCode": "MYR",
-                  "currencyName": "Malaysian Ringgit",
-                  "usdPerUnit": 0.2465005247,
-                  "unitsPerUsd": 4.0567864968
-                },
-                {
-                  "currencyCode": "JPY",
-                  "currencyName": "Japanese Yen",
-                  "usdPerUnit": 0.0090071897,
-                  "unitsPerUsd": 111.0224196488
-                },
-                {
-                  "currencyCode": "CNY",
-                  "currencyName": "Chinese Yuan Renminbi",
-                  "usdPerUnit": 0.1466154763,
-                  "unitsPerUsd": 6.8205623675
-                },
-                {
-                  "currencyCode": "NZD",
-                  "currencyName": "New Zealand Dollar",
-                  "usdPerUnit": 0.6815798835,
-                  "unitsPerUsd": 1.467179452
-                },
-                {
-                  "currencyCode": "THB",
-                  "currencyName": "Thai Baht",
-                  "usdPerUnit": 0.0300343837,
-                  "unitsPerUsd": 33.2951729721
-                },
-                {
-                  "currencyCode": "HUF",
-                  "currencyName": "Hungarian Forint",
-                  "usdPerUnit": 0.0036329486,
-                  "unitsPerUsd": 275.2585033272
-                },
-                {
-                  "currencyCode": "AED",
-                  "currencyName": "Emirati Dirham",
-                  "usdPerUnit": 0.2722940776,
-                  "unitsPerUsd": 3.6725
-                },
-                {
-                  "currencyCode": "HKD",
-                  "currencyName": "Hong Kong Dollar",
-                  "usdPerUnit": 0.1274178364,
-                  "unitsPerUsd": 7.8481947921
-                },
-                {
-                  "currencyCode": "MXN",
-                  "currencyName": "Mexican Peso",
-                  "usdPerUnit": 0.0539089525,
-                  "unitsPerUsd": 18.5497946683
-                },
-                {
-                  "currencyCode": "ZAR",
-                  "currencyName": "South African Rand",
-                  "usdPerUnit": 0.0760365525,
-                  "unitsPerUsd": 13.1515694369
-                },
-                {
-                  "currencyCode": "PHP",
-                  "currencyName": "Philippine Piso",
-                  "usdPerUnit": 0.0188304766,
-                  "unitsPerUsd": 53.1054002844
-                },
-                {
-                  "currencyCode": "SEK",
-                  "currencyName": "Swedish Krona",
-                  "usdPerUnit": 0.1140167883,
-                  "unitsPerUsd": 8.7706382089
-                },
-                {
-                  "currencyCode": "IDR",
-                  "currencyName": "Indonesian Rupiah",
-                  "usdPerUnit": 6.94222E-5,
-                  "unitsPerUsd": 14404.6219078845
-                },
-                {
-                  "currencyCode": "SAR",
-                  "currencyName": "Saudi Arabian Riyal",
-                  "usdPerUnit": 0.2666666667,
-                  "unitsPerUsd": 3.75
-                },
-                {
-                  "currencyCode": "BRL",
-                  "currencyName": "Brazilian Real",
-                  "usdPerUnit": 0.2695941031,
-                  "unitsPerUsd": 3.7092799451
-                },
-                {
-                  "currencyCode": "TRY",
-                  "currencyName": "Turkish Lira",
-                  "usdPerUnit": 0.2051140445,
-                  "unitsPerUsd": 4.8753365593
-                },
-                {
-                  "currencyCode": "KES",
-                  "currencyName": "Kenyan Shilling",
-                  "usdPerUnit": 0.0099550156,
-                  "unitsPerUsd": 100.4518764982
-                },
-                {
-                  "currencyCode": "KRW",
-                  "currencyName": "South Korean Won",
-                  "usdPerUnit": 8.950853E-4,
-                  "unitsPerUsd": 1117.2120016109
-                },
-                {
-                  "currencyCode": "EGP",
-                  "currencyName": "Egyptian Pound",
-                  "usdPerUnit": 0.0558730557,
-                  "unitsPerUsd": 17.8977145183
-                },
-                {
-                  "currencyCode": "IQD",
-                  "currencyName": "Iraqi Dinar",
-                  "usdPerUnit": 8.385667E-4,
-                  "unitsPerUsd": 1192.5110319005
-                },
-                {
-                  "currencyCode": "NOK",
-                  "currencyName": "Norwegian Krone",
-                  "usdPerUnit": 0.1227338876,
-                  "unitsPerUsd": 8.1477089936
-                },
-                {
-                  "currencyCode": "KWD",
-                  "currencyName": "Kuwaiti Dinar",
-                  "usdPerUnit": 3.3006303893,
-                  "unitsPerUsd": 0.3029724271
-                },
-                {
-                  "currencyCode": "RUB",
-                  "currencyName": "Russian Ruble",
-                  "usdPerUnit": 0.0160724987,
-                  "unitsPerUsd": 62.2180792291
-                },
-                {
-                  "currencyCode": "DKK",
-                  "currencyName": "Danish Krone",
-                  "usdPerUnit": 0.1570533548,
-                  "unitsPerUsd": 6.3672629033
-                },
-                {
-                  "currencyCode": "PKR",
-                  "currencyName": "Pakistani Rupee",
-                  "usdPerUnit": 0.0077489352,
-                  "unitsPerUsd": 129.0499881893
-                },
-                {
-                  "currencyCode": "ILS",
-                  "currencyName": "Israeli Shekel",
-                  "usdPerUnit": 0.272975856,
-                  "unitsPerUsd": 3.6633276465
-                },
-                {
-                  "currencyCode": "PLN",
-                  "currencyName": "Polish Zloty",
-                  "usdPerUnit": 0.2736517514,
-                  "unitsPerUsd": 3.6542795544
-                },
-                {
-                  "currencyCode": "QAR",
-                  "currencyName": "Qatari Riyal",
-                  "usdPerUnit": 0.2747252747,
-                  "unitsPerUsd": 3.64
-                },
-                {
-                  "currencyCode": "XAU",
-                  "currencyName": "Gold Ounce",
-                  "usdPerUnit": 1223.337661502,
-                  "unitsPerUsd": 8.174358E-4
-                },
-                {
-                  "currencyCode": "OMR",
-                  "currencyName": "Omani Rial",
-                  "usdPerUnit": 2.6007802341,
-                  "unitsPerUsd": 0.3845
-                },
-                {
-                  "currencyCode": "COP",
-                  "currencyName": "Colombian Peso",
-                  "usdPerUnit": 3.473643E-4,
-                  "unitsPerUsd": 2878.8217148693
-                },
-                {
-                  "currencyCode": "CLP",
-                  "currencyName": "Chilean Peso",
-                  "usdPerUnit": 0.0015613905,
-                  "unitsPerUsd": 640.4547817112
-                },
-                {
-                  "currencyCode": "TWD",
-                  "currencyName": "Taiwan New Dollar",
-                  "usdPerUnit": 0.0326849389,
-                  "unitsPerUsd": 30.5951314185
-                },
-                {
-                  "currencyCode": "ARS",
-                  "currencyName": "Argentine Peso",
-                  "usdPerUnit": 0.0365984989,
-                  "unitsPerUsd": 27.3235249818
-                },
-                {
-                  "currencyCode": "CZK",
-                  "currencyName": "Czech Koruna",
-                  "usdPerUnit": 0.045649053,
-                  "unitsPerUsd": 21.9062594693
-                },
-                {
-                  "currencyCode": "VND",
-                  "currencyName": "Vietnamese Dong",
-                  "usdPerUnit": 4.30552E-5,
-                  "unitsPerUsd": 23226.0251565508
-                },
-                {
-                  "currencyCode": "MAD",
-                  "currencyName": "Moroccan Dirham",
-                  "usdPerUnit": 0.1058631072,
-                  "unitsPerUsd": 9.4461614271
-                },
-                {
-                  "currencyCode": "JOD",
-                  "currencyName": "Jordanian Dinar",
-                  "usdPerUnit": 1.4104372355,
-                  "unitsPerUsd": 0.709
-                },
-                {
-                  "currencyCode": "BHD",
-                  "currencyName": "Bahraini Dinar",
-                  "usdPerUnit": 2.6595744681,
-                  "unitsPerUsd": 0.376
-                },
-                {
-                  "currencyCode": "XOF",
-                  "currencyName": "CFA Franc",
-                  "usdPerUnit": 0.0017835648,
-                  "unitsPerUsd": 560.6748970189
-                },
-                {
-                  "currencyCode": "LKR",
-                  "currencyName": "Sri Lankan Rupee",
-                  "usdPerUnit": 0.0062633926,
-                  "unitsPerUsd": 159.657882788
-                },
-                {
-                  "currencyCode": "UAH",
-                  "currencyName": "Ukrainian Hryvnia",
-                  "usdPerUnit": 0.0373929636,
-                  "unitsPerUsd": 26.742999338
-                },
-                {
-                  "currencyCode": "NGN",
-                  "currencyName": "Nigerian Naira",
-                  "usdPerUnit": 0.0027727832,
-                  "unitsPerUsd": 360.6484669634
-                },
-                {
-                  "currencyCode": "TND",
-                  "currencyName": "Tunisian Dinar",
-                  "usdPerUnit": 0.3722977973,
-                  "unitsPerUsd": 2.6860218007
-                },
-                {
-                  "currencyCode": "UGX",
-                  "currencyName": "Ugandan Shilling",
-                  "usdPerUnit": 2.703308E-4,
-                  "unitsPerUsd": 3699.1721877494
-                },
-                {
-                  "currencyCode": "RON",
-                  "currencyName": "Romanian Leu",
-                  "usdPerUnit": 0.2529630206,
-                  "unitsPerUsd": 3.9531469759
-                },
-                {
-                  "currencyCode": "BDT",
-                  "currencyName": "Bangladeshi Taka",
-                  "usdPerUnit": 0.0118672483,
-                  "unitsPerUsd": 84.2655328912
-                },
-                {
-                  "currencyCode": "PEN",
-                  "currencyName": "Peruvian Sol",
-                  "usdPerUnit": 0.3056336099,
-                  "unitsPerUsd": 3.2718914662
-                },
-                {
-                  "currencyCode": "GEL",
-                  "currencyName": "Georgian Lari",
-                  "usdPerUnit": 0.4088757946,
-                  "unitsPerUsd": 2.4457304964
-                },
-                {
-                  "currencyCode": "XAF",
-                  "currencyName": "Central African CFA Franc BEAC",
-                  "usdPerUnit": 0.0017835648,
-                  "unitsPerUsd": 560.6748970189
-                },
-                {
-                  "currencyCode": "FJD",
-                  "currencyName": "Fijian Dollar",
-                  "usdPerUnit": 0.4758785317,
-                  "unitsPerUsd": 2.1013765769
-                },
-                {
-                  "currencyCode": "VEF",
-                  "currencyName": "Venezuelan Bolívar",
-                  "usdPerUnit": 0.1001251564,
-                  "unitsPerUsd": 9.9875
-                },
-                {
-                  "currencyCode": "BYN",
-                  "currencyName": "Belarusian Ruble",
-                  "usdPerUnit": 0.5030323407,
-                  "unitsPerUsd": 1.9879437546
-                },
-                {
-                  "currencyCode": "HRK",
-                  "currencyName": "Croatian Kuna",
-                  "usdPerUnit": 0.15807544,
-                  "unitsPerUsd": 6.3260934129
-                },
-                {
-                  "currencyCode": "UZS",
-                  "currencyName": "Uzbekistani Som",
-                  "usdPerUnit": 1.282751E-4,
-                  "unitsPerUsd": 7795.7476529422
-                },
-                {
-                  "currencyCode": "BGN",
-                  "currencyName": "Bulgarian Lev",
-                  "usdPerUnit": 0.5981817454,
-                  "unitsPerUsd": 1.6717327261
-                },
-                {
-                  "currencyCode": "DZD",
-                  "currencyName": "Algerian Dinar",
-                  "usdPerUnit": 0.0084487371,
-                  "unitsPerUsd": 118.3608853371
-                },
-                {
-                  "currencyCode": "IRR",
-                  "currencyName": "Iranian Rial",
-                  "usdPerUnit": 2.27322E-5,
-                  "unitsPerUsd": 43990.5121496107
-                },
-                {
-                  "currencyCode": "DOP",
-                  "currencyName": "Dominican Peso",
-                  "usdPerUnit": 0.020103182,
-                  "unitsPerUsd": 49.743368967
-                },
-                {
-                  "currencyCode": "ISK",
-                  "currencyName": "Icelandic Krona",
-                  "usdPerUnit": 0.0095242961,
-                  "unitsPerUsd": 104.9946358921
-                },
-                {
-                  "currencyCode": "XAG",
-                  "currencyName": "Silver Ounce",
-                  "usdPerUnit": 15.4934253053,
-                  "unitsPerUsd": 0.0645435067
-                },
-                {
-                  "currencyCode": "CRC",
-                  "currencyName": "Costa Rican Colon",
-                  "usdPerUnit": 0.0017618312,
-                  "unitsPerUsd": 567.5912599852
-                },
-                {
-                  "currencyCode": "SYP",
-                  "currencyName": "Syrian Pound",
-                  "usdPerUnit": 0.0019415326,
-                  "unitsPerUsd": 515.0570269046
-                },
-                {
-                  "currencyCode": "LYD",
-                  "currencyName": "Libyan Dinar",
-                  "usdPerUnit": 0.7276945372,
-                  "unitsPerUsd": 1.3742029778
-                },
-                {
-                  "currencyCode": "JMD",
-                  "currencyName": "Jamaican Dollar",
-                  "usdPerUnit": 0.0075203978,
-                  "unitsPerUsd": 132.9716901236
-                },
-                {
-                  "currencyCode": "MUR",
-                  "currencyName": "Mauritian Rupee",
-                  "usdPerUnit": 0.0289887883,
-                  "unitsPerUsd": 34.4960951111
-                },
-                {
-                  "currencyCode": "GHS",
-                  "currencyName": "Ghanaian Cedi",
-                  "usdPerUnit": 0.2074973158,
-                  "unitsPerUsd": 4.819339452
-                },
-                {
-                  "currencyCode": "AOA",
-                  "currencyName": "Angolan Kwanza",
-                  "usdPerUnit": 0.0039212176,
-                  "unitsPerUsd": 255.0228286747
-                },
-                {
-                  "currencyCode": "UYU",
-                  "currencyName": "Uruguayan Peso",
-                  "usdPerUnit": 0.0325558548,
-                  "unitsPerUsd": 30.716441238
-                },
-                {
-                  "currencyCode": "AFN",
-                  "currencyName": "Afghan Afghani",
-                  "usdPerUnit": 0.013829956,
-                  "unitsPerUsd": 72.3068098325
-                },
-                {
-                  "currencyCode": "LBP",
-                  "currencyName": "Lebanese Pound",
-                  "usdPerUnit": 6.633499E-4,
-                  "unitsPerUsd": 1507.5
-                },
-                {
-                  "currencyCode": "XPF",
-                  "currencyName": "CFP Franc",
-                  "usdPerUnit": 0.0098041123,
-                  "unitsPerUsd": 101.9980155607
-                },
-                {
-                  "currencyCode": "TTD",
-                  "currencyName": "Trinidadian Dollar",
-                  "usdPerUnit": 0.1484748248,
-                  "unitsPerUsd": 6.7351485442
-                },
-                {
-                  "currencyCode": "TZS",
-                  "currencyName": "Tanzanian Shilling",
-                  "usdPerUnit": 4.38733E-4,
-                  "unitsPerUsd": 2279.2904710886
-                },
-                {
-                  "currencyCode": "ALL",
-                  "currencyName": "Albanian Lek",
-                  "usdPerUnit": 0.0092915857,
-                  "unitsPerUsd": 107.6242559951
-                },
-                {
-                  "currencyCode": "XCD",
-                  "currencyName": "East Caribbean Dollar",
-                  "usdPerUnit": 0.3700331062,
-                  "unitsPerUsd": 2.7024608968
-                },
-                {
-                  "currencyCode": "GTQ",
-                  "currencyName": "Guatemalan Quetzal",
-                  "usdPerUnit": 0.1334905514,
-                  "unitsPerUsd": 7.4911668984
-                },
-                {
-                  "currencyCode": "NPR",
-                  "currencyName": "Nepalese Rupee",
-                  "usdPerUnit": 0.0090619782,
-                  "unitsPerUsd": 110.3511816843
-                },
-                {
-                  "currencyCode": "BOB",
-                  "currencyName": "Bolivian Bolíviano",
-                  "usdPerUnit": 0.1448953112,
-                  "unitsPerUsd": 6.9015345736
-                },
-                {
-                  "currencyCode": "ZWD",
-                  "currencyName": "Zimbabwean Dollar",
-                  "usdPerUnit": 0.0027631943,
-                  "unitsPerUsd": 361.9
-                },
-                {
-                  "currencyCode": "BBD",
-                  "currencyName": "Barbadian or Bajan Dollar",
-                  "usdPerUnit": 0.5,
-                  "unitsPerUsd": 2.0
-                },
-                {
-                  "currencyCode": "CUC",
-                  "currencyName": "Cuban Convertible Peso",
-                  "usdPerUnit": 1.0,
-                  "unitsPerUsd": 1.0
-                },
-                {
-                  "currencyCode": "LAK",
-                  "currencyName": "Lao Kip",
-                  "usdPerUnit": 1.188673E-4,
-                  "unitsPerUsd": 8412.7402205915
-                },
-                {
-                  "currencyCode": "BND",
-                  "currencyName": "Bruneian Dollar",
-                  "usdPerUnit": 0.7341930856,
-                  "unitsPerUsd": 1.3620395229
-                },
-                {
-                  "currencyCode": "BWP",
-                  "currencyName": "Botswana Pula",
-                  "usdPerUnit": 0.0977124532,
-                  "unitsPerUsd": 10.234110052
-                },
-                {
-                  "currencyCode": "HNL",
-                  "currencyName": "Honduran Lempira",
-                  "usdPerUnit": 0.0417791634,
-                  "unitsPerUsd": 23.9353763798
-                },
-                {
-                  "currencyCode": "PYG",
-                  "currencyName": "Paraguayan Guarani",
-                  "usdPerUnit": 1.742164E-4,
-                  "unitsPerUsd": 5739.9882793568
-                },
-                {
-                  "currencyCode": "ETB",
-                  "currencyName": "Ethiopian Birr",
-                  "usdPerUnit": 0.0363202607,
-                  "unitsPerUsd": 27.5328420405
-                },
-                {
-                  "currencyCode": "NAD",
-                  "currencyName": "Namibian Dollar",
-                  "usdPerUnit": 0.0760365525,
-                  "unitsPerUsd": 13.1515694369
-                },
-                {
-                  "currencyCode": "PGK",
-                  "currencyName": "Papua New Guinean Kina",
-                  "usdPerUnit": 0.3063179179,
-                  "unitsPerUsd": 3.2645821269
-                },
-                {
-                  "currencyCode": "SDG",
-                  "currencyName": "Sudanese Pound",
-                  "usdPerUnit": 0.0553421674,
-                  "unitsPerUsd": 18.0694043497
-                },
-                {
-                  "currencyCode": "MOP",
-                  "currencyName": "Macau Pataca",
-                  "usdPerUnit": 0.1237066373,
-                  "unitsPerUsd": 8.0836406359
-                },
-                {
-                  "currencyCode": "NIO",
-                  "currencyName": "Nicaraguan Cordoba",
-                  "usdPerUnit": 0.0315622238,
-                  "unitsPerUsd": 31.6834456109
-                },
-                {
-                  "currencyCode": "BMD",
-                  "currencyName": "Bermudian Dollar",
-                  "usdPerUnit": 1.0,
-                  "unitsPerUsd": 1.0
-                },
-                {
-                  "currencyCode": "KZT",
-                  "currencyName": "Kazakhstani Tenge",
-                  "usdPerUnit": 0.002883621,
-                  "unitsPerUsd": 346.7862103934
-                },
-                {
-                  "currencyCode": "PAB",
-                  "currencyName": "Panamanian Balboa",
-                  "usdPerUnit": 1.0,
-                  "unitsPerUsd": 1.0
-                },
-                {
-                  "currencyCode": "BAM",
-                  "currencyName": "Bosnian Convertible Marka",
-                  "usdPerUnit": 0.5981817454,
-                  "unitsPerUsd": 1.6717327261
-                },
-                {
-                  "currencyCode": "GYD",
-                  "currencyName": "Guyanese Dollar",
-                  "usdPerUnit": 0.0047783687,
-                  "unitsPerUsd": 209.2764438449
-                },
-                {
-                  "currencyCode": "YER",
-                  "currencyName": "Yemeni Rial",
-                  "usdPerUnit": 0.0039950758,
-                  "unitsPerUsd": 250.3081399306
-                },
-                {
-                  "currencyCode": "MGA",
-                  "currencyName": "Malagasy Ariary",
-                  "usdPerUnit": 2.984279E-4,
-                  "unitsPerUsd": 3350.8935480754
-                },
-                {
-                  "currencyCode": "KYD",
-                  "currencyName": "Caymanian Dollar",
-                  "usdPerUnit": 1.2194937434,
-                  "unitsPerUsd": 0.8200124071
-                },
-                {
-                  "currencyCode": "MZN",
-                  "currencyName": "Mozambican Metical",
-                  "usdPerUnit": 0.0171221179,
-                  "unitsPerUsd": 58.4039899093
-                },
-                {
-                  "currencyCode": "RSD",
-                  "currencyName": "Serbian Dinar",
-                  "usdPerUnit": 0.009902449,
-                  "unitsPerUsd": 100.9851195415
-                },
-                {
-                  "currencyCode": "SCR",
-                  "currencyName": "Seychellois Rupee",
-                  "usdPerUnit": 0.0735698617,
-                  "unitsPerUsd": 13.59252249
-                },
-                {
-                  "currencyCode": "AMD",
-                  "currencyName": "Armenian Dram",
-                  "usdPerUnit": 0.0020793752,
-                  "unitsPerUsd": 480.9136795375
-                },
-                {
-                  "currencyCode": "SBD",
-                  "currencyName": "Solomon Islander Dollar",
-                  "usdPerUnit": 0.127708941,
-                  "unitsPerUsd": 7.8303053202
-                },
-                {
-                  "currencyCode": "AZN",
-                  "currencyName": "Azerbaijan Manat",
-                  "usdPerUnit": 0.587817636,
-                  "unitsPerUsd": 1.7012078897
-                },
-                {
-                  "currencyCode": "SLL",
-                  "currencyName": "Sierra Leonean Leone",
-                  "usdPerUnit": 1.257602E-4,
-                  "unitsPerUsd": 7951.6442776536
-                },
-                {
-                  "currencyCode": "TOP",
-                  "currencyName": "Tongan Pa'anga",
-                  "usdPerUnit": 0.4422711512,
-                  "unitsPerUsd": 2.2610563619
-                },
-                {
-                  "currencyCode": "BZD",
-                  "currencyName": "Belizean Dollar",
-                  "usdPerUnit": 0.4973631122,
-                  "unitsPerUsd": 2.0106034714
-                },
-                {
-                  "currencyCode": "MWK",
-                  "currencyName": "Malawian Kwacha",
-                  "usdPerUnit": 0.0013768783,
-                  "unitsPerUsd": 726.2806066265
-                },
-                {
-                  "currencyCode": "GMD",
-                  "currencyName": "Gambian Dalasi",
-                  "usdPerUnit": 0.0208019846,
-                  "unitsPerUsd": 48.0723362301
-                },
-                {
-                  "currencyCode": "BIF",
-                  "currencyName": "Burundian Franc",
-                  "usdPerUnit": 5.614921E-4,
-                  "unitsPerUsd": 1780.9690950928
-                },
-                {
-                  "currencyCode": "SOS",
-                  "currencyName": "Somali Shilling",
-                  "usdPerUnit": 0.0017246939,
-                  "unitsPerUsd": 579.8130487451
-                },
-                {
-                  "currencyCode": "HTG",
-                  "currencyName": "Haitian Gourde",
-                  "usdPerUnit": 0.0148762846,
-                  "unitsPerUsd": 67.2210854047
-                },
-                {
-                  "currencyCode": "GNF",
-                  "currencyName": "Guinean Franc",
-                  "usdPerUnit": 1.099736E-4,
-                  "unitsPerUsd": 9093.0892320635
-                },
-                {
-                  "currencyCode": "MVR",
-                  "currencyName": "Maldivian Rufiyaa",
-                  "usdPerUnit": 0.0647537572,
-                  "unitsPerUsd": 15.4431193455
-                },
-                {
-                  "currencyCode": "MNT",
-                  "currencyName": "Mongolian Tughrik",
-                  "usdPerUnit": 4.062166E-4,
-                  "unitsPerUsd": 2461.7407320546
-                },
-                {
-                  "currencyCode": "CDF",
-                  "currencyName": "Congolese Franc",
-                  "usdPerUnit": 6.207688E-4,
-                  "unitsPerUsd": 1610.9057432653
-                },
-                {
-                  "currencyCode": "STD",
-                  "currencyName": "Sao Tomean Dobra",
-                  "usdPerUnit": 4.7678E-5,
-                  "unitsPerUsd": 20974.0315615391
-                },
-                {
-                  "currencyCode": "TJS",
-                  "currencyName": "Tajikistani Somoni",
-                  "usdPerUnit": 0.1061570604,
-                  "unitsPerUsd": 9.420004623
-                },
-                {
-                  "currencyCode": "KPW",
-                  "currencyName": "North Korean Won",
-                  "usdPerUnit": 0.0011110753,
-                  "unitsPerUsd": 900.0290019946
-                },
-                {
-                  "currencyCode": "MMK",
-                  "currencyName": "Burmese Kyat",
-                  "usdPerUnit": 6.891339E-4,
-                  "unitsPerUsd": 1451.0968465078
-                },
-                {
-                  "currencyCode": "LSL",
-                  "currencyName": "Basotho Loti",
-                  "usdPerUnit": 0.0760365525,
-                  "unitsPerUsd": 13.1515694369
-                },
-                {
-                  "currencyCode": "LRD",
-                  "currencyName": "Liberian Dollar",
-                  "usdPerUnit": 0.0064877349,
-                  "unitsPerUsd": 154.1370019153
-                },
-                {
-                  "currencyCode": "KGS",
-                  "currencyName": "Kyrgyzstani Som",
-                  "usdPerUnit": 0.0146908843,
-                  "unitsPerUsd": 68.0694218455
-                },
-                {
-                  "currencyCode": "GIP",
-                  "currencyName": "Gibraltar Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "XPT",
-                  "currencyName": "Platinum Ounce",
-                  "usdPerUnit": 829.1631264856,
-                  "unitsPerUsd": 0.0012060353
-                },
-                {
-                  "currencyCode": "MDL",
-                  "currencyName": "Moldovan Leu",
-                  "usdPerUnit": 0.0602127757,
-                  "unitsPerUsd": 16.6077711646
-                },
-                {
-                  "currencyCode": "CUP",
-                  "currencyName": "Cuban Peso",
-                  "usdPerUnit": 0.0377358491,
-                  "unitsPerUsd": 26.5
-                },
-                {
-                  "currencyCode": "KHR",
-                  "currencyName": "Cambodian Riel",
-                  "usdPerUnit": 2.462579E-4,
-                  "unitsPerUsd": 4060.7828870671
-                },
-                {
-                  "currencyCode": "MKD",
-                  "currencyName": "Macedonian Denar",
-                  "usdPerUnit": 0.0190234532,
-                  "unitsPerUsd": 52.5666918336
-                },
-                {
-                  "currencyCode": "VUV",
-                  "currencyName": "Ni-Vanuatu Vatu",
-                  "usdPerUnit": 0.0089591967,
-                  "unitsPerUsd": 111.6171495011
-                },
-                {
-                  "currencyCode": "MRO",
-                  "currencyName": "Mauritanian Ouguiya",
-                  "usdPerUnit": 0.0028101809,
-                  "unitsPerUsd": 355.8489712957
-                },
-                {
-                  "currencyCode": "ANG",
-                  "currencyName": "Dutch Guilder",
-                  "usdPerUnit": 0.5581310657,
-                  "unitsPerUsd": 1.7916938537
-                },
-                {
-                  "currencyCode": "SZL",
-                  "currencyName": "Swazi Lilangeni",
-                  "usdPerUnit": 0.0760365525,
-                  "unitsPerUsd": 13.1515694369
-                },
-                {
-                  "currencyCode": "CVE",
-                  "currencyName": "Cape Verdean Escudo",
-                  "usdPerUnit": 0.0106097924,
-                  "unitsPerUsd": 94.2525514543
-                },
-                {
-                  "currencyCode": "SRD",
-                  "currencyName": "Surinamese Dollar",
-                  "usdPerUnit": 0.1341121732,
-                  "unitsPerUsd": 7.456444677
-                },
-                {
-                  "currencyCode": "XPD",
-                  "currencyName": "Palladium Ounce",
-                  "usdPerUnit": 930.7963176581,
-                  "unitsPerUsd": 0.0010743489
-                },
-                {
-                  "currencyCode": "SVC",
-                  "currencyName": "Salvadoran Colon",
-                  "usdPerUnit": 0.1142857143,
-                  "unitsPerUsd": 8.75
-                },
-                {
-                  "currencyCode": "BSD",
-                  "currencyName": "Bahamian Dollar",
-                  "usdPerUnit": 1.0,
-                  "unitsPerUsd": 1.0
-                },
-                {
-                  "currencyCode": "XDR",
-                  "currencyName": "IMF Special Drawing Rights",
-                  "usdPerUnit": 1.4035209953,
-                  "unitsPerUsd": 0.7124937948
-                },
-                {
-                  "currencyCode": "RWF",
-                  "currencyName": "Rwandan Franc",
-                  "usdPerUnit": 0.0011422033,
-                  "unitsPerUsd": 875.5009085237
-                },
-                {
-                  "currencyCode": "AWG",
-                  "currencyName": "Aruban or Dutch Guilder",
-                  "usdPerUnit": 0.5586592179,
-                  "unitsPerUsd": 1.79
-                },
-                {
-                  "currencyCode": "DJF",
-                  "currencyName": "Djiboutian Franc",
-                  "usdPerUnit": 0.0056179722,
-                  "unitsPerUsd": 178.0001694192
-                },
-                {
-                  "currencyCode": "BTN",
-                  "currencyName": "Bhutanese Ngultrum",
-                  "usdPerUnit": 0.0145671299,
-                  "unitsPerUsd": 68.6477024474
-                },
-                {
-                  "currencyCode": "KMF",
-                  "currencyName": "Comorian Franc",
-                  "usdPerUnit": 0.0023780864,
-                  "unitsPerUsd": 420.5061727642
-                },
-                {
-                  "currencyCode": "WST",
-                  "currencyName": "Samoan Tala",
-                  "usdPerUnit": 0.3876308694,
-                  "unitsPerUsd": 2.5797739008
-                },
-                {
-                  "currencyCode": "SPL",
-                  "currencyName": "Seborgan Luigino",
-                  "usdPerUnit": 6.000000024,
-                  "unitsPerUsd": 0.166666666
-                },
-                {
-                  "currencyCode": "ERN",
-                  "currencyName": "Eritrean Nakfa",
-                  "usdPerUnit": 0.0666666667,
-                  "unitsPerUsd": 15.0
-                },
-                {
-                  "currencyCode": "FKP",
-                  "currencyName": "Falkland Island Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "SHP",
-                  "currencyName": "Saint Helenian Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "JEP",
-                  "currencyName": "Jersey Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "TMT",
-                  "currencyName": "Turkmenistani Manat",
-                  "usdPerUnit": 0.2857143471,
-                  "unitsPerUsd": 3.4999992479
-                },
-                {
-                  "currencyCode": "TVD",
-                  "currencyName": "Tuvaluan Dollar",
-                  "usdPerUnit": 0.7400585461,
-                  "unitsPerUsd": 1.3512444459
-                },
-                {
-                  "currencyCode": "IMP",
-                  "currencyName": "Isle of Man Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "GGP",
-                  "currencyName": "Guernsey Pound",
-                  "usdPerUnit": 1.3130287506,
-                  "unitsPerUsd": 0.7615979464
-                },
-                {
-                  "currencyCode": "ZMW",
-                  "currencyName": "Zambian Kwacha",
-                  "usdPerUnit": 0.0997095058,
-                  "unitsPerUsd": 10.0291340528
-                }
-              ]
-            }
+                "currencyCode": "AFN",
+                "usdPerUnit": 0.013197400634692031,
+                "unitsPerUsd": 75.772497,
+                "currencyName": "Afghan Afghani"
+            },
+            {
+                "currencyCode": "ALL",
+                "usdPerUnit": 0.009192443388682107,
+                "unitsPerUsd": 108.785005,
+                "currencyName": "Albanian Lek"
+            },
+            {
+                "currencyCode": "AMD",
+                "usdPerUnit": 0.002074753535877966,
+                "unitsPerUsd": 481.98496,
+                "currencyName": "Armenian Dram"
+            },
+            {
+                "currencyCode": "ANG",
+                "usdPerUnit": 0.5646045989303001,
+                "unitsPerUsd": 1.771151,
+                "currencyName": "Dutch Guilder"
+            },
+            {
+                "currencyCode": "AOA",
+                "usdPerUnit": 0.0033959546810527004,
+                "unitsPerUsd": 294.468005,
+                "currencyName": "Angolan Kwanza"
+            },
+            {
+                "currencyCode": "ARS",
+                "usdPerUnit": 0.024219095822198704,
+                "unitsPerUsd": 41.289733,
+                "currencyName": "Argentine Peso"
+            },
+            {
+                "currencyCode": "AUD",
+                "usdPerUnit": 0.7213185703465936,
+                "unitsPerUsd": 1.38635,
+                "currencyName": "Australian Dollar"
+            },
+            {
+                "currencyCode": "AWG",
+                "usdPerUnit": 0.5554012774229381,
+                "unitsPerUsd": 1.8005,
+                "currencyName": "Aruban or Dutch Guilder"
+            },
+            {
+                "currencyCode": "AZN",
+                "usdPerUnit": 0.5873725474993495,
+                "unitsPerUsd": 1.702497,
+                "currencyName": "Azerbaijan Manat"
+            },
+            {
+                "currencyCode": "BAM",
+                "usdPerUnit": 0.5933665183448159,
+                "unitsPerUsd": 1.685299,
+                "currencyName": "Bosnian Convertible Marka"
+            },
+            {
+                "currencyCode": "BBD",
+                "usdPerUnit": 0.5006633789771447,
+                "unitsPerUsd": 1.99735,
+                "currencyName": "Barbadian or Bajan Dollar"
+            },
+            {
+                "currencyCode": "BDT",
+                "usdPerUnit": 0.0119595699085118,
+                "unitsPerUsd": 83.615047,
+                "currencyName": "Bangladeshi Taka"
+            },
+            {
+                "currencyCode": "BGN",
+                "usdPerUnit": 0.5928374564190365,
+                "unitsPerUsd": 1.686803,
+                "currencyName": "Bulgarian Lev"
+            },
+            {
+                "currencyCode": "BHD",
+                "usdPerUnit": 2.6528013582342953,
+                "unitsPerUsd": 0.37696,
+                "currencyName": "Bahraini Dinar"
+            },
+            {
+                "currencyCode": "BIF",
+                "usdPerUnit": 5.653071030837502E-4,
+                "unitsPerUsd": 1768.95,
+                "currencyName": "Burundian Franc"
+            },
+            {
+                "currencyCode": "BMD",
+                "usdPerUnit": 1.0,
+                "unitsPerUsd": 1.0,
+                "currencyName": "Bermudian Dollar"
+            },
+            {
+                "currencyCode": "BND",
+                "usdPerUnit": 0.7324129344124217,
+                "unitsPerUsd": 1.36535,
+                "currencyName": "Bruneian Dollar"
+            },
+            {
+                "currencyCode": "BOB",
+                "usdPerUnit": 0.14502203174706302,
+                "unitsPerUsd": 6.895504,
+                "currencyName": "Bolivian Bolíviano"
+            },
+            {
+                "currencyCode": "BRL",
+                "usdPerUnit": 0.2469654124939802,
+                "unitsPerUsd": 4.04915,
+                "currencyName": "Brazilian Real"
+            },
+            {
+                "currencyCode": "BSD",
+                "usdPerUnit": 1.0021245039483706,
+                "unitsPerUsd": 0.99788,
+                "currencyName": "Bahamian Dollar"
+            },
+            {
+                "currencyCode": "BTN",
+                "usdPerUnit": 0.013737495204583861,
+                "unitsPerUsd": 72.793474,
+                "currencyName": "Bhutanese Ngultrum"
+            },
+            {
+                "currencyCode": "BWP",
+                "usdPerUnit": 0.09419716276261816,
+                "unitsPerUsd": 10.616031,
+                "currencyName": "Botswana Pula"
+            },
+            {
+                "currencyCode": "BYN",
+                "usdPerUnit": 0.47350749254580826,
+                "unitsPerUsd": 2.111899,
+                "currencyName": "Belarusian Ruble"
+            },
+            {
+                "currencyCode": "BZD",
+                "usdPerUnit": 0.4985790497083312,
+                "unitsPerUsd": 2.0057,
+                "currencyName": "Belizean Dollar"
+            },
+            {
+                "currencyCode": "CAD",
+                "usdPerUnit": 0.7805395870165044,
+                "unitsPerUsd": 1.281165,
+                "currencyName": "Canadian Dollar"
+            },
+            {
+                "currencyCode": "CDF",
+                "usdPerUnit": 6.150062226821616E-4,
+                "unitsPerUsd": 1625.999808,
+                "currencyName": "Congolese Franc"
+            },
+            {
+                "currencyCode": "CHF",
+                "usdPerUnit": 1.016162057524934,
+                "unitsPerUsd": 0.984095,
+                "currencyName": "Swiss Franc"
+            },
+            {
+                "currencyCode": "CLP",
+                "usdPerUnit": 0.0015172184701485315,
+                "unitsPerUsd": 659.100861,
+                "currencyName": "Chilean Peso"
+            },
+            {
+                "currencyCode": "CNY",
+                "usdPerUnit": 0.14558365433315915,
+                "unitsPerUsd": 6.868903,
+                "currencyName": "Chinese Yuan Renminbi"
+            },
+            {
+                "currencyCode": "COP",
+                "usdPerUnit": 3.3559862404564144E-4,
+                "unitsPerUsd": 2979.75,
+                "currencyName": "Colombian Peso"
+            },
+            {
+                "currencyCode": "CRC",
+                "usdPerUnit": 0.0017305379317284165,
+                "unitsPerUsd": 577.855002,
+                "currencyName": "Costa Rican Colon"
+            },
+            {
+                "currencyCode": "CUC",
+                "usdPerUnit": 1.0,
+                "unitsPerUsd": 1.0,
+                "currencyName": "Cuban Convertible Peso"
+            },
+            {
+                "currencyCode": "CUP",
+                "usdPerUnit": 0.03773584905660377,
+                "unitsPerUsd": 26.5,
+                "currencyName": "Cuban Peso"
+            },
+            {
+                "currencyCode": "CVE",
+                "usdPerUnit": 0.01052407626604427,
+                "unitsPerUsd": 95.020216,
+                "currencyName": "Cape Verdean Escudo"
+            },
+            {
+                "currencyCode": "CZK",
+                "usdPerUnit": 0.04505590311178595,
+                "unitsPerUsd": 22.19465,
+                "currencyName": "Czech Koruna"
+            },
+            {
+                "currencyCode": "DJF",
+                "usdPerUnit": 0.005626817542951876,
+                "unitsPerUsd": 177.720353,
+                "currencyName": "Djiboutian Franc"
+            },
+            {
+                "currencyCode": "DKK",
+                "usdPerUnit": 0.15561586534870403,
+                "unitsPerUsd": 6.42608,
+                "currencyName": "Danish Krone"
+            },
+            {
+                "currencyCode": "DOP",
+                "usdPerUnit": 0.01995908308131997,
+                "unitsPerUsd": 50.102502,
+                "currencyName": "Dominican Peso"
+            },
+            {
+                "currencyCode": "DZD",
+                "usdPerUnit": 0.008455900912400165,
+                "unitsPerUsd": 118.26061,
+                "currencyName": "Algerian Dinar"
+            },
+            {
+                "currencyCode": "EGP",
+                "usdPerUnit": 0.05583940898676098,
+                "unitsPerUsd": 17.908499,
+                "currencyName": "Egyptian Pound"
+            },
+            {
+                "currencyCode": "ERN",
+                "usdPerUnit": 0.06666782668685102,
+                "unitsPerUsd": 14.999739,
+                "currencyName": "Eritrean Nakfa"
+            },
+            {
+                "currencyCode": "ETB",
+                "usdPerUnit": 0.036332583235041585,
+                "unitsPerUsd": 27.523504,
+                "currencyName": "Ethiopian Birr"
+            },
+            {
+                "currencyCode": "EUR",
+                "usdPerUnit": 1.1699418031543471,
+                "unitsPerUsd": 0.8547433704,
+                "currencyName": "Euro"
+            },
+            {
+                "currencyCode": "FJD",
+                "usdPerUnit": 0.4719879850738519,
+                "unitsPerUsd": 2.118698,
+                "currencyName": "Fijian Dollar"
+            },
+            {
+                "currencyCode": "FKP",
+                "usdPerUnit": 1.3157721608926198,
+                "unitsPerUsd": 0.76001,
+                "currencyName": "Falkland Island Pound"
+            },
+            {
+                "currencyCode": "GBP",
+                "usdPerUnit": 1.3050996769878298,
+                "unitsPerUsd": 0.766225,
+                "currencyName": "British Pound"
+            },
+            {
+                "currencyCode": "GEL",
+                "usdPerUnit": 0.3831717115054204,
+                "unitsPerUsd": 2.609796,
+                "currencyName": "Georgian Lari"
+            },
+            {
+                "currencyCode": "GGP",
+                "usdPerUnit": 1.3049123425133917,
+                "unitsPerUsd": 0.766335,
+                "currencyName": "Guernsey Pound"
+            },
+            {
+                "currencyCode": "GHS",
+                "usdPerUnit": 0.20990764063811923,
+                "unitsPerUsd": 4.764,
+                "currencyName": "Ghanaian Cedi"
+            },
+            {
+                "currencyCode": "GIP",
+                "usdPerUnit": 1.3157721608926198,
+                "unitsPerUsd": 0.76001,
+                "currencyName": "Gibraltar Pound"
+            },
+            {
+                "currencyCode": "GMD",
+                "usdPerUnit": 0.020286040062129647,
+                "unitsPerUsd": 49.294983,
+                "currencyName": "Gambian Dalasi"
+            },
+            {
+                "currencyCode": "GNF",
+                "usdPerUnit": 1.1074994587774738E-4,
+                "unitsPerUsd": 9029.349785,
+                "currencyName": "Guinean Franc"
+            },
+            {
+                "currencyCode": "GTQ",
+                "usdPerUnit": 0.1302286306863192,
+                "unitsPerUsd": 7.678803,
+                "currencyName": "Guatemalan Quetzal"
+            },
+            {
+                "currencyCode": "GYD",
+                "usdPerUnit": 0.004809769665710042,
+                "unitsPerUsd": 207.910164,
+                "currencyName": "Guyanese Dollar"
+            },
+            {
+                "currencyCode": "HKD",
+                "usdPerUnit": 0.1277427975417176,
+                "unitsPerUsd": 7.82823,
+                "currencyName": "Hong Kong Dollar"
+            },
+            {
+                "currencyCode": "HNL",
+                "usdPerUnit": 0.04168490033682233,
+                "unitsPerUsd": 23.989502,
+                "currencyName": "Honduran Lempira"
+            },
+            {
+                "currencyCode": "HRK",
+                "usdPerUnit": 0.15613041386113324,
+                "unitsPerUsd": 6.404902,
+                "currencyName": "Croatian Kuna"
+            },
+            {
+                "currencyCode": "HTG",
+                "usdPerUnit": 0.014353689669038078,
+                "unitsPerUsd": 69.668498,
+                "currencyName": "Haitian Gourde"
+            },
+            {
+                "currencyCode": "HUF",
+                "usdPerUnit": 0.0035859777669163292,
+                "unitsPerUsd": 278.863971,
+                "currencyName": "Hungarian Forint"
+            },
+            {
+                "currencyCode": "IDR",
+                "usdPerUnit": 6.70360352207329E-5,
+                "unitsPerUsd": 14917.35,
+                "currencyName": "Indonesian Rupiah"
+            },
+            {
+                "currencyCode": "ILS",
+                "usdPerUnit": 0.27527317421626285,
+                "unitsPerUsd": 3.632755,
+                "currencyName": "Israeli Shekel"
+            },
+            {
+                "currencyCode": "IMP",
+                "usdPerUnit": 1.3049123425133917,
+                "unitsPerUsd": 0.766335,
+                "currencyName": "Isle of Man Pound"
+            },
+            {
+                "currencyCode": "INR",
+                "usdPerUnit": 0.013737214774209642,
+                "unitsPerUsd": 72.79496,
+                "currencyName": "Indian Rupee"
+            },
+            {
+                "currencyCode": "IQD",
+                "usdPerUnit": 8.398773779028262E-4,
+                "unitsPerUsd": 1190.65,
+                "currencyName": "Iraqi Dinar"
+            },
+            {
+                "currencyCode": "IRR",
+                "usdPerUnit": 2.3750148455349828E-5,
+                "unitsPerUsd": 42104.99997,
+                "currencyName": "Iranian Rial"
+            },
+            {
+                "currencyCode": "ISK",
+                "usdPerUnit": 0.009015497730754144,
+                "unitsPerUsd": 110.92011,
+                "currencyName": "Icelandic Krona"
+            },
+            {
+                "currencyCode": "JEP",
+                "usdPerUnit": 1.3049123425133917,
+                "unitsPerUsd": 0.766335,
+                "currencyName": "Jersey Pound"
+            },
+            {
+                "currencyCode": "JMD",
+                "usdPerUnit": 0.0074487935110937745,
+                "unitsPerUsd": 134.249929,
+                "currencyName": "Jamaican Dollar"
+            },
+            {
+                "currencyCode": "JOD",
+                "usdPerUnit": 1.4080699303850226,
+                "unitsPerUsd": 0.710192,
+                "currencyName": "Jordanian Dinar"
+            },
+            {
+                "currencyCode": "JPY",
+                "usdPerUnit": 0.008774123278415013,
+                "unitsPerUsd": 113.971501,
+                "currencyName": "Japanese Yen"
+            },
+            {
+                "currencyCode": "KES",
+                "usdPerUnit": 0.009909224664706272,
+                "unitsPerUsd": 100.916069,
+                "currencyName": "Kenyan Shilling"
+            },
+            {
+                "currencyCode": "KGS",
+                "usdPerUnit": 0.014434743110217722,
+                "unitsPerUsd": 69.277298,
+                "currencyName": "Kyrgyzstani Som"
+            },
+            {
+                "currencyCode": "KHR",
+                "usdPerUnit": 2.454953309284745E-4,
+                "unitsPerUsd": 4073.397226,
+                "currencyName": "Cambodian Riel"
+            },
+            {
+                "currencyCode": "KMF",
+                "usdPerUnit": 0.0023601463590009137,
+                "unitsPerUsd": 423.702537,
+                "currencyName": "Comorian Franc"
+            },
+            {
+                "currencyCode": "KPW",
+                "usdPerUnit": 0.001111097273011852,
+                "unitsPerUsd": 900.011209,
+                "currencyName": "North Korean Won"
+            },
+            {
+                "currencyCode": "KRW",
+                "usdPerUnit": 9.003008779425359E-4,
+                "unitsPerUsd": 1110.739781,
+                "currencyName": "South Korean Won"
+            },
+            {
+                "currencyCode": "KWD",
+                "usdPerUnit": 3.2963048422718138,
+                "unitsPerUsd": 0.30337,
+                "currencyName": "Kuwaiti Dinar"
+            },
+            {
+                "currencyCode": "KYD",
+                "usdPerUnit": 1.2026385890644073,
+                "unitsPerUsd": 0.831505,
+                "currencyName": "Caymanian Dollar"
+            },
+            {
+                "currencyCode": "KZT",
+                "usdPerUnit": 0.002759419962307924,
+                "unitsPerUsd": 362.395001,
+                "currencyName": "Kazakhstani Tenge"
+            },
+            {
+                "currencyCode": "LAK",
+                "usdPerUnit": 1.1754058007041923E-4,
+                "unitsPerUsd": 8507.700059,
+                "currencyName": "Lao Kip"
+            },
+            {
+                "currencyCode": "LBP",
+                "usdPerUnit": 6.623614229537209E-4,
+                "unitsPerUsd": 1509.749761,
+                "currencyName": "Lebanese Pound"
+            },
+            {
+                "currencyCode": "LKR",
+                "usdPerUnit": 0.005922942412599122,
+                "unitsPerUsd": 168.835003,
+                "currencyName": "Sri Lankan Rupee"
+            },
+            {
+                "currencyCode": "LRD",
+                "usdPerUnit": 0.006430897323360856,
+                "unitsPerUsd": 155.499295,
+                "currencyName": "Liberian Dollar"
+            },
+            {
+                "currencyCode": "LSL",
+                "usdPerUnit": 0.07054667749134885,
+                "unitsPerUsd": 14.175012,
+                "currencyName": "Basotho Loti"
+            },
+            {
+                "currencyCode": "LYD",
+                "usdPerUnit": 0.7267705948617319,
+                "unitsPerUsd": 1.37595,
+                "currencyName": "Libyan Dinar"
+            },
+            {
+                "currencyCode": "MAD",
+                "usdPerUnit": 0.10605692138604943,
+                "unitsPerUsd": 9.428899,
+                "currencyName": "Moroccan Dirham"
+            },
+            {
+                "currencyCode": "MDL",
+                "usdPerUnit": 0.05929968143618136,
+                "unitsPerUsd": 16.863497,
+                "currencyName": "Moldovan Leu"
+            },
+            {
+                "currencyCode": "MGA",
+                "usdPerUnit": 2.911113511802918E-4,
+                "unitsPerUsd": 3435.111671,
+                "currencyName": "Malagasy Ariary"
+            },
+            {
+                "currencyCode": "MKD",
+                "usdPerUnit": 0.01883026683693245,
+                "unitsPerUsd": 53.105992,
+                "currencyName": "Macedonian Denar"
+            },
+            {
+                "currencyCode": "MMK",
+                "usdPerUnit": 6.419928299736976E-4,
+                "unitsPerUsd": 1557.649795,
+                "currencyName": "Burmese Kyat"
+            },
+            {
+                "currencyCode": "MNT",
+                "usdPerUnit": 3.923487405119898E-4,
+                "unitsPerUsd": 2548.752925,
+                "currencyName": "Mongolian Tughrik"
+            },
+            {
+                "currencyCode": "MOP",
+                "usdPerUnit": 0.12432166988866995,
+                "unitsPerUsd": 8.04365,
+                "currencyName": "Macau Pataca"
+            },
+            {
+                "currencyCode": "MRO",
+                "usdPerUnit": 0.002797269853433969,
+                "unitsPerUsd": 357.49143,
+                "currencyName": "Mauritanian Ouguiya"
+            },
+            {
+                "currencyCode": "MUR",
+                "usdPerUnit": 0.029067289962378787,
+                "unitsPerUsd": 34.402932,
+                "currencyName": "Mauritian Rupee"
+            },
+            {
+                "currencyCode": "MVR",
+                "usdPerUnit": 0.06492824325340364,
+                "unitsPerUsd": 15.401618,
+                "currencyName": "Maldivian Rufiyaa"
+            },
+            {
+                "currencyCode": "MWK",
+                "usdPerUnit": 0.0013779134105103002,
+                "unitsPerUsd": 725.735008,
+                "currencyName": "Malawian Kwacha"
+            },
+            {
+                "currencyCode": "MXN",
+                "usdPerUnit": 0.05397120679294562,
+                "unitsPerUsd": 18.528398,
+                "currencyName": "Mexican Peso"
+            },
+            {
+                "currencyCode": "MYR",
+                "usdPerUnit": 0.24139977105645713,
+                "unitsPerUsd": 4.142506,
+                "currencyName": "Malaysian Ringgit"
+            },
+            {
+                "currencyCode": "MZN",
+                "usdPerUnit": 0.01648527859675726,
+                "unitsPerUsd": 60.660182,
+                "currencyName": "Mozambican Metical"
+            },
+            {
+                "currencyCode": "NAD",
+                "usdPerUnit": 0.07049701878682103,
+                "unitsPerUsd": 14.184997,
+                "currencyName": "Namibian Dollar"
+            },
+            {
+                "currencyCode": "NGN",
+                "usdPerUnit": 0.002748383208609871,
+                "unitsPerUsd": 363.85028,
+                "currencyName": "Nigerian Naira"
+            },
+            {
+                "currencyCode": "NIO",
+                "usdPerUnit": 0.03121686719757817,
+                "unitsPerUsd": 32.033964,
+                "currencyName": "Nicaraguan Cordoba"
+            },
+            {
+                "currencyCode": "NOK",
+                "usdPerUnit": 0.12277139230125153,
+                "unitsPerUsd": 8.14522,
+                "currencyName": "Norwegian Krone"
+            },
+            {
+                "currencyCode": "NPR",
+                "usdPerUnit": 0.00864083628640394,
+                "unitsPerUsd": 115.729539,
+                "currencyName": "Nepalese Rupee"
+            },
+            {
+                "currencyCode": "NZD",
+                "usdPerUnit": 0.6610215426920764,
+                "unitsPerUsd": 1.51281,
+                "currencyName": "New Zealand Dollar"
+            },
+            {
+                "currencyCode": "OMR",
+                "usdPerUnit": 2.597470064157511,
+                "unitsPerUsd": 0.38499,
+                "currencyName": "Omani Rial"
+            },
+            {
+                "currencyCode": "PAB",
+                "usdPerUnit": 1.0021496109154135,
+                "unitsPerUsd": 0.997855,
+                "currencyName": "Panamanian Balboa"
+            },
+            {
+                "currencyCode": "PEN",
+                "usdPerUnit": 0.3037436403675298,
+                "unitsPerUsd": 3.29225,
+                "currencyName": "Peruvian Sol"
+            },
+            {
+                "currencyCode": "PGK",
+                "usdPerUnit": 0.30043111865527033,
+                "unitsPerUsd": 3.32855,
+                "currencyName": "Papua New Guinean Kina"
+            },
+            {
+                "currencyCode": "PHP",
+                "usdPerUnit": 0.018472168085941834,
+                "unitsPerUsd": 54.135497,
+                "currencyName": "Philippine Piso"
+            },
+            {
+                "currencyCode": "PKR",
+                "usdPerUnit": 0.008132713126124165,
+                "unitsPerUsd": 122.960196,
+                "currencyName": "Pakistani Rupee"
+            },
+            {
+                "currencyCode": "PLN",
+                "usdPerUnit": 0.27108374129177365,
+                "unitsPerUsd": 3.688897,
+                "currencyName": "Polish Zloty"
+            },
+            {
+                "currencyCode": "PYG",
+                "usdPerUnit": 1.6991343436231407E-4,
+                "unitsPerUsd": 5885.349818,
+                "currencyName": "Paraguayan Guarani"
+            },
+            {
+                "currencyCode": "QAR",
+                "usdPerUnit": 0.2746468042097862,
+                "unitsPerUsd": 3.64104,
+                "currencyName": "Qatari Riyal"
+            },
+            {
+                "currencyCode": "RON",
+                "usdPerUnit": 0.24903064820187418,
+                "unitsPerUsd": 4.01557,
+                "currencyName": "Romanian Leu"
+            },
+            {
+                "currencyCode": "RSD",
+                "usdPerUnit": 0.00980439871603163,
+                "unitsPerUsd": 101.995036,
+                "currencyName": "Serbian Dinar"
+            },
+            {
+                "currencyCode": "RUB",
+                "usdPerUnit": 0.015234154438007777,
+                "unitsPerUsd": 65.641976,
+                "currencyName": "Russian Ruble"
+            },
+            {
+                "currencyCode": "RWF",
+                "usdPerUnit": 0.0011326760036925237,
+                "unitsPerUsd": 882.865,
+                "currencyName": "Rwandan Franc"
+            },
+            {
+                "currencyCode": "SAR",
+                "usdPerUnit": 0.26664512174083,
+                "unitsPerUsd": 3.750303,
+                "currencyName": "Saudi Arabian Riyal"
+            },
+            {
+                "currencyCode": "SBD",
+                "usdPerUnit": 0.11304352741022931,
+                "unitsPerUsd": 8.84615,
+                "currencyName": "Solomon Islander Dollar"
+            },
+            {
+                "currencyCode": "SCR",
+                "usdPerUnit": 0.07350247526935717,
+                "unitsPerUsd": 13.604984,
+                "currencyName": "Seychellois Rupee"
+            },
+            {
+                "currencyCode": "SDG",
+                "usdPerUnit": 0.05548618241470873,
+                "unitsPerUsd": 18.022505,
+                "currencyName": "Sudanese Pound"
+            },
+            {
+                "currencyCode": "SEK",
+                "usdPerUnit": 0.11242233022260745,
+                "unitsPerUsd": 8.89503,
+                "currencyName": "Swedish Krona"
+            },
+            {
+                "currencyCode": "SGD",
+                "usdPerUnit": 0.7295547746077002,
+                "unitsPerUsd": 1.370699,
+                "currencyName": "Singapore Dollar"
+            },
+            {
+                "currencyCode": "SHP",
+                "usdPerUnit": 0.7570595805889924,
+                "unitsPerUsd": 1.3209,
+                "currencyName": "Saint Helenian Pound"
+            },
+            {
+                "currencyCode": "SLL",
+                "usdPerUnit": 1.1834319350162811E-4,
+                "unitsPerUsd": 8450.000126,
+                "currencyName": "Sierra Leonean Leone"
+            },
+            {
+                "currencyCode": "SOS",
+                "usdPerUnit": 0.0017315625098368983,
+                "unitsPerUsd": 577.513081,
+                "currencyName": "Somali Shilling"
+            },
+            {
+                "currencyCode": "SRD",
+                "usdPerUnit": 0.1340839172240982,
+                "unitsPerUsd": 7.458016,
+                "currencyName": "Surinamese Dollar"
+            },
+            {
+                "currencyCode": "STD",
+                "usdPerUnit": 4.755538608196119E-5,
+                "unitsPerUsd": 21028.112321,
+                "currencyName": "Sao Tomean Dobra"
+            },
+            {
+                "currencyCode": "SVC",
+                "usdPerUnit": 0.11453176779096395,
+                "unitsPerUsd": 8.731202,
+                "currencyName": "Salvadoran Colon"
+            },
+            {
+                "currencyCode": "SYP",
+                "usdPerUnit": 0.001941747203318008,
+                "unitsPerUsd": 515.000098,
+                "currencyName": "Syrian Pound"
+            },
+            {
+                "currencyCode": "SZL",
+                "usdPerUnit": 0.07038761403233396,
+                "unitsPerUsd": 14.207045,
+                "currencyName": "Swazi Lilangeni"
+            },
+            {
+                "currencyCode": "THB",
+                "usdPerUnit": 0.031024584097611035,
+                "unitsPerUsd": 32.232503,
+                "currencyName": "Thai Baht"
+            },
+            {
+                "currencyCode": "TJS",
+                "usdPerUnit": 0.10632530290218105,
+                "unitsPerUsd": 9.405099,
+                "currencyName": "Tajikistani Somoni"
+            },
+            {
+                "currencyCode": "TMT",
+                "usdPerUnit": 0.2857142857142857,
+                "unitsPerUsd": 3.5,
+                "currencyName": "Turkmenistani Manat"
+            },
+            {
+                "currencyCode": "TND",
+                "usdPerUnit": 0.3565827674959118,
+                "unitsPerUsd": 2.804398,
+                "currencyName": "Tunisian Dinar"
+            },
+            {
+                "currencyCode": "TOP",
+                "usdPerUnit": 0.43883708173340646,
+                "unitsPerUsd": 2.27875,
+                "currencyName": "Tongan Pa'anga"
+            },
+            {
+                "currencyCode": "TRY",
+                "usdPerUnit": 0.16711690746820393,
+                "unitsPerUsd": 5.983835,
+                "currencyName": "Turkish Lira"
+            },
+            {
+                "currencyCode": "TTD",
+                "usdPerUnit": 0.1486867245058025,
+                "unitsPerUsd": 6.72555,
+                "currencyName": "Trinidadian Dollar"
+            },
+            {
+                "currencyCode": "TWD",
+                "usdPerUnit": 0.032777752611747715,
+                "unitsPerUsd": 30.508498,
+                "currencyName": "Taiwan New Dollar"
+            },
+            {
+                "currencyCode": "TZS",
+                "usdPerUnit": 4.378674382944147E-4,
+                "unitsPerUsd": 2283.796219,
+                "currencyName": "Tanzanian Shilling"
+            },
+            {
+                "currencyCode": "UAH",
+                "usdPerUnit": 0.035456592266917226,
+                "unitsPerUsd": 28.2035,
+                "currencyName": "Ukrainian Hryvnia"
+            },
+            {
+                "currencyCode": "UGX",
+                "usdPerUnit": 2.619858305256984E-4,
+                "unitsPerUsd": 3817.000324,
+                "currencyName": "Ugandan Shilling"
+            },
+            {
+                "currencyCode": "USD",
+                "usdPerUnit": 1.0,
+                "unitsPerUsd": 1.0,
+                "currencyName": "US Dollar"
+            },
+            {
+                "currencyCode": "UYU",
+                "usdPerUnit": 0.030408079159041458,
+                "unitsPerUsd": 32.885997,
+                "currencyName": "Uruguayan Peso"
+            },
+            {
+                "currencyCode": "UZS",
+                "usdPerUnit": 1.240440897916633E-4,
+                "unitsPerUsd": 8061.649706,
+                "currencyName": "Uzbekistani Som"
+            },
+            {
+                "currencyCode": "VEF",
+                "usdPerUnit": 4.023821831633259E-6,
+                "unitsPerUsd": 248519.949899,
+                "currencyName": "Venezuelan Bolívar"
+            },
+            {
+                "currencyCode": "VND",
+                "usdPerUnit": 4.295569549566577E-5,
+                "unitsPerUsd": 23279.8,
+                "currencyName": "Vietnamese Dong"
+            },
+            {
+                "currencyCode": "VUV",
+                "usdPerUnit": 0.008815990288022987,
+                "unitsPerUsd": 113.430252,
+                "currencyName": "Ni-Vanuatu Vatu"
+            },
+            {
+                "currencyCode": "WST",
+                "usdPerUnit": 0.3834938127108258,
+                "unitsPerUsd": 2.607604,
+                "currencyName": "Samoan Tala"
+            },
+            {
+                "currencyCode": "XAF",
+                "usdPerUnit": 0.0017692212200633747,
+                "unitsPerUsd": 565.220442,
+                "currencyName": "Central African CFA Franc BEAC"
+            },
+            {
+                "currencyCode": "XAG",
+                "usdPerUnit": 14.564520827264783,
+                "unitsPerUsd": 0.06866,
+                "currencyName": "Silver Ounce"
+            },
+            {
+                "currencyCode": "XAU",
+                "usdPerUnit": 1186.2396204033214,
+                "unitsPerUsd": 8.43E-4,
+                "currencyName": "Gold Ounce"
+            },
+            {
+                "currencyCode": "XCD",
+                "usdPerUnit": 0.37002076926577887,
+                "unitsPerUsd": 2.702551,
+                "currencyName": "East Caribbean Dollar"
+            },
+            {
+                "currencyCode": "XDR",
+                "usdPerUnit": 1.3953696055011051,
+                "unitsPerUsd": 0.716656,
+                "currencyName": "IMF Special Drawing Rights"
+            },
+            {
+                "currencyCode": "XOF",
+                "usdPerUnit": 0.001769222472121751,
+                "unitsPerUsd": 565.220042,
+                "currencyName": "CFA Franc"
+            },
+            {
+                "currencyCode": "XPF",
+                "usdPerUnit": 0.009731395292225383,
+                "unitsPerUsd": 102.760187,
+                "currencyName": "CFP Franc"
+            },
+            {
+                "currencyCode": "YER",
+                "usdPerUnit": 0.00399441451431868,
+                "unitsPerUsd": 250.349581,
+                "currencyName": "Yemeni Rial"
+            },
+            {
+                "currencyCode": "ZAR",
+                "usdPerUnit": 0.070783415983589,
+                "unitsPerUsd": 14.127603,
+                "currencyName": "South African Rand"
+            },
+            {
+                "currencyCode": "ZMW",
+                "usdPerUnit": 0.08187325348999071,
+                "unitsPerUsd": 12.214001,
+                "currencyName": "Zambian Kwacha"
+            }],
+            "timestamp": "2018-10-01T08:54:06",
+            "baseCurrency": "USD"
+        }
         """
     }
 }
