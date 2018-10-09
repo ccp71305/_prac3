@@ -1,7 +1,6 @@
 package com.inttra.mercury.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,9 +13,14 @@ import java.io.IOException;
 public final class JsonSupport {
 
 	public static final ObjectMapper OBJECT_MAPPER;
+	public static final ObjectMapper S3ARCHIVE_OBJECT_MAPPER;
 	static {
 		OBJECT_MAPPER = new ObjectMapper();
 		configureObjectMapper(OBJECT_MAPPER);
+	}
+	static {
+		S3ARCHIVE_OBJECT_MAPPER = new ObjectMapper();
+		configureS3ArchiveObjectMapper(S3ARCHIVE_OBJECT_MAPPER);
 	}
 	
 	public static final void configureObjectMapper(ObjectMapper om) {
@@ -27,9 +31,21 @@ public final class JsonSupport {
 		om.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
 		om.setSerializationInclusion(Include.NON_NULL);
 	}
+
+	public static final void configureS3ArchiveObjectMapper(ObjectMapper om) {
+		om.registerModule(new Jdk8Module())
+				.registerModule(new JavaTimeModule())
+				.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+				.setSerializationInclusion(Include.NON_NULL)
+				.setSerializationInclusion(Include.NON_DEFAULT);
+	}
 	
 	public static final String toJson(Object o) {
 		return toJson(OBJECT_MAPPER, o);
+	}
+
+	public static final String toS3Json(Object o) {
+		return toJson(S3ARCHIVE_OBJECT_MAPPER, o);
 	}
 	
 	public static final String toJson(ObjectMapper om, Object o) {
