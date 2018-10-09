@@ -262,7 +262,7 @@ public class DeltaProcessor {
                 if (deltaPortPairs.count() != 0) {
                     saveToS3(deltaPortPairs, bucket, deltaFolder, scac, processDate);
                 } else {
-                    log.info("No Delta files created");
+                    log.info("No Delta files created because no difference found");
                 }
             }
         }
