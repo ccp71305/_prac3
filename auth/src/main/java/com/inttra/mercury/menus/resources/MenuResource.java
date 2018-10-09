@@ -135,14 +135,14 @@ public class MenuResource {
     private List<Menu> getHeaders(User loggedInUser, Map<String, String> langBundle) {
         List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
 
-        String userName = loggedInUser.getFirstName() + " " + loggedInUser.getSurName();
+        String displayName = loggedInUser.getFirstName() + " " + loggedInUser.getSurName();
         Boolean showSwitchCompanyLink = false;
         Boolean switchedContext = false;
 
         if (userCompanies != null && userCompanies.size() > 1 && (!loggedInUser.isLegacyUser())) {
             UserCompany userPrimaryCompany = userCompanies.stream().filter(userCompany -> userCompany.getPreferred()).findFirst().get();
             if (!loggedInUser.getCompanyId().equals(userPrimaryCompany.getInttraCompanyId())) {
-                userName = userName + " (" + loggedInUser.getCompanyName() + ")";
+                displayName = displayName + " (" + loggedInUser.getCompanyName() + ")";
                 switchedContext = true;
             }
              showSwitchCompanyLink = true;
@@ -151,7 +151,7 @@ public class MenuResource {
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
-                .userName(userName)
+                .userName(displayName)
                 .environmentConfig(environmentConfig)
                 .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
                 .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
