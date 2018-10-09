@@ -120,7 +120,7 @@ def lambda_handler(event, context):
 
 	settings = {}
 	settings['authPath'] = '/auth'
-	settings['osStartStagignPath'] = '/oceanschedules/process-maintenance/staging/start'
+	settings['osStartStagingPath'] = '/oceanschedules/process-maintenance/staging/start'
 	settings['inttraHost'] = None
 	settings['authClientId'] = None
 	settings['authClientSecret'] = None
@@ -138,7 +138,7 @@ def lambda_handler(event, context):
 		print(result)
 		return result
 
-	stagingUrl = settings['inttraHost'] + settings['osStartStagignPath']
+	stagingUrl = settings['inttraHost'] + settings['osStartStagingPath']
 	response = startOsStaging(accessToken, stagingUrl)
 	if response is None:
 		result = 'FAILED: Did not start OS Staging'
