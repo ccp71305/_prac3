@@ -117,6 +117,7 @@ public class DeltaProcessor {
 
             String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
             if (!checkIfDeltaToBeCalculated(s3WorkspaceBucket, currentFolder, scac, processDate)) {
+                log.info("No Delta files created because of incorrect folders");
                 return;
             }
             List<String> carrierCurrentFolders = getLastTwoPreviouslyProcessedPortPairFolders(s3WorkspaceBucket, currentFolder, scac);
@@ -283,7 +284,7 @@ public class DeltaProcessor {
         if (latestProcessDate.equalsIgnoreCase(processDate)) {
             return true;
         }
-        log.info("No Delta files for process date - " + processDate);
+        log.warn("Could not find current folder for process date - " + processDate);
         return false;
     }
 
