@@ -117,7 +117,6 @@ public class DeltaProcessor {
 
             String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
             if (!checkIfDeltaToBeCalculated(s3WorkspaceBucket, currentFolder, scac, processDate)) {
-                log.info("No Delta files for process date - " + processDate);
                 return;
             }
             List<String> carrierCurrentFolders = getLastTwoPreviouslyProcessedPortPairFolders(s3WorkspaceBucket, currentFolder, scac);
@@ -274,7 +273,7 @@ public class DeltaProcessor {
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, carrierCurrentFolder);
         if (subFolders == null || subFolders.size() < 1) {
             String s3Location = createSparkPath(bucket, carrierCurrentFolder);
-            log.warn("Could not find previously processed folders in S3 Path {}", s3Location);
+            log.warn("Could not find any subfolders folders in S3 Path {}", s3Location);
             return false;
         }
         Collections.sort(subFolders);
@@ -284,6 +283,7 @@ public class DeltaProcessor {
         if (latestProcessDate.equalsIgnoreCase(processDate)) {
             return true;
         }
+        log.info("No Delta files for process date - " + processDate);
         return false;
     }
 
