@@ -16,6 +16,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
@@ -132,14 +133,31 @@ public class MenuResource {
     }
 
     private List<Menu> getHeaders(User loggedInUser, Map<String, String> langBundle) {
+        List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
+
+        String userName = loggedInUser.getFirstName() + " " + loggedInUser.getSurName();
+        Boolean showSwitchCompanyLink = false;
+        Boolean switchedContext = false;
+
+        if (userCompanies != null && userCompanies.size() > 1 && (!loggedInUser.isLegacyUser())) {
+            UserCompany userPrimaryCompany = userCompanies.stream().filter(userCompany -> userCompany.getPreferred()).findFirst().get();
+            if (!loggedInUser.getCompanyId().equals(userPrimaryCompany.getInttraCompanyId())) {
+                userName = userName + " (" + loggedInUser.getCompanyName() + ")";
+                switchedContext = true;
+            }
+             showSwitchCompanyLink = true;
+        }
+
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
-                .userName(loggedInUser.getFirstName() + " " + loggedInUser.getSurName())
+                .userName(userName)
                 .environmentConfig(environmentConfig)
                 .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
                 .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                 .langBundle(langBundle)
+                .showSwitchCompanyLink(showSwitchCompanyLink)
+                .switchedContext(switchedContext)
                 .build();
 
         if (loggedInUser.getAddress() != null) {
