@@ -91,10 +91,11 @@ public class DeltaProcessor {
 
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
+    private final static String BACK_SLASH = "/";
 
     @Inject
     public DeltaProcessor(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
-                         S3WorkspaceService s3WorkspaceService) {
+                          S3WorkspaceService s3WorkspaceService) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
     }
@@ -115,6 +116,10 @@ public class DeltaProcessor {
             String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
 
             String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
+            if (!checkIfDeltaToBeCalculated(s3WorkspaceBucket, currentFolder, scac, processDate)) {
+                log.info("No Delta files for process date - " + processDate);
+                return;
+            }
             List<String> carrierCurrentFolders = getLastTwoPreviouslyProcessedPortPairFolders(s3WorkspaceBucket, currentFolder, scac);
             if (carrierCurrentFolders == null || carrierCurrentFolders.size() < 2) {
                 log.info("OS Delta - Completed Successfully (not enough folders to process)");
@@ -254,10 +259,32 @@ public class DeltaProcessor {
                 Dataset<Row> deltaPortPairs = createDatasetFromSQL(sparkSession, DELTA_SQL, DELTA_VIEW);
 
                 // Save output to S3
-                saveToS3(deltaPortPairs, bucket, deltaFolder, scac, processDate);
+                if (deltaPortPairs.count() != 0) {
+                    saveToS3(deltaPortPairs, bucket, deltaFolder, scac, processDate);
+                } else {
+                    log.info("No Delta files created");
+                }
             }
         }
 
+    }
+
+    private boolean checkIfDeltaToBeCalculated(String bucket, String currentFolder, String scac, String processDate) {
+        String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
+        List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, carrierCurrentFolder);
+        if (subFolders == null || subFolders.size() < 1) {
+            String s3Location = createSparkPath(bucket, carrierCurrentFolder);
+            log.warn("Could not find previously processed folders in S3 Path {}", s3Location);
+            return false;
+        }
+        Collections.sort(subFolders);
+        String latestSubFolder = subFolders.get(subFolders.size() - 1);
+        String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
+        String latestProcessDate = subFolderSplit[subFolderSplit.length - 1];
+        if (latestProcessDate.equalsIgnoreCase(processDate)) {
+            return true;
+        }
+        return false;
     }
 
 
