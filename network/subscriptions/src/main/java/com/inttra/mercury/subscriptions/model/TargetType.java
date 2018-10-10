@@ -13,7 +13,7 @@ public enum TargetType {
     BOOKER("Booker", ValueType.INTTRA_COMPANY_ID),
     NOTIFY_PARTY("Notify Party", ValueType.INTTRA_COMPANY_ID),
     CONTEXT_CODE("Context Code", ValueType.CONTEXT_CODE),
-    PORT_PAIR_COMBINATION("Port Pair Combination", ValueType.PORT_PAIR_COMBINATION),
+    PORT_PAIR_COMBINATION("Port_Pair_Combination", ValueType.PORT_PAIR_COMBINATION),
     BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
     IS_DGS_BOOKING("Is DGS Booking", ValueType.BOOLEAN);
 
