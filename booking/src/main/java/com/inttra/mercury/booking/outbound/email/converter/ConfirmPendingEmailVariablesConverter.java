@@ -59,6 +59,8 @@ public class ConfirmPendingEmailVariablesConverter {
             vars.put(party.getPartyRole(), party);
         }
 
+        HaulagePointsSortUtil.sortHaulagePoints(contract.getEquipments());
+
         generateEnumTypeVariables(vars);
 
         return vars;
