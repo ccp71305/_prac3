@@ -117,7 +117,7 @@ public class PreferenceResolver implements Serializable {
     private Set<PortCombination> extractAllowedPortCombinations(List<Condition> conditions) {
         if (conditions != null) {
             Condition portPairCondition = conditions.stream()
-                    .filter((Condition condition) -> condition.getTargetType().equals(TargetType.PORT_OF_LOAD)).findFirst().orElse(null);
+                    .filter((Condition condition) -> condition.getTargetType().equals(TargetType.PORT_PAIR_COMBINATION)).findFirst().orElse(null);
             if (portPairCondition != null) {
                 return DataFormatter.extractCommaSeparatedPortCombinations(portPairCondition.getValues());
             }

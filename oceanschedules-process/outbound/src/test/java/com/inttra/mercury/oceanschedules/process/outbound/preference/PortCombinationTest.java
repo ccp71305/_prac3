@@ -70,7 +70,7 @@ public class PortCombinationTest {
     @Test
     public void testGetLoadPortUnlocUnmodified() {
         System.out.println("testGetLoadPortUnlocUnmodified");
-        PortCombination portCombination = new PortCombination("myLoadPort", "myDestinationPort");
+        PortCombination portCombination = new PortCombination("myScac", "myLoadPort", "myDestinationPort");
         String result = portCombination.getLoadPortUnloc();
         Assert.assertEquals("myLoadPort", result);
     }
@@ -94,7 +94,7 @@ public class PortCombinationTest {
     @Test
     public void testGetDestinationPortUnlocUnmodified() {
         System.out.println("testGetDestinationPortUnlocUnmodified");
-        PortCombination portCombination = new PortCombination("myLoadPort", "myDestinationPort");
+        PortCombination portCombination = new PortCombination("myScac", "myLoadPort", "myDestinationPort");
         String result = portCombination.getDestinationPortUnloc();
         Assert.assertEquals("myDestinationPort", result);
     }

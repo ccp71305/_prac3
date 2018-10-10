@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class DataFormatter {
 
-    private static final String COMMA = ",";
+    private static final String PIPE_DELIMITER = "|";
     private static final String EXPORT_PREFERENCE_DATE_FORMAT = "yyyy-MM-dd";
     private static final String PORT_PAIR_DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
     private static final DateTimeFormatter EXPORT_PREFERENCE_DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
@@ -76,9 +76,9 @@ public class DataFormatter {
 
     private static PortCombination generatePortCombination(String combination) {
         if (combination != null && !combination.isEmpty()) {
-            String[] ports = combination.split(COMMA);
-            if (ports.length > 1) {
-                return new PortCombination(ports[0], ports[1]);
+            String[] ports = combination.split(PIPE_DELIMITER);
+            if (ports.length > 2) {
+                return new PortCombination(ports[0], ports[1], ports[2]);
             }
         }
         return null;
