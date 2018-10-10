@@ -41,6 +41,7 @@ import java.util.concurrent.Future;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -455,12 +456,12 @@ public class BookingProcessorTaskTest {
     	
     	Assert.assertFalse(processor.shouldProcess(confirm));
     }
-    
+
     @Test
     public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
-    	    	
+
     	Assert.assertTrue(processor.shouldProcess(confirm));
     	
     	Mockito.verifyNoMoreInteractions(bookingService);
