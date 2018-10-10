@@ -142,7 +142,7 @@ public class MenuResource {
         if (userCompanies != null && userCompanies.size() > 1 && (!loggedInUser.isLegacyUser())) {
             UserCompany userPrimaryCompany = userCompanies.stream().filter(userCompany -> userCompany.getPreferred()).findFirst().get();
             if (!loggedInUser.getCompanyId().equals(userPrimaryCompany.getInttraCompanyId())) {
-                displayName = displayName + " (" + loggedInUser.getCompanyName() + ")";
+                displayName = displayName + " (" + loggedInUser.getCompanyName() + ", " + loggedInUser.getAddress().getCity() + ", " + loggedInUser.getAddress().getCountry() + ")";
                 switchedContext = true;
             }
              showSwitchCompanyLink = true;
