@@ -110,7 +110,8 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-        	return true;
+        	// set to true when ready to process Non-Inttra bookings
+            return false;
         }
         else if (carrierRequest.getInttraReference().length() < 14) {
             // exit for legacy bookings

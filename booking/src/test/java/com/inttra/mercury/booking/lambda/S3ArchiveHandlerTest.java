@@ -117,7 +117,7 @@ public class S3ArchiveHandlerTest {
 		Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq("BOOKING_1naHIlb"));
 		
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), 
-				Mockito.eq("2018/06/01/08/3150222506864641/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
+				Mockito.eq("2018/06/01/08/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
 				Mockito.anyString());
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);

@@ -90,6 +90,11 @@ public class S3ArchiveHandler {
 		List<String> keys = new ArrayList<String>();
 		if (details != null && !details.isEmpty()) {
 			for (BookingDetail detail : details) {
+				String bookingId = detail.getBookingId();
+				String sequenceNumber = detail.getSequenceNumber();
+				Booking booking = getBooking(bookingId);
+				Long versionId = calcUniqueVersionId(booking, sequenceNumber);
+				detail.setUniqueVersionId(versionId);
 				keys.add(writeToS3(detail));
 			}
 		}
@@ -100,7 +105,7 @@ public class S3ArchiveHandler {
 	}
 	
 	public String writeToS3(BookingDetail bookingDetail) {
-		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getInttraReferenceNumber(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
 		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
 		return writeToS3(key, convertedPayload);
 	}
@@ -112,13 +117,12 @@ public class S3ArchiveHandler {
 		return url;
 	}
 	
-	public static final String calcKey(OffsetDateTime instant, String inttraReferenceNumber, String bookingId, String sequenceNumber) {
-		return String.format("%d/%02d/%02d/%02d/%s/%s_%s", 
+	public static final String calcKey(OffsetDateTime instant, String bookingId, String sequenceNumber) {
+		return String.format("%d/%02d/%02d/%02d/%s_%s",
 				instant.get(ChronoField.YEAR),
 				instant.get(ChronoField.MONTH_OF_YEAR),
 				instant.get(ChronoField.DAY_OF_MONTH),
 				instant.get(ChronoField.HOUR_OF_DAY),
-				inttraReferenceNumber,
 				bookingId,
 				sequenceNumber);
 	}
