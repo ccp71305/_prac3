@@ -169,11 +169,18 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/all")
-    public List<NetworkParticipant> getAllRelatedParticipants(@Context SecurityContext securityContext) {
+    public List<NetworkParticipant> getAllRelatedParticipants(@Context SecurityContext securityContext,
+                                                              @QueryParam("inttraCompanyId") Integer companyId) {
         final User user = (User) securityContext.getUserPrincipal();
-        final Integer inttraCompanyId = Optional.ofNullable(user)
-                .map(User::getCompanyId)
-                .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+        final Integer inttraCompanyId;
+
+        if (companyId != null && !companyId.equals(0) && user.getCompanyId().equals(1000)) {
+            inttraCompanyId = companyId;
+        } else {
+            inttraCompanyId = Optional.ofNullable(user)
+                    .map(User::getCompanyId)
+                    .orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+        }
 
         Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(inttraCompanyId);
         final NetworkParticipant networkParticipant = participantOptional.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
