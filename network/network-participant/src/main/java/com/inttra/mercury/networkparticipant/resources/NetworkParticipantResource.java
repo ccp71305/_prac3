@@ -169,7 +169,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/all")
-    public List<NetworkParticipant> getParticipantsFullTree(@Context SecurityContext securityContext) {
+    public List<NetworkParticipant> getAllRelatedParticipants(@Context SecurityContext securityContext) {
         final User user = (User) securityContext.getUserPrincipal();
         final Integer inttraCompanyId = Optional.ofNullable(user)
                 .map(User::getCompanyId)
