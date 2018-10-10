@@ -125,7 +125,7 @@ public class NetworkParticipantService {
                 inttraCompany = Integer.parseInt(inttraCompanyId);
             }
         } catch (NumberFormatException nfe) {
-            inttraCompany = null;
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         return networkParticipantDao.getNetworkParticipant(inttraCompany, globalId, name, status, identifiers,
