@@ -4,19 +4,28 @@ import java.io.Serializable;
 
 /**
  * Holds a load port and destination port pair found in a subscribers export preferences
- *
  */
 public class PortCombination implements Serializable {
 
+    private String scac;
     private String loadPortUnloc;
     private String destinationPortUnloc;
 
     public PortCombination() {
     }
 
-    public PortCombination(String loadPortUnloc, String destinationPortUnloc) {
+    public PortCombination(String scac, String loadPortUnloc, String destinationPortUnloc) {
+        this.scac = scac;
         this.loadPortUnloc = loadPortUnloc;
         this.destinationPortUnloc = destinationPortUnloc;
+    }
+
+    public String getScac() {
+        return scac;
+    }
+
+    public void setScac(String scac) {
+        this.scac = scac;
     }
 
     public String getLoadPortUnloc() {
@@ -38,7 +47,8 @@ public class PortCombination implements Serializable {
     @Override
     public String toString() {
         return "PortCombination{" +
-                "loadPortUnloc='" + loadPortUnloc + '\'' +
+                "scac='" + scac + '\'' +
+                ", loadPortUnloc='" + loadPortUnloc + '\'' +
                 ", destinationPortUnloc='" + destinationPortUnloc + '\'' +
                 '}';
     }

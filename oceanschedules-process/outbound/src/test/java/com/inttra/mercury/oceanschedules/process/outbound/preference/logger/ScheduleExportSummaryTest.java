@@ -98,7 +98,7 @@ public class ScheduleExportSummaryTest {
         System.out.println("getIncludePortCombinations");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
-        scheduleExportRequest.setIncludePortCombinations(Sets.newHashSet(new PortCombination("USNYC", "USFLL")));
+        scheduleExportRequest.setIncludePortCombinations(Sets.newHashSet(new PortCombination("MSC", "USNYC", "USFLL")));
         Assert.assertEquals("Port combination object should match", 1, summary.getScheduleExportRequest().getIncludePortCombinations().size());
     }
 
@@ -109,7 +109,7 @@ public class ScheduleExportSummaryTest {
     public void testSetIncludePortCombinations() {
         System.out.println("setIncludePortCombinations");
         ScheduleExportRequest scheduleExportRequest = new ScheduleExportRequest();
-        scheduleExportRequest.setIncludePortCombinations(Sets.newHashSet(new PortCombination("USNYC", "USFLL")));
+        scheduleExportRequest.setIncludePortCombinations(Sets.newHashSet(new PortCombination("MSC", "USNYC", "USFLL")));
         ScheduleExportSummary summary = new ScheduleExportSummary(scheduleExportRequest);
         scheduleExportRequest.setExcludeCarrierScacs(Sets.newHashSet("USNYC"));
         Assert.assertEquals("Port combination object should match", 1, summary.getScheduleExportRequest().getIncludePortCombinations().size());

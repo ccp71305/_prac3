@@ -14,6 +14,7 @@ public enum TargetType {
     BOOKERS_LOCATION("Bookers_Location", ValueType.UNLOC, ValueType.COUNTRY_CODE),
     SHIPPER("Shipper", ValueType.INTTRA_COMPANY_ID),
     BOOKER("Booker", ValueType.INTTRA_COMPANY_ID),
+    PORT_PAIR_COMBINATION("Port_Pair_Combination", ValueType.PORT_PAIR_COMBINATION),
     NOTIFY_PARTY("Notify_Party", ValueType.INTTRA_COMPANY_ID),
     CONTEXT_CODE("Context_Code", ValueType.CONTEXT_CODE);
 

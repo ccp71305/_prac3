@@ -26,7 +26,7 @@ public class ExportPreferenceValidatorBuilder implements Serializable {
         addExportPreference(new FutureDepartureDatePreference(scheduleExportSummary));
         addExportPreference(new FutureArrivalDatePreference(scheduleExportSummary));
         addExportPreference(new FutureDepartureDateRangePreference(scheduleExportSummary));
-        //addExportPreference(new PortCombinationFilterPreference(scheduleExportSummary));
+        addExportPreference(new PortCombinationFilterPreference(scheduleExportSummary));
         addExportPreference(new ShortenedScheduleIdPreference(scheduleExportSummary));
         addExportPreference(new SingleVoyageNumberOnlyPreference(scheduleExportSummary));
         return preferences;
