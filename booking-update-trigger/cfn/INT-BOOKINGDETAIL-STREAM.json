@@ -22,6 +22,10 @@
 	"Application": {
 	    "Description": "Application-specific component for resource names in this stack, e.g. booking_BookingDetail",
 	    "Type": "String"
+	},
+	"LambdaManagedPolicyArn" : {
+	    "Description" : "ARN of base managed policy for Lambda execution",
+	    "Type" : "String"
 	}
     },
     "Resources": {
@@ -59,7 +63,7 @@
 		},
 		"Path": "/",
 		"ManagedPolicyArns": [
-		    "arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
+		    { "Ref" : "LambdaManagedPolicyArn" }
 		],
 		"Policies": [{
 		    "PolicyName": {

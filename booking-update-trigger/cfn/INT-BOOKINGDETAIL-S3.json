@@ -23,6 +23,10 @@
             "Description":"Application-specific component for resource names in this stack, e.g. bookingBookingDetail",
             "Type":"String"
 	},
+	"BookingDetailTableArn":{
+            "Description":"ARN of the BookingDetail table",
+            "Type":"String"
+	},
 	"CodeS3Bucket":{
             "Description":"S3 bucket containing the code assets",
             "Type":"String"
@@ -75,7 +79,19 @@
 	"DynamoDbEnvironment":{
             "Description":"Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
             "Type":"String"
-	}	
+	},
+	"LambdaManagedPolicyArn" : {
+	    "Description" : "ARN of base managed policy for Lambda execution",
+	    "Type" : "String"
+	},
+	"BucketAccessRoleArn" : {
+	    "Description" : "Grant access to S3 bucket to this role via the bucket policy",
+	    "Type" : "String"
+	},
+	"BucketLoggingDestinationBucket" : {
+	    "Description" : "Send S3 bucket logs here",
+	    "Type" : "String"
+	}
     },
     "Resources":{
 	"S3ArchiveLambdaLogGroup":{
@@ -113,7 +129,7 @@
 		},
 		"Path":"/",
 		"ManagedPolicyArns":[
-		    "arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
+		    { "Ref" : "LambdaManagedPolicyArn" }
 		],
 		"Policies":[
 		    {
@@ -141,6 +157,33 @@
 					},
 					{
 					    "Fn::Sub":"arn:aws:s3:::${S3ArchiveBucket}"
+					}
+				    ]
+				},
+				{
+				    "Effect":"Allow",
+				    "Action":[
+					"dynamodb:List*",
+					"dynamodb:Describe*",
+					"dynamodb:GetItem",
+					"dynamodb:Query",
+					"dynamodb:Scan"
+				    ],
+				    "Resource":[
+					{
+					    "Ref":"BookingDetailTableArn"
+					}
+				    ]
+				},
+				{
+				    "Effect":"Allow",
+				    "Action":[
+					"dynamodb:Query",
+					"dynamodb:Scan"
+				    ],
+				    "Resource":[
+					{
+					    "Fn::Sub" : "${BookingDetailTableArn}/index/*" 
 					}
 				    ]
 				},
@@ -191,8 +234,8 @@
 		    ]
 		},
 		"LoggingConfiguration":{
-		    "DestinationBucketName":"inttra.logs",
-		    "LogFilePrefix":"s3/inttra-int-bookingdetail-s3archive"
+		    "DestinationBucketName": { "Ref" : "BucketLoggingDestinationBucket" },
+		    "LogFilePrefix": { "Fn::Sub" : "s3/${Account}-${Environment}-s3-${Application}-s3archive" }
 		}
             }
 	},
@@ -248,7 +291,7 @@
 			    "Sid":"AllowRoleAccessInINTTRAAccount",
 			    "Effect":"Allow",
 			    "Principal":{
-				"AWS":"arn:aws:iam::081020446316:role/INTTRA_CodeMgmt"
+				"AWS":{"Ref" : "BucketAccessRoleArn" }
 			    },
 			    "Action":"s3:PutObject",
 			    "Resource":[

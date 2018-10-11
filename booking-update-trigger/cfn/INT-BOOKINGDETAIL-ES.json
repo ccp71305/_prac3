@@ -82,6 +82,10 @@
             "Description":"Max time in seconds before a message becomes available for reprocessing",
             "Type":"Number",
             "Default":30
+	},
+	"LambdaManagedPolicyArn" : {
+	    "Description" : "ARN of base managed policy for Lambda execution",
+	    "Type" : "String"
 	}
     },
     "Resources":{
@@ -109,8 +113,8 @@
 		    ]
 		},
 		"Path":"/",
-		"ManagedPolicyArns":[
-		    "arn:aws:iam::081020446316:policy/INTTRA_CodeDeploy_FullAccess"
+		"ManagedbPolicyArns":[
+		    { "Ref" : "LambdaManagedPolicyArn" }
 		],
 		"Policies":[
 		    {
