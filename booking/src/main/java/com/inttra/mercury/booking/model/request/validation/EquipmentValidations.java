@@ -12,17 +12,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReferenc
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import org.apache.commons.lang.StringUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class EquipmentValidations {
 
@@ -37,6 +34,13 @@ public class EquipmentValidations {
     private static final String ERROR_200663 = "200663";
     private static final String ERROR_215285 = "215285";
     private static final String ERROR_999990 = "999990";
+    private static final String ERROR_200614 = "200614";
+    private static final String ERROR_200615 = "200615";
+    private static final String ERROR_215235 = "215235";
+    private static final String ERROR_215353 = "215353";
+
+    private static final String REEFER = "Reefer";
+    private static final String HYBRID = "Hybrid";
 
     private static final Set<String> validHaulagePartyRoleSet =
             new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp.toString(),
@@ -64,11 +68,19 @@ public class EquipmentValidations {
 
             if (equipment != null) {
                 String equipmentSizeCode = getEquipmentSizeCodeValue(equipment);
-                if (!referenceDataService.getContainerGroupType(equipmentSizeCode).isPresent()) {
+                Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentSizeCode);
+                if (!containerType.isPresent()) {
                     errors.add(ValidationError.builder(messages, ERROR_215171)
                             .identifierValue(equipmentSizeCode)
                             .actualLength(i + 1).build());
+                } else if(containerType.get().getTypeCategory().equals(REEFER)
+                             || containerType.get().getTypeCategory().equals(HYBRID) ){
+                    reeferContainerWithoutTempOrNar(equipment, errors);
+                    temperatureVarianceSetting(equipment, errors);
+                }else {
+                    nonControlledContainerWithTempOrNar(equipment, errors);
                 }
+
             }
 
             if (equipment.getCount() == null) {
@@ -188,5 +200,37 @@ public class EquipmentValidations {
 
             }
         });
+    }
+
+    //200614 - A temperature setting or non-operating designation is required for a reefer container.
+    private void reeferContainerWithoutTempOrNar(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getTemperature() == null && !equipment.isNonActiveReefer()){
+            errors.add(ValidationError.builder(messages, ERROR_200614).build());
+        }
+    }
+
+    //200615 - A temperature setting or non-operating designation cannot be provided for a container that is not a reefer or hybrid.
+    private void nonControlledContainerWithTempOrNar(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getTemperature() != null || equipment.isNonActiveReefer()){
+            errors.add(ValidationError.builder(messages, ERROR_200615).build());
+        }
+    }
+
+    //215235 - Temperature variance details cannot be provided for equipment without an active temperature setting.
+    private void temperatureVarianceSetting(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getReeferHandling() != null){
+            if(StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance()) && equipment.getTemperature() != null){
+                errors.add(ValidationError.builder(messages, ERROR_215235).build());
+            }
+        }
+    }
+
+    //215353 - Reefer comments cannot be provided for equipment without an active temperature setting.
+    private void referCommentsWithoutTemperature(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getReeferHandling() != null){
+            if(StringUtils.isNotBlank(equipment.getReeferHandling().getComments()) && equipment.getTemperature() ==  null){
+                errors.add(ValidationError.builder(messages, ERROR_215353).build());
+            }
+        }
     }
 }
