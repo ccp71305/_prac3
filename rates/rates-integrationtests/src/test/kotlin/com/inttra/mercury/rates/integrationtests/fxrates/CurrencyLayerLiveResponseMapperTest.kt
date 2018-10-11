@@ -34,13 +34,13 @@ class CurrencyLayerLiveResponseMapperTest {
           "fxRates" : [
               {
                 "currencyCode" : "AED",
-                "currencyName" : "Emirati Dirham",
+                "currencyName" : "United Arab Emirates Dirham",
                 "usdPerUnit" : 0.2722584931036924,
                 "unitsPerUsd" : 3.67298
               },
               {
                 "currencyCode" : "AFN",
-                "currencyName" : "Afghan Afghani",
+                "currencyName" : "Afghanistan Afghani",
                 "usdPerUnit" : 0.013197400634692031,
                 "unitsPerUsd" : 75.772497
               }

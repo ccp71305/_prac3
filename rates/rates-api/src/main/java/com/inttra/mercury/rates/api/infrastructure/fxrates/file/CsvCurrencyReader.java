@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.api.infrastructure.fxrates.file;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRate;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRatesConfig;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -13,7 +14,9 @@ import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+@Slf4j
 public class CsvCurrencyReader {
     private static final LocalDate TIMESTAMP = LocalDate.of(2017, 7, 30);
     private static final String CURRENCY_CODE_COLUMN = "Currency Code";
@@ -34,9 +37,10 @@ public class CsvCurrencyReader {
 
         List<FxRate> rateList = new ArrayList<>();
         for (CSVRecord record : csvRecords) {
-            FxRate fxRate = fxRateFrom(record);
-            rateList.add(fxRate);
+            Optional<FxRate> fxRate = fxRateFrom(record);
+            fxRate.ifPresent(rateList::add);
         }
+
         return FxRatesConfig.builder()
                 .fxRates(rateList)
                 .baseCurrency(Currency.USD)
@@ -44,11 +48,24 @@ public class CsvCurrencyReader {
                 .build();
     }
 
-    private FxRate fxRateFrom(CSVRecord record) {
-        return FxRate.builder()
-                .currency(Currency.valueOf(record.get(CURRENCY_CODE_COLUMN)))
-                .unitsPerUsd(Double.parseDouble(record.get(UNITS_PER_USD_COLUMN)))
-                .usdPerUnit(Double.parseDouble(record.get(USD_PER_UNIT_COLUMN)))
-                .build();
+    private Optional<FxRate> fxRateFrom(CSVRecord record) {
+        Optional<Currency> currencyOrEmpty = currencyFrom(record.get(CURRENCY_CODE_COLUMN));
+        return currencyOrEmpty
+                .map(currency ->
+                        FxRate.builder()
+                                .currency(currency)
+                                .unitsPerUsd(Double.parseDouble(record.get(UNITS_PER_USD_COLUMN)))
+                                .usdPerUnit(Double.parseDouble(record.get(USD_PER_UNIT_COLUMN)))
+                                .build()
+                );
+    }
+
+    private Optional<Currency> currencyFrom(String currencyCode) {
+        try {
+            return Optional.of(Currency.valueOf(currencyCode.toUpperCase()));
+        } catch (IllegalArgumentException ex) {
+            log.info("Currency code " + currencyCode + " from static file not recognized.");
+            return Optional.empty();
+        }
     }
 }

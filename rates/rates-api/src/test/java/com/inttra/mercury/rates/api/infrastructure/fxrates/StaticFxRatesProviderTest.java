@@ -35,7 +35,7 @@ public class StaticFxRatesProviderTest {
 
         //then
         assertThat(fxRate).isPresent();
-        assertThat(fxRate.get()).isEqualTo(1.17, Offset.offset(0.001));
+        assertThat(fxRate.get()).isEqualTo(1.148, Offset.offset(0.001));
     }
 
     @Test

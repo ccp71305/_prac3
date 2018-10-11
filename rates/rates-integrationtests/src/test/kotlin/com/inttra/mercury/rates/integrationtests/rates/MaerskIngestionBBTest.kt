@@ -309,7 +309,7 @@ class MaerskIngestionBBTest {
                 ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
                 ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
                 ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Invalid currency MRU, Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Cannot resolve unloCode: THBKK]
                 ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 42G0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
                 ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 4EG0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
                 ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22R1=1975.0, reasons: [Cannot resolve unloCode: THBKK]
