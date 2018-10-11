@@ -16,11 +16,11 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandle
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.outbound.OutboundProcessorTask;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.outbound.listener.OutboundSQSListener;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
@@ -47,7 +47,7 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
         bind(EventHandlerConfig.class).toInstance(oceanSchedulesOutboundProcessorConfiguration.getEventHandlerConfig());
         bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(MessageSender.class).to(SQSClient.class);
-        bind(Listener.class).to(OutboundSQSListener.class);
+        bind(Listener.class).to(SQSListener.class);
 
         this.oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)
@@ -59,9 +59,9 @@ public class OceanSchedulesOutboundProcessModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public OutboundSQSListener getSqsListener(final SQSClient sqsClient,
+    public SQSListener getSqsListener(final SQSClient sqsClient,
             final OutboundProcessorTask processorTask) {
-        return new OutboundSQSListener(
+        return new SQSListener(
                 sqsClient,
                 oceanSchedulesOutboundProcessorConfiguration.getWaitTimeSeconds(),
                 oceanSchedulesOutboundProcessorConfiguration.getMaxNumberOfMessages(),

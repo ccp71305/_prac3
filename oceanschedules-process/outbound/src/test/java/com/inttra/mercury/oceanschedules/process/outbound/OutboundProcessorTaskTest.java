@@ -31,7 +31,7 @@ public class OutboundProcessorTaskTest {
     @Test(expected = NullPointerException.class)
     public void testProcessNullList() {
         System.out.println("testProcessNullMessageList");
-        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null);
+        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null, null);
         scheduleProcesorTask.process(null);
     }
 
@@ -42,7 +42,7 @@ public class OutboundProcessorTaskTest {
     @Test
     public void testProcessEmptyList() {
         System.out.println("testProcessEmptyList");
-        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null);
+        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null, null);
         scheduleProcesorTask.process(new ArrayList<>());
     }
 
