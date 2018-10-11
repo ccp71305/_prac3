@@ -27,6 +27,7 @@ public class OceanSchedulesOutboundProcessorConfiguration implements Serializabl
     private int maxNumberOfMessages;
     private Boolean exitOnEmptyQueue;
     private String outQueueUrl;
+    private String snsTopicArn;
 
     private EventHandlerConfig eventHandlerConfig;
 }
