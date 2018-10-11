@@ -419,40 +419,6 @@ Container Number:  HLCU1234568 (Actual)
 
 
    --------------------------------------------------
-   SHIP TO
-      Company Pass Thru Code:  PASSTHROUGHCODE_1K7GpYbb
-      Company ID (INTTRA):  11111111
-      Company Name:  PARTYNAME_tdDrqj
-
-      COMPANY ADDRESS
-         UNSTRUCTUREDADDRESS01_6dsPUrCg3
-         UNSTRUCTUREDADDRESS02_XfKsl7
-         UNSTRUCTUREDADDRESS03_vPO7bGwAk
-         UNSTRUCTUREDADDRESS04_W8KF5lu4y
-         STREET01_31YD3
-         STREET02_nJ0BpZhOS
-
-      City:  CITY_87DaZkW
-      State:  STATE_EcWBN
-      Postal Code:  POSTALCODE_3V
-      Country Code:  DE
-
-      SHIP TO CONTACT
-
-         Name:  NAME_6QnrQUv9n
-         Email Address:  _NI17v, _ogypRXrEi
-         Phone Number:  _ofMDC7, _EGbTx
-         Fax Number:  _zkfwoZ, _Vq6fzs
-
-         Name:  NAME_1Z9ep74z2
-         Email Address:  _8SOKN, _TDHhY1b
-         Phone Number:  _mAg01G, _vcZnCCzJ
-         Fax Number:  _8sIgl7, _yjRap
-
-      ESTIMATED DOOR DELIVERY DATE
-         2018-01-26 00:00
-
-   --------------------------------------------------
    SHIP FROM
       Company Pass Thru Code:  PASSTHROUGHCODE_N0NZjX8L
       Company ID (INTTRA):  11111111
@@ -484,6 +450,40 @@ Container Number:  HLCU1234568 (Actual)
          Fax Number:  _kSz8hAcx5, _IxcKXrg
 
       EMPTY CONTAINER REQUESTED POSITIONING DATE
+         2018-01-26 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  PASSTHROUGHCODE_1K7GpYbb
+      Company ID (INTTRA):  11111111
+      Company Name:  PARTYNAME_tdDrqj
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_6dsPUrCg3
+         UNSTRUCTUREDADDRESS02_XfKsl7
+         UNSTRUCTUREDADDRESS03_vPO7bGwAk
+         UNSTRUCTUREDADDRESS04_W8KF5lu4y
+         STREET01_31YD3
+         STREET02_nJ0BpZhOS
+
+      City:  CITY_87DaZkW
+      State:  STATE_EcWBN
+      Postal Code:  POSTALCODE_3V
+      Country Code:  DE
+
+      SHIP TO CONTACT
+
+         Name:  NAME_6QnrQUv9n
+         Email Address:  _NI17v, _ogypRXrEi
+         Phone Number:  _ofMDC7, _EGbTx
+         Fax Number:  _zkfwoZ, _Vq6fzs
+
+         Name:  NAME_1Z9ep74z2
+         Email Address:  _8SOKN, _TDHhY1b
+         Phone Number:  _mAg01G, _vcZnCCzJ
+         Fax Number:  _8sIgl7, _yjRap
+
+      ESTIMATED DOOR DELIVERY DATE
          2018-01-26 00:00
 
 --------------------------------------------------
