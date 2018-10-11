@@ -144,7 +144,11 @@ public class ExportService implements Serializable {
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
                     log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-                    saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
+                    if (sparkPortPairScheduleJavaRDD.count() != 0) {
+                        saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
+                    } else {
+                        log.info("No filtered port pairs to write");
+                    }
                 } else {
                     log.error("Delta requested but no delta file found");
                 }
@@ -152,7 +156,11 @@ public class ExportService implements Serializable {
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
                 log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-                saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
+                if (sparkPortPairScheduleJavaRDD.count() != 0) {
+                    saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, processDate);
+                } else {
+                    log.info("No filtered port pairs to write");
+                }
             }
         }
     }
