@@ -40,19 +40,19 @@
   },
 
   "generalComments": ["_2VpgLla", "_0ep3PAte0"],
-    "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
-    "transportLegs" : [
-	{
-	    "sequenceNumber" : "1",
-	    "stage" : "PreCarriage",
-	    "vesselName" : "TINY TIM"
-	},
-	{
-	    "sequenceNumber" : "2",
-	    "stage" : "MainCarriage",
-	    "vesselName" : "EL CAMINO ROYALE"
-	}
-    ],
+  "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
+  "transportLegs" : [
+    {
+      "sequenceNumber" : "1",
+      "stage" : "PreCarriage",
+      "vesselName" : "TINY TIM"
+    },
+    {
+      "sequenceNumber" : "2",
+      "stage" : "MainCarriage",
+      "vesselName" : "EL CAMINO ROYALE"
+    }
+  ],
   "transactionLocations": [{
     "locationType": "BLReleaseOffice",
     "locationDates": [{
@@ -67,7 +67,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AE",
-        "countryName": "TEST_CNTRY_NAME"
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
@@ -84,7 +84,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
-        "countryName": "ADSJL_CNTRY_NAME"
+      "countryName": "ADSJL_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -101,7 +101,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
-        "countryName": "ADSCO_CNTRY_NAME"
+      "countryName": "ADSCO_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -124,55 +124,55 @@
   }
   ],
   "references": [{
-      "referenceType": "ShipperReferenceNumber",
-      "referenceValue" : "ShipperReferenceNumber_12345_req",
+    "referenceType": "ShipperReferenceNumber",
+    "referenceValue" : "ShipperReferenceNumber_12345_req",
     "dateFormat": "CCYYMMDD",
     "issueDate": "20180504",
     "expiryDate": "20181014"
   },
- {
-    "referenceType": "FreightTariffNumber",
+    {
+      "referenceType": "FreightTariffNumber",
       "referenceValue" : "FreightTariffNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "PurchaseOrderNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
       "referenceValue" : "PurchaseOrderNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "BillOfLadingNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
       "referenceValue" : "BillOfLadingNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "FreightForwarderRefNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
       "referenceValue" : "Number_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "ConsigneeReferenceNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "ConsigneeReferenceNumber",
       "referenceValue" : "ConsigneeReferenceNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
-		 
- {
-    "referenceType": "ContractPartyReferenceNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+
+    {
+      "referenceType": "ContractPartyReferenceNumber",
       "referenceValue" : "ReferenceNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
-  }
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
   ],
   "parties": [{
     "role": "Carrier",
@@ -510,10 +510,10 @@
   "equipments": [{
     "count": 1,
     "identifierIsActual": true,
-    "identifierValue": "20A0",
+    "identifierValue": "20HR",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
-      "sizeCodeValue": "20A0",
+      "sizeCodeValue": "20H0",
       "sizeCodeDescription": "SIZECODEDESCRIPTION_QobDG6"
     },
     "supplierType": "ShipperSupplied",
@@ -527,10 +527,9 @@
       "volumeType": "MTQ",
       "volumeValue": 294.0516
     },
-    "nonActiveReefer" : true,
     "temperature" : {
-	"type" : "CEL",
-	"value" : "5.0"
+      "type" : "CEL",
+      "value" : "5.0"
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
@@ -587,7 +586,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -636,7 +635,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -674,7 +673,7 @@
     "identifierValue": "20B0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
-      "sizeCodeValue": "20A0",
+      "sizeCodeValue": "20H0",
       "sizeCodeDescription": "SIZECODEDESCRIPTION_1ldOaX"
     },
     "supplierType": "CarrierSupplied",
@@ -689,10 +688,6 @@
       "volumeValue": 7.3389
     },
     "nonActiveReefer" : true,
-    "temperature" : {
-	"type" : "CEL",
-	"value" : "5.0"
-    },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_Td6Bj"
@@ -748,7 +743,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -801,7 +796,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
