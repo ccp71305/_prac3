@@ -103,31 +103,20 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
         bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
 
-        int noprocessors = Runtime.getRuntime().availableProcessors() * 8;
-        Duration shutdownTime = Duration.seconds(8 * noprocessors);
-        SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
-        ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
-                .minThreads(3)
-                .maxThreads(3)
-                .keepAliveTime(Duration.seconds(0))
-                .workQueue(processorWorkQueue)
-                .shutdownTime(shutdownTime)
-                .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
-                .build();
-        bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
-        
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
 
+        // Assume in worst case each record takes 10s to process, then within 30s it can process (30/10)*32 = 96 records
+        // So choose any number smaller than 96 for the queue size should be safe to finish within 30s, here we choose 60.
+        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(60);
         ExecutorService outboundExecutor;
-        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(noprocessors);
         if (appianWayConfig.isOutboundEnabled()) {
             outboundExecutor = environment.lifecycle().executorService("outbound")
-                    .minThreads(noprocessors)
-                    .maxThreads(noprocessors)
+                    .minThreads(32)
+                    .maxThreads(32)
                     .keepAliveTime(Duration.seconds(0))
                     .workQueue(outboundWorkQueue)
-                    .shutdownTime(shutdownTime)
+                    .shutdownTime(Duration.seconds(30))
                     .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                     .build();
             bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
@@ -142,6 +131,18 @@ public class BookingApplicationInjector extends AbstractModule {
             bind(OutboundService.class).to(DummyOutboundService.class);
             bind(EventPublisher.class).to(DummyEventPublisher.class);
         }
+
+        // Manage processor service after outbound service into life cycle in order to be cleaned up first
+        SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
+        ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
+                .minThreads(3)
+                .maxThreads(3)
+                .keepAliveTime(Duration.seconds(0))
+                .workQueue(processorWorkQueue)
+                .shutdownTime(Duration.seconds(30))
+                .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
+                .build();
+        bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
 
         BookingDetailDao bookingDetailDao = new BookingDetailDao(mapper, dynamoDBMapperConfig);
         bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
