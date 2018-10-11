@@ -37,7 +37,7 @@ public class EquipmentValidations {
     private static final String ERROR_200614 = "200614";
     private static final String ERROR_200615 = "200615";
     private static final String ERROR_215235 = "215235";
-    private static final String ERROR_215353 = "215353";
+    private static final String ERROR_200616 = "200616";
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
@@ -75,8 +75,9 @@ public class EquipmentValidations {
                             .actualLength(i + 1).build());
                 } else if(containerType.get().getTypeCategory().equals(REEFER)
                              || containerType.get().getTypeCategory().equals(HYBRID) ){
-                    reeferContainerWithoutTempOrNar(equipment, errors);
-                    temperatureVarianceSetting(equipment, errors);
+                    reeferContainerMustHaveTempOrNar(equipment, errors);
+                    activeReeferFlagsWithoutTemperature(equipment, errors);
+                    reeferContainerWithTempAndNar(equipment,errors);
                 }else {
                     nonControlledContainerWithTempOrNar(equipment, errors);
                 }
@@ -203,7 +204,7 @@ public class EquipmentValidations {
     }
 
     //200614 - A temperature setting or non-operating designation is required for a reefer container.
-    private void reeferContainerWithoutTempOrNar(Equipment equipment, List<ValidationError> errors){
+    private void reeferContainerMustHaveTempOrNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() == null && !equipment.isNonActiveReefer()){
             errors.add(ValidationError.builder(messages, ERROR_200614).build());
         }
@@ -217,20 +218,21 @@ public class EquipmentValidations {
     }
 
     //215235 - Temperature variance details cannot be provided for equipment without an active temperature setting.
-    private void temperatureVarianceSetting(Equipment equipment, List<ValidationError> errors){
-        if(equipment.getReeferHandling() != null){
-            if(StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance()) && equipment.getTemperature() != null){
+    private void activeReeferFlagsWithoutTemperature(Equipment equipment, List<ValidationError> errors) {
+        if (equipment.getReeferHandling() != null && equipment.getTemperature() == null) {
+            if (StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance())
+                    && !equipment.getReeferHandling().isHumidity()
+                    && StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
+                    && !equipment.getReeferHandling().isVentClosed()) {
                 errors.add(ValidationError.builder(messages, ERROR_215235).build());
             }
         }
     }
 
-    //215353 - Reefer comments cannot be provided for equipment without an active temperature setting.
-    private void referCommentsWithoutTemperature(Equipment equipment, List<ValidationError> errors){
-        if(equipment.getReeferHandling() != null){
-            if(StringUtils.isNotBlank(equipment.getReeferHandling().getComments()) && equipment.getTemperature() ==  null){
-                errors.add(ValidationError.builder(messages, ERROR_215353).build());
-            }
+    //200616 - A temperature setting cannot be provided for a non-operating reefer.
+    private void reeferContainerWithTempAndNar(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getTemperature() != null && equipment.isNonActiveReefer()){
+            errors.add(ValidationError.builder(messages, ERROR_200616).build());
         }
     }
 }
