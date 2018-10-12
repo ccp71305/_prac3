@@ -67,6 +67,8 @@ public class PackageDetails {
     @Valid
     private List<SplitGoodsDetails> splitGoodsDetailsList = new ArrayList<>();
 
+
+
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
         if (this.splitGoodsDetailsList == null) {
             this.splitGoodsDetailsList = new ArrayList<SplitGoodsDetails>();
