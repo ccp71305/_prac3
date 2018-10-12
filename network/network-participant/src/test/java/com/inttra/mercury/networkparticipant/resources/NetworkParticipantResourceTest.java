@@ -71,14 +71,14 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getNetworkParticipant() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", false));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", true));
         npIds.add(networkParticipant.getId());
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
-                null, null, null, null, null, null, true);
+                null, null, null, null, null, null, false);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
         assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
-        assertFalse(networkParticipant.isRegistered());
+        assertTrue(networkParticipant.isRegistered());
     }
 
     @Test
