@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PackingGroupCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -39,7 +39,7 @@ public class DangerousGoods {
 
     private TemperatureType shipmentFlashPointType;
 
-    private PackingGroupCodeType packingGroupCodeType;
+    private DangerType packageDangerType;
 
     @Size(max = 6, message = ERROR_999990)
     private String emsNumber;
