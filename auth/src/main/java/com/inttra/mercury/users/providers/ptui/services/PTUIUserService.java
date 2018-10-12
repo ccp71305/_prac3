@@ -83,14 +83,15 @@ public class PTUIUserService {
                 log.error("MD5 Parse Exception", e);
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
-            return resetLoginFailureCounter(loginName, ptuiUserDetails, passwordMatch);
+            return loginAudit(ptuiUserDetails, passwordMatch);
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
-    private PTUIUserDetails resetLoginFailureCounter(String loginName, PTUIUserDetails ptuiUserDetails, boolean passwordMatch) {
+    private PTUIUserDetails loginAudit(PTUIUserDetails ptuiUserDetails, boolean passwordMatch) {
         if (passwordMatch) {
+            setLastLogin(ptuiUserDetails.getUserId());
             if (ptuiUserDetails.getLoginFailure() > 0) {
                 resetLoginFailCounter(ptuiUserDetails.getUserId());
             }
