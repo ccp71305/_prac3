@@ -22,7 +22,6 @@ import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.clients.resources.ClientResource;
@@ -65,8 +64,6 @@ public class OAuthResourceTest {
 
     private static ClientService clientService;
 
-    private static PtuiAuthenticator ptuiAuthenticator;
-
     private static AuthResource authenticationResource;
 
     private static ApplicationConfiguration applicationConfiguration;
@@ -99,7 +96,7 @@ public class OAuthResourceTest {
         UserDao userDao = databaseRule.getInstance(UserDao.class);
         EntitlementsService entitlementsService = databaseRule.getInstance(EntitlementsService.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
@@ -119,11 +116,9 @@ public class OAuthResourceTest {
 
         entitlementsService = new EntitlementsService(entitlementsDao);
 
-        ptuiAuthenticator = mock(PtuiAuthenticator.class);
-
         jerseyClient = ClientBuilder.newClient();
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
@@ -133,7 +128,7 @@ public class OAuthResourceTest {
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService))
+          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService))
           .addResource(new TestRedirectResource())
           .build();
 

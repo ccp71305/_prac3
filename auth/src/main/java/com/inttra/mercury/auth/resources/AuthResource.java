@@ -15,7 +15,6 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
@@ -67,7 +66,6 @@ public class AuthResource {
     private final List<PartnerDetail> partnerDetails;
     private final ClientService clientService;
     private final TokenService tokenService;
-    private final PtuiAuthenticator ptuiAuthenticator;
     private final EntitlementsService entitlementsService;
     private final UserService userService;
     private final PTUIUserService ptuiUserService;
@@ -75,12 +73,10 @@ public class AuthResource {
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
-                        ClientService clientService, TokenService tokenService,
-                        PtuiAuthenticator ptuiAuthenticator, EntitlementsService entitlementsService,
+                        ClientService clientService, TokenService tokenService, EntitlementsService entitlementsService,
                         UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
-        this.ptuiAuthenticator = ptuiAuthenticator;
         this.entitlementsService = entitlementsService;
         this.userService = userService;
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
