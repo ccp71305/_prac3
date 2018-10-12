@@ -84,7 +84,7 @@ public class NetworkParticipantService {
         return networkParticipantDao.addNetworkParticipant(participant);
     }
 
-    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name, String status,
+    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name,
                                                              String inttraCompanyId, String carrierId, String scacCode,
                                                              String networkFunctionCode, Integer globalParentId,
                                                              boolean includeInactive) {
@@ -115,7 +115,9 @@ public class NetworkParticipantService {
             }
         }
 
-        if (Strings.isNullOrEmpty(status) && (!includeInactive)) {
+        String status = null;
+
+        if ((!includeInactive)) {
             status = STATUS_ACTIVE;
         }
 
