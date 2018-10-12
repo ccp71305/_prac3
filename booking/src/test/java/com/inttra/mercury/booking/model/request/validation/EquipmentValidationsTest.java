@@ -20,17 +20,16 @@ import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+import org.junit.Assert;
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import org.junit.Assert;
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
 
 public class EquipmentValidationsTest {
 
@@ -61,7 +60,7 @@ public class EquipmentValidationsTest {
         bookingRequestContract.setEquipments(Arrays.asList(equipment1, equipment2));
 
         ContainerType containerType = ContainerType.builder().groupCode(TestSupport.genRandomString("GRP_CODE_"))
-            .id(TestSupport.getRandomNumber()).build();
+            .id(TestSupport.getRandomNumber()).typeCategory("Non Controlled").build();
 
         Mockito.when(referenceDataService.getContainerGroupType("22B0")).thenReturn(Optional.of(containerType));
         Mockito.when(referenceDataService.getContainerGroupType("22B1")).thenReturn(Optional.empty());
