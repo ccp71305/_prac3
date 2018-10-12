@@ -87,7 +87,7 @@ public class NetworkParticipantService {
     public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name, String status,
                                                              String inttraCompanyId, String carrierId, String scacCode,
                                                              String networkFunctionCode, Integer globalParentId,
-                                                             boolean includeUnregistered) {
+                                                             boolean includeInactive) {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(carrierId)) {
@@ -115,7 +115,7 @@ public class NetworkParticipantService {
             }
         }
 
-        if (Strings.isNullOrEmpty(status)) {
+        if (Strings.isNullOrEmpty(status) && (!includeInactive)) {
             status = STATUS_ACTIVE;
         }
 
@@ -129,7 +129,7 @@ public class NetworkParticipantService {
         }
 
         return networkParticipantDao.getNetworkParticipant(inttraCompany, globalId, name, status, identifiers,
-                networkFunctions, globalParentId, includeUnregistered);
+                networkFunctions, globalParentId, includeInactive);
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {

@@ -71,14 +71,14 @@ public class NetworkParticipantResource {
                                                           @QueryParam("scacCode") String scacCode,
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode,
                                                           @QueryParam("globalParentId") Integer globalParentId,
-                                                          @QueryParam("includeUnregistered") boolean includeUnregistered) {
+                                                          @QueryParam("includeInactive") boolean includeInactive) {
         boolean emptyStringParams = Stream.of(globalId, name, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
             return networkParticipantService.searchNetworkParticipant(globalId, name, status, inttraCompanyId, carrierId,
-                    scacCode, networkFunctionCode, globalParentId, includeUnregistered);
+                    scacCode, networkFunctionCode, globalParentId, includeInactive);
         }
     }
 
