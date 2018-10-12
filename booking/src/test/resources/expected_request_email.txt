@@ -348,7 +348,7 @@ Container Number:  20B0 (Actual)
    --------------------------------------------------
    REEFER SETTINGS:
    --------------------------------------------------
-      NON-OPERATING REEFER REQUESTED
+      Temperature:  5.0 Centigrade
 
    --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS

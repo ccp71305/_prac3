@@ -687,7 +687,10 @@
       "volumeType": "MTQ",
       "volumeValue": 7.3389
     },
-    "nonActiveReefer" : true,
+    "temperature" : {
+      "type" : "CEL",
+      "value" : "5.0"
+    },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
       "equipmentReferenceValue": "EQUIPMENTREFERENCEVALUE_Td6Bj"
