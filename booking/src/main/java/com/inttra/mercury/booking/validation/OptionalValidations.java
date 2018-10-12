@@ -1,13 +1,13 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
@@ -20,18 +20,12 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
-
-import org.apache.commons.lang3.StringUtils;
+import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class OptionalValidations {
 	
@@ -257,8 +251,9 @@ public class OptionalValidations {
 					.stream()
 					.filter(x -> x.getEquipmentSizeCode() != null && reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
 					.map(x -> x.getTemperature())
+					.filter(Objects::nonNull)
 					.collect(Collectors.toList());
-			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
+			if (!temperatures.stream().allMatch(x -> x.equals(temperatures.get(0)))) {
 				errors.add(ValidationError.builder(messages, ERROR_200617).build());
 			}
 		}
