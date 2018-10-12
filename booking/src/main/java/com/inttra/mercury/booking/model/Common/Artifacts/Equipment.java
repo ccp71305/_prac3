@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Builder
 public class Equipment {
+    @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
     private Integer count;
