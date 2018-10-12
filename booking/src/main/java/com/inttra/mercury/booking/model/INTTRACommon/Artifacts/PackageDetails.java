@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
@@ -67,6 +68,8 @@ public class PackageDetails {
     @Valid
     private List<SplitGoodsDetails> splitGoodsDetailsList = new ArrayList<>();
 
+    @Valid
+    private List<DangerousGoods> dangerousGoods;
 
 
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
