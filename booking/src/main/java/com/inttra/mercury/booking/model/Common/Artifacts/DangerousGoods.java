@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackingGroupCodeType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -34,12 +34,12 @@ public class DangerousGoods {
     @Size(max = 4, message = ERROR_999990)
     private String undgNumber;
 
-    @Size(max = 5, message = ERROR_999990)
-    private String shipmentFlashpoint;
+    @Size(max = 3, message = ERROR_999990)
+    private String shipmentFlashPoint;
 
     private TemperatureType shipmentFlashPointType;
 
-    private DangerType packageDangerType;
+    private PackingGroupCodeType packingGroupCodeType;
 
     @Size(max = 6, message = ERROR_999990)
     private String emsNumber;
@@ -52,6 +52,9 @@ public class DangerousGoods {
 
     @Size(max = 4, message = ERROR_999990)
     private  String imoCode2;
+
+    @Size(max = 4, message = ERROR_999990)
+    private  String imoCode3;
 
     @Size(max = 1024, message = ERROR_999990)
     private String additionalInformation;
@@ -94,7 +97,7 @@ public class DangerousGoods {
     private Volume netVolume;
 
     @Valid
-    private RadioactivityMeasure radioactivity;
+    private RadioActivityMeasure radioactivity;
 
     @Valid
     private AcidConcentration acidConcentration;
