@@ -251,9 +251,8 @@ public class OptionalValidations {
 					.stream()
 					.filter(x -> x.getEquipmentSizeCode() != null && reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
 					.map(x -> x.getTemperature())
-					.filter(Objects::nonNull)
 					.collect(Collectors.toList());
-			if (!temperatures.stream().allMatch(x -> x.equals(temperatures.get(0)))) {
+			if (!temperatures.stream().allMatch(x -> x != null && && x.equals(temperatures.get(0)))) {
 				errors.add(ValidationError.builder(messages, ERROR_200617).build());
 			}
 		}
