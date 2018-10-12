@@ -44,20 +44,21 @@ public class TemplateService {
 	}
 	
 	public TemplateSummary saveTemplate(User actor, String name, String data,
-			Integer carrierId, String portOfDischargeLocationCode) {
-		return saveTemplate(actor, name, data, carrierId, portOfDischargeLocationCode, OffsetDateTime.now());
+			Integer carrierId, String portOfDischargeLocationCode, String formatVersion) {
+		return saveTemplate(actor, name, data, carrierId, portOfDischargeLocationCode, formatVersion, OffsetDateTime.now());
 	}
 
 	TemplateSummary saveTemplate(User actor, String name, String data, 
-			Integer carrierId, String portOfDischargeLocationCode, 
+			Integer carrierId, String portOfDischargeLocationCode, String formatVersion,
 			OffsetDateTime now) {
 		
-		Template template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new Template(actor, now, name, data));
+		Template template = templateDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new Template(actor, now, name, data, formatVersion));
 		template.setData(data);
+		template.setFormatVersion(formatVersion);
 		template.setExpiresOn(Template.calcExpiresOn(now));
 		templateDao.save(template);
 
-		TemplateSummary templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new TemplateSummary(actor, now, name));
+		TemplateSummary templateSummary = templateSummaryDao.findByCompanyIdAndName(actor.getCompanyId(), name).orElse(new TemplateSummary(actor, now, name, formatVersion));
 		
 		Optional<NetworkParticipant> carrier = Optional.empty();
 		if (carrierId != null) {
@@ -83,6 +84,7 @@ public class TemplateService {
 		templateSummary.setLastModifiedDateUtc(now);
 		templateSummary.setExpiresOn(template.getExpiresOn());
 		templateSummary.setLastUsedDateUtc(now);
+		templateSummary.setFormatVersion(formatVersion);
 		templateSummaryDao.save(templateSummary);
 		
 		return templateSummary;

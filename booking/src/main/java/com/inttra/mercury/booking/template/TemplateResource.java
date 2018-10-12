@@ -69,7 +69,8 @@ public class TemplateResource {
 			@NotNull @Valid SaveTemplateRequest request) {
 		User actor = (User)secCtx.getUserPrincipal();
 		return templateService.saveTemplate(actor, name,
-				request.getData(), request.getCarrierId(), request.getPortOfDischargeLocationCode());
+				request.getData(), request.getCarrierId(), request.getPortOfDischargeLocationCode(),
+				request.getFormatVersion());
 	}
 	
 	@DELETE

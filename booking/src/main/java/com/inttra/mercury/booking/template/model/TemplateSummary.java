@@ -57,13 +57,16 @@ public class TemplateSummary implements DynamoHashAndSortKey<String, String>, Ex
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
 	private OffsetDateTime lastUsedDateUtc;
 	
-	public TemplateSummary(User createdBy, OffsetDateTime createdDateUtc, String name) {
+	private String formatVersion;
+
+	public TemplateSummary(User createdBy, OffsetDateTime createdDateUtc, String name, String formatVersion) {
 		this.hashKey = String.valueOf(createdBy.getCompanyId());
 		this.sortKey = calcSortKey(name);
 		this.name = name;
 		this.expiresOn = new Date((Date.from(createdDateUtc.plusDays(366).toInstant()).getTime() / 1000) * 1000);
 		this.lastModifiedByFullName = createdBy.calcFullName();
 		this.lastModifiedDateUtc = createdDateUtc;
+		this.formatVersion = formatVersion;
 	}
 	
 	public static String calcSortKey(String name) {
