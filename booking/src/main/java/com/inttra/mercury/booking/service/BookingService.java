@@ -92,6 +92,10 @@ public class BookingService {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
+    public Booking getBooking(String inttraReference) {
+    	return bookingLocator.findByInttraReferenceNumber(inttraReference);
+    }
+    
     public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
         if (booking != null && booking.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))) {
