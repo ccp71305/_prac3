@@ -59,7 +59,7 @@ object BookingNoticeFunctions {
         } else if (extract.statusCode() == 400) {
             throw BadRequest400Exception(extract.response().prettyPrint())
         }
-        throw UnexpectedWebException()
+        throw UnexpectedWebException("Status code" + extract.statusCode())
     }
 
     fun findByFFRefId(ffRef: String): Array<BookingNotice> {
