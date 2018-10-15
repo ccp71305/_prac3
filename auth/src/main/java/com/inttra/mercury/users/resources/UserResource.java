@@ -214,7 +214,8 @@ public class UserResource {
 
         if (mergeUserRequest == null
                 || Strings.isNullOrEmpty(mergeUserRequest.getLeagacyLoginName())
-                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())) {
+                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())
+                || loggedInUser.isLegacyUser()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
