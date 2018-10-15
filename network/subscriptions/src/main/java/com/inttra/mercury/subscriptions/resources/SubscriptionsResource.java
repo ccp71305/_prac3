@@ -58,9 +58,11 @@ public class SubscriptionsResource {
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
     public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module, 
-                                              @PathParam("inttraCompanyId") Integer inttraCompanyId) {
+                                              @PathParam("inttraCompanyId") Integer inttraCompanyId,
+                                              @QueryParam("includeinactive") Boolean includeinactive) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.findSubscription(inttraCompanyId, moduleType);
+        boolean inActiveInclude = includeinactive == null ? false : includeinactive.booleanValue();
+        return subscriptionsService.findSubscription(inttraCompanyId, moduleType, inActiveInclude);
     }
 
     @DELETE
