@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -67,4 +68,19 @@ public class OSProcessResource {
         return Response.status(Response.Status.OK).entity(result).build();
     }
 
+    @DELETE
+    @Path("/purge")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
+    @Timed
+    public Response purge(@Context SecurityContext sc, @QueryParam("scacs") List<String> scacs) {
+        if (scacs == null || scacs.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Missing SCAC code").build();
+        }
+        if (scacs.size() > 1) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Only one scac is allowed to be processed at a time").build();
+        }
+        List<Map> result = osProcessService.purgeData(scacs.get(0));
+        return Response.status(Response.Status.OK).entity(result).build();
+    }
 }

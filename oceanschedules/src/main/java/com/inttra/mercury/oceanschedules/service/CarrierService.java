@@ -24,13 +24,16 @@ import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
@@ -51,8 +54,11 @@ public class CarrierService {
     private static final int SCAC_INDEX = 2;
     private static final String HYPHEN = "-";
     private static final String ASTERISK = "*";
-    private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted index %s";
-    private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete index %s due to %s";
+    private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted Elasticsearch index";
+    private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete Elasticsearch index due to %s";
+    private static final String PURGE_S3_PATH_SUCCESS = "Successfully deleted %s objects from path %s";
+    private static final String PURGE_S3_PATH_FAILURE = "Failed to delete path %s, due to %s";
+    private static final String PURGE_S3_PATH_NO_FOLDER = "No objects found in S3 folder";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -227,21 +233,52 @@ public class CarrierService {
     public Map<String, String> purgeElasticSearchData(String scac)  {
         String indexName = buildIndexName(scac);
         DeleteIndex indicesToDelete = new DeleteIndex.Builder(indexName).build();
-        String deleteResult = null;
+        String deleteResult;
         try {
             JestResult result = jestClient.execute(indicesToDelete);
             if (result.isSucceeded()) {
-                deleteResult = String.format(PURGE_ES_INDEX_SUCCESS, indexName);
-                log.info(deleteResult);
+                deleteResult = PURGE_ES_INDEX_SUCCESS;
+                log.info("Delete results = {} ", deleteResult);
             } else {
-                deleteResult = String.format(PURGE_ES_INDEX_FAILURE, indexName, result.getErrorMessage());
+                deleteResult = String.format(PURGE_ES_INDEX_FAILURE, result.getErrorMessage());
                 log.error(deleteResult);
             }
         } catch (IOException io) {
-            deleteResult = String.format(PURGE_ES_INDEX_FAILURE, indexName, io.getCause());
+            deleteResult = String.format(PURGE_ES_INDEX_FAILURE, io.getCause());
             log.error(deleteResult);
         }
-        return ImmutableMap.of(scac, deleteResult);
+        return ImmutableMap.of(indexName, deleteResult);
     }
 
+    /**
+     * Move S3 carrier data to purge folder
+     * @param scac - SCAC code to purge from S3
+     * @return Map of scac code and result of purging SCAC
+     */
+    public Map<String, String> purgeS3Data(String scac)  {
+        String bucket = oceanSchedulesConfig.getS3Config().getOceanSchedulesBucket();
+        List<String> osPaths = oceanSchedulesConfig.getS3Config().getOceanSchedulesPaths();
+        Map<String, String> results = new HashMap<>();
+        osPaths.forEach(path -> {
+            String scacPath = path + scac;
+            List<String> scacFolders = s3Service.listSubFolders(bucket, scacPath);
+            if (scacFolders.isEmpty()) {
+                results.put(scacPath, PURGE_S3_PATH_NO_FOLDER);
+            } else {
+                scacFolders.forEach(scacFolder -> results.put(scacFolder, deleteS3Folder(bucket, scacFolder)));
+            }
+        });
+        return results;
+    }
+
+    private String deleteS3Folder(String sourceBucket, String sourceFolder) {
+        try {
+            int deletedObjects = s3Service.deleteFolder(sourceBucket, sourceFolder);
+            String result = String.format(PURGE_S3_PATH_SUCCESS, deletedObjects, sourceFolder);
+            log.info("S3 delete result ()", result);
+            return result;
+        } catch (Exception e) {
+            return String.format(PURGE_S3_PATH_FAILURE, sourceFolder, e.getMessage());
+        }
+    }
 }
