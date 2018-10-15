@@ -85,9 +85,7 @@ public class SearchResource {
 	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
 	public IndexedBooking reindex(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
 
-		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-
-		Booking booking = bookingService.getBooking(actor, inttraReferenceNumber);
+		Booking booking = bookingService.getBooking(inttraReferenceNumber);
 
 		if (booking != null) {
 			return indexer.index(booking);
