@@ -12,8 +12,8 @@ import java.util.List;
 public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
-          "c.networkParticipantId, i.value as companyId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            "from Client c LEFT JOIN Identifier i on i.networkParticipantId = c.networkParticipantId and i.type='inttraCompanyId' " +
+          "c.networkParticipantId, np.inttraCompanyId as companyId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
+            "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId " +
             "where c.clientId = #{id}")
     @Results(id="ClientResult", value = {
           @Result(column = "clientId", property = "clientId", id = true),
@@ -35,7 +35,7 @@ public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
             "c.networkParticipantId, c.status, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            "from Client c where c.networkParticipantId in (select networkParticipantId from Identifier i where i.type='inttraCompanyId' and i.value=#{companyId})")
+            "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId where np.inttraCompanyId = #{companyId} ")
     @ResultMap("ClientResult")
     List<Client> selectByCompanyId(int companyId);
 
