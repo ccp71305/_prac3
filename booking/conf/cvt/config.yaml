@@ -27,7 +27,6 @@ logging:
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
-  ptuiAuthenticationUri: https://www.test.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal

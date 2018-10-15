@@ -23,7 +23,6 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.clients.resources.ClientResource;
@@ -66,8 +65,6 @@ public class TokenServiceTest {
 
     private static UserService userService;
 
-    private static PtuiAuthenticator ptuiAuthenticator;
-
     private static javax.ws.rs.client.Client jerseyClient;
 
     private static EntitlementsService entitlementsService;
@@ -109,13 +106,12 @@ public class TokenServiceTest {
         emailValidator = databaseRule.getInstance(EmailValidator.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
-        ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
         when(entitlementsDao.getEntitlements(1))
                 .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
@@ -124,7 +120,7 @@ public class TokenServiceTest {
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib());
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
                 .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);

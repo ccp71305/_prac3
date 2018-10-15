@@ -63,7 +63,6 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: https://www.gamma.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
   userInfoUri: https://api-gamma.inttra.com/auth/validate-user
   userPrincipalUri: https://api-gamma.inttra.com/auth/principal

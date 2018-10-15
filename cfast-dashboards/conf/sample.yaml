@@ -43,7 +43,6 @@ reactorQueueSize: 10
 
 
 securityResources:
-  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: http://mercury-api.local.inttra.com:8095/network/auth/validate
   userInfoUri: http://mercury-api.alpha.local.com:8095/network/auth/validate-user
   userPrincipalUri: http://mercury-api.local.inttra.com:8095/network/auth/principal

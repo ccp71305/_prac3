@@ -82,7 +82,7 @@ public class UserPasswordResourceTest {
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         applicationConfiguration = mock(ApplicationConfiguration.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         EmailSender templateEmailSender = mock(EmailSender.class);

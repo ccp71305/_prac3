@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SecurityResources {
 
-    private String ptuiAuthenticationUri;
-
     private String oauthTokenValidationUri;
 
     private String userInfoUri;
