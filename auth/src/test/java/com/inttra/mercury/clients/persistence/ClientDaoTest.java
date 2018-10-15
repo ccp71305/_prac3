@@ -46,8 +46,8 @@ public class ClientDaoTest {
     @BeforeClass
     public static void before() {
         persistenceLayer = databaseRule.getInstance(ClientDao.class);
-        expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(1).build();
-        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(1).build();
+        expectedClientResult = Client.builder().clientId("1").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(119).build();
+        expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").status("Active").networkParticipantId(119).build();
         clientIds = new ArrayList<>();
 
         Client client = persistenceLayer.createClient(expectedClientResultForRole);
