@@ -238,14 +238,14 @@ public class CarrierService {
             JestResult result = jestClient.execute(indicesToDelete);
             if (result.isSucceeded()) {
                 deleteResult = PURGE_ES_INDEX_SUCCESS;
-                log.info("Delete results = {} ", deleteResult);
+                log.info("Index: {}, delete results: {}", indexName, deleteResult);
             } else {
                 deleteResult = String.format(PURGE_ES_INDEX_FAILURE, result.getErrorMessage());
                 log.error(deleteResult);
             }
         } catch (IOException io) {
             deleteResult = String.format(PURGE_ES_INDEX_FAILURE, io.getCause());
-            log.error(deleteResult);
+            log.error("Index: {}, delete results: {}", indexName, deleteResult, io);
         }
         return ImmutableMap.of(indexName, deleteResult);
     }
