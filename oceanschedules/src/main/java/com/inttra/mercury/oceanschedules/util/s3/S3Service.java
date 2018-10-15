@@ -2,6 +2,8 @@ package com.inttra.mercury.oceanschedules.util.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.DeleteObjectsRequest;
+import com.amazonaws.services.s3.model.DeleteObjectsResult;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.google.inject.Inject;
@@ -12,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class S3Service {
@@ -58,11 +61,11 @@ public class S3Service {
                 if (!AWSUtil.isRetryable(e)) {
                     throw new RuntimeException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
                 } else {
-                    log.error("Unable to list objects from S3 Attempt #{}", (retries + 1), e);
+                    log.error("Unable to list objects from S3 Attempt #{}", retries, e);
                 }
             }
         }
-        throw new RuntimeException("S3 Listing objects - Reached maximum number of retires");
+        throw new RuntimeException("S3 Listing objects failure - Reached maximum number of retires");
     }
 
     private String addPrefixDelimiter(String prefix) {
@@ -72,4 +75,59 @@ public class S3Service {
         return prefix;
     }
 
+    public int deleteFolder(String sourceBucket, String sourceFolder) {
+        sourceFolder = addPrefixDelimiter(sourceFolder);
+        int retries = 0;
+        int deletedObjects = 0;
+        while (retries++ < retryLimit) {
+            try {
+                ListObjectsRequest listObjectRequest = new ListObjectsRequest()
+                        .withBucketName(sourceBucket)
+                        .withPrefix(sourceFolder);
+                ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
+                deletedObjects = deleteObjectListing(sourceBucket, objectListing);
+                while (objectListing.isTruncated()) {
+                    objectListing = s3Client.listNextBatchOfObjects(objectListing);
+                    deletedObjects += deleteObjectListing(sourceBucket, objectListing);
+                }
+                return deletedObjects;
+            } catch (SdkClientException e) {
+                if (!AWSUtil.isRetryable(e)) {
+                    throw new RuntimeException(String.format("Unable to list objects for delete in path: %s/%s", sourceBucket, sourceFolder), e);
+                } else {
+                    log.error("Unable to list objects for delete in path: {}/{}, attempt #{}", sourceBucket, sourceFolder, retries, e);
+                }
+            }
+        }
+        throw new RuntimeException("S3 Listing objects for delete failure - Reached maximum number of retires");
+    }
+
+    private int deleteObjectListing(String bucket, ObjectListing objectListing) {
+        int retries = 0;
+        while (retries++ < retryLimit) {
+            try {
+                List<DeleteObjectsRequest.KeyVersion> keys =
+                        objectListing.getObjectSummaries()
+                        .parallelStream()
+                        .map(s3ObjectSummary -> new DeleteObjectsRequest.KeyVersion(s3ObjectSummary.getKey()))
+                        .collect(Collectors.toList());
+                log.debug("Deleting {} objects from bucket {}", keys.size(), bucket);
+                DeleteObjectsRequest multiObjectDeleteRequest = new DeleteObjectsRequest(bucket)
+                        .withKeys(keys)
+                        .withQuiet(false);
+
+                DeleteObjectsResult deleteObjectsResult = s3Client.deleteObjects(multiObjectDeleteRequest);
+                int successfulDeletes = deleteObjectsResult.getDeletedObjects().size();
+                log.debug("{} objects successfully deleted.", successfulDeletes);
+                return successfulDeletes;
+            } catch (SdkClientException e) {
+                if (!AWSUtil.isRetryable(e)) {
+                    throw new RuntimeException(String.format("Unable to delete %d objects from bucket %s", objectListing.getObjectSummaries().size(), bucket), e);
+                } else {
+                    log.error("Unable to delete objects from bucket {}, attempt #{}", bucket, retries, e);
+                }
+            }
+        }
+        throw new RuntimeException("S3 Delete objects failure - Reached maximum number of retires");
+    }
 }

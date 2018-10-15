@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -117,12 +118,11 @@ public class CarrierServiceTest {
             deleteResult.isSucceeded();
             result = true;
         }};
-        String indexName = ED_INDEX_NAME + "-" + scac.toLowerCase() + "-*";
         String passString = Deencapsulation.getField(carrierService, "PURGE_ES_INDEX_SUCCESS");
-        String expectedValue = String.format(passString, indexName);
+        String expectedValue = String.format(passString);
         Map<String, String> purgeResult = carrierService.purgeElasticSearchData(scac);
         assertEquals(1, purgeResult.size());
-        assertEquals(expectedValue, purgeResult.get(scac));
+        assertEquals(expectedValue, purgeResult.get( (String)purgeResult.keySet().toArray()[0]));
 
     }
 
@@ -134,6 +134,7 @@ public class CarrierServiceTest {
                                         @Mocked DeleteIndex.Builder builder,
                                         @Mocked JestResult deleteResult) throws IOException {
         String scac = "SCAC";
+        String error = "some error";
         new Expectations() {{
             builder.build();
             result = indicesToDelete;
@@ -143,13 +144,16 @@ public class CarrierServiceTest {
 
             deleteResult.isSucceeded();
             result = false;
+
+            deleteResult.getErrorMessage();
+            result = error;
         }};
         String indexName = ED_INDEX_NAME + "-" + scac.toLowerCase() + "-*";
         String failString = Deencapsulation.getField(carrierService, "PURGE_ES_INDEX_FAILURE");
-        String expectedValue = String.format(failString, indexName, null);
+        String expectedValue = String.format(failString, error);
         Map<String, String> purgeResult = carrierService.purgeElasticSearchData(scac);
         assertEquals(1, purgeResult.size());
-        assertEquals(expectedValue, purgeResult.get(scac));
+        assertEquals(expectedValue, purgeResult.get( (String)purgeResult.keySet().toArray()[0]));
 
     }
 
@@ -162,20 +166,135 @@ public class CarrierServiceTest {
                                             @Mocked JestResult deleteResult) throws IOException {
         String scac = "SCAC";
         String error = "Mocked exception";
+        Exception ex = new Exception(error);
+        IOException ioe = new IOException(error, ex);
         new Expectations() {{
             builder.build();
             result = indicesToDelete;
 
             jestClient.execute(indicesToDelete);
-            result = new IOException(error);
-
+            result = ioe;
         }};
-        String indexName = ED_INDEX_NAME + "-" + scac.toLowerCase() + "-*";
         String failString = Deencapsulation.getField(carrierService, "PURGE_ES_INDEX_FAILURE");
-        String expectedValue = String.format(failString, indexName, null);
+        String expectedValue = String.format(failString, ioe.getCause());
         Map<String, String> purgeResult = carrierService.purgeElasticSearchData(scac);
         assertEquals(1, purgeResult.size());
-        assertEquals(expectedValue, purgeResult.get(scac));
+        assertEquals(expectedValue, purgeResult.get( (String)purgeResult.keySet().toArray()[0]));
 
+    }
+
+    /**
+     * Test deleteS3Folder - valid delete
+     */
+    @Test
+    public void validDeleteS3Folder() {
+        int deletedObjects = 20;
+        String sourceBucket = "bucket";
+        String sourceFolder = "folder";
+
+        new Expectations() {{
+            s3Service.deleteFolder(anyString, anyString);
+            result = deletedObjects;
+        }};
+
+        String deleteFolderString = Deencapsulation.getField(carrierService, "PURGE_S3_PATH_SUCCESS");
+        String expectedValue = String.format(deleteFolderString, deletedObjects, sourceFolder);
+        String purgeS3FolderResult = Deencapsulation.invoke(carrierService,
+                "deleteS3Folder",
+                new Class<?>[]{String.class, String.class},
+                sourceBucket, sourceFolder);
+        assertEquals(expectedValue, purgeS3FolderResult);
+
+    }
+
+    /**
+     * Test deleteS3Folder - exception case
+     */
+    @Test
+    public void exceptionDeleteS3Folder() {
+        int deletedObjects = 20;
+        String sourceBucket = "bucket";
+        String sourceFolder = "folder";
+        Exception e = new Exception("Mocked error");
+        new Expectations() {{
+            s3Service.deleteFolder(anyString, anyString);
+            result = e;
+        }};
+
+        String deleteFolderFailed = Deencapsulation.getField(carrierService, "PURGE_S3_PATH_FAILURE");
+        String expectedValue = String.format(deleteFolderFailed, sourceFolder, e.getMessage());
+        String purgeS3FolderResult = Deencapsulation.invoke(carrierService,
+                "deleteS3Folder",
+                new Class<?>[]{String.class, String.class},
+                sourceBucket, sourceFolder);
+        assertEquals(expectedValue, purgeS3FolderResult);
+    }
+
+
+    /**
+     * Test purgeS3Data - valid purgeS3Data
+     */
+    @Test
+    public void validPurgeS3Data() {
+        int deletedObjects = 20;
+        String scac = "SCAC";
+        List<String> folders1 = Arrays.asList("folder1", "folder2");
+        List<String> folders2 = Arrays.asList("folder3", "folder4");
+        new Expectations() {{
+            s3Service.listSubFolders(anyString, anyString);
+            result = folders1;
+            result = folders2;
+
+            s3Service.deleteFolder(anyString, anyString);
+            result = deletedObjects;
+        }};
+
+        int totalexpectedFolder = folders1.size() + folders2.size();
+        Map<String, String> purgeS3FolderResult = carrierService.purgeS3Data(scac);
+        assertEquals(totalexpectedFolder, purgeS3FolderResult.size());
+
+    }
+
+    /**
+     * Test purgeS3Data - no data for one folder
+     */
+    @Test
+    public void validPurgeS3DataNoDataOneFolder() {
+        int deletedObjects = 20;
+        String scac = "SCAC";
+        List<String> folders1 = Arrays.asList("folder1", "folder2");
+        List<String> folders2 = new ArrayList<>();
+        new Expectations() {{
+            s3Service.listSubFolders(anyString, anyString);
+            result = folders1;
+            result = folders2;
+
+            s3Service.deleteFolder(anyString, anyString);
+            result = deletedObjects;
+        }};
+
+        int totalexpectedFolder = Math.max(folders1.size(), 1) + Math.max(folders2.size(), 1);
+        Map<String, String> purgeS3FolderResult = carrierService.purgeS3Data(scac);
+        assertEquals(totalexpectedFolder, purgeS3FolderResult.size());
+    }
+
+    /**
+     * Test purgeS3Data - no data for one folder
+     */
+    @Test
+    public void validPurgeS3DataNoDataFound() {
+        String scac = "SCAC";
+        List<String> folders1 = new ArrayList<>();
+        List<String> folders2 = new ArrayList<>();
+        new Expectations() {{
+            s3Service.listSubFolders(anyString, anyString);
+            result = folders1;
+            result = folders2;
+
+        }};
+
+        int totalexpectedFolder = Math.max(folders1.size(), 1) + Math.max(folders2.size(), 1);
+        Map<String, String> purgeS3FolderResult = carrierService.purgeS3Data(scac);
+        assertEquals(totalexpectedFolder, purgeS3FolderResult.size());
     }
 }

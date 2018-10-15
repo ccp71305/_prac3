@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -193,4 +194,15 @@ public class OSProcessService {
         return metaData;
     }
 
+    /**
+     * Purge SCAC data
+     * @param scac - SCAC code to be deleted from Elastic Search and S3
+     * @return List of maps containing the result of purge
+     */
+    public List<Map> purgeData(String scac) {
+        Map<String, String> result = new HashMap<>();
+        result.putAll(carrierService.purgeS3Data(scac));
+        result.putAll(carrierService.purgeElasticSearchData(scac));
+        return ImmutableList.of(result);
+    }
 }
