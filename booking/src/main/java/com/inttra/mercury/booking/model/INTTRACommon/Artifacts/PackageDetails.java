@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
@@ -28,7 +29,14 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Builder
 public class PackageDetails {
+    @JsonIgnore
     public static final String ERROR_999990 = "999990";
+
+    private PackageType packageType;
+    private int outerLevel;
+    private int innerLevel;
+
+    private Integer lineNumber;
 
     @Max(99999999)
     private Integer count;
