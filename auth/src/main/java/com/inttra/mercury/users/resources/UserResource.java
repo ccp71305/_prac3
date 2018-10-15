@@ -201,10 +201,42 @@ public class UserResource {
         userService.validateUserBeforeAdd(userToMigrate);
 
         User newUser = userService.createInttraUser(userToMigrate);
-        newUser.setLegacyUserId(legacyUserIdToMigrate);
-        ptuiUserService.migrateUser(newUser);
+        ptuiUserService.mergeUser(newUser, legacyUserIdToMigrate);
         userService.sendMigrationEmail(newUser);
         log.info("User Migrated : " + newUser);
+    }
+
+    @POST
+    @Timed
+    @Path("/merge")
+    public void mergeUser(@Context SecurityContext securityContext, MergeUserRequest mergeUserRequest){
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+
+        if (mergeUserRequest == null
+                || Strings.isNullOrEmpty(mergeUserRequest.getLeagacyLoginName())
+                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User legacyUserIdToMerge = userService.getUserByLogin(mergeUserRequest.getLeagacyLoginName());
+
+        if(!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (!mergeUserRequest.isSkipValidation()) {
+            if (!persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), legacyUserIdToMerge.getNetworkParticipantId())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+        }
+
+        User mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+
+        if (mergedUser == null || (!mergedUser.getMigrated())) {
+            throw new WebApplicationException(Response.Status.EXPECTATION_FAILED);
+        }
+
+        log.info("User Merged : " + mergedUser);
     }
 
     @GET

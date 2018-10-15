@@ -229,4 +229,14 @@ public class UserDao {
         return userCompany;
     }
 
+    public boolean validateRelatedCompany(Integer sourceParticipantId, Integer targetParticipantId) {
+        List<Integer> relatedCompanies = mapper.getRelatedCompanies(sourceParticipantId);
+
+        if (relatedCompanies != null && relatedCompanies.contains(targetParticipantId)) {
+            return true;
+        }
+
+        return false;
+    }
+
 }
