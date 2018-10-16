@@ -39,6 +39,12 @@
           - itemName: bookingCreateNew
             itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
+          - itemName: newTemplates
+            itemLabel: ${langBundle['header.label.templates']}
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/templates
+          - itemName: oldTemplates
+            itemLabel: ${langBundle['header.label.templates']} (Archived)
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
         </#if>
           - itemName: bookings
             itemLabel: ${langBundle['header.label.workspace']}
@@ -56,6 +62,12 @@
           - itemName: bookingCreateNew
             itemLabel: ${langBundle['header.label.new']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
+          - itemName: newTemplates
+            itemLabel: ${langBundle['header.label.templates']}
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/templates
+          - itemName: oldTemplates
+            itemLabel: ${langBundle['header.label.templates']} (Archived)
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
     </#if>
           - itemName: bookings
             itemLabel: ${langBundle['header.label.workspace']}
