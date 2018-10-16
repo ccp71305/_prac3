@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -174,6 +175,11 @@ public class CancelMessage implements Contract {
     @Override
     public List<Location> getTransactionLocations() {
         return null;
+    }
+
+    @Override
+    public void setPackageDetails(List<PackageDetails> packageDetails) {
+
     }
 
     @JsonIgnore
