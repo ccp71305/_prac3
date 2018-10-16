@@ -26,4 +26,7 @@ class NotFound404Exception : RuntimeException()
 
 class BadRequest400Exception(message: String) : RuntimeException(message)
 
-class UnexpectedWebException : RuntimeException()
+class UnexpectedWebException: RuntimeException {
+    constructor() : super()
+    constructor(message: String) : super(message)
+}
