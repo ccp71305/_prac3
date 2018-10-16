@@ -193,4 +193,12 @@ public interface UserMapper {
 
     @Select("SELECT id as networkParticipantId, name as companyName FROM Network.NetworkParticipant where inttraCompanyId = #{inttraCompanyId}")
     UserCompany getCompanyName(Integer inttraCompanyId);
+
+    @Select("select Id from Network.NetworkParticipant where " +
+            "(" +
+            "Id = (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{networkParticipantId})" +
+            " or " +
+            "globalParentId = (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{networkParticipantId})" +
+            ")")
+    List<Integer> getRelatedCompanies(Integer networkParticipantId);
 }

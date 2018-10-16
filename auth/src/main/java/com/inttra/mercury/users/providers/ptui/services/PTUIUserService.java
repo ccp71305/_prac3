@@ -262,8 +262,8 @@ public class PTUIUserService {
         return buildUserFromLegacyUser(ptuiUserDao.updateLegacyUser(user));
     }
 
-    public User migrateUser(User user) {
-        return buildUserFromLegacyUser(ptuiUserDao.migrateUser(user));
+    public User mergeUser(User user, Integer legacyUserToMerge) {
+        return buildUserFromLegacyUser(ptuiUserDao.mergeUser(user, legacyUserToMerge));
     }
 
 }
