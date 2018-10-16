@@ -92,10 +92,14 @@ public class OptionalValidations {
 			BookingRequestContract request = (BookingRequestContract)contract;
 
 			List<PackageDetails> packageDetails = request.calcPackageDetails();
-			for (PackageDetails packageDetail : packageDetails) {
-				if (!checkWeight(packageDetail)) {
-					errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
+			if (packageDetails.size() > 0) {
+				for (PackageDetails packageDetail : packageDetails) {
+					if (!checkWeight(packageDetail)) {
+						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
+					}
 				}
+			} else {
+				errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(0).build());
 			}
 		}
 
@@ -104,11 +108,11 @@ public class OptionalValidations {
 	}
 
 	static boolean checkWeight(PackageDetails packageDetails) {
-		if(packageDetails != null){
-		return checkWeight(packageDetails.getGoodsGrossWeight()) &&
-				checkWeight(packageDetails.calcSplitGoodsDetails());
-		}else{
-			return  false;
+		if (packageDetails != null) {
+			return checkWeight(packageDetails.getGoodsGrossWeight()) &&
+					checkWeight(packageDetails.calcSplitGoodsDetails());
+		} else {
+			return false;
 		}
 	}
 	
