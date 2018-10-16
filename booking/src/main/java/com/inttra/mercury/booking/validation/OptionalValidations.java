@@ -88,33 +88,23 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract) {
 			
 			BookingRequestContract request = (BookingRequestContract)contract;
-			
-			List<CargoLine> cargoLines = request.getCargoLines();
-			if (cargoLines != null) {
-				for (CargoLine cargoLine : cargoLines) {
-					if (!checkWeight(cargoLine)) {
-						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(cargoLine.getLineNumber()).build());
-					}
+
+			List<PackageDetails> packageDetails = request.calcPackageDetails();
+			for (PackageDetails packageDetail : packageDetails) {
+				if (!checkWeight(packageDetail)) {
+					errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
 				}
 			}
-			
 		}
-		
+
 		return errors;
 
 	}
-	
-	boolean checkWeight(CargoLine cargoLine) {
-		return checkWeight(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
-	}
-	
-	static boolean checkWeight(OuterPackage outerPackage) {
-		
-		Optional<PackageDetails> packageDetails = Optional.ofNullable(outerPackage)
-				.map(OuterPackage::getPackageDetails);
-		
-		return checkWeight(packageDetails.map(PackageDetails::getGoodsGrossWeight)) && 
-				checkWeight(packageDetails.map(PackageDetails::getSplitGoodsDetailsList).orElse(Collections.emptyList()));
+
+	static boolean checkWeight(PackageDetails packageDetails) {
+
+		return checkWeight(Optional.ofNullable(packageDetails.getGoodsGrossWeight())) &&
+				checkWeight(packageDetails.calcSplitGoodsDetails());
 	}
 	
 	static boolean checkWeight(List<SplitGoodsDetails> splitGoodsDetailsList) {
@@ -151,30 +141,25 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract) {
 			
 			BookingRequestContract request = (BookingRequestContract)contract;
-			
-			List<CargoLine> cargoLines = request.getCargoLines();
-			if (cargoLines != null) {
-				for (CargoLine cargoLine : cargoLines) {
-					if (!checkHsCode(cargoLine)) {
-						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(cargoLine.getLineNumber()).build());
-					}
+
+			List<PackageDetails> packageDetails = request.calcPackageDetails();
+			for (PackageDetails packageDetail : packageDetails) {
+				if (!checkHsCode(packageDetail)) {
+					errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
 				}
 			}
-			
+
 		}
 		
 		return errors;
 	}
-	
-	static boolean checkHsCode(CargoLine cargoLine) {
-		return checkHsCode(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
-	}
-	
-	static boolean checkHsCode(OuterPackage outerPackage) {
-		return Optional.ofNullable(outerPackage)
-				.map(OuterPackage::getPackageDetails)
-				.map(x -> x.getGoodsClassificationType() != null && !StringUtils.isBlank(x.getGoodsClassificationValue()))
-				.orElse(false);
+
+	static boolean checkHsCode(PackageDetails packageDetail) {
+		if (packageDetail.getGoodsClassificationType() != null && !StringUtils.isBlank(packageDetail.getGoodsClassificationValue())) {
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	@ValidationRuleInfo(ruleName = "emptyPositioningDateRequiredWithShipFrom")

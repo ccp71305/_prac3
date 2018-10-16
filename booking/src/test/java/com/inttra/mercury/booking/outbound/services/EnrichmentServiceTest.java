@@ -6,11 +6,9 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -27,11 +25,12 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import java.util.Arrays;
-import java.util.Optional;
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
+
+import java.util.Arrays;
+import java.util.Optional;
 
 public class EnrichmentServiceTest {
 
@@ -70,14 +69,13 @@ public class EnrichmentServiceTest {
 
       // Set cargo lines
       PackageDetails packageDetails = PackageDetails.builder()
+          .lineNumber(1)
           .count(1)
           .typeCode(PackageTypeCodeType.StandardName.toString())
           .typeValue(packageCodeTypeValue)
           .build();
-      contract.getCargoLines().add(CargoLine.builder()
-              .lineNumber(1)
-              .outerPackage(OuterPackage.builder().packageDetails(packageDetails).build())
-              .build());
+
+      contract.setPackageDetails(Arrays.asList(packageDetails));
 
       PackageType packageType = PackageType.builder()
           .description(TestSupport.genRandomString("DESC_"))
@@ -139,7 +137,7 @@ public class EnrichmentServiceTest {
           partyEnrichment, packageEnrichment, equipmentEnrichment);
       enrichmentService.contractEnrichment(contract, enrichedAttributes,Integer.valueOf(carrierID),true, true, true);
 
-      PackageDetails enrichedPackageDetails = contract.getCargoLines().get(0).getOuterPackage().getPackageDetails();
+      PackageDetails enrichedPackageDetails = contract.calcPackageDetails().get(0);
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.getTransactionLocations());
       Assert.assertNotNull(contract.getTransactionParties());

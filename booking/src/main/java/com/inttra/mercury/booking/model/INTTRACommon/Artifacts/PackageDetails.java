@@ -18,9 +18,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Size;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Data
@@ -127,6 +125,10 @@ public class PackageDetails {
                     return r1;
                 })
             );
+    }
+
+    public List<SplitGoodsDetails> calcSplitGoodsDetails(){
+        return new ArrayList<>(Optional.ofNullable(this.splitGoodsDetailsList).orElse(Collections.emptyList()));
     }
 
 }
