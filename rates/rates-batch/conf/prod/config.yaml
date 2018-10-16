@@ -15,11 +15,11 @@ logging:
   level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: ERROR
+      level: INFO
     "org.apache.http":
-      level: ERROR
+      level: INFO
     "org.coursera.metrics.datadog.transport":
-      level: ERROR
+      level: INFO
 
 jerseyClient:
   minThreads: 32
