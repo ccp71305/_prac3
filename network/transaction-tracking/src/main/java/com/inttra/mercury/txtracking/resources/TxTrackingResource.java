@@ -9,12 +9,16 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
+import com.inttra.mercury.txtracking.model.ReprocessResponse;
+import com.inttra.mercury.txtracking.service.ReprocessException;
+import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -22,6 +26,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 import java.util.Map;
 
@@ -32,10 +37,12 @@ import java.util.Map;
 @Slf4j
 public class TxTrackingResource {
     private final TxTrackingService service;
+    private final ReprocessService reprocessService;
 
     @Inject
-    public TxTrackingResource(TxTrackingService service) {
+    public TxTrackingResource(TxTrackingService service, ReprocessService reprocessService) {
         this.service = service;
+        this.reprocessService = reprocessService;
     }
 
     @GET
@@ -95,5 +102,44 @@ public class TxTrackingResource {
             throw new TxTrackingException(e);
         }
         return response;
+    }
+
+    @POST
+    @Timed
+    @Path("/reprocess/{workflowId}/{runId}")
+    public Response reprocessWorkflow(@PathParam("workflowId") String workflowId, @PathParam("runId") String runId) {
+        ReprocessResponse reprocessResponse;
+        try {
+            reprocessResponse = reprocessService.reprocessWorkflow(workflowId, runId);
+        } catch (ReprocessException ex) {
+            return Response.serverError().entity(ex.getReprocessResponse()).build();
+        }
+        return Response.ok(reprocessResponse).build();
+    }
+
+    @POST
+    @Timed
+    @Path("/reprocess/dlq/{id}")
+    public Response reprocessDLQ(@PathParam("id") String queueName) {
+        ReprocessResponse reprocessResponse;
+        try {
+            reprocessResponse = reprocessService.reprocessDLQ(queueName);
+        } catch (ReprocessException ex) {
+            return Response.serverError().entity(ex.getReprocessResponse()).build();
+        }
+        return Response.ok(reprocessResponse).build();
+    }
+
+    @POST
+    @Timed
+    @Path("/reprocess/dlq")
+    public Response reprocessDLQ() {
+        ReprocessResponse reprocessResponse;
+        try {
+            reprocessResponse = reprocessService.reprocessAllDLQ();
+        } catch (ReprocessException ex) {
+            return Response.serverError().entity(ex.getReprocessResponse()).build();
+        }
+        return Response.ok(reprocessResponse).build();
     }
 }

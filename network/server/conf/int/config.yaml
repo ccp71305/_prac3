@@ -71,3 +71,7 @@ txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
    region: us-east-1
    service: es
+
+reprocessConfig:
+   queues: inttra_int_sqs_dispatcher_pu,inttra_int_sqs_ident_sec_pu,inttra_int_sqs_splitter_pu,inttra_int_sqs_router,inttra_int_sqs_transformer_inbound,inttra_int_sqs_transformer_os_inbound,inttra_int_sqs_subscription_errors,inttra_int_sqs_email_outbound,inttra_int_sqs_file_delivery,inttra_int_sqs_bridgeob_pu,inttra_int_sqs_event,inttra_int_sqs_ingest
+   baseSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/
