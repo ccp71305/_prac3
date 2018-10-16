@@ -93,8 +93,8 @@ metrics:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
+        #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
 reprocessConfig:
   queues: inttra2_st_sqs_dispatcher_pu,inttra2_st_sqs_ident_sec_pu,inttra2_st_sqs_splitter_pu,inttra2_st_sqs_router,inttra2_st_sqs_transformer_inbound,inttra2_st_sqs_transformer_os_inbound,inttra2_st_sqs_subscription_errors,inttra2_st_sqs_email_outbound,inttra2_st_sqs_file_delivery,inttra2_st_sqs_bridgeob_pu,inttra2_st_sqs_event,inttra2_st_sqs_ingest
   baseSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/
-     #socketTimeout: <duration>           # Optional. Default is 5 seconds
