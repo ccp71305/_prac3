@@ -8,9 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -23,7 +21,11 @@ import com.inttra.mercury.util.CollectionSupport;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -102,9 +104,12 @@ public class OptionalValidations {
 	}
 
 	static boolean checkWeight(PackageDetails packageDetails) {
-
-		return checkWeight(Optional.ofNullable(packageDetails.getGoodsGrossWeight())) &&
+		if(packageDetails != null){
+		return checkWeight(packageDetails.getGoodsGrossWeight()) &&
 				checkWeight(packageDetails.calcSplitGoodsDetails());
+		}else{
+			return  false;
+		}
 	}
 	
 	static boolean checkWeight(List<SplitGoodsDetails> splitGoodsDetailsList) {
@@ -131,6 +136,10 @@ public class OptionalValidations {
 	
 	static boolean checkWeight(Optional<Weight> weight) {
 		return weight != null && weight.map(x -> x.getWeightValue() != null).orElse(false);
+	}
+
+	static boolean checkWeight(Weight weight) {
+		return weight != null && weight.getWeightValue() != null;
 	}
 	
 	@SuppressWarnings("unchecked")
