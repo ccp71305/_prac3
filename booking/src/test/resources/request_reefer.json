@@ -358,76 +358,6 @@
   }
   ],
   "packageDetails": [ {
-    "lineNumber": 3160,
-    "count": 2888,
-    "typeCode": "ShortName",
-    "typeValue": "Aerosol",
-    "typeDescription": "TYPEVALUE_Sy12345",
-    "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
-    "goodsClassificationType": "SchedB",
-    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
-    "goodsGrossWeight": {
-      "weightType": "LBR",
-      "weightValue": 617.094
-    },
-    "goodsGrossVolume": {
-      "volumeType": "FTQ",
-      "volumeValue": 504.3678
-    },
-    "goodsReferences": [{
-      "type": "ExportLicenseNumber",
-      "dateFormat": "CCYYMMDD",
-      "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
-    }, {
-      "type": "StockKeepingUnit",
-      "dateFormat": "CCYYMMDD",
-      "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
-    }
-    ],
-    "marks": ["_Yd2CP43", "_bmVYi"],
-    "outOfGaugeDetails": {
-      "length": {
-        "type": "Feet",
-        "value": 863.61046897852
-      },
-      "width": {
-        "type": "Feet",
-        "value": 545.76940348122
-      },
-      "height": {
-        "type": "Feet",
-        "value": 348.72886982739
-      }
-    },
-    "splitGoodsDetailsList": [{
-      "equipmentIdentifier": "EQUIPMENTIDENT",
-      "packageCount": 4601,
-      "grossWeight": {
-        "weightType": "LBR",
-        "weightValue": 669.526
-      },
-      "grossVolume": {
-        "volumeType": "FTQ",
-        "volumeValue": 45.3454
-      }
-    }, {
-      "equipmentIdentifier": "EQUIPMENTIDENT",
-      "packageCount": 3334,
-      "grossWeight": {
-        "weightType": "LBR",
-        "weightValue": 752.234
-      },
-      "grossVolume": {
-        "volumeType": "FTQ",
-        "volumeValue": 489.6932
-      }
-    }
-    ]
-  } , {
     "lineNumber": 3159,
     "count": 5690,
     "typeCode": "ShortName",
@@ -497,7 +427,77 @@
       }
     }
     ]
-  } ],
+  } , {
+    "lineNumber": 3160,
+    "count": 2888,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 617.094
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 504.3678
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_aY2lPWm",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "StockKeepingUnit",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_KBwOD9uFR",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_Yd2CP43", "_bmVYi"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Feet",
+        "value": 863.61046897852
+      },
+      "width": {
+        "type": "Feet",
+        "value": 545.76940348122
+      },
+      "height": {
+        "type": "Feet",
+        "value": 348.72886982739
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4601,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 669.526
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 45.3454
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 3334,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 752.234
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 489.6932
+      }
+    }
+    ]
+  }],
   "equipments": [{
     "count": 1,
     "identifierIsActual": true,
