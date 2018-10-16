@@ -909,7 +909,7 @@
 
 {{else }}
 
-{{~#isNotEmpty Contract.cargoLines }}
+{{~#isNotEmpty Contract.packageDetails }}
 <table width="100%" border="0" cellpadding="2" cellspacing="0" class="blBody">
     <tr valign="top">
         <td><strong>CARGO / PACKING</strong></td>
@@ -919,27 +919,27 @@
         <td><strong>GROSS VOLUME</strong></td>
     </tr>
 
-    {{~#each Contract.cargoLines }}
+    {{~#each Contract.packageDetails }}
     <tr valign="top">
         <td>
             <span class="data_nopad">({{ @index_1 }})&nbsp;Outer</span>
         </td>
         <td>
             <span class="data_nopad">
-                {{ outerPackage.packageDetails.count }}&nbsp;
-                {{ outerPackage.packageDetails.typeDescription }}
+                {{ count }}&nbsp;
+                {{ typeDescription }}
             </span>
         </td>
         <td>
             <span class="data_nopad">
-                {{ outerPackage.packageDetails.goodsDescription }}<br/><br/>
-                {{~#if outerPackage.packageDetails.goodsClassificationValue }}
-                   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:
-                   {{~ else equals 'WCO' outerPackage.packageDetails.goodsClassificationType }}Harmonized Code:
-                   {{~/equals }}  {{ outerPackage.packageDetails.goodsClassificationValue }}<br/>
+                {{ goodsDescription }}<br/><br/>
+                {{~#if goodsClassificationValue }}
+                   {{#equals 'SchedB' goodsClassificationType }}Schedule B Number:
+                   {{~ else equals 'WCO' goodsClassificationType }}Harmonized Code:
+                   {{~/equals }}  {{ goodsClassificationValue }}<br/>
                 {{~/if ~}}
 
-                {{~#each outerPackage.packageDetails.splittedGoodsReference }}
+                {{~#each splittedGoodsReference }}
                     {{~#equals 'StockKeepingUnit' @key }}
                        SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                     {{~else equals 'VehicleIdentificationNumber' @key }}
@@ -964,20 +964,20 @@
                 {{~/each ~}}
             </span><br/>
 
-            {{~#if outerPackage.packageDetails.outOfGaugeDetails }}
+            {{~#if outOfGaugeDetails }}
             <strong>OUT OF GAUGE CARGO DIMENSIONS</strong><br/>
             <span class="data_nopad">
-                Cargo Length:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}<br/>
-                Cargo Width:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}<br/>
-                Cargo Height:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}<br/>
+                Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}<br/>
+                Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}<br/>
+                Cargo Height:  {{ formatDouble outOfGaugeDetails.height.value }} {{ outOfGaugeDetails.height.type }}<br/>
             </span>
             {{~/if ~}}
         </td>
         <td>
-            <span class="data_nopad">{{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}</span><br/>
+            <span class="data_nopad">{{ goodsGrossWeight.weightValue }} {{ goodsGrossWeight.weightType.description }}</span><br/>
         </td>
         <td>
-            <span class="data_nopad">{{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}</span><br/>
+            <span class="data_nopad">{{ goodsGrossVolume.volumeValue }} {{ goodsGrossVolume.volumeType.description }}</span><br/>
         </td>
     </tr>
     {{~/each ~}}
