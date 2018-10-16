@@ -67,7 +67,7 @@ public class EnrichmentServiceTest {
       contract.getTransactionLocations().add(OutboundSupport.getLocation(locationId, LocationType.PlaceOfDelivery));
       enrichedAttributes.addTransactionLocationInfo(OutboundSupport.getLocationAdditionalInfo(locationId,LocationType.PlaceOfDelivery));
 
-      // Set cargo lines
+      // Set Package details
       PackageDetails packageDetails = PackageDetails.builder()
           .lineNumber(1)
           .count(1)
