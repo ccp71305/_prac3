@@ -31,9 +31,8 @@ public class PackageDetails {
     public static final String ERROR_999990 = "999990";
 
     private PackageType packageType;
-    private int outerLevel;
-    private int innerLevel;
 
+    @Max(99999999)
     private Integer lineNumber;
 
     @Max(99999999)
@@ -47,6 +46,30 @@ public class PackageDetails {
 
     @Size(max = 35, message = ERROR_999990)
     private String typeDescription;
+
+    @Max(99999999)
+    private Integer inCount;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inTypeCode;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inTypeValue;
+
+    @Size(max = 35, message = ERROR_999990)
+    private String inTypeDescription;
+
+    @Max(99999999)
+    private Integer inInCount;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inInTypeCode;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inInTypeValue;
+
+    @Size(max = 35, message = ERROR_999990)
+    private String inInTypeDescription;
 
     @Size(max = 1024, message = ERROR_999990)
     private String goodsDescription;
