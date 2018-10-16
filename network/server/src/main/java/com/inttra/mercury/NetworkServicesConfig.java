@@ -1,8 +1,11 @@
 package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.config.*;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 
@@ -15,23 +18,32 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Valid
     @NotNull
     private DataSourceFactory database;
-
-    @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
-        this.database = factory;
-    }
+    @Valid
+    //@NotNull <-- Commented until all environments are setup.
+    @JsonProperty("txTrackingElasticSearch")
+    private TxTrackingESConfiguration txTrackingElasticSearch;
+    @JsonProperty("reprocessConfig")
+    private ReprocessConfig reprocessConfig;
+    private DynamoDbConfig dynamoDbConfig;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;
     }
 
-    @Valid
-    //@NotNull <-- Commented until all environments are setup.
-    @JsonProperty("txTrackingElasticSearch")
-    private TxTrackingESConfiguration txTrackingElasticSearch;
+    @JsonProperty("database")
+    public void setDataSourceFactory(DataSourceFactory factory) {
+        this.database = factory;
+    }
 
-    private DynamoDbConfig dynamoDbConfig;
+    @JsonProperty("reprocessConfig")
+    public ReprocessConfig getReprocessConfig() {
+        return reprocessConfig;
+    }
+
+    public void setReprocessConfig(ReprocessConfig config) {
+        this.reprocessConfig = config;
+    }
 
     @JsonProperty("txTrackingElasticSearch")
     public TxTrackingESConfiguration getTxTrackingElasticSearch() {
@@ -53,21 +65,21 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     public String getService() {
         return getTxTrackingElasticSearch().getService();
     }
-    
+
     public String getUsername() {
-    	return getTxTrackingElasticSearch().getUsername();
+        return getTxTrackingElasticSearch().getUsername();
     }
-    
+
     public String getPassword() {
-    	return getTxTrackingElasticSearch().getPassword();
+        return getTxTrackingElasticSearch().getPassword();
     }
 
     public int getConnTimeoutMillis() {
-	return getTxTrackingElasticSearch().getConnTimeoutMillis();
+        return getTxTrackingElasticSearch().getConnTimeoutMillis();
     }
 
     public int getReadTimeoutMillis() {
-	return getTxTrackingElasticSearch().getReadTimeoutMillis();
+        return getTxTrackingElasticSearch().getReadTimeoutMillis();
     }
 
     public DynamoDbConfig getDynamoDbConfig() {
