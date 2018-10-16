@@ -52,7 +52,6 @@ public class ReprocessResolver {
         return indexName;
     }
 
-
     public ReprocessData buildContentQueueResponse(SearchResult searchResult) {
         ReprocessData reprocessData = ReprocessData.builder().build();
         if (searchResult.getHits(Map.class).size() > 0 &&
