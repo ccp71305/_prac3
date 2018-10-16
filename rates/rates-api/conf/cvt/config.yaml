@@ -73,6 +73,17 @@ cachingConfigs:
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
 
+companyNameToIdConfig:
+  companyNameToId:
+    inttra: (1000)
+    crane: (804892)
+    jas: (834286)
+    savino: (804422)
+    kerry: (803350)
+    hillebrand: (802549)
+    agility: (803789)
+    seko: (804907)
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
