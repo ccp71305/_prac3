@@ -2,13 +2,12 @@ package com.inttra.mercury.booking.networkservices.subscription;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class SubscriptionServiceImplIntegrationTest extends AbstractIntegrationTest {
 
