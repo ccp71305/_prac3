@@ -5,12 +5,12 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 
 @Singleton
-public class ThrottledRateSaver {
+class ThrottledRateSaver {
     private final IRateKeyFactory rateKeyFactory;
-    private final ThrottledRateWriter throttledRateWriter;
+    private final ThrottledWriter<CanonicalRate> throttledRateWriter;
 
     @Inject
-    ThrottledRateSaver(IRateKeyFactory rateKeyFactory, ThrottledRateWriter throttledRateWriter) {
+    ThrottledRateSaver(IRateKeyFactory rateKeyFactory, ThrottledWriter<CanonicalRate> throttledRateWriter) {
         this.rateKeyFactory = rateKeyFactory;
         this.throttledRateWriter = throttledRateWriter;
     }

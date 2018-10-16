@@ -5,12 +5,12 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 
 @Singleton
-public class ThrottledAddonSaver {
+class ThrottledAddonSaver {
     private final IAddonKeyFactory addonKeyFactory;
-    private final ThrottledAddonWriter throttledAddonWriter;
+    private final ThrottledWriter<CanonicalAddon> throttledAddonWriter;
 
     @Inject
-    ThrottledAddonSaver(IAddonKeyFactory addonKeyFactory, ThrottledAddonWriter throttledAddonWriter) {
+    ThrottledAddonSaver(IAddonKeyFactory addonKeyFactory, ThrottledWriter<CanonicalAddon> throttledAddonWriter) {
         this.addonKeyFactory = addonKeyFactory;
         this.throttledAddonWriter = throttledAddonWriter;
     }

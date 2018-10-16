@@ -1,10 +1,11 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
 import com.google.inject.Guice
+import com.google.inject.Key
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions
-import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledRateWriter
+import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledWriter
 import com.inttra.mercury.rates.integrationtests.rules.external.resources.StandAloneDynamoDBModule
 import com.inttra.mercury.rates.integrationtests.utils.fromJson
 import org.junit.Ignore
@@ -29,7 +30,7 @@ class ThrottledRateWriterPerformanceTest {
     fun `should not exceed write capacity threshold with one writer`() {
         //given
         numberOfApplicationInstances = 1
-        val throttledSaver = injector.getInstance(ThrottledRateWriter::class.java)
+        val throttledSaver = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
         val rates = (0..50000).map { canonicalRate() }
 
         //when
@@ -44,8 +45,8 @@ class ThrottledRateWriterPerformanceTest {
     fun `should not exceed write capacity threshold with two writers`() {
         //given
         numberOfApplicationInstances = 2
-        val throttledSaver1 = injector.getInstance(ThrottledRateWriter::class.java)
-        val throttledSaver2 = injector.getInstance(ThrottledRateWriter::class.java)
+        val throttledSaver1 = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
+        val throttledSaver2 = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
         val rates = (0..50000).map { canonicalRate() }
 
         //when
