@@ -4,7 +4,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
@@ -30,6 +36,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
@@ -41,6 +48,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.Charset;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -178,10 +186,14 @@ public final class TestSupport {
         return TestSupport.class.getClassLoader().getResourceAsStream(resource);
     }
 
-	@SuppressWarnings("resource")
 	public static final String getResourceAsString(String resource) throws IOException {
+		return getResourceAsString(resource, Charset.defaultCharset());
+	}
+	
+	@SuppressWarnings("resource")
+	public static final String getResourceAsString(String resource, Charset charset) throws IOException {
 		try (InputStream inputStream = TestSupport.class.getClassLoader().getResourceAsStream(resource); 
-				Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+				Scanner scanner = new Scanner(inputStream, charset.name()).useDelimiter("\\A")) {
 			return scanner.hasNext() ? scanner.next() : "";
 		}
 	}
@@ -192,6 +204,31 @@ public final class TestSupport {
     
     public static final <E> E getJsonResource(String resource, TypeReference<E> typeReference) throws IOException {
     	return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), typeReference); 
+    }
+
+    public static final <E extends Contract> E getEdiContractResource(String resource, Class<E> clazz) throws Exception {
+    	return getEdiContractResource(resource, clazz, Charset.defaultCharset());
+    }
+    
+    public static final <E extends Contract> E getEdiContractResource(String resource, Class<E> clazz, Charset charset) throws Exception {
+
+    	String transformerName;
+    	if (clazz.equals(BookingRequestContract.class) || clazz.equals(CancelMessage.class)) {
+    		transformerName = "IFTMBF_D99B_IN_V1";
+    	}
+    	else if (clazz.equals(ConfirmPendingMessage.class) || clazz.equals(DeclineMessage.class) || clazz.equals(DeclineReplaceMessage.class)) {
+    		transformerName = "IFTMBC_D99B_IN_V1";
+    	}
+    	else {
+    		throw new IllegalArgumentException(String.format("Unsupported class %s", clazz));
+    	}
+
+    	String inputEdi = getResourceAsString(resource, charset);
+    	String converted = inputEdi.replaceAll("(\r|\n)+", "");
+    	String json = new TransformationProcessor(null).transform(transformerName, new String[] { converted } );
+    	return JsonSupport.OBJECT_MAPPER.readValue(json, clazz);
+
+    	
     }
 
     public static <E> E getRandomEnumValue(Class<E> enumObj) {
@@ -483,5 +520,5 @@ public final class TestSupport {
         a.setCreatedDateUtc(now);
         return a;
     }
-
+    
 }

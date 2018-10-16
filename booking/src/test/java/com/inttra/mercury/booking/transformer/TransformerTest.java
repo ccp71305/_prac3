@@ -1,7 +1,13 @@
 package com.inttra.mercury.booking.transformer;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.when;
+
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.shared.event.EventLogger;
 import com.inttra.mercury.shared.event.RandomGenerator;
 import com.inttra.mercury.shared.messaging.SQSClient;
@@ -16,19 +22,18 @@ import com.inttra.mercury.transformer.task.TransformationParamsProvider;
 import com.inttra.mercury.transformer.task.TransformerErrorHandler;
 import com.inttra.mercury.transformer.task.TransformerTask;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
+import com.inttra.mercury.util.JsonSupport;
+
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.time.Clock;
+
 import org.joda.time.DateTime;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.when;
 
 public class TransformerTest {
 
@@ -123,4 +128,19 @@ public class TransformerTest {
             .build();
     }
 
+    @Test
+    public void testSimpleParse() throws Exception {
+    	String resource = "transformer/IFTMBF_D99B_IN_V1/request.txt";
+        String transformerName = "IFTMBF_D99B_IN_V1";
+        String inputEdi = TestSupport.getResourceAsString(resource, Charset.forName("ISO-8859-1"));
+    	String outputJson = transformationProcessor.transform(transformerName, new String[] { inputEdi } );
+    	Assert.assertNotNull(outputJson);
+    	Assert.assertNotNull(outputJson.length() > 0);
+    	BookingRequestContract request = JsonSupport.OBJECT_MAPPER.readValue(outputJson, BookingRequestContract.class);
+    	Assert.assertNotNull(request);
+    	
+    	BookingRequestContract contract = TestSupport.getEdiContractResource(resource, BookingRequestContract.class);
+    	Assert.assertNotNull(contract);
+    	Assert.assertEquals(contract, request);
+    }
 }
