@@ -1,10 +1,10 @@
 package com.inttra.mercury.txtracking.model;
 
 import lombok.Data;
-import lombok.Getter;
+import lombok.Builder;
 
 @Data
-@Getter
+@Builder
 public class ReprocessData {
     private String content;
     private String queueName;

@@ -113,12 +113,12 @@ public class ReprocessService {
     }
 
     private ReprocessData buildReprocessRequest(String queue, Message msg, String trackingId) {
-        ReprocessData reprocessData = new ReprocessData();
-        reprocessData.setTrackingId(trackingId);
-        reprocessData.setWorkflowId(getWorkflowId(msg));
-        reprocessData.setQueueName(queue);
-        reprocessData.setContent(msg.getBody());
-        return reprocessData;
+        return  ReprocessData.builder()
+                    .trackingId(trackingId)
+                    .workflowId(getWorkflowId(msg))
+                    .queueName(queue)
+                    .content(msg.getBody())
+                    .build();
     }
 
     public ReprocessResponse reprocessWorkflow(String workflowId, String runId) {

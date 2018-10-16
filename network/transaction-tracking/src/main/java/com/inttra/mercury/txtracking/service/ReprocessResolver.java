@@ -54,7 +54,7 @@ public class ReprocessResolver {
 
 
     public ReprocessData buildContentQueueResponse(SearchResult searchResult) {
-        ReprocessData reprocessData = new ReprocessData();
+        ReprocessData reprocessData = ReprocessData.builder().build();
         if (searchResult.getHits(Map.class).size() > 0 &&
                 searchResult.getHits(Map.class).get(0).source.get(EVENT_CONTENT) != null &&
                 searchResult.getHits(Map.class).get(0).source.get(TOKENS) != null) {
