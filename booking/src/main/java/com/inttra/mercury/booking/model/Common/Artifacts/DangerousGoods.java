@@ -34,7 +34,7 @@ public class DangerousGoods {
     @Size(max = 4, message = ERROR_999990)
     private String undgNumber;
 
-    @Size(max = 3, message = ERROR_999990)
+    @Size(max = 5, message = ERROR_999990)
     private String shipmentFlashPoint;
 
     private TemperatureType shipmentFlashPointType;
