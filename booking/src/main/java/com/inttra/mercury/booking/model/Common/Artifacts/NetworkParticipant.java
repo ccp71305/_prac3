@@ -33,6 +33,8 @@ public class NetworkParticipant {
 
     private List<Address> address;
 
+    private NetworkContact contact;
+
     private String scacCode;
 
     private List<ParticipantModule> moduleStatus;

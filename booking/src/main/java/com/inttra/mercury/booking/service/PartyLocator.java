@@ -3,12 +3,16 @@ package com.inttra.mercury.booking.service;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+
+import java.util.Collections;
 import java.util.Objects;
 import java.util.Optional;
 
 import javax.inject.Inject;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkContact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.apache.commons.lang3.StringUtils;
 
@@ -70,6 +74,11 @@ public class PartyLocator {
             .partyName2(networkParticipant.getName2())
             .partyScac(networkParticipant.getScacCode())
             .address(getFirstAddressFromNetwork(networkParticipant))
+            .contacts(Collections.singletonList(Contact.builder()
+                    .emails(Collections.singletonList(networkParticipant.getContact().getEmailAddress()))
+                    .phones(Collections.singletonList(networkParticipant.getContact().getPrimaryPhone()))
+                    .faxes(Collections.singletonList(networkParticipant.getContact().getFax()))
+                    .build()))
             .build())
         .orElse(TransactionParty.builder().partyRole(partyRole.toString()).build());
   }
