@@ -1,7 +1,7 @@
 package com.inttra.mercury.auth.persistence.mapper.aurora;
 
 import org.apache.ibatis.annotations.*;
-import com.inttra.mercury.auth.model.SharedLoginPreference;
+import com.inttra.mercury.users.model.SharedLoginPreference;
 
 public interface SharedLoginMapper {
 
@@ -16,4 +16,18 @@ public interface SharedLoginMapper {
             @Result(column = "createdDate", property = "createdDate")
     })
     SharedLoginPreference getPreferenceByUserId(int userId);
+
+
+    @Insert("INSERT INTO `SharedLoginPreferences` (`userId`, `userInfoPreference`, `companyInfoPreference`, " +
+            "`inttraEntitlementPreference`,`createdDate`) " +
+            "VALUES (#{userId}, #{userInfoPreference}, #{companyInfoPreference}, " +
+            "#{inttraEntitlementPreference}, #{createdDate})")
+    void insert(SharedLoginPreference preference);
+
+    @Update("UPDATE `SharedLoginPreferences` SET `userInfoPreference` = #{userInfoPreference}, " +
+            "`companyInfoPreference` = #{companyInfoPreference}," +
+            "`inttraEntitlementPreference` = #{inttraEntitlementPreference}," +
+            "`lastModifiedDate` = #{lastModifiedDate}, `createdDate` = #{createdDate}, " +
+            "WHERE `userId` = #{userId}")
+    void update(SharedLoginPreference preference);
 }

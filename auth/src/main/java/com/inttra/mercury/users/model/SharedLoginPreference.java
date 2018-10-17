@@ -1,4 +1,4 @@
-package com.inttra.mercury.auth.model;
+package com.inttra.mercury.users.model;
 
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
