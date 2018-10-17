@@ -124,4 +124,8 @@ public class PTUIUserDao {
         mapper.updateMigrationStatus(user);
         return getUserDetailsForUserId(user.getLegacyUserId());
     }
+
+    public void unlinkUser(Integer legacyUserId) {
+        mapper.unlinkUser(legacyUserId);
+    }
 }

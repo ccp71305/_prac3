@@ -213,13 +213,13 @@ public class UserResource {
         User loggedInUser = (User) securityContext.getUserPrincipal();
 
         if (mergeUserRequest == null
-                || Strings.isNullOrEmpty(mergeUserRequest.getLeagacyLoginName())
+                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyLoginName())
                 || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())
                 || loggedInUser.isLegacyUser()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User legacyUserIdToMerge = userService.getUserByLogin(mergeUserRequest.getLeagacyLoginName());
+        User legacyUserIdToMerge = userService.getUserByLogin(mergeUserRequest.getLegacyLoginName());
 
         if(!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -231,7 +231,20 @@ public class UserResource {
             }
         }
 
-        User mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+        List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
+        Optional<UserCompany> userLinkedCompany = userCompanies.stream().filter(userCompany -> userCompany.getInttraCompanyId().equals(legacyUserIdToMerge.getCompanyId())).findAny();
+
+        User mergedUser = null;
+        if (userLinkedCompany.isPresent()) {
+            Integer legacyUserId = userLinkedCompany.get().getLegacyUserId();
+            if (legacyUserId != null && !legacyUserId.equals(0)) {
+                ptuiUserService.unlinkUser(legacyUserId);
+                mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+            }
+        } else {
+            mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+            userService.addUserCompany(loggedInUser.getUserId(), legacyUserIdToMerge.getCompanyId());
+        }
 
         if (mergedUser == null || (!mergedUser.getMigrated())) {
             throw new WebApplicationException(Response.Status.EXPECTATION_FAILED);
