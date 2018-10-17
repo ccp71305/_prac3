@@ -100,5 +100,8 @@ public interface PTUIUserMapper {
             "SET NEW_USER_ID = #{userId}, MIGRATED = 1 where USER_ID=#{legacyUserId}")
     void updateMigrationStatus(User user);
 
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET NEW_USER_ID = null where USER_ID=#{legacyUserId}")
+    void unlinkUser(Integer legacyUserId);
 }
 

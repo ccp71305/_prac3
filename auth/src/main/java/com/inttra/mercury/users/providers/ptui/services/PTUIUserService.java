@@ -266,4 +266,7 @@ public class PTUIUserService {
         return buildUserFromLegacyUser(ptuiUserDao.mergeUser(user, legacyUserToMerge));
     }
 
+    public void unlinkUser(Integer legacyUserId) {
+        ptuiUserDao.unlinkUser(legacyUserId);
+    }
 }

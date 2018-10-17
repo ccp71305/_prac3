@@ -678,4 +678,8 @@ public class UserService {
     public List<UserCompany> getUserCompanies(int userId) {
         return userDao.getUserCompanies(userId);
     }
+
+    public void addUserCompany(Integer userId, Integer companyId) {
+        userDao.addUserCompany(UserCompany.builder().userId(userId).inttraCompanyId(companyId).build());
+    }
 }

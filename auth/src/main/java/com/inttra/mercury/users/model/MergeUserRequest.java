@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MergeUserRequest {
-    String leagacyLoginName;
+    String legacyLoginName;
     String legacyPassword;
     boolean skipValidation;
 }
