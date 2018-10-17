@@ -53,9 +53,6 @@ public class DangerousGoods {
     @Size(max = 4, message = ERROR_999990)
     private  String imoCode2;
 
-    @Size(max = 4, message = ERROR_999990)
-    private  String imoCode3;
-
     @Size(max = 1024, message = ERROR_999990)
     private String additionalInformation;
 
