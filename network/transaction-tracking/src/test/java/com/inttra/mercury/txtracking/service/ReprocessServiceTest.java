@@ -54,7 +54,7 @@ public class ReprocessServiceTest {
         service.reprocessWorkflow("workflowId", "runId");
 
         //then
-        verify(client).execute(any(Update.class));
+        verify(client, times(2)).execute(any(Update.class));
         verify(sqsClient).sendMessage(any(), any());
     }
 
