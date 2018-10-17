@@ -35,7 +35,7 @@ public class DangerousGoods {
     private String undgNumber;
 
     @Size(max = 5, message = ERROR_999990)
-    private String shipmentFlashPoint;
+    private String shipmentFlashpoint;
 
     private TemperatureType shipmentFlashPointType;
 
@@ -94,7 +94,7 @@ public class DangerousGoods {
     private Volume netVolume;
 
     @Valid
-    private RadioActivityMeasure radioactivity;
+    private RadioactivityMeasure radioactivity;
 
     @Valid
     private AcidConcentration acidConcentration;

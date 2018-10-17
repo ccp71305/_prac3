@@ -11,7 +11,6 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.StringListPattern;
@@ -191,12 +190,7 @@ public class DeclineMessage implements Contract {
     return Collections.emptyList();
   }
 
-    @Override
-    public void setPackageDetails(List<PackageDetails> packageDetails) {
-
-    }
-
-    @Override
+  @Override
   public boolean isSplit() {
   	return split;
   }

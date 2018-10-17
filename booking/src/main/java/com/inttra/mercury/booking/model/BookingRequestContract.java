@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -144,9 +145,25 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     private List<Leg> transportLegs = new ArrayList<>();
 
+    public void setCargoLines(List<CargoLine> cargoLines) {
+        if (cargoLines != null) {
+
+            cargoLines.forEach(x -> {
+                        if (x.getOuterPackage() != null) {
+                            if (x.getOuterPackage().getPackageDetails() != null) {
+                                PackageDetails packageDetail = x.getOuterPackage().getPackageDetails();
+                                packageDetail.setLineNumber(x.getLineNumber());
+                                this.packageDetails.add(packageDetail);
+                            }
+                        }
+                    }
+            );
+        }
+    }
+
     @Valid
     @JsonProperty
-    private List<PackageDetails> packageDetails;
+    private List<PackageDetails> packageDetails = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -242,11 +259,12 @@ public class BookingRequestContract implements Contract {
                     break;
                 default:
                     // Allow for invalid value enum validation will capture this.
-                    // TODO ensure API based calls also run enum validations. 
+                    // TODO ensure API based calls also run enum validations.
                     this.bookingState = null;
             }
         }
     }
+
 
     public void addReference(BRReference reference) {
         if (this.references == null) {
@@ -324,7 +342,7 @@ public class BookingRequestContract implements Contract {
 
     @Override
     public List<PackageDetails> calcPackageDetails() {
-        return new ArrayList<>(Optional.ofNullable(this.packageDetails).orElse(Collections.emptyList()));
+        return this.packageDetails != null ? this.packageDetails : Collections.emptyList();
     }
 
 

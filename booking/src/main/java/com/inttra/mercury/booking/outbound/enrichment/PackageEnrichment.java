@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -23,11 +22,9 @@ public class PackageEnrichment {
         PackageTypeCodeType packageTypeCodeType) {
 
         if(contract.calcPackageDetails().size() > 0) {
-            List<PackageDetails> packageDetailsList = new ArrayList<>();
             contract.calcPackageDetails().forEach(packageDetail -> {
-                packageDetailsList.add(ResolvePackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType));
+                ResolvePackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
             });
-            contract.setPackageDetails(packageDetailsList);
         }
     }
 

@@ -6,7 +6,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import lombok.Data;
@@ -65,10 +64,6 @@ public class TestContract implements Contract {
     @Override
     public Contact getTransactionContact() {
         return null;
-    }
-
-    @Override
-    public void setPackageDetails(List<PackageDetails> packageDetails) {
     }
 
     @Override

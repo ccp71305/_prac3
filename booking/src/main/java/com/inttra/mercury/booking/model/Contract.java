@@ -87,8 +87,6 @@ public interface Contract {
         return Collections.emptyList();
     }
 
-    @JsonIgnore
-    public void setPackageDetails(List<PackageDetails> packageDetails);
     /**
      * If this message expresses any Equipment, return it. Otherwise
      * return an empty list.
