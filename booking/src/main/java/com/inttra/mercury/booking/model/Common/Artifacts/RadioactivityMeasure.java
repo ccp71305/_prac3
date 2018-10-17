@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.inttra.mercury.booking.model.Common.Types.RadioActivityType;
+import com.inttra.mercury.booking.model.Common.Types.RadioactivityType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
-public class RadioActivityMeasure {
+public class RadioactivityMeasure {
 
-    private RadioActivityType type;
+    private RadioactivityType type;
 
     private Double value;
 }

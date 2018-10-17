@@ -55,6 +55,9 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     private String inttraReference;
 
+    //@JsonProperty
+    //private String bookingId;
+
     @JsonProperty
     private String carrierReferenceNumber;
 
@@ -144,6 +147,7 @@ public class BookingRequestContract implements Contract {
 
     public void setCargoLines(List<CargoLine> cargoLines) {
         if (cargoLines != null) {
+
             cargoLines.forEach(x -> {
                         if (x.getOuterPackage() != null) {
                             if (x.getOuterPackage().getPackageDetails() != null) {
