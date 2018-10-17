@@ -132,7 +132,7 @@ public class TxTrackingResource {
 
     @POST
     @Timed
-    @Path("/reprocess/dlq")
+    @Path("/reprocess/dlq/all")
     public Response reprocessDLQ() {
         ReprocessResponse reprocessResponse;
         try {

@@ -197,7 +197,7 @@ public class ReprocessService {
 
     private void resetFailureStatus(String workflowId, String indexName) throws Exception {
         String str = "{\"script\" : \"ctx._source.remove('status')\"}";
-        Action<io.searchbox.core.DocumentResult> request = new Index.Builder(str).index(indexName)
+        Action<io.searchbox.core.DocumentResult> request = new Update.Builder(str).index(indexName)
                 .type(AGGREGATE_TYPE)
                 .id(workflowId)
                 .build();
@@ -211,7 +211,6 @@ public class ReprocessService {
         Action<io.searchbox.core.DocumentResult> request = new Update.Builder(str).index(indexName)
                 .type(AGGREGATE_TYPE)
                 .id(workflow)
-                .setParameter("retry_on_conflict", 5)
                 .build();
         JestResult result = client.execute(request);
         log.debug(result.getJsonString());
