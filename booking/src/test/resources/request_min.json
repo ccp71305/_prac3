@@ -208,11 +208,11 @@
                 "points": [
                     {
 			"haulageParty": {
-                            "partyRole": "null",
+                            "partyRole": "ShipFrom",
                             "partyINTTRACompanyId": null,
                             "partyAlias": null,
                             "partyName1": null,
-                            "dunsNumber": null,
+                            "dunsNumber": "DUNS_NUM_99",
                             "passThroughCode": null,
                             "address": null,
                             "contacts": [],

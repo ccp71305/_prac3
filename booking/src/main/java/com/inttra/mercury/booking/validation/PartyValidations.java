@@ -15,9 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
-import org.apache.commons.lang.StringUtils;
-
-import javax.inject.Singleton;
+import com.inttra.mercury.util.CollectionSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -27,8 +25,19 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import javax.inject.Singleton;
+import org.apache.commons.lang.StringUtils;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
 @Singleton
 public class PartyValidations {
@@ -60,13 +69,16 @@ public class PartyValidations {
   public static final String ERROR_214002 = "214002";
   public static final String ERROR_221039 = "221039";
   public static final String ERROR_228008 = "228008";
-  public static final int MAX_CONTACT_COMM_COUNT = 9;
+  public static final String ERROR_200664 = "200664";
+    public static final int MAX_CONTACT_COMM_COUNT = 9;
 
   private static final MessageSupport messages = new MessageSupport("PartyValidations");
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
 
     private static final List<PaymentTermType> freightTypeAcceptedList = Arrays.asList(PaymentTermType.PayableElsewhere, PaymentTermType.Prepaid, PaymentTermType.Collect);
+    private static final Set<PartyRole> haulagePartyRoleSet = CollectionSupport.set(PartyRole.EmptyPickUp,
+        PartyRole.IntermediateStopOff, PartyRole.ReeferSubcontractor, PartyRole.ShipFrom, PartyRole.ShipTo);
 
   public List<ValidationError> checkPartyIdAlias(BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
@@ -115,6 +127,38 @@ public class PartyValidations {
           if(Collections.frequency(chargeTypeList, chargeType) > 1) {
               validationErrorList.add(ValidationError.builder(messages, ERROR_221039)
                   .identifierValue(chargeType.getDescription()).build());
+          }
+      });
+
+      return validationErrorList;
+  }
+
+  public List<ValidationError> checkForHaulageParties(Contract contract, ValidationContext context) {
+      List<ValidationError> validationErrorList = new ArrayList<>();
+      contract.calcEquipment().forEach(equipment -> {
+          if (equipment != null && equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+              equipment.getHaulage().getPoints().stream().filter(Objects::nonNull).forEach(haulagePoint -> {
+                if(haulagePoint != null && haulagePoint.getHaulageParty() != null) {
+                    List<ValidationError> errors = new ArrayList<>();
+
+                    // 200664 -- At least one of Email, Phone or Fax must be provided for Equipment Contact.
+                    TransactionParty transactionParty = haulagePoint.getHaulageParty();
+                    if(haulagePartyRoleSet.contains(transactionParty.calcPartyRole()) &&
+                        transactionParty.getContacts() != null && !transactionParty.getContacts().isEmpty()) {
+                        for (Contact equipmentContact : transactionParty.getContacts().stream()
+                            .filter(Objects::nonNull).filter(c -> ContactType.EquipmentContact.equals(c.getContactType()))
+                            .collect(Collectors.toList())) {
+                            errors = checkAnyOneContactExists(errors, equipmentContact, transactionParty.calcPartyRole(), ERROR_200664);
+
+                        }
+                    }
+
+                    //215066=${partyRole} must at least have either Party Identifier or Party Name.
+                    errors = checkPartyIdentifierExists(transactionParty, errors);
+                    validationErrorList.addAll(errors);
+                }
+              });
+
           }
       });
 
@@ -506,9 +550,9 @@ public class PartyValidations {
 
     if (contact.getName() != null
         && !contact.getName().isEmpty()
-        && contact.getFaxes().size() == 0
-        && contact.getEmails().size() == 0
-        && contact.getPhones().size() == 0) {
+        && (contact.getFaxes() == null || contact.getFaxes().size() == 0)
+        && (contact.getEmails() == null || contact.getEmails().size() == 0)
+        && (contact.getPhones() == null ||contact.getPhones().size() == 0)) {
       errors.add(
           ValidationError.builder(messages, key)
               .partyRole(partyRole.getDescription())

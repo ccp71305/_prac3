@@ -9,6 +9,9 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
@@ -475,6 +478,26 @@ public class PartyValidationsTest {
         String carrierAlias = "CarrierAlias";
         Party carrierParty = SimpleParty.builder().partyAlias(carrierAlias).partyRole(Carrier).build();
         validations.verifyCarrier(carrierParty,null,BookingState.CONFIRM);
+    }
+
+    @Test
+    public void test_haulageParties() throws Exception {
+
+      Contact equipmentContact = Contact.builder().contactType(ContactType.EquipmentContact).name(TestSupport.genRandomString("NAME_")).build();
+      TransactionParty haulageParty = TransactionParty.builder()
+          .partyRole(PartyRole.ReeferSubcontractor.toString())
+          .contacts(Arrays.asList(equipmentContact))
+          .build();
+
+        Equipment equipment = Equipment.builder().haulage(EquipmentHaulage.builder()
+            .points(Arrays.asList(HaulagePoint.builder().haulageParty(haulageParty).build()))
+            .build()).build();
+        bookingRequestContract.setEquipments(Arrays.asList(equipment));
+        List<ValidationError> validationErrorList = validations.checkForHaulageParties(bookingRequestContract, null);
+        Assert.assertNotNull(validationErrorList);
+        Assert.assertEquals(validationErrorList.size(), 2);
+        Assert.assertEquals(validationErrorList.get(0).getKey(), "200664");
+        Assert.assertEquals(validationErrorList.get(1).getKey(), "215066");
     }
 
     @Test

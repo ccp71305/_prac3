@@ -25,12 +25,10 @@ public class SubscriptionServiceImplIntegrationTest extends AbstractIntegrationT
 		Map<Integer, List<Subscription>> byCompanyId = all.stream().collect(Collectors.groupingBy(x -> x.getInttraCompanyId()));
 		for (Map.Entry<Integer, List<Subscription>> me : byCompanyId.entrySet()) {
 			Integer inttraCompanyId = me.getKey();
-			List<Subscription> subscriptions = me.getValue();
+			List<Subscription> subscriptions = me.getValue().stream().filter(s -> s.getActiveFlag()).collect(Collectors.toList());
 			List<Subscription> found = subscriptionService.getSubscriptions(inttraCompanyId);
 			Assert.assertNotNull(found);
-			Assert.assertTrue(subscriptions.size() > 0);
 			Assert.assertEquals(found.size(), subscriptions.size());
-			Assert.assertTrue(found.containsAll(subscriptions));
 		}
 	}
 	
