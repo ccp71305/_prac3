@@ -22,7 +22,7 @@ public class NetworkParticipantSQLBuilder {
                                                @Param("identifiers") final List<Identifier> identifiers,
                                                @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
                                                @Param("globalParentId") final Integer globalParentId,
-                                               final boolean includeUnregistered) {
+                                               final boolean includeInactive) {
 
         return new SQL() {
             {

@@ -56,7 +56,7 @@ public interface NetworkParticipantMapper {
                                     @Param("identifiers") final List<Identifier<NetworkParticipantIdentifierType>> identifiers,
                                     @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
                                     @Param("globalParentId") final Integer globalParentId,
-                                    boolean includeUnregistered);
+                                    boolean includeInactive);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
           "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +

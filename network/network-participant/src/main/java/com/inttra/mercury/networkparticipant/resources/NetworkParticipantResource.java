@@ -65,20 +65,19 @@ public class NetworkParticipantResource {
     @Timed
     public List<NetworkParticipant> getNetworkParticipant(@QueryParam("globalId") String globalId,
                                                           @QueryParam("name") String name,
-                                                          @QueryParam("status") String status,
                                                           @QueryParam("inttraCompanyId") String inttraCompanyId,
                                                           @QueryParam("carrierId") String carrierId,
                                                           @QueryParam("scacCode") String scacCode,
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode,
                                                           @QueryParam("globalParentId") Integer globalParentId,
-                                                          @QueryParam("includeUnregistered") boolean includeUnregistered) {
-        boolean emptyStringParams = Stream.of(globalId, name, status, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
+                                                          @QueryParam("includeInactive") boolean includeInactive) {
+        boolean emptyStringParams = Stream.of(globalId, name, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
-            return networkParticipantService.searchNetworkParticipant(globalId, name, status, inttraCompanyId, carrierId,
-                    scacCode, networkFunctionCode, globalParentId, includeUnregistered);
+            return networkParticipantService.searchNetworkParticipant(globalId, name, inttraCompanyId, carrierId,
+                    scacCode, networkFunctionCode, globalParentId, includeInactive);
         }
     }
 
@@ -156,7 +155,7 @@ public class NetworkParticipantResource {
         if (StringUtils.isNotBlank(name)) {
             namePattern = name + WILDCARD;
         }
-        return networkParticipantService.searchNetworkParticipant(null, namePattern, null, null, null, null, null,
+        return networkParticipantService.searchNetworkParticipant(null, namePattern, null, null, null, null,
                 globalParentId, false);
     }
 
@@ -186,7 +185,7 @@ public class NetworkParticipantResource {
         final NetworkParticipant networkParticipant = participantOptional.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
         final int globalParentId = NetworkParticipantService.getGlobalParentId(networkParticipant);
 
-        List<NetworkParticipant> allRelatedParticipants = networkParticipantService.searchNetworkParticipant(null, null, null, null, null, null, null,
+        List<NetworkParticipant> allRelatedParticipants = networkParticipantService.searchNetworkParticipant(null, null, null, null, null, null,
                 globalParentId, false);
 
         if (globalParentId != 0) {

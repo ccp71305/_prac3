@@ -30,6 +30,7 @@ public interface ParticipantAliasMapper {
             " WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId = #{ownerId} AND " +
+            "active = true AND " +
             "alias = #{alias}"})
     Alias findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
@@ -39,6 +40,7 @@ public interface ParticipantAliasMapper {
             " WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId  = #{ownerId} AND " +
+            "active = true AND " +
             "refId = #{refId}",
             "ORDER BY prime DESC LIMIT 1"})
     Alias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
