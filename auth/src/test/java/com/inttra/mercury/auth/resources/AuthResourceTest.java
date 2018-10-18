@@ -12,6 +12,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -133,7 +134,7 @@ public class AuthResourceTest {
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib());
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService());
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
@@ -152,14 +153,14 @@ public class AuthResourceTest {
 
     @Test
     public void authenticateResourceOwnerGrantAndSessionKeyGrant() throws Exception {
-        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build());
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
         assertTrue(token != null);
 
         if (token != null) {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
         }
 
-        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build());
+        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build(), null);
         assertTrue(token != null);
 
         if (token != null) {

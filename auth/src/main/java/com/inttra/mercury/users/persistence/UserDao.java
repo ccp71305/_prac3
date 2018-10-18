@@ -239,4 +239,7 @@ public class UserDao {
         return false;
     }
 
+    public void setPreferredLanguage(User user) {
+        mapper.setPreferredLanguage(user);
+    }
 }

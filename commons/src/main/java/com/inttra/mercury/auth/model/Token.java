@@ -77,9 +77,13 @@ public class Token {
     @JsonProperty("forceSecurityUpgrade")
     private Boolean forceSecurityUpgrade;
 
+    @JsonProperty("languagePreference")
+    private String languagePreference;
+
     public Token(String clientId, int userId, String accessToken, String tokenType, String grantType, String tokenExpiryType,
                  int tokenTtl, String scope, Date tokenGeneratedUtc, Date tokenLastAccessUtc, String userDetails,
-                 Integer switchCompanyId, String switchLoginName, Integer switchUserId, String contextSwitchType, Boolean forceSecurityUpgrade) {
+                 Integer switchCompanyId, String switchLoginName, Integer switchUserId, String contextSwitchType,
+                 Boolean forceSecurityUpgrade, String languagePreference) {
         this.clientId = clientId;
         this.userId = userId;
         this.accessToken = accessToken;
@@ -96,6 +100,7 @@ public class Token {
         this.switchUserId = switchUserId;
         this.contextSwitchType = contextSwitchType;
         this.forceSecurityUpgrade = forceSecurityUpgrade;
+        this.languagePreference = languagePreference;
     }
 
     public Token() {

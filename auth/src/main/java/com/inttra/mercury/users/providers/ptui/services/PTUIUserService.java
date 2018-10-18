@@ -144,6 +144,7 @@ public class PTUIUserService {
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
                 .legacyAdmin(ptuiUserDetails.isAdmin())
+                .preferredLanguage(ptuiUserDetails.getPreferredLanguage())
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .build();
         return prepareUser(inttraUser);
@@ -268,5 +269,9 @@ public class PTUIUserService {
 
     public void unlinkUser(Integer legacyUserId) {
         ptuiUserDao.unlinkUser(legacyUserId);
+    }
+
+    public void setPreferredLanguage(User user) {
+        ptuiUserDao.setPreferredLanguage(user);
     }
 }
