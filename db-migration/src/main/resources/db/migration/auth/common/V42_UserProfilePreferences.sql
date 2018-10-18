@@ -1,5 +1,5 @@
 
-CREATE TABLE IF NOT EXISTS `SharedLoginPreferences` (
+CREATE TABLE IF NOT EXISTS `UserProfilePreferences` (
 	`userId` INT NOT NULL,
  	`userInfoPreference` boolean NOT NULL,
 	`companyInfoPreference` boolean NOT NULL,

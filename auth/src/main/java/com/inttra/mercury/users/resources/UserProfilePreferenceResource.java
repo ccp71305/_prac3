@@ -5,9 +5,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.persistence.mapper.aurora.SharedLoginMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.users.model.*;
-import com.inttra.mercury.users.service.SharedLoginService;
+import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
@@ -21,19 +21,19 @@ import javax.ws.rs.core.SecurityContext;
 
 
 @Singleton
-@Path("/users/sharedloginpreferences")
+@Path("/users/preferences/profile")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
-public class UserSharedLoginResource {
+public class UserProfilePreferenceResource {
 
-    private final SharedLoginMapper sharedLoginPreferenceDao;
-    private final SharedLoginService sharedLoginPreferenceService;
+    private final UserProfilePreferencesMapper sharedLoginPreferenceDao;
+    private final UserProfilePreferencesService sharedLoginPreferenceService;
     public static final String ALREADY_EXISTS_ERROR_MESSAGE = "Preference Already Exists";
 
 
     @Inject
-    public UserSharedLoginResource(SharedLoginService argService, SharedLoginMapper argDao){
+    public UserProfilePreferenceResource(UserProfilePreferencesService argService, UserProfilePreferencesMapper argDao){
         sharedLoginPreferenceDao = argDao;
         sharedLoginPreferenceService = argService;
     }
@@ -41,19 +41,19 @@ public class UserSharedLoginResource {
 
     @GET
     @Timed
-    public SharedLoginPreference getPreference(@Context SecurityContext securityContext){
+    public UserProfilePreference getPreference(@Context SecurityContext securityContext){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         int userId = Integer.parseInt(loggedInUser.getId());
-        SharedLoginPreference preference = sharedLoginPreferenceService.select(userId);
+        UserProfilePreference preference = sharedLoginPreferenceService.select(userId);
         if (null==preference){
-            preference = new SharedLoginPreference();
-            preference.setUserId(Integer.parseInt(loggedInUser.getId()));
-            preference.setCompanyInfoPreference(false);
-            preference.setInttraEntitlementPreference(false);
-            preference.setUserInfoPreference(false);
             DateTime dt = new DateTime(DateTimeZone.UTC);
-            preference.setCreatedDate(dt.toDate());
-            preference.setLastModifiedDate(dt.toDate());
+            preference = UserProfilePreference.builder().
+                    userId(Integer.parseInt(loggedInUser.getId())).
+                    companyInfoPreference(false).
+                    inttraEntitlementPreference(false).
+                    userInfoPreference(false).
+                    createdDate(dt.toDate()).
+                    lastModifiedDate(dt.toDate()).build();
             sharedLoginPreferenceService.create(preference);
             log.info("successfully added shared login preferences for userid" + loggedInUser.getId());
 
@@ -63,12 +63,11 @@ public class UserSharedLoginResource {
 
     @POST
     @Timed
-    @Path("/add")
-    public SharedLoginPreference add(@Context SecurityContext securityContext, SharedLoginPreference preference) {
+    public UserProfilePreference add(@Context SecurityContext securityContext, UserProfilePreference preference) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         int userId = Integer.parseInt(loggedInUser.getId());
         log.info("Adding shared login preferences for userid" + loggedInUser.getId());
-        SharedLoginPreference preferenceOld = sharedLoginPreferenceService.select(userId);
+        UserProfilePreference preferenceOld = sharedLoginPreferenceService.select(userId);
         if (null==preferenceOld) {
             preference.setUserId(Integer.parseInt(loggedInUser.getId()));
             DateTime dt = new DateTime(DateTimeZone.UTC);
@@ -82,14 +81,13 @@ public class UserSharedLoginResource {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
     }
 
-    @POST
+    @PUT
     @Timed
-    @Path("/update")
-    public SharedLoginPreference update(@Context SecurityContext securityContext, SharedLoginPreference preference) {
+    public UserProfilePreference update(@Context SecurityContext securityContext, UserProfilePreference preference) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         int userId = Integer.parseInt(loggedInUser.getId());
         log.info("Updating shared login preferences for userid" + loggedInUser.getId());
-        SharedLoginPreference preferenceOld = sharedLoginPreferenceService.select(userId);
+        UserProfilePreference preferenceOld = sharedLoginPreferenceService.select(userId);
         if (null==preferenceOld)
             throw new WebApplicationException(Response.Status.FORBIDDEN);
                 else {

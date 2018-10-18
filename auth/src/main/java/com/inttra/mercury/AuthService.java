@@ -2,7 +2,7 @@ package com.inttra.mercury;
 
 import com.inttra.mercury.auth.config.DynamoTableCommand;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.SharedLoginMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
@@ -16,7 +16,12 @@ import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
-import com.inttra.mercury.users.resources.*;
+import com.inttra.mercury.users.resources.UserResource;
+import com.inttra.mercury.users.resources.UserPasswordResource;
+import com.inttra.mercury.users.resources.UserLegalAgreementResource;
+import com.inttra.mercury.users.resources.UserRolesResource;
+import com.inttra.mercury.users.resources.UserOfacResource;
+import com.inttra.mercury.users.resources.UserProfilePreferenceResource;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,7 +42,7 @@ public class AuthService {
                 EntitlementsMapper.class,
                 RolesMapper.class,
                 LegalAgreementMapper.class,
-                SharedLoginMapper.class,
+                UserProfilePreferencesMapper.class,
                 PTUIUserMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
@@ -49,7 +54,7 @@ public class AuthService {
                 UserOfacResource.class,
                 AuthResource.class,
                 LegalAgreementResource.class,
-                UserSharedLoginResource.class,
+                UserProfilePreferenceResource.class,
                 MenuResource.class));
 
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()

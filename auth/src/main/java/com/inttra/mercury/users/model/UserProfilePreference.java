@@ -13,7 +13,7 @@ import java.util.Date;
 
 @Data
 @Builder
-public class SharedLoginPreference {
+public class UserProfilePreference {
 
     private Integer userId;
     private boolean userInfoPreference;
@@ -26,12 +26,12 @@ public class SharedLoginPreference {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDate;
 
-    public SharedLoginPreference(){
+    public UserProfilePreference(){
 
     }
 
 
-    public SharedLoginPreference(int argUSerId, boolean argUserInfoPreference,
+    public UserProfilePreference(int argUSerId, boolean argUserInfoPreference,
                                  boolean argCompanyInfoPreference, boolean argInttraEntitlementPreference,
                                  Date argCreatedDate, Date argLastModifiedDate){
         this.userId = argUSerId;
