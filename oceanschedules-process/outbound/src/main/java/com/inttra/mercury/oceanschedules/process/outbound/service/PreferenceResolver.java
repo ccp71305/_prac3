@@ -57,7 +57,7 @@ public class PreferenceResolver implements Serializable {
             return null;
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
-        if (preferencesMap == null || !isRequiredProcessDay(preferencesMap, processDate)) {
+        if (preferencesMap == null || !isRequiredProcessDay(subscription, preferencesMap, processDate)) {
             return null;
         }
         Set<String> excludedCarriers = null;
@@ -125,7 +125,7 @@ public class PreferenceResolver implements Serializable {
         return null;
     }
 
-    private boolean isRequiredProcessDay(Map<String, String> preferencesMap, String processDate) {
+    private boolean isRequiredProcessDay(Subscription subscription, Map<String, String> preferencesMap, String processDate) {
         if (preferencesMap.containsKey(OSOB_EXPORT_TIME_TABLE.getName())) {
             String exportTimeTable = preferencesMap.get(OSOB_EXPORT_TIME_TABLE.getName());
             if (exportTimeTable == null) {
@@ -145,6 +145,8 @@ public class PreferenceResolver implements Serializable {
                     DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
                     if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
                         return true;
+                    } else {
+                        log.info("Outbound does not need to be processed for Company - " + subscription.getInttraCompanyId() + " today");
                     }
                 }
             }

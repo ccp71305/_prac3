@@ -94,7 +94,7 @@ public class ExportService implements Serializable {
     }
 
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String processDate, boolean deltaExists) throws Exception {
-        if (scac != null && processDate != null) {
+        if (!Strings.isNullOrEmpty(scac) && !Strings.isNullOrEmpty(processDate)) {
             Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
             Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, processDate);
             loadOsData(exportSummaries, scac, processDate, deltaExists);
@@ -105,8 +105,9 @@ public class ExportService implements Serializable {
     }
 
     private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String processDate, boolean deltaExists) {
-        if (scheduleExportSummaries == null) {
-            throw new IllegalArgumentException("ExportService -> loadOsData -> Missing data to process os export");
+        if (scheduleExportSummaries == null || scheduleExportSummaries.isEmpty()) {
+            log.info("Missing Schedule Export Summaries to Process Data");
+            return;
         }
         jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
@@ -177,6 +178,9 @@ public class ExportService implements Serializable {
                     .filter(Objects::nonNull)
                     .flatMap((Set<Subscription> subscriptionSets) -> subscriptionSets.stream())
                     .collect(Collectors.toSet());
+        }
+        if (subscriptions == null || subscriptions.isEmpty()) {
+            log.info("Subscriptions List is Empty");
         }
         return subscriptions;
     }
