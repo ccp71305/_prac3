@@ -281,9 +281,10 @@ public class EquipmentValidations {
         return errors;
     }
 
-    public List<ValidationError> ReeferValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context){
+    //TODO - need to refacthis entire class to merge all the validations into one single loop, instead of multiple loops
+    public List<ValidationError> reeferValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context){
         List<ValidationError> errors = new ArrayList<>();
-        for (Equipment equipment : confirmPendingMessage.calcEquipment()) {
+        confirmPendingMessage.calcEquipment().forEach(equipment -> {
             String equipmentSizeCode = equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "";
             ;
             if (StringUtils.isNotBlank(equipmentSizeCode)) {
@@ -299,7 +300,7 @@ public class EquipmentValidations {
                     }
                 }
             }
-        }
+        });
         return  errors;
 
     }
