@@ -3,39 +3,32 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class EquipmentValidations {
 
     private static final MessageSupport messages = new MessageSupport("EquipmentValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
+
+    private static final String REEFER = "Reefer";
+    private static final String HYBRID = "Hybrid";
 
     private final List<HaulageDateType> dateTypeListForValidation = Arrays.asList(HaulageDateType.EstimatedDoorDeliveryDate,
         HaulageDateType.EarliestDropOffDate, HaulageDateType.ClosingDate, HaulageDateType.EmptyPositioningDate,
@@ -57,6 +50,10 @@ public class EquipmentValidations {
     private static final String ERROR_999990 = "999990";
     private static final String ERROR_206763 = "206763";
     private static final String ERROR_206590 = "206590";
+    private static final String ERROR_200614 = "200614";
+    private static final String ERROR_200615 = "200615";
+    private static final String ERROR_215235 = "215235";
+    private static final String ERROR_200616 = "200616";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -282,5 +279,61 @@ public class EquipmentValidations {
         });
 
         return errors;
+    }
+
+    public List<ValidationError> ReeferValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context){
+        List<ValidationError> errors = new ArrayList<>();
+        for (Equipment equipment : confirmPendingMessage.calcEquipment()) {
+            String equipmentSizeCode = equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "";
+            ;
+            if (StringUtils.isNotBlank(equipmentSizeCode)) {
+                Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentSizeCode);
+                if (containerType.isPresent()) {
+                    if (containerType.get().getTypeCategory().equals(REEFER)
+                            || containerType.get().getTypeCategory().equals(HYBRID)) {
+                        reeferContainerMustHaveTempOrNar(equipment, errors);
+                        activeReeferFlagsWithoutTemperature(equipment, errors);
+                        reeferContainerWithTempAndNar(equipment, errors);
+                    } else {
+                        nonControlledContainerWithTempOrNar(equipment, errors);
+                    }
+                }
+            }
+        }
+        return  errors;
+
+    }
+
+    //200614 - A temperature setting or non-operating designation is required for a reefer container.
+    private void reeferContainerMustHaveTempOrNar(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getTemperature() == null && !equipment.isNonActiveReefer()){
+            errors.add(ValidationError.builder(messages, ERROR_200614).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
+        }
+    }
+
+    //200615 - A temperature setting or non-operating designation cannot be provided for a container that is not a reefer or hybrid.
+    private void nonControlledContainerWithTempOrNar(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getTemperature() != null || equipment.isNonActiveReefer()){
+            errors.add(ValidationError.builder(messages, ERROR_200615).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
+        }
+    }
+
+    //215235 - Temperature variance details cannot be provided for equipment without an active temperature setting.
+    private void activeReeferFlagsWithoutTemperature(Equipment equipment, List<ValidationError> errors) {
+        if (equipment.getReeferHandling() != null && equipment.getTemperature() == null) {
+            if (org.apache.commons.lang.StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance())
+                    || equipment.getReeferHandling().isHumidity()
+                    || org.apache.commons.lang.StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
+                    || equipment.getReeferHandling().isVentClosed()) {
+                errors.add(ValidationError.builder(messages, ERROR_215235).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
+            }
+        }
+    }
+
+    //200616 - A temperature setting cannot be provided for a non-operating reefer.
+    private void reeferContainerWithTempAndNar(Equipment equipment, List<ValidationError> errors){
+        if(equipment.getTemperature() != null && equipment.isNonActiveReefer()){
+            errors.add(ValidationError.builder(messages, ERROR_200616).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
+        }
     }
 }

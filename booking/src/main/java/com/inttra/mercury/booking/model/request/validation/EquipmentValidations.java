@@ -211,14 +211,14 @@ public class EquipmentValidations {
     //200614 - A temperature setting or non-operating designation is required for a reefer container.
     private void reeferContainerMustHaveTempOrNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() == null && !equipment.isNonActiveReefer()){
-            errors.add(ValidationError.builder(messages, ERROR_200614).build());
+            errors.add(ValidationError.builder(messages, ERROR_200614).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
         }
     }
 
     //200615 - A temperature setting or non-operating designation cannot be provided for a container that is not a reefer or hybrid.
     private void nonControlledContainerWithTempOrNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() != null || equipment.isNonActiveReefer()){
-            errors.add(ValidationError.builder(messages, ERROR_200615).build());
+            errors.add(ValidationError.builder(messages, ERROR_200615).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
         }
     }
 
@@ -226,10 +226,10 @@ public class EquipmentValidations {
     private void activeReeferFlagsWithoutTemperature(Equipment equipment, List<ValidationError> errors) {
         if (equipment.getReeferHandling() != null && equipment.getTemperature() == null) {
             if (StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance())
-                    && !equipment.getReeferHandling().isHumidity()
-                    && StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
-                    && !equipment.getReeferHandling().isVentClosed()) {
-                errors.add(ValidationError.builder(messages, ERROR_215235).build());
+                    || equipment.getReeferHandling().isHumidity()
+                    || StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
+                    || equipment.getReeferHandling().isVentClosed()) {
+                errors.add(ValidationError.builder(messages, ERROR_215235).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
             }
         }
     }
@@ -237,7 +237,7 @@ public class EquipmentValidations {
     //200616 - A temperature setting cannot be provided for a non-operating reefer.
     private void reeferContainerWithTempAndNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() != null && equipment.isNonActiveReefer()){
-            errors.add(ValidationError.builder(messages, ERROR_200616).build());
+            errors.add(ValidationError.builder(messages, ERROR_200616).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
         }
     }
 }
