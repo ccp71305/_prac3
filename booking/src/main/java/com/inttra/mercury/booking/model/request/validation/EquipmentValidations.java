@@ -257,19 +257,21 @@ public class EquipmentValidations {
 
         }
 
-        Atmosphere humidity = equipment.getAtmosphere()
-                .stream()
-                .filter(x -> x.getGasType()
-                        .equals(GasType.HUMIDITY))
-                .findFirst()
-                .orElse(null);
+        if(equipment.getAtmosphere() != null){
+            Atmosphere humidity = equipment.getAtmosphere()
+                    .stream()
+                    .filter(x -> x.getGasType()
+                            .equals(GasType.HUMIDITY))
+                    .findFirst()
+                    .orElse(null);
 
-        if(humidity != null && humidity.getSettingValue() != null ){
-            if(!(validationHelper.checkForPositiveWholeNumber(humidity.getSettingValue())
-                    || validationHelper.checkForTwoDecimalPoint(humidity.getSettingValue()))) {
-                errors.add(ValidationError.builder(messages, ERROR_215184)
-                        .identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue())
-                        .build());
+            if (humidity != null && humidity.getSettingValue() != null) {
+                if (!(validationHelper.checkForPositiveWholeNumber(humidity.getSettingValue())
+                        || validationHelper.checkForTwoDecimalPoint(humidity.getSettingValue()))) {
+                    errors.add(ValidationError.builder(messages, ERROR_215184)
+                            .identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue())
+                            .build());
+                }
             }
         }
     }
