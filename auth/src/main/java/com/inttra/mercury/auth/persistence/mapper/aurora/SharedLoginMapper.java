@@ -6,6 +6,7 @@ import com.inttra.mercury.users.model.SharedLoginPreference;
 public interface SharedLoginMapper {
 
     @Select("SELECT `userId`, `userInfoPreference`, `companyInfoPreference`, `inttraEntitlementPreference`, " +
+            "`createdDate` , `lastModifiedDate`" +
             " FROM `SharedLoginPreferences` WHERE `userId` = #{userId}")
     @Results(id="PreferenceResult", value = {
             @Result(column = "userId", property = "userId"),
@@ -27,7 +28,7 @@ public interface SharedLoginMapper {
     @Update("UPDATE `SharedLoginPreferences` SET `userInfoPreference` = #{userInfoPreference}, " +
             "`companyInfoPreference` = #{companyInfoPreference}," +
             "`inttraEntitlementPreference` = #{inttraEntitlementPreference}," +
-            "`lastModifiedDate` = #{lastModifiedDate}, `createdDate` = #{createdDate}, " +
+            "`lastModifiedDate` = #{lastModifiedDate}, `createdDate` = #{createdDate} " +
             "WHERE `userId` = #{userId}")
     void update(SharedLoginPreference preference);
 }
