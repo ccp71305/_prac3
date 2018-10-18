@@ -250,6 +250,15 @@ public class RapidReservationService {
                 }
             });
         }
+
+        // Validate Padding params.
+        if(!Strings.isNullOrEmpty(sourceRR.getPaddingCharacter()) && (sourceRR.getValueMaxLength() == null || sourceRR.getValueMaxLength() == 0)) {
+            throw new IllegalArgumentException("Value max length cannot be null or zero(0) when padding character is provided.");
+        }
+
+        if(sourceRR.getValueMaxLength() != null && sourceRR.getValueMaxLength() > 0  && Strings.isNullOrEmpty(sourceRR.getPaddingCharacter())) {
+            throw new IllegalArgumentException("Padding character should be provided when value max length is provided.");
+        }
     }
 
     private void validateRangeList(List<Range> rangeList) {
@@ -283,7 +292,13 @@ public class RapidReservationService {
     }
 
     private String supplementNextNumber(Long nextNumber, RapidReservation rrConfig) {
-        return String.join("", Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
+        String tempNumberStr = nextNumber.toString();
+
+        if(!Strings.isNullOrEmpty(rrConfig.getPaddingCharacter()) && rrConfig.getValueMaxLength() != null && rrConfig.getValueMaxLength() > 0) {
+            int paddingSize = rrConfig.getValueMaxLength() - (Strings.nullToEmpty(rrConfig.getPrefix()).length() + Strings.nullToEmpty(rrConfig.getSuffix()).length());
+            tempNumberStr = StringUtils.leftPad(nextNumber.toString(), paddingSize, rrConfig.getPaddingCharacter());
+        }
+        return String.join("", Arrays.asList(rrConfig.getPrefix(), tempNumberStr, rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
     }
 

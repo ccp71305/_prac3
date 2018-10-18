@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import java.util.List;
@@ -16,6 +17,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @DynamoDBTable(tableName = "RapidReservation")
+@JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -52,6 +54,12 @@ public class RapidReservation implements DynamoHashAndSortKey<String, String> {
 
     @DynamoDBAttribute
     private Audit audit;
+
+    @DynamoDBAttribute
+    private String paddingCharacter;
+
+    @DynamoDBAttribute
+    private Integer valueMaxLength;
 
     @Override
     @JsonIgnore
