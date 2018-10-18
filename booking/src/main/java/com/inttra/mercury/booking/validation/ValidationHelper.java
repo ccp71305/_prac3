@@ -4,17 +4,21 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 public class ValidationHelper {
 
     @Getter
     private DateValidations dateValidations;
+
+    // Regex -> One or more digits + "." (dot) +  1-2 digits EG: XX.XXX
+    static final String REGEX_2_DEC_POINT = "^(\\d+)(\\.)(\\d{1,2})$";
 
     // Regex -> One or more digits + "." (dot) +  1-3 digits EG: XX.XXX
     static final String REGEX_3_DEC_POINT = "^(\\d+)(\\.)(\\d{1,3})$";
@@ -57,5 +61,9 @@ public class ValidationHelper {
 
     public boolean checkForFourDecimalPoint(String numberValue) {
         return numberValue.matches(REGEX_4_DEC_POINT);
+    }
+
+    public boolean checkForTwoDecimalPoint(String numberValue) {
+        return numberValue.matches(REGEX_2_DEC_POINT);
     }
 }

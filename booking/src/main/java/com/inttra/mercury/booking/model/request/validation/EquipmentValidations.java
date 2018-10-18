@@ -8,8 +8,10 @@ import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -43,6 +45,7 @@ public class EquipmentValidations {
     private static final String ERROR_200615 = "200615";
     private static final String ERROR_215235 = "215235";
     private static final String ERROR_200616 = "200616";
+    private static final String ERROR_215184 = "215184";
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
@@ -83,6 +86,7 @@ public class EquipmentValidations {
                     reeferContainerMustHaveTempOrNar(equipment, errors);
                     activeReeferFlagsWithoutTemperature(equipment, errors);
                     reeferContainerWithTempAndNar(equipment,errors);
+                    reeferSettingDecimalCheck(equipment,errors);
                 }else {
                     nonControlledContainerWithTempOrNar(equipment, errors);
                 }
@@ -211,14 +215,14 @@ public class EquipmentValidations {
     //200614 - A temperature setting or non-operating designation is required for a reefer container.
     private void reeferContainerMustHaveTempOrNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() == null && !equipment.isNonActiveReefer()){
-            errors.add(ValidationError.builder(messages, ERROR_200614).build());
+            errors.add(ValidationError.builder(messages, ERROR_200614).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
         }
     }
 
     //200615 - A temperature setting or non-operating designation cannot be provided for a container that is not a reefer or hybrid.
     private void nonControlledContainerWithTempOrNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() != null || equipment.isNonActiveReefer()){
-            errors.add(ValidationError.builder(messages, ERROR_200615).build());
+            errors.add(ValidationError.builder(messages, ERROR_200615).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
         }
     }
 
@@ -226,10 +230,10 @@ public class EquipmentValidations {
     private void activeReeferFlagsWithoutTemperature(Equipment equipment, List<ValidationError> errors) {
         if (equipment.getReeferHandling() != null && equipment.getTemperature() == null) {
             if (StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance())
-                    && !equipment.getReeferHandling().isHumidity()
-                    && StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
-                    && !equipment.getReeferHandling().isVentClosed()) {
-                errors.add(ValidationError.builder(messages, ERROR_215235).build());
+                    || equipment.getReeferHandling().isHumidity()
+                    || StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
+                    || equipment.getReeferHandling().isVentClosed()) {
+                errors.add(ValidationError.builder(messages, ERROR_215235).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
             }
         }
     }
@@ -237,7 +241,38 @@ public class EquipmentValidations {
     //200616 - A temperature setting cannot be provided for a non-operating reefer.
     private void reeferContainerWithTempAndNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() != null && equipment.isNonActiveReefer()){
-            errors.add(ValidationError.builder(messages, ERROR_200616).build());
+            errors.add(ValidationError.builder(messages, ERROR_200616).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
+        }
+    }
+
+    private void reeferSettingDecimalCheck(Equipment equipment, List<ValidationError> errors){
+
+        if(equipment.getAirFlow() != null && equipment.getAirFlow().getValue() != null){
+            if(!(validationHelper.checkForPositiveWholeNumber(equipment.getAirFlow().getValue().toString())
+                    || validationHelper.checkForTwoDecimalPoint(equipment.getAirFlow().getValue().toString()))) {
+                errors.add(ValidationError.builder(messages, ERROR_215184)
+                        .identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue())
+                        .build());
+            }
+
+        }
+
+        if(equipment.getAtmosphere() != null){
+            Atmosphere humidity = equipment.getAtmosphere()
+                    .stream()
+                    .filter(x -> x.getGasType()
+                            .equals(GasType.HUMIDITY))
+                    .findFirst()
+                    .orElse(null);
+
+            if (humidity != null && humidity.getSettingValue() != null) {
+                if (!(validationHelper.checkForPositiveWholeNumber(humidity.getSettingValue())
+                        || validationHelper.checkForTwoDecimalPoint(humidity.getSettingValue()))) {
+                    errors.add(ValidationError.builder(messages, ERROR_215184)
+                            .identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue())
+                            .build());
+                }
+            }
         }
     }
 }

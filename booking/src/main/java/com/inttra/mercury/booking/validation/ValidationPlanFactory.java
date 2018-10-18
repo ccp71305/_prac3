@@ -209,6 +209,7 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
         rules.add(partyValidations::checkForContactMaxOccurance);
         rules.add(partyValidations::checkForHaulageParties);
+        rules.add(confirmPendingEquipmentValidations::reeferValidations);
 
         return new ValidationPlan(rules);
     }
