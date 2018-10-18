@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
@@ -25,6 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 /**
  * Process Outbound requests from Outbound SQS
@@ -80,10 +82,12 @@ public class OutboundProcessorTask {
             Event startRunEvent = null;
             boolean result = false;
             try {
-                log.info("Processing message: {}", message);
                 metaData = getMetaData(message);
+                MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId());
+                log.info("Processing message: {}", message);
                 Map<String, String> projections = extractProjections(metaData);
                 scac = extractScac(projections);
+                MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId() + ";" + scac);
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String processDate = extractProcessDate(projections, scac);
                 runId = UUID.randomUUID().toString();
