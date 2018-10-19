@@ -47,6 +47,12 @@ public class Client extends InttraPrincipal {
     @JsonProperty("emailAddress")
     private String emailAddress;
 
+    @JsonProperty("CORSDomain")
+    private String CORSDomain;
+
+    @JsonProperty("redirectUrl")
+    private String redirectUrl;
+
     private String status;
 
     private String createdBy;
@@ -66,7 +72,11 @@ public class Client extends InttraPrincipal {
     public Client() {
     }
 
-    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> entitlements, Set<String> roles) {
+    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
+                  int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status,
+                  String CORSDomain, String redirectUrl,
+                  String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc,
+                  Set<String> entitlements, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
@@ -77,6 +87,8 @@ public class Client extends InttraPrincipal {
         this.companyId = companyId;
         this.emailAddress = emailAddress;
         this.status = status;
+        this.CORSDomain = CORSDomain;
+        this.redirectUrl = redirectUrl;
         this.createdBy = createdBy;
         this.createdDateUtc = createdDateUtc;
         this.lastModifiedBy = lastModifiedBy;
