@@ -415,7 +415,6 @@ public class AuthResource {
             }
         }
 
-        token.setLanguagePreference(i18nService.langXref(inttraUser.getPreferredLanguage()));
         return token;
     }
 
