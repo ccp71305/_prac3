@@ -5,20 +5,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -64,9 +54,6 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     private String inttraReference;
-
-    //@JsonProperty
-    //private String bookingId;
 
     @JsonProperty
     private String carrierReferenceNumber;
@@ -157,7 +144,6 @@ public class BookingRequestContract implements Contract {
 
     public void setCargoLines(List<CargoLine> cargoLines) {
         if (cargoLines != null) {
-            this.cargoLines = cargoLines;
             cargoLines.forEach(x -> {
                         if (x.getOuterPackage() != null) {
                             if (x.getOuterPackage().getPackageDetails() != null) {
@@ -170,23 +156,6 @@ public class BookingRequestContract implements Contract {
             );
         }
     }
-
-    public List<CargoLine> getCargoLines() {
-        if (this.packageDetails == null || this.packageDetails.size() == 0) {
-            if (this.cargoLines != null) {
-                return this.cargoLines;
-            }
-        } else {
-            return this.packageDetails.stream().map(x -> CargoLine.builder()
-                    .lineNumber(x.getLineNumber())
-                    .outerPackage(OuterPackage.builder().packageDetails(x).build())
-                    .build()).collect(Collectors.toList());
-        }
-        return null;
-    }
-
-    @JsonProperty
-    private List<CargoLine> cargoLines = new ArrayList<>();
 
     @Valid
     @JsonProperty
