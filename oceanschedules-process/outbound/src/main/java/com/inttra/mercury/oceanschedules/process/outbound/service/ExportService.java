@@ -20,7 +20,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPrefe
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.*;
