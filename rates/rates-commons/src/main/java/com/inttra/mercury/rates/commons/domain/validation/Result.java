@@ -111,7 +111,7 @@ public abstract class Result<T> {
         return ImmutableList.copyOf(errors);
     }
 
-    public String getErrorsJoined() {
+    public String getErrorString() {
         return String.join(ERROR_DELIMITER, errors);
     }
 

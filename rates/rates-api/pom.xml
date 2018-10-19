@@ -18,7 +18,7 @@
         <aws-sdk.version>1.11.325</aws-sdk.version>
         <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
-        <kotlin.version>1.2.61</kotlin.version>
+        <kotlin.version>1.2.71</kotlin.version>
     </properties>
 
     <dependencies>

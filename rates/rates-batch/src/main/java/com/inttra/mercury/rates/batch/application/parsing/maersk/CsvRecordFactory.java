@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import com.inttra.mercury.rates.commons.domain.validation.Result;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
@@ -10,6 +11,7 @@ import static java.util.stream.Collectors.toList;
 
 class CsvRecordFactory {
     private static final String DELIMITER = ";";
+
     private final CsvHeader header;
 
     public CsvRecordFactory(CsvHeader header) {
@@ -17,22 +19,24 @@ class CsvRecordFactory {
         this.header = header;
     }
 
-    public CsvRecord fromString(String record) {
+    public Result<CsvRecord> fromString(String record) {
         if (StringUtils.isBlank(record)) {
-            throw new IllegalArgumentException("A record cannot be created from an empty string");
+            return Result.failure("Blank record cannot be parsed to a CSV record");
         }
-
         String trimmedRecord = trimQuotationMarks(record);
         List<String> tokenizedRecord = tokenize(trimmedRecord);
-        return parseFromTokenizedRecord(tokenizedRecord);
+        return parse(tokenizedRecord);
     }
 
-    private CsvRecord parseFromTokenizedRecord(List<String> tokenizedRecord) {
+    private Result<CsvRecord> parse(List<String> tokenizedRecord) {
         CsvRecord csvRecord = new CsvRecord();
         for (CsvColumnWithIndex csvColumn : header.getColumns()) {
-            csvColumn.populateRecord(csvRecord, tokenizedRecord);
+            Result<Void> result = csvColumn.populateRecord(csvRecord, tokenizedRecord);
+            if (result.isFailure()) {
+                return Result.failure(result.getErrors());
+            }
         }
-        return csvRecord;
+        return Result.success(csvRecord);
     }
 
     private List<String> tokenize(String record) {

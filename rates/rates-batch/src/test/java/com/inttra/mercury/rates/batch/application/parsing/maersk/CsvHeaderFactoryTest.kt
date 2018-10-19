@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.batch.application.parsing.maersk
 
 import com.inttra.mercury.rates.batch.utils.shouldBe
 import com.inttra.mercury.rates.batch.utils.toJson
-import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
 class CsvHeaderFactoryTest {
@@ -16,11 +16,11 @@ class CsvHeaderFactoryTest {
                 "Quote Number;Customer Name;Last Acceptance Date;Carrier"
 
         //when
-        val callable: () -> Unit = { csvHeaderFactory.fromString(header) }
+        val csvHeader = csvHeaderFactory.fromString(header)
 
         //then
-        assertThatThrownBy(callable)
-                .hasMessage(CsvHeaderFactory.REQUIRED_COLUMNS_NOT_PRESENT_ERROR)
+        assertThat(csvHeader.isSuccess).isFalse()
+        assertThat(csvHeader.errorString).contains(CsvHeaderFactory.REQUIRED_COLUMNS_NOT_PRESENT_ERROR)
     }
 
     @Test
@@ -31,11 +31,11 @@ class CsvHeaderFactoryTest {
                 "Last Acceptance Date;Contract Number;Carrier"
 
         //when
-        val callable: () -> Unit = { csvHeaderFactory.fromString(header) }
+        val csvHeader = csvHeaderFactory.fromString(header)
 
         //then
-        assertThatThrownBy(callable)
-                .hasMessage(CsvHeaderFactory.MIN_ONE_CONTAINER_ERROR)
+        assertThat(csvHeader.isSuccess).isFalse()
+        assertThat(csvHeader.errorString).contains(CsvHeaderFactory.MIN_ONE_CONTAINER_ERROR)
     }
 
     @Test
@@ -49,7 +49,7 @@ class CsvHeaderFactoryTest {
         val csvHeader = csvHeaderFactory.fromString(header)
 
         //then
-        csvHeader.toJson() shouldBe """
+        csvHeader.get().toJson() shouldBe """
         {
             "columns": [{
                 "csvColumn": {

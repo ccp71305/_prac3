@@ -1,7 +1,5 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk
 
-import com.google.common.collect.ImmutableList
-import com.google.inject.AbstractModule
 import com.google.inject.Guice
 import com.google.inject.Key
 import com.inttra.mercury.rates.batch.utils.shouldBe
@@ -10,23 +8,13 @@ import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
-import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig
+import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfigModule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
-import java.util.*
+import java.util.Arrays
 
 class UnresolvedRateToCanonicalRateMapperTest {
-    private val injector = Guice.createInjector(ImmutableList.of(AliasModule(), object : AbstractModule() {
-        override fun configure() {
-            val config = CompanyNameToIdConfig()
-            val companyNameMap = java.util.HashMap<String, Int>()
-            companyNameMap["INTTRA"] = 1000
-            config.companyNameToId = companyNameMap
-
-            bind(CompanyNameToIdConfig::class.java).annotatedWith(CarrierBindings.MaerskSpecific::class.java).toInstance(config)
-        }
-
-    }))
+    private val injector = Guice.createInjector(Arrays.asList(CompanyNameToIdConfigModule(), AliasModule()));
     private val aliasService = injector.getInstance(MaerskAliasService::class.java)
     private val companyToIdLookup = injector.getInstance(Key.get(CompanyToIdLookup::class.java,
             CarrierBindings.MaerskSpecific::class.java))

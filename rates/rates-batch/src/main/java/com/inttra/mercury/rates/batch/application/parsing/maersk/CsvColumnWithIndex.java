@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import com.inttra.mercury.rates.commons.domain.validation.Result;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 
@@ -13,10 +14,11 @@ class CsvColumnWithIndex {
     private final CsvColumn csvColumn;
     private final int columnIndex;
 
-    public void populateRecord(CsvRecord record, List<String> tokenizedRecord) {
+    Result<Void> populateRecord(CsvRecord record, List<String> tokenizedRecord) {
         if (columnIndex >= tokenizedRecord.size()) {
-            throw new RuntimeException(NO_HEADER_CORRELATION_ERROR);
+            return Result.failure(NO_HEADER_CORRELATION_ERROR);
         }
         csvColumn.getRecordSetter().accept(record, tokenizedRecord.get(columnIndex));
+        return Result.success();
     }
 }
