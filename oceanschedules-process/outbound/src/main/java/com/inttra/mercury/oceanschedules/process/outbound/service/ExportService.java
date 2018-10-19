@@ -19,12 +19,13 @@ import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSch
 import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPreferenceValidatorBuilder;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 
-import java.io.Serializable;
+import java.io.*;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.log4j.Level;
 import org.apache.log4j.LogManager;
 import org.apache.spark.SparkConf;
@@ -274,7 +275,7 @@ public class ExportService implements Serializable {
             }
             if (count != 0) {
                 addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
-                writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+                writeToS3LargeFileAndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
             }
         }
 
@@ -366,6 +367,24 @@ public class ExportService implements Serializable {
         log.info("File Written to Transformer");
     }
 
+    private void writeToS3LargeFile(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) throws Exception {
+        log.info("Output File: " + transformerOutputFileName);
+        String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
+        BufferedWriter writer = new BufferedWriter(new FileWriter("/tmp/test.txt"));
+        writer.write(content);
+        writer.close();
+        log.info("File Written to local directory");
+        File file = new File("/tmp/test.txt");
+        s3WorkspaceService.multiPartUpload(bucketName, transformerOutputFileName, file);
+        log.info("File Written to Transformer");
+        if (file.delete()) {
+            log.info("File successully deleted");
+        } else {
+            log.info("File delete failed");
+        }
+    }
+
+
     private void writeToS3AndSendSQSMessage(String transformerBucketName,
                                             List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
                                             ScheduleExportSummary scheduleExportSummary,
@@ -376,6 +395,21 @@ public class ExportService implements Serializable {
             writeToS3(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList);
             createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
             copyToS3(transformerBucketName, transformerOutputFileName, targetBucket, targetFileName);
+        } catch (Exception ex) {
+            log.error("Exception due to ", ex);
+        }
+    }
+
+    private void writeToS3LargeFileAndSendSQSMessage(String transformerBucketName,
+                                                     List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
+                                                     ScheduleExportSummary scheduleExportSummary,
+                                                     String targetBucket,
+                                                     String targetFileName) {
+        try {
+            String transformerOutputFileName = UUID.randomUUID().toString() + BACK_SLASH + UUID.randomUUID().toString() + ".json";
+            writeToS3LargeFile(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList);
+            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
+            writeToS3LargeFile(targetBucket, targetFileName + UUID.randomUUID().toString() + ".json", sparkPortPairScheduleGroupList);
         } catch (Exception ex) {
             log.error("Exception due to ", ex);
         }
