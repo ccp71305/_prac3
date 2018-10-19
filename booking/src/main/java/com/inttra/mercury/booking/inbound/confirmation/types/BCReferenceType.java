@@ -19,6 +19,7 @@ public enum BCReferenceType {
     ContainerReleaseNumber("Container Release Number"),
     INTTRAReferenceNumber("INTTRA Reference Number"),
     CanadianCargoControlNumber("Canadian Cargo Control Number"),
+    ShipmentID("Shipment ID"),
     UniqueConsignmentNumber("Unique Consignment Number");
 
     private String description;
