@@ -21,6 +21,8 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -228,7 +230,7 @@ public class ExportService implements Serializable {
                           ScheduleExportSummary scheduleExportSummary) {
         String scac = scheduleExportSummary.getLogContext().getScac();
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
-        String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + LocalDate.now() + BACK_SLASH +
+        String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate() + BACK_SLASH +
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
         String bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
         String transformerBucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket();
