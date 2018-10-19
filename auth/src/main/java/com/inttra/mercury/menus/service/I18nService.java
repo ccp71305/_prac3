@@ -89,4 +89,8 @@ public class I18nService {
         return langMap.get(languageCode);
     }
 
+    public String langXref(String languageCode) {
+        return langMap.get(languageCode);
+    }
+
 }

@@ -13,6 +13,7 @@ import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -70,11 +71,12 @@ public class AuthResource {
     private final UserService userService;
     private final PTUIUserService ptuiUserService;
     private final RolesDao rolesDao;
+    private final I18nService i18nService;
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService, EntitlementsService entitlementsService,
-                        UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService) {
+                        UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService, I18nService i18nService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.entitlementsService = entitlementsService;
@@ -82,6 +84,7 @@ public class AuthResource {
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
         this.rolesDao = rolesDao;
         this.ptuiUserService = ptuiUserService;
+        this.i18nService = i18nService;
     }
 
     @GET
@@ -111,7 +114,8 @@ public class AuthResource {
 
     @POST
     @Timed
-    public Token authenticate(AuthRequest authRequest) {
+    public Token authenticate(AuthRequest authRequest, @CookieParam("locale_pref") String preferredLang) {
+
         if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD)) ||
                 Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -123,6 +127,15 @@ public class AuthResource {
         } catch (NotFoundException nfe) {
             user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
         }
+
+        if (!Strings.isNullOrEmpty(preferredLang)) {
+            String prefStdLang = i18nService.toStandardLang(preferredLang);
+            if ((!Strings.isNullOrEmpty(prefStdLang)) && (!prefStdLang.equals(user.getPreferredLanguage()))) {
+                user.setPreferredLanguage(prefStdLang);
+                userService.setPreferredLanguage(user);
+            }
+        }
+
         return generateTokenForUser(user, PASSWORD);
     }
 
