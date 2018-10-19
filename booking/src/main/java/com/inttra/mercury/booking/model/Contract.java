@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 
 public interface Contract {
 
@@ -59,6 +60,7 @@ public interface Contract {
     
     @JsonIgnore
     public Contact getTransactionContact();
+    
     
     /**
      * If this message expresses transaction references, return them. Otherwise
