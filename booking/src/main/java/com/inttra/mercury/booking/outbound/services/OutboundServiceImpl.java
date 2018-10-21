@@ -350,7 +350,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 Contract copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                 supplementOutboundContract(copyOfContract, booking);
-                customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, subscriptionTokens);
+                customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
                 
                 List<Action> ediActions = subscription.getEDIActions();
                 List<Action> emailActions = subscription.getEmailActions();
