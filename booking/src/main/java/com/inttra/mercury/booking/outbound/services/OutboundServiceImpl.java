@@ -36,6 +36,7 @@ import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServi
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -80,6 +81,7 @@ public class OutboundServiceImpl implements OutboundService {
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
     private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
+    private CustomizationHandler customizationHandler;
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
 
@@ -100,6 +102,7 @@ public class OutboundServiceImpl implements OutboundService {
             BlacklistEmailService blacklistEmailService,
             EventLogger eventLogger,
             SubscriptionConditionEvaluator subscriptionConditionEvaluator,
+            CustomizationHandler customizationHandler,
             BookingDetailDao bookingDetailDao,
             @Named("outbound") ExecutorService executor) {
 
@@ -113,6 +116,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.blacklistEmailService = blacklistEmailService;
         this.eventLogger = eventLogger;
         this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
+        this.customizationHandler = customizationHandler;
         this.bookingDetailDao = bookingDetailDao;
         this.executorService = executor;
     }
@@ -346,6 +350,8 @@ public class OutboundServiceImpl implements OutboundService {
 
                 Contract copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                 supplementOutboundContract(copyOfContract, booking);
+                customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, subscriptionTokens);
+                
                 List<Action> ediActions = subscription.getEDIActions();
                 List<Action> emailActions = subscription.getEmailActions();
 
@@ -362,7 +368,6 @@ public class OutboundServiceImpl implements OutboundService {
                 actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions));
                 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
-
             }
         }
         
