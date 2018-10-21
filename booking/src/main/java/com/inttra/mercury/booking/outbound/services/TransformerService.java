@@ -52,7 +52,6 @@ public class TransformerService {
         tokenAccumulator.put(EventGenerator.TOKEN_OUTBOUND_JSON_FILE, String.valueOf(workspaceFileName));
         metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, state.getContextCode());
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
-        metaData.setBucket(s3BucketName);
         // Send to S3
         sendToS3(s3BucketName, workspaceFileName, payload);
         log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);

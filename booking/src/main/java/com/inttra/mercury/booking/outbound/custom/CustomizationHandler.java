@@ -34,12 +34,12 @@ public class CustomizationHandler {
     public void customize(Integer subscriptTargetInttraCompanyId, 
                                  Contract contract, 
                                  Booking booking, 
-                                 Map<String, String> tokens) {
+                                 MetaData metaData) {
         
         EnrichedAttributes customerAttributes = booking.getLatestCustomerBookingDetail().getEnrichedAttributes();
         
-        applyRegionFileToken(subscriptTargetInttraCompanyId, customerAttributes, tokens);
-        applyGlobalId(subscriptTargetInttraCompanyId, customerAttributes, tokens);
+        applyRegionFileToken(subscriptTargetInttraCompanyId, customerAttributes, metaData);
+        applyGlobalId(subscriptTargetInttraCompanyId, customerAttributes);
     }
     
 
@@ -54,7 +54,7 @@ public class CustomizationHandler {
      */
     void applyRegionFileToken(Integer subscriptTargetInttraCompanyId,
                               EnrichedAttributes attributes,
-                              Map<String, String> tokens) {
+                              MetaData metaData) {
         Map<String, String> regionMappings = regionCustomizations.get(subscriptTargetInttraCompanyId);
 
         if (regionMappings != null) {
@@ -64,7 +64,7 @@ public class CustomizationHandler {
                     .findFirst()
                     .map(loc -> regionMappings.get(loc.getGeography().getCountryCode()))
                     .orElse(regionMappings.get(DEFAULT));
-            tokens.put(MetaData.Projection.FILE_TOKEN_REGION, region);
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_REGION, region);
         }
     }
 
@@ -77,8 +77,7 @@ public class CustomizationHandler {
      * @param attributes
      * @param tokens
      */
-    void applyGlobalId(Integer subscriptTargetInttraCompanyId, EnrichedAttributes attributes, 
-                       Map<String, String> tokens) {
+    void applyGlobalId(Integer subscriptTargetInttraCompanyId, EnrichedAttributes attributes) {
     }
     
 }

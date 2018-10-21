@@ -53,7 +53,12 @@ public class CustomizationHandlerTest {
      */
     @Test
     public void testApplyRegionFileToken_NotApplicable() {
-        customizationHandler.applyRegionFileToken(111111,null, ImmutableMap.of());
+        
+        MetaData metaData = new MetaData();
+        
+        customizationHandler.applyRegionFileToken(111111,null, metaData);
+        
+        Assert.assertEquals(metaData.getProjections().size(), 0);
     }
 
     /**
@@ -75,14 +80,13 @@ public class CustomizationHandlerTest {
                 TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfLoad, "POL22"),
                 TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfDischarge, "POD33")
         ));
-        
-        Map<String, String> tokens = new HashMap<>();
-        
-        customizationHandler.applyRegionFileToken(999999, attributes, tokens);
 
-        Assert.assertNotNull(tokens);
-        Assert.assertNotNull(tokens.get(MetaData.Projection.FILE_TOKEN_REGION));
-        Assert.assertEquals("ZWEST", tokens.get(MetaData.Projection.FILE_TOKEN_REGION));
+        MetaData metaData = new MetaData();
+        
+        customizationHandler.applyRegionFileToken(999999, attributes, metaData);
+
+        Assert.assertNotNull(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_REGION));
+        Assert.assertEquals(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_REGION), "ZWEST");
     }
 
     /**
@@ -105,13 +109,11 @@ public class CustomizationHandlerTest {
                 TestSupport.genRandomEnrichedLocation(LocationType.PlaceOfDischarge, "POD33")
         ));
 
-        Map<String, String> tokens = new HashMap<>();
+        MetaData metaData = new MetaData();
 
-        customizationHandler.applyRegionFileToken(999999, attributes, tokens);
+        customizationHandler.applyRegionFileToken(999999, attributes, metaData);
         
-        Assert.assertNotNull(tokens);
-        System.out.println(tokens);
-        Assert.assertNotNull(tokens.get(MetaData.Projection.FILE_TOKEN_REGION));
-        Assert.assertEquals("ZDEF", tokens.get(MetaData.Projection.FILE_TOKEN_REGION));
+        Assert.assertNotNull(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_REGION));
+        Assert.assertEquals(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_REGION),"ZDEF");
     }
 }
