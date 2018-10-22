@@ -71,7 +71,7 @@ public class ClientResourceTest {
 
         instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET)
-                .companyId(1000).clientType("Application").status("Active").redirectUrl("https://inttra.com").CORSDomain("*.inttra.com").build();
+                .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com").domain("*.inttra.com").build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
         clientIds = new ArrayList<>();
 
@@ -149,15 +149,15 @@ public class ClientResourceTest {
         }
 
         clientBase.setRoles(clientRoles);
-        clientBase.setRedirectUrl("https://inttra.com");
-        clientBase.setCORSDomain("*.inttra.com");
+        clientBase.setCallbackUrl("https://inttra.com");
+        clientBase.setDomain("*.inttra.com");
 
         Client client = instance.registerClient(clientBase);
 
         clientIds.add(client.getClientId());
         assertEquals(new Integer(800000), client.getCompanyId());
-        assertEquals("https://inttra.com", client.getRedirectUrl());
-        assertEquals("*.inttra.com", client.getCORSDomain());
+        assertEquals("https://inttra.com", client.getCallbackUrl());
+        assertEquals("*.inttra.com", client.getDomain());
 
     }
 
