@@ -529,7 +529,7 @@
     },
     "temperature" : {
       "type" : "CEL",
-      "value" : "5.0"
+      "value" : "50.0"
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
@@ -689,7 +689,7 @@
     },
     "temperature" : {
       "type" : "CEL",
-      "value" : "5.0"
+      "value" : "50.0"
     },
     "references": [{
       "equipmentReferenceType": "CanadianCargoControlNumber",
