@@ -375,24 +375,24 @@ public class OutboundServiceImpl implements OutboundService {
     }
     
     private void supplementOutboundContract(Contract copyOfContract, Booking booking) {
-        //carrier of record is set in outbound. 
-        List<TransactionParty> parties = copyOfContract.getTransactionParties();
-        if (parties != null) {
-            TransactionParty carrier = booking.calcCarrier();
-            for (int i=0; i<parties.size(); i++) {
-                TransactionParty curr = parties.get(i);
-                if (curr.getPartyRole().equals(PartyRole.Carrier.name())
-                        && !curr.getPartyId().equals(carrier.getPartyId())) {
-                    parties.set(i, carrier);
-                    break;
-                }
-            }
-        }
-        
         if (booking != null) {
             //ensure inttraReference is present. 
             copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
 
+            //carrier of record is set in outbound.
+            List<TransactionParty> parties = copyOfContract.getTransactionParties();
+            if (parties != null) {
+                TransactionParty carrier = booking.calcCarrier();
+                for (int i=0; i<parties.size(); i++) {
+                    TransactionParty curr = parties.get(i);
+                    if (curr.getPartyRole().equals(PartyRole.Carrier.name())
+                            && !curr.getPartyId().equals(carrier.getPartyId())) {
+                        parties.set(i, carrier);
+                        break;
+                    }
+                }
+            }
+            
             //ShipmentId is present on outbound to Shippers.
             if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
                 BookingRequestContract requestAmend = booking.getLatestCustomerContract();
@@ -464,7 +464,6 @@ public class OutboundServiceImpl implements OutboundService {
                 Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
                 Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes,
                         ownerNetworkParticipantId, false);
-                supplementOutboundContract(enrichedContract, null);
                 outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
             } else {
                 outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
@@ -485,7 +484,6 @@ public class OutboundServiceImpl implements OutboundService {
                         Contract enrichedContract = null;
                         try {
                             enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-                            supplementOutboundContract(enrichedContract, null);
                         } catch (Exception e) {
                             // eat it. sending errors on a bad contract so enrichment might fail.
                             enrichedContract = inputContract;
