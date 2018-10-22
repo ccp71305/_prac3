@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -104,7 +105,9 @@ public class S3WorkspaceService implements WorkspaceService {
         TransferManager transferManager = TransferManagerBuilder.
                 standard().
                 withS3Client(s3Client).
-                withMultipartUploadThreshold((long) 50 * 1024 * 1025).
+                withMultipartUploadThreshold((long) 5 * 1024 * 1025).
+                withMinimumUploadPartSize((long) 5 * 1024 * 1025).
+                withExecutorFactory(() -> Executors.newFixedThreadPool(5)).
                 build();
         Upload upload = transferManager.upload(bucket, fileName, file);
         try {

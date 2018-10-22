@@ -369,10 +369,11 @@ public class ExportService implements Serializable {
 
     private void writeToS3LargeFile(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) throws Exception {
         log.info("Output File: " + transformerOutputFileName);
-        String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
-        BufferedWriter writer = new BufferedWriter(new FileWriter("/tmp/test.txt"));
-        writer.write(content);
-        writer.close();
+        //String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
+        //BufferedWriter writer = new BufferedWriter(new FileWriter("/tmp/test.txt"));
+        //writer.write(content);
+        //writer.close();
+        OBJECT_MAPPER.writeValue(new File("/tmp/test.txt"), sparkPortPairScheduleGroupList);
         log.info("File Written to local directory");
         File file = new File("/tmp/test.txt");
         s3WorkspaceService.multiPartUpload(bucketName, transformerOutputFileName, file);
