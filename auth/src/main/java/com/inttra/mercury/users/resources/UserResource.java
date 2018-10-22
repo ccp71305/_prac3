@@ -219,7 +219,8 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User legacyUserIdToMerge = userService.getUserByLogin(mergeUserRequest.getLegacyLoginName());
+        User legacyUserIdToMerge = ptuiUserService.buildUserFromLegacyUser(ptuiUserService.validateLogin(
+                mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword()));
 
         if(!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
