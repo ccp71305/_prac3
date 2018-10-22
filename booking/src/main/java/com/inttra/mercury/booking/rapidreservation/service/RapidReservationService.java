@@ -57,9 +57,9 @@ public class RapidReservationService {
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
-        validateRapidReservation(requestConfiguration, true);
+        validateRapidReservation(requestConfiguration);
         requestConfiguration.setAudit(new Audit(actor));
-        return rapidReservationDao.save(requestConfiguration);
+        return rapidReservationDao.save(requestConfiguration, SaveBehavior.CLOBBER);
     }
 
     public RapidReservation addRange(InttraPrincipal actor, String inttraCompanyId, String name, Range range) {
@@ -82,7 +82,7 @@ public class RapidReservationService {
             }
 
             // Validate RR
-            validateRapidReservation(rrConfig, false);
+            validateRapidReservation(rrConfig);
             if(rrConfig.getAudit() != null) {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
@@ -225,7 +225,7 @@ public class RapidReservationService {
         return range.getStartingValue() <= number && number <= range.getEndingValue();
     }
 
-    private void validateRapidReservation(RapidReservation sourceRR, boolean create) {
+    private void validateRapidReservation(RapidReservation sourceRR) {
 
         validateRangeList(Arrays.asList(sourceRR.getRange1(), sourceRR.getRange2())
                 .stream().filter(Objects::nonNull).collect(Collectors.toList()));
@@ -234,6 +234,9 @@ public class RapidReservationService {
         List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(sourceRR.getInttraCompanyId(), null);
         String sourcePattern = String.format("%s_%s", Strings.nullToEmpty(sourceRR.getPrefix()), Strings.nullToEmpty(sourceRR.getSuffix()));
         if (existingList != null && !existingList.isEmpty()) {
+
+            boolean create = !existingList.stream().anyMatch(rrConfig -> sourceRR.getName().equalsIgnoreCase(rrConfig.getName()));
+
             // Exclude current reservation for duplication check during update.
             existingList = create ? existingList : existingList.stream().filter(rr -> !rr.getName().equals(sourceRR.getName())).collect(Collectors.toList());
 
