@@ -76,6 +76,7 @@ public class NetworkServiceClient {
                     //Retry for now.
                     log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
+                lastException = pe;
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
@@ -118,6 +119,7 @@ public class NetworkServiceClient {
                     //Retry for now.
                     log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
+                lastException = pe;
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
