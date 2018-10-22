@@ -50,6 +50,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
+import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
@@ -301,7 +302,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
             new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                     integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                subscriptionConditionEvaluator, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor());
+                subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor());
         Booking newBooking = new Booking(bookingDetail);
         MetaData metaData = mock(MetaData.class);
         outboundService.process(newBooking, metaData);
@@ -357,7 +358,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                    subscriptionConditionEvaluator, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor());
+                    subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor());
 
         List<String> subErrorEmailList = bookerSubscriptionList.stream().map(Subscription::getErrorEmailActions)
                 .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
@@ -416,7 +417,7 @@ public class OutboundServiceTest {
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor());
         IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
         Format format = Format.builder().description("IFTMBC").build();
 
@@ -470,13 +471,13 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
     			new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
     					integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-    					subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+    					subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
 
     	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, booking, metaData);
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, booking, metaData);
 
     }
 
@@ -507,7 +508,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
 
@@ -581,7 +582,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail1, subscriptionHashKey);
 
@@ -629,7 +630,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
 
@@ -659,7 +660,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
 
@@ -684,7 +685,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	outboundService.reprocessEmail(inttraReferenceNumber, sequenceNumber, Integer.parseInt(bookerID), email);
 
@@ -714,7 +715,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	outboundService.reprocessEmail(inttraReferenceNumber, sequenceNumber, Integer.parseInt(bookerID), email);
 
@@ -767,7 +768,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
     	List<Action> actionsPerformed = outboundService.processEmail(booking, metaData, detail1, Integer.parseInt(bookerID), email);
 
@@ -833,7 +834,7 @@ public class OutboundServiceTest {
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, Executors.newSingleThreadExecutor());
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
     	
     	List<Action> actionsPerformed = outboundService.processEmail(booking, metaData, detail1, Integer.parseInt(bookerID), email);
     	

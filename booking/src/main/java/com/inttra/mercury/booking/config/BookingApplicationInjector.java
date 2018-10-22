@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceCacheImpl;
+import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
@@ -105,6 +106,9 @@ public class BookingApplicationInjector extends AbstractModule {
 
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
+
+        CustomizationConfig customizationConfig = bookingConfig.getCustomizationConfig();
+        bind(CustomizationConfig.class).toInstance(customizationConfig);
 
         // Assume in worst case each record takes 10s to process, then within 30s it can process (30/10)*32 = 96 records
         // So choose any number smaller than 96 for the queue size should be safe to finish within 30s, here we choose 60.

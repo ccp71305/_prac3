@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.config;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
+import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.containertracking.config.ContainerTrackingConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
@@ -37,5 +38,8 @@ public class BookingConfig extends ApplicationConfiguration {
 	
 	@NotNull
 	private ContainerTrackingConfig containerEventsConfig;
+	
+	@NotNull
+	private CustomizationConfig customizationConfig;
 
 }
