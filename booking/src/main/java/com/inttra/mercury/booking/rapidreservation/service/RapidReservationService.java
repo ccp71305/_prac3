@@ -235,7 +235,7 @@ public class RapidReservationService {
         String sourcePattern = String.format("%s_%s", Strings.nullToEmpty(sourceRR.getPrefix()), Strings.nullToEmpty(sourceRR.getSuffix()));
         if (existingList != null && !existingList.isEmpty()) {
 
-            boolean create = !existingList.stream().anyMatch(rrConfig -> sourceRR.getName().equalsIgnoreCase(rrConfig.getName()));
+            boolean create = !existingList.stream().anyMatch(rrConfig -> sourceRR.getName().equals(rrConfig.getName()));
 
             // Exclude current reservation for duplication check during update.
             existingList = create ? existingList : existingList.stream().filter(rr -> !rr.getName().equals(sourceRR.getName())).collect(Collectors.toList());
