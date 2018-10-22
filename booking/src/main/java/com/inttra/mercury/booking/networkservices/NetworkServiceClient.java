@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.networkservices;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+import java.net.SocketTimeoutException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.function.Function;
 
 import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.ServerErrorException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
@@ -67,6 +69,14 @@ public class NetworkServiceClient {
             try {
                 T response = function.apply(preparedRequest);
                 return response;
+            } catch (ProcessingException pe) {
+                if (pe.getCause() instanceof SocketTimeoutException) {
+                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                } else {
+                    //Retry for now.
+                    log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                }
+                lastException = pe;
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
@@ -102,6 +112,14 @@ public class NetworkServiceClient {
                 final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
+            } catch (ProcessingException pe) {
+                if (pe.getCause() instanceof SocketTimeoutException) {
+                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                } else {
+                    //Retry for now.
+                    log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                }
+                lastException = pe;
             } catch (NotAuthorizedException wae) {
                 if (i > 1) {
                     //Log when more than 1 time. 
