@@ -229,7 +229,7 @@ Container Number:  20HR (Actual)
    --------------------------------------------------
    REEFER SETTINGS:
    --------------------------------------------------
-      Temperature:  5.0 Centigrade
+      Temperature:  50.0 Centigrade
 
    --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
@@ -348,7 +348,7 @@ Container Number:  20B0 (Actual)
    --------------------------------------------------
    REEFER SETTINGS:
    --------------------------------------------------
-      Temperature:  5.0 Centigrade
+      Temperature:  50.0 Centigrade
 
    --------------------------------------------------
    OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
