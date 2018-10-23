@@ -7,9 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.AllArgsConstructor;
@@ -17,10 +15,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Data
@@ -187,18 +183,6 @@ public class CancelMessage implements Contract {
         }
         this.parties.add(transactionParty);
     }
-
-    public void addGeneralComment(String comment) {
-        if (this.generalComments == null) {
-            this.generalComments = new ArrayList<String>();
-        }
-        this.generalComments.add(comment);
-    }
-    
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
 
     public Date getCreationDate() {
         if (creationDate == null) {

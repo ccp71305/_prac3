@@ -3,21 +3,11 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
-import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -26,16 +16,15 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class OptionalValidationsTest {
 
@@ -148,26 +137,15 @@ public class OptionalValidationsTest {
 		PackageDetails packageDetails0 = new PackageDetails();
 		packageDetails0.setGoodsGrossWeight(goodsGrossWeight);
 		
-		OuterPackage outerPackage0 = new OuterPackage();
-		outerPackage0.setPackageDetails(packageDetails0);
-		
-		Assert.assertTrue(OptionalValidations.checkWeight(outerPackage0));
+		Assert.assertTrue(OptionalValidations.checkWeight(packageDetails0));
 		
 		// no weight
 		PackageDetails packageDetails1 = new PackageDetails();
-		OuterPackage outerPackage1 = new OuterPackage();
-		outerPackage1.setPackageDetails(packageDetails1);
 		
-		Assert.assertFalse(OptionalValidations.checkWeight(outerPackage1));
-		
-		// no package details
-		OuterPackage outerPackage2 = new OuterPackage();
-		
-		// empty
-		Assert.assertFalse(OptionalValidations.checkWeight(outerPackage2));
+		Assert.assertFalse(OptionalValidations.checkWeight(packageDetails1));
 		
 		// null
-		Assert.assertFalse(OptionalValidations.checkWeight((OuterPackage)null));
+		Assert.assertFalse(OptionalValidations.checkWeight((PackageDetails) null));
 	}
 	
 	private SplitGoodsDetails newSplitGoodsDetails(Double weight) {
@@ -242,14 +220,10 @@ public class OptionalValidationsTest {
 			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
 			Mockito.when(contract.getBookingState()).thenReturn(state);
 			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
-			
-			CargoLine cargoLine = new CargoLine();
-			cargoLine.setLineNumber(12345);
-			OuterPackage outerPackage = new OuterPackage();
-			cargoLine.setOuterPackage(outerPackage);
+
 			PackageDetails packageDetails = new PackageDetails();
-			outerPackage.setPackageDetails(packageDetails);
-			Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
+			packageDetails.setLineNumber(12345);
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(packageDetails));
 
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
@@ -273,58 +247,35 @@ public class OptionalValidationsTest {
 	public void testCheckHsCode() {
 		
 		// Schedule B
-		CargoLine cargoLine0 = new CargoLine();
-
-		OuterPackage outerPackage0 = new OuterPackage();
-		cargoLine0.setOuterPackage(outerPackage0);
 		
 		PackageDetails packageDetails0 = new PackageDetails();
-		outerPackage0.setPackageDetails(packageDetails0);
 		
 		packageDetails0.setGoodsClassificationType(GoodsClassificationType.SchedB);
 		packageDetails0.setGoodsClassificationValue("SomeValue");
 		
-		Assert.assertTrue(OptionalValidations.checkHsCode(cargoLine0));
+		Assert.assertTrue(OptionalValidations.checkHsCode(packageDetails0));
 		
 		// WCO
-		CargoLine cargoLine1 = new CargoLine();
 
-		OuterPackage outerPackage1 = new OuterPackage();
-		cargoLine1.setOuterPackage(outerPackage1);
-		
 		PackageDetails packageDetails1 = new PackageDetails();
-		outerPackage1.setPackageDetails(packageDetails1);
-		
+
 		packageDetails1.setGoodsClassificationType(GoodsClassificationType.WCO);
 		packageDetails1.setGoodsClassificationValue("SomeValue");
 
-		Assert.assertTrue(OptionalValidations.checkHsCode(cargoLine1));
+		Assert.assertTrue(OptionalValidations.checkHsCode(packageDetails1));
 
 		// type no value
-		CargoLine cargoLine2 = new CargoLine();
-
-		OuterPackage outerPackage2 = new OuterPackage();
-		cargoLine2.setOuterPackage(outerPackage2);
 		
 		PackageDetails packageDetails2 = new PackageDetails();
-		outerPackage2.setPackageDetails(packageDetails2);
-		
 		packageDetails2.setGoodsClassificationType(GoodsClassificationType.WCO);
 
-		Assert.assertFalse(OptionalValidations.checkHsCode(cargoLine2));
+		Assert.assertFalse(OptionalValidations.checkHsCode(packageDetails2));
 		
 		// value no type
-		CargoLine cargoLine3 = new CargoLine();
-
-		OuterPackage outerPackage3 = new OuterPackage();
-		cargoLine3.setOuterPackage(outerPackage3);
-		
 		PackageDetails packageDetails3 = new PackageDetails();
-		outerPackage3.setPackageDetails(packageDetails3);
-		
 		packageDetails3.setGoodsClassificationValue("SomeValue");
 
-		Assert.assertFalse(OptionalValidations.checkHsCode(cargoLine3));
+		Assert.assertFalse(OptionalValidations.checkHsCode(packageDetails3));
 
 	}
 	
@@ -341,13 +292,9 @@ public class OptionalValidationsTest {
 			Mockito.when(contract.getBookingState()).thenReturn(state);
 			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
 
-			CargoLine cargoLine = new CargoLine();
-			cargoLine.setLineNumber(12345);
-			OuterPackage outerPackage = new OuterPackage();
-			cargoLine.setOuterPackage(outerPackage);
 			PackageDetails packageDetails = new PackageDetails();
-			outerPackage.setPackageDetails(packageDetails);
-			Mockito.when(contract.getCargoLines()).thenReturn(CollectionSupport.list(cargoLine));
+			packageDetails.setLineNumber(12345);
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(packageDetails));
 
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());

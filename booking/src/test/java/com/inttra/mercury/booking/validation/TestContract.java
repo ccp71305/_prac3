@@ -1,21 +1,18 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import lombok.Data;
+
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
-
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-
-import lombok.Data;
 
 @Data
 public class TestContract implements Contract {
@@ -69,11 +66,6 @@ public class TestContract implements Contract {
         return null;
     }
 
-    @Override
-    public List<CargoLine> getCargoLines()  {
-        return Collections.emptyList();
-    }
-    
     @Override
     public Date getCreationDate() {
     	return now;

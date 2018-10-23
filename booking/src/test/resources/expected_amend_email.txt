@@ -105,7 +105,7 @@ OUTER PACK 1 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  TYPEVALUE_12345
+   Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -117,8 +117,8 @@ OUTER PACK 1 DETAILS:
    Cargo Weight (Excluding Tare):  617.094 Pounds
    Gross Volume:  504.3678 CubicFeet
    Export License Number:  VALUE_aY2lPWm
-      Issue Date:  2018-04-20
-      Expiry Date:  2019-10-28
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -137,14 +137,14 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
-      Gross Volume:  489.3454 CubicFeet
+      Gross Volume:  489.6932 CubicFeet
 
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  TYPEVALUE_12345
+   Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
@@ -154,11 +154,11 @@ OUTER PACK 2 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  152.319 Pounds
-   Gross Volume:  208.3454 CubicFeet
+   Gross Volume:  208.053 CubicFeet
    Vehicle Identification Number(s):  VALUE_PHcOt
    Export License Number:  VALUE_C0wDiekax
-      Issue Date:  2018-04-20
-      Expiry Date:  2019-10-28
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.31989892135 Meter
@@ -170,13 +170,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
-      Gross Volume:  216.3454 CubicMeters
+      Gross Volume:  216.7213 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds
-      Gross Volume:  506.3454 CubicFeet
+      Gross Volume:  506.9144 CubicFeet
 
 
 --------------------------------------------------
