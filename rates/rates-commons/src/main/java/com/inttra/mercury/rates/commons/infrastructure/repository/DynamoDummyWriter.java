@@ -5,9 +5,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBSaveExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.amazonaws.services.dynamodbv2.model.ExpectedAttributeValue;
-import lombok.extern.slf4j.Slf4j;
+import lombok.Getter;
 
-@Slf4j
+import java.time.LocalDateTime;
+
 public class DynamoDummyWriter<T> implements Runnable {
     private static final String NON_EXISTING_ATTRIBUTE_NAME = "423439093895859";
     private static final String DUMMY_ATTRIBUTE_VALUE = "723439099895852";
@@ -15,6 +16,9 @@ public class DynamoDummyWriter<T> implements Runnable {
 
     private final DynamoDBMapper dynamoDBMapper;
     private final T dummy;
+
+    @Getter
+    private LocalDateTime lastSuccessfulWriteTime = LocalDateTime.MIN;
 
     DynamoDummyWriter(DynamoDBMapper dynamoDBMapper, T dummy) {
         this.dynamoDBMapper = dynamoDBMapper;
@@ -24,15 +28,16 @@ public class DynamoDummyWriter<T> implements Runnable {
     @Override
     public void run() {
         try {
-            log.info("Writing a " + dummy.getClass().getSimpleName()
-                    + " dummy with failing conditional expression to DynamoDB.");
-
             dynamoDBMapper.save(dummy, FAILING_SAVE_EXPRESSION);
 
             throw new RuntimeException(dummy.getClass().getSimpleName() + " dummy did not fail to write to DynamoDB.");
         } catch (ConditionalCheckFailedException ex) {
-            //expected
+            audit();
         }
+    }
+
+    private void audit() {
+        lastSuccessfulWriteTime = LocalDateTime.now();
     }
 
     private static DynamoDBSaveExpression failingSaveExpression() {

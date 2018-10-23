@@ -1,12 +1,17 @@
 package com.inttra.mercury.rates.batch.infrastructure.dropwizard;
 
+import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Injector;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.batch.infrastructure.utils.PeriodicRunnableWithJitter;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDummyWriter;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDummyWriterFactory;
 import com.inttra.mercury.rates.commons.infrastructure.utils.CompositeRunnable;
 import io.dropwizard.setup.Environment;
 
+import java.time.LocalDateTime;
 import java.util.concurrent.ScheduledExecutorService;
 
 /**
@@ -24,18 +29,39 @@ public final class DynamoDummyWriterLaunchpadHook implements PostSetupHook<Rates
                 .scheduledExecutorService(SCHEDULED_SERVICE_NAME)
                 .build();
 
-        Runnable dummyWritersRunnable = dummyWritersRunnable(injector);
+        Runnable dummyWritersRunnable = dummyWritersRunnable(injector, environment);
 
         PeriodicRunnableWithJitter periodicRunnableWithJitter = new PeriodicRunnableWithJitter(
                 service, dummyWritersRunnable, WRITE_PERIOD_IN_SECONDS, MAX_JITTER_IN_SECONDS);
         periodicRunnableWithJitter.schedule();
     }
 
-    private Runnable dummyWritersRunnable(Injector injector) {
+    private Runnable dummyWritersRunnable(Injector injector, Environment environment) {
         DynamoDummyWriterFactory dynamoDummyWriterFactory = injector.getInstance(DynamoDummyWriterFactory.class);
-        return new CompositeRunnable(
-                dynamoDummyWriterFactory.createRateDummyWriter(),
-                dynamoDummyWriterFactory.createAddonDummyWriter()
-        );
+
+        DynamoDummyWriter<CanonicalRate> rateDummyWriter = dynamoDummyWriterFactory.createRateDummyWriter();
+        environment.healthChecks().register("RateDummyWriter", healthCheck(rateDummyWriter));
+
+        DynamoDummyWriter<CanonicalAddon> addonDummyWriter = dynamoDummyWriterFactory.createAddonDummyWriter();
+        environment.healthChecks().register("AddonDummyWriter", healthCheck(addonDummyWriter));
+
+        return new CompositeRunnable(rateDummyWriter, addonDummyWriter);
+    }
+
+    private <T> HealthCheck healthCheck(DynamoDummyWriter<T> dynamoDummyWriter) {
+        return new HealthCheck() {
+            @Override
+            protected Result check() {
+                try {
+                    LocalDateTime lastSuccessfulWriteTime = dynamoDummyWriter.getLastSuccessfulWriteTime();
+                    return Result.builder()
+                            .withDetail("lastSuccessfulWriteTime", lastSuccessfulWriteTime.toString())
+                            .healthy()
+                            .build();
+                } catch (Exception ex) {
+                    return Result.unhealthy(ex);
+                }
+            }
+        };
     }
 }
