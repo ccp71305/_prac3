@@ -219,7 +219,16 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        User legacyUserIdToMerge = userService.getUserByLogin(mergeUserRequest.getLegacyLoginName());
+        User legacyUserIdToMerge;
+        try {
+            legacyUserIdToMerge = ptuiUserService.buildUserFromLegacyUser(ptuiUserService.validateLogin(
+                    mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword()));
+        } catch (WebApplicationException wae) {
+            if (wae.getResponse().getStatus() == Response.Status.UNAUTHORIZED.getStatusCode()) {
+                throw new WebApplicationException("Invalid Login Credentials", Response.Status.BAD_REQUEST);
+            }
+            throw wae;
+        }
 
         if(!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -234,13 +243,13 @@ public class UserResource {
         List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
         Optional<UserCompany> userLinkedCompany = userCompanies.stream().filter(userCompany -> userCompany.getInttraCompanyId().equals(legacyUserIdToMerge.getCompanyId())).findAny();
 
-        User mergedUser = null;
+        User mergedUser;
         if (userLinkedCompany.isPresent()) {
             Integer legacyUserId = userLinkedCompany.get().getLegacyUserId();
             if (legacyUserId != null && !legacyUserId.equals(0)) {
                 ptuiUserService.unlinkUser(legacyUserId);
-                mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
             }
+            mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
         } else {
             mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
             userService.addUserCompany(loggedInUser.getUserId(), legacyUserIdToMerge.getCompanyId());

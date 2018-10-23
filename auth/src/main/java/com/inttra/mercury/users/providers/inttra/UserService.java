@@ -680,7 +680,7 @@ public class UserService {
     }
 
     public void addUserCompany(Integer userId, Integer companyId) {
-        userDao.addUserCompany(UserCompany.builder().userId(userId).inttraCompanyId(companyId).build());
+        userDao.addUserCompany(UserCompany.builder().userId(userId).inttraCompanyId(companyId).preferred(false).lastModifiedBy(String.valueOf(userId)).build());
     }
 
     public void setPreferredLanguage(User user) {
