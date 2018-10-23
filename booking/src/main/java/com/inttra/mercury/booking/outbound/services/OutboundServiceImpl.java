@@ -45,8 +45,10 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -471,9 +473,22 @@ public class OutboundServiceImpl implements OutboundService {
         }
         
         if (party != null) {
+
+            BookingDetail newBookingDetail = new BookingDetail(null, null, inputContract, Date.from(OffsetDateTime.now().toInstant()));
+            newBookingDetail.setState(inputContract.getBookingStateValue());
+            newBookingDetail.setEnrichedAttributes(enrichedAttributes);
+            newBookingDetail.setBookerId(inputContract.getBookerId());
+            newBookingDetail.setCarrierId(inputContract.getCarrierId());
+
+            Booking newBooking = new Booking(newBookingDetail);
+
             // get subscriptions
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(Integer.valueOf(party.getPartyINTTRACompanyId()));
             log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
+
+            subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, newBooking, this::failurePredicate);
+            log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
+
             //Send Emails.
             if (subscriptionList != null) {
                 for (Subscription subscription : subscriptionList) {
@@ -620,6 +635,14 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actions.stream().filter(action -> action.getActionType() == ActionType.EDI || action.getActionType() == ActionType.EMAIL)
                 .findFirst().isPresent();
+    }
+
+    private boolean failurePredicate(List<Action> actions) {
+        if (actions == null) {
+            return false;
+        }
+        return actions.stream().filter(action -> action.getActionType() == ActionType.ERROR_EMAIL)
+            .findFirst().isPresent();
     }
 
     private List<TransactionParty> getAllHeaderParties(Booking booking) {
