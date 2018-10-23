@@ -301,6 +301,13 @@ public class ConfirmPendingMessage implements Contract {
         this.parties.add(transactionParty);
     }
 
+    public void addReference(BCReference reference) {
+        if (this.references == null) {
+            this.references = new ArrayList<BCReference>();
+        }
+        this.references.add(reference);
+    }
+
     @JsonIgnore
     private TransactionParty getTransactionParty(TransactionParty requestParty){
     	TransactionParty resultParty = TransactionParty.builder()
