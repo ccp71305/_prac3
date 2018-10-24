@@ -1,10 +1,6 @@
 package com.inttra.mercury.auth.model;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 import lombok.Builder;
 import lombok.Data;
 
@@ -69,14 +65,10 @@ public class Client extends InttraPrincipal {
 
     private Set<String> roles;
 
-    public Client() {
-    }
-
     public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
-                  int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status,
-                  String domain, String callbackUrl,
-                  String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc,
-                  Set<String> entitlements, Set<String> roles) {
+                  int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String domain,
+                  String callbackUrl, String status, String createdBy, Date createdDateUtc, String lastModifiedBy,
+                  Date lastModifiedByDateUtc, Set<String> entitlements, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
@@ -86,9 +78,9 @@ public class Client extends InttraPrincipal {
         this.networkParticipantId = networkParticipantId;
         this.companyId = companyId;
         this.emailAddress = emailAddress;
-        this.status = status;
         this.domain = domain;
         this.callbackUrl = callbackUrl;
+        this.status = status;
         this.createdBy = createdBy;
         this.createdDateUtc = createdDateUtc;
         this.lastModifiedBy = lastModifiedBy;
@@ -96,6 +88,10 @@ public class Client extends InttraPrincipal {
         this.entitlements = entitlements;
         this.roles = roles;
     }
+
+    public Client() {
+    }
+
 
     @Override
     @JsonIgnore

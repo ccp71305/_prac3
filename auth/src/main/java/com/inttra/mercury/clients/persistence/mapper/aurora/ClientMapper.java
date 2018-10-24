@@ -12,7 +12,7 @@ import java.util.List;
 public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
-          "c.networkParticipantId, np.inttraCompanyId as companyId, c.status, c.domain, c.callbackUrl, " +
+          "c.networkParticipantId, np.inttraCompanyId as companyId, c.status as status, c.domain as domain, c.callbackUrl as callbackUrl, " +
             "c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
             "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId " +
             "where c.clientId = #{id}")
