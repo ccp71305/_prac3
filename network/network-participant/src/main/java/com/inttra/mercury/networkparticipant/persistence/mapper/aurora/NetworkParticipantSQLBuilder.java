@@ -38,7 +38,7 @@ public class NetworkParticipantSQLBuilder {
                     JOIN ("NetworkFunction i on i.networkParticipantId = n.Id " + functionSubQuery) ;
                 }
 
-                if ((inttraCompanyId != null) && (!inttraCompanyId.equals(0))) {
+                if (inttraCompanyId != null) {
                     WHERE("n.inttraCompanyId = #{inttraCompanyId}");
                 }
 

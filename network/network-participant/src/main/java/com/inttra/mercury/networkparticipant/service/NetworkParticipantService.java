@@ -125,9 +125,6 @@ public class NetworkParticipantService {
         try {
             if (!Strings.isNullOrEmpty(inttraCompanyId)) {
                 inttraCompany = Integer.parseInt(inttraCompanyId);
-                if (inttraCompany.equals(0)) {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                }
             }
         } catch (NumberFormatException nfe) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
