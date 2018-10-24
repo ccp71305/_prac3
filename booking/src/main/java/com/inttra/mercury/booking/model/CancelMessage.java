@@ -10,11 +10,13 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,9 @@ import java.util.List;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CancelMessage implements Contract {
+
+    @JsonIgnore
+    public static final String ERROR_999990 = "999990";
 
     @JsonProperty
     private final BookingState bookingState = BookingState.CANCEL;
@@ -47,6 +52,7 @@ public class CancelMessage implements Contract {
     private String inttraReference;
 
     @JsonProperty
+    @Size(max = 35, message = ERROR_999990)
     private String shipmentId;
 
     @JsonProperty
@@ -58,6 +64,7 @@ public class CancelMessage implements Contract {
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> generalComments = new ArrayList<String>();
 
     @JsonProperty
