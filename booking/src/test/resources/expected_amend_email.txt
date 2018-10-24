@@ -257,7 +257,7 @@ Container Number:  20A0 (Actual)
       REQUESTED POSITION STOP-OFF DATE
          2018-01-04 00:00
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
    --------------------------------------------------
@@ -294,7 +294,7 @@ Container Number:  20A0 (Actual)
       EMPTY CONTAINER REQUESTED PICK-UP DATE
          2018-01-04 00:00
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
 --------------------------------------------------
@@ -368,10 +368,10 @@ Container Number:  20B0 (Actual)
          Phone Number:  _DIF9ziA, _Lvl6ok
          Fax Number:  _tF2dCi9, _DrBZQrRm
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
-      REQUESTED DOOR DELIVERY DATE
+      REQUESTED DELIVERY DATE
          2018-01-04 00:00
 
    --------------------------------------------------
@@ -405,10 +405,10 @@ Container Number:  20B0 (Actual)
          Phone Number:  _2WcSKA, _l7qlf
          Fax Number:  _p3eN1Xqx, _4TSOL
 
-      FULL CONTAINER REQUESTED PICK-UP DATE
+      REQUESTED FULL PICK-UP DATE
          2018-01-04 00:00
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
 --------------------------------------------------
