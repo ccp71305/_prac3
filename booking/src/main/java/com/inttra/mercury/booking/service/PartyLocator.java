@@ -1,28 +1,22 @@
 package com.inttra.mercury.booking.service;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-
-import java.util.Collections;
-import java.util.Objects;
-import java.util.Optional;
-
-import javax.inject.Inject;
-
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import org.apache.commons.lang3.StringUtils;
-
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.PartyValidations;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.inject.Inject;
+import java.util.Objects;
+import java.util.Optional;
+
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
 /** Logic for deriving carrier identity from booking inputs. */
 public class PartyLocator {
@@ -74,14 +68,14 @@ public class PartyLocator {
             .partyName2(networkParticipant.getName2())
             .partyScac(networkParticipant.getScacCode())
             .address(getFirstAddressFromNetwork(networkParticipant))
-            .contacts(Collections.singletonList(networkParticipant.getContact() != null ? Contact.builder()
+/*            .contacts(Collections.singletonList(networkParticipant.getContact() != null ? Contact.builder()
                     .emails(Collections.singletonList(networkParticipant.getContact().getEmailAddress()))
                     .phones(Collections.singletonList(networkParticipant.getContact().getPrimaryPhone()))
                     .faxes(Collections.singletonList(networkParticipant.getContact().getFax()))
                     .name((networkParticipant.getContact().getFirstName() != null ? networkParticipant.getContact().getFirstName() : "")
                             + " " + (networkParticipant.getContact().getSurname() != null ? networkParticipant.getContact().getSurname() : ""))
                     .contactType(ContactType.InformationContact)
-                    .build() : null))
+                    .build() : null))*/
             .build())
         .orElse(TransactionParty.builder().partyRole(partyRole.toString()).build());
   }
