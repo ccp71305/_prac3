@@ -420,7 +420,7 @@ Container Number:  HLCU1234568 (Actual)
          Phone Number:  _QWkPqcQ, _DEL2zA7d
          Fax Number:  _kSz8hAcx5, _IxcKXrg
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-26 00:00
 
    --------------------------------------------------
@@ -454,7 +454,7 @@ Container Number:  HLCU1234568 (Actual)
          Phone Number:  _mAg01G, _vcZnCCzJ
          Fax Number:  _8sIgl7, _yjRap
 
-      ESTIMATED DOOR DELIVERY DATE
+      ESTIMATED DELIVERY DATE
          2018-01-26 00:00
 
 --------------------------------------------------
