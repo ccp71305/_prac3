@@ -152,8 +152,9 @@ containerEventsConfig:
 
 customizationConfig:
   regionConfig:
-    #Zim
-    850803:
+    #Zim 850803:
+    #Test Carrier
+    909091:
       DEFAULT: ZIMHF
       AF: ZIMHK
       AU: ZIMHK
