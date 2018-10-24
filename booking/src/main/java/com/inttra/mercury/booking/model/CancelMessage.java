@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.StringListPattern;
@@ -193,7 +194,8 @@ public class CancelMessage implements Contract {
 
     public Date getCreationDate() {
         if (creationDate == null) {
-            return new Date(LocalDateTime.now());
+            return new Date(DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                    DateFormat.CCYYMMDDHHMM);
         } else {
             return creationDate;
         }

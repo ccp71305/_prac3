@@ -445,6 +445,12 @@ public class BookingService {
             cancelMessage.setParties(detail.getPayload().getTransactionParties());
         }
 
+        //Ignore All other parties except Booker and Carrier
+        if(cancelMessage.getTransactionParties() != null && cancelMessage.getTransactionParties().size() > 0) {
+            cancelMessage.setParties(cancelMessage.getTransactionParties().stream().filter(x -> x.getPartyRole().equals(PartyRole.Booker.name()) ||
+                    x.getPartyRole().equals(PartyRole.Carrier.name())).collect(Collectors.toList()));
+        }
+
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
         Booking booking = context.getBooking();
         EnrichedAttributes attributes = getEnrichedAttributes(context);
