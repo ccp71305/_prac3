@@ -84,23 +84,6 @@ public class S3WorkspaceService implements WorkspaceService {
     }
 
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
-    public PutObjectResult putObjectFile(String bucket, String fileName, File file) {
-        PutObjectResult putObjectResult;
-        try {
-            PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, file);
-            putObjectResult = s3Client.putObject(putObjectRequest);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-
-            throw e;
-        }
-        return putObjectResult;
-    }
-
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void multiPartUpload(String bucket, String fileName, File file) {
         TransferManager transferManager = TransferManagerBuilder.
                 standard().
