@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.inbound.confirmation;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -15,30 +14,29 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.util.StringListPattern;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
-
-import com.inttra.mercury.booking.util.StringListPattern;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @DynamoDBDocument
 @Data
@@ -179,7 +177,7 @@ public class ConfirmPendingMessage implements Contract {
 
     @Valid
     @JsonProperty
-    private List<CargoLine> cargoLines = new ArrayList<>();
+    private List<PackageDetails> packageDetails;
 
     @Valid
     @JsonProperty
@@ -266,13 +264,6 @@ public class ConfirmPendingMessage implements Contract {
         this.equipments.add(equipment);
     }
 
-    public void addCargoLine(CargoLine cargoLine) {
-        if (this.cargoLines == null) {
-            this.cargoLines = new ArrayList<CargoLine>();
-        }
-        this.cargoLines.add(cargoLine);
-    }
-
     public void addTransportLeg(Leg leg) {
         if (this.transportLegs == null) {
             this.transportLegs = new ArrayList<>();
@@ -285,34 +276,6 @@ public class ConfirmPendingMessage implements Contract {
             this.parties = new ArrayList<TransactionParty>();
         }
         this.parties.add(party);
-    }
-
-    public void addReference(BCReference reference) {
-        if (this.references == null) {
-            this.references = new ArrayList<BCReference>();
-        }
-        this.references.add(reference);
-    }
-
-    public void addCharge(BCCharge bcCharge) {
-        if (this.acknowledgedCharges == null) {
-            this.acknowledgedCharges = new ArrayList<BCCharge>();
-        }
-        this.acknowledgedCharges.add(bcCharge);
-    }
-
-    public void addTransactionLocation(Location transactionLocation) {
-        if (this.transactionLocations == null) {
-            this.transactionLocations = new ArrayList<Location>();
-        }
-        this.transactionLocations.add(transactionLocation);
-    }
-
-    public void addGeneralComment(String comment) {
-        if (this.generalComments == null) {
-            this.generalComments = new ArrayList<String>();
-        }
-        this.generalComments.add(comment);
     }
 
     @JsonIgnore
@@ -336,6 +299,13 @@ public class ConfirmPendingMessage implements Contract {
             this.parties = new ArrayList<>();
         }
         this.parties.add(transactionParty);
+    }
+
+    public void addReference(BCReference reference) {
+        if (this.references == null) {
+            this.references = new ArrayList<BCReference>();
+        }
+        this.references.add(reference);
     }
 
     @JsonIgnore
@@ -378,6 +348,11 @@ public class ConfirmPendingMessage implements Contract {
     public List<Equipment> calcEquipment(){
         return new ArrayList<>(Optional.ofNullable(this.equipments)
                 .orElse(Collections.emptyList()));
+    }
+
+    @Override
+    public List<PackageDetails> calcPackageDetails() {
+        return this.packageDetails != null ? this.packageDetails : Collections.emptyList();
     }
     
     @Override

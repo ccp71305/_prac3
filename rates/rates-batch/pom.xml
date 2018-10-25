@@ -17,7 +17,7 @@
         <aws-sdk.version>1.11.325</aws-sdk.version>
         <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
-        <kotlin.version>1.2.61</kotlin.version>
+        <kotlin.version>1.2.71</kotlin.version>
     </properties>
 
     <dependencies>
@@ -26,6 +26,13 @@
             <artifactId>rates-commons</artifactId>
             <version>1.0</version>
             <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>rates-commons</artifactId>
+            <version>1.0</version>
+            <type>test-jar</type>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>

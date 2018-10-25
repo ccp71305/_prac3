@@ -1,14 +1,19 @@
 package com.inttra.mercury.booking.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+
 import java.util.Collections;
 import java.util.List;
-
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 public interface Contract {
 
@@ -60,6 +65,7 @@ public interface Contract {
     @JsonIgnore
     public Contact getTransactionContact();
     
+    
     /**
      * If this message expresses transaction references, return them. Otherwise
      * return an empty list.
@@ -77,7 +83,9 @@ public interface Contract {
     }
 
     @JsonIgnore
-    public List<CargoLine> getCargoLines();
+    public default List<PackageDetails> calcPackageDetails() {
+        return Collections.emptyList();
+    }
 
     /**
      * If this message expresses any Equipment, return it. Otherwise

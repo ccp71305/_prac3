@@ -426,136 +426,136 @@
         }
       }
     },
-    "cargoLines" : {
+    "packageDetails" : {
       "type" : "array",
-      "items" : {
-        "type" : "object",
-        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:CargoLine",
-        "properties" : {
-          "lineNumber" : {
-            "type" : "integer"
-          },
-          "outerPackage" : {
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:PackageDetails",
+      "properties" : {
+        "count" : {
+          "type" : "integer"
+        },
+        "typeCode" : {
+          "type" : "string"
+        },
+        "typeValue" : {
+          "type" : "string"
+        },
+        "typeDescription" : {
+          "type" : "string"
+        },
+        "goodsDescription" : {
+          "type" : "string"
+        },
+        "goodsClassificationType" : {
+          "type" : "string",
+          "enum" : [ "WCO", "SchedB" ]
+        },
+        "goodsClassificationValue" : {
+          "type" : "string"
+        },
+        "goodsGrossWeight" : {
+          "type" : "object",
+          "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight",
+          "properties" : {
+            "weightType" : {
+              "type" : "string",
+              "enum" : [ "KGM", "LBR" ]
+            },
+            "weightValue" : {
+              "type" : "string"
+            }
+          }
+        },
+        "goodsGrossVolume" : {
+          "type" : "object",
+          "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume",
+          "properties" : {
+            "volumeType" : {
+              "type" : "string",
+              "enum" : [ "FTQ", "MTQ" ]
+            },
+            "volumeValue" : {
+              "type" : "string"
+            }
+          }
+        },
+        "goodsReferences" : {
+          "type" : "array",
+          "items" : {
             "type" : "object",
-            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OuterPackage",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:GoodsReference",
             "properties" : {
-              "packageDetails" : {
-                "type" : "object",
-                "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:PackageDetails",
-                "properties" : {
-                  "count" : {
-                    "type" : "integer"
-                  },
-                  "typeCode" : {
-                    "type" : "string"
-                  },
-                  "typeValue" : {
-                    "type" : "string"
-                  },
-                  "typeDescription" : {
-                    "type" : "string"
-                  },
-                  "goodsDescription" : {
-                    "type" : "string"
-                  },
-                  "goodsClassificationType" : {
-                    "type" : "string",
-                    "enum" : [ "WCO", "SchedB" ]
-                  },
-                  "goodsClassificationValue" : {
-                    "type" : "string"
-                  },
-                  "goodsGrossWeight" : {
-                    "type" : "object",
-                    "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
-                  },
-                  "goodsGrossVolume" : {
-                    "type" : "object",
-                    "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
-                  },
-                  "goodsReferences" : {
-                    "type" : "array",
-                    "items" : {
-                      "type" : "object",
-                      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:GoodsReference",
-                      "properties" : {
-                        "type" : {
-                          "type" : "string",
-                          "enum" : [ "StockKeepingUnit", "VehicleIdentificationNumber", "PurchaseOrderNumber", "ExportLicenseNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber" ]
-                        },
-                        "dateFormat" : {
-                          "type" : "string",
-                          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
-                        },
-                        "value" : {
-                          "type" : "string"
-                        },
-                        "issueDate" : {
-                          "type" : "string"
-                        },
-                        "expiryDate" : {
-                          "type" : "string"
-                        }
-                      }
-                    }
-                  },
-                  "marks" : {
-                    "type" : "array",
-                    "items" : {
-                      "type" : "string"
-                    }
-                  },
-                  "outOfGaugeDetails" : {
-                    "type" : "object",
-                    "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails",
-                    "properties" : {
-                      "length" : {
-                        "type" : "object",
-                        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension",
-                        "properties" : {
-                          "type" : {
-                            "type" : "string",
-                            "enum" : [ "Feet", "Meter" ]
-                          },
-                          "value" : {
-                            "type" : "number"
-                          }
-                        }
-                      },
-                      "width" : {
-                        "type" : "object",
-                        "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
-                      },
-                      "height" : {
-                        "type" : "object",
-                        "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
-                      }
-                    }
-                  },
-                  "splitGoodsDetailsList" : {
-                    "type" : "array",
-                    "items" : {
-                      "type" : "object",
-                      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails",
-                      "properties" : {
-                        "equipmentIdentifier" : {
-                          "type" : "string"
-                        },
-                        "packageCount" : {
-                          "type" : "integer"
-                        },
-                        "grossWeight" : {
-                          "type" : "object",
-                          "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
-                        },
-                        "grossVolume" : {
-                          "type" : "object",
-                          "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
-                        }
-                      }
-                    }
-                  }
+              "type" : {
+                "type" : "string",
+                "enum" : [ "StockKeepingUnit", "VehicleIdentificationNumber", "PurchaseOrderNumber", "ExportLicenseNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber" ]
+              },
+              "dateFormat" : {
+                "type" : "string",
+                "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+              },
+              "value" : {
+                "type" : "string"
+              },
+              "issueDate" : {
+                "type" : "string"
+              },
+              "expiryDate" : {
+                "type" : "string"
+              }
+            }
+          }
+        },
+        "marks" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "outOfGaugeDetails" : {
+          "type" : "object",
+          "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails",
+          "properties" : {
+            "length" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension",
+              "properties" : {
+                "type" : {
+                  "type" : "string",
+                  "enum" : [ "Feet", "Meter" ]
+                },
+                "value" : {
+                  "type" : "number"
                 }
+              }
+            },
+            "width" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+            },
+            "height" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+            }
+          }
+        },
+        "splitGoodsDetailsList" : {
+          "type" : "array",
+          "items" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails",
+            "properties" : {
+              "equipmentIdentifier" : {
+                "type" : "string"
+              },
+              "packageCount" : {
+                "type" : "integer"
+              },
+              "grossWeight" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+              },
+              "grossVolume" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
               }
             }
           }
@@ -1176,154 +1176,136 @@
         }
       }
     },
-    "cargoLines" : {
+    "packageDetails" : {
       "type" : "array",
-      "items" : {
-        "type" : "object",
-        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:CargoLine",
-        "properties" : {
-          "lineNumber" : {
-            "type" : "integer"
-          },
-          "outerPackage" : {
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:PackageDetails",
+      "properties" : {
+        "count" : {
+          "type" : "integer"
+        },
+        "typeCode" : {
+          "type" : "string"
+        },
+        "typeValue" : {
+          "type" : "string"
+        },
+        "typeDescription" : {
+          "type" : "string"
+        },
+        "goodsDescription" : {
+          "type" : "string"
+        },
+        "goodsClassificationType" : {
+          "type" : "string",
+          "enum" : [ "WCO", "SchedB" ]
+        },
+        "goodsClassificationValue" : {
+          "type" : "string"
+        },
+        "goodsGrossWeight" : {
+          "type" : "object",
+          "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight",
+          "properties" : {
+            "weightType" : {
+              "type" : "string",
+              "enum" : [ "KGM", "LBR" ]
+            },
+            "weightValue" : {
+              "type" : "string"
+            }
+          }
+        },
+        "goodsGrossVolume" : {
+          "type" : "object",
+          "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume",
+          "properties" : {
+            "volumeType" : {
+              "type" : "string",
+              "enum" : [ "FTQ", "MTQ" ]
+            },
+            "volumeValue" : {
+              "type" : "string"
+            }
+          }
+        },
+        "goodsReferences" : {
+          "type" : "array",
+          "items" : {
             "type" : "object",
-            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OuterPackage",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:GoodsReference",
             "properties" : {
-              "packageDetails" : {
-                "type" : "object",
-                "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:PackageDetails",
-                "properties" : {
-                  "count" : {
-                    "type" : "integer"
-                  },
-                  "typeCode" : {
-                    "type" : "string"
-                  },
-                  "typeValue" : {
-                    "type" : "string"
-                  },
-                  "typeDescription" : {
-                    "type" : "string"
-                  },
-                  "goodsDescription" : {
-                    "type" : "string"
-                  },
-                  "goodsClassificationType" : {
-                    "type" : "string",
-                    "enum" : [ "WCO", "SchedB" ]
-                  },
-                  "goodsClassificationValue" : {
-                    "type" : "string"
-                  },
-                  "goodsGrossWeight" : {
-                    "type" : "object",
-                    "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight",
-                    "properties" : {
-                      "weightType" : {
-                        "type" : "string",
-                        "enum" : [ "KGM", "LBR" ]
-                      },
-                      "weightValue" : {
-                        "type" : "string"
-                      }
-                    }
-                  },
-                  "goodsGrossVolume" : {
-                    "type" : "object",
-                    "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume",
-                    "properties" : {
-                      "volumeType" : {
-                        "type" : "string",
-                        "enum" : [ "FTQ", "MTQ" ]
-                      },
-                      "volumeValue" : {
-                        "type" : "string"
-                      }
-                    }
-                  },
-                  "goodsReferences" : {
-                    "type" : "array",
-                    "items" : {
-                      "type" : "object",
-                      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:GoodsReference",
-                      "properties" : {
-                        "type" : {
-                          "type" : "string",
-                          "enum" : [ "StockKeepingUnit", "VehicleIdentificationNumber", "PurchaseOrderNumber", "ExportLicenseNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber" ]
-                        },
-                        "dateFormat" : {
-                          "type" : "string",
-                          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
-                        },
-                        "value" : {
-                          "type" : "string"
-                        },
-                        "issueDate" : {
-                          "type" : "string"
-                        },
-                        "expiryDate" : {
-                          "type" : "string"
-                        }
-                      }
-                    }
-                  },
-                  "marks" : {
-                    "type" : "array",
-                    "items" : {
-                      "type" : "string"
-                    }
-                  },
-                  "outOfGaugeDetails" : {
-                    "type" : "object",
-                    "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails",
-                    "properties" : {
-                      "length" : {
-                        "type" : "object",
-                        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension",
-                        "properties" : {
-                          "type" : {
-                            "type" : "string",
-                            "enum" : [ "Feet", "Meter" ]
-                          },
-                          "value" : {
-                            "type" : "number"
-                          }
-                        }
-                      },
-                      "width" : {
-                        "type" : "object",
-                        "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
-                      },
-                      "height" : {
-                        "type" : "object",
-                        "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
-                      }
-                    }
-                  },
-                  "splitGoodsDetailsList" : {
-                    "type" : "array",
-                    "items" : {
-                      "type" : "object",
-                      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails",
-                      "properties" : {
-                        "equipmentIdentifier" : {
-                          "type" : "string"
-                        },
-                        "packageCount" : {
-                          "type" : "integer"
-                        },
-                        "grossWeight" : {
-                          "type" : "object",
-                          "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
-                        },
-                        "grossVolume" : {
-                          "type" : "object",
-                          "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
-                        }
-                      }
-                    }
-                  }
+              "type" : {
+                "type" : "string",
+                "enum" : [ "StockKeepingUnit", "VehicleIdentificationNumber", "PurchaseOrderNumber", "ExportLicenseNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber" ]
+              },
+              "dateFormat" : {
+                "type" : "string",
+                "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+              },
+              "value" : {
+                "type" : "string"
+              },
+              "issueDate" : {
+                "type" : "string"
+              },
+              "expiryDate" : {
+                "type" : "string"
+              }
+            }
+          }
+        },
+        "marks" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "outOfGaugeDetails" : {
+          "type" : "object",
+          "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails",
+          "properties" : {
+            "length" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension",
+              "properties" : {
+                "type" : {
+                  "type" : "string",
+                  "enum" : [ "Feet", "Meter" ]
+                },
+                "value" : {
+                  "type" : "number"
                 }
+              }
+            },
+            "width" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+            },
+            "height" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+            }
+          }
+        },
+        "splitGoodsDetailsList" : {
+          "type" : "array",
+          "items" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails",
+            "properties" : {
+              "equipmentIdentifier" : {
+                "type" : "string"
+              },
+              "packageCount" : {
+                "type" : "integer"
+              },
+              "grossWeight" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+              },
+              "grossVolume" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
               }
             }
           }

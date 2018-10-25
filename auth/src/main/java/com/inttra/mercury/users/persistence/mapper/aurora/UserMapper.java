@@ -28,7 +28,7 @@ public interface UserMapper {
     User getUserByLogin(String loginName);
 
     @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
-            "u.firstName, u.surName, u.emailAddress, u.primaryPhone " +
+            "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage " +
             "FROM `User` u JOIN NetworkParticipant np on np.id = u.networkParticipantId and np.status = 'Active' " +
             "where u.login = #{loginName}")
     User getUserForLogin(String loginName);
@@ -201,4 +201,7 @@ public interface UserMapper {
             "globalParentId = (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{networkParticipantId})" +
             ")")
     List<Integer> getRelatedCompanies(Integer networkParticipantId);
+
+    @Update("Update Network.User set preferredLanguage=#{preferredLanguage} where userId = #{userId}")
+    void setPreferredLanguage(User user);
 }

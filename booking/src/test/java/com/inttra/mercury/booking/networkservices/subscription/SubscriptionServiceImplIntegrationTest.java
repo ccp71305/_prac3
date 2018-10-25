@@ -2,13 +2,12 @@ package com.inttra.mercury.booking.networkservices.subscription;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class SubscriptionServiceImplIntegrationTest extends AbstractIntegrationTest {
 
@@ -31,7 +30,7 @@ public class SubscriptionServiceImplIntegrationTest extends AbstractIntegrationT
 			Assert.assertEquals(found.size(), subscriptions.size());
 		}
 	}
-	
+
 	@Test(groups={"integration"}, enabled=false)
 	public void testGetByHashKey() {
 		SubscriptionServiceImpl subscriptionService = getInstance(SubscriptionServiceImpl.class);
@@ -40,11 +39,11 @@ public class SubscriptionServiceImplIntegrationTest extends AbstractIntegrationT
 		List<Subscription> all = subscriptionService.getSubscriptions();
 		Assert.assertNotNull(all);
 		Assert.assertTrue(all.size() > 0);
-		
+
 		// pick one and verify that we can find it by its ID
 		Subscription found = all.get(0);
 		Subscription byHashKey = subscriptionService.findByHashKey(found.getHashKey());
-		
+
 		Assert.assertNotNull(byHashKey);
 		Assert.assertEquals(byHashKey, found);
 	}

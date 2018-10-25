@@ -1,0 +1,60 @@
+package com.inttra.mercury.rates.api.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.inttra.mercury.rates.api.application.AddonSearchService;
+import com.inttra.mercury.rates.api.resources.response.AddonsSearchResponse;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
+import io.dropwizard.jersey.jsr310.LocalDateParam;
+import io.swagger.annotations.Api;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.util.List;
+
+@Path("/")
+@Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Addons Search API")
+public class AddonSearchResource {
+    private final AddonSearchService addonSearchService;
+
+    @Inject
+    public AddonSearchResource(AddonSearchService addonSearchService) {
+        this.addonSearchService = addonSearchService;
+    }
+
+    @GET
+    @Path("/search/addons")
+    @Timed
+    public AddonsSearchResponse search(
+            @Context SecurityContext securityContext,
+            @NotNull @QueryParam("addonLocation") String addonLocation,
+            @NotNull @QueryParam("portLocation") String portLocation,
+            @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
+            @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
+        if (effectiveFrom == null || effectiveUntil == null) {
+            throw new WebApplicationException("effectiveFrom and effectiveUntil are required in format e.g. 2018-09-20",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (effectiveFrom.get().isAfter(effectiveUntil.get())) {
+            throw new WebApplicationException("effectiveFrom should be before or equal effectiveUntil",
+                    Response.Status.BAD_REQUEST);
+        }
+
+        List<CanonicalAddon> addons = addonSearchService.search(addonLocation, portLocation, effectiveFrom.get(), effectiveUntil.get());
+
+        return AddonsSearchResponse.builder().addons(addons).build();
+    }
+}

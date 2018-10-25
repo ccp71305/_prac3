@@ -128,4 +128,8 @@ public class PTUIUserDao {
     public void unlinkUser(Integer legacyUserId) {
         mapper.unlinkUser(legacyUserId);
     }
+
+    public void setPreferredLanguage(User user) {
+        mapper.setPreferredLanguage(user);
+    }
 }

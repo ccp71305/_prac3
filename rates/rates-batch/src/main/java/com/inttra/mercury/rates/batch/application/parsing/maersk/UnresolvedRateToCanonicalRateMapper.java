@@ -7,7 +7,6 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
-import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
@@ -48,7 +47,6 @@ public class UnresolvedRateToCanonicalRateMapper {
 
         Result<LocalDate> effectiveFrom = localDateFrom(key.getEffectiveDate());
         Result<LocalDate> effectiveUntil = localDateFrom(key.getExpiryDate());
-        Result<String> commodityCategory = commodityCategoryFrom(key.getCommodityName());
         Result<String> moveType = moveTypeFrom(key.getServiceMode());
         Result<String> containerCode = containerCodeFrom(unresolvedRate.getContainerType());
         Result<RateOwner> rateOwner = rateOwnerFrom(key.getCustomerName());
@@ -56,8 +54,8 @@ public class UnresolvedRateToCanonicalRateMapper {
         Result<CanonicalLocation> origin = locationFrom(key.getReceipt());
         Result<CanonicalLocation> destination = locationFrom(key.getDelivery());
 
-        Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, commodityCategory,
-                moveType, containerCode, rateOwner, origin, destination, charges);
+        Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, moveType, containerCode,
+                rateOwner, origin, destination, charges);
         if (combinedResult.isFailure()) {
             return Result.failure(combinedResult.getErrors());
         } else {
@@ -67,7 +65,7 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .contractNumber(key.getContractNumber())
                             .effectiveFrom(effectiveFrom.get())
                             .effectiveUntil(effectiveUntil.get())
-                            .commodityCategory(commodityCategory.get())
+                            .commodityCategory(key.getCommodityName())
                             .moveType(moveType.get())
                             .containerType(containerCode.get())
                             .rateOwner(rateOwner.get())
@@ -107,14 +105,6 @@ public class UnresolvedRateToCanonicalRateMapper {
                 ))
                 .orElse(Result.failure("No corresponding id found for customer " + customerName));
 
-    }
-
-    private Result<String> commodityCategoryFrom(String commodityName) {
-        if (commodityName != null
-                && commodityName.equalsIgnoreCase(CommodityCategory.FAK.name())) {
-            return Result.success(CommodityCategory.FAK.name());
-        }
-        return Result.success("Unknown Commodity");
     }
 
     private Result<LocalDate> localDateFrom(String date) {

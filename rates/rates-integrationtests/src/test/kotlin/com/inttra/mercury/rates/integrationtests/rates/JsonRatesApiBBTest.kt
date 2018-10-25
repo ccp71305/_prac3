@@ -55,6 +55,7 @@ class JsonRatesApiBBTest {
               "countryName": "UNITED STATES",
               "countryCode":"US"
             },
+            "contractNumber":"string",
             "effectiveFrom": "2018-03-26",
             "effectiveUntil": "2018-03-28",
             "containerType": "22G0",

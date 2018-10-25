@@ -7,10 +7,12 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -229,5 +231,29 @@ public class EquipmentValidationsTest {
         errors = errors.stream().filter(e -> e.getCode().equals("215285")).collect(Collectors.toList());
         Assert.assertEquals(1, errors.size());
     }
+
+    @Test
+    public void checkForReeferTemperatureCheck() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        equipment.setTemperature(Temperature.builder().type(TemperatureType.FAH).value("5.0").build());
+        EquipmentHaulage haulage =
+            EquipmentHaulage
+                .builder()
+                .points(Collections.singletonList(HaulagePoint
+                    .builder()
+                    .haulageParty(TransactionParty.builder().partyRole(PartyRole.EmptyPickUp.toString()).build())
+                    .build()))
+                .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        ContainerType containerType = ContainerType.builder().typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build();
+        Mockito.when(referenceDataService.getContainerGroupType(Mockito.anyString())).thenReturn(Optional.of(containerType));
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("215332")).collect(Collectors.toList());
+        Assert.assertEquals(1, errors.size());
+
+    }
+
 
 }

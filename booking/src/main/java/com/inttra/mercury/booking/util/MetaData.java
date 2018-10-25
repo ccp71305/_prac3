@@ -91,6 +91,7 @@ public class MetaData implements WorkflowAware {
         public static final String FILE_CREATED_TIME = "s3EventCreationTime";
         public static final String DISPATCHER_RECEIVED_TIME = "dispatcherStartRunTime";
         public static final String S3_EVENT_CREATED_TIME = "s3EventCreationTime";
+        public static final String FILE_TOKEN_REGION = "fileNameToken.regionName";
     }
     
 }

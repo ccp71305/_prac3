@@ -102,7 +102,7 @@ public class RapidReservationServiceTest {
           .range2(Range.builder().startingValue(10002L).endingValue(20002L).replenishAt(15002L).build())
           .audit(new Audit(actor)).build();
 
-    Mockito.when(rapidReservationDao.save(rrRequest)).thenReturn(rrRequest);
+    Mockito.when(rapidReservationDao.save(rrRequest, DynamoDBMapperConfig.SaveBehavior.CLOBBER)).thenReturn(rrRequest);
     RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rrRequest);
     Assert.assertNotNull(result);
     Assert.assertEquals(rrRequest, result);

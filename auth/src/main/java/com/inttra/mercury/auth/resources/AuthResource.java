@@ -13,12 +13,16 @@ import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserProfilePreference;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.resources.UserProfilePreferenceResource;
+import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
@@ -54,6 +58,7 @@ public class AuthResource {
     private static final String CLIENT_CREDENTIALS = "client_credentials";
     private static final String SESSION_KEY = "session_key";
     private static final String PASSWORD = "password";
+    private static final String AUTHORIZATION_CODE = "authorization_code";
 
     private static final String USER_RESPONSE_TYPE_SIMPLE = "simple";
     private static final String ONE_TIME_USE = "OneTimeUse";
@@ -70,11 +75,14 @@ public class AuthResource {
     private final UserService userService;
     private final PTUIUserService ptuiUserService;
     private final RolesDao rolesDao;
+    private final I18nService i18nService;
+    private final UserProfilePreferencesService userProfilePreferencesService;
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService, EntitlementsService entitlementsService,
-                        UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService) {
+                        UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService, I18nService i18nService,
+                        UserProfilePreferencesService userProfilePreferencesService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.entitlementsService = entitlementsService;
@@ -82,16 +90,15 @@ public class AuthResource {
         this.partnerDetails = applicationConfiguration.getPartnerDetails();
         this.rolesDao = rolesDao;
         this.ptuiUserService = ptuiUserService;
+        this.i18nService = i18nService;
+        this.userProfilePreferencesService = userProfilePreferencesService;
     }
 
     @GET
     @Timed
     public Token authenticate(@HeaderParam("client_id") String client_id,
                               @HeaderParam("client_secret") String client_secret,
-                              @HeaderParam("username") String username,
-                              @HeaderParam("password") String password,
-                              @NotNull @HeaderParam("grant_type") String grant_type,
-                              @HeaderParam("code") String code) {
+                              @NotNull @HeaderParam("grant_type") String grant_type) {
         switch (grant_type) {
             case CLIENT_CREDENTIALS: {
                 Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
@@ -111,19 +118,48 @@ public class AuthResource {
 
     @POST
     @Timed
-    public Token authenticate(AuthRequest authRequest) {
-        if (authRequest.getGrantType() == null || (!authRequest.getGrantType().equals(PASSWORD)) ||
-                Strings.isNullOrEmpty(authRequest.getUsername()) || Strings.isNullOrEmpty(authRequest.getPassword())) {
+    public Token authenticate(AuthRequest authRequest, @CookieParam("locale_pref") String preferredLang) {
+        if (Strings.isNullOrEmpty(authRequest.getGrantType())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         User user;
-        try {
-            user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
-        } catch (NotFoundException nfe) {
-            user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
+
+        switch (authRequest.getGrantType()) {
+            case AUTHORIZATION_CODE: {
+                if (Strings.isNullOrEmpty(authRequest.getClientId()) || Strings.isNullOrEmpty(authRequest.getClientSecret())) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
+
+                Client client = clientService.validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), authRequest.getGrantType());
+                Token token = tokenService.validateToken(authRequest.getCode());
+                user = userService.getUserById(token.getUserId());
+                return generateTokenForUser(user, authRequest.getGrantType());
+            }
+            case PASSWORD: {
+                if (Strings.isNullOrEmpty(authRequest.getUsername())
+                        || Strings.isNullOrEmpty(authRequest.getPassword())) {
+                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                }
+                try {
+                    user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
+                } catch (NotFoundException nfe) {
+                    user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
+                }
+
+                if (!Strings.isNullOrEmpty(preferredLang)) {
+                    String prefStdLang = i18nService.toStandardLang(preferredLang);
+                    if ((!Strings.isNullOrEmpty(prefStdLang)) && (!prefStdLang.equals(user.getPreferredLanguage()))) {
+                        user.setPreferredLanguage(prefStdLang);
+                        userService.setPreferredLanguage(user);
+                    }
+                }
+                return generateTokenForUser(user, authRequest.getGrantType());
+            }
+            default: {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
         }
-        return generateTokenForUser(user, PASSWORD);
     }
 
     @GET
@@ -180,24 +216,13 @@ public class AuthResource {
                     }
                 }
             }
+            case AUTHORIZATION_CODE: {
+                return getLoggedInPrincipal(sudoInttraCompanyId, token);
+            }
             default: {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         }
-    }
-
-    private InttraPrincipal getLoggedInPrincipal(@HeaderParam("sudoCompanyId") String sudoInttraCompanyId, Token token) {
-        User user = userService.getUserById(token.getUserId());
-        if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
-                && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
-            List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
-            if (entitlementList != null && entitlementList.size() > 0) {
-                user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
-                user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
-            }
-        }
-        return user;
     }
 
     @GET
@@ -208,7 +233,7 @@ public class AuthResource {
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             Client client = clientService.getClient(token.getClientId());
             entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
-        } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) )) {
+        } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
             User user = getUserFromToken(token);
             if (user.isLegacyUser()) {
                 entitlementsService.checkLegacyUserEntitlements(rootPath);
@@ -264,6 +289,28 @@ public class AuthResource {
                 if (partnerDetail.isPresent()) {
                     return getPartnerSpecificResponse(user, partnerDetail.get());
                 }
+            }
+            if (token.getGrantType().equals(AUTHORIZATION_CODE)) {
+                UserProfilePreference userProfilePreference = userProfilePreferencesService.getUserProfilePreference(user.getUserId());
+                User userDetails = new User();
+                userDetails.setUserId(user.getUserId());
+                if (userProfilePreference.isUserInfoPreference()) {
+                    userDetails.setFirstName(user.getFirstName());
+                    userDetails.setMiddleName(user.getMiddleName());
+                    userDetails.setSurName(user.getSurName());
+                    user.setPrimaryPhone(user.getPrimaryPhone());
+                    user.setMobilePhone(user.getMobilePhone());
+                    user.setEmailAddress(user.getEmailAddress());
+                }
+                if (userProfilePreference.isCompanyInfoPreference()) {
+                    userDetails.setCompanyName(user.getCompanyName());
+                    userDetails.setCompanyId(user.getCompanyId());
+                    userDetails.setAddress(user.getAddress());
+                }
+                if (userProfilePreference.isInttraEntitlementPreference()) {
+                    userDetails.setEntitlements(user.getEntitlements());
+                }
+                return userDetails;
             }
             return user;
         } else {
@@ -325,6 +372,32 @@ public class AuthResource {
         }
     }
 
+    @POST
+    @Timed
+    @Path("/reset")
+    public Token restoreContext(@Context SecurityContext securityContext,
+                                @HeaderParam("Authorization") String authorization) {
+        Token token = tokenService.validateToken(authorization);
+        User loggedInUser = userService.getUserById(token.getUserId());
+        Token restoredToken = tokenService.restoreContextSwitch(authorization);
+        restoredToken.setScope(Joiner.on(" ").join(loggedInUser.getRoles()) + " " + Joiner.on(" ").join(loggedInUser.getEntitlements()));
+        return restoredToken;
+    }
+
+    private User getLoggedInPrincipal(String sudoInttraCompanyId, Token token) {
+        User user = userService.getUserById(token.getUserId());
+        if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
+                && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
+            List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
+            if (entitlementList != null && entitlementList.size() > 0) {
+                user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
+                user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+            }
+        }
+        return user;
+    }
+
     private Token performUserCompanySwitch(@HeaderParam("Authorization") String authorization, ContextSwitchRequest contextSwitchRequest, User loggedInUser, Set<String> entitlements) {
         if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
@@ -358,18 +431,6 @@ public class AuthResource {
         return loggedInUser;
     }
 
-    @POST
-    @Timed
-    @Path("/reset")
-    public Token restoreContext(@Context SecurityContext securityContext,
-                                @HeaderParam("Authorization") String authorization) {
-        Token token = tokenService.validateToken(authorization);
-        User loggedInUser = userService.getUserById(token.getUserId());
-        Token restoredToken = tokenService.restoreContextSwitch(authorization);
-        restoredToken.setScope(Joiner.on(" ").join(loggedInUser.getRoles()) + " " + Joiner.on(" ").join(loggedInUser.getEntitlements()));
-        return restoredToken;
-    }
-
     private Token switchToken(String authorization,
                               ContextSwitchRequest contextSwitchRequest,
                               Set<String> entitlements,
@@ -393,6 +454,11 @@ public class AuthResource {
 
     private Token generateTokenForUser(User inttraUser, String grantType) {
         String scope = Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements());
+
+        if (grantType.equals(AUTHORIZATION_CODE)) {
+            scope = "Network";
+        }
+
         Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser), scope);
 
         if (inttraUser.isLegacyUser()) {
@@ -457,14 +523,6 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
         return userJson;
-    }
-
-    private void checkRoles(Token token, InttraPrincipal inttraPrincipal) {
-        if (inttraPrincipal != null && inttraPrincipal.getRoles() != null && inttraPrincipal.getRoles().size() > 0) {
-            token.setScope(Joiner.on(" ").join(inttraPrincipal.getRoles()));
-        } else {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
     }
 
 }

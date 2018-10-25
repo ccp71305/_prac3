@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.request.validation;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -46,9 +47,13 @@ public class EquipmentValidations {
     private static final String ERROR_215235 = "215235";
     private static final String ERROR_200616 = "200616";
     private static final String ERROR_215184 = "215184";
+    private static final String ERROR_215332 = "215332";
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
+
+    private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
+    private static final String REEFER_TEMP_REGEX2 = "^(-{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
 
     private static final Set<String> validHaulagePartyRoleSet =
             new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp.toString(),
@@ -87,6 +92,7 @@ public class EquipmentValidations {
                     activeReeferFlagsWithoutTemperature(equipment, errors);
                     reeferContainerWithTempAndNar(equipment,errors);
                     reeferSettingDecimalCheck(equipment,errors);
+                    reeferTemperatureFormatCheck(equipment, errors);
                 }else {
                     nonControlledContainerWithTempOrNar(equipment, errors);
                 }
@@ -242,6 +248,18 @@ public class EquipmentValidations {
     private void reeferContainerWithTempAndNar(Equipment equipment, List<ValidationError> errors){
         if(equipment.getTemperature() != null && equipment.isNonActiveReefer()){
             errors.add(ValidationError.builder(messages, ERROR_200616).identifierValue(equipment.getEquipmentSizeCode().getSizeCodeValue()).build());
+        }
+    }
+
+    //215332: The format of the container temperature setting is invalid.
+    private void reeferTemperatureFormatCheck(Equipment equipment, List<ValidationError> errors) {
+        if(equipment.getTemperature() != null) {
+            String temperatureValue = equipment.getTemperature().getValue();
+            if(!Strings.isNullOrEmpty(temperatureValue)) {
+                if(!(temperatureValue.matches(REEFER_TEMP_REGEX1) || temperatureValue.matches(REEFER_TEMP_REGEX2))) {
+                    errors.add(ValidationError.builder(messages, ERROR_215332).build());
+                }
+            }
         }
     }
 

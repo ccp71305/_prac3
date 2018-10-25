@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.application.parsing;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReader;
+import com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReaderFactory;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateToCanonicalRateMapper;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
@@ -30,14 +31,14 @@ public class MaerskBatchJob implements BatchJob {
         spy.obtainDebugData("File download: " + fileStorageItem);
         String content = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
 
-        try (CsvReader csvReader = new CsvReader(content)) {
+        try (CsvReader csvReader = new CsvReaderFactory().createFrom(content)) {
             while (csvReader.hasNext()) {
                 UnresolvedRate unresolvedRate = csvReader.next();
                 Result<CanonicalRate> canonicalRateOrError = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);
                 if (canonicalRateOrError.isSuccess()) {
                     postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem);
                 } else {
-                    spy.obtainErrorData("Error during mapping to canonical rate. " + canonicalRateOrError.getErrorsJoined());
+                    spy.obtainErrorData("Error during mapping to canonical rate. " + canonicalRateOrError.getErrorString());
                 }
             }
         } catch (Exception ex) {

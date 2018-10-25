@@ -78,6 +78,7 @@ class RateExactOverlapUpdateBBTest {
                     "countryName": "UNITED STATES",
                     "countryCode":"US"
                   },
+                  "contractNumber":"12345",
                   "effectiveFrom": "2018-09-01",
                   "effectiveUntil": "2018-09-30",
                   "containerType": "22G0",
