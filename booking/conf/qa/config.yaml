@@ -43,7 +43,7 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
-    clientSecret: UltraSecretKey #${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
   - name: network-participant
     uri: https://api-beta.inttra.com
   - name: network-participants
