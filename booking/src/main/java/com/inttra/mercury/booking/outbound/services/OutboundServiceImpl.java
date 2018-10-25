@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -394,14 +395,20 @@ public class OutboundServiceImpl implements OutboundService {
                     }
                 }
             }
-            
+
             //ShipmentId is present on outbound to Shippers.
             if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
                 BookingRequestContract requestAmend = booking.getLatestCustomerContract();
-                ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
-                BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
-                message.addReference(shipmentId);
-            }
+
+                if (copyOfContract.getBookingStateValue().isActive()) {
+                    ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
+                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
+                    message.addReference(shipmentId);
+                } else {
+                    DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
+                    message.setShipmentId(requestAmend.getShipmentId());
+                }
+            } 
         }
     }
     
