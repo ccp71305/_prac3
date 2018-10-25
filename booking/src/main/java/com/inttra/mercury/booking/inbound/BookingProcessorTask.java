@@ -28,14 +28,13 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -44,7 +43,12 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.inject.Named;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -53,14 +57,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
-
-import javax.inject.Named;
-import javax.validation.constraints.NotNull;
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.apache.commons.lang3.StringUtils;
-
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
@@ -108,14 +104,23 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
+//    boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
+//        if (carrierRequest.getInttraReference() == null) {
+//            return true;
+//        }
+//        else if (carrierRequest.getInttraReference().length() < 14) {
+//            // exit for legacy bookings
+//        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+//        	return false;
+//        }
+//        return true;
+//    }
+
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
-        if (carrierRequest.getInttraReference() == null) {
-            return true;
-        }
-        else if (carrierRequest.getInttraReference().length() < 14) {
+        if (carrierRequest.getInttraReference() == null || carrierRequest.getInttraReference().length() < 14) {
             // exit for legacy bookings
-        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
-        	return false;
+            log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+            return false;
         }
         return true;
     }
