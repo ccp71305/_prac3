@@ -79,6 +79,14 @@ public class DeclineReplaceMessage implements Contract {
     @JsonProperty
     private Split splitDetails;
 
+    /**
+     * Hack to send shipment ID outbound in Decline Replace messages
+     * Should not be part of incoming contract as carrier will never send. 
+     */
+    @DynamoDBIgnore
+    @JsonProperty
+    private String shipmentId;
+
   @JsonIgnore
   @DynamoDBIgnore
   private TransactionParty getSingleParty(PartyRole partyRole) {

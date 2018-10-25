@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.Map;
@@ -19,6 +20,7 @@ import java.util.Optional;
  * can be generalized in future if needed.
  * 
  */
+@Slf4j
 public class CustomizationHandler {
     
     static final String DEFAULT = "DEFAULT";
@@ -56,15 +58,19 @@ public class CustomizationHandler {
                               EnrichedAttributes attributes,
                               MetaData metaData) {
         Map<String, String> regionMappings = regionCustomizations.get(subscriptTargetInttraCompanyId);
-
+        log.info("Checking Region File Name Customization for: " + subscriptTargetInttraCompanyId);
         if (regionMappings != null) {
+            log.info("Mapping found for " + subscriptTargetInttraCompanyId);
             String region = attributes.getTransactionLocationInfoList()
                     .stream()
                     .filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
                     .findFirst()
                     .map(loc -> regionMappings.get(loc.getGeography().getCountryCode()))
                     .orElse(regionMappings.get(DEFAULT));
+            log.info("Region: " + region);
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_REGION, region);
+        } else {
+            log.info("No Mappings found for: " + subscriptTargetInttraCompanyId);
         }
     }
 
