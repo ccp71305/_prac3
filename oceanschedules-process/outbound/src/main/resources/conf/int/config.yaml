@@ -7,10 +7,10 @@ s3Config:
   s3TransformerBucket: inttra-int-workspace
 
 sparkConfig:
-  executorInstances: 1
+  executorInstances: 3
   executorCores: 5
-  executorMemory: 10g
-  driverMaxResultSize: 15g
+  executorMemory: 19g
+  driverMaxResultSize: 55g
   dynamicAllocation: false
 
 

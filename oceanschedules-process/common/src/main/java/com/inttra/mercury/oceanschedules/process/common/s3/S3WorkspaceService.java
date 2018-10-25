@@ -9,19 +9,25 @@ import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
+import com.amazonaws.services.s3.transfer.TransferManager;
+import com.amazonaws.services.s3.transfer.TransferManagerBuilder;
+import com.amazonaws.services.s3.transfer.Upload;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -47,7 +53,7 @@ public class S3WorkspaceService implements WorkspaceService {
     @Override
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void copyObject(String sourceBucket, String sourceFileName,
-            String targetBucket, String targetFileName) {
+                           String targetBucket, String targetFileName) {
         try {
             s3Client.copyObject(sourceBucket, sourceFileName,
                     targetBucket,
@@ -87,6 +93,28 @@ public class S3WorkspaceService implements WorkspaceService {
         return putObjectResult;
     }
 
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
+    public void multiPartUpload(String bucket, String fileName, File file) {
+        TransferManager transferManager = TransferManagerBuilder.
+                standard().
+                withS3Client(s3Client).
+                withMultipartUploadThreshold((long) 5 * 1024 * 1025).
+                withMinimumUploadPartSize((long) 5 * 1024 * 1025).
+                withExecutorFactory(() -> Executors.newFixedThreadPool(5)).
+                build();
+        Upload upload = transferManager.upload(bucket, fileName, file);
+        try {
+            upload.waitForCompletion();
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName), e);
+            }
+            throw e;
+        } catch (InterruptedException e) {
+            throw new RuntimeException(String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName), e);
+        }
+    }
+
     /**
      * Get content of the file in a bucket
      *
@@ -120,7 +148,7 @@ public class S3WorkspaceService implements WorkspaceService {
     /**
      * Delete object from S3 bucket
      *
-     * @param bucket S3 bucket name
+     * @param bucket   S3 bucket name
      * @param fileName S3 object name
      */
     @Override
@@ -139,8 +167,8 @@ public class S3WorkspaceService implements WorkspaceService {
     /**
      * Get an S3 Object Listing for given bucket and "folder" (S3 prefix)
      *
-     * @param bucket Source bucket
-     * @param folder S3 prefix name
+     * @param bucket        Source bucket
+     * @param folder        S3 prefix name
      * @param pathDelimiter If provided, limits results to common prefixes
      */
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
@@ -249,7 +277,7 @@ public class S3WorkspaceService implements WorkspaceService {
     /**
      * Create and initialze an S3 multipart upload process
      *
-     * @param destinationBucket - Bucket where the object is to be saced
+     * @param destinationBucket     - Bucket where the object is to be saced
      * @param destinationObjectName - Name of objected to be saved
      * @return MultiPartUploader - Object for managing the upload process (upload, complete, abort)
      */
