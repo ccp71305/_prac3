@@ -34,6 +34,10 @@ import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.storage.StorageLevel;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -375,4 +379,15 @@ public class SparkUtilTest {
         assertEquals(javaRDD, actualJavaRDD);
     }
 
+    @Test
+    public void testGetRandomWaitTimeInSeconds() {
+        SparkUtil sparkUtil = new SparkUtil();
+        String actualResult = Deencapsulation.invoke(sparkUtil,
+                "getRandomWaitTimeInSeconds");
+        int minSeconds = Deencapsulation.getField(sparkUtil, "minESWriteRetryTime");
+        int maxSeconds = Deencapsulation.getField(sparkUtil, "maxESWriteRetryTime");
+        int seconds = Integer.valueOf(actualResult.replace("s",""));
+        assertTrue(seconds >= minSeconds);
+        assertTrue(seconds <= maxSeconds);
+    }
 }

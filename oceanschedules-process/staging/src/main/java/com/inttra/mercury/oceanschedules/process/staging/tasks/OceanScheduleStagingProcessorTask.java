@@ -69,38 +69,34 @@ public class OceanScheduleStagingProcessorTask {
 
     public void process(List<Message> messages) {
         for (Message sqsMessage : messages) {
+            log.info("Processing SQS Message: {}", sqsMessage);
             String scac = null;
             MetaData metaData = null;
-            MetaData initialMetaData = null;
             Event startRunEvent = null;
             boolean result = false;
             boolean workflowResult = true;
             Map<String, String> projections;
             try {
                 String runId = UUID.randomUUID().toString();
-                String rootWorkflowId = UUID.randomUUID().toString();
-                MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
                 metaData = getMetaData(sqsMessage);
+                String rootWorkflowId = getRootWorkflowId(metaData);
                 projections = metaData.getProjections();
                 if (projections == null) {
                     log.error("No Projections found in Metadata");
                     throw new IllegalArgumentException("No Projections found in Metadata");
                 }
                 projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
-                String messageId = getMessageId(metaData);
-                scac = getScac(projections, messageId);
+                scac = getScac(projections, rootWorkflowId);
                 String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
                 MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
-                log.info("Processing Message: {}", metaData.toString());
                 if (canProcess(scac)) {
-                    initialMetaData = buildInitialMetaData(rootWorkflowId, projections);
-                    publishStartWorkflowEvent(initialMetaData, sqsMessage, workflowResult);
-                    startRunEvent = publishStartRunEvent(initialMetaData, sqsMessage, runId);
+                    publishStartWorkflowEvent(metaData, sqsMessage, workflowResult);
+                    startRunEvent = publishStartRunEvent(metaData, sqsMessage, runId);
                     log.info("Published Start Event");
                     stagedPortPairProcessor.process(scac, processDate);
                     deltaProcessor.process(scac, processDate);
-                    sendOsLoaderMessage(scac, initialMetaData);
-                    sendOsOutboundMessage(scac, initialMetaData);
+                    sendOsLoaderMessage(scac, metaData);
+                    sendOsOutboundMessage(scac, metaData);
                 } else {
                     log.info("Another process is already processing SCAC Code {}. Ignoring this SQS message", scac);
                 }
@@ -110,7 +106,7 @@ public class OceanScheduleStagingProcessorTask {
                 exceptionEventHandler.handle(new ExceptionEvent(sqsMessage, ex.getMessage()));
             } finally {
                 if (metaData != null && startRunEvent != null) {
-                    publishCloseRunEvent(initialMetaData, sqsMessage, startRunEvent, result, scac);
+                    publishCloseRunEvent(metaData, sqsMessage, startRunEvent, result, scac);
                     log.info("Published Close Event");
                 }
                 MDC.put(MDC_TAG.ID.getValue(), "");
@@ -138,10 +134,10 @@ public class OceanScheduleStagingProcessorTask {
         return messageId;
     }
 
-    private String getScac(Map<String, String> projections, String messageId) {
+    private String getScac(Map<String, String> projections, String rootWorkflowId) {
         String scac = projections.get(SCAC);
         if (Strings.isNullOrEmpty(scac)) {
-            throw new IllegalArgumentException("SCAC code is missing from meta data for message " + messageId);
+            throw new IllegalArgumentException("SCAC code is missing from meta data for root workflow id " + rootWorkflowId);
         }
         return scac;
     }
@@ -222,5 +218,13 @@ public class OceanScheduleStagingProcessorTask {
     private boolean canProcess(String scac) {
         String messageKey = buildMessageKey(scac);
         return messageRegisterService.blockMessage(messageKey);
+    }
+
+    private String getRootWorkflowId(MetaData metaData) {
+        String rootWorkFlowId = metaData.getRootWorkflowId();
+        if (Strings.isNullOrEmpty(rootWorkFlowId)) {
+            throw new NullPointerException("Root Work Flow Id was not provided");
+        }
+        return rootWorkFlowId;
     }
 }
