@@ -28,7 +28,7 @@ public interface UserProfilePreferencesMapper {
     @Update("UPDATE `UserProfilePreferences` SET `userInfoPreference` = #{userInfoPreference}, " +
             "`companyInfoPreference` = #{companyInfoPreference}," +
             "`inttraEntitlementPreference` = #{inttraEntitlementPreference}," +
-            "`lastModifiedDate` = #{lastModifiedDate}, `createdDate` = #{createdDate} " +
+            "`lastModifiedDate` = #{lastModifiedDate} " +
             "WHERE `userId` = #{userId}")
     void update(UserProfilePreference preference);
 }

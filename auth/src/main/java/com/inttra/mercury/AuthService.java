@@ -3,6 +3,7 @@ package com.inttra.mercury;
 import com.inttra.mercury.auth.config.DynamoTableCommand;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
+import com.inttra.mercury.auth.resources.AuthConnectResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
@@ -55,7 +56,8 @@ public class AuthService {
                 AuthResource.class,
                 LegalAgreementResource.class,
                 UserProfilePreferenceResource.class,
-                MenuResource.class));
+                MenuResource.class,
+                AuthConnectResource.class));
 
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)

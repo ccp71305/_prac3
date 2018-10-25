@@ -44,21 +44,7 @@ public class UserProfilePreferenceResource {
     public UserProfilePreference getPreference(@Context SecurityContext securityContext){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         int userId = Integer.parseInt(loggedInUser.getId());
-        UserProfilePreference preference = sharedLoginPreferenceService.select(userId);
-        if (null==preference){
-            DateTime dt = new DateTime(DateTimeZone.UTC);
-            preference = UserProfilePreference.builder().
-                    userId(Integer.parseInt(loggedInUser.getId())).
-                    companyInfoPreference(false).
-                    inttraEntitlementPreference(false).
-                    userInfoPreference(false).
-                    createdDate(dt.toDate()).
-                    lastModifiedDate(dt.toDate()).build();
-            sharedLoginPreferenceService.create(preference);
-            log.info("successfully added shared login preferences for userid" + loggedInUser.getId());
-
-        }
-        return preference;
+        return sharedLoginPreferenceService.getUserProfilePreference(userId);
     }
 
     @POST
@@ -90,13 +76,13 @@ public class UserProfilePreferenceResource {
         UserProfilePreference preferenceOld = sharedLoginPreferenceService.select(userId);
         if (null==preferenceOld)
             throw new WebApplicationException(Response.Status.FORBIDDEN);
-                else {
-                    preference.setUserId(userId);
-                    DateTime dt = new DateTime(DateTimeZone.UTC);
-                    preference.setLastModifiedDate(dt.toDate());
-                    sharedLoginPreferenceService.update(preference);
-                    log.info("successfully updated shared login preferences for userid" + loggedInUser.getId());
-                    return preference;
-                }
+        else {
+            preference.setUserId(userId);
+            DateTime dt = new DateTime(DateTimeZone.UTC);
+            preference.setLastModifiedDate(dt.toDate());
+            sharedLoginPreferenceService.update(preference);
+            log.info("successfully updated shared login preferences for userid" + loggedInUser.getId());
+            return preference;
+        }
     }
 }
