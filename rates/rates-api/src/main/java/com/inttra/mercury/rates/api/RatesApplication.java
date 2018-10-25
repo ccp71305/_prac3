@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.api.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesBootstrapModule;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRateModule;
+import com.inttra.mercury.rates.api.resources.AddonSearchResource;
 import com.inttra.mercury.rates.api.resources.FxRatesResource;
 import com.inttra.mercury.rates.api.resources.RateSearchResource;
 import com.inttra.mercury.rates.api.resources.RatesFileIngestionResource;
@@ -106,6 +107,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         resourceList.add(RatesXmlIngestionResource.class);
         resourceList.add(FxRatesResource.class);
         resourceList.add(RateSearchResource.class);
+        resourceList.add(AddonSearchResource.class);
         resourceList.add(StaticSwaggerResource.class);
         return resourceList;
     }

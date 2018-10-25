@@ -14,8 +14,9 @@ public class InclusionCompanyLookupTest {
 
     @Before
     public void setUp() {
-        CompanyNameToIdConfig config = new CompanyNameToIdConfig();
-        config.setCompanyNameToId(ImmutableMap.of("jas", JAS_ID, "crane", CRANE_ID));
+        CompanyNameToIdConfig config = CompanyNameToIdConfig.builder()
+                .companyNameToId(ImmutableMap.of("jas", JAS_ID, "crane", CRANE_ID))
+                .build();
         companyToIdLookup = new InclusionCompanyLookup(config);
     }
 

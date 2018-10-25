@@ -1,0 +1,96 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/BEZEE",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 211076,
+        "locationName": "Zeebrugge",
+        "subdivisionName": "Zeebrugge",
+        "countryId": 1863,
+        "countryName": "Belgium",
+        "unLocode": "BEZEE",
+        "identifiers": [
+          {
+            "id": 1184555,
+            "type": "UNLOCODE",
+            "value": "BEZEE",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:03:11",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:11",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 270424,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:03:11",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:11",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 270425,
+            "functionCode": "railTerminal",
+            "createdDateUtc": "2017-06-23 19:03:11",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:11",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 270426,
+            "functionCode": "roadTerminal",
+            "createdDateUtc": "2017-06-23 19:03:11",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:11",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 270427,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:03:11",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:11",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 270428,
+            "functionCode": "postExchangeOffice",
+            "createdDateUtc": "2017-06-23 19:03:11",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:11",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 402915,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

@@ -6,28 +6,23 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Condition;
-import com.inttra.mercury.booking.model.ConditionOperator;
-import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-
 import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest {
 	
@@ -99,7 +94,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	
 	@Test(groups = {"integration"})
 	public void testAmendWithHsCodeRequiredInvalid() throws Exception {
-		testAmendInvalid("hsCodeRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+		testAmendInvalid("hsCodeRequired", amend -> amend.calcPackageDetails().forEach(x -> x.setGoodsClassificationValue(null)));
 	}
 
 	@Test(groups = {"integration"})
@@ -109,7 +104,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	
 	@Test(groups = {"integration"})
 	public void testAmendWithCargoWeightRequiredInvalid() throws Exception {
-		testAmendInvalid("cargoWeightRequired", amend -> amend.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
+		testAmendInvalid("cargoWeightRequired", amend -> amend.calcPackageDetails().forEach(x -> x.getGoodsGrossWeight().setWeightValue(null)));
 	}
 
 	@SuppressWarnings("rawtypes")
@@ -204,12 +199,12 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	
 	@Test(groups = {"integration"})
 	public void testRequestWithCargoWeightRequired() throws Exception {
-		testRequestValidAndInvalid("cargoWeightRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().getGoodsGrossWeight().setWeightValue(null)));
+		testRequestValidAndInvalid("cargoWeightRequired", req -> req.calcPackageDetails().forEach(x -> x.getGoodsGrossWeight().setWeightValue(null)));
 	}		
 
 	@Test(groups = {"integration"})
 	public void testRequestWithHsCodeRequired() throws Exception {
-		testRequestValidAndInvalid("hsCodeRequired", req -> req.getCargoLines().forEach(x -> x.getOuterPackage().getPackageDetails().setGoodsClassificationValue(null)));
+		testRequestValidAndInvalid("hsCodeRequired", req -> req.calcPackageDetails().forEach(x -> x.setGoodsClassificationValue(null)));
 	}
 	
 	@Test(groups = {"integration"})

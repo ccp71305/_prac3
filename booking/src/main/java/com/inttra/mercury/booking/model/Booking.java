@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.model;
 
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -735,4 +736,23 @@ public class Booking {
 		}
 	}
 	
+	public BookingRequestContract getLatestCustomerContract() {
+
+		// get Latest Active Booking Details (Request, Amend)
+		List<BookingDetail> bookingDetailList = details.stream()
+				.filter(x -> !x.getState().isCarrierStatus() && x.getState().isActive()).collect(Collectors.toList());
+		return (BookingRequestContract)(bookingDetailList != null && !bookingDetailList.isEmpty() ?
+				bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
+	}
+
+	public ConfirmPendingMessage getLatestCarrierContract() {
+
+		// get Latest Active Booking Details (Pending, confirm)
+		List<BookingDetail> bookingDetailList = details.stream()
+				.filter(x -> x.getState().isCarrierStatus() && x.getState().isActive()).collect(Collectors.toList());
+		return (ConfirmPendingMessage)(bookingDetailList != null && !bookingDetailList.isEmpty() ?
+				bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
+	}
+
+
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
 import com.inttra.mercury.rates.batch.infrastructure.utils.PeekableScanner;
+import com.inttra.mercury.rates.commons.domain.validation.Result;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.Closeable;
@@ -9,44 +10,43 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Queue;
 
 public class CsvReader implements Closeable, Iterator<UnresolvedRate> {
-    private final PeekableScanner scanner;
-    private final CsvRecordFactory csvRecordFactory;
-    private final CsvHeaderFactory csvHeaderFactory = new CsvHeaderFactory();
     private final Queue<UnresolvedRate> unresolvedRatesQueue = new LinkedList<>();
     private final CsvRecordToUnresolvedRateMapper mapper = new CsvRecordToUnresolvedRateMapper();
 
-    public CsvReader(String csvSource) {
-        Objects.requireNonNull(csvSource, "csvSource");
+    private final PeekableScanner scanner;
+    private final CsvRecordFactory csvRecordFactory;
 
-        this.scanner = new PeekableScanner(csvSource);
-        CsvHeader csvHeader = parseHeader();
+    CsvReader(CsvHeader csvHeader, PeekableScanner scanner) {
+        Objects.requireNonNull(csvHeader, "csvHeader");
+        Objects.requireNonNull(scanner, "scanner");
+
+        this.scanner = scanner;
         this.csvRecordFactory = new CsvRecordFactory(csvHeader);
-    }
-
-    private CsvHeader parseHeader() {
-        if (!scanner.hasNextLine()) {
-            throw new RuntimeException("The csv file is empty");
-        }
-        String header = scanner.nextLine();
-        return csvHeaderFactory.fromString(header);
     }
 
     private List<UnresolvedRate> readNextBatchOfRates() {
         List<CsvRecord> csvRecords = new ArrayList<>();
 
         while (scanner.hasNextLine()) {
-            String record = scanner.peekLine();
-            if (StringUtils.isBlank(record)) {
+            String rawRecord = scanner.peekLine();
+            if (StringUtils.isBlank(rawRecord)) {
                 scanner.nextLine();
                 continue;
             }
 
-            CsvRecord csvRecord = csvRecordFactory.fromString(record);
+            Result<CsvRecord> csvRecordOrError = csvRecordFactory.fromString(rawRecord);
+            if (csvRecordOrError.isFailure()) {
+                throw new RuntimeException("Cannot parse CSV file due to not being able to parse to CSVRecord: "
+                        + csvRecordOrError.getErrorString());
+            }
+            CsvRecord csvRecord = csvRecordOrError.get();
 
-            if (!isPreviousCsvRecordKeyEqualTo(csvRecords, csvRecord)) {
+            Optional<CsvRecord> lastEntryOrEmpty = lastEntryOf(csvRecords);
+            if (lastEntryOrEmpty.isPresent() && haveDifferentKeys(lastEntryOrEmpty.get(), csvRecord)) {
                 break;
             }
 
@@ -57,12 +57,15 @@ public class CsvReader implements Closeable, Iterator<UnresolvedRate> {
         return mapper.map(csvRecords);
     }
 
-    private boolean isPreviousCsvRecordKeyEqualTo(List<CsvRecord> csvRecords, CsvRecord csvRecord) {
+    private Optional<CsvRecord> lastEntryOf(List<CsvRecord> csvRecords) {
         if (csvRecords.isEmpty()) {
-            return true;
+            return Optional.empty();
         }
-        CsvRecord lastCsvRecord = csvRecords.get(csvRecords.size() - 1);
-        return Objects.equals(lastCsvRecord.getKey(), csvRecord.getKey());
+        return Optional.of(csvRecords.get(csvRecords.size() - 1));
+    }
+
+    private boolean haveDifferentKeys(CsvRecord csvRecord1, CsvRecord csvRecord2) {
+        return !Objects.equals(csvRecord1.getKey(), csvRecord2.getKey());
     }
 
     @Override

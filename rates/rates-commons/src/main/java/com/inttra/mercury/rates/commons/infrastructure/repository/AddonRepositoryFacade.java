@@ -49,6 +49,6 @@ public class AddonRepositoryFacade implements AddonRepository {
 
     @Override
     public List<CanonicalAddon> findUnexpired(String originUnloc, String destinationUnloc, LocalDate sinceDate) {
-        return unexpiredAddonFinder.findUnexpiredRates(originUnloc, destinationUnloc, sinceDate);
+        return unexpiredAddonFinder.findUnexpiredAddons(originUnloc, destinationUnloc, sinceDate);
     }
 }

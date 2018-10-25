@@ -247,6 +247,13 @@ OUTER PACK 2 DETAILS:
       Number of Packages:  1
       Cargo Weight (Excluding Tare):  805.6892868031791 Pounds
       Gross Volume:  470.3454 CubicMeters
+CARRIER CARGO SUMMARY
+_1qi8MEX
+_azeTSn2
+
+CARRIER HAZARDOUS SUMMARY
+_E8rzi9bP
+_DdmYUu
 
 --------------------------------------------------
 6. CONTAINER DETAILS:
@@ -413,7 +420,7 @@ Container Number:  HLCU1234568 (Actual)
          Phone Number:  _QWkPqcQ, _DEL2zA7d
          Fax Number:  _kSz8hAcx5, _IxcKXrg
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-26 00:00
 
    --------------------------------------------------
@@ -447,7 +454,7 @@ Container Number:  HLCU1234568 (Actual)
          Phone Number:  _mAg01G, _vcZnCCzJ
          Fax Number:  _8sIgl7, _yjRap
 
-      ESTIMATED DOOR DELIVERY DATE
+      ESTIMATED DELIVERY DATE
          2018-01-26 00:00
 
 --------------------------------------------------

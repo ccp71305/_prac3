@@ -26,10 +26,10 @@ public interface PTUIUserMapper {
     @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
     List<PTUIUserDetails> getUserDetailsByLogin(String loginName);
 
-    @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, " +
+    @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, np.Id as networkParticipantId, " +
             "LU.FIRST_NAME firstName, LU.SURNAME as surname, LU.PRIMARY_PHONE as primaryPhone, LU.EMAIL_ADDRESS as emailAddress, " +
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, " +
-            "LU.COMPANY_ID as inttraCompanyId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration " +
+            "LU.COMPANY_ID as inttraCompanyId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration, LU.PREFERRED_LANGUAGE as preferredLanguage " +
             "FROM Network.LEGACY_USERS LU JOIN NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID and np.status = 'Active' " +
             "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
     List<PTUIUserDetails> getUserForLogin(String loginName);
@@ -103,5 +103,9 @@ public interface PTUIUserMapper {
     @Update("UPDATE Network.LEGACY_USERS " +
             "SET NEW_USER_ID = null where USER_ID=#{legacyUserId}")
     void unlinkUser(Integer legacyUserId);
+
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET PREFERRED_LANGUAGE = #{preferredLanguage} where USER_ID=#{userId}")
+    void setPreferredLanguage(User user);
 }
 

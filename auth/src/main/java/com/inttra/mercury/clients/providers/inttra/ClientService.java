@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 @SuppressWarnings("Duplicates")
 public class ClientService {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
+    private static final String AUTHORIZATION_CODE = "authorization_code";
     public static final String SESSION_KEY = "session_key";
     public static final String PASSWORD = "password";
 
@@ -49,7 +50,7 @@ public class ClientService {
 
         if (null == client) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        } else if ((grantType.equals(CLIENT_CREDENTIALS))
+        } else if (((grantType.equals(CLIENT_CREDENTIALS) || grantType.equals(AUTHORIZATION_CODE)))
               && (!Strings.isNullOrEmpty(client.getClientSecret()))
               && (!isPasswordValid(clientSecret, client))) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);

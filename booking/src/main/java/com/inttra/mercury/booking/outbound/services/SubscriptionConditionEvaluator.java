@@ -7,8 +7,6 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
-import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -24,6 +22,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
 import com.inttra.mercury.booking.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
@@ -66,11 +65,15 @@ public class SubscriptionConditionEvaluator {
         for (Subscription subscription : subscriptionList ) {
             if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
                 if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-                    // check for Contextcode.
-                    boolean contextStatus = subscription.getConditions().stream().filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE))
-                        .map(condition -> condition.evaluateCondition(conditionValueMap)).findFirst().orElse(false);
-                    log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
 
+                    // check for Contextcode.
+                    Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
+                         .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
+
+                    // if Context Code is missing. move to next condition set.
+                    boolean contextStatus = contextCodeCondition.isPresent() ?
+                        contextCodeCondition.map(con -> con.evaluateCondition(conditionValueMap)).orElse(false) : true;
+                    log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
                     boolean subscriptionStatus = false;
                     if(contextStatus) {
                         List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
@@ -158,42 +161,70 @@ public class SubscriptionConditionEvaluator {
     }
 
     private Geography getPlaceOfReceipt(Booking booking) {
-        return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.PlaceOfReceipt);
+        try {
+            return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.PlaceOfReceipt);
+        }
+        catch (Exception ex) {
+            // do not break the flow if there is issues with fetching the values
+            log.error("Exception while fetching PlaceOfReceipt: ", ex);
+            return null;
+        }
     }
 
     private Geography getBookingOffice(Booking booking) {
-        return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
+        try {
+                return getTransactionLocation(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND), LocationType.BookingOffice);
+            }
+        catch (Exception ex) {
+            log.error("Exception while fetching BookingOffice: ", ex);
+            // do not break the flow if there is issues with fetching the values
+            return null;
+        }
     }
 
     private Geography getPortOfLoad(Booking booking) {
-        BookingState bookingState =  booking.calcState();
-        switch (bookingState) {
-            case REQUEST:
-            case AMEND:
-            case PENDING:
-            case CONFIRM:
-                return getLocationFromTransportLegs(booking, Arrays.asList(bookingState));
+        try {
+            BookingState bookingState =  booking.calcState();
+            switch (bookingState) {
+                case REQUEST:
+                case AMEND:
+                case PENDING:
+                case CONFIRM:
+                    return getLocationFromTransportLegs(booking, Arrays.asList(bookingState));
 
-            case CANCEL:
-            case REPLACE:
-            case DECLINE:
-                return getLocationFromTransportLegs(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND));
+                case CANCEL:
+                case REPLACE:
+                case DECLINE:
+                    return getLocationFromTransportLegs(booking, Arrays.asList(BookingState.REQUEST, BookingState.AMEND));
 
-            default:
-                return null;
+                default:
+                    return null;
+            }
+        }
+        catch (Exception ex) {
+            log.error("Exception while fetching PortOfLoad: ", ex);
+            // do not break the flow if there is issues with fetching the values
+            return null;
         }
     }
 
     private Geography getBookersLocation(Booking booking) {
-        NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-        if(networkParticipant != null && networkParticipant.getAddress() != null) {
-             String geoLocationId = networkParticipant.getAddress().stream()
-                 .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
-             if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                 return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
-             }
+        try {
+            NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
+            if(networkParticipant != null && networkParticipant.getAddress() != null) {
+                 String geoLocationId = networkParticipant.getAddress().stream()
+                     .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
+                 if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
+                     return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
+                 }
+            }
+            return null;
         }
-        return null;
+        catch (Exception ex) {
+            log.error("Exception while fetching BookersLocation: ", ex);
+            // do not break the flow if there is issues with fetching the values
+            return null;
+        }
     }
 
     private Geography getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {

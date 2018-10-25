@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -34,20 +33,17 @@ public class CargoValidations {
     }
 
     public List<ValidationError> executeCargoValidations(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
-        List<CargoLine> cargoLineList = confirmPendingMessage.getCargoLines();
+        List<PackageDetails> packageDetails = confirmPendingMessage.calcPackageDetails();
         List<ValidationError> errors = new ArrayList<>();
 
-        if (cargoLineList != null) {
-            for (int i = 0; i < cargoLineList.size(); i++) {
-                if (cargoLineList.get(i).getOuterPackage() != null
-                        && cargoLineList.get(i).getOuterPackage().getPackageDetails() != null) {
-                    checkPackageType(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
-                    checkGrossWeight(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
-                    checkReferenceLength(cargoLineList.get(i).getOuterPackage().getPackageDetails(), errors);
-                    checkForCargoPackageCount(cargoLineList.get(i).getOuterPackage().getPackageDetails(), i, errors);
-                }
-            }
+        for (int i = 0; i < packageDetails.size(); i++) {
+            checkPackageType(packageDetails.get(i), i, errors);
+            checkGrossWeight(packageDetails.get(i), i, errors);
+            checkReferenceLength(packageDetails.get(i), errors);
+            checkForCargoPackageCount(packageDetails.get(i), i, errors);
         }
+
+
         return errors;
     }
 

@@ -42,6 +42,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                 .calculationType(asString(rate.getCalculationType()))
                 .commodityCategory(asString(commodityCategory == null ? null : commodityCategory.getCommodityCategoryKind()))
                 .transitTimeInDays(rate.getTransitTimeInDays())
+                .contractNumber(rate.getContractNumber())
                 .tradeLane(rate.getTradeLaneName())
                 .serviceName(rate.getServiceName())
                 .reeferDryUseIndicator(rate.isReeferDryUseIndicator())

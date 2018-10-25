@@ -6,13 +6,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
 public class AcidConcentration {
+
     private AcidConcentrationType type;
 
     private Double value;

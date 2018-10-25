@@ -65,6 +65,7 @@ class EvergreenRatesIngestionBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
+                        "contractNumber": "12345",
                         "effectiveFrom": "2018-01-01",
                         "effectiveUntil": "2018-12-31",
                         "containerType": "22G0",

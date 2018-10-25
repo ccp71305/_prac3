@@ -3,16 +3,14 @@ package com.inttra.mercury.booking.outbound.enrichment;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import java.util.Arrays;
-
 import org.junit.Assert;
 import org.testng.annotations.Test;
+
+import java.util.Arrays;
 
 public class PackageEnrichmentTest {
 
@@ -30,10 +28,7 @@ public class PackageEnrichmentTest {
           .typeValue(packageCodeTypeValue)
           .build();
 
-      contract.getCargoLines().add(CargoLine.builder()
-              .lineNumber(1)
-              .outerPackage(OuterPackage.builder().packageDetails(packageDetails).build())
-              .build());
+      contract.setPackageDetails(Arrays.asList(packageDetails));
 
       PackageType packageType = PackageType.builder()
           .description(TestSupport.genRandomString("DESC_"))
@@ -50,10 +45,9 @@ public class PackageEnrichmentTest {
       packageEnrichment.enrichCargoLineOuterPackage(contract,enrichedAttributes,PackageTypeCodeType.EDI);
 
       Assert.assertNotNull(contract);
-      Assert.assertNotNull(contract.getCargoLines());
-      Assert.assertNotNull(contract.getCargoLines().get(0));
+      Assert.assertNotNull(contract.calcPackageDetails());
 
-      PackageDetails enrichedPackageDetails = contract.getCargoLines().get(0).getOuterPackage().getPackageDetails();
+      PackageDetails enrichedPackageDetails = contract.calcPackageDetails().get(0);
       Assert.assertNotNull(enrichedPackageDetails);
       Assert.assertNotNull(enrichedPackageDetails.getTypeCode());
       Assert.assertNotNull(enrichedPackageDetails.getTypeValue());

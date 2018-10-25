@@ -55,6 +55,7 @@ class XmlRatesApiBBTest {
                     <countryName>UNITED STATES</countryName>
                     <countryCode>US</countryCode>
                 </destination>
+                <contractNumber>12345</contractNumber>
                 <effectiveFrom>2018-01-01</effectiveFrom>
                 <effectiveUntil>2018-12-31</effectiveUntil>
                 <containerType>22G0</containerType>

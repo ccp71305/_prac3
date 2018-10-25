@@ -3,14 +3,8 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.validation.DateValidations;
-import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.booking.validation.ValidationHelper;
-import com.inttra.mercury.booking.validation.ValidationPlan;
-import com.inttra.mercury.booking.validation.ValidationRule;
+import com.inttra.mercury.booking.validation.*;
 import org.junit.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -38,8 +32,8 @@ public class CargoValidationsTest {
   @Test
   public void testCheckForGrossWeight_ValidDecimal() {
       String weightValue = "123.123";
-      CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
-      bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
+      PackageDetails packageDetails = getPackageDetailsForWeightValidation(weightValue);
+      bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
       rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       Assert.assertNotNull(validationContext);
@@ -49,8 +43,8 @@ public class CargoValidationsTest {
     @Test
     public void testCheckForGrossWeight_ValidWholeNumber() {
         String weightValue = "12323";
-        CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
-        bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
+        PackageDetails packageDetails = getPackageDetailsForWeightValidation(weightValue);
+        bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
         Assert.assertNotNull(validationContext);
@@ -88,8 +82,8 @@ public class CargoValidationsTest {
     }
 
   private void checkForInvalidWeightFormat(String weightValue) {
-      CargoLine cargoLine = getCargoLineForWeightValidation(weightValue);
-      bookingRequestContract.setCargoLines(Arrays.asList(cargoLine));
+      PackageDetails packageDetails = getPackageDetailsForWeightValidation(weightValue);
+      bookingRequestContract.setPackageDetails(Arrays.asList(packageDetails));
       rules.add(cargoValidations::executeCargoValidations);
       new ValidationPlan(rules).execute(bookingRequestContract,validationContext);
       String errorText = String.format("Gross Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack", weightValue);
@@ -101,14 +95,10 @@ public class CargoValidationsTest {
 
   }
 
-  private CargoLine getCargoLineForWeightValidation(String weightValue) {
-      return CargoLine.builder()
-          .outerPackage(OuterPackage.builder()
-                  .packageDetails(PackageDetails.builder()
-                      .goodsGrossWeight(Weight.builder()
-                          .weightValue(weightValue).weightType(WeightType.KGM).build())
-                      .build())
-                  .build())
-          .build();
-  }
+    private PackageDetails getPackageDetailsForWeightValidation(String weightValue) {
+        return PackageDetails.builder()
+                .goodsGrossWeight(Weight.builder()
+                        .weightValue(weightValue).weightType(WeightType.KGM).build())
+                .build();
+    }
 }

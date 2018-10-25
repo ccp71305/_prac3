@@ -1,1 +1,712 @@
-{"bookingState":"REQUEST","senderID":null,"payloadID":null,"messageDate":{"dateValue":"201808201559","dateFormat":"CCYYMMDDHHMM"},"creationDate":{"dateValue":"201808201559","dateFormat":"CCYYMMDDHHMM"},"inttraReference":"7926730046026755","carrierReferenceNumber":null,"shipmentId":null,"transactionContact":{"name":"ROSE CONTAINER","contactType":"InformationContact","phones":["4545478454"],"faxes":[],"emails":["appianway@inttra.com"]},"contractVersion":null,"totalEquipmentCount":null,"totalPackageCount":null,"totalGrossWeight":null,"totalGrossVolume":null,"cargoHazardousIndicator":null,"cargoControlledEnvironmentIndicator":null,"cargoEnvironmentalPollutantIndicator":null,"cargoOutofGaugeIndicator":null,"moveType":"PortToPort","serviceType":null,"complianceDetails":{"filer":"Carrier","filerID":null},"generalComments":["Create"],"customerChangeSummary":[],"routingInstructions":[],"transactionLocations":[{"locationType":"PlaceOfReceipt","identifierType":"UNLOC","identifierValue":"USNYC","city":"New York","subdivision":"New York","country":{"countryCodeType":"ISO","countryCodeValue":"US","countryName":"UNITED STATES"},"locationSystemLiteral":null,"locationDates":[{"dateValue":"20180817","dateFormat":"CCYYMMDD","type":"EarliestDepartureDate"}],"locationResolvedAlias":null},{"locationType":"PlaceOfDelivery","identifierType":"UNLOC","identifierValue":"HKHKG","city":"Hong Kong","subdivision":null,"country":{"countryCodeType":"ISO","countryCodeValue":"HK","countryName":"HONG KONG"},"locationSystemLiteral":null,"locationDates":null,"locationResolvedAlias":null},{"locationType":"BookingOffice","identifierType":"UNLOC","identifierValue":"USPPY","city":"Parsippany","subdivision":"New Jersey","country":{"countryCodeType":"ISO","countryCodeValue":"US","countryName":"UNITED STATES"},"locationSystemLiteral":null,"locationDates":null,"locationResolvedAlias":null}],"references":[{"referenceType":"FreightTariffNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"Tarrif1"},{"referenceType":"ShipperReferenceNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"Ship1"},{"referenceType":"PurchaseOrderNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"Po1"},{"referenceType":"FreightForwarderRefNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"Ship2"},{"referenceType":"ContractPartyReferenceNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"CP1"},{"referenceType":"ConsigneeReferenceNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"CN1"},{"referenceType":"BillOfLadingNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"BOl1"},{"referenceType":"BillOfLadingNumber","dateFormat":null,"issueDate":null,"expiryDate":null,"referenceValue":"BOl2"}],"parties":[{"partyRole":"Booker","partyINTTRACompanyId":"819749","partyAlias":null,"partyName1":"ROSE CONTAINERLINE","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":"259 West 30th Street","unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":"NEW YORK","state":"NY","postalCode":"11223","country":{"countryCodeType":null,"countryCodeValue":null,"countryName":"UNITED STATES"}},"contacts":[{"name":"ROSE CONTAINER","contactType":"InformationContact","phones":["4545478454"],"faxes":[],"emails":["appianway@inttra.com"]}],"requestedDocuments":[],"charges":[{"chargeType":"OceanFreight","paymentTerm":"Prepaid","chargeLocation":{"locationType":"PlaceOfPayment","identifierType":"UNLOC","identifierValue":"USPPY","city":"Parsippany","subdivision":"New Jersey","country":{"countryCodeType":"ISO","countryCodeValue":"US","countryName":"UNITED STATES"},"locationSystemLiteral":null,"locationDates":null,"locationResolvedAlias":null}}],"partyResolvedAlias":"CMROSECLUSA","partyName":"ROSE CONTAINERLINE"},{"partyRole":"Carrier","partyINTTRACompanyId":"800541","partyAlias":"MSCU","partyName1":"MSC","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":null,"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":"MSCU","partyName":"MSC"},{"partyRole":"Shipper","partyINTTRACompanyId":"819749","partyAlias":null,"partyName1":"ROSE CONTAINERLINE","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":null,"unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":"NEW YORK","state":null,"postalCode":"11223","country":{"countryCodeType":null,"countryCodeValue":null,"countryName":"UNITED STATES"}},"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":"CMROSECLUSA","partyName":"ROSE CONTAINERLINE"},{"partyRole":"Forwarder","partyINTTRACompanyId":"819749","partyAlias":null,"partyName1":"ROSE CONTAINERLINE","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":null,"unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":"NEW YORK","state":null,"postalCode":"11223","country":{"countryCodeType":null,"countryCodeValue":null,"countryName":"UNITED STATES"}},"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":"CMROSECLUSA","partyName":"ROSE CONTAINERLINE"},{"partyRole":"Consignee","partyINTTRACompanyId":"819749","partyAlias":null,"partyName1":"ROSE CONTAINERLINE","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":null,"unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":"NEW YORK","state":null,"postalCode":"11223","country":{"countryCodeType":null,"countryCodeValue":null,"countryName":"UNITED STATES"}},"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":"CMROSECLUSA","partyName":"ROSE CONTAINERLINE"},{"partyRole":"ContractParty","partyINTTRACompanyId":"819749","partyAlias":null,"partyName1":"ROSE CONTAINERLINE","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":null,"unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":"NEW YORK","state":null,"postalCode":"11223","country":{"countryCodeType":null,"countryCodeValue":null,"countryName":"UNITED STATES"}},"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":"CMROSECLUSA","partyName":"ROSE CONTAINERLINE"},{"partyRole":"MainNotifyParty","partyINTTRACompanyId":null,"partyAlias":null,"partyName1":"Notify Party1","partyName2":"Line2","dunsNumber":null,"passThroughCode":null,"address":null,"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":null,"partyName":"Notify Party1Line2"},{"partyRole":"FirstAdditionalNotifyParty","partyINTTRACompanyId":null,"partyAlias":null,"partyName1":"Additional Party1","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":null,"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":null,"partyName":"Additional Party1"},{"partyRole":"SecondAdditionalNotifyParty","partyINTTRACompanyId":null,"partyAlias":null,"partyName1":"AdditionalPart","partyName2":"2","dunsNumber":null,"passThroughCode":null,"address":null,"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":null,"partyName":"AdditionalPart2"}],"transportLegs":[{"sequenceNumber":null,"stage":"MainCarriage","carrierScac":null,"mode":null,"means":null,"vesselName":"MAERSK LIRQUEN","lloydsCode":null,"vesselFlagCountry":null,"serviceName":null,"conveyanceNumber":"833W","startLocation":{"locationType":"PlaceOfLoad","identifierType":"UNLOC","identifierValue":"USNYC","city":"New York","subdivision":"New York","country":{"countryCodeType":"ISO","countryCodeValue":"US","countryName":"UNITED STATES"},"locationSystemLiteral":null,"locationDates":[{"dateValue":"20180817","dateFormat":"CCYYMMDD","type":"EstimatedDepartureDate"}],"locationResolvedAlias":null},"endLocation":{"locationType":"PlaceOfDischarge","identifierType":"UNLOC","identifierValue":"HKHKG","city":"Hong Kong","subdivision":null,"country":{"countryCodeType":"ISO","countryCodeValue":"HK","countryName":"HONG KONG"},"locationSystemLiteral":null,"locationDates":[{"dateValue":"20180930","dateFormat":"CCYYMMDD","type":"EstimatedArrivalDate"}],"locationResolvedAlias":null},"meansDescription":null}],"cargoLines":[{"lineNumber":1,"outerPackage":{"packageDetails":{"count":2,"typeCode":"EDI","typeValue":"AE","typeDescription":"Aerosol","goodsDescription":"Meat; of bovine animals, carcasses and half-carcasses, fresh or chilled","goodsClassificationType":"WCO","goodsClassificationValue":"020110","goodsGrossWeight":{"weightType":"KGM","weightValue":"222"},"goodsGrossVolume":{"volumeType":"MTQ","volumeValue":"232"},"goodsReferences":[],"marks":[],"outOfGaugeDetails":null,"splitGoodsDetailsList":[]}}},{"lineNumber":2,"outerPackage":{"packageDetails":{"count":null,"typeCode":null,"typeValue":null,"typeDescription":null,"goodsDescription":"Tungsten ores and concentrates","goodsClassificationType":"WCO","goodsClassificationValue":"261100","goodsGrossWeight":{"weightType":"LBR","weightValue":"1234"},"goodsGrossVolume":null,"goodsReferences":[],"marks":[],"outOfGaugeDetails":null,"splitGoodsDetailsList":[]}}}],"equipments":[{"count":2,"identifierIsActual":false,"identifierValue":null,"equipmentSizeCode":{"sizeCodeType":"ISO","sizeCodeValue":"22B0","sizeCodeDescription":"20 Dry Bulk (22B0)"},"supplierType":"CarrierSupplied","serviceType":"FCLFCL","fullIndicator":null,"netWeight":null,"netVolume":null,"references":[],"comments":[],"specialServices":null,"equipmentOutOfGaugeDetails":null,"haulage":{"arrangement":"MerchantMerchant","points":[{"haulageParty":{"partyRole":"EmptyPickUp","partyINTTRACompanyId":null,"partyAlias":null,"partyName1":"Haulge Tets name","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":"Haulage Address1","unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":null,"state":null,"postalCode":null,"country":null},"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":null,"partyName":"Haulge Tets name"},"dates":[]}]}},{"count":1,"identifierIsActual":false,"identifierValue":null,"equipmentSizeCode":{"sizeCodeType":"ISO","sizeCodeValue":"22U6","sizeCodeDescription":"20 Hard Top (22U6)"},"supplierType":"ShipperSupplied","serviceType":"FCLFCL","fullIndicator":null,"netWeight":null,"netVolume":null,"references":[],"comments":["container comments Shipper Owned"],"specialServices":null,"equipmentOutOfGaugeDetails":null,"haulage":{"arrangement":"MerchantMerchant","points":[{"haulageParty":{"partyRole":"EmptyPickUp","partyINTTRACompanyId":null,"partyAlias":null,"partyName1":"Haulge Tets name","partyName2":null,"dunsNumber":null,"passThroughCode":null,"address":{"unstructuredAddress01":"Haulage Address1","unstructuredAddress02":null,"unstructuredAddress03":null,"unstructuredAddress04":null,"street01":null,"street02":null,"city":null,"state":null,"postalCode":null,"country":null},"contacts":[],"requestedDocuments":[],"charges":[],"partyResolvedAlias":null,"partyName":"Haulge Tets name"},"dates":[]}]}}],"perContainerReleaseFlag":false,"notifyMe":false}
+{
+  "bookingState": "REQUEST",
+  "senderID": null,
+  "payloadID": null,
+  "messageDate": {
+    "dateValue": "201808201559",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "201808201559",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "inttraReference": "7926730046026755",
+  "carrierReferenceNumber": null,
+  "shipmentId": null,
+  "transactionContact": {
+    "name": "ROSE CONTAINER",
+    "contactType": "InformationContact",
+    "phones": [
+      "4545478454"
+    ],
+    "faxes": [],
+    "emails": [
+      "appianway@inttra.com"
+    ]
+  },
+  "contractVersion": null,
+  "totalEquipmentCount": null,
+  "totalPackageCount": null,
+  "totalGrossWeight": null,
+  "totalGrossVolume": null,
+  "cargoHazardousIndicator": null,
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": null,
+  "cargoOutofGaugeIndicator": null,
+  "moveType": "PortToPort",
+  "serviceType": null,
+  "complianceDetails": {
+    "filer": "Carrier",
+    "filerID": null
+  },
+  "generalComments": [
+    "Create"
+  ],
+  "customerChangeSummary": [],
+  "routingInstructions": [],
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "USNYC",
+      "city": "New York",
+      "subdivision": "New York",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "US",
+        "countryName": "UNITED STATES"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": [
+        {
+          "dateValue": "20180817",
+          "dateFormat": "CCYYMMDD",
+          "type": "EarliestDepartureDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "Hong Kong",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "HK",
+        "countryName": "HONG KONG"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "BookingOffice",
+      "identifierType": "UNLOC",
+      "identifierValue": "USPPY",
+      "city": "Parsippany",
+      "subdivision": "New Jersey",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "US",
+        "countryName": "UNITED STATES"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "FreightTariffNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "Tarrif1"
+    },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "Ship1"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "Po1"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "Ship2"
+    },
+    {
+      "referenceType": "ContractPartyReferenceNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "CP1"
+    },
+    {
+      "referenceType": "ConsigneeReferenceNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "CN1"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "BOl1"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "BOl2"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "819749",
+      "partyAlias": null,
+      "partyName1": "ROSE CONTAINERLINE",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "259 West 30th Street",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "NEW YORK",
+        "state": "NY",
+        "postalCode": "11223",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [
+        {
+          "name": "ROSE CONTAINER",
+          "contactType": "InformationContact",
+          "phones": [
+            "4545478454"
+          ],
+          "faxes": [],
+          "emails": [
+            "appianway@inttra.com"
+          ]
+        }
+      ],
+      "requestedDocuments": [],
+      "charges": [
+        {
+          "chargeType": "OceanFreight",
+          "paymentTerm": "Prepaid",
+          "chargeLocation": {
+            "locationType": "PlaceOfPayment",
+            "identifierType": "UNLOC",
+            "identifierValue": "USPPY",
+            "city": "Parsippany",
+            "subdivision": "New Jersey",
+            "country": {
+              "countryCodeType": "ISO",
+              "countryCodeValue": "US",
+              "countryName": "UNITED STATES"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+          }
+        }
+      ],
+      "partyResolvedAlias": "CMROSECLUSA",
+      "partyName": "ROSE CONTAINERLINE"
+    },
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "800541",
+      "partyAlias": "MSCU",
+      "partyName1": "MSC",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": "MSCU",
+      "partyName": "MSC"
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "819749",
+      "partyAlias": null,
+      "partyName1": "ROSE CONTAINERLINE",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": null,
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "NEW YORK",
+        "state": null,
+        "postalCode": "11223",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": "CMROSECLUSA",
+      "partyName": "ROSE CONTAINERLINE"
+    },
+    {
+      "partyRole": "Forwarder",
+      "partyINTTRACompanyId": "819749",
+      "partyAlias": null,
+      "partyName1": "ROSE CONTAINERLINE",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": null,
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "NEW YORK",
+        "state": null,
+        "postalCode": "11223",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": "CMROSECLUSA",
+      "partyName": "ROSE CONTAINERLINE"
+    },
+    {
+      "partyRole": "Consignee",
+      "partyINTTRACompanyId": "819749",
+      "partyAlias": null,
+      "partyName1": "ROSE CONTAINERLINE",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": null,
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "NEW YORK",
+        "state": null,
+        "postalCode": "11223",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": "CMROSECLUSA",
+      "partyName": "ROSE CONTAINERLINE"
+    },
+    {
+      "partyRole": "ContractParty",
+      "partyINTTRACompanyId": "819749",
+      "partyAlias": null,
+      "partyName1": "ROSE CONTAINERLINE",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": null,
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "NEW YORK",
+        "state": null,
+        "postalCode": "11223",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": "CMROSECLUSA",
+      "partyName": "ROSE CONTAINERLINE"
+    },
+    {
+      "partyRole": "MainNotifyParty",
+      "partyINTTRACompanyId": null,
+      "partyAlias": null,
+      "partyName1": "Notify Party1",
+      "partyName2": "Line2",
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null,
+      "partyName": "Notify Party1Line2"
+    },
+    {
+      "partyRole": "FirstAdditionalNotifyParty",
+      "partyINTTRACompanyId": null,
+      "partyAlias": null,
+      "partyName1": "Additional Party1",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null,
+      "partyName": "Additional Party1"
+    },
+    {
+      "partyRole": "SecondAdditionalNotifyParty",
+      "partyINTTRACompanyId": null,
+      "partyAlias": null,
+      "partyName1": "AdditionalPart",
+      "partyName2": "2",
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null,
+      "partyName": "AdditionalPart2"
+    }
+  ],
+  "transportLegs": [
+    {
+      "sequenceNumber": null,
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": "MAERSK LIRQUEN",
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": "833W",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "USNYC",
+        "city": "New York",
+        "subdivision": "New York",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "US",
+          "countryName": "UNITED STATES"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20180817",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "Hong Kong",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "HK",
+          "countryName": "HONG KONG"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20180930",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ],
+  "packageDetails": [ {
+    "lineNumber": 3159,
+    "count": 5690,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 152.319
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 208.053
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_C0wDiekax",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "VehicleIdentificationNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_PHcOt",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_2djcT", "_ttH2mOX"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Meter",
+        "value": 232.31989892135
+      },
+      "width": {
+        "type": "Feet",
+        "value": 251.21209229183
+      },
+      "height": {
+        "type": "Meter",
+        "value": 334.12309783238
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 1957,
+      "grossWeight": {
+        "weightType": "KGM",
+        "weightValue": 273.436
+      },
+      "grossVolume": {
+        "volumeType": "MTQ",
+        "volumeValue": 216.7213
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4984,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 772.785
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 506.9144
+      }
+    }
+    ]
+  } , {
+    "lineNumber": 3160,
+    "count": 2888,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 617.094
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 504.3678
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_aY2lPWm",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "StockKeepingUnit",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_KBwOD9uFR",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_Yd2CP43", "_bmVYi"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Feet",
+        "value": 863.61046897852
+      },
+      "width": {
+        "type": "Feet",
+        "value": 545.76940348122
+      },
+      "height": {
+        "type": "Feet",
+        "value": 348.72886982739
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4601,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 669.526
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 45.3454
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 3334,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 752.234
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 489.6932
+      }
+    }
+    ]
+  }],
+  "equipments": [
+    {
+      "count": 2,
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22B0",
+        "sizeCodeDescription": "20 Dry Bulk (22B0)"
+      },
+      "supplierType": "CarrierSupplied",
+      "serviceType": "FCLFCL",
+      "fullIndicator": null,
+      "netWeight": null,
+      "netVolume": null,
+      "references": [],
+      "comments": [],
+      "specialServices": null,
+      "equipmentOutOfGaugeDetails": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": [
+          {
+            "haulageParty": {
+              "partyRole": "EmptyPickUp",
+              "partyINTTRACompanyId": null,
+              "partyAlias": null,
+              "partyName1": "Haulge Tets name",
+              "partyName2": null,
+              "dunsNumber": null,
+              "passThroughCode": null,
+              "address": {
+                "unstructuredAddress01": "Haulage Address1",
+                "unstructuredAddress02": null,
+                "unstructuredAddress03": null,
+                "unstructuredAddress04": null,
+                "street01": null,
+                "street02": null,
+                "city": null,
+                "state": null,
+                "postalCode": null,
+                "country": null
+              },
+              "contacts": [],
+              "requestedDocuments": [],
+              "charges": [],
+              "partyResolvedAlias": null,
+              "partyName": "Haulge Tets name"
+            },
+            "dates": []
+          }
+        ]
+      }
+    },
+    {
+      "count": 1,
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22U6",
+        "sizeCodeDescription": "20 Hard Top (22U6)"
+      },
+      "supplierType": "ShipperSupplied",
+      "serviceType": "FCLFCL",
+      "fullIndicator": null,
+      "netWeight": null,
+      "netVolume": null,
+      "references": [],
+      "comments": [
+        "container comments Shipper Owned"
+      ],
+      "specialServices": null,
+      "equipmentOutOfGaugeDetails": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": [
+          {
+            "haulageParty": {
+              "partyRole": "EmptyPickUp",
+              "partyINTTRACompanyId": null,
+              "partyAlias": null,
+              "partyName1": "Haulge Tets name",
+              "partyName2": null,
+              "dunsNumber": null,
+              "passThroughCode": null,
+              "address": {
+                "unstructuredAddress01": "Haulage Address1",
+                "unstructuredAddress02": null,
+                "unstructuredAddress03": null,
+                "unstructuredAddress04": null,
+                "street01": null,
+                "street02": null,
+                "city": null,
+                "state": null,
+                "postalCode": null,
+                "country": null
+              },
+              "contacts": [],
+              "requestedDocuments": [],
+              "charges": [],
+              "partyResolvedAlias": null,
+              "partyName": "Haulge Tets name"
+            },
+            "dates": []
+          }
+        ]
+      }
+    }
+  ],
+  "perContainerReleaseFlag": false,
+  "notifyMe": false
+}
