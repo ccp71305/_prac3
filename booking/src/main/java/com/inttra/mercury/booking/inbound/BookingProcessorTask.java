@@ -104,23 +104,14 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
-//    boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
-//        if (carrierRequest.getInttraReference() == null) {
-//            return true;
-//        }
-//        else if (carrierRequest.getInttraReference().length() < 14) {
-//            // exit for legacy bookings
-//        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
-//        	return false;
-//        }
-//        return true;
-//    }
-
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
-        if (carrierRequest.getInttraReference() == null || carrierRequest.getInttraReference().length() < 14) {
-            // exit for legacy bookings
-            log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+        if (carrierRequest.getInttraReference() == null) {
             return false;
+        }
+        else if (carrierRequest.getInttraReference().length() < 14) {
+            // exit for legacy bookings
+        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+        	return false;
         }
         return true;
     }
