@@ -46,6 +46,18 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_COMPANY_ID_MODULE_INDEX)
     private ModuleType moduleType;
 
+    @Valid
+    @DynamoDBAttribute
+    private String name;
+
+    @Valid
+    @DynamoDBAttribute
+    private String groupName;
+
+    @Valid
+    @DynamoDBAttribute
+    private Integer priority;
+
     @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
     private ContextCode contextCode;
@@ -66,6 +78,9 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private Map<String, String> preferences;
 
+    @DynamoDBAttribute
+    private Audit audit;
+
     @Override
     public String getHashKey() {
         return this.hashKey;
@@ -83,6 +98,11 @@ public class Subscription implements DynamoHashKey<String> {
 
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
+    }
+
+
+    public Integer getPriority() {
+        return priority == null ? 9999 : priority;
     }
 
 }

@@ -2,11 +2,15 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
+import javax.ws.rs.POST;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.SecurityContext;
 import lombok.extern.java.Log;
 
 import javax.annotation.security.RolesAllowed;
@@ -42,8 +46,23 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    public Subscription createOrUpdate(@Valid Subscription subscription) {
-        return subscriptionsService.createOrUpdate(subscription);
+    public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid Subscription subscription) {
+        InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
+        return subscriptionsService.createOrUpdate(actor, subscription);
+    }
+
+    @POST
+    @Timed
+    @Path("/updateStatus/{hashKey}/{activeFlag}")
+    public Subscription updateStatus(@Context SecurityContext securityContext, @PathParam("hashKey") String hashKey,
+                                     @PathParam("activeFlag") String activeFlag) {
+        InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
+        try {
+            return subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.valueOf(activeFlag));
+        }
+        catch (DBRecordNotFoundException ex) {
+            throw new NotFoundException(ex);
+        }
     }
 
     @GET

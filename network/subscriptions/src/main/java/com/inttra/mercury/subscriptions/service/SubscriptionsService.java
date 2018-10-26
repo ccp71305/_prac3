@@ -1,17 +1,22 @@
 package com.inttra.mercury.subscriptions.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.ws.rs.NotFoundException;
 
 public class SubscriptionsService {
 
@@ -22,7 +27,13 @@ public class SubscriptionsService {
         this.subscriptionsDao = subscriptionsDao;
     }
 
-    public Subscription createOrUpdate(Subscription subscription) {
+    public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
+        if(subscription.getAudit() == null) {
+            subscription.setAudit(new Audit(actor));
+        }
+        else {
+            subscription.getAudit().updateLastModified(actor);
+        }
         return subscriptionsDao.save(subscription);
     }
 
@@ -59,6 +70,24 @@ public class SubscriptionsService {
 
     public Optional<Subscription> findByHashKey(String hashKey) {
 	return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
+    }
+
+    public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws DBRecordNotFoundException {
+        Optional<Subscription> subscription = findByHashKey(hashKey);
+        if(!subscription.isPresent()) {
+            throw new DBRecordNotFoundException(String.format("No subscription found for hashkey %s:", hashKey));
+        }
+        else{
+            Subscription subscriptionToUpdate = subscription.get();
+            if(subscriptionToUpdate.getAudit() == null) {
+                subscriptionToUpdate.setAudit(new Audit(actor));
+            }
+            else {
+                subscriptionToUpdate.getAudit().updateLastModified(actor);
+            }
+            subscriptionToUpdate.setActiveFlag(activeFlag);
+            return subscriptionsDao.save(subscriptionToUpdate);
+        }
     }
 
 }
