@@ -79,6 +79,7 @@ class RateShorteningOverlapUpdateBBTest {
                     "countryName": "UNITED STATES",
                     "countryCode":"US"
                   },
+                  "contractNumber":"12345",
                   "effectiveFrom": "2018-09-01",
                   "effectiveUntil": "2018-09-14",
                   "containerType": "22G0",
@@ -198,6 +199,7 @@ class RateShorteningOverlapUpdateBBTest {
                     "countryName": "UNITED STATES",
                     "countryCode": "US"
                   },
+                  "contractNumber":"12345",
                   "effectiveFrom": "2018-09-15",
                   "effectiveUntil": "2018-10-15",
                   "containerType": "22G0",

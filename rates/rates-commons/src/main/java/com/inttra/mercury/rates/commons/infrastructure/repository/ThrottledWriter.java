@@ -3,35 +3,35 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
-import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.HasKey;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class ThrottledRateWriter {
+public class ThrottledWriter<T extends HasKey> {
     private final DynamoDBMapper dynamoDBMapper;
     private final DynamoRateLimiter rateLimiter;
-    private final CapacityEstimator capacityEstimator;
+
+    private final CapacityEstimator capacityEstimator = new CapacityEstimator();
 
     @Inject
-    ThrottledRateWriter(DynamoDBMapper dynamoDBMapper, DynamoRateLimiter rateLimiter) {
+    ThrottledWriter(DynamoDBMapper dynamoDBMapper, DynamoRateLimiter rateLimiter) {
         this.dynamoDBMapper = dynamoDBMapper;
         this.rateLimiter = rateLimiter;
-        this.capacityEstimator = new CapacityEstimator();
     }
 
-    public void write(CanonicalRate canonicalRate) {
-        int estimatedWriteCapacity = capacityEstimator.writeCapacity(canonicalRate);
-        log.debug("Estimated write capacity " + estimatedWriteCapacity + " for rate with key " + canonicalRate.getHashKey());
+    public void write(T item) {
+        int estimatedWriteCapacity = capacityEstimator.writeCapacity(item);
+        log.debug("Estimated write capacity " + estimatedWriteCapacity + " for rate with key " + item.getHashKey());
 
         double timeWaitedInSeconds = rateLimiter.acquire(estimatedWriteCapacity);
         log.debug("Waited for " + timeWaitedInSeconds + " seconds to not surpass the write capacity of the rates table");
 
-        writeToDynamoDB(canonicalRate);
+        writeToDynamoDB(item);
     }
 
-    private void writeToDynamoDB(CanonicalRate canonicalRate) {
+    private void writeToDynamoDB(T item) {
         try {
-            dynamoDBMapper.save(canonicalRate);
+            dynamoDBMapper.save(item);
         } catch (ConditionalCheckFailedException ex) {
             throw new StaleDataException(ex);
         }

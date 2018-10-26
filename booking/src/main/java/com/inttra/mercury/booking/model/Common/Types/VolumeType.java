@@ -4,7 +4,9 @@ import lombok.Getter;
 
 public enum VolumeType {
     FTQ("CubicFeet"),
-    MTQ("CubicMeters");
+    MTQ("CubicMeters"),
+    GAL("Gallons"),
+    LTR("Liters");
 
     @Getter
     private String description;

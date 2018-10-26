@@ -27,7 +27,7 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBTable(tableName = "addon")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class CanonicalAddon {
+public class CanonicalAddon implements HasKey {
 
 
     private CanonicalLocation addOnLocation;

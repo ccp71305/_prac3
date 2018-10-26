@@ -8,10 +8,12 @@ import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
+import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -28,7 +30,6 @@ import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.auth.providers.ptui.PtuiAuthenticator;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.clients.resources.ClientResource;
@@ -36,6 +37,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
@@ -77,8 +79,6 @@ public class AuthResourceTest {
 
     private static UserService userService;
 
-    private static PtuiAuthenticator ptuiAuthenticator;
-
     private static ApplicationConfiguration applicationConfiguration;
 
     private static javax.ws.rs.client.Client jerseyClient;
@@ -93,11 +93,13 @@ public class AuthResourceTest {
 
     private static PasswordValidationService passwordValidator;
 
+    private static UserProfilePreferencesService userProfilePreferencesService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class),
+            Arrays.asList(ClientMapper.class, TokenMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, UserProfilePreferencesMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
@@ -122,13 +124,12 @@ public class AuthResourceTest {
         emailValidator = databaseRule.getInstance(EmailValidator.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
-        ptuiAuthenticator = mock(PtuiAuthenticator.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
         when(entitlementsDao.getEntitlements(1))
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
@@ -137,7 +138,8 @@ public class AuthResourceTest {
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib());
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, ptuiAuthenticator, entitlementsService, userService, rolesDao, ptuiUserService);
+        userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
@@ -156,14 +158,14 @@ public class AuthResourceTest {
 
     @Test
     public void authenticateResourceOwnerGrantAndSessionKeyGrant() throws Exception {
-        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build());
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
         assertTrue(token != null);
 
         if (token != null) {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
         }
 
-        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build());
+        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build(), null);
         assertTrue(token != null);
 
         if (token != null) {
@@ -175,21 +177,21 @@ public class AuthResourceTest {
     public void validateTokenPassEntitlements() throws Exception {
         when(entitlementsDao.getEntitlements(119))
               .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
-        Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
+        Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, "client_credentials");
         authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
         assertTrue(true);
     }
 
     @Test
     public void validateClientCredentialsGrantAndGetPrincipal() throws Exception {
-        Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, null, null, "client_credentials", "");
+        Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, "client_credentials");
         assertTrue(token != null);
         InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
         assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
     }
 
     @Test
-    public void invalidateToken() throws Exception {Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+    public void invalidateToken() throws Exception {Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
         Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
         try {
             authenticationResource.invalidateToken(token1.getAccessToken());
@@ -213,7 +215,7 @@ public class AuthResourceTest {
         when(entitlementsDao.getEntitlements("834286"))
                 .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(190).module("Network").rootPath("network").build()));
 
-        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), null, null, "client_credentials", "");
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
 
         InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
         assertEquals(new Integer(1000), inttraPrincipal.getCompanyId());

@@ -15,11 +15,11 @@ logging:
   level: INFO
   loggers:
     "org.eclipse.jetty":
-      level: ERROR
+      level: INFO
     "org.apache.http":
-      level: ERROR
+      level: INFO
     "org.coursera.metrics.datadog.transport":
-      level: ERROR
+      level: INFO
 
 jerseyClient:
   minThreads: 32
@@ -74,6 +74,16 @@ cachingConfigs:
   - name: ContainerTypeClient
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
+
+companyNameToIdConfig:
+  companyNameToId:
+    inttra: 1000
+    crane: 825598       # Crane Worldwide (825598)
+    jas: 834286         # Jas Forwarding (834286)
+    savino: 847271      # Savino del Bene (847271)
+    kerry: 842081       # Kerry Logistics (842081)
+    hillebrand: 803506 # JF Hillebrand (803506)
+    rim: 970304         # Rim Logistics (970304)
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

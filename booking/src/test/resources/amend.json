@@ -293,55 +293,60 @@
     ]
   }
   ],
-  "cargoLines": [{
-    "lineNumber": 687,
-    "outerPackage": {
-      "packageDetails": {
-        "count": 2888,
-        "typeCode": "ShortName",
-        "typeValue": "Aerosol",
-        "typeDescription": "TYPEVALUE_12345",
-        "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
-        "goodsClassificationType": "SchedB",
-        "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
-        "goodsGrossWeight": {
-          "weightType": "LBR",
-          "weightValue": 617.094
-        },
-        "goodsGrossVolume": {
-          "volumeType": "FTQ",
-          "volumeValue": 504.3678
-        },
-        "goodsReferences": [{
+  "packageDetails": [
+    {
+      "lineNumber": 3160,
+      "count": 2888,
+      "typeCode": "ShortName",
+      "typeValue": "Aerosol",
+      "typeDescription": "TYPEVALUE_Sy12345",
+      "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
+      "goodsClassificationType": "SchedB",
+      "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
+      "goodsGrossWeight": {
+        "weightType": "LBR",
+        "weightValue": 617.094
+      },
+      "goodsGrossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 504.3678
+      },
+      "goodsReferences": [
+        {
           "type": "ExportLicenseNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_aY2lPWm",
-          "issueDate": "20180420",
-          "expiryDate": "20191028"
-        }, {
+          "issueDate": "20180504",
+          "expiryDate": "20181014"
+        },
+        {
           "type": "StockKeepingUnit",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_KBwOD9uFR",
-          "issueDate": "20180420",
-          "expiryDate": "20191028"
+          "issueDate": "20180504",
+          "expiryDate": "20181014"
         }
-        ],
-        "marks": ["_Yd2CP43", "_bmVYi"],
-        "outOfGaugeDetails": {
-          "length": {
-            "type": "Feet",
-            "value": 863.61046897852
-          },
-          "width": {
-            "type": "Feet",
-            "value": 545.76940348122
-          },
-          "height": {
-            "type": "Feet",
-            "value": 348.72886982739
-          }
+      ],
+      "marks": [
+        "_Yd2CP43",
+        "_bmVYi"
+      ],
+      "outOfGaugeDetails": {
+        "length": {
+          "type": "Feet",
+          "value": 863.61046897852
         },
-        "splitGoodsDetailsList": [{
+        "width": {
+          "type": "Feet",
+          "value": 545.76940348122
+        },
+        "height": {
+          "type": "Feet",
+          "value": 348.72886982739
+        }
+      },
+      "splitGoodsDetailsList": [
+        {
           "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 4601,
           "grossWeight": {
@@ -352,7 +357,8 @@
             "volumeType": "FTQ",
             "volumeValue": 45.3454
           }
-        }, {
+        },
+        {
           "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 3334,
           "grossWeight": {
@@ -361,61 +367,64 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 489.3454
+            "volumeValue": 489.6932
           }
         }
-        ]
-      }
-    }
-  }, {
-    "lineNumber": 3159,
-    "outerPackage": {
-      "packageDetails": {
-        "count": 5690,
-        "typeCode": "ShortName",
-        "typeValue": "Atomizer",
-        "typeDescription": "TYPEVALUE_12345",
-        "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
-        "goodsClassificationType": "SchedB",
-        "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
-        "goodsGrossWeight": {
-          "weightType": "LBR",
-          "weightValue": 152.319
-        },
-        "goodsGrossVolume": {
-          "volumeType": "FTQ",
-          "volumeValue": 208.3454
-        },
-        "goodsReferences": [{
+      ]
+    },
+    {
+      "lineNumber": 3159,
+      "count": 5690,
+      "typeCode": "ShortName",
+      "typeValue": "Aerosol",
+      "typeDescription": "TYPEVALUE_Sy12345",
+      "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
+      "goodsClassificationType": "SchedB",
+      "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
+      "goodsGrossWeight": {
+        "weightType": "LBR",
+        "weightValue": 152.319
+      },
+      "goodsGrossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 208.053
+      },
+      "goodsReferences": [
+        {
           "type": "ExportLicenseNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_C0wDiekax",
-          "issueDate": "20180420",
-          "expiryDate": "20191028"
-        }, {
+          "issueDate": "20180504",
+          "expiryDate": "20181014"
+        },
+        {
           "type": "VehicleIdentificationNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_PHcOt",
-          "issueDate": "20180420",
-          "expiryDate": "20191028"
+          "issueDate": "20180504",
+          "expiryDate": "20181014"
         }
-        ],
-        "marks": ["_2djcT", "_ttH2mOX"],
-        "outOfGaugeDetails": {
-          "length": {
-            "type": "Meter",
-            "value": 232.31989892135
-          },
-          "width": {
-            "type": "Feet",
-            "value": 251.21209229183
-          },
-          "height": {
-            "type": "Meter",
-            "value": 334.12309783238
-          }
+      ],
+      "marks": [
+        "_2djcT",
+        "_ttH2mOX"
+      ],
+      "outOfGaugeDetails": {
+        "length": {
+          "type": "Meter",
+          "value": 232.31989892135
         },
-        "splitGoodsDetailsList": [{
+        "width": {
+          "type": "Feet",
+          "value": 251.21209229183
+        },
+        "height": {
+          "type": "Meter",
+          "value": 334.12309783238
+        }
+      },
+      "splitGoodsDetailsList": [
+        {
           "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 1957,
           "grossWeight": {
@@ -424,9 +433,10 @@
           },
           "grossVolume": {
             "volumeType": "MTQ",
-            "volumeValue": 216.3454
+            "volumeValue": 216.7213
           }
-        }, {
+        },
+        {
           "equipmentIdentifier": "EQUIPMENTIDENT",
           "packageCount": 4984,
           "grossWeight": {
@@ -435,13 +445,11 @@
           },
           "grossVolume": {
             "volumeType": "FTQ",
-            "volumeValue": 506.3454
+            "volumeValue": 506.9144
           }
         }
-        ]
-      }
+      ]
     }
-  }
   ],
   "equipments": [{
     "count": 1,

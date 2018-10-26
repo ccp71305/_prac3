@@ -71,14 +71,14 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getNetworkParticipant() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", false));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", true));
         npIds.add(networkParticipant.getId());
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
-                null, null, null, null, null, null, true);
+                null, null, null, null, null, false);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
         assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
-        assertFalse(networkParticipant.isRegistered());
+        assertTrue(networkParticipant.isRegistered());
     }
 
     @Test
@@ -91,7 +91,7 @@ public class NetworkParticipantResourceTest {
         npIds.add(np2.getId());
 
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, "Participant%",
-                null, null, null, null, null, null, false);
+                null, null, null, null, null, false);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(np2.getId(), actualNetworkParticipant.getId());
         assertEquals(np2.getName(), actualNetworkParticipant.getName());
@@ -105,7 +105,7 @@ public class NetworkParticipantResourceTest {
         npIds.add(networkParticipant.getId());
         try {
             List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
-                    null, null, null, null, null, false);
+                    null, null, null, null, false);
         } catch (WebApplicationException wae) {
             assertTrue(true);
         }
@@ -162,7 +162,7 @@ public class NetworkParticipantResourceTest {
         given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
                 .willReturn(Optional.of(networkParticipant));
         given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
-                null, null, null, globalParentId, true))
+                null, null, globalParentId, true))
                 .willReturn(new ArrayList<>());
         SecurityContext securityContext = mock(SecurityContext.class);
         final User user = new User();
@@ -178,7 +178,7 @@ public class NetworkParticipantResourceTest {
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
         String namePattern = name + "%";
         verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
-                null, null, null, null, globalParentId, false);
+                null, null, null, globalParentId, false);
     }
 
     @Test
@@ -193,7 +193,7 @@ public class NetworkParticipantResourceTest {
         given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
                 .willReturn(Optional.of(networkParticipant));
         given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
-                null, null, null, globalParentId, true))
+                null, null, globalParentId, true))
                 .willReturn(new ArrayList<>());
         SecurityContext securityContext = mock(SecurityContext.class);
         final User user = new User();
@@ -209,7 +209,7 @@ public class NetworkParticipantResourceTest {
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
         String namePattern = name + "%";
         verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
-                null, null, null, null, globalParentId, false);
+                null, null, null, globalParentId, false);
     }
 
     private NetworkParticipant buildNetworkParticipant(String name, boolean registered) {

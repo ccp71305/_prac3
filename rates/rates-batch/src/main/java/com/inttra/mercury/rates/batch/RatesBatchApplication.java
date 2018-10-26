@@ -5,6 +5,7 @@ import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.AppianWayIntegrationModule;
+import com.inttra.mercury.rates.batch.infrastructure.dropwizard.DynamoDummyWriterLaunchpadHook;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchBootstrapModule;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.ReactorLaunchpadHook;
@@ -22,6 +23,7 @@ import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -47,7 +49,10 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
     }
 
     private static List<PostSetupHook<RatesBatchApplicationConfig>> getPostSetupHooks() {
-        return Collections.singletonList(new ReactorLaunchpadHook());
+        return Arrays.asList(
+                new ReactorLaunchpadHook(),
+                new DynamoDummyWriterLaunchpadHook()
+        );
     }
 
     private static List<Bundle> getBundles() {

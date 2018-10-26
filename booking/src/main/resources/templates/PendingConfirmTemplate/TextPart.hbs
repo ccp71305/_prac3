@@ -588,25 +588,25 @@ Not Provided
 {{!-- Clean line break --}}
 
 --------------------------------------------------
-5. CARGO DETAILS:{{#isNotEmpty Contract.cargoLines}}{{else}}   Not Provided (see carrier summary below){{/isNotEmpty}}
+5. CARGO DETAILS:{{#isNotEmpty Contract.packageDetails}}{{else}}   Not Provided (see carrier summary below){{/isNotEmpty}}
 --------------------------------------------------
-{{#each Contract.cargoLines }}
+{{#each Contract.packageDetails }}
 --------------------------------------------------
 OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
    Cargo Item:  {{ @index_1 }}
-{{~#if outerPackage.packageDetails.count }}
-   Number of Packages:  {{ outerPackage.packageDetails.count }}
+{{~#if count }}
+   Number of Packages:  {{ count }}
 {{~/if ~}}
 
-{{~#if outerPackage.packageDetails.typeDescription }}
-   Package Type:  {{ outerPackage.packageDetails.typeDescription }}
+{{~#if typeDescription }}
+   Package Type:  {{ typeDescription }}
 {{~/if ~}}
 
-{{~#if outerPackage.packageDetails.goodsClassificationValue }}
-   {{#equals 'SchedB' outerPackage.packageDetails.goodsClassificationType }}Schedule B Number:
-   {{~ else equals 'WCO' outerPackage.packageDetails.goodsClassificationType }}Harmonized Code:
-   {{~/equals }}  {{ outerPackage.packageDetails.goodsClassificationValue }}
+{{~#if goodsClassificationValue }}
+   {{#equals 'SchedB' goodsClassificationType }}Schedule B Number:
+   {{~ else equals 'WCO' goodsClassificationType }}Harmonized Code:
+   {{~/equals }}  {{ goodsClassificationValue }}
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -614,8 +614,8 @@ OUTER PACK {{ @index_1 }} DETAILS:
    --------------------------------------------------
    CARGO DESCRIPTION (OUTER PACK {{@index_1 }}):
    --------------------------------------------------
-{{~#if outerPackage.packageDetails.goodsDescription }}
-   {{ outerPackage.packageDetails.goodsDescription }}
+{{~#if goodsDescription }}
+   {{ goodsDescription }}
 {{~else }}
    Not Provided
 {{~/if ~}}
@@ -623,14 +623,14 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{!-- Clean line break --}}
 
    --------------------------------------------------
-{{~#if outerPackage.packageDetails.goodsGrossWeight.weightValue }}
-   Cargo Weight (Excluding Tare):  {{ outerPackage.packageDetails.goodsGrossWeight.weightValue }} {{ outerPackage.packageDetails.goodsGrossWeight.weightType.description }}
+{{~#if goodsGrossWeight.weightValue }}
+   Cargo Weight (Excluding Tare):  {{ goodsGrossWeight.weightValue }} {{ goodsGrossWeight.weightType.description }}
 {{~/if ~}}
-{{~#if outerPackage.packageDetails.goodsGrossVolume.volumeValue }}
-   Gross Volume:  {{ outerPackage.packageDetails.goodsGrossVolume.volumeValue }} {{ outerPackage.packageDetails.goodsGrossVolume.volumeType.description }}
+{{~#if goodsGrossVolume.volumeValue }}
+   Gross Volume:  {{ goodsGrossVolume.volumeValue }} {{ goodsGrossVolume.volumeType.description }}
 {{~/if ~}}
 
-{{~#each outerPackage.packageDetails.splittedGoodsReference ~}}
+{{~#each splittedGoodsReference ~}}
 {{~#equals 'StockKeepingUnit' @key }}
    SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~else equals 'VehicleIdentificationNumber' @key }}
@@ -657,16 +657,16 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{!-- Clean line break --}}
 
    OUT OF GAUGE CARGO DIMENSIONS
-{{~#if outerPackage.packageDetails.outOfGaugeDetails }}
-      Cargo Length:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.length.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.length.type }}
-      Cargo Width:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.width.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.width.type }}
-      Cargo Height:  {{ formatDouble outerPackage.packageDetails.outOfGaugeDetails.height.value }} {{ outerPackage.packageDetails.outOfGaugeDetails.height.type }}
+{{~#if outOfGaugeDetails }}
+      Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}
+      Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}
+      Cargo Height:  {{ formatDouble outOfGaugeDetails.height.value }} {{ outOfGaugeDetails.height.type }}
 {{~else }}
    Not Provided
 {{/if ~}}
 
 {{!-- TODO: additional cargo demensions?? --}}
-{{#each outerPackage.packageDetails.splitGoodsDetailsList }}
+{{#each splitGoodsDetailsList }}
    --------------------------------------------------
    {{upper equipmentIdentifier }} (OUTER PACK {{@../index_1 }}):
    --------------------------------------------------
@@ -931,12 +931,12 @@ Container Number:  {{#if identifierValue ~}}
 
 {{~#each dates }}
 
-{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DOOR DELIVERY DATE
-{{~else equals 'EmptyPositioningDate' haulageDateType }}      EMPTY CONTAINER REQUESTED POSITIONING DATE
-{{~else equals 'FullPickUpDateTime' haulageDateType }}      FULL CONTAINER REQUESTED PICK-UP DATE
+{{#equals 'RequestedDoorDeliveryDate' haulageDateType }}      REQUESTED DELIVERY DATE
+{{~else equals 'EmptyPositioningDate' haulageDateType }}      REQUESTED EMPTY POSITIONING DATE
+{{~else equals 'FullPickUpDateTime' haulageDateType }}      REQUESTED FULL PICK-UP DATE
 {{~else equals 'RequestedPositionDateAtStopOff' haulageDateType }}      REQUESTED POSITION STOP-OFF DATE
 {{~else equals 'RequestedEmptyPickUpDate' haulageDateType }}      EMPTY CONTAINER REQUESTED PICK-UP DATE
-{{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}      ESTIMATED DOOR DELIVERY DATE
+{{~else equals 'EstimatedDoorDeliveryDate' haulageDateType }}      ESTIMATED DELIVERY DATE
 {{~else equals 'EarliestDropOffDate' haulageDateType }}      EARLIEST DROP-OFF DATE
 {{~else equals 'ClosingDate' haulageDateType }}      CLOSING DATE
 {{~else equals 'EmptyPickupDate' haulageDateType }}      EMPTY PICK-UP DATE

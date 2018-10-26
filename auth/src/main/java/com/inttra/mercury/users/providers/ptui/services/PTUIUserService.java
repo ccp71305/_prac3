@@ -83,14 +83,15 @@ public class PTUIUserService {
                 log.error("MD5 Parse Exception", e);
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
-            return resetLoginFailureCounter(loginName, ptuiUserDetails, passwordMatch);
+            return loginAudit(ptuiUserDetails, passwordMatch);
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
-    private PTUIUserDetails resetLoginFailureCounter(String loginName, PTUIUserDetails ptuiUserDetails, boolean passwordMatch) {
+    private PTUIUserDetails loginAudit(PTUIUserDetails ptuiUserDetails, boolean passwordMatch) {
         if (passwordMatch) {
+            setLastLogin(ptuiUserDetails.getUserId());
             if (ptuiUserDetails.getLoginFailure() > 0) {
                 resetLoginFailCounter(ptuiUserDetails.getUserId());
             }
@@ -117,7 +118,8 @@ public class PTUIUserService {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
                 .legacyUserId(ptuiUserDetails.getUserId())
-                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId())).networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
+                .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
+                .networkParticipantId(ptuiUserDetails.getNetworkParticipantId())
                 .companyName(ptuiUserDetails.getCompanyName())
                 .primaryPhone(ptuiUserDetails.getPrimaryPhone()).mobilePhone(ptuiUserDetails.getMobilePhone()).fax(ptuiUserDetails.getFax())
                 .emailAddress(ptuiUserDetails.getEmailAddress())
@@ -143,6 +145,7 @@ public class PTUIUserService {
                 .userStatus(getUserStatus(ptuiUserDetails.getUserAccountStatus()))
                 .companyId(Integer.parseInt(ptuiUserDetails.getInttraCompanyId()))
                 .legacyAdmin(ptuiUserDetails.isAdmin())
+                .preferredLanguage(ptuiUserDetails.getPreferredLanguage())
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .build();
         return prepareUser(inttraUser);
@@ -261,8 +264,15 @@ public class PTUIUserService {
         return buildUserFromLegacyUser(ptuiUserDao.updateLegacyUser(user));
     }
 
-    public User migrateUser(User user) {
-        return buildUserFromLegacyUser(ptuiUserDao.migrateUser(user));
+    public User mergeUser(User user, Integer legacyUserToMerge) {
+        return buildUserFromLegacyUser(ptuiUserDao.mergeUser(user, legacyUserToMerge));
     }
 
+    public void unlinkUser(Integer legacyUserId) {
+        ptuiUserDao.unlinkUser(legacyUserId);
+    }
+
+    public void setPreferredLanguage(User user) {
+        ptuiUserDao.setPreferredLanguage(user);
+    }
 }

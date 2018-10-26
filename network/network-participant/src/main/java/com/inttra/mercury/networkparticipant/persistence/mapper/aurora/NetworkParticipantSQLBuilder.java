@@ -22,7 +22,7 @@ public class NetworkParticipantSQLBuilder {
                                                @Param("identifiers") final List<Identifier> identifiers,
                                                @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
                                                @Param("globalParentId") final Integer globalParentId,
-                                               final boolean includeUnregistered) {
+                                               final boolean includeInactive) {
 
         return new SQL() {
             {
@@ -38,7 +38,7 @@ public class NetworkParticipantSQLBuilder {
                     JOIN ("NetworkFunction i on i.networkParticipantId = n.Id " + functionSubQuery) ;
                 }
 
-                if ((inttraCompanyId != null) && (!inttraCompanyId.equals(0))) {
+                if (inttraCompanyId != null) {
                     WHERE("n.inttraCompanyId = #{inttraCompanyId}");
                 }
 

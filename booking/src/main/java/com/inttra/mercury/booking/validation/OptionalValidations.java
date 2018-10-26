@@ -1,16 +1,14 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OuterPackage;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -20,7 +18,9 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,10 +28,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-
-import org.apache.commons.lang3.StringUtils;
 
 public class OptionalValidations {
 	
@@ -94,33 +90,30 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract) {
 			
 			BookingRequestContract request = (BookingRequestContract)contract;
-			
-			List<CargoLine> cargoLines = request.getCargoLines();
-			if (cargoLines != null) {
-				for (CargoLine cargoLine : cargoLines) {
-					if (!checkWeight(cargoLine)) {
-						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(cargoLine.getLineNumber()).build());
+
+			List<PackageDetails> packageDetails = request.calcPackageDetails();
+			if (packageDetails.size() > 0) {
+				for (PackageDetails packageDetail : packageDetails) {
+					if (!checkWeight(packageDetail)) {
+						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
 					}
 				}
+			} else {
+				errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(0).build());
 			}
-			
 		}
-		
+
 		return errors;
 
 	}
-	
-	boolean checkWeight(CargoLine cargoLine) {
-		return checkWeight(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
-	}
-	
-	static boolean checkWeight(OuterPackage outerPackage) {
-		
-		Optional<PackageDetails> packageDetails = Optional.ofNullable(outerPackage)
-				.map(OuterPackage::getPackageDetails);
-		
-		return checkWeight(packageDetails.map(PackageDetails::getGoodsGrossWeight)) && 
-				checkWeight(packageDetails.map(PackageDetails::getSplitGoodsDetailsList).orElse(Collections.emptyList()));
+
+	static boolean checkWeight(PackageDetails packageDetails) {
+		if (packageDetails != null) {
+			return checkWeight(packageDetails.getGoodsGrossWeight()) &&
+					checkWeight(packageDetails.calcSplitGoodsDetails());
+		} else {
+			return false;
+		}
 	}
 	
 	static boolean checkWeight(List<SplitGoodsDetails> splitGoodsDetailsList) {
@@ -148,6 +141,10 @@ public class OptionalValidations {
 	static boolean checkWeight(Optional<Weight> weight) {
 		return weight != null && weight.map(x -> x.getWeightValue() != null).orElse(false);
 	}
+
+	static boolean checkWeight(Weight weight) {
+		return weight != null && weight.getWeightValue() != null;
+	}
 	
 	@SuppressWarnings("unchecked")
 	@ValidationRuleInfo(ruleName = "hsCodeRequired")
@@ -157,30 +154,25 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract) {
 			
 			BookingRequestContract request = (BookingRequestContract)contract;
-			
-			List<CargoLine> cargoLines = request.getCargoLines();
-			if (cargoLines != null) {
-				for (CargoLine cargoLine : cargoLines) {
-					if (!checkHsCode(cargoLine)) {
-						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(cargoLine.getLineNumber()).build());
-					}
+
+			List<PackageDetails> packageDetails = request.calcPackageDetails();
+			for (PackageDetails packageDetail : packageDetails) {
+				if (!checkHsCode(packageDetail)) {
+					errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
 				}
 			}
-			
+
 		}
 		
 		return errors;
 	}
-	
-	static boolean checkHsCode(CargoLine cargoLine) {
-		return checkHsCode(cargoLine.getOuterPackage()); // XXX inner package and inner-inner package are not implemented yet
-	}
-	
-	static boolean checkHsCode(OuterPackage outerPackage) {
-		return Optional.ofNullable(outerPackage)
-				.map(OuterPackage::getPackageDetails)
-				.map(x -> x.getGoodsClassificationType() != null && !StringUtils.isBlank(x.getGoodsClassificationValue()))
-				.orElse(false);
+
+	static boolean checkHsCode(PackageDetails packageDetail) {
+		if (packageDetail.getGoodsClassificationType() != null && !StringUtils.isBlank(packageDetail.getGoodsClassificationValue())) {
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	@ValidationRuleInfo(ruleName = "emptyPositioningDateRequiredWithShipFrom")

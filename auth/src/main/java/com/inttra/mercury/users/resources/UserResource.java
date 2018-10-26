@@ -201,10 +201,65 @@ public class UserResource {
         userService.validateUserBeforeAdd(userToMigrate);
 
         User newUser = userService.createInttraUser(userToMigrate);
-        newUser.setLegacyUserId(legacyUserIdToMigrate);
-        ptuiUserService.migrateUser(newUser);
+        ptuiUserService.mergeUser(newUser, legacyUserIdToMigrate);
         userService.sendMigrationEmail(newUser);
         log.info("User Migrated : " + newUser);
+    }
+
+    @POST
+    @Timed
+    @Path("/merge")
+    public void mergeUser(@Context SecurityContext securityContext, MergeUserRequest mergeUserRequest){
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+
+        if (mergeUserRequest == null
+                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyLoginName())
+                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())
+                || loggedInUser.isLegacyUser()) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        User legacyUserIdToMerge;
+        try {
+            legacyUserIdToMerge = ptuiUserService.buildUserFromLegacyUser(ptuiUserService.validateLogin(
+                    mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword()));
+        } catch (WebApplicationException wae) {
+            if (wae.getResponse().getStatus() == Response.Status.UNAUTHORIZED.getStatusCode()) {
+                throw new WebApplicationException("Invalid Login Credentials", Response.Status.BAD_REQUEST);
+            }
+            throw wae;
+        }
+
+        if(!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (!mergeUserRequest.isSkipValidation()) {
+            if (!persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), legacyUserIdToMerge.getNetworkParticipantId())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+        }
+
+        List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
+        Optional<UserCompany> userLinkedCompany = userCompanies.stream().filter(userCompany -> userCompany.getInttraCompanyId().equals(legacyUserIdToMerge.getCompanyId())).findAny();
+
+        User mergedUser;
+        if (userLinkedCompany.isPresent()) {
+            Integer legacyUserId = userLinkedCompany.get().getLegacyUserId();
+            if (legacyUserId != null && !legacyUserId.equals(0)) {
+                ptuiUserService.unlinkUser(legacyUserId);
+            }
+            mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+        } else {
+            mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+            userService.addUserCompany(loggedInUser.getUserId(), legacyUserIdToMerge.getCompanyId());
+        }
+
+        if (mergedUser == null || (!mergedUser.getMigrated())) {
+            throw new WebApplicationException(Response.Status.EXPECTATION_FAILED);
+        }
+
+        log.info("User Merged : " + mergedUser);
     }
 
     @GET

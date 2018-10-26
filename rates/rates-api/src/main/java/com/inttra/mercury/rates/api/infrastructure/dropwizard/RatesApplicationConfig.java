@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
@@ -29,6 +30,10 @@ public class RatesApplicationConfig extends ApplicationConfiguration implements 
     @Valid
     @NotNull
     private CurrencyLayerConfig currencyLayerConfig;
+
+    @Valid
+    @NotNull
+    private CompanyNameToIdConfig companyNameToIdConfig;
 
     private TestingPurposeConfig testingPurposeConfig;
 

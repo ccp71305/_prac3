@@ -26,8 +26,8 @@ public class SubscriptionsService {
         return subscriptionsDao.save(subscription);
     }
 
-    public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType) {
-        return subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId);
+    public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType, boolean includeInActive) {
+        return subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInActive);
     }
 
     public void deleteSubscriptionById(String hashKey)

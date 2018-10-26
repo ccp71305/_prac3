@@ -3,10 +3,14 @@ package com.inttra.mercury.oceanschedules.process.outbound;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
@@ -19,8 +23,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 /**
  * Process Outbound requests from Outbound SQS
@@ -38,16 +44,23 @@ public class OutboundProcessorTask {
     private final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     private final static String BACK_SLASH = "/";
     private final ExceptionEventHandler exceptionEventHandler;
+    private final EventLogger eventLogger;
+    private final static String OUTBOUND_COMPONENT = "Os-Outbound";
+    private final static String SUCCESS = "success";
+    private final static String FAILURE = "failure";
+    private final static String OUTBOUND = "Outbound";
 
     @Inject
     public OutboundProcessorTask(ExportService oceanSchedulesOutboundProcess,
                                  S3WorkspaceService s3WorkspaceService,
                                  OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                                 ExceptionEventHandler exceptionEventHandler) {
+                                 ExceptionEventHandler exceptionEventHandler,
+                                 EventLogger eventLogger) {
         this.exportService = oceanSchedulesOutboundProcess;
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.exceptionEventHandler = exceptionEventHandler;
+        this.eventLogger = eventLogger;
     }
 
     /**
@@ -63,18 +76,34 @@ public class OutboundProcessorTask {
      */
     public void process(List<Message> messages) {
         for (Message message : messages) {
+            String scac = null;
+            String runId = null;
+            MetaData metaData = null;
+            Event startRunEvent = null;
+            boolean result = false;
             try {
+                metaData = getMetaData(message);
+                MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId());
                 log.info("Processing message: {}", message);
-                MetaData metaData = getMetaData(message);
                 Map<String, String> projections = extractProjections(metaData);
-                String scac = extractScac(projections);
+                scac = extractScac(projections);
+                MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId() + ";" + scac);
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String processDate = extractProcessDate(projections, scac);
+                runId = UUID.randomUUID().toString();
+                startRunEvent = publishStartRunEvent(metaData, message, runId);
+                log.info(String.format("Published Start Event with RunID: %s", runId));
                 boolean deltaExists = checkDeltaExists(scac, processDate);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
+                result = true;
             } catch (Exception ex) {
                 log.error("Failure due to ", ex);
                 exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
+            } finally {
+                if (metaData != null && startRunEvent != null) {
+                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac);
+                    log.info(String.format("Published Close Event with RunID: %s", runId));
+                }
             }
         }
     }
@@ -147,5 +176,41 @@ public class OutboundProcessorTask {
         String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
         String processDate = subFolderSplit[subFolderSplit.length - 1];
         return processDate;
+    }
+
+    private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
+        return eventLogger.logStartRunEvent(
+                metaData,
+                runId,
+                message.getBody(),
+                oceanSchedulesOutboundProcessorConfiguration.getInQueueUrl(),
+                OUTBOUND_COMPONENT
+        );
+    }
+
+    private void publishCloseRunEvent(final MetaData metaData,
+                                      final Message message,
+                                      final Event startRunEvent,
+                                      final boolean result,
+                                      final String scac) {
+        String status;
+        if (result) {
+            status = SUCCESS;
+        } else {
+            status = FAILURE;
+        }
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
+                .put("scac", scac)
+                .put("osComponent", OUTBOUND)
+                .put("osOutboundStatus", status).build();
+        eventLogger.logCloseRunEvent(
+                metaData,
+                startRunEvent,
+                startRunEvent.getRunId(),
+                message.getBody(),
+                OUTBOUND_COMPONENT,
+                result,
+                tokens
+        );
     }
 }

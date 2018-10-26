@@ -4,6 +4,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueueConfig;
+import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
@@ -48,6 +49,10 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration implem
     @Valid
     @NotNull
     private PodConfiguration podConfiguration;
+
+    @Valid
+    @NotNull
+    private CompanyNameToIdConfig companyNameToIdConfig;
 
     private TestingPurposeConfig testingPurposeConfig;
 }

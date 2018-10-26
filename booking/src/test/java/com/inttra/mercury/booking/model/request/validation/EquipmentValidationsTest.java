@@ -7,10 +7,12 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -20,17 +22,16 @@ import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+import org.junit.Assert;
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import org.junit.Assert;
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
 
 public class EquipmentValidationsTest {
 
@@ -61,7 +62,7 @@ public class EquipmentValidationsTest {
         bookingRequestContract.setEquipments(Arrays.asList(equipment1, equipment2));
 
         ContainerType containerType = ContainerType.builder().groupCode(TestSupport.genRandomString("GRP_CODE_"))
-            .id(TestSupport.getRandomNumber()).build();
+            .id(TestSupport.getRandomNumber()).typeCategory("Non Controlled").build();
 
         Mockito.when(referenceDataService.getContainerGroupType("22B0")).thenReturn(Optional.of(containerType));
         Mockito.when(referenceDataService.getContainerGroupType("22B1")).thenReturn(Optional.empty());
@@ -230,5 +231,29 @@ public class EquipmentValidationsTest {
         errors = errors.stream().filter(e -> e.getCode().equals("215285")).collect(Collectors.toList());
         Assert.assertEquals(1, errors.size());
     }
+
+    @Test
+    public void checkForReeferTemperatureCheck() {
+        Equipment equipment = TestSupport.getTestEquipment();
+        equipment.setTemperature(Temperature.builder().type(TemperatureType.FAH).value("5.0").build());
+        EquipmentHaulage haulage =
+            EquipmentHaulage
+                .builder()
+                .points(Collections.singletonList(HaulagePoint
+                    .builder()
+                    .haulageParty(TransactionParty.builder().partyRole(PartyRole.EmptyPickUp.toString()).build())
+                    .build()))
+                .build();
+        equipment.setHaulage(haulage);
+        bookingRequestContract.setEquipments(Collections.singletonList(equipment));
+
+        ContainerType containerType = ContainerType.builder().typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build();
+        Mockito.when(referenceDataService.getContainerGroupType(Mockito.anyString())).thenReturn(Optional.of(containerType));
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("215332")).collect(Collectors.toList());
+        Assert.assertEquals(1, errors.size());
+
+    }
+
 
 }

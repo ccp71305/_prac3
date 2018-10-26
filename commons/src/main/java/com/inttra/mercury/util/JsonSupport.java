@@ -37,7 +37,8 @@ public final class JsonSupport {
 				.registerModule(new JavaTimeModule())
 				.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
 				.setSerializationInclusion(Include.NON_NULL)
-				.setSerializationInclusion(Include.NON_DEFAULT);
+				.setSerializationInclusion(Include.NON_DEFAULT)
+				.setSerializationInclusion(Include.NON_EMPTY);
 	}
 	
 	public static final String toJson(Object o) {

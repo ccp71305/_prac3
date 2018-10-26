@@ -6,7 +6,9 @@ import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
@@ -55,6 +57,7 @@ public final class RatesBatchBootstrapModule extends AbstractModule {
         bind(CachingConfigsProvider.class).toInstance(config);
         bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
         bind(PodConfiguration.class).toInstance(config.getPodConfiguration());
+        bind(CompanyNameToIdConfig.class).annotatedWith(CarrierBindings.MaerskSpecific.class).toInstance(config.getCompanyNameToIdConfig());
         bind(FileStorageConfig.class).toInstance(config.getFileStorageConfig());
         bind(RatesAppianWayConfig.class).toInstance(config.getAppianWayConfig());
         config.getCachingConfigs().forEach(cachingConfig ->

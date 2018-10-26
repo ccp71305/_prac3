@@ -47,6 +47,12 @@ public class Client extends InttraPrincipal {
     @JsonProperty("emailAddress")
     private String emailAddress;
 
+    @JsonProperty("domain")
+    private String domain;
+
+    @JsonProperty("callbackUrl")
+    private String callbackUrl;
+
     private String status;
 
     private String createdBy;
@@ -63,10 +69,10 @@ public class Client extends InttraPrincipal {
 
     private Set<String> roles;
 
-    public Client() {
-    }
-
-    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType, int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String status, String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedByDateUtc, Set<String> entitlements, Set<String> roles) {
+    public Client(String clientName, String clientId, String clientSecret, String clientType, String tokenExpiryType,
+                  int tokenTtl, Integer networkParticipantId, Integer companyId, String emailAddress, String domain,
+                  String callbackUrl, String status, String createdBy, Date createdDateUtc, String lastModifiedBy,
+                  Date lastModifiedByDateUtc, Set<String> entitlements, Set<String> roles) {
         this.clientName = clientName;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
@@ -76,6 +82,8 @@ public class Client extends InttraPrincipal {
         this.networkParticipantId = networkParticipantId;
         this.companyId = companyId;
         this.emailAddress = emailAddress;
+        this.domain = domain;
+        this.callbackUrl = callbackUrl;
         this.status = status;
         this.createdBy = createdBy;
         this.createdDateUtc = createdDateUtc;
@@ -84,6 +92,10 @@ public class Client extends InttraPrincipal {
         this.entitlements = entitlements;
         this.roles = roles;
     }
+
+    public Client() {
+    }
+
 
     @Override
     @JsonIgnore

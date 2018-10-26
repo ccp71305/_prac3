@@ -182,17 +182,17 @@ public class UserDao {
         mapper.updateOfacStatusForUser(userOfacStatus);
     }
 
-    public void updateLastLoginDate(String loginName) {
-        mapper.updateLastLoginDate(User.builder().loginName(loginName).lastLogin(new Date()).build());
+    public void updateLastLoginDate(Integer userId) {
+        mapper.updateLastLoginDate(User.builder().userId(userId).lastLogin(new Date()).build());
     }
 
-    public void incrementLoginFailCounterAndLockUser(String loginName) {
-        mapper.incrementLoginFailCounter(loginName);
-        mapper.lockUser(loginName);
+    public void incrementLoginFailCounterAndLockUser(Integer userId) {
+        mapper.incrementLoginFailCounter(userId);
+        mapper.lockUser(userId);
     }
 
-    public void resetLoginFailCounter(String loginName) {
-        mapper.resetLoginFailCounter(loginName);
+    public void resetLoginFailCounter(Integer userId) {
+        mapper.resetLoginFailCounter(userId);
     }
 
     public void suspendUser(String loginName) {
@@ -229,4 +229,17 @@ public class UserDao {
         return userCompany;
     }
 
+    public boolean validateRelatedCompany(Integer sourceParticipantId, Integer targetParticipantId) {
+        List<Integer> relatedCompanies = mapper.getRelatedCompanies(sourceParticipantId);
+
+        if (relatedCompanies != null && relatedCompanies.contains(targetParticipantId)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public void setPreferredLanguage(User user) {
+        mapper.setPreferredLanguage(user);
+    }
 }

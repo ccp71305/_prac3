@@ -25,9 +25,7 @@ public class AliasModule extends AbstractModule {
     @Provides
     @Singleton
     @CarrierBindings.MaerskSpecific
-    CompanyToIdLookup getMaerskConfig(YamlConfigReader configReader) throws IOException {
-        CompanyNameToIdConfig companyNameToIdConfig = configReader.readConfig("aliases/MaerskCompanyLookup.yaml",
-                CompanyNameToIdConfig.class);
+    CompanyToIdLookup getMaerskConfig(@CarrierBindings.MaerskSpecific CompanyNameToIdConfig companyNameToIdConfig) {
         return new InclusionCompanyLookup(companyNameToIdConfig);
     }
 

@@ -7,20 +7,19 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @Data
@@ -29,6 +28,9 @@ import java.util.List;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CancelMessage implements Contract {
+
+    @JsonIgnore
+    public static final String ERROR_999990 = "999990";
 
     @JsonProperty
     private final BookingState bookingState = BookingState.CANCEL;
@@ -51,6 +53,7 @@ public class CancelMessage implements Contract {
     private String inttraReference;
 
     @JsonProperty
+    @Size(max = 35, message = ERROR_999990)
     private String shipmentId;
 
     @JsonProperty
@@ -62,6 +65,7 @@ public class CancelMessage implements Contract {
 
     @JsonProperty
     @Valid
+    @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> generalComments = new ArrayList<String>();
 
     @JsonProperty
@@ -188,21 +192,10 @@ public class CancelMessage implements Contract {
         this.parties.add(transactionParty);
     }
 
-    public void addGeneralComment(String comment) {
-        if (this.generalComments == null) {
-            this.generalComments = new ArrayList<String>();
-        }
-        this.generalComments.add(comment);
-    }
-    
-    @Override
-    @JsonIgnore
-    @DynamoDBIgnore
-    public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
-
     public Date getCreationDate() {
         if (creationDate == null) {
-            return new Date(LocalDateTime.now());
+            return new Date(DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                    DateFormat.CCYYMMDDHHMM);
         } else {
             return creationDate;
         }

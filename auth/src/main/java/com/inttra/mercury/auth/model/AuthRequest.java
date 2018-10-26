@@ -16,15 +16,39 @@ public class AuthRequest {
 
     String password;
 
+    String code;
+
+    @JsonProperty("callbackUrl")
+    String callbackUrl;
+
+    @JsonProperty("client_id")
+    String clientId;
+
+    @JsonProperty("client_secret")
+    String clientSecret;
+
+    String scope;
+
+    String state;
+
     @JsonProperty("grant_type")
     String grantType;
 
-    public AuthRequest(String username, String password, String grantType) {
-        this.username = username;
-        this.password = password;
-        this.grantType = grantType;
-    }
 
     public AuthRequest() {
+    }
+
+    public AuthRequest(String username, String password, String code, String callbackUrl,
+                       String clientId, String clientSecret, String scope, String state,
+                       String grantType) {
+        this.username = username;
+        this.password = password;
+        this.code = code;
+        this.callbackUrl = callbackUrl;
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+        this.scope = scope;
+        this.state = state;
+        this.grantType = grantType;
     }
 }

@@ -24,7 +24,6 @@ logging:
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 securityResources:
-  ptuiAuthenticationUri: https://www1.beta.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
@@ -37,7 +36,7 @@ jerseyClient:
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   retries: 2
-  timeout: 2s
+  timeout: 10s
 
 serviceDefinitions:
   - name: auth
@@ -150,3 +149,105 @@ containerEventsConfig:
   # will be used as the Athena DB name
   environment: inttra2_qa_booking
   queryResultsBucket: inttra2-qa-s3-booking-container-tracking-query-results
+
+customizationConfig:
+  regionConfig:
+    #Zim 850803:
+    #Test Carrier
+    909091:
+      DEFAULT: ZIMHF
+      AF: ZIMHK
+      AU: ZIMHK
+      BH: ZIMHK
+      BD: ZIMHK
+      BT: ZIMHK
+      BN: ZIMHK
+      BI: ZIMHK
+      KH: ZIMHK
+      CN: ZIMHK
+      CK: ZIMHK
+      FJ: ZIMHK
+      GU: ZIMHK
+      GU: ZIMHK
+      HK: ZIMHK
+      IN: ZIMHK
+      ID: ZIMHK
+      IR: ZIMHK
+      IQ: ZIMHK
+      JP: ZIMHK
+      KP: ZIMHK
+      KR: ZIMHK
+      KW: ZIMHK
+      MO: ZIMHK
+      MY: ZIMHK
+      MV: ZIMHK
+      ML: ZIMHK
+      MH: ZIMHK
+      MN: ZIMHK
+      OM: ZIMHK
+      MM: ZIMHK
+      NP: ZIMHK
+      NC: ZIMHK
+      NZ: ZIMHK
+      PK: ZIMHK
+      PG: ZIMHK
+      PH: ZIMHK
+      QA: ZIMHK
+      SA: ZIMHK
+      SG: ZIMHK
+      LK: ZIMHK
+      TW: ZIMHK
+      TH: ZIMHK
+      TC: ZIMHK
+      AE: ZIMHK
+      VN: ZIMHK
+      YE: ZIMHK
+      IO: ZIMHK
+      WS: ZIMHK
+      GL: ZIMOR
+      AG: ZIMOR
+      AR: ZIMOR
+      AW: ZIMOR
+      BS: ZIMOR
+      BB: ZIMOR
+      BZ: ZIMOR
+      BJ: ZIMOR
+      BM: ZIMOR
+      BO: ZIMOR
+      BR: ZIMOR
+      CA: ZIMOR
+      KY: ZIMOR
+      CL: ZIMOR
+      CO: ZIMOR
+      CR: ZIMOR
+      CU: ZIMOR
+      DM: ZIMOR
+      DO: ZIMOR
+      EC: ZIMOR
+      SV: ZIMOR
+      FK: ZIMOR
+      GD: ZIMOR
+      GP: ZIMOR
+      GT: ZIMOR
+      GW: ZIMOR
+      GY: ZIMOR
+      HT: ZIMOR
+      HN: ZIMOR
+      JM: ZIMOR
+      MX: ZIMOR
+      MS: ZIMOR
+      PA: ZIMOR
+      PY: ZIMOR
+      PE: ZIMOR
+      PR: ZIMOR
+      VC: ZIMOR
+      KN: ZIMOR
+      LC: ZIMOR
+      SR: ZIMOR
+      TT: ZIMOR
+      US: ZIMOR
+      UY: ZIMOR
+      VE: ZIMOR
+      VG: ZIMOR
+      VI: ZIMOR
+      AN: ZIMOR

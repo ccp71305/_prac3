@@ -5,5 +5,6 @@ public enum ContactType {
 	AlternateContact,
 	NotificationContact,
 	ConfirmedWith,
-	EquipmentContact
+	EquipmentContact,
+	EmergencyDangerousGoodsContact
 }

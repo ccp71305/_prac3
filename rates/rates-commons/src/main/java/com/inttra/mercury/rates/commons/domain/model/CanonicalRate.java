@@ -29,7 +29,7 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBTable(tableName = "rate")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class CanonicalRate implements RateOwnerSpecific {
+public class CanonicalRate implements RateOwnerSpecific, HasKey {
 
     private String carrierRateId;
 

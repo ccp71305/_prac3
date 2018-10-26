@@ -575,7 +575,7 @@ public class UserService {
 
     public User validateUserLogin(String loginName, String password) {
         User user = userDao.getUserForLogin(loginName);
-        validateLogin(loginName, password, user);
+        validateLogin(user, password);
 
         user.setId(user.getUserId().toString());
         user.setChannel(WEB_CHANNEL);
@@ -583,11 +583,7 @@ public class UserService {
         return setUserEntitlementsAndRoles(user);
     }
 
-    public User validateLogin(String loginName, String password) {
-        return validateLogin(loginName, password, userDao.getUserbyLogin(loginName));
-    }
-
-    private User validateLogin(String loginName, String password, User user) {
+    private User validateLogin(User user, String password) {
         if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
             if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))
                     || (user.getLoginFailure() >= 10)) {
@@ -603,12 +599,13 @@ public class UserService {
             }
 
             if (passwordMatch) {
+                setLastLogin(user.getUserId());
                 if (user.getLoginFailure() > 0) {
-                    resetLoginFailCounter(loginName);
+                    resetLoginFailCounter(user.getUserId());
                 }
                 return user;
             } else {
-                incrementLoginFailCounterAndLockUser(loginName);
+                incrementLoginFailCounterAndLockUser(user.getUserId());
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
 
@@ -617,16 +614,16 @@ public class UserService {
         }
     }
 
-    public void setLastLogin(String loginName) {
-        userDao.updateLastLoginDate(loginName);
+    public void setLastLogin(Integer userId) {
+        userDao.updateLastLoginDate(userId);
     }
 
-    private void incrementLoginFailCounterAndLockUser (String loginName) {
-        userDao.incrementLoginFailCounterAndLockUser(loginName);
+    private void incrementLoginFailCounterAndLockUser (Integer userId) {
+        userDao.incrementLoginFailCounterAndLockUser(userId);
     }
 
-    private void resetLoginFailCounter(String loginName) {
-        userDao.resetLoginFailCounter(loginName);
+    private void resetLoginFailCounter(Integer userId) {
+        userDao.resetLoginFailCounter(userId);
     }
 
     public void suspendUser(String loginName) {
@@ -680,5 +677,19 @@ public class UserService {
 
     public List<UserCompany> getUserCompanies(int userId) {
         return userDao.getUserCompanies(userId);
+    }
+
+    public void addUserCompany(Integer userId, Integer companyId) {
+        userDao.addUserCompany(UserCompany.builder().userId(userId).inttraCompanyId(companyId).preferred(false).lastModifiedBy(String.valueOf(userId)).build());
+    }
+
+    public void setPreferredLanguage(User user) {
+        CompletableFuture.runAsync(() -> {
+            if (user.isLegacyUser()) {
+                ptuiUserService.setPreferredLanguage(user);
+            } else {
+                userDao.setPreferredLanguage(user);
+            }
+        });
     }
 }

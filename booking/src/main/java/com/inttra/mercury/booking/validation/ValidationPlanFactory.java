@@ -162,6 +162,7 @@ public class ValidationPlanFactory {
         rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
         rules.add(partyValidations::checkForCharges);
 		rules.add(requestAmendReferenceValidations::checkReferenceLength);
+		rules.add(partyValidations::checkForHaulageParties);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
@@ -207,6 +208,8 @@ public class ValidationPlanFactory {
 		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
 		rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
         rules.add(partyValidations::checkForContactMaxOccurance);
+        rules.add(partyValidations::checkForHaulageParties);
+        rules.add(confirmPendingEquipmentValidations::reeferValidations);
 
         return new ValidationPlan(rules);
     }

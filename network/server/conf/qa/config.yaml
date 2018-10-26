@@ -63,7 +63,6 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: https://www.beta.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
@@ -94,3 +93,7 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+reprocessConfig:
+  queues: inttra2_qa_sqs_dispatcher_pu,inttra2_qa_sqs_ident_sec_pu,inttra2_qa_sqs_splitter_pu,inttra2_qa_sqs_router,inttra2_qa_sqs_transformer_inbound,inttra2_qa_sqs_transformer_os_inbound,inttra2_qa_sqs_subscription_errors,inttra2_qa_sqs_email_outbound,inttra2_qa_sqs_file_delivery,inttra2_qa_sqs_bridgeob_pu,inttra2_qa_sqs_event,inttra2_qa_sqs_ingest
+  baseSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/

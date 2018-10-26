@@ -30,7 +30,6 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: https://test.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal

@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.config.SNSConfig;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import mockit.Deencapsulation;
+import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
@@ -20,6 +21,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -272,4 +274,33 @@ public class OSProcessServiceTest {
                 new Class[]{String.class, String.class},
                 scac, topic);
 
-    }}
+    }
+
+    /**
+     * Test purgeData - Valid processing
+     */
+    @Test
+    public void testPurgeData() {
+        String scac = "SCAC";
+        Map<String, String> s3Result = new HashMap<>();
+        s3Result.put("s3", "passed");
+        Map<String, String> esResult = new HashMap<>();
+        esResult.put("es", "passed");
+        Map<String, String> result = new HashMap<>();
+        result.putAll(s3Result);
+        result.putAll(esResult);
+        List<Map> expectedResults = Arrays.asList(result);
+
+        new Expectations() {{
+            carrierService.purgeS3Data(scac);
+            result = s3Result;
+
+            carrierService.purgeElasticSearchData(scac);
+            result = esResult;
+        }};
+        List<Map> actualResults = osProcessService.purgeData(scac);
+        assertEquals(expectedResults, actualResults);
+
+    }
+
+}

@@ -50,6 +50,8 @@ public class RequestAmendEmailVariablesConverter {
             vars.put(party.getPartyRole(), party);
         }
 
+        HaulagePointsSortUtil.sortHaulagePoints(contract.getEquipments());
+
         generateEnumTypeVariables(vars);
 
         vars.put("ShowTransshipmentDetails", vars.get("RequestedTransshipmentLocation") != null

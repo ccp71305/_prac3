@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,11 +13,12 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
@@ -63,9 +63,6 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     private String inttraReference;
-
-    //@JsonProperty
-    //private String bookingId;
 
     @JsonProperty
     private String carrierReferenceNumber;
@@ -154,9 +151,24 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     private List<Leg> transportLegs = new ArrayList<>();
 
+    public void setCargoLines(List<CargoLine> cargoLines) {
+        if (cargoLines != null) {
+            cargoLines.forEach(x -> {
+                        if (x.getOuterPackage() != null) {
+                            if (x.getOuterPackage().getPackageDetails() != null) {
+                                PackageDetails packageDetail = x.getOuterPackage().getPackageDetails();
+                                packageDetail.setLineNumber(x.getLineNumber());
+                                this.packageDetails.add(packageDetail);
+                            }
+                        }
+                    }
+            );
+        }
+    }
+
     @Valid
     @JsonProperty
-    private List<CargoLine> cargoLines = new ArrayList<CargoLine>();
+    private List<PackageDetails> packageDetails = new ArrayList<>();
 
     @Valid
     @JsonProperty
@@ -252,33 +264,12 @@ public class BookingRequestContract implements Contract {
                     break;
                 default:
                     // Allow for invalid value enum validation will capture this.
-                    // TODO ensure API based calls also run enum validations. 
+                    // TODO ensure API based calls also run enum validations.
                     this.bookingState = null;
             }
         }
     }
-    
-    @DynamoDBIgnore
-    @JsonIgnore
-    public List<TransactionParty> getPartyList()
-    {
-        return this.parties;
-    }
 
-
-    public void addGeneralComment(String comment) {
-        if (this.generalComments == null) {
-            this.generalComments = new ArrayList<String>();
-        }
-        this.generalComments.add(comment);
-    }
-
-    public void addRoutingInstruction(String routingInstruction) {
-        if (this.routingInstructions == null) {
-            this.routingInstructions = new ArrayList<String>();
-        }
-        this.routingInstructions.add(routingInstruction);
-    }
 
     public void addReference(BRReference reference) {
         if (this.references == null) {
@@ -299,20 +290,6 @@ public class BookingRequestContract implements Contract {
             this.transportLegs = new ArrayList<>();
         }
         this.transportLegs.add(leg);
-    }
-
-    public void addCargoLine(CargoLine cargoLine) {
-        if (this.cargoLines == null) {
-            this.cargoLines = new ArrayList<CargoLine>();
-        }
-        this.cargoLines.add(cargoLine);
-    }
-
-    public void addEquipment(Equipment equipment) {
-        if (this.equipments == null) {
-            this.equipments = new ArrayList<Equipment>();
-        }
-        this.equipments.add(equipment);
     }
 
     public void addTransactionLocation(Location transactionLocation) {
@@ -367,6 +344,12 @@ public class BookingRequestContract implements Contract {
         return new ArrayList<>(Optional.ofNullable(this.equipments)
                 .orElse(Collections.emptyList()));
     }
+
+    @Override
+    public List<PackageDetails> calcPackageDetails() {
+        return this.packageDetails != null ? this.packageDetails : Collections.emptyList();
+    }
+
 
     /**
      * used by email

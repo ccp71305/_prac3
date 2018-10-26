@@ -5,7 +5,9 @@ import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
+import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
@@ -54,6 +56,7 @@ public final class RatesBootstrapModule extends AbstractModule {
         bind(RatesApplicationConfig.class).toInstance(config);
         bind(CachingConfigsProvider.class).toInstance(config);
         bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
+        bind(CompanyNameToIdConfig.class).annotatedWith(CarrierBindings.MaerskSpecific.class).toInstance(config.getCompanyNameToIdConfig());
         bind(CurrencyLayerConfig.class).toInstance(config.getCurrencyLayerConfig());
         bind(PodConfiguration.class).toInstance(podConfiguration());
         config.getCachingConfigs().forEach(cachingConfig ->

@@ -22,9 +22,11 @@ public class SaveTemplateRequest {
 	@ApiModelProperty(value = "The port of discharge associated with this template", required = false)
 	private String portOfDischargeLocationCode;
 	
-	@NotNull
-	@NotEmpty
 	@ApiModelProperty(value = "The template data itself")
 	private String data;
 	
+	@NotNull
+	@NotEmpty
+	@ApiModelProperty(value = "The version of the template's format")
+	private String formatVersion;
 }

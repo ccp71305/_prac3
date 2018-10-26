@@ -87,6 +87,19 @@ cachingConfigs:
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
 
+companyNameToIdConfig:
+  companyNameToId:
+    inttra: 1000
+    crane: 802256
+    jas: 834286
+    savino: 803613
+    kerry: 817592
+    hillebrand: 803506
+    rim: 819332
+    agility: 803701
+    seko: 817594
+    seaquest: 808622
+
 appianWayConfig:
   componentName: rates
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event

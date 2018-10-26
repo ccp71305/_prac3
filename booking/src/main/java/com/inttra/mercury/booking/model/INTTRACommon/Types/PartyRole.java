@@ -17,14 +17,16 @@ public enum PartyRole {
   Requestor("Requestor"),
   Exporter("Exporter"),
   UltimateConsignee("Ultimate Consignee"),
-  ShipFrom("Ship From"),
-  ShipTo("Ship To"),
   ShipAgentParty("Ship Agent Party"),
   Carrier_CounterParty("Carrier_Counter Party"),
-  IntermediateStopOff("Intermediate Stop Off"),
+  ReeferSubcontractor("Reefer Subcontractor"),
+
+  // haulage party
+  ShipFrom("Ship From"),
+  ShipTo("Ship To"),
   EmptyPickUp("Empty PickUp"),
-  FullDropOFF("Full DropOFF"),
-  ReeferSubcontractor("Reefer Subcontractor");
+  IntermediateStopOff("Intermediate Stop Off"),
+  FullDropOFF("Full DropOFF");
 
   private String description;
 

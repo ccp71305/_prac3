@@ -21,6 +21,8 @@ import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -116,18 +118,10 @@ public class DeltaProcessor {
             String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
 
             String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
-            if (!checkIfDeltaToBeCalculated(s3WorkspaceBucket, currentFolder, scac, processDate)) {
-                log.info("No Delta files created because of incorrect folders");
+            List<String> carrierCurrentFolders = getCarrierCurrentAndPreviousFolder(s3WorkspaceBucket, currentFolder, scac, processDate);
+            if (carrierCurrentFolders == null) {
+                log.info("OS Delta - Completed Successfully - no files generated");
                 return;
-            }
-            List<String> carrierCurrentFolders = getLastTwoPreviouslyProcessedPortPairFolders(s3WorkspaceBucket, currentFolder, scac);
-            if (carrierCurrentFolders == null || carrierCurrentFolders.size() < 2) {
-                log.info("OS Delta - Completed Successfully (not enough folders to process)");
-                return;
-            }
-            if (Strings.isNullOrEmpty(carrierCurrentFolders.get(0)) ||
-                    Strings.isNullOrEmpty(carrierCurrentFolders.get(1))) {
-                throw new IllegalArgumentException("Current folder names cannot be null");
             }
 
             String deltaFolder = oceanSchedulesLoaderConfig.getS3Config().getS3DeltaPath();
@@ -147,19 +141,6 @@ public class DeltaProcessor {
         }
         path += filename;
         return path;
-    }
-
-    private List<String> getLastTwoPreviouslyProcessedPortPairFolders(String bucket, String currentFolder, String scac) {
-        String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
-        List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, carrierCurrentFolder);
-        if (subFolders == null || subFolders.size() < 2) {
-            String s3Location = createSparkPath(bucket, carrierCurrentFolder);
-            log.warn("Could not find last 2 previously processed folders in S3 Path {}", s3Location);
-            return null;
-        }
-        Collections.sort(subFolders);
-        int size = subFolders.size();
-        return subFolders.subList(size - 2, size);
     }
 
     // Create Spark Session Configuration
@@ -249,11 +230,20 @@ public class DeltaProcessor {
         try (JavaSparkContext jsc = new JavaSparkContext(conf)) {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
 
-                // Load previously processed port-pairs
-                Dataset<Row> previousPortPairs = getPortPairsFromFolder(sparkSession, bucket, carrierCurrentFolders.get(0), PREVIOUS_VIEW);
-
                 // Load current port-pairs
-                Dataset<Row> currentPortPairs = getPortPairsFromFolder(sparkSession, bucket, carrierCurrentFolders.get(1), CURRENT_VIEW);
+                Dataset<Row> currentPortPairs = getPortPairsFromFolder(sparkSession, bucket, carrierCurrentFolders.get(0), CURRENT_VIEW);
+
+                Dataset<Row> previousPortPairs;
+                if (carrierCurrentFolders.size() < 2) {
+                    // Create view with empty data set.
+                    previousPortPairs = sparkSession.createDataFrame(new ArrayList<>(), SPARK_PORT_PAIR_STRUCT);
+                    previousPortPairs.persist(STORAGE_LEVEL);
+                    previousPortPairs.createOrReplaceTempView(PREVIOUS_VIEW);
+                    log.info("Empty previous dataset created");
+                } else {
+                    // Load previously processed port-pairs
+                    previousPortPairs = getPortPairsFromFolder(sparkSession, bucket, carrierCurrentFolders.get(1), PREVIOUS_VIEW);
+                }
 
                 // Delta port-pairs
                 Dataset<Row> deltaPortPairs = createDatasetFromSQL(sparkSession, DELTA_SQL, DELTA_VIEW);
@@ -269,24 +259,34 @@ public class DeltaProcessor {
 
     }
 
-    private boolean checkIfDeltaToBeCalculated(String bucket, String currentFolder, String scac, String processDate) {
+    private List<String> getCarrierCurrentAndPreviousFolder(String bucket, String currentFolder, String scac, String processDate) {
         String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
+        String s3CarrierLocation = createSparkPath(bucket, carrierCurrentFolder);
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, carrierCurrentFolder);
-        if (subFolders == null || subFolders.size() < 1) {
-            String s3Location = createSparkPath(bucket, carrierCurrentFolder);
-            log.warn("Could not find any subfolders folders in S3 Path {}", s3Location);
-            return false;
+        if (subFolders == null || subFolders.isEmpty()) {
+            log.warn("Could not find any sub folders in S3 Path {}", s3CarrierLocation);
+            return null;
         }
-        Collections.sort(subFolders);
-        String latestSubFolder = subFolders.get(subFolders.size() - 1);
-        String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
-        String latestProcessDate = subFolderSplit[subFolderSplit.length - 1];
-        if (latestProcessDate.equalsIgnoreCase(processDate)) {
-            return true;
-        }
-        log.warn("Could not find current folder for process date - " + processDate);
-        return false;
-    }
 
+        int subFolderSize = subFolders.size();
+        Collections.sort(subFolders);
+        String currentProcessDateSubFolder = subFolders.get(subFolderSize - 1);
+        String[] subFolderSplit = currentProcessDateSubFolder.split(BACK_SLASH);
+        String latestProcessDate = subFolderSplit[subFolderSplit.length - 1];
+        if (!latestProcessDate.equalsIgnoreCase(processDate)) {
+            log.warn("Could not find process date {} in carrier folder {} ", processDate);
+            return null;
+        }
+        log.info("Found carrier current folder {}", createSparkPath(bucket, currentProcessDateSubFolder));
+        List<String> carrierFolders = new ArrayList<>();
+        carrierFolders.add(currentProcessDateSubFolder);
+
+        if (subFolderSize < 2) {
+            log.warn("Could not find previous folder in S3 path {}", s3CarrierLocation);
+        } else {
+            carrierFolders.add(subFolders.get(subFolderSize - 2));
+        }
+        return carrierFolders;
+    }
 
 }

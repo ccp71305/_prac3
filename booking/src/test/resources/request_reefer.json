@@ -40,19 +40,19 @@
   },
 
   "generalComments": ["_2VpgLla", "_0ep3PAte0"],
-    "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
-    "transportLegs" : [
-	{
-	    "sequenceNumber" : "1",
-	    "stage" : "PreCarriage",
-	    "vesselName" : "TINY TIM"
-	},
-	{
-	    "sequenceNumber" : "2",
-	    "stage" : "MainCarriage",
-	    "vesselName" : "EL CAMINO ROYALE"
-	}
-    ],
+  "routingInstructions": ["_00oySMQIb", "_d54HFmP1"],
+  "transportLegs" : [
+    {
+      "sequenceNumber" : "1",
+      "stage" : "PreCarriage",
+      "vesselName" : "TINY TIM"
+    },
+    {
+      "sequenceNumber" : "2",
+      "stage" : "MainCarriage",
+      "vesselName" : "EL CAMINO ROYALE"
+    }
+  ],
   "transactionLocations": [{
     "locationType": "BLReleaseOffice",
     "locationDates": [{
@@ -67,7 +67,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AE",
-        "countryName": "TEST_CNTRY_NAME"
+      "countryName": "TEST_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
   }, {
@@ -84,7 +84,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
-        "countryName": "ADSJL_CNTRY_NAME"
+      "countryName": "ADSJL_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -101,7 +101,7 @@
     "country": {
       "countryCodeType": "ISO",
       "countryCodeValue": "AD",
-        "countryName": "ADSCO_CNTRY_NAME"
+      "countryName": "ADSCO_CNTRY_NAME"
     },
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_7vTbNRj"
   }, {
@@ -124,55 +124,55 @@
   }
   ],
   "references": [{
-      "referenceType": "ShipperReferenceNumber",
-      "referenceValue" : "ShipperReferenceNumber_12345_req",
+    "referenceType": "ShipperReferenceNumber",
+    "referenceValue" : "ShipperReferenceNumber_12345_req",
     "dateFormat": "CCYYMMDD",
     "issueDate": "20180504",
     "expiryDate": "20181014"
   },
- {
-    "referenceType": "FreightTariffNumber",
+    {
+      "referenceType": "FreightTariffNumber",
       "referenceValue" : "FreightTariffNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "PurchaseOrderNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
       "referenceValue" : "PurchaseOrderNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "BillOfLadingNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
       "referenceValue" : "BillOfLadingNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "FreightForwarderRefNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
       "referenceValue" : "Number_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
- {
-    "referenceType": "ConsigneeReferenceNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+    {
+      "referenceType": "ConsigneeReferenceNumber",
       "referenceValue" : "ConsigneeReferenceNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
- },
-		 
- {
-    "referenceType": "ContractPartyReferenceNumber",
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    },
+
+    {
+      "referenceType": "ContractPartyReferenceNumber",
       "referenceValue" : "ReferenceNumber_12345_req",
-    "dateFormat": "CCYYMMDD",
-    "issueDate": "20180504",
-    "expiryDate": "20181014"
-  }
+      "dateFormat": "CCYYMMDD",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
   ],
   "parties": [{
     "role": "Carrier",
@@ -357,163 +357,154 @@
     ]
   }
   ],
-  "cargoLines": [{
-    "lineNumber": 687,
-    "outerPackage": {
-      "packageDetails": {
-        "count": 2888,
-        "typeCode": "ShortName",
-        "typeValue": "Aerosol",
-        "typeDescription": "TYPEVALUE_Sy12345",
-        "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
-        "goodsClassificationType": "SchedB",
-        "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
-        "goodsGrossWeight": {
-          "weightType": "LBR",
-          "weightValue": 617.094
-        },
-        "goodsGrossVolume": {
-          "volumeType": "FTQ",
-          "volumeValue": 504.3678
-        },
-        "goodsReferences": [{
-          "type": "ExportLicenseNumber",
-          "dateFormat": "CCYYMMDD",
-          "value": "VALUE_aY2lPWm",
-          "issueDate": "20180504",
-          "expiryDate": "20181014"
-        }, {
-          "type": "StockKeepingUnit",
-          "dateFormat": "CCYYMMDD",
-          "value": "VALUE_KBwOD9uFR",
-          "issueDate": "20180504",
-          "expiryDate": "20181014"
-        }
-        ],
-        "marks": ["_Yd2CP43", "_bmVYi"],
-        "outOfGaugeDetails": {
-          "length": {
-            "type": "Feet",
-            "value": 863.61046897852
-          },
-          "width": {
-            "type": "Feet",
-            "value": 545.76940348122
-          },
-          "height": {
-            "type": "Feet",
-            "value": 348.72886982739
-          }
-        },
-        "splitGoodsDetailsList": [{
-          "equipmentIdentifier": "EQUIPMENTIDENT",
-          "packageCount": 4601,
-          "grossWeight": {
-            "weightType": "LBR",
-            "weightValue": 669.526
-          },
-          "grossVolume": {
-            "volumeType": "FTQ",
-            "volumeValue": 45.3454
-          }
-        }, {
-          "equipmentIdentifier": "EQUIPMENTIDENT",
-          "packageCount": 3334,
-          "grossWeight": {
-            "weightType": "LBR",
-            "weightValue": 752.234
-          },
-          "grossVolume": {
-            "volumeType": "FTQ",
-            "volumeValue": 489.6932
-          }
-        }
-        ]
+  "packageDetails": [ {
+    "lineNumber": 3160,
+    "count": 2888,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 617.094
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 504.3678
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_aY2lPWm",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "StockKeepingUnit",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_KBwOD9uFR",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_Yd2CP43", "_bmVYi"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Feet",
+        "value": 863.61046897852
+      },
+      "width": {
+        "type": "Feet",
+        "value": 545.76940348122
+      },
+      "height": {
+        "type": "Feet",
+        "value": 348.72886982739
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4601,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 669.526
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 45.3454
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 3334,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 752.234
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 489.6932
       }
     }
-  }, {
+    ]
+  } , {
     "lineNumber": 3159,
-    "outerPackage": {
-      "packageDetails": {
-        "count": 5690,
-        "typeCode": "ShortName",
-        "typeValue": "Aerosol",
-        "typeDescription": "TYPEVALUE_Sy12345",
-        "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
-        "goodsClassificationType": "SchedB",
-        "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
-        "goodsGrossWeight": {
-          "weightType": "LBR",
-          "weightValue": 152.319
-        },
-        "goodsGrossVolume": {
-          "volumeType": "FTQ",
-          "volumeValue": 208.053
-        },
-        "goodsReferences": [{
-          "type": "ExportLicenseNumber",
-          "dateFormat": "CCYYMMDD",
-          "value": "VALUE_C0wDiekax",
-          "issueDate": "20180504",
-          "expiryDate": "20181014"
-        }, {
-          "type": "VehicleIdentificationNumber",
-          "dateFormat": "CCYYMMDD",
-          "value": "VALUE_PHcOt",
-          "issueDate": "20180504",
-          "expiryDate": "20181014"
-        }
-        ],
-        "marks": ["_2djcT", "_ttH2mOX"],
-        "outOfGaugeDetails": {
-          "length": {
-            "type": "Meter",
-            "value": 232.31989892135
-          },
-          "width": {
-            "type": "Feet",
-            "value": 251.21209229183
-          },
-          "height": {
-            "type": "Meter",
-            "value": 334.12309783238
-          }
-        },
-        "splitGoodsDetailsList": [{
-          "equipmentIdentifier": "EQUIPMENTIDENT",
-          "packageCount": 1957,
-          "grossWeight": {
-            "weightType": "KGM",
-            "weightValue": 273.436
-          },
-          "grossVolume": {
-            "volumeType": "MTQ",
-            "volumeValue": 216.7213
-          }
-        }, {
-          "equipmentIdentifier": "EQUIPMENTIDENT",
-          "packageCount": 4984,
-          "grossWeight": {
-            "weightType": "LBR",
-            "weightValue": 772.785
-          },
-          "grossVolume": {
-            "volumeType": "FTQ",
-            "volumeValue": 506.9144
-          }
-        }
-        ]
+    "count": 5690,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 152.319
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 208.053
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_C0wDiekax",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "VehicleIdentificationNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_PHcOt",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_2djcT", "_ttH2mOX"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Meter",
+        "value": 232.31989892135
+      },
+      "width": {
+        "type": "Feet",
+        "value": 251.21209229183
+      },
+      "height": {
+        "type": "Meter",
+        "value": 334.12309783238
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 1957,
+      "grossWeight": {
+        "weightType": "KGM",
+        "weightValue": 273.436
+      },
+      "grossVolume": {
+        "volumeType": "MTQ",
+        "volumeValue": 216.7213
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4984,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 772.785
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 506.9144
       }
     }
-  }
-  ],
+    ]
+  } ],
   "equipments": [{
     "count": 1,
     "identifierIsActual": true,
     "identifierValue": "20A0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
-      "sizeCodeValue": "20A0",
+      "sizeCodeValue": "20H0",
       "sizeCodeDescription": "SIZECODEDESCRIPTION_QobDG6"
     },
     "supplierType": "ShipperSupplied",
@@ -533,24 +524,24 @@
     },
     "atmosphere":[
       {
-         "gasType":"NITROGEN",
-         "atmosphereSettingType":"Percent",
-         "settingValue":"9.99"
+        "gasType":"NITROGEN",
+        "atmosphereSettingType":"Percent",
+        "settingValue":"9.99"
       },
       {
-         "gasType":"OXYGEN",
-         "atmosphereSettingType":"Percent",
-         "settingValue":"9.99"
+        "gasType":"OXYGEN",
+        "atmosphereSettingType":"Percent",
+        "settingValue":"9.99"
       },
       {
-         "gasType":"CARBON_DIOXIDE",
-         "atmosphereSettingType":"Percent",
-         "settingValue":"9.99"
+        "gasType":"CARBON_DIOXIDE",
+        "atmosphereSettingType":"Percent",
+        "settingValue":"9.99"
       },
       {
-         "gasType":"HUMIDITY",
-         "atmosphereSettingType":"PercentOfMoistureInAir",
-         "settingValue":"999911111111.99"
+        "gasType":"HUMIDITY",
+        "atmosphereSettingType":"PercentOfMoistureInAir",
+        "settingValue":"999911111111.99"
       }
     ],
     "temperature":{
@@ -624,7 +615,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -673,7 +664,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -711,7 +702,7 @@
     "identifierValue": "20B0",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
-      "sizeCodeValue": "20A0",
+      "sizeCodeValue": "20H0",
       "sizeCodeDescription": "SIZECODEDESCRIPTION_1ldOaX"
     },
     "supplierType": "CarrierSupplied",
@@ -727,9 +718,9 @@
     },
     "atmosphere":[
       {
-         "gasType":"HUMIDITY",
-         "atmosphereSettingType":"PercentOfMoistureInAir",
-         "settingValue":"999911111111.99"
+        "gasType":"HUMIDITY",
+        "atmosphereSettingType":"PercentOfMoistureInAir",
+        "settingValue":"999911111111.99"
       }
     ],
     "nonActiveReefer":true,
@@ -788,7 +779,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{
@@ -841,7 +832,7 @@
             "country": {
               "countryCodeType": "ISO",
               "countryCodeValue": "DE",
-        "countryName": "TEST_CNTRY_NAME"
+              "countryName": "TEST_CNTRY_NAME"
             }
           },
           "contacts": [{

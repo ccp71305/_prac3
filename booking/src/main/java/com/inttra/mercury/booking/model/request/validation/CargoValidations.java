@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -32,15 +33,12 @@ public class CargoValidations {
     public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract,
                                                            ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
-        if (bookingRequestContract.getCargoLines() != null) {
-            for (int index = 0; index < bookingRequestContract.getCargoLines().size(); index++) {
-                CargoLine cargoLine = bookingRequestContract.getCargoLines().get(index);
-                if (cargoLine != null&& cargoLine.getOuterPackage() != null &&
-                    cargoLine.getOuterPackage().getPackageDetails() != null) {
+            for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+                PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
 
                     // weight validation
-                    if (cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight() != null) {
-                        String grossWeightValue = cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossWeight().getWeightValue();
+                    if (packageDetail.getGoodsGrossWeight() != null) {
+                        String grossWeightValue = packageDetail.getGoodsGrossWeight().getWeightValue();
                         if (!Strings.isNullOrEmpty(grossWeightValue)) {
                             if (!(validationHelper.checkForPositiveWholeNumber(grossWeightValue) ||
                                     validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
@@ -52,8 +50,8 @@ public class CargoValidations {
                     }
 
                     // volume validation
-                    if (cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossVolume() != null) {
-                        String grossVolumeValue = String.valueOf(cargoLine.getOuterPackage().getPackageDetails().getGoodsGrossVolume().getVolumeValue());
+                    if (packageDetail.getGoodsGrossVolume() != null) {
+                        String grossVolumeValue = String.valueOf(packageDetail.getGoodsGrossVolume().getVolumeValue());
                         if (!Strings.isNullOrEmpty(grossVolumeValue)) {
                             if (!(validationHelper.checkForPositiveWholeNumber(grossVolumeValue) ||
                                     validationHelper.checkForFourDecimalPoint(grossVolumeValue))) {
@@ -65,12 +63,11 @@ public class CargoValidations {
                     }
 
                     //check rereferences
-                    if (cargoLine.getOuterPackage().getPackageDetails().getGoodsReferences() != null){
-                        checkReferenceLength(cargoLine.getOuterPackage().getPackageDetails().getGoodsReferences(), errors);
+                    if (packageDetail.getGoodsReferences() != null){
+                        checkReferenceLength(packageDetail.getGoodsReferences(), errors);
                     }
-                }
+
             }
-        }
         return errors;
     }
 

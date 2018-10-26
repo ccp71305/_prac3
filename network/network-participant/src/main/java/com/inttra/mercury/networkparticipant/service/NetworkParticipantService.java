@@ -84,10 +84,10 @@ public class NetworkParticipantService {
         return networkParticipantDao.addNetworkParticipant(participant);
     }
 
-    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name, String status,
+    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name,
                                                              String inttraCompanyId, String carrierId, String scacCode,
                                                              String networkFunctionCode, Integer globalParentId,
-                                                             boolean includeUnregistered) {
+                                                             boolean includeInactive) {
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
 
         if (!Strings.isNullOrEmpty(carrierId)) {
@@ -115,7 +115,9 @@ public class NetworkParticipantService {
             }
         }
 
-        if (Strings.isNullOrEmpty(status)) {
+        String status = null;
+
+        if ((!includeInactive)) {
             status = STATUS_ACTIVE;
         }
 
@@ -123,13 +125,16 @@ public class NetworkParticipantService {
         try {
             if (!Strings.isNullOrEmpty(inttraCompanyId)) {
                 inttraCompany = Integer.parseInt(inttraCompanyId);
+                if (inttraCompany.equals(0)) {
+                    return null;
+                }
             }
         } catch (NumberFormatException nfe) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         return networkParticipantDao.getNetworkParticipant(inttraCompany, globalId, name, status, identifiers,
-                networkFunctions, globalParentId, includeUnregistered);
+                networkFunctions, globalParentId, includeInactive);
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {

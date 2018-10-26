@@ -23,10 +23,12 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 		
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		templateSummaryDao.save(summary0);
 		
-		TemplateSummary summary1 = new TemplateSummary(user1, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary1 = new TemplateSummary(user1, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		templateSummaryDao.save(summary1);
 		
 		List<TemplateSummary> found = templateSummaryDao.findByCompanyId(user0.getCompanyId());
@@ -47,15 +49,18 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		summary0.setCarrierId(carrierId);
 		templateSummaryDao.save(summary0);
 
-		TemplateSummary summary1 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary1 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		summary1.setCarrierId(carrierId);
 		templateSummaryDao.save(summary1);
 
-		TemplateSummary summary2 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary2 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		summary2.setCarrierId(888997);
 		templateSummaryDao.save(summary2);
 
@@ -82,15 +87,18 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 
 		OffsetDateTime now = OffsetDateTime.now();
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		summary0.setPortOfDischargeLocationCode("USNYC");
 		templateSummaryDao.save(summary0);
 
-		TemplateSummary summary1 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary1 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		summary1.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
 		templateSummaryDao.save(summary1);
 
-		TemplateSummary summary2 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary2 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		summary2.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
 		templateSummaryDao.save(summary2);
 
@@ -112,7 +120,8 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		templateSummaryDao.save(summary0);
 
 		Optional<TemplateSummary> found = templateSummaryDao.findByCompanyIdAndName(user0.getCompanyId(), summary0.getName());
@@ -137,7 +146,8 @@ public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
 		
 		OffsetDateTime now = OffsetDateTime.now();
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"));
+		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
+				TestSupport.genRandomString("FORMAT_VERSION_"));
 		templateSummaryDao.save(summary0);
 
 		Optional<TemplateSummary> found = templateSummaryDao.findByCompanyIdAndName(user0.getCompanyId(), summary0.getName());

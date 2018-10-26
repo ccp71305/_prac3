@@ -57,9 +57,9 @@ public class RapidReservationService {
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
-        validateRapidReservation(requestConfiguration, true);
+        validateRapidReservation(requestConfiguration);
         requestConfiguration.setAudit(new Audit(actor));
-        return rapidReservationDao.save(requestConfiguration);
+        return rapidReservationDao.save(requestConfiguration, SaveBehavior.CLOBBER);
     }
 
     public RapidReservation addRange(InttraPrincipal actor, String inttraCompanyId, String name, Range range) {
@@ -82,7 +82,7 @@ public class RapidReservationService {
             }
 
             // Validate RR
-            validateRapidReservation(rrConfig, false);
+            validateRapidReservation(rrConfig);
             if(rrConfig.getAudit() != null) {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
@@ -225,7 +225,7 @@ public class RapidReservationService {
         return range.getStartingValue() <= number && number <= range.getEndingValue();
     }
 
-    private void validateRapidReservation(RapidReservation sourceRR, boolean create) {
+    private void validateRapidReservation(RapidReservation sourceRR) {
 
         validateRangeList(Arrays.asList(sourceRR.getRange1(), sourceRR.getRange2())
                 .stream().filter(Objects::nonNull).collect(Collectors.toList()));
@@ -234,6 +234,9 @@ public class RapidReservationService {
         List<RapidReservation> existingList = getRapidReservationForInttraCompanyId(sourceRR.getInttraCompanyId(), null);
         String sourcePattern = String.format("%s_%s", Strings.nullToEmpty(sourceRR.getPrefix()), Strings.nullToEmpty(sourceRR.getSuffix()));
         if (existingList != null && !existingList.isEmpty()) {
+
+            boolean create = !existingList.stream().anyMatch(rrConfig -> sourceRR.getName().equals(rrConfig.getName()));
+
             // Exclude current reservation for duplication check during update.
             existingList = create ? existingList : existingList.stream().filter(rr -> !rr.getName().equals(sourceRR.getName())).collect(Collectors.toList());
 
@@ -249,6 +252,15 @@ public class RapidReservationService {
                     throw new IllegalArgumentException("Range overlap exists.");
                 }
             });
+        }
+
+        // Validate Padding params.
+        if(!Strings.isNullOrEmpty(sourceRR.getPaddingCharacter()) && (sourceRR.getValueMaxLength() == null || sourceRR.getValueMaxLength() == 0)) {
+            throw new IllegalArgumentException("Value max length cannot be null or zero(0) when padding character is provided.");
+        }
+
+        if(sourceRR.getValueMaxLength() != null && sourceRR.getValueMaxLength() > 0  && Strings.isNullOrEmpty(sourceRR.getPaddingCharacter())) {
+            throw new IllegalArgumentException("Padding character should be provided when value max length is provided.");
         }
     }
 
@@ -283,7 +295,13 @@ public class RapidReservationService {
     }
 
     private String supplementNextNumber(Long nextNumber, RapidReservation rrConfig) {
-        return String.join("", Arrays.asList(rrConfig.getPrefix(), nextNumber.toString(), rrConfig.getSuffix())
+        String tempNumberStr = nextNumber.toString();
+
+        if(!Strings.isNullOrEmpty(rrConfig.getPaddingCharacter()) && rrConfig.getValueMaxLength() != null && rrConfig.getValueMaxLength() > 0) {
+            int paddingSize = rrConfig.getValueMaxLength() - (Strings.nullToEmpty(rrConfig.getPrefix()).length() + Strings.nullToEmpty(rrConfig.getSuffix()).length());
+            tempNumberStr = StringUtils.leftPad(nextNumber.toString(), paddingSize, rrConfig.getPaddingCharacter());
+        }
+        return String.join("", Arrays.asList(rrConfig.getPrefix(), tempNumberStr, rrConfig.getSuffix())
             .stream().filter(Objects::nonNull).collect(Collectors.toList()));
     }
 

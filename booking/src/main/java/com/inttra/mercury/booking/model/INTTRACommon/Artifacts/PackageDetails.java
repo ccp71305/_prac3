@@ -3,9 +3,11 @@ package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.AllArgsConstructor;
@@ -16,9 +18,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Size;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Data
@@ -27,7 +27,13 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Builder
 public class PackageDetails {
+    @JsonIgnore
     public static final String ERROR_999990 = "999990";
+
+    private PackageType packageType;
+
+    @Max(99999999)
+    private Integer lineNumber;
 
     @Max(99999999)
     private Integer count;
@@ -40,6 +46,30 @@ public class PackageDetails {
 
     @Size(max = 35, message = ERROR_999990)
     private String typeDescription;
+
+    @Max(99999999)
+    private Integer inCount;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inTypeCode;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inTypeValue;
+
+    @Size(max = 35, message = ERROR_999990)
+    private String inTypeDescription;
+
+    @Max(99999999)
+    private Integer inInCount;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inInTypeCode;
+
+    @Size(max = 17, message = ERROR_999990)
+    private String inInTypeValue;
+
+    @Size(max = 35, message = ERROR_999990)
+    private String inInTypeDescription;
 
     @Size(max = 1024, message = ERROR_999990)
     private String goodsDescription;
@@ -66,6 +96,10 @@ public class PackageDetails {
 
     @Valid
     private List<SplitGoodsDetails> splitGoodsDetailsList = new ArrayList<>();
+
+    @Valid
+    private List<DangerousGoods> dangerousGoods;
+
 
     public void addSplitGoodsDetail(SplitGoodsDetails splitGoodsDetails) {
         if (this.splitGoodsDetailsList == null) {
@@ -114,6 +148,10 @@ public class PackageDetails {
                     return r1;
                 })
             );
+    }
+
+    public List<SplitGoodsDetails> calcSplitGoodsDetails(){
+        return new ArrayList<>(Optional.ofNullable(this.splitGoodsDetailsList).orElse(Collections.emptyList()));
     }
 
 }

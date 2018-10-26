@@ -186,12 +186,20 @@ public final class TestSupport {
 		}
 	}
 
-    public static final <E> E getJsonResource(String resource, Class<E> clazz) throws IOException {
-    	return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
+    public static final <E> E getJsonResource(String resource, Class<E> clazz) {
+        try {
+            return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), clazz);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
     
-    public static final <E> E getJsonResource(String resource, TypeReference<E> typeReference) throws IOException {
-    	return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), typeReference); 
+    public static final <E> E getJsonResource(String resource, TypeReference<E> typeReference) {
+        try {
+            return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), typeReference);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static <E> E getRandomEnumValue(Class<E> enumObj) {

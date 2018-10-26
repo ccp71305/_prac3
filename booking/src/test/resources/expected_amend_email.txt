@@ -105,7 +105,7 @@ OUTER PACK 1 DETAILS:
 --------------------------------------------------
    Cargo Item:  1
    Number of Packages:  2888
-   Package Type:  TYPEVALUE_12345
+   Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
 
    --------------------------------------------------
@@ -117,8 +117,8 @@ OUTER PACK 1 DETAILS:
    Cargo Weight (Excluding Tare):  617.094 Pounds
    Gross Volume:  504.3678 CubicFeet
    Export License Number:  VALUE_aY2lPWm
-      Issue Date:  2018-04-20
-      Expiry Date:  2019-10-28
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -137,14 +137,14 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
       Number of Packages:  3334
       Cargo Weight (Excluding Tare):  752.234 Pounds
-      Gross Volume:  489.3454 CubicFeet
+      Gross Volume:  489.6932 CubicFeet
 
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
 --------------------------------------------------
    Cargo Item:  2
    Number of Packages:  5690
-   Package Type:  TYPEVALUE_12345
+   Package Type:  TYPEVALUE_Sy12345
    Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
 
    --------------------------------------------------
@@ -154,11 +154,11 @@ OUTER PACK 2 DETAILS:
 
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  152.319 Pounds
-   Gross Volume:  208.3454 CubicFeet
+   Gross Volume:  208.053 CubicFeet
    Vehicle Identification Number(s):  VALUE_PHcOt
    Export License Number:  VALUE_C0wDiekax
-      Issue Date:  2018-04-20
-      Expiry Date:  2019-10-28
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.31989892135 Meter
@@ -170,13 +170,13 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
       Number of Packages:  1957
       Cargo Weight (Excluding Tare):  273.436 Kilograms
-      Gross Volume:  216.3454 CubicMeters
+      Gross Volume:  216.7213 CubicMeters
    --------------------------------------------------
    EQUIPMENTIDENT (OUTER PACK 2):
    --------------------------------------------------
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds
-      Gross Volume:  506.3454 CubicFeet
+      Gross Volume:  506.9144 CubicFeet
 
 
 --------------------------------------------------
@@ -224,43 +224,6 @@ Container Number:  20A0 (Actual)
 
 
    --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
-      Company ID (INTTRA):  11111111
-      Company Name:  PARTYNAME_4IrvOi8
-
-      COMPANY ADDRESS
-         UNSTRUCTUREDADDRESS01_8YPULpAkf
-         UNSTRUCTUREDADDRESS02_IeDmlAF5
-         UNSTRUCTUREDADDRESS03_4iVfuiY
-         UNSTRUCTUREDADDRESS04_iEkPO
-         STREET01_C6gPwU
-         STREET02_2GlDr
-
-      City:  CITY_ZLy5F
-      State:  STATE_p7WO55
-      Postal Code:  POSTALCODE_BM
-      Country Code:  DE
-
-      EMPTY CONTAINER PICK-UP CONTACT
-
-         Name:  NAME_z65nmmAG
-         Email Address:  _amVdttF, _zl5XVKNlt
-         Phone Number:  _skuDMJ, _HpVTvKP
-         Fax Number:  _GTyOzSLj, _N0xPbX0hB
-
-         Name:  NAME_MdHbR9hD8
-         Email Address:  _HUGTAmai, _e5XZLo8A
-         Phone Number:  _byTUbap, _gZGPhAvP
-         Fax Number:  _xdGA4XP, _LwfA6
-
-      EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-04 00:00
-
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-04 00:00
-
-   --------------------------------------------------
    SHIP TO
       Company Pass Thru Code:  PASSTHROUGHCODE_AfWHYpWal
       Company ID (INTTRA):  11111111
@@ -294,7 +257,44 @@ Container Number:  20A0 (Actual)
       REQUESTED POSITION STOP-OFF DATE
          2018-01-04 00:00
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
+         2018-01-04 00:00
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_NgZSK
+      Company ID (INTTRA):  11111111
+      Company Name:  PARTYNAME_4IrvOi8
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_8YPULpAkf
+         UNSTRUCTUREDADDRESS02_IeDmlAF5
+         UNSTRUCTUREDADDRESS03_4iVfuiY
+         UNSTRUCTUREDADDRESS04_iEkPO
+         STREET01_C6gPwU
+         STREET02_2GlDr
+
+      City:  CITY_ZLy5F
+      State:  STATE_p7WO55
+      Postal Code:  POSTALCODE_BM
+      Country Code:  DE
+
+      EMPTY CONTAINER PICK-UP CONTACT
+
+         Name:  NAME_z65nmmAG
+         Email Address:  _amVdttF, _zl5XVKNlt
+         Phone Number:  _skuDMJ, _HpVTvKP
+         Fax Number:  _GTyOzSLj, _N0xPbX0hB
+
+         Name:  NAME_MdHbR9hD8
+         Email Address:  _HUGTAmai, _e5XZLo8A
+         Phone Number:  _byTUbap, _gZGPhAvP
+         Fax Number:  _xdGA4XP, _LwfA6
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         2018-01-04 00:00
+
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
 --------------------------------------------------
@@ -338,43 +338,6 @@ Container Number:  20B0 (Actual)
 
 
    --------------------------------------------------
-   INTERMEDIATE EXPORT STOP OFF LOCATION
-      Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
-      Company ID (INTTRA):  11111111
-      Company Name:  PARTYNAME_E84XkXW
-
-      COMPANY ADDRESS
-         UNSTRUCTUREDADDRESS01_PI9Dhh
-         UNSTRUCTUREDADDRESS02_PP1qNjuz
-         UNSTRUCTUREDADDRESS03_7qz03pJ
-         UNSTRUCTUREDADDRESS04_8hWeKu4R
-         STREET01_ZusooFJ
-         STREET02_EoVgW04
-
-      City:  CITY_YDM8E
-      State:  STATE_WX7XJild
-      Postal Code:  POSTALCODE_5W
-      Country Code:  DE
-
-      INTERMEDIATE EXPORT STOP OFF CONTACT
-
-         Name:  NAME_r5zKu0vt
-         Email Address:  _Zee1pxeQ, _zTNwPuUvR
-         Phone Number:  _W8JoQkp, _DCMLGLbx
-         Fax Number:  _xJHCr, _nE86WIva
-
-         Name:  NAME_QjBHSTQ
-         Email Address:  _OmSSAwL, _wz5tBYVJe
-         Phone Number:  _2WcSKA, _l7qlf
-         Fax Number:  _p3eN1Xqx, _4TSOL
-
-      FULL CONTAINER REQUESTED PICK-UP DATE
-         2018-01-04 00:00
-
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
-         2018-01-04 00:00
-
-   --------------------------------------------------
    SHIP FROM
       Company Pass Thru Code:  PASSTHROUGHCODE_iaIEj4
       Company ID (INTTRA):  11111111
@@ -405,10 +368,47 @@ Container Number:  20B0 (Actual)
          Phone Number:  _DIF9ziA, _Lvl6ok
          Fax Number:  _tF2dCi9, _DrBZQrRm
 
-      EMPTY CONTAINER REQUESTED POSITIONING DATE
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
-      REQUESTED DOOR DELIVERY DATE
+      REQUESTED DELIVERY DATE
+         2018-01-04 00:00
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Pass Thru Code:  PASSTHROUGHCODE_9up5u
+      Company ID (INTTRA):  11111111
+      Company Name:  PARTYNAME_E84XkXW
+
+      COMPANY ADDRESS
+         UNSTRUCTUREDADDRESS01_PI9Dhh
+         UNSTRUCTUREDADDRESS02_PP1qNjuz
+         UNSTRUCTUREDADDRESS03_7qz03pJ
+         UNSTRUCTUREDADDRESS04_8hWeKu4R
+         STREET01_ZusooFJ
+         STREET02_EoVgW04
+
+      City:  CITY_YDM8E
+      State:  STATE_WX7XJild
+      Postal Code:  POSTALCODE_5W
+      Country Code:  DE
+
+      INTERMEDIATE EXPORT STOP OFF CONTACT
+
+         Name:  NAME_r5zKu0vt
+         Email Address:  _Zee1pxeQ, _zTNwPuUvR
+         Phone Number:  _W8JoQkp, _DCMLGLbx
+         Fax Number:  _xJHCr, _nE86WIva
+
+         Name:  NAME_QjBHSTQ
+         Email Address:  _OmSSAwL, _wz5tBYVJe
+         Phone Number:  _2WcSKA, _l7qlf
+         Fax Number:  _p3eN1Xqx, _4TSOL
+
+      REQUESTED FULL PICK-UP DATE
+         2018-01-04 00:00
+
+      REQUESTED EMPTY POSITIONING DATE
          2018-01-04 00:00
 
 --------------------------------------------------

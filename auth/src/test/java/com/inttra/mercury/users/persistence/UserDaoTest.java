@@ -99,4 +99,17 @@ public class UserDaoTest {
         persistenceLayer.updateUserOfacStatus(ofacStatus);
         Assert.assertEquals(OfacStatusType.USER_APPROVED, persistenceLayer.getUserOfacStatusForUserId(100001).get(0).getOfacStatus());
     }
+
+    @Test
+    public void validateRelatedCompany() {
+        Assert.assertTrue(persistenceLayer.validateRelatedCompany(190, 190));
+        Assert.assertTrue(persistenceLayer.validateRelatedCompany(190, 191));
+        Assert.assertTrue(persistenceLayer.validateRelatedCompany(191, 192));
+        Assert.assertTrue(persistenceLayer.validateRelatedCompany(191, 190));
+        Assert.assertTrue(persistenceLayer.validateRelatedCompany(191, 191));
+        Assert.assertFalse(persistenceLayer.validateRelatedCompany(191, 119));
+        Assert.assertFalse(persistenceLayer.validateRelatedCompany(190, 119));
+        Assert.assertFalse(persistenceLayer.validateRelatedCompany(119, 190));
+        Assert.assertFalse(persistenceLayer.validateRelatedCompany(119, 191));
+    }
 }

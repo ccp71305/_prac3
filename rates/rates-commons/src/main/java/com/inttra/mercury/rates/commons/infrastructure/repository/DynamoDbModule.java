@@ -28,7 +28,6 @@ import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfi
 
 @Slf4j
 public class DynamoDbModule extends AbstractModule {
-
     @Override
     protected void configure() {
         bind(RateRepository.class).to(RateRepositoryFacade.class);

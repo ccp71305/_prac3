@@ -17,6 +17,9 @@
             {{~#if airFlow.value }}
                Air Flow:  {{ formatDouble airFlow.value }} {{ airFlow.type.description }}<br/>
             {{~/if ~}}
+            {{~#if reeferHandling.ventClosed }}
+               Vent Setting:  {{#if reeferHandling.ventClosed }}Closed{{/if}}<br/>
+            {{~/if ~}}
             {{~#if reeferHandling.ventOpened }}
                Vent Setting:  {{#if reeferHandling.ventOpened }}Open{{/if}}<br/>
             {{~/if ~}}
@@ -32,7 +35,7 @@
             {{~/xif ~}}
 
             {{~#if reeferHandling.equipmentControlledAtmosphere }}
-               Controlled Atmosphere Requested
+               Controlled Atmosphere Requested<br/>
                {{~#each atmosphere}}
                {{~#equals 'OXYGEN' gasType }}
                Oxygen Level:  {{ settingValue }} {{ atmosphereSettingType.description ~}}<br/>

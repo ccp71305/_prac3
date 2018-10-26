@@ -99,7 +99,20 @@ cachingConfigs:
   - name: ContainerTypeClient
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
-    
+
+companyNameToIdConfig:
+  companyNameToId:
+    inttra: 1000
+    crane: 802256
+    jas: 834286
+    savino: 803613
+    kerry: 818716
+    hillebrand: 803506
+    rim: 819332
+    agility: 803701
+    seko: 1000
+    seaquest: 808622
+
 testingPurposeConfig:
   clockTime: 2018-08-06T10:15:30.001Z
   useIntegerIdGenerator: true

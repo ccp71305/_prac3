@@ -75,11 +75,16 @@ public class DeltaProcessorTest {
      * Test valid get last set of port-pair folders
      */
     @Test
-    public void testGetLastTwoPreviouslyProcessedPortPairFoldersValid() {
+    public void testGetCarrierCurrentAndPreviousFolderValid() {
         List<String> subFolder = new ArrayList<>();
-        subFolder.add("scac/2018-01-03");
-        subFolder.add("scac/2018-01-01");
-        subFolder.add("scac/2018-01-02");
+        subFolder.add("currentFolder/scac/2018-01-03");
+        subFolder.add("currentFolder/scac/2018-01-01");
+        subFolder.add("currentFolder/scac/2018-01-02");
+        String bucket = "bucket";
+        String currentFolder = "currentFolder";
+        String scac = "scac";
+        String processDate = "2018-01-03";
+
 
         new Expectations() {
             {
@@ -89,48 +94,26 @@ public class DeltaProcessorTest {
         };
 
         List<String> actualResult = Deencapsulation.invoke(deltaProcessor,
-                "getLastTwoPreviouslyProcessedPortPairFolders",
-                new Class<?>[] { String.class, String.class, String.class },
-                "bucket", "folder", "scac");
-
-        assertEquals("scac/2018-01-02", actualResult.get(0));
-        assertEquals("scac/2018-01-03", actualResult.get(1));
-    }
-
-    /**
-     * Test valid check if delta is to be calculated
-     */
-    @Test
-    public void testCheckIfDeltaToBeCalculatedValid() {
-        List<String> subFolder = new ArrayList<>();
-        subFolder.add("scac/2018-01-03");
-        subFolder.add("scac/2018-01-01");
-        subFolder.add("scac/2018-01-02");
-
-        new Expectations() {
-            {
-                s3WorkspaceService.listSubFolders(anyString, anyString);
-                result = subFolder;
-            }
-        };
-
-        boolean result = Deencapsulation.invoke(deltaProcessor,
-                "checkIfDeltaToBeCalculated",
+                "getCarrierCurrentAndPreviousFolder",
                 new Class<?>[] { String.class, String.class, String.class, String.class },
-                "bucket", "folder", "scac", "2018-01-03");
+                bucket, currentFolder, scac, processDate);
 
-        assertTrue(result);
+        assertEquals("currentFolder/scac/2018-01-03", actualResult.get(0));
+        assertEquals("currentFolder/scac/2018-01-02", actualResult.get(1));
     }
 
     /**
-     * Test invalid if delta is to be calculated
+     * Test valid get current folder only
      */
     @Test
-    public void testCheckIfDeltaToBeCalculatedInvalid() {
+    public void testGetCarrierCurrentAndPreviousFolderCurrentFolderOnly() {
         List<String> subFolder = new ArrayList<>();
-        subFolder.add("scac/2018-01-03");
-        subFolder.add("scac/2018-01-01");
-        subFolder.add("scac/2018-01-02");
+        subFolder.add("currentFolder/scac/2018-01-03");
+        String bucket = "bucket";
+        String currentFolder = "currentFolder";
+        String scac = "scac";
+        String processDate = "2018-01-03";
+
 
         new Expectations() {
             {
@@ -139,21 +122,28 @@ public class DeltaProcessorTest {
             }
         };
 
-        boolean result = Deencapsulation.invoke(deltaProcessor,
-                "checkIfDeltaToBeCalculated",
+        List<String> actualResult = Deencapsulation.invoke(deltaProcessor,
+                "getCarrierCurrentAndPreviousFolder",
                 new Class<?>[] { String.class, String.class, String.class, String.class },
-                "bucket", "folder", "scac", "2018-01-04");
+                bucket, currentFolder, scac, processDate);
 
-        assertFalse(result);
+        assertEquals("currentFolder/scac/2018-01-03", actualResult.get(0));
+        assertEquals(1, actualResult.size());
     }
 
     /**
-     * Test not enough folders found
+     * Test get folders fail
      */
     @Test
-    public void testGetLastTwoPreviouslyProcessedPortPairFoldersNotEnoughFolders() {
+    public void testGetCarrierCurrentAndPreviousFolderFail() {
         List<String> subFolder = new ArrayList<>();
-        subFolder.add("scac/2018-01-03");
+        subFolder.add("currentFolder/scac/2018-01-01");
+        subFolder.add("currentFolder/scac/2018-01-02");
+        String bucket = "bucket";
+        String currentFolder = "currentFolder";
+        String scac = "scac";
+        String processDate = "2018-01-03";
+
 
         new Expectations() {
             {
@@ -163,31 +153,9 @@ public class DeltaProcessorTest {
         };
 
         List<String> actualResult = Deencapsulation.invoke(deltaProcessor,
-                "getLastTwoPreviouslyProcessedPortPairFolders",
-                new Class<?>[] { String.class, String.class, String.class },
-                "bucket", "folder", "scac");
-
-        assertNull(actualResult);
-    }
-
-    /**
-     * Test no folders found
-     */
-    @Test
-    public void testGetLastTwoPreviouslyProcessedPortPairFoldersNoFolders() {
-        List<String> subFolder = null;
-
-        new Expectations() {
-            {
-                s3WorkspaceService.listSubFolders(anyString, anyString);
-                result = subFolder;
-            }
-        };
-
-        List<String> actualResult = Deencapsulation.invoke(deltaProcessor,
-                "getLastTwoPreviouslyProcessedPortPairFolders",
-                new Class<?>[] { String.class, String.class, String.class },
-                "bucket", "folder", "scac");
+                "getCarrierCurrentAndPreviousFolder",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                bucket, currentFolder, scac, processDate);
 
         assertNull(actualResult);
     }
@@ -345,6 +313,48 @@ public class DeltaProcessorTest {
             result = javaSparkContext;
 
             sparkSession.read().schema((StructType)any).json(anyString);
+            result = dataset;
+
+            sparkSession.sql(anyString);
+            result = dataset;
+        }};
+
+        Deencapsulation.invoke(deltaProcessor,
+                "compareCurrent",
+                new Class<?>[] { String.class, List.class, String.class, String.class, String.class },
+                destinationBucket, subFolder, deltaFolder, scac, processDate);
+
+    }
+
+    /**
+     * Test compare routine - only current folder
+     */
+    @Test
+    public void testCompareCurrentCurrentFolderOnly(@Mocked final SparkConf sparkConf,
+                                                    @Mocked final JavaSparkContext javaSparkContext,
+                                                    @Mocked SparkSession sparkSession,
+                                                    @Mocked Dataset<Row> dataset) {
+
+        List<String> subFolder = new ArrayList<>();
+        subFolder.add("scac/2018-01-02");
+
+        String destinationBucket = "bucket";
+        String deltaFolder = "delta";
+        String scac = "scac";
+        String processDate = "2018-01-02";
+        int partitionCount = 10;
+
+        new Expectations() {{
+            new SparkConf();
+            result = sparkConf;
+
+            new JavaSparkContext(sparkConf);
+            result = javaSparkContext;
+
+            sparkSession.read().schema((StructType)any).json(anyString);
+            result = dataset;
+
+            sparkSession.createDataFrame(new ArrayList<>(), (StructType) any);
             result = dataset;
 
             sparkSession.sql(anyString);

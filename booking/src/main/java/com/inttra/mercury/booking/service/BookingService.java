@@ -14,22 +14,22 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Date;
@@ -38,11 +38,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
-import lombok.extern.slf4j.Slf4j;
 
 
 @Singleton
@@ -97,6 +92,10 @@ public class BookingService {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
+    public Booking getBooking(String inttraReference) {
+    	return bookingLocator.findByInttraReferenceNumber(inttraReference);
+    }
+    
     public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
         if (booking != null && booking.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))) {
@@ -444,6 +443,12 @@ public class BookingService {
 
             BookingDetail detail = booking.getDetails().stream().findFirst().get();
             cancelMessage.setParties(detail.getPayload().getTransactionParties());
+        }
+
+        //Ignore All other parties except Booker and Carrier
+        if(cancelMessage.getTransactionParties() != null && cancelMessage.getTransactionParties().size() > 0) {
+            cancelMessage.setParties(cancelMessage.getTransactionParties().stream().filter(x -> x.getPartyRole().equals(PartyRole.Booker.name()) ||
+                    x.getPartyRole().equals(PartyRole.Carrier.name())).collect(Collectors.toList()));
         }
 
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);

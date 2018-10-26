@@ -119,8 +119,17 @@ public class PTUIUserDao {
         return getUserDetailsForUserId(user.getLegacyUserId());
     }
 
-    public PTUIUserDetails migrateUser(User user) {
+    public PTUIUserDetails mergeUser(User user, Integer legacyUserToMerge) {
+        user.setLegacyUserId(legacyUserToMerge);
         mapper.updateMigrationStatus(user);
         return getUserDetailsForUserId(user.getLegacyUserId());
+    }
+
+    public void unlinkUser(Integer legacyUserId) {
+        mapper.unlinkUser(legacyUserId);
+    }
+
+    public void setPreferredLanguage(User user) {
+        mapper.setPreferredLanguage(user);
     }
 }

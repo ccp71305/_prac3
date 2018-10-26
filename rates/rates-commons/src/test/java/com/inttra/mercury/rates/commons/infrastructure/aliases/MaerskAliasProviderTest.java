@@ -6,6 +6,7 @@ import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,7 +16,7 @@ public class MaerskAliasProviderTest {
 
     @Before
     public void setUp() {
-        Injector injector = Guice.createInjector(new AliasModule());
+        Injector injector = Guice.createInjector(Arrays.asList(new CompanyNameToIdConfigModule(), new AliasModule()));
         aliasService = injector.getInstance(MaerskAliasService.class);
     }
 

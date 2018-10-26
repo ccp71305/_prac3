@@ -10,23 +10,21 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import javax.validation.Valid;
-
 import com.inttra.mercury.booking.util.StringListPattern;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @DynamoDBDocument
 @Data
@@ -80,6 +78,14 @@ public class DeclineReplaceMessage implements Contract {
     @Valid
     @JsonProperty
     private Split splitDetails;
+
+    /**
+     * Hack to send shipment ID outbound in Decline Replace messages
+     * Should not be part of incoming contract as carrier will never send. 
+     */
+    @DynamoDBIgnore
+    @JsonProperty
+    private String shipmentId;
 
   @JsonIgnore
   @DynamoDBIgnore
@@ -195,11 +201,6 @@ public class DeclineReplaceMessage implements Contract {
   public List<TransportLeg> calcTrasnportLegs() {
     return Collections.emptyList();
   }
-
-  @Override
-  @JsonIgnore
-  @DynamoDBIgnore
-  public List<CargoLine> getCargoLines() { return Collections.emptyList(); }
 
   @Override
   public boolean isSplit() {

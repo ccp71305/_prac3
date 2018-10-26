@@ -28,7 +28,7 @@ public interface UserMapper {
     User getUserByLogin(String loginName);
 
     @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
-            "u.firstName, u.surName, u.emailAddress, u.primaryPhone " +
+            "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage " +
             "FROM `User` u JOIN NetworkParticipant np on np.id = u.networkParticipantId and np.status = 'Active' " +
             "where u.login = #{loginName}")
     User getUserForLogin(String loginName);
@@ -162,22 +162,19 @@ public interface UserMapper {
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role")
     List<UserRole> getAllRoles();
 
-    @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where module in #{modules}")
-    List<UserRole> getAllRolesForModules(String modules);
-
     @Select("select nf.functionCode from NetworkFunction nf " +
             "JOIN NetworkParticipant np on np.Id = nf.networkParticipantId " +
             "where np.inttraCompanyId = #{inttraCompanyId}")
     List<String> getUserCompanyFunctions(Integer inttraCompanyId);
 
-    @Update("Update Network.User set lastLogin = #{lastLogin} where login = #{loginName}")
+    @Update("Update Network.User set lastLogin = #{lastLogin} where userId = #{userId}")
     void updateLastLoginDate(User user);
 
-    @Update("Update Network.User set loginFailure = loginFailure + 1 where login = #{loginName}")
-    void incrementLoginFailCounter(String loginName);
+    @Update("Update Network.User set loginFailure = loginFailure + 1 where userId = #{userId}")
+    void incrementLoginFailCounter(Integer userId);
 
-    @Update("Update Network.User set loginFailure = 0 where login = #{loginName}")
-    void resetLoginFailCounter(String loginName);
+    @Update("Update Network.User set loginFailure = 0 where userId = #{userId}")
+    void resetLoginFailCounter(Integer userId);
 
     @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
     void activateUser(String loginName);
@@ -185,8 +182,8 @@ public interface UserMapper {
     @Update("Update Network.User set userStatus = 'SUSPENDED' where login = #{loginName}")
     void suspendUser(String loginName);
 
-    @Update("Update Network.User set userStatus = 'LOCKED_OUT' where login = #{loginName} and loginFailure >= 10")
-    void lockUser(String loginName);
+    @Update("Update Network.User set userStatus = 'LOCKED_OUT' where userId = #{userId} and loginFailure >= 10")
+    void lockUser(Integer userId);
 
     @Update("Update Network.User set password = #{newPassword}, userPasswordStatus = 'PERM', userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
     void setPassword(ChangePasswordRequest changePasswordRequest);
@@ -196,4 +193,15 @@ public interface UserMapper {
 
     @Select("SELECT id as networkParticipantId, name as companyName FROM Network.NetworkParticipant where inttraCompanyId = #{inttraCompanyId}")
     UserCompany getCompanyName(Integer inttraCompanyId);
+
+    @Select("select Id from Network.NetworkParticipant where " +
+            "(" +
+            "Id = (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{networkParticipantId})" +
+            " or " +
+            "globalParentId = (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n where Id=#{networkParticipantId})" +
+            ")")
+    List<Integer> getRelatedCompanies(Integer networkParticipantId);
+
+    @Update("Update Network.User set preferredLanguage=#{preferredLanguage} where userId = #{userId}")
+    void setPreferredLanguage(User user);
 }
