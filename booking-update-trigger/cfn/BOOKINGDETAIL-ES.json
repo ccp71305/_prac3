@@ -142,6 +142,9 @@
 	"ProcessingQueue":{
             "Type":"AWS::SQS::Queue",
             "Properties":{
+		"QueueName":{
+		    "Fn::Sub":"${Account}-${Environment}-sqs-${Application}-elasticsearch"
+		},
 		"VisibilityTimeout":{
 		    "Ref":"ProcessingQueueVisibilityTimeout"
 		},
