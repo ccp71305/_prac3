@@ -214,7 +214,7 @@ public class ElasticSearchUtil {
 
     private List<String> getExpiredIndices(String scac) throws IOException {
         List<String> indicesToDelete = new ArrayList<>();
-        List<String> scacIndices = getMatchingIndices(scac + INDEX_SEPARATOR);
+        List<String> scacIndices = getMatchingIndices(INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
         sortByAscendingOrder(scacIndices);
         int limit = scacIndices.size();
         if ( limit > VALID_INDEX_COUNT) {
@@ -303,7 +303,7 @@ public class ElasticSearchUtil {
      */
     public void assignAliasToMostRecentIndex(String scac) throws IOException {
         String alias = elasticSearchConfig.getEsAliasName();
-        List<String> scacIndices = getMatchingIndices(scac + INDEX_SEPARATOR);
+        List<String> scacIndices = getMatchingIndices(INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
         if (scacIndices != null && scacIndices.size() > 0) {
             sortByAscendingOrder(scacIndices);
             String lastIndexName = scacIndices.remove(scacIndices.size()-1);
