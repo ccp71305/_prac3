@@ -277,7 +277,7 @@ public class BookingProcessorTask {
                     }
                     successCallback.accept(message);
                 } catch (StructuralValidationException e) {
-                    //log.error("Edi Validation Exception occurred in processing message: ", e);
+                    log.error("Edi Validation Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
                 } catch (AuthorizationException e) {
                     log.error("Authorization Exception occurred in processing message: ", e);
