@@ -1,5 +1,12 @@
 package com.inttra.mercury.booking.outbound.email;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
 import com.amazonaws.services.simpleemail.model.SendRawEmailResult;
@@ -36,7 +43,20 @@ import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.RawEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
-import lombok.extern.slf4j.Slf4j;
+
+import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
@@ -44,21 +64,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.testng.Assert;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import java.io.InputStream;
-import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class OutBoundEmailSenderTest {
@@ -105,11 +111,12 @@ public class OutBoundEmailSenderTest {
         successSubjectGenerator = new SuccessSubjectGenerator();
         errorEmailSubjectGenerator = new ErrorEmailSubjectGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
-        requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
-        confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
-        declineReplaceEmailVariablesConverter = spy(new DeclineReplaceEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
-        cancelEmailVariablesConverter = spy(new CancelEmailVariablesConverter(bookingConfig.getEmailSenderConfig()));
-        metadataVariablesConverter = spy(new MetadataVariableConverter());
+        Clock clock = Clock.fixed(OffsetDateTime.parse("2018-04-20T20:03:00Z").toInstant(), ZoneOffset.UTC.normalized());
+        requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
+        confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
+        declineReplaceEmailVariablesConverter = spy(new DeclineReplaceEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
+        cancelEmailVariablesConverter = spy(new CancelEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
+        metadataVariablesConverter = spy(new MetadataVariableConverter(clock));
         outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender,
             requestAmendEmailVariablesConverter,
             confirmPendingEmailVariablesConverter,
@@ -122,11 +129,6 @@ public class OutBoundEmailSenderTest {
 
         when(amazonSimpleEmailService.sendEmail(any())).thenReturn(new SendEmailResult().withMessageId("messageId"));
         when(amazonSimpleEmailService.sendRawEmail(any())).thenReturn(new SendRawEmailResult().withMessageId("messageId"));
-        when(requestAmendEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
-        when(confirmPendingEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
-        when(declineReplaceEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
-        when(cancelEmailVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
-        when(metadataVariablesConverter.generateProcessedTime()).thenReturn("Friday, Apr 20, 2018 at 20:03 GMT");
         when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@booking-alpha.inttra.com");
         when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
         when(outboundEmailSender.getStackTrace(any())).thenReturn("Stacktrace Example");

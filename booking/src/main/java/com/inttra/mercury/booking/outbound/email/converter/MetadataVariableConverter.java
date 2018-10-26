@@ -4,14 +4,22 @@ import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.util.MetaData;
 
-import java.text.SimpleDateFormat;
+import java.time.Clock;
 import java.util.Map;
-import java.util.TimeZone;
+
+import javax.inject.Inject;
 
 /**
  *
  */
 public class MetadataVariableConverter {
+	
+	private Clock clock;
+	
+	@Inject
+	public MetadataVariableConverter(Clock clock) {
+		this.clock = clock;
+	}
 
     public Map<String, Object> convert(MetaData metaData, Format format, IntegrationProfile profile, Map<String, Object> vars) {
 
@@ -24,7 +32,7 @@ public class MetadataVariableConverter {
             vars.put("fileName", metaData.getProjections().get(MetaData.Projection.PICKUP_FILENAME));
         }
         
-        vars.put("ProcessedTimeInGMT", generateProcessedTime());
+        vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
 
         if (format != null) {
             vars.put("format", format.getDescription());
@@ -37,9 +45,4 @@ public class MetadataVariableConverter {
         return vars;
     }
 
-    public String generateProcessedTime() {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        return simpleDateFormat.format(System.currentTimeMillis());
-    }
 }

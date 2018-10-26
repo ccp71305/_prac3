@@ -10,23 +10,25 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
-import org.apache.commons.lang.StringUtils;
 
-import java.text.SimpleDateFormat;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TimeZone;
 import java.util.stream.Collectors;
+
+import org.apache.commons.lang.StringUtils;
 
 public class ConfirmPendingEmailVariablesConverter {
 
     private EmailSenderConfig emailSenderConfig;
+    private Clock clock;
 
     @Inject
-    public ConfirmPendingEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+    public ConfirmPendingEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
         this.emailSenderConfig = emailSenderConfig;
+        this.clock = clock;
     }
 
     public Map<String, Object> convert(ConfirmPendingMessage contract,
@@ -37,7 +39,7 @@ public class ConfirmPendingEmailVariablesConverter {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
-        vars.put("ProcessedTimeInGMT", generateProcessedTime());
+        vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
@@ -92,12 +94,6 @@ public class ConfirmPendingEmailVariablesConverter {
             });
 
         vars.put("ShowMultiReferencesBlock", showMultiReferencesBlock(vars));
-    }
-
-    public String generateProcessedTime() {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        return simpleDateFormat.format(System.currentTimeMillis());
     }
 
     private boolean showMultiReferencesBlock(Map<String, Object> vars) {

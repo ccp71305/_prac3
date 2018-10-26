@@ -7,17 +7,18 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 
-import java.text.SimpleDateFormat;
+import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.TimeZone;
 
 public class CancelEmailVariablesConverter {
     private EmailSenderConfig emailSenderConfig;
+    private Clock clock;
 
     @Inject
-    public CancelEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+    public CancelEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
         this.emailSenderConfig = emailSenderConfig;
+        this.clock = clock;
     }
 
     public Map<String, Object> convert(CancelMessage contract,
@@ -27,7 +28,7 @@ public class CancelEmailVariablesConverter {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
-        vars.put("ProcessedTimeInGMT", generateProcessedTime());
+        vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequest);
@@ -42,9 +43,4 @@ public class CancelEmailVariablesConverter {
         return vars;
     }
 
-    public String generateProcessedTime() {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        return simpleDateFormat.format(System.currentTimeMillis());
-    }
 }
