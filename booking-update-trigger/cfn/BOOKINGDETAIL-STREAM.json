@@ -22,6 +22,10 @@
 	"Application": {
 	    "Description": "Application-specific component for resource names in this stack, e.g. booking_BookingDetail",
 	    "Type": "String"
+	},
+	"SendLambdaRoleArn": {
+	    "Description": "ARN of the IAM Role used by the SendLambda function",
+	    "Type": "String"
 	}
     },
     "Resources": {
@@ -36,65 +40,6 @@
 		}
 	    }
 	},
-	"SendLambdaRole": {
-	    "Type": "AWS::IAM::Role",
-	    "Properties": {
-		"RoleName": {
-		    "Fn::Sub": "${Account}_${Environment}_${Application}_SendLambdaRole"
-		},
-		"AssumeRolePolicyDocument": {
-		    "Version": "2012-10-17",
-		    "Statement": [{
-			"Effect": "Allow",
-			"Principal": {
-			    "Service": [
-				"lambda.amazonaws.com"
-			    ]
-			},
-			"Action": [
-			    "sts:AssumeRole"
-			]
-		    }
-				 ]
-		},
-		"Path": "/",
-		"ManagedPolicyArns": [
-		    "arn:aws:iam::081020446316:policy/INTTRA_DEV_LAMBDA_BASIC_EXECUTION"
-		],
-		"Policies": [{
-		    "PolicyName": {
-			"Fn::Sub": "${Account}_${Environment}_${Application}_SendLambdaPolicy"
-		    },
-		    "PolicyDocument": {
-			"Version": "2012-10-17",
-			"Statement": [{
-			    "Effect": "Allow",
-			    "Action": [
-				"dynamodb:DescribeStream",
-				"dynamodb:GetRecords",
-				"dynamodb:GetShardIterator",
-				"dynamodb:ListStreams"
-			    ],
-			    "Resource": [{
-				"Ref": "TableStreamArn"
-			    }
-					]
-			}, {
-			    "Effect": "Allow",
-			    "Action": [
-				"sns:Publish"
-			    ],
-			    "Resource": [{
-				"Ref": "TableStreamTopic"
-			    }
-					]
-			}
-				     ]
-		    }
-		}
-			    ]
-	    }
-	},
 	"SendLambda": {
 	    "Type": "AWS::Lambda::Function",
 	    "Properties": {
@@ -103,12 +48,7 @@
 		},
 		"Runtime": "python3.6",
 		"Handler": "index.handler",
-		"Role": {
-		    "Fn::GetAtt": [
-			"SendLambdaRole",
-			"Arn"
-		    ]
-		},
+		"Role": { "Ref" : "SendLambdaRoleArn" },
 		"Timeout": 5,
 		"Environment": {
 		    "Variables": {

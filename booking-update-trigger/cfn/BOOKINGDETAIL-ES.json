@@ -82,105 +82,13 @@
             "Description":"Max time in seconds before a message becomes available for reprocessing",
             "Type":"Number",
             "Default":30
+	},
+	"ElasticsearchLambdaRoleArn": {
+	    "Description": "ARN of the IAM Role used by the ElasticsearchLambda function",
+	    "Type": "String"
 	}
     },
     "Resources":{
-	"ElasticsearchLambdaRole":{
-            "Type":"AWS::IAM::Role",
-            "Properties":{
-		"RoleName":{
-		    "Fn::Sub":"${Account}_${Environment}_${Application}_ElasticsearchLambdaRole"
-		},
-		"AssumeRolePolicyDocument":{
-		    "Version":"2012-10-17",
-		    "Statement":[
-			{
-			    "Effect":"Allow",
-			    "Principal":{
-				"Service":[
-				    "lambda.amazonaws.com",
-				    "es.amazonaws.com"
-				]
-			    },
-			    "Action":[
-				"sts:AssumeRole"
-			    ]
-			}
-		    ]
-		},
-		"Path":"/",
-		"ManagedPolicyArns":[
-		    "arn:aws:iam::081020446316:policy/INTTRA_CodeDeploy_FullAccess"
-		],
-		"Policies":[
-		    {
-			"PolicyName":{
-			    "Fn::Sub":"${Account}_${Environment}_${Application}_ElasticsearchLambdaPolicy"
-			},
-			"PolicyDocument":{
-			    "Version":"2012-10-17",
-			    "Statement":[
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"es:DescribeElasticsearchDomain",
-					"es:DescribeElasticsearchDomainConfig",
-					"es:EsHttp*"
-				    ],
-				    "Resource":[
-					{
-					    "Ref":"ElasticsearchDomainArn"
-					},
-					{
-					    "Fn::Sub":"${ElasticsearchDomainArn}/*"
-					}
-				    ]
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"dynamodb:List*",
-					"dynamodb:Describe*",
-					"dynamodb:GetItem",
-					"dynamodb:Query",
-					"dynamodb:Scan"
-				    ],
-				    "Resource":[
-					{
-					    "Ref":"BookingDetailTableArn"
-					}
-				    ]
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"SQS:ChangeMessageVisibility",
-					"SQS:DeleteMessage",
-					"SQS:GetQueueAttributes",
-					"SQS:GetQueueUrl",
-					"SQS:ReceiveMessage",
-					"SQS:SendMessage"
-				    ],
-				    "Resource":{
-					"Fn::GetAtt":[
-					    "ProcessingQueue",
-					    "Arn"
-					]
-				    }
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"logs:*"
-				    ],
-				    "Resource":"arn:aws:logs:*:*:*"
-				}
-			    ]
-			}
-		    }
-		]
-            }
-	},
 	"ElasticsearchLambda":{
             "Type":"AWS::Lambda::Function",
             "Properties":{
@@ -189,12 +97,7 @@
 		},
 		"Runtime":"java8",
 		"Handler":"com.inttra.mercury.booking.lambda.IndexerHandler::handle",
-		"Role":{
-		    "Fn::GetAtt":[
-			"ElasticsearchLambdaRole",
-			"Arn"
-		    ]
-		},
+		"Role":{ "Ref" : "ElasticsearchLambdaRoleArn" },
 		"Timeout":{
 		    "Ref":"Timeout"
 		},
