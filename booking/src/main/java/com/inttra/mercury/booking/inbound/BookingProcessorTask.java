@@ -167,18 +167,24 @@ public class BookingProcessorTask {
                                 throw new InternalException("Booking State is Invalid/Missing " + responseString);
                             }
 
-                            //Throw error for struct validations
-                            if (isStructuralError) {
-                                throw new StructuralValidationException(responseString, annotations, customerRequest);
-                            }
                             switch (customerRequest.getBookingStateValue()) {
                                 case REQUEST:
+                                    //Throw error for struct validations
+                                    if (isStructuralError) {
+                                        throw new StructuralValidationException(responseString, annotations, customerRequest);
+                                    }
+
                                     if (!errors.isEmpty()) {
                                         throw new BookingValidationException(responseString, errors, customerRequest, null);
                                     }
                                     applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
                                     break;
                                 case AMEND:
+                                    //Throw error for struct validations
+                                    if (isStructuralError) {
+                                        throw new StructuralValidationException(responseString, annotations, customerRequest);
+                                    }
+
                                     if (!errors.isEmpty()) {
                                         throw new BookingValidationException(responseString, errors, customerRequest, null);
                                     }
@@ -187,6 +193,11 @@ public class BookingProcessorTask {
                                 case CANCEL:
                                     errors.clear();
                                     CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
+                                    //Throw error for struct validations
+                                    if (isStructuralError) {
+                                        throw new StructuralValidationException(responseString, annotations, cancelMessage);
+                                    }
+
                                     if (!errors.isEmpty()) {
                                         throw new BookingValidationException(responseString, errors, cancelMessage, null);
                                     }
