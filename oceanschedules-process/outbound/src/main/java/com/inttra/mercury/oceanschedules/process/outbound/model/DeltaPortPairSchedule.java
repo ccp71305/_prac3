@@ -13,5 +13,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DeltaPortPairSchedule extends SparkPortPairSchedule {
+    private Boolean validLloydsCode;
     private String deltaFlag;
 }
