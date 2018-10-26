@@ -1,6 +1,9 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.service.OSProcessService;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
@@ -40,32 +43,58 @@ public class OSProcessResource {
         return Response.status(Response.Status.OK).entity(result).build();
     }
 
-    //TODO: Allow API to run by SCAC Code, delete from DLQ is matching scac is found
+    //TODO: Delete from DLQ is matching scac is found
     @POST
     @Path("/loader/start")
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
-    public Response startLoader(@Context SecurityContext sc, MetaData metaData) {
+    public Response startLoader(@Context SecurityContext sc, MetaData metaData, @QueryParam("scac") String scac) {
+        List<Map> result;
+        Response.StatusType returnStatus;
         if (metaData == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Missing metadata object").build();
+            if (Strings.isNullOrEmpty(scac)) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object or SCAC code"));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startLoader(scac);
+            }
+        } else if (scac != null && scac.trim().length() > 0) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide Metadata object or SCAC code, not both"));
+        } else {
+            returnStatus = Response.Status.OK;
+            result = osProcessService.startLoader(metaData);
         }
-        List<Map> result = osProcessService.startLoader(metaData);
-        return Response.status(Response.Status.OK).entity(result).build();
+        return Response.status(returnStatus).entity(result).build();
     }
 
-    //TODO: Allow API to run by SCAC Code, delete from DLQ is matching scac is found
+    //TODO: Delete from DLQ is matching scac is found
     @POST
     @Path("/outbound/start")
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
-    public Response startOutbound(@Context SecurityContext sc, MetaData metaData) {
+    public Response startOutbound(@Context SecurityContext sc, MetaData metaData, @QueryParam("scac") String scac) {
+        List<Map> result;
+        Response.StatusType returnStatus;
         if (metaData == null) {
-            return Response.status(Response.Status.BAD_REQUEST).entity("Missing metadata object").build();
+            if (Strings.isNullOrEmpty(scac)) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object or SCAC code"));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startOutbound(scac);
+            }
+        } else if (scac != null && scac.trim().length() > 0 ) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide Metadata object or SCAC code, not both"));
+        } else {
+            returnStatus = Response.Status.OK;
+            result = osProcessService.startOutbound(metaData);
         }
-        List<Map> result = osProcessService.startOutbound(metaData);
-        return Response.status(Response.Status.OK).entity(result).build();
+        return Response.status(returnStatus).entity(result).build();
     }
 
     @DELETE

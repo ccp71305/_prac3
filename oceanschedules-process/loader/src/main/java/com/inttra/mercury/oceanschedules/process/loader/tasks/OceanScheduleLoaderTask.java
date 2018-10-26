@@ -56,7 +56,7 @@ public class OceanScheduleLoaderTask {
     public void process(List<Message> messages) {
         if (messages != null && !messages.isEmpty()) {
             for (Message sqsMessage : messages) {
-                log.debug("Processing SQS message: {}", sqsMessage);
+                log.info("Processing SQS message: {}", sqsMessage);
                 String messageId;
                 String scac = null;
                 String runId = null;

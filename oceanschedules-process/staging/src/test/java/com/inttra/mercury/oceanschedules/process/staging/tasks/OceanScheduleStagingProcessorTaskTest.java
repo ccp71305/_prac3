@@ -453,4 +453,46 @@ public class OceanScheduleStagingProcessorTaskTest {
         );
         assertFalse(actualResponse);
     }
+
+    /**
+     * Test getRootWorkflowId - valid
+     */
+    @Test
+    public void testGetRootWorkflowId(@Mocked MetaData metaData)  {
+        String tootWorkflowId = "a";
+        new Expectations() {
+            {
+                metaData.getRootWorkflowId();
+                result = tootWorkflowId;
+            }
+        };
+
+        String actualResponse = Deencapsulation.invoke(
+                task,
+                "getRootWorkflowId",
+                new Class<?>[]{MetaData.class},
+                metaData
+        );
+        assertEquals(actualResponse, tootWorkflowId);
+    }
+
+    /**
+     * Test getRootWorkflowId - invalid
+     */
+    @Test(expected = NullPointerException.class)
+    public void testGetRootWorkflowIdFail(@Mocked MetaData metaData)  {
+        new Expectations() {
+            {
+                metaData.getRootWorkflowId();
+                result = null;
+            }
+        };
+
+        String actualResponse = Deencapsulation.invoke(
+                task,
+                "getRootWorkflowId",
+                new Class<?>[]{MetaData.class},
+                metaData
+        );
+    }
 }

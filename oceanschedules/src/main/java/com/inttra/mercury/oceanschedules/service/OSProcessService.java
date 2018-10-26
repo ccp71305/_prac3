@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +61,7 @@ public class OSProcessService {
 
     /**
      * Start loader process for the given metadata message
-     * Sends new MetaData message to Loader SNS
+     * Sends MetaData message to Loader SNS
      * @param metaData - Metadata object from staging process
      * @return List of maps containing the result of each SNS submission
      */
@@ -70,14 +71,38 @@ public class OSProcessService {
     }
 
     /**
+     * Start loader process for the given SCAC Code
+     * Sends new MetaData message to Loader SNS
+     * @param scacCode - SCAC codes to be processed
+     * @return List of maps containing the result of each SNS submission
+     */
+    public List<Map> startLoader(String scacCode) {
+        String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesLoaderArn();
+        List<String> scacCodes = ImmutableList.of(scacCode);
+        return startProcessByScac(scacCodes, snsTopic);
+    }
+
+    /**
      * Start outbound process for the given metadata message
-     * Sends new MetaData message to Outbound SNS
+     * Sends MetaData message to Outbound SNS
      * @param metaData - Metadata object from staging process
      * @return List of maps containing the result of each SNS submission
      */
     public List<Map> startOutbound(MetaData metaData) {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesOutboundArn();
         return startProcessByMetaData(metaData, snsTopic);
+    }
+
+    /**
+     * Start outbound process for the given metadata message
+     * Sends new MetaData message to Outbound SNS
+     * @param scacCode - SCAC codes to be processed
+     * @return List of maps containing the result of each SNS submission
+     */
+    public List<Map> startOutbound(String scacCode) {
+        String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesOutboundArn();
+        List<String> scacCodes = ImmutableList.of(scacCode);
+        return startProcessByScac(scacCodes, snsTopic);
     }
 
     private List<Map> startProcessByScac(List<String> scacCodes, String snsTopic) {

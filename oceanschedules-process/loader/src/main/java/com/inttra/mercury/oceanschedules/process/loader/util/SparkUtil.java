@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 import javax.ws.rs.ProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
@@ -45,6 +46,8 @@ import org.apache.spark.storage.StorageLevel;
 @Slf4j
 public class SparkUtil {
 
+    private static final int minESWriteRetryTime = 55;
+    private static final int maxESWriteRetryTime = 75;
 
     private static final ObjectMapper MAPPER = new ObjectMapper().setPropertyNamingStrategy(
             PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
@@ -244,6 +247,11 @@ public class SparkUtil {
         conf.set(SparkConfigKeys.ES_NODES_WAN_ONLY.getKey(), "true");
         conf.set(SparkConfigKeys.ES_NODES_DISCOVERY.getKey(), "false");
         conf.set(SparkConfigKeys.ES_NODES_INGEST_ONLY.getKey(), "false");
+        //TODO: To avoid recompiling all applications associated with OS Common
+        //TODO: Make configuration change locally to OS Loader
+        //TODO: Move to SparkConfigKeys for next release
+        conf.set("es.batch.write.retry.count", "10");
+        conf.set("es.batch.write.retry.wait", getRandomWaitTimeInSeconds());
 
         String esResource = currentElasticSearchIndexName + "/" + esConfig.getEsResourceType();
         conf.set(SparkConfigKeys.ES_RESOURCE.getKey(), esResource);
@@ -256,6 +264,14 @@ public class SparkUtil {
         return conf;
     }
 
+    // If the wait time is all the same for all failures and the retries occur at the same time
+    // then failures may not recover as expected.
+    // Mitigate this potential issue by selecting a random wait time between retries
+    private static String getRandomWaitTimeInSeconds() {
+        Random r = new Random();
+        int seconds = r.ints(minESWriteRetryTime, (maxESWriteRetryTime + 1)).findFirst().getAsInt();
+        return String.valueOf(seconds) + "s";
+    }
     /**
      * Creates a Dataset with a view name of "portPairs" containing port pairs loaded from the given source folder
      * (one or more files will be uploaded).
