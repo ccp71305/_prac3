@@ -5,22 +5,25 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.NetworkServicesException;
-import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.config.ServiceDefinition;
 
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Optional;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {
     private final NetworkServiceClient client;
-    private final String path;
+    private final ServiceDefinition serviceDefinition;
 
     @Inject
-    public IntegrationProfileFormatServiceImpl(@Named(PATH_KEY) final String path,
+    public IntegrationProfileFormatServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                                final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
     }
 
     @Override
@@ -33,7 +36,7 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
         paramsMap.putSingle("envelopeVersion", params.getEnvelopeVersion());
         paramsMap.putSingle("active", params.isActive());
 
-        Optional<IntegrationProfileFormatList> ret = client.get(path,
+        Optional<IntegrationProfileFormatList> ret = client.get(serviceDefinition.getUri(),
                 paramsMap, IntegrationProfileFormatList.class);
         return ret.orElse(new IntegrationProfileFormatList()).getIntegrationProfileFormats();
     }
@@ -41,6 +44,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     @Override
     @ExternalCall
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
-        return client.get(path + "/" + id, null, IntegrationProfileFormat.class).orElse(null);
+        return client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfileFormat.class).orElse(null);
     }
 }
