@@ -80,9 +80,9 @@
             "Description":"Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
             "Type":"String"
 	},
-	"LambdaManagedPolicyArn" : {
-	    "Description" : "ARN of base managed policy for Lambda execution",
-	    "Type" : "String"
+	"S3ArchiveLambdaRoleArn": {
+	    "Description": "ARN of the IAM Role used by the S3ArchiveLambda function",
+	    "Type": "String"
 	},
 	"BucketAccessRoleArn" : {
 	    "Description" : "Grant access to S3 bucket to this role via the bucket policy",
@@ -103,109 +103,6 @@
 		"RetentionInDays":{
 		    "Ref":"LogGroupRetentionInDays"
 		}
-            }
-	},
-	"S3ArchiveLambdaRole":{
-            "Type":"AWS::IAM::Role",
-            "Properties":{
-		"RoleName":{
-		    "Fn::Sub":"${Account}_${Environment}_${Application}_S3ArchiveLambdaRole"
-		},
-		"AssumeRolePolicyDocument":{
-		    "Version":"2012-10-17",
-		    "Statement":[
-			{
-			    "Effect":"Allow",
-			    "Principal":{
-				"Service":[
-				    "lambda.amazonaws.com"
-				]
-			    },
-			    "Action":[
-				"sts:AssumeRole"
-			    ]
-			}
-		    ]
-		},
-		"Path":"/",
-		"ManagedPolicyArns":[
-		    { "Ref" : "LambdaManagedPolicyArn" }
-		],
-		"Policies":[
-		    {
-			"PolicyName":{
-			    "Fn::Sub":"${Account}_${Environment}_${Application}_S3ArchiveLambdaPolicy"
-			},
-			"PolicyDocument":{
-			    "Version":"2012-10-17",
-			    "Statement":[
-				{
-				    "Effect":"Allow",
-				    "Action":"s3:ListAllMyBuckets",
-				    "Resource":"arn:aws:s3:::*"
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"s3:Get*",
-					"s3:List*",
-					"s3:PutObject"
-				    ],
-				    "Resource":[
-					{
-					    "Fn::Sub":"arn:aws:s3:::${S3ArchiveBucket}/*"
-					},
-					{
-					    "Fn::Sub":"arn:aws:s3:::${S3ArchiveBucket}"
-					}
-				    ]
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"dynamodb:List*",
-					"dynamodb:Describe*",
-					"dynamodb:GetItem",
-					"dynamodb:Query",
-					"dynamodb:Scan"
-				    ],
-				    "Resource":[
-					{
-					    "Ref":"BookingDetailTableArn"
-					}
-				    ]
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"dynamodb:Query",
-					"dynamodb:Scan"
-				    ],
-				    "Resource":[
-					{
-					    "Fn::Sub" : "${BookingDetailTableArn}/index/*" 
-					}
-				    ]
-				},
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"sqs:ReceiveMessage",
-					"sqs:DeleteMessage",
-					"sqs:ChangeVisibilityTimeout",
-					"sqs:GetQueueAttributes"
-				    ],
-				    "Resource":{
-					"Fn::GetAtt":[
-					    "ProcessingQueue",
-					    "Arn"
-					]
-				    }
-				}
-			    ]
-			}
-		    }
-		]
             }
 	},
 	"S3ArchiveBucket":{
@@ -247,12 +144,7 @@
 		},
 		"Runtime":"java8",
 		"Handler":"com.inttra.mercury.booking.lambda.S3ArchiveHandler::handle",
-		"Role":{
-		    "Fn::GetAtt":[
-			"S3ArchiveLambdaRole",
-			"Arn"
-		    ]
-		},
+		"Role":{ "Ref" : "S3ArchiveLambdaRoleArn" },
 		"Timeout":{
 		    "Ref":"Timeout"
 		},
@@ -307,12 +199,7 @@
 			    "Sid":"TaskAccess",
 			    "Effect":"Allow",
 			    "Principal":{
-				"AWS":{
-				    "Fn::GetAtt":[
-					"S3ArchiveLambdaRole",
-					"Arn"
-				    ]
-				}
+				"AWS":{ "Ref": "S3ArchiveLambdaRoleArn" }
 			    },
 			    "Action":[
 				"s3:PutObject"
