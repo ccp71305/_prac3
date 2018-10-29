@@ -5,8 +5,6 @@ import com.inttra.mercury.auth.model.converter.TokenConverter;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.Data;
 
-import java.util.Date;
-
 /**
  *
  */
@@ -31,7 +29,7 @@ public class TokenWrapper implements DynamoHashKey<String> {
     private long expiresOn;
 
     @DynamoDBAttribute
-    private String userDetails;
+    private String principalDetails;
 
     public TokenWrapper() {
     }
@@ -45,11 +43,11 @@ public class TokenWrapper implements DynamoHashKey<String> {
         }
         this.expiresOn = token.getTokenTtl() + (24*60*60);
         this.token = token;
-        this.userDetails = token.getUserDetails();
+        this.principalDetails = token.getPrincipalDetails();
     }
 
     public Token getToken(){
-        this.token.setUserDetails(this.userDetails);
+        this.token.setPrincipalDetails(this.principalDetails);
         return token;
     }
 

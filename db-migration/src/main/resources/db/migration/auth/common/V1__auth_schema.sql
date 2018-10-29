@@ -40,7 +40,7 @@ CREATE TABLE `Token` (
   `tokenTTL` int(11) DEFAULT NULL,
   `tokenGeneratedUtc` datetime DEFAULT NULL,
   `tokenLastAccessUtc` datetime DEFAULT NULL,
-  `userDetails` varchar(2000) DEFAULT NULL,
+  `principalDetails` varchar(2000) DEFAULT NULL,
   PRIMARY KEY (`accessToken`)
 ) ENGINE=InnoDB;
 

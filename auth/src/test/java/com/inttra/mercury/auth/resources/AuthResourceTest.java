@@ -117,7 +117,13 @@ public class AuthResourceTest {
         clientService = databaseRule.getInstance(ClientService.class);
 
         rolesDao = databaseRule.getInstance(RolesDao.class);
+
         entitlementsDao = mock(EntitlementsDao.class);
+        when(entitlementsDao.getAllEntitlements())
+                .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
+        when(entitlementsDao.getEntitlements(1))
+                .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
+
         entitlementsService = new EntitlementsService(entitlementsDao);
 
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
@@ -125,9 +131,6 @@ public class AuthResourceTest {
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
         applicationConfiguration = mock(ApplicationConfiguration.class);
-
-        when(entitlementsDao.getEntitlements(1))
-              .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));

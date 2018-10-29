@@ -29,4 +29,8 @@ public interface EntitlementsMapper {
     @ResultMap("EntitlementResult")
     List<Entitlement> getEntitlementsForCompany(String inttraCompanyId);
 
+    @Select("select m.code as module, m.rootPath as rootPath from Module m ")
+    @ResultMap("EntitlementResult")
+    List<Entitlement> getAllEntitlements();
+
 }

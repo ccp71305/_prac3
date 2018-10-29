@@ -19,4 +19,8 @@ public class EntitlementsDao {
         return mapper.getEntitlementsForCompany(inttraCompanyId);
     }
 
+    public List<Entitlement> getAllEntitlements() {
+        return mapper.getAllEntitlements();
+    }
+
 }
