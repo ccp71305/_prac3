@@ -7,7 +7,6 @@ import com.inttra.mercury.auth.resources.AuthConnectResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.resources.ClientResource;
@@ -39,7 +38,6 @@ public class AuthService {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 ClientMapper.class,
                 UserMapper.class,
-                TokenMapper.class,
                 EntitlementsMapper.class,
                 RolesMapper.class,
                 LegalAgreementMapper.class,

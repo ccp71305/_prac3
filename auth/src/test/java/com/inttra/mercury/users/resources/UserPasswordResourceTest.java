@@ -1,12 +1,9 @@
 package com.inttra.mercury.users.resources;
 
-import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -68,7 +65,7 @@ public class UserPasswordResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
