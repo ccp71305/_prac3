@@ -5,10 +5,10 @@ import com.amazonaws.ClientConfiguration;
 public class AWSClientConfiguration {
     public final static ClientConfiguration s3_read_put_copy = new ClientConfiguration()
             .withMaxErrorRetry(0)
-            .withConnectionTimeout(30000)
-            .withClientExecutionTimeout(30000)
-            .withSocketTimeout(30000) //read timeout
-            .withMaxConnections(50);
+            .withConnectionTimeout(60 * 1000) // one minute connection timeout
+            .withClientExecutionTimeout(60 * 1000 * 5) // same as read time out
+            .withSocketTimeout(60 * 1000 * 5) //read timeout
+            .withMaxConnections(100);
 
     public final static ClientConfiguration sns_publish = new ClientConfiguration()
             .withMaxErrorRetry(0)

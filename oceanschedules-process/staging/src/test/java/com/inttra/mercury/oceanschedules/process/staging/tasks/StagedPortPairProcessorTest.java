@@ -1008,4 +1008,75 @@ public class StagedPortPairProcessorTest {
             }
         };
     }
+    /**
+     * Test moveFiles - valid scenario
+     */
+    @Test
+    public void testMoveFilesValid(@Mocked S3ObjectSummary s3ObjectSummary) {
+        final List<S3ObjectSummary> sourceS3ObjectSummaries = new ArrayList<>();
+        sourceS3ObjectSummaries.add(s3ObjectSummary);
+
+        final List<S3ObjectSummary> destinationS3ObjectSummaries = new ArrayList<>();
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString , anyString);
+                result = sourceS3ObjectSummaries;
+                result = destinationS3ObjectSummaries;
+                result = sourceS3ObjectSummaries;
+
+                s3ObjectSummary.getKey();
+                result = "file";
+
+                s3WorkspaceService.copyObject(anyString, anyString, anyString, anyString);
+                result = null;
+
+                s3WorkspaceService.deleteObject(anyString, anyString);
+                result = null;
+            }
+        };
+
+        final String sourceBucket = "sourceBucket";
+        final String sourceFolder = "scac/data";
+        final String destinationBucket = "destinationBucket";
+        final String destinationFolder = "temp/scac/data";
+
+        Boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
+                "moveFiles",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                sourceBucket,
+                sourceFolder,
+                destinationBucket,
+                destinationFolder);
+        assertTrue(actualResult);
+    }
+
+    /**
+     * Test moveFiles - failed - no source files
+     */
+    @Test
+    public void testMoveFilesNoSourceFiles(@Mocked S3ObjectSummary s3ObjectSummary) {
+        final List<S3ObjectSummary> sourceS3ObjectSummaries = new ArrayList<>();
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString , anyString);
+                result = sourceS3ObjectSummaries;
+            }
+        };
+
+        final String sourceBucket = "sourceBucket";
+        final String sourceFolder = "scac/data";
+        final String destinationBucket = "destinationBucket";
+        final String destinationFolder = "temp/scac/data";
+
+        Boolean actualResult = Deencapsulation.invoke(stagedPortPairProcessor,
+                "moveFiles",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                sourceBucket,
+                sourceFolder,
+                destinationBucket,
+                destinationFolder);
+        assertFalse(actualResult);
+    }
 }

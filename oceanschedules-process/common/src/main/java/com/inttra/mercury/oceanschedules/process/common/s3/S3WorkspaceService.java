@@ -148,7 +148,7 @@ public class S3WorkspaceService implements WorkspaceService {
     /**
      * Delete object from S3 bucket
      *
-     * @param bucket   S3 bucket name
+     * @param bucket S3 bucket name
      * @param fileName S3 object name
      */
     @Override
@@ -167,8 +167,8 @@ public class S3WorkspaceService implements WorkspaceService {
     /**
      * Get an S3 Object Listing for given bucket and "folder" (S3 prefix)
      *
-     * @param bucket        Source bucket
-     * @param folder        S3 prefix name
+     * @param bucket Source bucket
+     * @param folder S3 prefix name
      * @param pathDelimiter If provided, limits results to common prefixes
      */
     @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
@@ -221,7 +221,7 @@ public class S3WorkspaceService implements WorkspaceService {
                 paths.addAll(objectListing.getCommonPrefixes());
             }
             if (paths.size() >= objectLimit) {
-                throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", paths.size()));
+                throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d in %s/%s", paths.size(), bucket, folder));
             }
         } catch (SdkClientException e) {
             if (!AWSUtil.isRetryable(e)) {
@@ -277,7 +277,7 @@ public class S3WorkspaceService implements WorkspaceService {
     /**
      * Create and initialze an S3 multipart upload process
      *
-     * @param destinationBucket     - Bucket where the object is to be saced
+     * @param destinationBucket - Bucket where the object is to be saced
      * @param destinationObjectName - Name of objected to be saved
      * @return MultiPartUploader - Object for managing the upload process (upload, complete, abort)
      */

@@ -499,15 +499,19 @@ public class StagedPortPairProcessor {
         }
         int expectedDestinationObjectCount = s3WorkspaceService.getS3Objects(destinationBucket, destinationFolder).size() + s3Objects.size();
 
+        //TODO: Use custom thread pool instead of system thread pool
         log.info(String.format("Moving %d files from %s to %s", s3Objects.size(), sourceFolder, destinationFolder));
+        log.info("Copying Objects...");
         s3Objects.parallelStream().forEach( summary -> {
             String destinationKey = summary.getKey().replace(sourceFolder, destinationFolder);
             s3WorkspaceService.copyObject(summary.getBucketName(), summary.getKey(), destinationBucket, destinationKey);
-            s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey());
         });
 
+        log.info("Deleting Objects...");
+        s3Objects.parallelStream().forEach( summary -> s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey()));
+
         // wait for all objects to be moved up to 30 seconds
-        int loopLimit = 30;
+        int loopLimit = 60;
         int loops = 0;
         // Ensure path ends with a path separator
         String destinationPath = concatenateByS3PathDelimiter(destinationFolder,"");
