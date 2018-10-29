@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.dynamodb;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 
@@ -58,5 +60,16 @@ public class ContractTypeConverterTest {
 		
 		Assert.assertNotNull(confirm);
     }
+
+	@Test
+	public void testDeclineConversionToDeclineReplace() throws Exception {
+
+		String json = TestSupport.getResourceAsString("decline.json");
+		ContractTypeConverter converter = new ContractTypeConverter();
+
+		DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage)converter.unconvert(DeclineMessage.class.getName() + ":" + json);
+
+		Assert.assertNotNull(declineReplaceMessage);
+	}
 
 }
