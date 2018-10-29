@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -99,11 +100,64 @@ public class BookingService {
     public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
         if (booking != null && booking.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))) {
+            fixAddressMess(booking);
         	return booking;
         }
         else {
         	return null;
         }
+    }
+
+    /**
+     * 
+     * Change Date: 10/29/2018
+     * 
+     * Can be Safely removed after 6 mos ~ 5/1/2019
+     * 
+     * This is in place due:
+     * - EnrichedAttributes contains TransactionParty instead of NetworkParticipant. Which means address fields should be
+     * populated in Unstructured Street fields and not Street fields.
+     * - The change in PartyLocator.getFirstAddressFromNetwork() fixes go forward transactions but Amends from Requests
+     * prior to change would still contain Address information in Street01 & Street02 fields. 
+     * 
+     * The larger issue of EnrichedAttributes containing TransactionParty remains unaddressed because its a sizeable fix
+     * that would be difficult to manage and excecute with little benefit. 
+     *
+     *
+     */
+    private void fixAddressMess(Booking booking) {
+        
+        BookingDetail customer = booking.getLatestCustomerBookingDetail();
+        BookingDetail carrier = booking.getLatestCarrierBookingDetail();
+        
+        if (customer != null && 
+                customer.getEnrichedAttributes() != null && 
+                customer.getEnrichedAttributes().getTransactionPartyList() != null) {
+            customer.getEnrichedAttributes().getTransactionPartyList().stream().forEach(party -> {
+                Address address = party.getAddress();
+                if (address.getStreet01() != null) {
+                    address.setUnstructuredAddress01(address.getStreet01());
+                }
+                if (address.getStreet02() != null) {
+                    address.setUnstructuredAddress02(address.getStreet02());
+                }
+            });
+        }
+
+        if (carrier != null && 
+                carrier.getEnrichedAttributes() != null && 
+                carrier.getEnrichedAttributes().getTransactionPartyList() != null) {
+            carrier.getEnrichedAttributes().getTransactionPartyList().stream().forEach(party -> {
+                Address address = party.getAddress();
+                if (address.getStreet01() != null) {
+                    address.setUnstructuredAddress01(address.getStreet01());
+                }
+                if (address.getStreet02() != null) {
+                    address.setUnstructuredAddress02(address.getStreet02());
+                }
+            });
+        }
+        
     }
 
     public List<Booking> getBookings(String carrierId, String carrierReferenceNumber) {

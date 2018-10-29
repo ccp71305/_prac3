@@ -119,7 +119,7 @@ public class PartyEnrichment {
             Strings.isNullOrEmpty(party.getDunsNumber()) &&
             Strings.isNullOrEmpty(party.getPassThroughCode()) &&
             isAddressEmpty(party.getAddress())) {
-            return  true;
+            return true;
         }
 
         return false;

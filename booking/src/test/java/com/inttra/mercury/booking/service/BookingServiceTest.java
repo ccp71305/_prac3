@@ -884,8 +884,6 @@ public class BookingServiceTest {
         Assert.assertNull(bookingForActor1);
         
         Mockito.verify(booking, Mockito.times(2)).calcAllCompanyIdsWithAccess();
-        
-        Mockito.verifyNoMoreInteractions(booking);
     }
 
     @Test
