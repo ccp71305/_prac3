@@ -131,6 +131,7 @@ public class ExportService implements Serializable {
             Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
                 DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row);
+                portPair.setValidLloydsCode(checkLloydsCodeValid(portPair));
                 Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
                         .stream().reduce(Predicate::and).orElse(t -> false);
                 boolean withinPreferences = finalPredicate.test(portPair);
@@ -462,5 +463,22 @@ public class ExportService implements Serializable {
             Collections.sort(deltaPortPairScheduleList, Comparator.comparing(DeltaPortPairSchedule::getVesselName));
             return deltaPortPairScheduleList.iterator();
         });
+    }
+
+    private static Boolean checkLloydsCodeValid(DeltaPortPairSchedule deltaPortPairSchedule) {
+        String lloydsCode = deltaPortPairSchedule.getLloydsNumber();
+        if (!Strings.isNullOrEmpty(lloydsCode)) {
+            int sum = 0;
+            char[] chars = lloydsCode.toCharArray();
+            int size = chars.length;
+            for (int i = size, j = 0; i > 1; i--, j++) {
+                sum += Character.getNumericValue(chars[j]) * i;
+            }
+            int lastDigit = sum % 10;
+            if (lastDigit == Character.getNumericValue(chars[size - 1])) {
+                return true;
+            }
+        }
+        return false;
     }
 }
