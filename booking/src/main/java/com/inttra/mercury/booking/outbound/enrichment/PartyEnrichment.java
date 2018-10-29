@@ -14,10 +14,8 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import com.mysql.jdbc.StringUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import javax.inject.Inject;
+import java.util.Optional;
 
 public class PartyEnrichment {
 
@@ -88,12 +86,15 @@ public class PartyEnrichment {
                 party.setPartyScac(resolvedParty.get().getPartyScac());
             }
 
-            if(StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())){
+            if (StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())
+                    && !StringUtils.isNullOrEmpty(party.getPartyAlias())) {
                 party.setPartyINTTRACompanyId(resolvedParty.get().getPartyINTTRACompanyId());
             }
 
-            if(resolvePartyAlias) {
-                party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
+            if (!StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId()) || !StringUtils.isNullOrEmpty(party.getPartyAlias())) {
+                if (resolvePartyAlias) {
+                    party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
+                }
             }
         }
         return party;
