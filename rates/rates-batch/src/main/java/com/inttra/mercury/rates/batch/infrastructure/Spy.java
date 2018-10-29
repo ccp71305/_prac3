@@ -9,6 +9,8 @@ public interface Spy {
 
     void obtainDebugData(String message);
 
+    void obtainWarnData(String message);
+
     void obtainErrorData(String message);
 
     void obtainErrorData(String message, Exception ex);

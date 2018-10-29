@@ -15,7 +15,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
     public void shouldSplitByContainerType() {
         //given
         CsvRecord csvRecord = CsvRecord.builder()
-                .key(unresolvedRateKeyBuilder().build())
+                .key(csvRecordKeyBuilder().build())
                 .charge("BAS")
                 .rateBasis("PER_CONTAINER")
                 .containers(Arrays.asList(
@@ -41,8 +41,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
         //then
         Assertions.assertThat(rates).containsExactlyInAnyOrder(
                 UnresolvedRate.builder()
-                        .key(csvRecord.getKey())
-                        .containerType(csvRecord.getContainers().get(0).getContainerType())
+                        .key(unresolvedRateKeyFrom(csvRecord.getKey(), csvRecord.getContainers().get(0).getContainerType(), false))
                         .charges(Collections.singletonList(
                                 CsvCharge.builder()
                                         .cost(csvRecord.getContainers().get(0).getCost())
@@ -51,8 +50,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                                         .build()))
                         .build(),
                 UnresolvedRate.builder()
-                        .key(csvRecord.getKey())
-                        .containerType(csvRecord.getContainers().get(1).getContainerType())
+                        .key(unresolvedRateKeyFrom(csvRecord.getKey(), csvRecord.getContainers().get(1).getContainerType(), false))
                         .charges(Collections.singletonList(
                                 CsvCharge.builder()
                                         .cost(csvRecord.getContainers().get(1).getCost())
@@ -66,7 +64,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
     @Test
     public void shouldSquashByKey() {
         //given
-        UnresolvedRateKey key = unresolvedRateKeyBuilder().build();
+        CsvRecordKey key = csvRecordKeyBuilder().build();
         CsvRecord csvRecord1 = CsvRecord.builder()
                 .key(key)
                 .charge("BAS")
@@ -100,8 +98,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
         //then
         Assertions.assertThat(rates).containsExactlyInAnyOrder(
                 UnresolvedRate.builder()
-                        .key(key)
-                        .containerType(csvRecord1.getContainers().get(0).getContainerType())
+                        .key(unresolvedRateKeyFrom(key, csvRecord1.getContainers().get(0).getContainerType(), false))
                         .charges(Collections.singletonList(
                                 CsvCharge.builder()
                                         .cost(csvRecord1.getContainers().get(0).getCost())
@@ -110,8 +107,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                                         .build()))
                         .build(),
                 UnresolvedRate.builder()
-                        .key(key)
-                        .containerType(csvRecord2.getContainers().get(0).getContainerType())
+                        .key(unresolvedRateKeyFrom(key, csvRecord2.getContainers().get(0).getContainerType(), false))
                         .charges(Collections.singletonList(
                                 CsvCharge.builder()
                                         .cost(csvRecord2.getContainers().get(0).getCost())
@@ -126,7 +122,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
     public void shouldOnlyAcceptRecordsWithTheSameKey() {
         //given
         CsvRecord csvRecord1 = CsvRecord.builder()
-                .key(unresolvedRateKeyBuilder().carrier("MAEU").build())
+                .key(csvRecordKeyBuilder().carrier("MAEU").build())
                 .charge("BAS")
                 .rateBasis("PER_CONTAINER")
                 .containers(Collections.singletonList(
@@ -139,7 +135,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                                 .build()))
                 .build();
         CsvRecord csvRecord2 = CsvRecord.builder()
-                .key(unresolvedRateKeyBuilder().carrier("GRNWAY").build())
+                .key(csvRecordKeyBuilder().carrier("GRNWAY").build())
                 .charge("CFO")
                 .rateBasis("PER_DOC")
                 .containers(Collections.singletonList(
@@ -163,7 +159,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
     @Test
     public void shouldMapMultipleRecordsProperly() {
         //given
-        UnresolvedRateKey key = unresolvedRateKeyBuilder().build();
+        CsvRecordKey key = csvRecordKeyBuilder().build();
         CsvRecord csvRecord1 = CsvRecord.builder()
                 .key(key)
                 .charge("BAS")
@@ -231,8 +227,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
         //then
         Assertions.assertThat(rates).containsExactlyInAnyOrder(
                 UnresolvedRate.builder()
-                        .key(key)
-                        .containerType(csvRecord1.getContainers().get(0).getContainerType())
+                        .key(unresolvedRateKeyFrom(key, csvRecord1.getContainers().get(0).getContainerType(), false))
                         .charges(Arrays.asList(
                                 CsvCharge.builder()
                                         .cost(csvRecord1.getContainers().get(0).getCost())
@@ -251,8 +246,7 @@ public class CsvRecordToUnresolvedRateMapperTest {
                                         .build()))
                         .build(),
                 UnresolvedRate.builder()
-                        .key(key)
-                        .containerType(csvRecord1.getContainers().get(1).getContainerType())
+                        .key(unresolvedRateKeyFrom(key, csvRecord1.getContainers().get(1).getContainerType(), false))
                         .charges(Arrays.asList(
                                 CsvCharge.builder()
                                         .cost(csvRecord1.getContainers().get(1).getCost())
@@ -273,8 +267,8 @@ public class CsvRecordToUnresolvedRateMapperTest {
         );
     }
 
-    private UnresolvedRateKey.UnresolvedRateKeyBuilder unresolvedRateKeyBuilder() {
-        return UnresolvedRateKey.builder()
+    private CsvRecordKey.CsvRecordKeyBuilder csvRecordKeyBuilder() {
+        return CsvRecordKey.builder()
                 .receipt("CNAQG")
                 .portOfLoad("")
                 .portOfDischarge("")
@@ -289,5 +283,26 @@ public class CsvRecordToUnresolvedRateMapperTest {
                 .lastAcceptance("07-20-2018 00:00:00")
                 .contractNumber("7720083")
                 .carrier("MAEU");
+    }
+
+    private UnresolvedRateKey unresolvedRateKeyFrom(CsvRecordKey csvRecordKey, String containerType, boolean isNonOperatingReefer) {
+        return UnresolvedRateKey.builder()
+                .containerType(containerType)
+                .isNonOperatingReefer(isNonOperatingReefer)
+                .receipt(csvRecordKey.getReceipt())
+                .portOfLoad(csvRecordKey.getPortOfLoad())
+                .portOfDischarge(csvRecordKey.getPortOfDischarge())
+                .delivery(csvRecordKey.getDelivery())
+                .effectiveDate(csvRecordKey.getEffectiveDate())
+                .expiryDate(csvRecordKey.getExpiryDate())
+                .serviceMode(csvRecordKey.getServiceMode())
+                .commodityName(csvRecordKey.getCommodityName())
+                .inclusiveSurcharges(csvRecordKey.getInclusiveSurcharges())
+                .quoteNumber(csvRecordKey.getQuoteNumber())
+                .customerName(csvRecordKey.getCustomerName())
+                .lastAcceptance(csvRecordKey.getLastAcceptance())
+                .contractNumber(csvRecordKey.getContractNumber())
+                .carrier(csvRecordKey.getCarrier())
+                .build();
     }
 }

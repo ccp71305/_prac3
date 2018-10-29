@@ -71,9 +71,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "40HDRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "40HDRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -161,8 +163,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -182,9 +184,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "20DRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "20DRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -280,8 +284,8 @@ class CsvReaderTest {
                     "amount": "9",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -301,9 +305,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "40DRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "40DRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -399,8 +405,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -420,9 +426,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "40HDRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "40HDRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -518,8 +526,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -539,9 +547,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "20REEF",
+                "nonOperatingReefer": true
             },
-            "containerType": "20REEF",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -637,8 +647,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": true
+            }]
+
         },
         {
             "key": {
@@ -658,9 +668,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "20DRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "20DRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -756,8 +768,8 @@ class CsvReaderTest {
                     "amount": "9",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -777,9 +789,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "40DRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "40DRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -875,8 +889,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -896,9 +910,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "40HDRY",
+                "nonOperatingReefer": false
             },
-            "containerType": "40HDRY",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -994,8 +1010,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": false
+            }]
+
         },
         {
             "key": {
@@ -1015,9 +1031,11 @@ class CsvReaderTest {
                 "customerName": "AGILITY TRANSITARIOS, LDA",
                 "lastAcceptance": "08-01-2018 00:00:00",
                 "contractNumber": "8206755",
-                "carrier": "SAFM"
+                "carrier": "SAFM",
+                "containerType": "20REEF",
+                "nonOperatingReefer": true
             },
-            "containerType": "20REEF",
+
             "charges": [{
                 "chargeCode": "BAS",
                 "rateBasis": "PER_CONTAINER",
@@ -1113,8 +1131,8 @@ class CsvReaderTest {
                     "amount": "34",
                     "currency": "MAD"
                 }
-            }],
-            "nonOperatingReefer": true
+            }]
+
         }]"""
     }
 

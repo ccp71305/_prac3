@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.domain.model.Money;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static com.inttra.mercury.rates.commons.domain.model.ChargeCodes.BAS;
 
@@ -27,6 +26,11 @@ public class InMemorySpy implements Spy {
         messages.add(message);
     }
 
+    @Override
+    public void obtainWarnData(String message) {
+        messages.add(message);
+    }
+    
     @Override
     public void obtainErrorData(String message) {
         messages.add(message);

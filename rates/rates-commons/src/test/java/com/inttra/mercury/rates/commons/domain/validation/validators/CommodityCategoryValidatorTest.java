@@ -84,7 +84,7 @@ public class CommodityCategoryValidatorTest {
 
         //then
         assertThat(result.isFailure()).isTrue();
-        assertThat(result.getErrors()).contains("Commodity category cannot be blank");
+        assertThat(result.getErrors()).contains("Rate cannot be null");
     }
 
     private CanonicalRate createRate(String commodityCategory) {

@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 class CsvRecord {
-    private UnresolvedRateKey key = new UnresolvedRateKey();
+    private CsvRecordKey key = new CsvRecordKey();
     private String charge;
     private String rateBasis;
     private List<CsvContainer> containers = new ArrayList<>();

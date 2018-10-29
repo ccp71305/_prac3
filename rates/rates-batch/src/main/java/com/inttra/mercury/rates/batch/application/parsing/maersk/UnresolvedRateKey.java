@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode
-class UnresolvedRateKey {
+public class UnresolvedRateKey {
     private String receipt;
     private String portOfLoad;
     private String portOfDischarge;
@@ -28,4 +28,6 @@ class UnresolvedRateKey {
     private String lastAcceptance;
     private String contractNumber;
     private String carrier;
+    private String containerType;
+    private boolean isNonOperatingReefer;
 }

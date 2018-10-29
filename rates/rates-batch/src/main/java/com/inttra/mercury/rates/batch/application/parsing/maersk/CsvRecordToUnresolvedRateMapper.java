@@ -25,7 +25,7 @@ public class CsvRecordToUnresolvedRateMapper {
                 .collect(toList());
 
         List<UnresolvedRate> rates = recordsSplitByContainerType.stream()
-                .collect(groupingBy(UnresolvedRate::getContainerType))
+                .collect(groupingBy(rate -> rate.getKey().getContainerType()))
                 .values().stream()
                 .map(this::squashByKey)
                 .collect(toList());
@@ -50,14 +50,17 @@ public class CsvRecordToUnresolvedRateMapper {
     }
 
     private UnresolvedRate createUnresolvedRate(
-            UnresolvedRateKey key,
+            CsvRecordKey key,
             CsvContainer container,
             String charge,
             String rateBasis) {
+        UnresolvedRateKey unresolvedRateKey = unresolvedRateKeyFrom(
+                key,
+                container.getContainerType(),
+                container.isNonOperatingReefer()
+        );
         return UnresolvedRate.builder()
-                .key(key)
-                .containerType(container.getContainerType())
-                .isNonOperatingReefer(container.isNonOperatingReefer())
+                .key(unresolvedRateKey)
                 .charges(Collections.singletonList(CsvCharge.builder()
                         .rateBasis(rateBasis)
                         .chargeCode(charge)
@@ -69,8 +72,6 @@ public class CsvRecordToUnresolvedRateMapper {
     private UnresolvedRate squashByKey(List<UnresolvedRate> rates) {
         return UnresolvedRate.builder()
                 .key(rates.get(0).getKey())
-                .containerType(rates.get(0).getContainerType())
-                .isNonOperatingReefer(rates.get(0).isNonOperatingReefer())
                 .charges(rates.stream()
                         .map(UnresolvedRate::getCharges)
                         .flatMap(Collection::stream)
@@ -82,5 +83,29 @@ public class CsvRecordToUnresolvedRateMapper {
         return records.isEmpty() || records.stream()
                 .map(CsvRecord::getKey)
                 .allMatch(records.get(0).getKey()::equals);
+    }
+
+    private UnresolvedRateKey unresolvedRateKeyFrom(
+            CsvRecordKey csvRecordKey,
+            String containerType,
+            boolean isNonOperatingReefer) {
+        return UnresolvedRateKey.builder()
+                .containerType(containerType)
+                .isNonOperatingReefer(isNonOperatingReefer)
+                .receipt(csvRecordKey.getReceipt())
+                .portOfLoad(csvRecordKey.getPortOfLoad())
+                .portOfDischarge(csvRecordKey.getPortOfDischarge())
+                .delivery(csvRecordKey.getDelivery())
+                .effectiveDate(csvRecordKey.getEffectiveDate())
+                .expiryDate(csvRecordKey.getExpiryDate())
+                .serviceMode(csvRecordKey.getServiceMode())
+                .commodityName(csvRecordKey.getCommodityName())
+                .inclusiveSurcharges(csvRecordKey.getInclusiveSurcharges())
+                .quoteNumber(csvRecordKey.getQuoteNumber())
+                .customerName(csvRecordKey.getCustomerName())
+                .lastAcceptance(csvRecordKey.getLastAcceptance())
+                .contractNumber(csvRecordKey.getContractNumber())
+                .carrier(csvRecordKey.getCarrier())
+                .build();
     }
 }

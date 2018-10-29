@@ -15,6 +15,7 @@ public class PrettifiedSpy implements Spy {
     private static final String INFO = "INFO";
     private static final String DEBUG = "DEBUG";
     private static final String ERROR = "ERROR";
+    private static final String WARN = "WARNING";
 
     private final Spy recruiter;
     private final Clock clock;
@@ -27,6 +28,11 @@ public class PrettifiedSpy implements Spy {
     @Override
     public void obtainDebugData(String message) {
         recruiter.obtainDebugData(addWithDate(DEBUG, message));
+    }
+
+    @Override
+    public void obtainWarnData(String message) {
+        recruiter.obtainWarnData(addWithDate(WARN, message));
     }
 
     @Override

@@ -29,6 +29,14 @@ public class LoggingSpy implements Spy {
     }
 
     @Override
+    public void obtainWarnData(String message) {
+        log.warn(message);
+        if (log.isWarnEnabled()) {
+            recruiter.obtainWarnData(message);
+        }
+    }
+
+    @Override
     public void obtainErrorData(String message) {
         log.error(message);
         if (log.isErrorEnabled()) {

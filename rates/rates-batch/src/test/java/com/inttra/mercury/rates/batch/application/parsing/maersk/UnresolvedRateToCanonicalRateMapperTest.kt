@@ -25,7 +25,6 @@ class UnresolvedRateToCanonicalRateMapperTest {
         //given
         val unresolvedRate = UnresolvedRate.builder()
                 .key(unresolvedRateKeyBuilder().build())
-                .containerType("20DRY")
                 .charges(listOf(
                         CsvCharge.builder()
                                 .chargeCode("BAS")
@@ -124,5 +123,6 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 .lastAcceptance("07-20-2018 00:00:00")
                 .contractNumber("7720083")
                 .carrier("MAEU")
+                .containerType("20DRY")
     }
 }

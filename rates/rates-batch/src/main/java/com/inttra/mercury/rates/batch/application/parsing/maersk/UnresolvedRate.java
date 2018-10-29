@@ -9,7 +9,5 @@ import java.util.List;
 @Builder
 public class UnresolvedRate {
     private final UnresolvedRateKey key;
-    private final String containerType;
-    private final boolean isNonOperatingReefer;
     private final List<CsvCharge> charges;
 }

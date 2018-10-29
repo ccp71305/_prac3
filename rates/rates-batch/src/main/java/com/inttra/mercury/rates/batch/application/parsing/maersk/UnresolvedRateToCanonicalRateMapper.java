@@ -48,7 +48,7 @@ public class UnresolvedRateToCanonicalRateMapper {
         Result<LocalDate> effectiveFrom = localDateFrom(key.getEffectiveDate());
         Result<LocalDate> effectiveUntil = localDateFrom(key.getExpiryDate());
         Result<String> moveType = moveTypeFrom(key.getServiceMode());
-        Result<String> containerCode = containerCodeFrom(unresolvedRate.getContainerType());
+        Result<String> containerCode = containerCodeFrom(key.getContainerType());
         Result<RateOwner> rateOwner = rateOwnerFrom(key.getCustomerName());
         Result<List<CanonicalCharge>> charges = chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges());
         Result<CanonicalLocation> origin = locationFrom(key.getReceipt());
@@ -72,7 +72,7 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .charges(charges.get())
                             .origin(origin.get())
                             .destination(destination.get())
-                            .reeferDryUseIndicator(unresolvedRate.isNonOperatingReefer())
+                            .reeferDryUseIndicator(key.isNonOperatingReefer())
                             .build()
             );
         }
