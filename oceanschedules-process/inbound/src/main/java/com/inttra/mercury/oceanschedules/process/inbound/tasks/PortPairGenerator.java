@@ -161,7 +161,8 @@ public class PortPairGenerator {
                 portPairScheduleClone.getVoyageNumber() + portPairScheduleClone.getLoadPortLocationId() +
                 portPairScheduleClone.getDestinationPortLocationId();
         HashCode md5 = Hashing.md5().hashString(hashString, Charsets.UTF_8);
-        portPairScheduleClone.setShortenedScheduleId(md5.asLong() >>> 1);
+        long shortenedScheduleId = md5.asLong() >>> 1;
+        portPairScheduleClone.setShortenedScheduleId(shortenedScheduleId/100);
         portPairScheduleClone.setHashString(md5.toString());
     }
 
