@@ -135,11 +135,13 @@ public class BookingService {
                 customer.getEnrichedAttributes().getTransactionPartyList() != null) {
             customer.getEnrichedAttributes().getTransactionPartyList().stream().forEach(party -> {
                 Address address = party.getAddress();
-                if (address.getStreet01() != null) {
-                    address.setUnstructuredAddress01(address.getStreet01());
-                }
-                if (address.getStreet02() != null) {
-                    address.setUnstructuredAddress02(address.getStreet02());
+                if (address != null) {
+                    if (address.getStreet01() != null) {
+                        address.setUnstructuredAddress01(address.getStreet01());
+                    }
+                    if (address.getStreet02() != null) {
+                        address.setUnstructuredAddress02(address.getStreet02());
+                    }
                 }
             });
         }
@@ -149,11 +151,13 @@ public class BookingService {
                 carrier.getEnrichedAttributes().getTransactionPartyList() != null) {
             carrier.getEnrichedAttributes().getTransactionPartyList().stream().forEach(party -> {
                 Address address = party.getAddress();
-                if (address.getStreet01() != null) {
-                    address.setUnstructuredAddress01(address.getStreet01());
-                }
-                if (address.getStreet02() != null) {
-                    address.setUnstructuredAddress02(address.getStreet02());
+                if (address != null) {
+                    if (address.getStreet01() != null) {
+                        address.setUnstructuredAddress01(address.getStreet01());
+                    }
+                    if (address.getStreet02() != null) {
+                        address.setUnstructuredAddress02(address.getStreet02());
+                    }
                 }
             });
         }
