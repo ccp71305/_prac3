@@ -21,7 +21,6 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import com.inttra.mercury.users.resources.UserProfilePreferenceResource;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -166,7 +165,7 @@ public class AuthResource {
     @Timed
     @Path("/principal")
     public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token,
-                                        @HeaderParam("sudoCompanyId") String sudoInttraCompanyId,
+                                        @HeaderParam("sudoCompanyId") String sudoCompanyId,
                                         @HeaderParam("sudoModule") String sudoModule) {
         Token token = tokenService.validateToken(access_token);
 
@@ -175,11 +174,11 @@ public class AuthResource {
                 return getUserFromToken(token);
             }
             case CLIENT_CREDENTIALS: {
-                return clientService.getInttraPrincipalForClient(token.getClientId(), sudoInttraCompanyId, sudoModule);
+                return clientService.getInttraPrincipalForClient(getClientFromToken(token), sudoCompanyId, sudoModule);
             }
             case PASSWORD: {
                 if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    return getLoggedInPrincipal(sudoInttraCompanyId, token);
+                    return getLoggedInPrincipal(sudoCompanyId, token);
                 }
                 switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
                     case AdminSudo: {
@@ -217,7 +216,7 @@ public class AuthResource {
                 }
             }
             case AUTHORIZATION_CODE: {
-                return getLoggedInPrincipal(sudoInttraCompanyId, token);
+                return getLoggedInPrincipal(sudoCompanyId, token);
             }
             default: {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -231,15 +230,14 @@ public class AuthResource {
     public Token validateToken(@HeaderParam("Authorization") String access_token, @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
         if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            Client client = clientService.getClient(token.getClientId());
-            entitlementsService.checkEntitlements(client.getNetworkParticipantId(), rootPath);
+            Client client = getClientFromToken(token);
+            entitlementsService.checkEntitlements(client.getEntitlements(), rootPath);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
             User user = getUserFromToken(token);
             if (user.isLegacyUser()) {
                 entitlementsService.checkLegacyUserEntitlements(rootPath);
             } else {
-                //TODO: eliminate entitlements call for performance
-                entitlementsService.checkEntitlements(user.getNetworkParticipantId(), rootPath);
+                entitlementsService.checkEntitlements(user.getEntitlements(), rootPath);
             }
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
@@ -261,12 +259,12 @@ public class AuthResource {
         Client client = clientService.validateCredentials(partner, null, "");
         if (null != client && client.getStatus().equals("Active")) {
             String userDetails;
-            if (Strings.isNullOrEmpty(token.getUserDetails())) {
+            if (Strings.isNullOrEmpty(token.getPrincipalDetails())) {
                 userDetails = getUserJson(userService.getUserById(token.getUserId()));
             } else {
-                userDetails = token.getUserDetails();
+                userDetails = token.getPrincipalDetails();
             }
-            Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, userDetails);
+            Token oneTimeToken = tokenService.generateToken(client, SESSION_KEY, userDetails, null);
             final String redirectURL = partnerDetails.stream().filter(partnerDetail -> partner.equals(partnerDetail.getPartnerName())).findFirst().get().getPartnerURL();
             return "{\"partnerUrl\": \"" + redirectURL + "?authcode=" + oneTimeToken.getAccessToken() + "\"}";
         } else {
@@ -472,20 +470,14 @@ public class AuthResource {
     }
 
     private Token generateTokenForClient(Client client) {
-        Token token = tokenService.generateToken(client, CLIENT_CREDENTIALS, null);
-
-        if (client.getRoles() != null && client.getEntitlements() != null) {
-            token.setScope(Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements()));
-            return token;
-        }
-
-        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        String scope = Joiner.on(" ").join(client.getRoles()) + " " + Joiner.on(" ").join(client.getEntitlements());
+        return tokenService.generateToken(client, CLIENT_CREDENTIALS, getClientJson(client), scope);
     }
 
     private User getUserFromToken(Token token){
         try {
-            if (token.getUserDetails() != null) {
-                User user = new ObjectMapper().readValue(token.getUserDetails(), User.class);
+            if (token.getPrincipalDetails() != null) {
+                User user = new ObjectMapper().readValue(token.getPrincipalDetails(), User.class);
                 if (null != token.getClientId()) {
                     Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
                     if (partnerDetail.isPresent()) {
@@ -496,6 +488,19 @@ public class AuthResource {
                 user.setChannel(WEB_CHANNEL);
                 user.setPrincipalType(LEGACY_USER_PRINCIPAL_TYPE);
                 return user;
+            } else {
+                throw new WebApplicationException(Response.Status.NO_CONTENT);
+            }
+        } catch (IOException ioe) {
+            log.error("User Info Parse Exception", ioe);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private Client getClientFromToken(Token token){
+        try {
+            if (token.getPrincipalDetails() != null) {
+                return new ObjectMapper().readValue(token.getPrincipalDetails(), Client.class);
             } else {
                 throw new WebApplicationException(Response.Status.NO_CONTENT);
             }
@@ -523,6 +528,17 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
         return userJson;
+    }
+
+    private String getClientJson(Client client) {
+        final ObjectMapper mapper = new ObjectMapper();
+        String clientJson;
+        try {
+            clientJson = mapper.writeValueAsString(client);
+        } catch (JsonProcessingException e) {
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        return clientJson;
     }
 
 }
