@@ -31,47 +31,51 @@ public class CargoValidations {
     }
 
     public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract,
-                                                           ValidationContext validationContext) {
+                                                         ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
-            for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
-                PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
+        for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
+            PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
 
-                    // weight validation
-                    if (packageDetail.getGoodsGrossWeight() != null) {
-                        String grossWeightValue = packageDetail.getGoodsGrossWeight().getWeightValue();
-                        if (!Strings.isNullOrEmpty(grossWeightValue)) {
-                            if (!(validationHelper.checkForPositiveWholeNumber(grossWeightValue) ||
-                                    validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
-                                errors.add(ValidationError.builder(messages, ERROR_215094)
-                                        .identifierValue(grossWeightValue).actualLength(index + 1)
-                                        .build());
-                            }
-                        }
+            // weight validation
+            if (packageDetail.getGoodsGrossWeight() != null) {
+                String grossWeightValue = packageDetail.getGoodsGrossWeight().getWeightValue();
+                if (!Strings.isNullOrEmpty(grossWeightValue)) {
+                    if (!(validationHelper.checkForPositiveWholeNumber(grossWeightValue) ||
+                            validationHelper.checkForThreeDecimalPoint(grossWeightValue))) {
+                        errors.add(ValidationError.builder(messages, ERROR_215094)
+                                .identifierValue(grossWeightValue).actualLength(index + 1)
+                                .build());
                     }
+                }
+            }
 
-                    // volume validation
-                    if (packageDetail.getGoodsGrossVolume() != null) {
-                        String grossVolumeValue = String.valueOf(packageDetail.getGoodsGrossVolume().getVolumeValue());
-                        if (!Strings.isNullOrEmpty(grossVolumeValue)) {
-                            if (!(validationHelper.checkForPositiveWholeNumber(grossVolumeValue) ||
-                                    validationHelper.checkForFourDecimalPoint(grossVolumeValue))) {
-                                errors.add(ValidationError.builder(messages, ERROR_215097)
-                                        .identifierValue(grossVolumeValue).actualLength(index + 1)
-                                        .build());
-                            }
-                        }
+            // volume validation
+            if (packageDetail.getGoodsGrossVolume() != null) {
+                String grossVolumeValue = String.valueOf(packageDetail.getGoodsGrossVolume().getVolumeValue());
+                if (!Strings.isNullOrEmpty(grossVolumeValue)) {
+                    if (!(validationHelper.checkForPositiveWholeNumber(grossVolumeValue) ||
+                            validationHelper.checkForFourDecimalPoint(grossVolumeValue))) {
+                        errors.add(ValidationError.builder(messages, ERROR_215097)
+                                .identifierValue(grossVolumeValue).actualLength(index + 1)
+                                .build());
                     }
+                }
+            }
 
-                    //check rereferences
-                    if (packageDetail.getGoodsReferences() != null){
-                        checkReferenceLength(packageDetail.getGoodsReferences(), errors);
-                    }
+            //check rereferences
+            if (packageDetail.getGoodsReferences() != null) {
+                checkReferenceLength(packageDetail.getGoodsReferences(), errors);
+            }
+
+            //DGS Validations
+            if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
 
             }
+        }
         return errors;
     }
 
-    public void checkReferenceLength(List<GoodsReference> references, List<ValidationError> errors) {
+    private void checkReferenceLength(List<GoodsReference> references, List<ValidationError> errors) {
             references.forEach(reference -> {
                         switch (reference.getType().toString()) {
                             case "UniqueConsignmentNumber":
