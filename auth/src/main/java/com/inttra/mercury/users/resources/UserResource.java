@@ -177,7 +177,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         } else {
             userService.deleteUser(userId);
-            log.info("User " + user.getLoginName() + " of Company " + user.getCompanyId() + " Deleted by " + loggedInUser.getId());
+            log.info("User " + user.getLoginName() + " of Company " + user.getCompanyId() + " Hard Deleted by " + loggedInUser.getId());
         }
     }
 
