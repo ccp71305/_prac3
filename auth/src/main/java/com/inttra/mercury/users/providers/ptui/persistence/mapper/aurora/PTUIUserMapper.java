@@ -23,7 +23,7 @@ public interface PTUIUserMapper {
             "np.Id as networkParticipantId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration FROM Network.LEGACY_USERS LU " +
             "JOIN Network.NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID ";
 
-    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
+    @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0 and LU.USER_ACCOUNT_STATUS <> 'DEL' ")
     List<PTUIUserDetails> getUserDetailsByLogin(String loginName);
 
     @Select("SELECT LU.USER_ID as userId, LU.MIGRATED as migrated, LU.LOGIN_NAME as loginName, np.Id as networkParticipantId, " +
@@ -31,7 +31,7 @@ public interface PTUIUserMapper {
             "LU.USER_ACCOUNT_STATUS as userAccountStatus, LU.PASSWORD as password, LU.LOGIN_FAILURE as loginFailure, " +
             "LU.COMPANY_ID as inttraCompanyId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration, LU.PREFERRED_LANGUAGE as preferredLanguage " +
             "FROM Network.LEGACY_USERS LU JOIN NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID and np.status = 'Active' " +
-            "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0")
+            "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0 and LU.USER_ACCOUNT_STATUS <> 'DEL' ")
     List<PTUIUserDetails> getUserForLogin(String loginName);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
@@ -107,5 +107,9 @@ public interface PTUIUserMapper {
     @Update("UPDATE Network.LEGACY_USERS " +
             "SET PREFERRED_LANGUAGE = #{preferredLanguage} where USER_ID=#{userId}")
     void setPreferredLanguage(User user);
+
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET USER_ACCOUNT_STATUS = 'DEL', DELETED_DATE = CURRENT_TIMESTAMP, LAST_MODIFIED_BY = #{lastModifiedBy} where USER_ID=#{userId}")
+    void softDeleteUser(User.UserBuilder userBuilder);
 }
 

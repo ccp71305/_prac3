@@ -149,17 +149,34 @@ public class UserResource {
     @DELETE
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
-
         User user = userService.getUserById(userId);
 
-        if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
-            userService.deleteUser(userId);
+        verifyUserCompany(loggedInUser, user);
+
+        if (user.isLegacyUser()) {
+            ptuiUserService.softDeleteUser(userId, loggedInUser.getId());
         } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            userService.softDeleteUser(userId, loggedInUser.getId());
+        }
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{userId}/remove")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void removeUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        User user = userService.getUserById(userId);
+
+        verifyIfInttraUser(loggedInUser);
+
+        if (user.isLegacyUser()) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        } else {
+            userService.deleteUser(userId);
         }
     }
 

@@ -132,4 +132,8 @@ public class PTUIUserDao {
     public void setPreferredLanguage(User user) {
         mapper.setPreferredLanguage(user);
     }
+
+    public void softDeleteUser(Integer userId, String requestingPrincipal) {
+        mapper.softDeleteUser(User.builder().userId(userId).lastModifiedBy(requestingPrincipal));
+    }
 }

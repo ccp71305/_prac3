@@ -27,6 +27,12 @@ public class PTUIUserService {
     public static final String LEGACY_USER_STATUS_ACTIVE = "ACT";
     public static final String LEGACY_USER_STATUS_SUSPENDED = "SUS";
     public static final String LEGACY_USER_STATUS_LOCKED_OUT = "LKD";
+    public static final String LEGACY_USER_STATUS_DELETED = "DEL";
+    public static final String USER_STATUS_ACTIVE = "ACTIVE";
+    public static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
+    public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
+    public static final String USER_STATUS_DELETED = "DELETED";
+
     private final PTUIUserDao ptuiUserDao;
     private final TemplateEngine templateEngine;
     private final MD5Util md5Util;
@@ -167,26 +173,32 @@ public class PTUIUserService {
 
     private String getUserStatus(String userAccountStatus) {
         if (userAccountStatus.equals(LEGACY_USER_STATUS_ACTIVE)) {
-            return "ACTIVE";
+            return USER_STATUS_ACTIVE;
         }
         if (userAccountStatus.equals(LEGACY_USER_STATUS_LOCKED_OUT)) {
-            return "LOCKED_OUT";
+            return USER_STATUS_LOCKED_OUT;
         }
         if (userAccountStatus.equals(LEGACY_USER_STATUS_SUSPENDED)) {
-            return "SUSPENDED";
+            return USER_STATUS_SUSPENDED;
+        }
+        if (userAccountStatus.equals(LEGACY_USER_STATUS_DELETED)) {
+            return USER_STATUS_DELETED;
         }
         throw new InputMismatchException();
     }
 
     private String getLegacyUserStatus(String userAccountStatus) {
-        if ("ACTIVE".equals(userAccountStatus)) {
+        if (USER_STATUS_ACTIVE.equals(userAccountStatus)) {
             return LEGACY_USER_STATUS_ACTIVE;
         }
-        if ("LOCKED_OUT".equals(userAccountStatus)) {
+        if (USER_STATUS_LOCKED_OUT.equals(userAccountStatus)) {
             return LEGACY_USER_STATUS_LOCKED_OUT;
         }
-        if ("SUSPENDED".equals(userAccountStatus)) {
+        if (USER_STATUS_SUSPENDED.equals(userAccountStatus)) {
             return LEGACY_USER_STATUS_SUSPENDED;
+        }
+        if (USER_STATUS_DELETED.equals(userAccountStatus)) {
+            return LEGACY_USER_STATUS_DELETED;
         }
         return userAccountStatus;
     }
@@ -274,5 +286,9 @@ public class PTUIUserService {
 
     public void setPreferredLanguage(User user) {
         ptuiUserDao.setPreferredLanguage(user);
+    }
+
+    public void softDeleteUser(Integer userId, String requestingPrincipal) {
+        ptuiUserDao.softDeleteUser(userId, requestingPrincipal);
     }
 }
