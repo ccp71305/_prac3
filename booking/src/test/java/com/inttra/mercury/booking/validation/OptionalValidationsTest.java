@@ -583,5 +583,77 @@ public class OptionalValidationsTest {
 		Assert.assertEquals(errors.size(), 1);
 		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_200617);
 	}
+	
+	@Test
+	public void testNoDecimalsAllowedInTemperatureSettingsEquipment() {
+		
+		String reeferTypeCode = TestSupport.genRandomString("REEFER_");
+		String hybridTypeCode = TestSupport.genRandomString("HYBRID_");
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		Mockito.when(referenceDataService.getContainersByTypeCategory(
+				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
+				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				.thenReturn(CollectionSupport.list(
+						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
+						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
+
+		Equipment equipment0 = new Equipment();
+		equipment0.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
+		
+		Equipment equipment1 = new Equipment();
+		equipment1.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(hybridTypeCode).build());
+		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "125.0"));
+		
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1));
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
+
+		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201999);
+
+	}
+
+	@Test
+	public void testNoDecimalsAllowedInTemperatureSettingsDangerousGoods() {
+		
+		DangerousGoods danger0 = new DangerousGoods();
+		danger0.setShipmentFlashpoint("212");
+		
+		PackageDetails package0 = new PackageDetails();
+		package0.setDangerousGoods(CollectionSupport.list(danger0));
+
+		DangerousGoods danger1 = new DangerousGoods();
+		danger1.setShipmentFlashpoint("315.0");
+		
+		PackageDetails package1 = new PackageDetails();
+		package1.setDangerousGoods(CollectionSupport.list(danger1));
+
+		List<PackageDetails> packageDetails = CollectionSupport.list(package0, package1);
+		
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setPackageDetails(packageDetails);
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
+
+		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201999);
+
+	}
 
 }

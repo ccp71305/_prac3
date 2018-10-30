@@ -6,23 +6,30 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.ConditionOperator;
+import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
-import org.mockito.Mockito;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+
+import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest {
 	
@@ -228,13 +235,28 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	}
 	
 	@Test(groups = {"integration"})
+	public void testRequestWithNoDecimalsAllowedInTemperatureSettings() throws Exception {
+		testRequestValidAndInvalid("noDecimalsAllowedInTemperatureSettings", 
+				req -> {
+					req.getEquipments().forEach(x -> { x.getEquipmentSizeCode().setSizeCodeValue("22KD"); x.setTemperature(new Temperature(TemperatureType.CEL, "123.999")); });
+				},
+				req -> {
+					req.getEquipments().forEach(x -> x.setTemperature(new Temperature(TemperatureType.FAH, "072")));
+				});
+	}
+
+	@Test(groups = {"integration"})
 	public void testRequestWithConsistentTemperatureSettingsRequiredValidAndInvalid() throws Exception {
 		testRequestValidAndInvalid("consistentTemperatureSettingsRequired", 
 				request -> request.getEquipments().forEach(x -> { x.getEquipmentSizeCode().setSizeCodeValue("22KD"); x.setTemperature(TestSupport.genRandomTemperature()); }));
 	}
 
+	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn) throws Exception {
+		testRequestValidAndInvalid(ruleName, invalidFn, x -> {});
+	}
+
 	@SuppressWarnings("rawtypes")
-	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
+	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn, Consumer<BookingRequestContract> validFn) throws Exception {
 		
 		try {
 			
@@ -245,17 +267,25 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 
 			BookingService bookingService = getInstance(BookingService.class);
 
-			// valid request; rule is triggered and passes 
+			// valid request; use the supplied function to modify the 
+			// request so that rule is triggered and passes 
 			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			validFn.accept(req0);
+			
+			try {
+				BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+				Assert.assertNotNull(res0);
+				Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
+			}
+			catch (BookingValidationException e) {
+				Assert.fail(e.getErrors().stream().map(x -> x.getMessage()).collect(Collectors.joining(",")));
+			}
 
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
-			Assert.assertNotNull(res0);
-			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 
 			// invalid request; use the supplied function to
 			// deform the request so that the rule is triggered and fails.  
 			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-			fn.accept(req1);
+			invalidFn.accept(req1);
 
 			try {
 				bookingService.request(booker, req1, Channel.WEB, null);
