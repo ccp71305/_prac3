@@ -692,4 +692,8 @@ public class UserService {
             }
         });
     }
+
+    public void softDeleteUser(Integer userId, String requestingPrincipal) {
+        userDao.softDeleteUser(userId, requestingPrincipal);
+    }
 }
