@@ -62,6 +62,10 @@ public class OceanSchedulesStagingProcessor {
     }
 
     public static void main(final String[] args) throws Exception {
+        // Ensure the cache for DNS Name Lookups for this JVM is
+        // refreshed periodically to prevent errors when the IP changes for AWS resources.
+        java.security.Security.setProperty("networkaddress.cache.ttl" , "30");
+
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
             throw new IllegalArgumentException("Must provide at most one configuration file");
         }

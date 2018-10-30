@@ -94,8 +94,7 @@ public class ClientService {
         return client;
     }
 
-    public InttraPrincipal getInttraPrincipalForClient(String clientId, String sudoInttraCompanyId, String sudoModule) {
-        Client client = getClient(clientId);
+    public InttraPrincipal getInttraPrincipalForClient(Client client, String sudoInttraCompanyId, String sudoModule) {
         client.setId(client.getClientId());
         client.setChannel(API_CHANNEL);
         client.setPrincipalType(CLIENT_PRINCIPAL_TYPE);

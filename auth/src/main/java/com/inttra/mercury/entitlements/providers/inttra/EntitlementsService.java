@@ -21,10 +21,12 @@ public class EntitlementsService {
     public static final String AUTH_ENTITLEMENT = "Auth";
 
     private final EntitlementsDao entitlementsDao;
+    private List<Entitlement> masterEntitlements;
 
     @Inject
     public EntitlementsService(EntitlementsDao entitlementsDao) {
         this.entitlementsDao = entitlementsDao;
+        this.masterEntitlements = entitlementsDao.getAllEntitlements();
     }
 
     public void checkEntitlements(int networkParticipantId, String rootPath) {
@@ -39,6 +41,25 @@ public class EntitlementsService {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         } else {
             List<String> allowedRootPaths = entitlements.stream().map(Entitlement::getRootPath).collect(Collectors.toList());
+            if (!allowedRootPaths.contains(rootPath)) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+        }
+    }
+
+    public void checkEntitlements(Set<String> principalEntitlements, String rootPath) {
+        if (rootPath.equals(AUTH)) {
+            return;
+        }
+
+        if (principalEntitlements.size() == 0) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        } else {
+            List<String> allowedRootPaths = masterEntitlements.stream()
+                    .filter(entitlement -> principalEntitlements.contains(entitlement.getModule()))
+                    .map(Entitlement::getRootPath)
+                    .collect(Collectors.toList());
+
             if (!allowedRootPaths.contains(rootPath)) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }

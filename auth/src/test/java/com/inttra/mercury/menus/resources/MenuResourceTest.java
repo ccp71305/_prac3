@@ -3,7 +3,6 @@ package com.inttra.mercury.menus.resources;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.config.MailConfig;
@@ -12,7 +11,6 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
-import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
@@ -45,7 +43,7 @@ public class MenuResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class, TokenMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
+            Arrays.asList(UserMapper.class, EntitlementsMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

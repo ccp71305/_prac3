@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDummyWriter;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDummyWriterFactory;
 import com.inttra.mercury.rates.commons.infrastructure.utils.CompositeRunnable;
+import com.inttra.mercury.rates.commons.infrastructure.utils.ExceptionSwallowingRunnable;
 import io.dropwizard.setup.Environment;
 
 import java.time.LocalDateTime;
@@ -45,7 +46,10 @@ public final class DynamoDummyWriterLaunchpadHook implements PostSetupHook<Rates
         DynamoDummyWriter<CanonicalAddon> addonDummyWriter = dynamoDummyWriterFactory.createAddonDummyWriter();
         environment.healthChecks().register("AddonDummyWriter", healthCheck(addonDummyWriter));
 
-        return new CompositeRunnable(rateDummyWriter, addonDummyWriter);
+        return new CompositeRunnable(
+                new ExceptionSwallowingRunnable(rateDummyWriter),
+                new ExceptionSwallowingRunnable(addonDummyWriter)
+        );
     }
 
     private <T> HealthCheck healthCheck(DynamoDummyWriter<T> dynamoDummyWriter) {

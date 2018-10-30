@@ -1,17 +1,14 @@
 package com.inttra.mercury.auth.persistence;
 
-import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
-import com.inttra.mercury.auth.persistence.mapper.aurora.TokenMapper;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
-import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -39,7 +36,7 @@ public class TokenDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(ClientMapper.class, TokenMapper.class, EntitlementsMapper.class),
+            Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

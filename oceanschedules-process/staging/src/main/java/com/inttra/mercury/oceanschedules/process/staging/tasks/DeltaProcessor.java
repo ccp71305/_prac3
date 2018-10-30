@@ -107,7 +107,6 @@ public class DeltaProcessor {
      * and save result in most recent delta files
      *
      * @param scac - Scac code of the carrier to be processed
-     * @throws Exception - Exception is thrown on error
      */
     public void process(String scac, String processDate) {
         try {
@@ -256,7 +255,6 @@ public class DeltaProcessor {
                 }
             }
         }
-
     }
 
     private List<String> getCarrierCurrentAndPreviousFolder(String bucket, String currentFolder, String scac, String processDate) {

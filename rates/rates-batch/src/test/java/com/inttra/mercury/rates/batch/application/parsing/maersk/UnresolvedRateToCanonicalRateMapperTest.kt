@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
-import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfigModule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.Arrays

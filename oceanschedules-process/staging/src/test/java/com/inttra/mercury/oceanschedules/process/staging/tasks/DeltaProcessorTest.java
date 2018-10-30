@@ -291,9 +291,9 @@ public class DeltaProcessorTest {
      */
     @Test
     public void testCompareCurrent(@Mocked final SparkConf sparkConf,
-                                  @Mocked final JavaSparkContext javaSparkContext,
-                                  @Mocked SparkSession sparkSession,
-                                  @Mocked Dataset<Row> dataset) {
+                                   @Mocked final JavaSparkContext javaSparkContext,
+                                   @Mocked SparkSession sparkSession,
+                                   @Mocked Dataset<Row> dataset) {
 
         List<String> subFolder = new ArrayList<>();
         subFolder.add("scac/2018-01-01");
