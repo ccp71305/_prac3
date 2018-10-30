@@ -25,6 +25,9 @@ public class Subscription {
     private String hashKey;
     private Integer inttraCompanyId;
     private String moduleType;
+    private String name;
+    private String groupName;
+    private Integer priority;
     private List<Condition> conditions;
     private ConditionOperator conditionOperator;
     private List<Action> actions;

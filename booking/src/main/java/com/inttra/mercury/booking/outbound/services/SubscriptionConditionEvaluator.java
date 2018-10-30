@@ -55,20 +55,27 @@ public class SubscriptionConditionEvaluator {
     }
 
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking, Function<List<Action>, Boolean> actionPredicate) {
+        if (subscriptionList == null || subscriptionList.isEmpty()) {
+            return subscriptionList;
+        }
+        Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
+        return evaluateSubscriptionConditions(subscriptionList, conditionValueMap, actionPredicate);
+    }
+
+    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
-        
+
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
         }
 
-        Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
         for (Subscription subscription : subscriptionList ) {
             if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
                 if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
 
                     // check for Contextcode.
                     Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
-                         .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
+                        .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
 
                     // if Context Code is missing. move to next condition set.
                     boolean contextStatus = contextCodeCondition.isPresent() ?
@@ -103,7 +110,7 @@ public class SubscriptionConditionEvaluator {
         return resultSubscriptionList;
     }
 
-    private Map<String, String> getValuesForConditionEvaluation(Booking booking) {
+    public Map<String, String> getValuesForConditionEvaluation(Booking booking) {
         Map<String, String> valuesMap = new HashMap<>();
         Geography placeOfReceipt = getPlaceOfReceipt(booking);
         Geography portOfLoad = getPortOfLoad(booking);
