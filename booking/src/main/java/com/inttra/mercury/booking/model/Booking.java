@@ -713,6 +713,15 @@ public class Booking {
         }
         return null;
     }
+
+	public BookingDetail getLatestCarrierBookingDetail() {
+
+		// get Latest Active Booking Details (Pending, confirm)
+		List<BookingDetail> bookingDetailList = details.stream()
+				.filter(x -> x.getState().isCarrierStatus() && x.getState().isActive()).collect(Collectors.toList());
+		return (bookingDetailList != null && !bookingDetailList.isEmpty() ?
+				bookingDetailList.get(bookingDetailList.size() -1) : null);
+	}
 	
 	public String calcCarrierReferenceNumber() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getCarrierReferenceNumber);
