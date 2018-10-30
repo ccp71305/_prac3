@@ -64,12 +64,17 @@ public class ContractTypeConverterTest {
 	@Test
 	public void testDeclineConversionToDeclineReplace() throws Exception {
 
-		String json = TestSupport.getResourceAsString("decline.json");
-		ContractTypeConverter converter = new ContractTypeConverter();
+		try {
 
-		DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage)converter.unconvert(DeclineMessage.class.getName() + ":" + json);
+			String json = TestSupport.getResourceAsString("decline.json");
+			ContractTypeConverter converter = new ContractTypeConverter();
 
-		Assert.assertNotNull(declineReplaceMessage);
+			DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) converter.unconvert(DeclineMessage.class.getName() + ":" + json);
+
+			Assert.assertNotNull(declineReplaceMessage);
+		} catch (ClassCastException e) {
+			Assert.assertTrue(false);
+		}
 	}
 
 }
