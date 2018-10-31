@@ -54,6 +54,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
@@ -348,13 +349,17 @@ public class OutboundServiceImpl implements OutboundService {
         Map<String, List<Subscription>> subscriptionsGroupedBy = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
             .collect(groupingBy(Subscription::getGroupName));
 
-        for (Map.Entry<String, List<Subscription>> entry : subscriptionsGroupedBy.entrySet()) {
+        for (List<Subscription> groupedSubscriptions: subscriptionsGroupedBy.values()) {
 
-            // evaluated Subscription by group, sort by priority (ascending) & fetch the first successful.
-            List<Subscription> evaluatedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(entry.getValue(), conditionValueMap, this::successPredicate);
-            if(evaluatedSubscriptionList != null && !evaluatedSubscriptionList.isEmpty()) {
-                evaluatedSubscriptionList = evaluatedSubscriptionList.stream().sorted(Comparator.comparing(Subscription::getPriority)).collect(Collectors.toList());
-                resultSubscriptionList.add(evaluatedSubscriptionList.get(0));
+            // Get Priority Queue with Comparator as PriorityNumber
+            PriorityQueue<Subscription> subscriptionPriorityQueue = new PriorityQueue<>(Comparator.comparing(Subscription::getPriority));
+            subscriptionPriorityQueue.addAll(groupedSubscriptions);
+            while (!subscriptionPriorityQueue.isEmpty()) {
+                Subscription sortedSubscription = subscriptionPriorityQueue.remove();
+                if(subscriptionConditionEvaluator.evaluateSubscriptionCondition(sortedSubscription, conditionValueMap, this::successPredicate)) {
+                    resultSubscriptionList.add(sortedSubscription);
+                    break;
+                }
             }
         }
 

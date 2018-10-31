@@ -64,50 +64,57 @@ public class SubscriptionConditionEvaluator {
 
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
-
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
         }
+        subscriptionList.forEach(subscription -> {
+            if(evaluateSubscriptionCondition(subscription, conditionValueMap, actionPredicate)) {
+                resultSubscriptionList.add(subscription);
+            }
+        });
 
-        for (Subscription subscription : subscriptionList ) {
-            if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
-                if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+        return resultSubscriptionList;
+    }
 
-                    // check for Contextcode.
-                    Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
-                        .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
+    public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+        if (subscription != null && subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
+            if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
 
-                    // if Context Code is missing. move to next condition set.
-                    boolean contextStatus = contextCodeCondition.isPresent() ?
-                        contextCodeCondition.map(con -> con.evaluateCondition(conditionValueMap)).orElse(false) : true;
-                    log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
-                    boolean subscriptionStatus = false;
-                    if(contextStatus) {
-                        List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
-                            .map(condition -> condition.evaluateCondition(conditionValueMap)).collect(Collectors.toList());
-                        if(conditionStatuses != null && !conditionStatuses.isEmpty()) {
-                            if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
-                                subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
-                            }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
-                                subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
-                            }
-                            log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
+                // check for Contextcode.
+                Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
+                    .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
+
+                // if Context Code is missing. move to next condition set.
+                boolean contextStatus = contextCodeCondition.isPresent() ?
+                    contextCodeCondition.map(con -> con.evaluateCondition(conditionValueMap)).orElse(false) : true;
+                log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
+                boolean subscriptionStatus = false;
+                if(contextStatus) {
+                    List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
+                        .map(condition -> condition.evaluateCondition(conditionValueMap)).collect(Collectors.toList());
+                    if(conditionStatuses != null && !conditionStatuses.isEmpty()) {
+                        if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
+                            subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
+                        }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
+                            subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
                         }
-                        else{
-                            // no conditions left.
-                            subscriptionStatus = true;
-                        }
+                        log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
                     }
-
-                    if (contextStatus && subscriptionStatus) {
-                        resultSubscriptionList.add(subscription);
+                    else{
+                        // no conditions left.
+                        subscriptionStatus = true;
                     }
-                } else {
-                    resultSubscriptionList.add(subscription);
                 }
+
+                if (contextStatus && subscriptionStatus) {
+                    return true;
+                }
+            } else {
+                return true;
             }
         }
-        return resultSubscriptionList;
+
+        return false;
     }
 
     public Map<String, String> getValuesForConditionEvaluation(Booking booking) {

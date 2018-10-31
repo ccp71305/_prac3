@@ -417,6 +417,7 @@ public class OutboundServiceTest {
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(Mockito.any(Booking.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenCallRealMethod();
         when(blacklistEmailService.validate(Mockito.any(Set.class))).thenAnswer(new Answer<List<String>>() {
             @Override
             public List<String> answer(InvocationOnMock invocation) throws Throwable {
@@ -433,7 +434,8 @@ public class OutboundServiceTest {
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA),
             booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
 
-        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(2, actionsPerformed.size());
         List<String> emailAddresses = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
