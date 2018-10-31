@@ -174,11 +174,13 @@ public class UserService {
                         userDao.addUserCompany(userCompany);
                     } else {
                         log.info("Company Already Linked: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId() + ", " + legacyUserCompanyMap.get(userCompany.getInttraCompanyId()));
+                        userDao.updateUserCompany(userCompany);
                     }
                 } else {
                     if (existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
                         log.info("Company Linked in Network, Creating in Legacy: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());
                         requestingUser.setLoginName(requestingUserLogin);
+                        userDao.updateUserCompany(userCompany);
                         createLegacyUserForCompany(requestingUser, userCompany);
                     } else {
                         log.info("Linking Company in Legacy and Network: " + requestingUser.getUserId() + ", " + userCompany.getInttraCompanyId());

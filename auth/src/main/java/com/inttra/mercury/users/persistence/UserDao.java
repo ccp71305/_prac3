@@ -145,6 +145,10 @@ public class UserDao {
         mapper.addUserCompany(userCompany);
     }
 
+    public void updateUserCompany(UserCompany userCompany) {
+        mapper.updateUserCompany(userCompany);
+    }
+
     public void deleteUserCompany(Integer userId, Integer linkedCompany) {
         mapper.deleteUserCompany(User.builder().userId(userId).companyId(linkedCompany).build());
     }
