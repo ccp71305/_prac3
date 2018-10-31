@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.flow;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -29,4 +30,5 @@ public class FlowDefaults {
 	private List<IntegrationProfile> integrationProfiles;
 	private List<IntegrationProfileFormat> integrationProfileFormats;
 	private List<DefaultConnection> connections;
+	private List<CarrierRule> carrierRules;
 }

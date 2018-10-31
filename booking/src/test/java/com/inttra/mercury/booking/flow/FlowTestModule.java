@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.flow;
 
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
@@ -87,7 +89,19 @@ public class FlowTestModule extends AbstractModule {
 				}
 				bind(ConnectionsService.class).toInstance(connectionService);
 			}
+			
+			List<CarrierRule> carrierRules = defaults.getCarrierRules();
+			if (carrierRules != null) {
+				ConfigurationService carrierRuleService = Mockito.mock(ConfigurationService.class);
+				Map<String, List<CarrierRule>> byCarrierId = carrierRules.stream().collect(Collectors.groupingBy(x -> x.getCarrierId()));
+				for (Map.Entry<String, List<CarrierRule>> entry : byCarrierId.entrySet()) {
+					Mockito.when(carrierRuleService.getCarrierRules(Mockito.eq(entry.getKey()))).thenReturn(entry.getValue());
+				}
+				bind(ConfigurationService.class).toInstance(carrierRuleService);
+			}
+
 		}
+		
 	}
 
 }
