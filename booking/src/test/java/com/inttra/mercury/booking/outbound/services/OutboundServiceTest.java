@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
@@ -48,7 +49,12 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
+import com.inttra.mercury.booking.networkservices.subscription.model.ConditionOperator;
+import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
@@ -68,9 +74,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -82,6 +90,8 @@ import com.inttra.mercury.booking.util.MetaData;
 import org.apache.commons.lang.StringUtils;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -261,7 +271,7 @@ public class OutboundServiceTest {
         when(subscriptionProvider.getSubscriptions(Integer.valueOf(bookerID)))
                 .thenReturn(bookerSubscriptionList);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(
-                Mockito.any(), Mockito.any(), Mockito.any())).thenAnswer(s -> {
+                Mockito.any(), Mockito.any(Booking.class), Mockito.any())).thenAnswer(s -> {
                     List<Subscription> subscriptions = s.getArgument(0);
                     Function<List<Action>, Boolean> actionPredicate = s.getArgument(2);
                     List<Subscription> results = new ArrayList<>();
@@ -273,6 +283,20 @@ public class OutboundServiceTest {
                     return results;
                 }
                 );
+
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(
+            Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenAnswer(s -> {
+                List<Subscription> subscriptions = s.getArgument(0);
+                Function<List<Action>, Boolean> actionPredicate = s.getArgument(2);
+                List<Subscription> results = new ArrayList<>();
+                for (Subscription subscription : subscriptions) {
+                    if (actionPredicate.apply(subscription.getActions())) {
+                        results.add(subscription);
+                    }
+                }
+                return results;
+            }
+        );
 
     }
 
@@ -350,6 +374,73 @@ public class OutboundServiceTest {
                             contract.getTransactionLocations().get(0).getLocationResolvedAlias());
                 }
         );
+    }
+
+    @Test
+    public void testEmailSubscriptionForGroupingAndPriority() {
+
+        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testA@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1).build();
+
+        Subscription subscriptionB = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testB@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(2).build();
+
+        Subscription subscriptionC = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testC@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND)
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .build();
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        MetaData metaData = Mockito.mock(MetaData.class);
+        Event event = Mockito.mock(Event.class);
+        EventLogger eventLogger = Mockito.mock(EventLogger.class);
+        Mockito.when(eventLogger.logStartRunEvent(Mockito.eq(metaData), Mockito.any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = Mockito.mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, String> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(Mockito.any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(Mockito.any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+
+        OutboundServiceImpl outboundService =
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA),
+            booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
+
+        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
+        Assert.assertNotNull(actionsPerformed);
+        Assert.assertEquals(2, actionsPerformed.size());
+        List<String> emailAddresses = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
+        Assert.assertTrue(emailAddresses.contains("testA@inttra.com"));
+        Assert.assertTrue(emailAddresses.contains("testC@inttra.com"));
     }
 
     @Test
@@ -503,7 +594,8 @@ public class OutboundServiceTest {
     	// subscription list is filtered and returns nothing
 
     	SubscriptionConditionEvaluator subscriptionConditionEvaluator = Mockito.mock(SubscriptionConditionEvaluator.class);
-    	Mockito.when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any())).thenReturn(Collections.emptyList());
+    	Mockito.when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.any(Map.class), Mockito.any())).thenReturn(Collections.emptyList());
+    	Mockito.when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(Mockito.any(Booking.class))).thenReturn(new HashMap<>());
 
     	OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
@@ -520,11 +612,12 @@ public class OutboundServiceTest {
     	Mockito.verify(eventLogger).logStartRunEvent(Mockito.eq(metaData), Mockito.anyString());
     	Mockito.verify(eventLogger).logCloseRunEvent(Mockito.any(), Mockito.eq(metaData), Mockito.eq(true), Mockito.any());
     	Mockito.verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
-    	Mockito.verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any());
+    	Mockito.verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(Mockito.any(Booking.class));
+    	Mockito.verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.any(Map.class), Mockito.any());
 
     	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, bookingDetailDao, metaData, event, subscription);
+                        subscriptionConditionEvaluator, bookingDetailDao, metaData, event);
 
     }
 
@@ -575,7 +668,8 @@ public class OutboundServiceTest {
     	Mockito.when(subscriptionProvider.findByHashKey(Mockito.eq(subscriptionHashKey))).thenReturn(subscription);
 
     	SubscriptionConditionEvaluator subscriptionConditionEvaluator = Mockito.mock(SubscriptionConditionEvaluator.class);
-    	Mockito.when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any())).thenReturn(CollectionSupport.list(subscription));
+        Mockito.when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(Mockito.any(Booking.class))).thenReturn(new HashMap<>());
+    	Mockito.when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.any(Map.class), Mockito.any())).thenReturn(CollectionSupport.list(subscription));
 
     	Mockito.when(blacklistEmailService.validate(Mockito.any())).thenReturn(CollectionSupport.list("stooge@test.com"));
 
@@ -596,7 +690,8 @@ public class OutboundServiceTest {
     	Mockito.verify(eventLogger, Mockito.times(2)).logCloseRunEvent(Mockito.any(), Mockito.eq(metaData), Mockito.eq(true), Mockito.any());
 
     	Mockito.verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
-    	Mockito.verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.eq(booking), Mockito.any());
+        Mockito.verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(Mockito.any(Booking.class));
+    	Mockito.verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(Mockito.eq(CollectionSupport.list(subscription)), Mockito.any(Map.class), Mockito.any());
 
     	Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq(bookerID));
 
@@ -855,4 +950,12 @@ public class OutboundServiceTest {
     }
     
 
+    private Condition getContextCondition(String contextCodeValue) {
+        return Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
+            .valueType(ValueType.CONTEXT_CODE).values(Arrays.asList(contextCodeValue)).build();
+    }
+
+    private Action getEmailAction(String emailAddress) {
+        return Action.builder().actionType(ActionType.EMAIL).refId(emailAddress).build();
+    }
 }

@@ -45,25 +45,27 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.inject.Singleton;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+import javax.ws.rs.core.MultivaluedHashMap;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import static java.util.stream.Collectors.groupingBy;
 
 @Singleton
 @Slf4j
@@ -332,14 +334,40 @@ public class OutboundServiceImpl implements OutboundService {
     		BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
-        // Condition evaluation is performed only for Success processing.
-        subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, this::successPredicate);
-        log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
+        List<Subscription> resultSubscriptionList = new ArrayList<>();
+
+        // Get values from Booking.
+        Map<String, String> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
+
+        // fetch non-grouped subscriptions.
+        List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
+        List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
+        log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
+        resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
+
+        // fetch Grouped Subscriptions.
+        Map<String, List<Subscription>> subscriptionsGroupedBy = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
+            .collect(groupingBy(Subscription::getGroupName));
+
+        for (List<Subscription> groupedSubscriptions: subscriptionsGroupedBy.values()) {
+
+            // Get Priority Queue with Comparator as PriorityNumber
+            PriorityQueue<Subscription> subscriptionPriorityQueue = new PriorityQueue<>(Comparator.comparing(Subscription::getPriority));
+            subscriptionPriorityQueue.addAll(groupedSubscriptions);
+            while (!subscriptionPriorityQueue.isEmpty()) {
+                Subscription sortedSubscription = subscriptionPriorityQueue.remove();
+                if(subscriptionConditionEvaluator.evaluateSubscriptionCondition(sortedSubscription, conditionValueMap, this::successPredicate)) {
+                    resultSubscriptionList.add(sortedSubscription);
+                    break;
+                }
+            }
+        }
+
 
         List<Action> actionsPerformed = new ArrayList<Action>();
         
-        if (subscriptionList != null && !subscriptionList.isEmpty()) {
-            for (Subscription subscription : subscriptionList) {
+        if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
                 Map<String, String> subscriptionTokens = new HashMap<>();
                 subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
