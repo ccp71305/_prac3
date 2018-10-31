@@ -7,6 +7,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -17,6 +19,8 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
+@Builder
+@AllArgsConstructor
 public class DangerousGoods {
 
     @JsonIgnore

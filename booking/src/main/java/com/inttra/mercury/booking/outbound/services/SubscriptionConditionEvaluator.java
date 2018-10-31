@@ -138,23 +138,10 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
 
         // DGS Booking
-        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(isDGSBooking(booking)));
+        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(booking.hasDangerousGoods()));
 
         return valuesMap;
 
-    }
-
-    private boolean isDGSBooking(Booking booking) {
-        try {
-            Contract latestCustomerContract = booking.getLatestCustomerContract();
-            if(latestCustomerContract != null) {
-                return latestCustomerContract.calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
-            }
-        }
-        catch (Exception ex) {
-            return false;
-        }
-        return false;
     }
 
     private String getUnlocCode(Geography geography) {
