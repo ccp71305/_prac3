@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -145,10 +146,9 @@ public class SubscriptionConditionEvaluator {
 
     private boolean isDGSBooking(Booking booking) {
         try {
-            Contract latestContract = booking.getLatestCustomerContract();
-            if(latestContract != null) {
-                return latestContract.calcPackageDetails().stream().filter(Objects::nonNull).anyMatch(packageDetails ->
-                    (packageDetails.getDangerousGoods() != null && !packageDetails.getDangerousGoods().isEmpty()));
+            Contract latestCustomerContract = booking.getLatestCustomerContract();
+            if(latestCustomerContract != null) {
+                return latestCustomerContract.calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
             }
         }
         catch (Exception ex) {

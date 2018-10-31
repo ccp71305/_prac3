@@ -154,5 +154,16 @@ public class PackageDetails {
         return new ArrayList<>(Optional.ofNullable(this.splitGoodsDetailsList).orElse(Collections.emptyList()));
     }
 
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean hasDangerousGoods() {
+        if(this.getDangerousGoods() != null && !this.getDangerousGoods().isEmpty() &&
+            this.getDangerousGoods().stream().map(DangerousGoods::getCode)
+                .filter(Objects::nonNull).findFirst().isPresent()) {
+            return true;
+        }
+        return false;
+    }
+
 }
 
