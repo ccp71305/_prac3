@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
@@ -74,20 +75,21 @@ public class Booking {
             // Carrier can be changed up until the first confirm
             // depends on confirm to pending or decline to pending is invalid
             if (details.get(details.size() -1).getState() == BookingState.PENDING) {
-                return details.get(details.size() -1).getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+                carrier = details.get(details.size() -1).getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
+				fixAddressMess(carrier);
+                return carrier;
             }
             for (BookingDetail detail : details) {
                 if (detail.getState().isCarrierStatus() &&
                     (detail.getState() == BookingState.DECLINE || detail.getState() == BookingState.CONFIRM)
                     && detail.getEnrichedAttributes() != null) {
                     carrier = detail.getEnrichedAttributes().getResolvedParty(PartyRole.Carrier);
-                    break;
+                    fixAddressMess(carrier);
+                    return carrier;
                 }
             }
 
-            if (carrier != null) {
-                return carrier;
-            } else {
+            if (carrier == null) {
                 // Falls on the first request's resolved party
                 BookingDetail request = details.get(0);
                 EnrichedAttributes enrichedAttributes = request.getEnrichedAttributes();
@@ -109,6 +111,22 @@ public class Booking {
         }
         return null;
     }
+    
+    private void fixAddressMess(TransactionParty party) {
+		if (party == null) {
+			return;
+		}
+		
+		Address address = party.getAddress();
+		if (address != null) {
+			if (address.getStreet01() != null) {
+				address.setUnstructuredAddress01(address.getStreet01());
+			}
+			if (address.getStreet02() != null) {
+				address.setUnstructuredAddress02(address.getStreet02());
+			}
+		}
+	}
 
 	public BookingState calcState() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getState);
