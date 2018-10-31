@@ -349,7 +349,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    private MultivaluedHashMap<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
+    public static MultivaluedHashMap<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
         for (ValidationError error: validationErrors) {
             errors.add(error.getCode(), error.getMessage());
@@ -357,7 +357,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    private <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
+    public static <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();

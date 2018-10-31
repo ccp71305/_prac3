@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.SystemUTCClockModule;
 import com.inttra.mercury.booking.dynamodb.CreateTables;
 import com.inttra.mercury.booking.dynamodb.DeleteTables;
 import com.inttra.mercury.booking.dynamodb.S3Archive;
@@ -186,6 +187,7 @@ public class BookingApplication {
 				.bundle(new MultiPartBundle()) // Include Asset Bundle
 				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
 				.configurationClass(BookingConfig.class)
+				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
 				.resources(CollectionSupport.list(
 						BookingResource.class, 
