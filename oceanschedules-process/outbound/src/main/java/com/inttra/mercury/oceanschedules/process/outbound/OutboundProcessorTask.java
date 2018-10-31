@@ -19,6 +19,8 @@ import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatte
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 
 import java.io.IOException;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -93,7 +95,7 @@ public class OutboundProcessorTask {
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
                 log.info(String.format("Published Start Event with RunID: %s", runId));
-                boolean deltaExists = checkDeltaExists(scac, processDate);
+                boolean deltaExists = checkDeltaExists(scac);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
                 result = true;
             } catch (Exception ex) {
@@ -155,7 +157,8 @@ public class OutboundProcessorTask {
         return processDate;
     }
 
-    private boolean checkDeltaExists(String scac, String processDate) {
+    private boolean checkDeltaExists(String scac) {
+        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
         String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
