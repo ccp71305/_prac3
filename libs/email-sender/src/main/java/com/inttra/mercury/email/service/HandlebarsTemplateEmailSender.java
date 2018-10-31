@@ -43,10 +43,10 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
                                              String toName,
                                              Map<String, Object> vars) {
 
-        return simpleEmailSender.sendEmail(genEmail(templateName, toEmail, toName, vars));
+        return simpleEmailSender.sendEmail(generateEmail(templateName, toEmail, toName, vars));
     }
     
-    public EmailContent genEmail(String templateName,
+    public EmailContent generateEmail(String templateName,
             String toEmail,
             String toName,
             Map<String, Object> vars) {
