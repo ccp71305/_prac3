@@ -7,11 +7,11 @@ import org.junit.Test;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class RateOverlapHandlerTest {
@@ -37,6 +37,43 @@ public class RateOverlapHandlerTest {
     }
 
     @Test
+    public void shouldHandleLastDayOverlapAndFullyOverlappingOverlap() {
+        //given
+        CanonicalRate incoming = createRate("30-Oct-2018", "15-Nov-2018");
+        CanonicalRate overlapping1 = createRate("01-Oct-2018", "30-Oct-2018");
+        CanonicalRate overlapping2 = createRate("31-Oct-2018", "15-Nov-2018");
+
+        //when
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, asList(overlapping1, overlapping2));
+
+        //then
+        assertThat(updateList).containsExactlyInAnyOrder(
+                overlapping1.toBuilder()
+                .effectiveUntil(date("29-Oct-2018"))
+                .build(),
+                incoming
+        );
+    }
+
+    @Test
+    public void shouldHandleLastDayOverlap() {
+        //given
+        CanonicalRate incoming = createRate("15-Aug-2018", "31-Aug-2018");
+        CanonicalRate overlapping = createRate("01-Aug-2018", "15-Aug-2018");
+
+        //when
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, singletonList(overlapping));
+
+        //then
+        assertThat(updateList).containsExactlyInAnyOrder(
+          incoming,
+          overlapping.toBuilder()
+                  .effectiveUntil(date("14-Aug-2018"))
+                  .build()
+        );
+    }
+
+    @Test
     public void shouldHandleExactOverlap() {
         //given
         CanonicalRate incoming = createRate("01-Sep-2018", "30-Sep-2018");
@@ -44,7 +81,7 @@ public class RateOverlapHandlerTest {
         CanonicalRate overlapping1 = createRate("01-Sep-2018", "30-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, Collections.singletonList(overlapping1));
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, singletonList(overlapping1));
 
         //then
         assertThat(updateList).hasSize(1);
@@ -59,7 +96,7 @@ public class RateOverlapHandlerTest {
         CanonicalRate incoming = createRate("15-Sep-2018", "15-Oct-2018");
 
         //when
-        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
@@ -79,7 +116,7 @@ public class RateOverlapHandlerTest {
         CanonicalRate incoming = createRate("15-Aug-2018", "15-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
@@ -99,7 +136,7 @@ public class RateOverlapHandlerTest {
         CanonicalRate terminating = createRate("14-Sep-2018", "13-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(terminating, Collections.singletonList(existing));
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(terminating, singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(1);
@@ -116,7 +153,7 @@ public class RateOverlapHandlerTest {
         CanonicalRate incoming = createRate("15-Aug-2018", "15-Oct-2018");
 
         //when
-        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
@@ -136,7 +173,7 @@ public class RateOverlapHandlerTest {
         CanonicalRate incoming = createRate("15-Sep-2018", "20-Sep-2018");
 
         //when
-        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, Collections.singletonList(existing));
+        List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, singletonList(existing));
 
         //then
         assertThat(updateList).hasSize(2);
