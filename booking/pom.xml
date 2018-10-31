@@ -357,6 +357,12 @@
             <version>1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
+	<dependency>
+	    <groupId>com.github.wumpz</groupId>
+	    <artifactId>diffutils</artifactId>
+	    <version>3.0</version>
+	    <scope>test</scope>
+	</dependency>
     </dependencies>
     <build>
         <finalName>booking-${project.version}</finalName>
@@ -436,13 +442,19 @@
                     <groups>integration</groups>
                     <includes>
                         <include>**/*Test.java</include>
+			<include>**/FlowTests.java</include>
                     </includes>
+		    <excludes>
+			<!-- Instances will be found dynamically by FlowTests::factory -->
+			<exclude>**/FlowTest.java</exclude>
+		    </excludes>
                     <systemProperties>
                         <property>
                             <name>config</name>
                             <value>${config}</value>
                         </property>
                     </systemProperties>
+                    <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
                 </configuration>
                 <executions>
                     <execution>
