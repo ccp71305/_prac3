@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -1404,6 +1406,32 @@ public class BookingTest {
     	BookingRequestContract request3 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
     	request3.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_"));
     	Assert.assertFalse(detail0.isEquivalent(request3));
+    }
+
+    @Test
+    public void testBookingHasDangerousGoods(){
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+        BookingRequestContract request0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        request0.calcPackageDetails().stream().forEach(packageDetails -> {
+            packageDetails.setDangerousGoods(null);
+        });
+        BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request0, new java.util.Date());
+        Booking booking0 = new Booking(detail0);
+        Assert.assertNotNull(booking0);
+        Assert.assertFalse(booking0.hasDangerousGoods());
+
+
+        BookingRequestContract request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        List<PackageDetails> packageDetailsList = request1.calcPackageDetails();
+        packageDetailsList.stream().forEach(packageDetails -> {
+            packageDetails.setDangerousGoods(Collections.singletonList(DangerousGoods.builder().code(TestSupport.genRandomString("CODE_")).build()));
+        });
+        BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, request0, new java.util.Date());
+        Booking booking1 = new Booking(detail1);
+        Assert.assertNotNull(booking1);
+        Assert.assertFalse(booking1.hasDangerousGoods());
+
     }
 
 }

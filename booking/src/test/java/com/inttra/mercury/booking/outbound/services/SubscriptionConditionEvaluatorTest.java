@@ -66,9 +66,6 @@ public class SubscriptionConditionEvaluatorTest {
         Assert.assertEquals(resultSubscriptionList.size(),1);
     }
 
-
-
-
     private Condition getCondition(TargetType targetType, Operator operator, ValueType valueType, List<String> valueList) {
         return Condition.builder().targetType(targetType).operator(operator)
             .valueType(valueType).values(valueList).build();

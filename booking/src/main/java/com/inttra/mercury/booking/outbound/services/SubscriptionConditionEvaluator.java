@@ -10,7 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -34,11 +34,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -141,15 +138,10 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
 
         // DGS Booking
-        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(isDGSBooking(booking)));
+        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(booking.hasDangerousGoods()));
 
         return valuesMap;
 
-    }
-
-    private boolean isDGSBooking(Booking booking) {
-        //TODO: to be implemented in future.
-        return false;
     }
 
     private String getUnlocCode(Geography geography) {
