@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -152,6 +153,16 @@ public class PackageDetails {
 
     public List<SplitGoodsDetails> calcSplitGoodsDetails(){
         return new ArrayList<>(Optional.ofNullable(this.splitGoodsDetailsList).orElse(Collections.emptyList()));
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean hasDangerousGoods() {
+    if (this.getDangerousGoods() != null && !this.getDangerousGoods().isEmpty()
+        && this.getDangerousGoods().stream().anyMatch(dangerousGoods -> !Strings.isNullOrEmpty(dangerousGoods.getCode()))) {
+            return true;
+        }
+        return false;
     }
 
 }

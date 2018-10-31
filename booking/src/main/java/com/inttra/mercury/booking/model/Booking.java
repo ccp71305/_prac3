@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -762,6 +763,19 @@ public class Booking {
 		return (ConfirmPendingMessage)(bookingDetailList != null && !bookingDetailList.isEmpty() ?
 				bookingDetailList.get(bookingDetailList.size() -1).getPayload() : null);
 	}
+
+	public boolean hasDangerousGoods() {
+        try {
+            Contract latestCustomerContract = getLatestCustomerContract();
+            if(latestCustomerContract != null) {
+                return latestCustomerContract.calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
+            }
+        }
+        catch (Exception ex) {
+            return false;
+        }
+        return false;
+    }
 
 
 }
