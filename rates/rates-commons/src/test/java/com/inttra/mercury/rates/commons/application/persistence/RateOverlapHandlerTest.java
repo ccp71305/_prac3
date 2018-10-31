@@ -47,11 +47,16 @@ public class RateOverlapHandlerTest {
         List<CanonicalRate> updateList = rateOverlapHandler.handleOverlapping(incoming, asList(overlapping1, overlapping2));
 
         //then
-        assertThat(updateList).containsExactlyInAnyOrder(
-                overlapping1.toBuilder()
+        CanonicalRate shortened = overlapping1.toBuilder()
                 .effectiveUntil(date("29-Oct-2018"))
-                .build(),
-                incoming
+                .build();
+        CanonicalRate terminated = overlapping2.toBuilder()
+                .effectiveUntil(date("29-Oct-2018"))
+                .build();
+        assertThat(updateList).contains(
+                shortened,
+                incoming,
+                terminated
         );
     }
 
@@ -66,10 +71,10 @@ public class RateOverlapHandlerTest {
 
         //then
         assertThat(updateList).containsExactlyInAnyOrder(
-          incoming,
-          overlapping.toBuilder()
-                  .effectiveUntil(date("14-Aug-2018"))
-                  .build()
+                incoming,
+                overlapping.toBuilder()
+                        .effectiveUntil(date("14-Aug-2018"))
+                        .build()
         );
     }
 
