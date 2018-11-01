@@ -2,11 +2,14 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -51,6 +54,8 @@ public class OptionalValidations {
 	
 	static final String ERROR_201999 = "201999";
 	
+	static final String ERROR_201227 = "201227";
+
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
 	
 	private ReferenceDataService referenceDataService;
@@ -285,6 +290,34 @@ public class OptionalValidations {
 					.collect(Collectors.toList());
 			if (!Stream.concat(equipmentTemperatures.stream(), flashpoints.stream()).allMatch(x -> x.indexOf(".") == -1)) {
 				errors.add(ValidationError.builder(messages, ERROR_201999).build());
+			}
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "emergencyDangerousGoodsContactRequired")
+	public List<ValidationError<BookingRequestContract>> emergencyDangerousGoodsContactRequired(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			for (PackageDetails packageDetail : request.getPackageDetails()) {
+				List<DangerousGoods> dangerousGoods = packageDetail.getDangerousGoods();
+				if (dangerousGoods != null) {
+					for (DangerousGoods dangerousGood : dangerousGoods) {
+						Optional<Contact> contact = Optional.ofNullable(dangerousGood.getContacts())
+								.orElse(Collections.emptyList())
+								.stream()
+								.filter(x -> x.getContactType() == ContactType.EmergencyDangerousGoodsContact)
+								.findFirst();
+						if (!contact.isPresent() || 
+							StringUtils.isBlank(contact.get().getName()) ||
+							contact.get().getPhones() == null || 
+							contact.get().getPhones().isEmpty() || 
+							contact.get().getPhones().stream().allMatch(StringUtils::isBlank)) {
+							errors.add(ValidationError.builder(messages, ERROR_201227).cargoLineNumber(packageDetail.getLineNumber()).build());
+						}
+					}
+				}
 			}
 		}
 		return errors;

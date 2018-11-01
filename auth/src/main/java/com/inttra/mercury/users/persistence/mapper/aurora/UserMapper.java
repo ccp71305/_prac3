@@ -24,7 +24,7 @@ public interface UserMapper {
     @Select(SELECT_USER + "where u.userId = #{userId}")
     User getUserById(int userId);
 
-    @Select(SELECT_USER + "where u.login = #{loginName}")
+    @Select(SELECT_USER + "where u.login = #{loginName} and userStatus <> 'DELETED'")
     User getUserByLogin(String loginName);
 
     @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
@@ -204,4 +204,7 @@ public interface UserMapper {
 
     @Update("Update Network.User set preferredLanguage=#{preferredLanguage} where userId = #{userId}")
     void setPreferredLanguage(User user);
+
+    @Update("Update Network.User set userStatus='DELETED', lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy} where userId = #{userId}")
+    void softDeleteUser(User user);
 }

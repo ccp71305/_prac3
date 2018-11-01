@@ -134,7 +134,8 @@ public class PartyLocator {
       if(networkParticipant != null && networkParticipant.getAddress() != null) {
         return networkParticipant.getAddress().stream().filter(Objects::nonNull)
             .findFirst().map(nwAddress -> Address.builder().city(nwAddress.getCity()).postalCode(nwAddress.getPostalCode())
-            .state(nwAddress.getSubdivision()).street01(nwAddress.getStreet1()).street02(nwAddress.getStreet2())
+            .state(nwAddress.getSubdivision()).unstructuredAddress01(nwAddress.getStreet1()).unstructuredAddress02(nwAddress.getStreet2())
+            .unstructuredAddress03(nwAddress.getStreet3())            
             .country(Country.builder().countryName(nwAddress.getCountry()).build()).build()).orElse(null);
       }
       return null;

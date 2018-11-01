@@ -4,6 +4,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Contract;
 
 public class ContractTypeConverter implements DynamoDBTypeConverter<String, Contract> {
@@ -19,6 +21,11 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
     	try {
     		String[] parts = s.split(":", 2);
     		Class<?> clazz = Class.forName(parts[0]);
+
+			if (DeclineMessage.class == clazz) {
+				clazz = DeclineReplaceMessage.class;
+			}
+
     		return (Contract)om.readValue(parts[1], clazz);
     	}
     	catch (Exception e) {

@@ -6,19 +6,21 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
-import org.apache.commons.lang3.StringUtils;
 
-import java.text.SimpleDateFormat;
+import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.TimeZone;
+
+import org.apache.commons.lang3.StringUtils;
 
 public class DeclineReplaceEmailVariablesConverter {
     private EmailSenderConfig emailSenderConfig;
+    private Clock clock;
 
     @Inject
-    public DeclineReplaceEmailVariablesConverter(EmailSenderConfig emailSenderConfig) {
+    public DeclineReplaceEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
         this.emailSenderConfig = emailSenderConfig;
+        this.clock = clock;
     }
 
     public Map<String, Object> convert(DeclineReplaceMessage contract,
@@ -28,7 +30,7 @@ public class DeclineReplaceEmailVariablesConverter {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
-        vars.put("ProcessedTimeInGMT", generateProcessedTime());
+        vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
         vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
@@ -48,9 +50,4 @@ public class DeclineReplaceEmailVariablesConverter {
         return vars;
     }
 
-    public String generateProcessedTime() {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEEE, MMM dd, yyyy 'at' HH:mm z");
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-        return simpleDateFormat.format(System.currentTimeMillis());
-    }
 }

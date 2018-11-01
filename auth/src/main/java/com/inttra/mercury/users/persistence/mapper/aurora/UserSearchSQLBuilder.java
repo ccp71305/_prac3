@@ -60,6 +60,8 @@ public class UserSearchSQLBuilder {
                     WHERE("uos.ofacStatus = #{ofacStatus}");
                 }
 
+                WHERE ("userStatus <> 'DELETED'");
+
                 ORDER_BY("u.firstName");
                 ORDER_BY("u.surName");
             }

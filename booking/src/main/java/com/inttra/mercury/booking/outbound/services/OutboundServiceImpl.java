@@ -17,14 +17,14 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -45,30 +45,27 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
-
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
-
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.apache.commons.lang3.StringUtils;
-
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import static java.util.stream.Collectors.groupingBy;
 
 @Singleton
 @Slf4j
@@ -337,14 +334,40 @@ public class OutboundServiceImpl implements OutboundService {
     		BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
-        // Condition evaluation is performed only for Success processing.
-        subscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionList, booking, this::successPredicate);
-        log.info("Subscriptions count after condition evaluation {} ", subscriptionList == null ? 0 : subscriptionList.size());
+        List<Subscription> resultSubscriptionList = new ArrayList<>();
+
+        // Get values from Booking.
+        Map<String, String> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
+
+        // fetch non-grouped subscriptions.
+        List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
+        List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
+        log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
+        resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
+
+        // fetch Grouped Subscriptions.
+        Map<String, List<Subscription>> subscriptionsGroupedBy = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
+            .collect(groupingBy(Subscription::getGroupName));
+
+        for (List<Subscription> groupedSubscriptions: subscriptionsGroupedBy.values()) {
+
+            // Get Priority Queue with Comparator as PriorityNumber
+            PriorityQueue<Subscription> subscriptionPriorityQueue = new PriorityQueue<>(Comparator.comparing(Subscription::getPriority));
+            subscriptionPriorityQueue.addAll(groupedSubscriptions);
+            while (!subscriptionPriorityQueue.isEmpty()) {
+                Subscription sortedSubscription = subscriptionPriorityQueue.remove();
+                if(subscriptionConditionEvaluator.evaluateSubscriptionCondition(sortedSubscription, conditionValueMap, this::successPredicate)) {
+                    resultSubscriptionList.add(sortedSubscription);
+                    break;
+                }
+            }
+        }
+
 
         List<Action> actionsPerformed = new ArrayList<Action>();
         
-        if (subscriptionList != null && !subscriptionList.isEmpty()) {
-            for (Subscription subscription : subscriptionList) {
+        if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
                 Map<String, String> subscriptionTokens = new HashMap<>();
                 subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
@@ -408,7 +431,13 @@ public class OutboundServiceImpl implements OutboundService {
                     DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
                     message.setShipmentId(requestAmend.getShipmentId());
                 }
-            } 
+            }
+            else { //OCBN on OB cancel to Carriers
+                if(!copyOfContract.getBookingStateValue().isActive()){
+                    CancelMessage cancelMessage = (CancelMessage) copyOfContract;
+                    cancelMessage.setCarrierReferenceNumber(booking.getLatestCarrierContract().getCarrierReferenceNumber());
+                }
+            }
         }
     }
     
@@ -444,8 +473,8 @@ public class OutboundServiceImpl implements OutboundService {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");;
         Map<String, String> tokenAccumalator = new HashMap<>();
+        List<String> errorEmailList = new ArrayList<>();
 
-        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
         if (inputContract == null) {
             //TODO
             processAlert();
@@ -477,6 +506,9 @@ public class OutboundServiceImpl implements OutboundService {
             } else {
                 outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
             }
+                if(transactionContact.getEmails() == null && !transactionContact.getEmails().isEmpty()) {
+                    errorEmailList.addAll(transactionContact.getEmails());
+                }
         }
         
         if (party != null) {
@@ -514,6 +546,7 @@ public class OutboundServiceImpl implements OutboundService {
                         // filterout blacklisted email
                         List<String> filteredRecipients = blacklistEmailService.validate(emails);
                         outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
+                        errorEmailList.addAll(filteredRecipients);
 
                         //Send INTTRA Rejected APERAK if subscription exists
                         sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
@@ -521,6 +554,8 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
+        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
+        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
     }
 

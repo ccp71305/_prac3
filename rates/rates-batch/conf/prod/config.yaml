@@ -64,7 +64,7 @@ dynamoBackpressureQueueConfig:
   waitTimeSeconds: 5
 
 dynamoDbOptions:
-  tablesPrefix: inttra2_prod_rates_
+  tablesPrefix: inttra2_pr_rates_
 
 fileStorageConfig:
   bucket: inttra2-pr-rates-workspace

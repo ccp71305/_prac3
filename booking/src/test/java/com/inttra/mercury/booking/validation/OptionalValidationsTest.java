@@ -3,11 +3,22 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -16,15 +27,16 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class OptionalValidationsTest {
 
@@ -653,6 +665,72 @@ public class OptionalValidationsTest {
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
 		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201999);
+	}
+	
+	@Test
+	public void testEmergencyDangerousGoodsContactRequired() {
+		
+		// name, phone -- OK
+		PackageDetails packageDetails0 = new PackageDetails();
+		DangerousGoods dangerousGoods0 = new DangerousGoods();
+		dangerousGoods0.setContacts(CollectionSupport.list(Contact.builder()
+				.name(TestSupport.genRandomString("CONTACT_"))
+				.contactType(ContactType.EmergencyDangerousGoodsContact)
+				.phones(CollectionSupport.list(TestSupport.genRandomString("PHONE_")))
+				.build()));
+		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerousGoods0));
+		packageDetails0.setLineNumber(1);
+		
+		// no name, phone
+		PackageDetails packageDetails1 = new PackageDetails();
+		DangerousGoods dangerousGoods1 = new DangerousGoods();
+		dangerousGoods1.setContacts(CollectionSupport.list(Contact.builder()
+				.contactType(ContactType.EmergencyDangerousGoodsContact)
+				.phones(CollectionSupport.list(TestSupport.genRandomString("PHONE_")))
+				.build()));
+		packageDetails1.setDangerousGoods(CollectionSupport.list(dangerousGoods1));
+		packageDetails1.setLineNumber(2);
+		
+		// name, no phone
+		PackageDetails packageDetails2 = new PackageDetails();
+		DangerousGoods dangerousGoods2 = new DangerousGoods();
+		dangerousGoods2.setContacts(CollectionSupport.list(Contact.builder()
+				.name(TestSupport.genRandomString("CONTACT_"))
+				.contactType(ContactType.EmergencyDangerousGoodsContact)
+				.build()));
+		packageDetails2.setDangerousGoods(CollectionSupport.list(dangerousGoods2));
+		packageDetails2.setLineNumber(3);
+
+		// no name, no phone
+		PackageDetails packageDetails3 = new PackageDetails();
+		DangerousGoods dangerousGoods3 = new DangerousGoods();
+		packageDetails3.setDangerousGoods(CollectionSupport.list(dangerousGoods3));
+		packageDetails3.setLineNumber(4);
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setPackageDetails(CollectionSupport.list(packageDetails0, packageDetails1, packageDetails2, packageDetails3));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
+
+		List<ValidationError<BookingRequestContract>> errors = optional.emergencyDangerousGoodsContactRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 3);
+
+		errors.forEach(x -> x.calcMessage(contract, context));
+		
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201227);
+		Assert.assertTrue(errors.get(0).getMessage().endsWith("cargo item number 2."));
+		
+		Assert.assertEquals(errors.get(1).getCode(), OptionalValidations.ERROR_201227);
+		Assert.assertTrue(errors.get(1).getMessage().endsWith("cargo item number 3."));
+
+		Assert.assertEquals(errors.get(2).getCode(), OptionalValidations.ERROR_201227);
+		Assert.assertTrue(errors.get(2).getMessage().endsWith("cargo item number 4."));
 
 	}
 

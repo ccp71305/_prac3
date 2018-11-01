@@ -71,7 +71,9 @@ public class RateOverlapHandler {
         public boolean test(CanonicalRate overlapping) {
             boolean isOverlapping = dateRangeOverlapPredicate.test(overlapping);
             return overlapping.isValid() && isOverlapping
-                    && incoming.getEffectiveFrom().isBefore(overlapping.getEffectiveUntil());
+                    &&
+                    (incoming.getEffectiveFrom().isBefore(overlapping.getEffectiveUntil())
+                            || incoming.getEffectiveFrom().isEqual(overlapping.getEffectiveUntil()));
         }
     }
 

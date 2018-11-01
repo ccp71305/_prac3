@@ -73,6 +73,8 @@ public class BookingApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
 
+    	install(new SystemUTCClockModule());
+    	
         install(MetricsInstrumentationModule.builder().withMetricRegistry(environment.metrics()).build());
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());

@@ -72,6 +72,9 @@ public class CancelMessage implements Contract {
     @Valid
     private List<TransactionParty> parties = new ArrayList<TransactionParty>();
 
+    @JsonProperty
+    private String carrierReferenceNumber;
+
     @JsonIgnore
     @DynamoDBIgnore
     private TransactionParty getSingleParty(PartyRole partyRole){

@@ -18,7 +18,13 @@ public class DateRangeOverlapPredicate implements Predicate<CanonicalRate> {
     public boolean test(CanonicalRate canonicalRate) {
         LocalDate effectiveFrom = canonicalRate.getEffectiveFrom();
         LocalDate effectiveUntil = canonicalRate.getEffectiveUntil();
-
+        if (isTerminatingRange()) {
+            return !effectiveFrom.isAfter(dateFrom) && !effectiveUntil.isBefore(dateFrom);
+        }
         return !effectiveFrom.isAfter(dateTo) && !effectiveUntil.isBefore(dateFrom);
+    }
+
+    private boolean isTerminatingRange() {
+        return dateFrom.isAfter(dateTo);
     }
 }

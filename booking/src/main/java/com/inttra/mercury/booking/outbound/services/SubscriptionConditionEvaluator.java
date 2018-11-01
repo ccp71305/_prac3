@@ -10,7 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -34,11 +34,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -55,55 +52,69 @@ public class SubscriptionConditionEvaluator {
     }
 
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking, Function<List<Action>, Boolean> actionPredicate) {
-        List<Subscription> resultSubscriptionList = new ArrayList<>();
-        
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
         }
-
         Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
-        for (Subscription subscription : subscriptionList ) {
-            if (subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
-                if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+        return evaluateSubscriptionConditions(subscriptionList, conditionValueMap, actionPredicate);
+    }
 
-                    // check for Contextcode.
-                    Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
-                         .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
-
-                    // if Context Code is missing. move to next condition set.
-                    boolean contextStatus = contextCodeCondition.isPresent() ?
-                        contextCodeCondition.map(con -> con.evaluateCondition(conditionValueMap)).orElse(false) : true;
-                    log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
-                    boolean subscriptionStatus = false;
-                    if(contextStatus) {
-                        List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
-                            .map(condition -> condition.evaluateCondition(conditionValueMap)).collect(Collectors.toList());
-                        if(conditionStatuses != null && !conditionStatuses.isEmpty()) {
-                            if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
-                                subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
-                            }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
-                                subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
-                            }
-                            log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
-                        }
-                        else{
-                            // no conditions left.
-                            subscriptionStatus = true;
-                        }
-                    }
-
-                    if (contextStatus && subscriptionStatus) {
-                        resultSubscriptionList.add(subscription);
-                    }
-                } else {
-                    resultSubscriptionList.add(subscription);
-                }
-            }
+    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+        List<Subscription> resultSubscriptionList = new ArrayList<>();
+        if (subscriptionList == null || subscriptionList.isEmpty()) {
+            return subscriptionList;
         }
+        subscriptionList.forEach(subscription -> {
+            if(evaluateSubscriptionCondition(subscription, conditionValueMap, actionPredicate)) {
+                resultSubscriptionList.add(subscription);
+            }
+        });
+
         return resultSubscriptionList;
     }
 
-    private Map<String, String> getValuesForConditionEvaluation(Booking booking) {
+    public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+        if (subscription != null && subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
+            if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
+
+                // check for Contextcode.
+                Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
+                    .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
+
+                // if Context Code is missing. move to next condition set.
+                boolean contextStatus = contextCodeCondition.isPresent() ?
+                    contextCodeCondition.map(con -> con.evaluateCondition(conditionValueMap)).orElse(false) : true;
+                log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
+                boolean subscriptionStatus = false;
+                if(contextStatus) {
+                    List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
+                        .map(condition -> condition.evaluateCondition(conditionValueMap)).collect(Collectors.toList());
+                    if(conditionStatuses != null && !conditionStatuses.isEmpty()) {
+                        if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
+                            subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
+                        }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
+                            subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
+                        }
+                        log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
+                    }
+                    else{
+                        // no conditions left.
+                        subscriptionStatus = true;
+                    }
+                }
+
+                if (contextStatus && subscriptionStatus) {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public Map<String, String> getValuesForConditionEvaluation(Booking booking) {
         Map<String, String> valuesMap = new HashMap<>();
         Geography placeOfReceipt = getPlaceOfReceipt(booking);
         Geography portOfLoad = getPortOfLoad(booking);
@@ -141,15 +152,10 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
 
         // DGS Booking
-        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(isDGSBooking(booking)));
+        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(booking.hasDangerousGoods()));
 
         return valuesMap;
 
-    }
-
-    private boolean isDGSBooking(Booking booking) {
-        //TODO: to be implemented in future.
-        return false;
     }
 
     private String getUnlocCode(Geography geography) {
@@ -210,13 +216,15 @@ public class SubscriptionConditionEvaluator {
 
     private Geography getBookersLocation(Booking booking) {
         try {
-            NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-            if(networkParticipant != null && networkParticipant.getAddress() != null) {
-                 String geoLocationId = networkParticipant.getAddress().stream()
-                     .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
-                 if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                     return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
-                 }
+            if(!Strings.isNullOrEmpty(booking.getBookerId())) {
+                NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
+                if(networkParticipant != null && networkParticipant.getAddress() != null) {
+                    String geoLocationId = networkParticipant.getAddress().stream()
+                        .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
+                    if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
+                        return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
+                    }
+                }
             }
             return null;
         }

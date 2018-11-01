@@ -11,8 +11,10 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -255,6 +257,16 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 		testRequestValidAndInvalid(ruleName, invalidFn, x -> {});
 	}
 
+	@Test(groups = {"integration"})
+	public void testRequestWithEmergencyDangerousGoodsContactRequired() throws Exception {
+		testRequestValidAndInvalid("emergencyDangerousGoodsContactRequired", 
+				request -> {
+					PackageDetails packageDetails0 = request.getPackageDetails().get(0);
+					DangerousGoods dangerousGoods0 = new DangerousGoods();
+					packageDetails0.setDangerousGoods(CollectionSupport.list(dangerousGoods0));
+				});
+	}
+
 	@SuppressWarnings("rawtypes")
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn, Consumer<BookingRequestContract> validFn) throws Exception {
 		
@@ -292,7 +304,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				Assert.fail();
 			}
 			catch (BookingValidationException e) {
-				logger.info(String.format("Received expected error(s) %s", e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
+				logger.info(String.format("Received expected error(s) for rule %s: %s", ruleName, e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
 				List<ValidationError> errors = e.getErrors();
 				Assert.assertNotNull(errors);
 				Assert.assertFalse(errors.isEmpty());
