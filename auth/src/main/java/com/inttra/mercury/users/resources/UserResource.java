@@ -438,9 +438,16 @@ public class UserResource {
         }
 
         userCompanies.forEach(userCompany -> {
+            userCompany.setUserId(userId);
             userCompany.setLastModifiedBy(loggedInUser.getId());
-            userCompany.setPreferred(false);
+            if (null == userCompany.getPreferred()) {
+                userCompany.setPreferred(false);
+            }
         });
+
+        if (userCompanies.stream().filter(t -> t.getPreferred().equals(true)).count() != 1) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
 
         return userService.addUserCompanies(userId, userCompanies);
     }

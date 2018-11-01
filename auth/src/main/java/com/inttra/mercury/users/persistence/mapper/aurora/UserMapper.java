@@ -99,6 +99,10 @@ public interface UserMapper {
             "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
     void addUserCompany(UserCompany userCompany);
 
+    @Update("Update UserCompany set preferred = #{preferred}, lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = CURRENT_TIMESTAMP " +
+            "where userId = #{userId} and inttraCompanyId = #{inttraCompanyId}")
+    void updateUserCompany(UserCompany userCompany);
+
     @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
             "FROM UserCompany uc " +
             "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId " +
@@ -207,4 +211,5 @@ public interface UserMapper {
 
     @Update("Update Network.User set userStatus='DELETED', lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy} where userId = #{userId}")
     void softDeleteUser(User user);
+
 }
