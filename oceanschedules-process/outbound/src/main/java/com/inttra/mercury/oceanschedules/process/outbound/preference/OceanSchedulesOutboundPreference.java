@@ -16,7 +16,8 @@ public enum OceanSchedulesOutboundPreference {
     OSOB_ACCEPT_PORT_COMBINATIONS("OS_Outbound_Accept_Port_Combinations"),
     OSOB_ACCEPT_SHORTENED_SCHEDULE_ID("OS_Outbound_Accept_Shortened_Schedule_Id"),
     OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY("OS_Outbound_Accept_Single_Voyage_Number_Only"),
-    OSOB_ACCEPT_ALIAS("OS_Outbound_Accept_Alias");
+    OSOB_ACCEPT_ALIAS("OS_Outbound_Accept_Alias"),
+    OSOB_ACCEPT_ESTIMATED_DATE("OS_Outbound_Accept_Estimated_Date");
 
     private final String name;
 
