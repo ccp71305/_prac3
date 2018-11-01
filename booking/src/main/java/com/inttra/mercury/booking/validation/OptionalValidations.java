@@ -29,11 +29,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.inject.Inject;
 
 import org.apache.commons.lang3.StringUtils;
 
+@SuppressWarnings("unchecked")
 public class OptionalValidations {
 	
 	static final String ERROR_201202 = "201202";
@@ -49,7 +51,9 @@ public class OptionalValidations {
 	static final String ERROR_201236 = "201236";
 	
 	static final String ERROR_200617 = "200617";
-
+	
+	static final String ERROR_201999 = "201999";
+	
 	static final String ERROR_201227 = "201227";
 
 	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
@@ -61,7 +65,6 @@ public class OptionalValidations {
 		this.referenceDataService = referenceDataService;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
 	public List<ValidationError<BookingRequestContract>> contractOrTariffNumberRequired(Contract contract, ValidationContext context) {
 
@@ -88,7 +91,6 @@ public class OptionalValidations {
 
 	}
 	
-	@SuppressWarnings("unchecked")
 	@ValidationRuleInfo(ruleName = "cargoWeightRequired")
 	public List<ValidationError<BookingRequestContract>> cargoWeightRequired(Contract contract, ValidationContext context) {
 
@@ -153,7 +155,6 @@ public class OptionalValidations {
 		return weight != null && weight.getWeightValue() != null;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@ValidationRuleInfo(ruleName = "hsCodeRequired")
 	public List<ValidationError<BookingRequestContract>> hsCodeRequired(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
@@ -202,7 +203,6 @@ public class OptionalValidations {
 		return errors;
 	}
 	
-	@SuppressWarnings("unchecked")
 	private void assessHaulagePoints(BookingRequestContract request, List<ValidationError<BookingRequestContract>> errors, Predicate<HaulagePoint> p, String errorCode) {
 		List<Equipment> equipments = request.getEquipments();
 		if (equipments != null) {
@@ -224,7 +224,6 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "bookingOfficeRequired")
-	@SuppressWarnings("unchecked")
 	public List<ValidationError<BookingRequestContract>> bookingOfficeRequired(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
@@ -241,15 +240,18 @@ public class OptionalValidations {
 	}
 
 	
-	@ValidationRuleInfo(ruleName = "consistentTemperatureSettingsRequired")
-	@SuppressWarnings("unchecked")
-	public List<ValidationError<BookingRequestContract>> consistentTemperatureSettingsRequired(Contract contract, ValidationContext context) {
-		Set<String> reeferAndHybridContainerTypes = referenceDataService.getContainersByTypeCategory(ContainerType.TYPE_CATEGORY_REEFER, ContainerType.TYPE_CATEGORY_HYBRID)
+	private Set<String> calcReeferAndHybridContainerTypes() {
+		return referenceDataService.getContainersByTypeCategory(ContainerType.TYPE_CATEGORY_REEFER, ContainerType.TYPE_CATEGORY_HYBRID)
 				.stream()
 				.map(x -> x.getTypeCode())
 				.collect(Collectors.toSet());
+	}
+	
+	@ValidationRuleInfo(ruleName = "consistentTemperatureSettingsRequired")
+	public List<ValidationError<BookingRequestContract>> consistentTemperatureSettingsRequired(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
+			Set<String> reeferAndHybridContainerTypes = calcReeferAndHybridContainerTypes();
 			BookingRequestContract request = (BookingRequestContract)contract;
 			List<Temperature> temperatures = Optional.ofNullable(request.getEquipments())
 					.orElse(Collections.emptyList())
@@ -264,8 +266,36 @@ public class OptionalValidations {
 		return errors;
 	}
 	
+	@ValidationRuleInfo(ruleName = "noDecimalsAllowedInTemperatureSettings")
+	public List<ValidationError<BookingRequestContract>> noDecimalsAllowedInTemperatureSettings(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			Set<String> reeferAndHybridContainerTypes = calcReeferAndHybridContainerTypes();
+			BookingRequestContract request = (BookingRequestContract)contract;
+			List<String> equipmentTemperatures = Optional.ofNullable(request.getEquipments())
+					.orElse(Collections.emptyList())
+					.stream()
+					.filter(x -> x.getEquipmentSizeCode() != null && reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
+					.map(x -> x.getTemperature())
+					.filter(x -> x != null)
+					.map(x -> x.getValue())
+					.filter(x -> x != null)
+					.collect(Collectors.toList());
+			List<String> flashpoints = Optional.ofNullable(request.getPackageDetails())
+					.orElse(Collections.emptyList())
+					.stream()
+					.flatMap(x -> Optional.ofNullable(x.getDangerousGoods()).orElse(Collections.emptyList()).stream())
+					.map(x -> x.getShipmentFlashpoint())
+					.filter(x -> x != null)
+					.collect(Collectors.toList());
+			if (!Stream.concat(equipmentTemperatures.stream(), flashpoints.stream()).allMatch(x -> x.indexOf(".") == -1)) {
+				errors.add(ValidationError.builder(messages, ERROR_201999).build());
+			}
+		}
+		return errors;
+	}
+	
 	@ValidationRuleInfo(ruleName = "emergencyDangerousGoodsContactRequired")
-	@SuppressWarnings("unchecked")
 	public List<ValidationError<BookingRequestContract>> emergencyDangerousGoodsContactRequired(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
