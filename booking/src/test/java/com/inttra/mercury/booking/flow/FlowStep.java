@@ -249,13 +249,13 @@ public abstract class FlowStep<E extends Contract> {
 
 		@Override
 		public EmailSendResult sendTemplateEmail(String templateName, String toEmail, String toName, Map<String, Object> vars) {
-			emailOutputs.put(toEmail, genEmail(templateName, toEmail, toName, vars));
+			emailOutputs.put(toEmail, generateEmail(templateName, toEmail, toName, vars));
 			return EmailSendResult.builder().emailAddress(toEmail).messageId(UUID.randomUUID().toString()).build();
 		}
 
 		@Override
 		public void sendTemplateEmail(String templateName, List<String> toEmails, Map<String, Object> vars) {
-			filterInvalidAddress(toEmails).forEach(x -> emailOutputs.put(x, genEmail(templateName, x, x, vars)));
+			filterInvalidAddress(toEmails).forEach(x -> emailOutputs.put(x, generateEmail(templateName, x, x, vars)));
 		}
 		
 	}
