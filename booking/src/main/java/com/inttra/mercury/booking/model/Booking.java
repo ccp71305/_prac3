@@ -122,9 +122,11 @@ public class Booking {
 		if (address != null) {
 			if (address.getStreet01() != null) {
 				address.setUnstructuredAddress01(address.getStreet01());
+				address.setStreet01(null);
 			}
 			if (address.getStreet02() != null) {
 				address.setUnstructuredAddress02(address.getStreet02());
+				address.setStreet02(null);
 			}
 		}
 	}
