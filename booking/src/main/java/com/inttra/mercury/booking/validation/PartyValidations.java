@@ -152,13 +152,9 @@ public class PartyValidations {
 
                         }
                     }
-
-                    //215066=${partyRole} must at least have either Party Identifier or Party Name.
-                    errors = checkPartyIdentifierExists(transactionParty, errors);
                     validationErrorList.addAll(errors);
                 }
               });
-
           }
       });
 
