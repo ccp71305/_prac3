@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -20,6 +20,7 @@ public class CargoValidations {
     private static final String ERROR_215097 = "215097";
     private static final String ERROR_215077 = "215077";
     private static final String ERROR_999990 = "999990";
+    private static final String ERROR_215147 = "215147";
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -62,13 +63,14 @@ public class CargoValidations {
                 }
             }
 
-            //check rereferences
+            //check references
             if (packageDetail.getGoodsReferences() != null) {
                 checkReferenceLength(packageDetail.getGoodsReferences(), errors);
             }
 
             //DGS Validations
             if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
+                dgsValidations(packageDetail.getDangerousGoods(), errors);
 
             }
         }
@@ -101,5 +103,20 @@ public class CargoValidations {
                         }
                     }
             );
+    }
+
+    private void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors){
+        dangerousGoods.forEach(dangerousGood -> {
+            if(StringUtils.isNotBlank(dangerousGood.getCode())){
+                checkShipperName(dangerousGood, errors);
+            }
+        });
+    }
+
+    //215147 - A proper shipping name is required for dangerous goods.
+    private void checkShipperName(DangerousGoods dangerousGoods, List<ValidationError> errors) {
+        if(StringUtils.isBlank(dangerousGoods.getShippingName())) {
+            errors.add(ValidationError.builder(messages, ERROR_215147) .build());
+        }
     }
 }

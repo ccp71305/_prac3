@@ -88,7 +88,6 @@ public class DangerousGoods {
     private MarinePollutantType marinePollutant;
 
     @Size(max = 512, message = ERROR_999990)
-    @NotNull(message = ERROR_215147)
     private String shippingName;
 
     private boolean limitedQuantities;
