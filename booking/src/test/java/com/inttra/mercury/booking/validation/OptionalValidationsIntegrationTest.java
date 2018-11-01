@@ -6,23 +6,30 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.ConditionOperator;
+import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
-import org.mockito.Mockito;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+
+import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest {
 	
@@ -233,6 +240,16 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				request -> request.getEquipments().forEach(x -> { x.getEquipmentSizeCode().setSizeCodeValue("22KD"); x.setTemperature(TestSupport.genRandomTemperature()); }));
 	}
 
+	@Test(groups = {"integration"})
+	public void testRequestWithEmergencyDangerousGoodsContactRequired() throws Exception {
+		testRequestValidAndInvalid("emergencyDangerousGoodsContactRequired", 
+				request -> {
+					PackageDetails packageDetails0 = request.getPackageDetails().get(0);
+					DangerousGoods dangerousGoods0 = new DangerousGoods();
+					packageDetails0.setDangerousGoods(CollectionSupport.list(dangerousGoods0));
+				});
+	}
+
 	@SuppressWarnings("rawtypes")
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		
@@ -262,7 +279,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				Assert.fail();
 			}
 			catch (BookingValidationException e) {
-				logger.info(String.format("Received expected error(s) %s", e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
+				logger.info(String.format("Received expected error(s) for rule %s: %s", ruleName, e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
 				List<ValidationError> errors = e.getErrors();
 				Assert.assertNotNull(errors);
 				Assert.assertFalse(errors.isEmpty());
