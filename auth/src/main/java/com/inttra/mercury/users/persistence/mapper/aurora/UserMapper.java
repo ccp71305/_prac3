@@ -15,7 +15,7 @@ public interface UserMapper {
             "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
             "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
             "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
-            "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType " +
+            "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage " +
             "FROM `User` u " +
             "JOIN NetworkParticipant np on np.id = u.networkParticipantId " +
             "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) " +
@@ -75,7 +75,7 @@ public interface UserMapper {
     @Update("UPDATE `User` " +
             "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, secondaryEmailAddress=#{secondaryEmailAddress}, " +
             "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
-            "lastModifiedBy=#{lastModifiedBy} " +
+                "lastModifiedBy=#{lastModifiedBy}, preferredLanguage = #{preferredLanguage} " +
             "WHERE userId=#{userId}")
     void updateUser(User user);
 
