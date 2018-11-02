@@ -495,9 +495,8 @@ public class PartyValidationsTest {
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
         List<ValidationError> validationErrorList = validations.checkForHaulageParties(bookingRequestContract, null);
         Assert.assertNotNull(validationErrorList);
-        Assert.assertEquals(validationErrorList.size(), 2);
+        Assert.assertEquals(validationErrorList.size(), 1);
         Assert.assertEquals(validationErrorList.get(0).getKey(), "200664");
-        Assert.assertEquals(validationErrorList.get(1).getKey(), "215066");
     }
 
     @Test
