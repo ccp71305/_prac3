@@ -23,10 +23,6 @@
             "Description":"Application-specific component for resource names in this stack, e.g. bookingBookingDetail",
             "Type":"String"
 	},
-	"BookingDetailTableArn":{
-            "Description":"ARN of the BookingDetail table",
-            "Type":"String"
-	},
 	"CodeS3Bucket":{
             "Description":"S3 bucket containing the code assets",
             "Type":"String"
