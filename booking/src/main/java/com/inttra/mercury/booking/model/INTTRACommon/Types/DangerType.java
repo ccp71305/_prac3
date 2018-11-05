@@ -3,9 +3,9 @@ package com.inttra.mercury.booking.model.INTTRACommon.Types;
 import lombok.Getter;
 
 public enum DangerType {
-    GreatDanger("Great Danger"),
-    MediumDanger("Medium Danger"),
-    MinorDanger("Minor Danger");
+    GreatDanger("1 (Great Danger)"),
+    MediumDanger("2 (Medium Danger)"),
+    MinorDanger("3 (Minor Danger)");
 
     @Getter
     private String description;
