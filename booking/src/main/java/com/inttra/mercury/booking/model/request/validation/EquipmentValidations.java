@@ -99,7 +99,7 @@ public class EquipmentValidations {
 
             }
 
-            if (equipment.getCount() == null) {
+            if (equipment.getCount() == null || equipment.getCount() < 1) {
                 errors.add(ValidationError.builder(messages, ERROR_200801)
                         .identifierValue(equipment.getIdentifierValue() != null ? equipment.getIdentifierValue() : "")
                         .actualLength(i + 1)
