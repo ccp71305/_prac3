@@ -373,7 +373,7 @@ public class ConfirmPendingMessage implements Contract {
     public String calcCarrierSourceBookingNumber() {
     	if (references != null) {
     		return references.stream()
-    				.filter(x -> String.valueOf(BCReferenceType.CarrierSourceBookingNumber).equals(x.getReferenceType()))
+    				.filter(x -> x.getReferenceType() == BCReferenceType.CarrierSourceBookingNumber)
     				.findFirst()
     				.map(x -> x.getReferenceValue())
     				.orElse(null);
