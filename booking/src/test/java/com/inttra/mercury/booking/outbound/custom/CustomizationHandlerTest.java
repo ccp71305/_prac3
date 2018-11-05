@@ -166,18 +166,18 @@ public class CustomizationHandlerTest {
         when(booking.calcBooker()).thenReturn(booker);
         
         NetworkParticipant participant = mock(NetworkParticipant.class);
-        when(participant.getGlobalParentId()).thenReturn(null);
+        when(participant.getGlobalId()).thenReturn(null);
         when(participant.getInttraCompanyId()).thenReturn("666666");
         when(service.getByInttraCompanyId("666666")).thenReturn(Optional.of(participant));
 
-        //Company without Global Parent.
+        //Company without Global ID.
         Contract contract = new BookingRequestContract();
         customizationHandler.applyGlobalId(111111,contract, booking);
         Assert.assertEquals(contract.getGlobalId(), globalIdConfig.get(111111).get(CustomizationHandler.DEFAULT) );
 
-        //Company with Global Parent. 
+        //Company with Global ID. 
         contract = new BookingRequestContract();
-        when(participant.getGlobalParentId()).thenReturn(333333);
+        when(participant.getGlobalId()).thenReturn("333333");
         customizationHandler.applyGlobalId(111111,contract, booking);
 
         Assert.assertEquals(contract.getGlobalId(), globalIdConfig.get(111111).get(CustomizationHandler.DEFAULT) );
@@ -195,19 +195,13 @@ public class CustomizationHandlerTest {
         when(booking.calcBooker()).thenReturn(booker);
 
         NetworkParticipant participant = mock(NetworkParticipant.class);
-        when(participant.getGlobalParentId()).thenReturn(null);
+        when(participant.getGlobalId()).thenReturn("888888");
         when(participant.getInttraCompanyId()).thenReturn("777777");
         when(service.getByInttraCompanyId("777777")).thenReturn(Optional.of(participant));
         
-        //Company w/o Global parent.
+        //Company w/o Global ID.
         Contract contract = new BookingRequestContract();
-        customizationHandler.applyGlobalId(111111, contract, booking);
-        Assert.assertEquals(contract.getGlobalId(), globalIdConfig.get(111111).get("777777"));
-
-        
-        //Company w/ Global Parent 
         contract = new BookingRequestContract();
-        when(participant.getGlobalParentId()).thenReturn(888888);
         customizationHandler.applyGlobalId(111111, contract, booking);
         Assert.assertEquals(contract.getGlobalId(), globalIdConfig.get(111111).get("888888"));
 

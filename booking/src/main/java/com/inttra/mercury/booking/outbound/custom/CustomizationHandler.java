@@ -103,15 +103,11 @@ public class CustomizationHandler {
 
             if (booker != null) {
                 Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(booker.getPartyId());
-                String globalParent = participant.map(p -> {
-                    if (p.getGlobalParentId() == null || p.getGlobalParentId() == 0) {
-                        return String.valueOf(p.getInttraCompanyId());
-                    } else {
-                        return  String.valueOf(p.getGlobalParentId());
-                    }
+                String salesGlobalId = participant.map(p -> {
+                    return p.getGlobalId();
                 }).orElse(null);
                 
-                String globalId = globalIdMappings.get(globalParent);
+                String globalId = globalIdMappings.get(salesGlobalId);
                 if (!StringUtils.isNullOrEmpty(globalId)) {
                     contract.setGlobalId(globalId);
                     log.debug("GlobalID: " + globalId);
