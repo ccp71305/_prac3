@@ -1,0 +1,106 @@
+{{~#each this.dangerousGoods }}
+
+   --------------------------------------------------
+   HAZARDOUS DETAILS (OUTER PACK {{@../index_1 }}):
+   --------------------------------------------------
+{{~#if shippingName }}
+   PROPER SHIPPING NAME
+   {{ shippingName }}
+{{/if~}}
+
+{{~#if undgNumber }}
+   UN Number:  {{ undgNumber }}
+{{~/if~}}
+{{~#xif 'or' imoCode1 imoCode2}}
+   IMO Code:  {{joinMultiString ', ' imoCode1 imoCode2}}
+{{~/xif~}}
+{{~#if netNetWeight.weightValue }}
+   Net-Net Weight:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}
+{{~/if~}}
+{{~#if netVolume.volumeValue }}
+   Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}
+{{~/if~}}
+{{~#if substanceNumber }}
+   Regulation Page Number:  {{ substanceNumber }}
+{{~/if~}}
+{{~#if versionNumber }}
+   Regulation Version Number:  {{ versionNumber }}
+{{~/if~}}
+{{~#if shipmentFlashpoint }}
+   Flash Point Temperature:  {{ shipmentFlashpoint }} {{ shipmentFlashPointType.description }}
+{{~/if~}}
+{{~#if packageDangerType }}
+   Packing Group:  {{ packageDangerType.description }}
+{{~/if~}}
+{{~#if emsNumber }}
+   EMS:  {{ emsNumber }}
+{{~/if~}}
+{{~#if termCardNumber }}
+   TREM Card Number:  {{ termCardNumber }}
+{{~/if~}}
+{{~#if substanceType }}
+   Aggregation State:  {{ substanceType.description }}
+{{~/if~}}
+{{~#if code }}
+   IBC Package Code:  {{ code }}
+{{~/if~}}
+{{~#if marinePollutant }}
+   Marine Pollutant Status:  {{ marinePollutant.description }}
+{{~/if~}}
+{{~#if radioactivity.value }}
+   Radioactive Measurement:  {{formatDouble radioactivity.value }} {{ radioactivity.type.description}}
+{{~/if~}}
+{{~#if acidConcentration.value }}
+   Acid Concentration:  {{formatDouble acidConcentration.value }} {{ acidConcentration.type.description }}
+{{~/if~}}
+{{~#if limitedQuantities }}
+   Transport of Dangerous Goods in Limited Quantities
+{{/if~}}
+{{~#if inhalantHazard}}
+   Inhalant Hazard
+{{~/if~}}
+{{~#if emptyUncleanedReceptacle}}
+   Empty, Uncleaned Receptacle
+{{~/if~}}
+
+{{~#each contacts }}
+
+   EMERGENCY CONTACT
+{{~#if name }}
+   Contact Name:  {{ name }}
+{{~/if }}
+{{~#isNotEmpty phones }}
+   Contact Phone Number:  {{join phones ", " }}
+{{~/isNotEmpty ~}}
+{{~/each~}}
+
+   {{~#if technicalName }}
+
+   TECHNICAL NAME
+   {{ technicalName }}
+   {{~/if~}}
+
+   {{~#if additionalInformation }}
+
+   GENERAL COMMENTS
+   {{ additionalInformation }}
+   {{~/if~}}
+
+   {{~#if radioActiveAdditionalInformation }}
+
+   RADIOACTIVE GOODS INFORMATION
+   {{ radioActiveAdditionalInformation }}
+   {{~/if~}}
+
+   {{~#if hazardInformation}}
+
+   PLACARD INFORMATION
+   {{ hazardInformation }}
+   {{~/if~}}
+
+   {{~#if regulatoryInformation }}
+
+   REGULATORY INFORMATION
+   {{ regulatoryInformation }}
+   {{~/if~}}
+{{~/each ~}}
