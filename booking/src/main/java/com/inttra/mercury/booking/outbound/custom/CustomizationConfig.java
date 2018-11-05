@@ -8,4 +8,5 @@ import java.util.Map;
 public class CustomizationConfig {
     
     private Map<Integer, Map<String, String>> regionConfig;
+    private Map<Integer, Map<String, String>> globalIdConfig;
 }

@@ -74,6 +74,9 @@ public class CancelMessage implements Contract {
 
     @JsonProperty
     private String carrierReferenceNumber;
+    
+    @JsonProperty
+    private String globalId;
 
     @JsonIgnore
     @DynamoDBIgnore

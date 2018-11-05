@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.GenericType;
@@ -94,6 +95,10 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @Override
     @ExternalCall
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
+        if (inttraCompanyId == null || inttraCompanyId.length() == 0 || !StringUtils.isNumeric(inttraCompanyId))  {
+            return Optional.empty();
+        }
+        
         // if absent then trigger cache loader to load from network service
         return companyIdToParticipantCache.getValue(inttraCompanyId);
     }

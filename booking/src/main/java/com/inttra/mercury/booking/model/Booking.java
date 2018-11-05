@@ -67,7 +67,16 @@ public class Booking {
 				.collect(Collectors.toSet());
 	}
 
-    public TransactionParty calcCarrier() {
+	public TransactionParty calcBooker() {
+		if (details != null && !details.isEmpty()) {
+			TransactionParty booker = null;
+			return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Booker);
+		} 
+		throw new IllegalStateException("Cannot find Booker on a valid Booking!");
+	}
+
+
+	public TransactionParty calcCarrier() {
         if (details != null && !details.isEmpty()) {
             TransactionParty carrier = null;
 
