@@ -105,4 +105,8 @@ public class Subscription implements DynamoHashKey<String> {
         return priority == null ? 9999 : priority;
     }
 
+    public ConditionOperator getConditionOperator() {
+        return conditionOperator == null ? ConditionOperator.AND : conditionOperator;
+    }
+
 }
