@@ -89,7 +89,7 @@ public class ConfirmPendingEmailVariablesConverter {
             )
             .forEach((referenceName, referenceValues) -> {
                 if (!referenceValues.isEmpty()) {
-                    vars.put(referenceName, referenceValues);
+                    vars.put(referenceName.toString(), referenceValues);
                 }
             });
 

@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 public class BCReference implements TransactionReference {
     public static final String ERROR_999990 = "999990";
 
-    private String referenceType;
+    private BCReferenceType referenceType;
 
     private String referenceValue;
 
@@ -36,12 +36,12 @@ public class BCReference implements TransactionReference {
     private String expiryDate;
     
     public BCReference(BCReferenceType referenceType, String referenceValue) {
-    	this.referenceType = String.valueOf(referenceType);
+    	this.referenceType = referenceType;
     	this.referenceValue = referenceValue;
     }
     
     public String calcReferenceType() {
-    	return getReferenceType();
+    	return getReferenceType().name();
     }
 
     @DynamoDBIgnore
