@@ -20,6 +20,7 @@ import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
+import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -152,7 +153,6 @@ public class DeltaProcessor {
         conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
         conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
         conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aAttemptsMaximum());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
         conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
         conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
@@ -163,9 +163,10 @@ public class DeltaProcessor {
         }
 
         // Non yaml configurable
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getDefaultValue());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.
-                getDefaultValue());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
         conf.registerKryoClasses(new Class[]{PortPairSchedule.class});
         return conf;
@@ -211,17 +212,41 @@ public class DeltaProcessor {
                           String scac,
                           String processDate) {
 
-        String s3OutputFile = createSparkPath(destinationBucket, deltaFolder);
-        s3OutputFile = concatenateByS3PathDelimiter(s3OutputFile, scac);
-        s3OutputFile = concatenateByS3PathDelimiter(s3OutputFile, processDate);
-        s3OutputFile += S3WorkspaceService.S3_PATH_DELIMITER;
-        log.info("Exporting to S3: {}", s3OutputFile);
+        String localFilename = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getSparkConfig().getTempDir(), deltaFolder);
+        localFilename = concatenateByS3PathDelimiter(localFilename, scac);
+        localFilename = concatenateByS3PathDelimiter(localFilename, processDate);
+        localFilename += S3WorkspaceService.S3_PATH_DELIMITER;
+        log.info("Exporting to local folder: {}", localFilename);
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-        Dataset<Row> exportDataset = deltaDataset.repartition(partitionCount);
-        exportDataset.write().mode(SaveMode.Overwrite).format("json").save(s3OutputFile);
+        JavaRDD exportDataset = deltaDataset.javaRDD().repartition(partitionCount);
+        exportDataset.saveAsTextFile(localFilename);
 
+        String s3Folder = concatenateByS3PathDelimiter(deltaFolder, scac);
+        s3Folder = concatenateByS3PathDelimiter(s3Folder, processDate);
+        File exportFolder = new File(localFilename);
+        File[] parts = exportFolder.listFiles();
+        if (parts != null) {
+            log.info("Uploading local files to S3");
+            for (File part: parts) {
+                // skip files ending with .crc
+                if (part.getName().endsWith(".crc")) {
+                    continue;
+                }
+                String s3FileName = concatenateByS3PathDelimiter(s3Folder, part.getName());
+                s3WorkspaceService.putObject(destinationBucket, s3FileName, part);
+            }
+            log.info("Deleting local files");
+            for (File part : parts) {
+                try {
+                    part.delete();
+                } catch (Exception e) {
+                    log.warn("Could not delete file {}", part, e);
+                }
+            }
+        }
         log.info("Saved to S3 successfully");
+
     }
 
     private void compareCurrent(String bucket, List<String> carrierCurrentFolders, String deltaFolder, String scac, String processDate) {

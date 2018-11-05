@@ -5,8 +5,10 @@ import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLo
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
+import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
 import org.apache.spark.SparkConf;
+import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
@@ -16,7 +18,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -257,36 +261,6 @@ public class DeltaProcessorTest {
     }
 
     /**
-     * Test valid export to S3
-     */
-    @Test
-    public void tesSsaveToS3Valid(@Mocked Dataset<Row> dataset) {
-        String destinationBucket = "bucket";
-        String deltaFolder = "delta";
-        String scac = "scac";
-        String processDate = "2018-01-01";
-        String s3OutputFile = "s3a://" + destinationBucket + "/" + deltaFolder + "/" + scac + "/" + processDate + "/";
-        int partitionCount = 10;
-        new Expectations() {{
-            oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-            result = partitionCount;
-
-            dataset.repartition(partitionCount);
-            result = dataset;
-
-            dataset.write().format("json").save(s3OutputFile);
-            result = null;
-        }};
-
-
-        Deencapsulation.invoke(deltaProcessor,
-                "saveToS3",
-                new Class<?>[] { Dataset.class, String.class, String.class, String.class, String.class },
-                dataset, destinationBucket, deltaFolder, scac, processDate);
-
-    }
-
-    /**
      * Test compare routine - compare current to previous port pairs
      */
     @Test
@@ -419,4 +393,54 @@ public class DeltaProcessorTest {
                 scac, processDate);
 
     }
+
+    /**
+     * Test saveToS3 - Passed
+     */
+    @Test
+    public void validSaveToS3(@Mocked Dataset<Row> deltaDataset, @Mocked File file, @Mocked JavaRDD exportDataset) {
+        int partCnt = 10;
+        File part = new File("part");
+        String tmpDir = "/tmp";
+        String destinationBucket = "bucket";
+        String deltaFolder = "delta";
+        String scac = "scac";
+        String processDate = "2018-11-01";
+        File[] files = new File[10];
+        Arrays.fill(files, part);
+
+        new Expectations() {{
+            oceanSchedulesLoaderConfig.getSparkConfig().getTempDir();
+            result = tmpDir;
+
+            oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
+            result = partCnt;
+
+            deltaDataset.javaRDD();
+            result = exportDataset;
+
+            exportDataset.repartition(anyInt);
+            result = exportDataset;
+
+            exportDataset.saveAsTextFile(anyString);
+            result = null;
+
+            file.listFiles();
+            result = files;
+
+            s3WorkspaceService.putObject(anyString, anyString, (File)any);
+            result = null;
+
+        }};
+
+        Deencapsulation.invoke(deltaProcessor,
+                "saveToS3",
+                new Class<?>[] { Dataset.class, String.class, String.class, String.class, String.class },
+                deltaDataset, destinationBucket, deltaFolder, scac, processDate);
+
+        new Verifications() {{
+            file.delete(); times = 10;
+        }};
+    }
+
 }

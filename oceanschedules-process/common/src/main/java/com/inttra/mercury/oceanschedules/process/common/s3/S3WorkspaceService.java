@@ -6,6 +6,7 @@ import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
+import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
@@ -81,6 +82,32 @@ public class S3WorkspaceService implements WorkspaceService {
         PutObjectResult putObjectResult;
         try {
             putObjectResult = s3Client.putObject(bucket, fileName, content);
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
+                throw new UnrecoverableAWSException(errorMessage, e);
+            }
+
+            throw e;
+        }
+
+        return putObjectResult;
+    }
+
+    /**
+     * Create a file in a bucket
+     *
+     * @param bucket - Bucket location of S3 object
+     * @param fileName - File name to be given to S3 object
+     * @param sourceFile - File to be uploaded to S3
+     */
+    @Override
+    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
+    public PutObjectResult putObject(String bucket, String fileName, File sourceFile) {
+        PutObjectResult putObjectResult;
+        try {
+            PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, sourceFile);
+            putObjectResult = s3Client.putObject(putObjectRequest);
         } catch (SdkClientException e) {
             if (!AWSUtil.isRetryable(e)) {
                 String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
