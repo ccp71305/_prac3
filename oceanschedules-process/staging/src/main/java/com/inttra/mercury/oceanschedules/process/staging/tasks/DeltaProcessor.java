@@ -219,8 +219,8 @@ public class DeltaProcessor {
         log.info("Exporting to local folder: {}", localFilename);
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-        JavaRDD exportDataset = deltaDataset.javaRDD().repartition(partitionCount);
-        exportDataset.saveAsTextFile(localFilename);
+        Dataset exportDataset = deltaDataset.repartition(partitionCount);
+        exportDataset.write().mode(SaveMode.Overwrite).format("json").save(localFilename);
 
         String s3Folder = concatenateByS3PathDelimiter(deltaFolder, scac);
         s3Folder = concatenateByS3PathDelimiter(s3Folder, processDate);
@@ -233,7 +233,7 @@ public class DeltaProcessor {
                 if (part.getName().endsWith(".crc")) {
                     continue;
                 }
-                String s3FileName = concatenateByS3PathDelimiter(s3Folder, part.getName());
+                String s3FileName = concatenateByS3PathDelimiter(s3Folder, part.getName().replaceAll("(part-[0-9]+)-?.*", "$1"));
                 s3WorkspaceService.putObject(destinationBucket, s3FileName, part);
             }
             log.info("Deleting local files");
