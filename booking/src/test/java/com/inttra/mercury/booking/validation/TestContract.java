@@ -40,6 +40,8 @@ public class TestContract implements Contract {
     private Party booker;
     
     private String payloadID;
+    
+    private String globalId;
 
     @Override
     public Party getParty(PartyRole partyRole) {

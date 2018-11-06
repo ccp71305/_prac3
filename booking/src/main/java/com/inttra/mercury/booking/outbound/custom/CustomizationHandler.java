@@ -2,13 +2,18 @@ package com.inttra.mercury.booking.outbound.custom;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
+import com.mysql.jdbc.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
@@ -25,11 +30,16 @@ public class CustomizationHandler {
     
     static final String DEFAULT = "DEFAULT";
     
+    private NetworkParticipantServiceImpl networkParticipantService;
+    
     private Map<Integer, Map<String, String>> regionCustomizations;
+    private Map<Integer, Map<String, String>> globalIds;
     
     @Inject
-    public CustomizationHandler(CustomizationConfig config) {
+    public CustomizationHandler(CustomizationConfig config, NetworkParticipantServiceImpl networkParticipantService) {
         regionCustomizations = (config.getRegionConfig() == null) ? Collections.EMPTY_MAP : config.getRegionConfig();
+        globalIds = (config.getGlobalIdConfig() == null) ? Collections.EMPTY_MAP : config.getGlobalIdConfig();
+        this.networkParticipantService = networkParticipantService;
     }
     
     
@@ -41,7 +51,7 @@ public class CustomizationHandler {
         EnrichedAttributes customerAttributes = booking.getLatestCustomerBookingDetail().getEnrichedAttributes();
         
         applyRegionFileToken(subscriptTargetInttraCompanyId, customerAttributes, metaData);
-        applyGlobalId(subscriptTargetInttraCompanyId, customerAttributes);
+        applyGlobalId(subscriptTargetInttraCompanyId, contract, booking);
     }
     
 
@@ -58,19 +68,19 @@ public class CustomizationHandler {
                               EnrichedAttributes attributes,
                               MetaData metaData) {
         Map<String, String> regionMappings = regionCustomizations.get(subscriptTargetInttraCompanyId);
-        log.info("Checking Region File Name Customization for: " + subscriptTargetInttraCompanyId);
+        log.debug("Checking Region File Name Customization for: " + subscriptTargetInttraCompanyId);
         if (regionMappings != null) {
-            log.info("Mapping found for " + subscriptTargetInttraCompanyId);
+            log.debug("Mapping found for " + subscriptTargetInttraCompanyId);
             String region = attributes.getTransactionLocationInfoList()
                     .stream()
                     .filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
                     .findFirst()
                     .map(loc -> regionMappings.get(loc.getGeography().getCountryCode()))
                     .orElse(regionMappings.get(DEFAULT));
-            log.info("Region: " + region);
+            log.debug("Region: " + region);
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_REGION, region);
         } else {
-            log.info("No Mappings found for: " + subscriptTargetInttraCompanyId);
+            log.debug("No Mappings found for: " + subscriptTargetInttraCompanyId);
         }
     }
 
@@ -83,7 +93,30 @@ public class CustomizationHandler {
      * @param attributes
      * @param tokens
      */
-    void applyGlobalId(Integer subscriptTargetInttraCompanyId, EnrichedAttributes attributes) {
+    void applyGlobalId(Integer subscriptTargetInttraCompanyId, Contract contract, Booking booking) {
+        Map<String, String> globalIdMappings = globalIds.get(subscriptTargetInttraCompanyId);
+        log.debug("Checking Global ID Customization for: " + subscriptTargetInttraCompanyId);
+        if (globalIdMappings != null) {
+            log.debug("Global ID Mapping found for " + subscriptTargetInttraCompanyId);
+
+            TransactionParty booker = booking.calcBooker();
+
+            if (booker != null) {
+                Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(booker.getPartyId());
+                String salesGlobalId = participant.map(p -> {
+                    return p.getGlobalId();
+                }).orElse(null);
+                
+                String globalId = globalIdMappings.get(salesGlobalId);
+                if (!StringUtils.isNullOrEmpty(globalId)) {
+                    contract.setGlobalId(globalId);
+                    log.debug("GlobalID: " + globalId);
+                } else {
+                    contract.setGlobalId(globalIdMappings.get(DEFAULT));
+                    log.debug("No Global ID Mappings found for: " + subscriptTargetInttraCompanyId);
+                }
+            }
+        }
     }
     
 }

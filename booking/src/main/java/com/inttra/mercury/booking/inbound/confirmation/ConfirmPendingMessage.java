@@ -186,6 +186,10 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @JsonProperty
     private boolean split;
+    
+    @Valid
+    @JsonProperty
+    private String globalId;
 
     @DynamoDBIgnore
     @JsonIgnore

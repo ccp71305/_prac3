@@ -150,6 +150,9 @@ public class BookingRequestContract implements Contract {
     @Valid
     @JsonProperty
     private List<Leg> transportLegs = new ArrayList<>();
+    
+    @JsonProperty
+    private String globalId;
 
     public void setCargoLines(List<CargoLine> cargoLines) {
         if (cargoLines != null) {
