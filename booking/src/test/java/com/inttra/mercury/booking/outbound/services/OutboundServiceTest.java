@@ -717,6 +717,7 @@ public class OutboundServiceTest {
     	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
     	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
     	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+    	String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
 
     	EventLogger eventLogger = Mockito.mock(EventLogger.class);
 
@@ -727,7 +728,7 @@ public class OutboundServiceTest {
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, workflowId, subscriptionHashKey);
 
     	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 
@@ -742,6 +743,7 @@ public class OutboundServiceTest {
     	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
     	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
     	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+    	String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
 
     	EventLogger eventLogger = Mockito.mock(EventLogger.class);
 
@@ -757,7 +759,7 @@ public class OutboundServiceTest {
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, workflowId, subscriptionHashKey);
 
     	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 
@@ -842,6 +844,7 @@ public class OutboundServiceTest {
     	detail0.setEnrichedAttributes(enrichedAttributes);
     	detail0.setChannel(Channel.WEB);
 
+    	String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
     	confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
@@ -855,6 +858,7 @@ public class OutboundServiceTest {
     	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
 
     	MetaData metaData = Mockito.mock(MetaData.class);
+    	Mockito.when(metaData.getWorkflowId()).thenReturn(workflowId);
 
     	EventLogger eventLogger = Mockito.mock(EventLogger.class);
 

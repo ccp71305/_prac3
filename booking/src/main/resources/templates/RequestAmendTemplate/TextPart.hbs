@@ -420,7 +420,8 @@ REQUESTED TRANSSHIPMENT PORT
 --------------------------------------------------
 5. CARGO DETAILS:
 --------------------------------------------------
-{{#each Contract.packageDetails }}
+{{~#each Contract.packageDetails }}
+
 --------------------------------------------------
 OUTER PACK {{ @index_1 }} DETAILS:
 --------------------------------------------------
@@ -507,8 +508,11 @@ OUTER PACK {{ @index_1 }} DETAILS:
 {{~#if grossVolume.volumeValue }}
       Gross Volume:  {{ grossVolume.volumeValue }} {{ grossVolume.volumeType.description }}
 {{~/if ~}}
-{{/each }}
 {{/each ~}}
+
+{{> templates/CommonTemplateParts/DangerousGoodsTextPart ~}}
+
+{{~/each ~}}
 
 {{!-- Clean line break --}}
 

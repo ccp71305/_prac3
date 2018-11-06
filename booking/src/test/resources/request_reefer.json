@@ -426,6 +426,56 @@
         "volumeValue": 489.6932
       }
     }
+    ],
+    "dangerousGoods" : [
+      {
+        "code": "abc",
+        "substanceNumber": "substanceNumber",
+        "versionNumber": "versionNumber",
+        "undgNumber": "undgNumber",
+        "shipmentFlashpoint": "shipmentFlashpoint",
+        "shipmentFlashPointType": "CEL",
+        "packageDangerType": "MediumDanger",
+        "emsNumber": "emsNumber",
+        "termCardNumber": "termCardNumber",
+        "imoCode1": "imoCode1",
+        "imoCode2": "imoCode2",
+        "additionalInformation": "additionalInformation",
+        "radioActiveAdditionalInformation": "radioActiveAdditionalInformation",
+        "hazardInformation": "hazardInformation",
+        "regulatoryInformation": "regulatoryInformation",
+        "packagingInformation": "packagingInformation",
+        "emptyUncleanedReceptacle": true,
+        "substanceType": "Gas",
+        "inhalantHazard": true,
+        "marinePollutant": "NotMarinePollutant",
+        "shippingName": "shippingName",
+        "limitedQuantities": true,
+        "technicalName": "technicalName",
+        "contacts": [
+          {
+            "name": "contact name",
+            "phones": ["123", "234"]
+          }
+        ],
+        "netNetWeight": {
+          "weightValue": "123",
+          "weightType": "LBR"
+        },
+        "netVolume": {
+          "volumeValue": "234",
+          "volumeType": "GAL"
+        },
+        "radioactivity": {
+          "value": "1.2",
+          "type": "MBQ"
+        },
+        "acidConcentration": {
+          "value": "2.2",
+          "type": "PIW"
+        }
+
+      }
     ]
   } , {
     "lineNumber": 3159,

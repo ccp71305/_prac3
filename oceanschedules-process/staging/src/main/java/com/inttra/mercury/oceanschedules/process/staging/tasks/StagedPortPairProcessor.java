@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefault
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 
+import java.io.File;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -294,7 +295,6 @@ public class StagedPortPairProcessor {
         conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
         conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
         conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aAttemptsMaximum());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
         conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
         conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
@@ -305,9 +305,10 @@ public class StagedPortPairProcessor {
         }
 
         // Non yaml configurable
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getDefaultValue());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.
-                getDefaultValue());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_ATTEMPTS_MAXIMUM.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_SERIALIZER.getKey(), SparkConfigDefaultValues.SPARK_SERIALIZER.getDefaultValue());
         conf.registerKryoClasses(new Class[]{PortPairSchedule.class});
         return conf;
@@ -411,13 +412,38 @@ public class StagedPortPairProcessor {
         String suffix = FILE_NAME_SUFFIX;
 
         String sparkOutputFilename = createOutputName(destinationFolder, processDate, suffix);
-        String s3aSparkFilename = createS3Afilename(destinationBucket, sparkOutputFilename);
+        String localFilename = concatenateByS3PathDelimiter(
+                oceanSchedulesLoaderConfig.getSparkConfig().getTempDir(),
+                sparkOutputFilename);
 
         int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
         Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
         JavaRDD outputDataset = sparkPortPairDataset.javaRDD().repartition(partitionCount);
 
-        outputDataset.saveAsTextFile(s3aSparkFilename);
+        log.info("Exporting to local folder: {}", localFilename);
+        outputDataset.saveAsTextFile(localFilename);
+
+        File exportFolder = new File(localFilename);
+        File[] parts = exportFolder.listFiles();
+        if (parts != null) {
+            log.info("Uploading local files to S3");
+            for (File part: parts) {
+                // skip files ending with .crc
+                if (part.getName().endsWith(".crc")) {
+                    continue;
+                }
+                String s3FileName = concatenateByS3PathDelimiter(sparkOutputFilename, part.getName());
+                s3WorkspaceService.putObject(destinationBucket, s3FileName, part);
+            }
+            log.info("Deleting local files");
+            for (File part : parts) {
+                try {
+                    part.delete();
+                } catch (Exception e) {
+                    log.warn("Could not delete file {}", part, e);
+                }
+            }
+        }
         log.info("Saved to S3 successfully");
     }
 
@@ -510,7 +536,7 @@ public class StagedPortPairProcessor {
         log.info("Deleting Objects...");
         s3Objects.parallelStream().forEach( summary -> s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey()));
 
-        // wait for all objects to be moved up to 30 seconds
+        // wait for all objects to be moved up to 60 seconds
         int loopLimit = 60;
         int loops = 0;
         // Ensure path ends with a path separator
@@ -522,6 +548,13 @@ public class StagedPortPairProcessor {
             } catch(InterruptedException e) {
                 //do nothing with this thread exception
             }
+        }
+
+        // Attempt to minimize S3 consistency issues by adding a delay of 20 seconds when moving files
+        try {
+            Thread.sleep(1000 * 20);
+        } catch(InterruptedException e) {
+            //do nothing with this thread exception
         }
 
         log.info("Move completed");

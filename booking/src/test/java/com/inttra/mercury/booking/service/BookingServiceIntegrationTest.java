@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.elasticsearch.IndexedLocation;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -1146,7 +1147,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         split.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         split.setCarrierReferenceNumber(splitCarrierReferenceNumber);
         split.getReferences().stream()
-        .filter(x -> x.getReferenceType().equals(String.valueOf(ReferenceType.CarrierSourceBookingNumber)))
+        .filter(x -> x.getReferenceType() == BCReferenceType.CarrierSourceBookingNumber)
         .findFirst()
         .ifPresent(x -> x.setReferenceValue(originalCarrierReferenceNumber));
         
@@ -1166,7 +1167,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         splitReconfirm.setSplit(false);
         splitReconfirm.setSplitDetails(null);
         splitReconfirm.getReferences().stream()
-        .filter(x -> x.getReferenceType().equals(String.valueOf(ReferenceType.CarrierSourceBookingNumber)))
+        .filter(x -> x.getReferenceType() == BCReferenceType.CarrierSourceBookingNumber)
         .findFirst()
         .ifPresent(x -> x.setReferenceValue(originalCarrierReferenceNumber));
 

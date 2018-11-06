@@ -276,8 +276,8 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey) {
-    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, new MetaData(), bookingDetail, subscriptionHashKey));
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String workflowId, String subscriptionHashKey) {
+    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, MetaData.builder().workflowId(workflowId).build(), bookingDetail, subscriptionHashKey));
     }
 
     List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
@@ -487,8 +487,8 @@ public class OutboundServiceImpl implements OutboundService {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");;
         Map<String, String> tokenAccumalator = new HashMap<>();
+        List<String> errorEmailList = new ArrayList<>();
 
-        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
         if (inputContract == null) {
             //TODO
             processAlert();
@@ -520,6 +520,9 @@ public class OutboundServiceImpl implements OutboundService {
             } else {
                 outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
             }
+                if(transactionContact.getEmails() == null && !transactionContact.getEmails().isEmpty()) {
+                    errorEmailList.addAll(transactionContact.getEmails());
+                }
         }
         
         if (party != null) {
@@ -557,6 +560,7 @@ public class OutboundServiceImpl implements OutboundService {
                         // filterout blacklisted email
                         List<String> filteredRecipients = blacklistEmailService.validate(emails);
                         outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
+                        errorEmailList.addAll(filteredRecipients);
 
                         //Send INTTRA Rejected APERAK if subscription exists
                         sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
@@ -564,6 +568,8 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
+        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
+        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
     }
 

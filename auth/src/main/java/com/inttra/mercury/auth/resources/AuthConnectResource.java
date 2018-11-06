@@ -57,6 +57,6 @@ public class AuthConnectResource {
         Token token = tokenService.validateToken(access_token);
         Token ott = tokenService.generateOneTimeToken(userService.getUserById(token.getUserId()), 43200);
         //TODO: fetch CSRF state token and share
-        return ConnectResponse.builder().client_id(client_id).callbackUrl(client.getCallbackUrl()).code(ott.getAccessToken()).build();
+        return ConnectResponse.builder().client_name(client.getClientName()).client_id(client_id).callbackUrl(client.getCallbackUrl()).code(ott.getAccessToken()).build();
     }
 }

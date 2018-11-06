@@ -932,46 +932,136 @@
         </td>
         <td>
             <span class="data_nopad">
+             {{~#if goodsDescription }}
                 {{ goodsDescription }}<br/><br/>
-                {{~#if goodsClassificationValue }}
-                   {{#equals 'SchedB' goodsClassificationType }}Schedule B Number:
-                   {{~ else equals 'WCO' goodsClassificationType }}Harmonized Code:
-                   {{~/equals }}  {{ goodsClassificationValue }}<br/>
+             {{~/if~}}
+             {{~#if goodsClassificationValue }}
+                {{#equals 'SchedB' goodsClassificationType }}Schedule B Number:
+                {{~ else equals 'WCO' goodsClassificationType }}Harmonized Code:
+                {{~/equals }}  {{ goodsClassificationValue }}<br/>
+             {{~/if ~}}
+             
+             {{~#each splittedGoodsReference }}
+                {{~#equals 'StockKeepingUnit' @key }}
+                SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                {{~else equals 'VehicleIdentificationNumber' @key }}
+                Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                {{~else equals 'PurchaseOrderNumber' @key }}
+                Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                {{~else equals 'ExportLicenseNumber' @key }}
+                {{~#each this }}
+                Export License Number:  {{ this.value }}<br/>
+                {{~#if this.issueDate }}
+                Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.issueDateLocalDateTime }}<br/>
                 {{~/if ~}}
-
-                {{~#each splittedGoodsReference }}
-                    {{~#equals 'StockKeepingUnit' @key }}
-                       SKU Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
-                    {{~else equals 'VehicleIdentificationNumber' @key }}
-                       Vehicle Identification Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
-                    {{~else equals 'PurchaseOrderNumber' @key }}
-                       Purchase Order Number(s):  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
-                    {{~else equals 'ExportLicenseNumber' @key }}
-                       {{~#each this }}
-                       Export License Number:  {{ this.value }}<br/>
-                       {{~#if this.issueDate }}
-                          Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.issueDateLocalDateTime }}<br/>
-                       {{~/if ~}}
-                       {{~#if this.expiryDate }}
-                          Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.expiryDateLocalDateTime }}<br/>
-                       {{~/if ~}}
-                       {{~/each ~}}
-                    {{~else equals 'CanadianCargoControlNumber' @key }}
-                       Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
-                    {{~else equals 'UniqueConsignmentNumber' @key }}
-                       Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
-                    {{~/equals ~}}
+                {{~#if this.expiryDate }}
+                Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' this.expiryDateLocalDateTime }}<br/>
+                {{~/if ~}}
                 {{~/each ~}}
-            </span><br/>
+                {{~else equals 'CanadianCargoControlNumber' @key }}
+                Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                {{~else equals 'UniqueConsignmentNumber' @key }}
+                Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                {{~/equals ~}}
+             {{~/each }}
+            </span>
 
             {{~#if outOfGaugeDetails }}
+            <br/>
             <strong>OUT OF GAUGE CARGO DIMENSIONS</strong><br/>
             <span class="data_nopad">
                 Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}<br/>
                 Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}<br/>
                 Cargo Height:  {{ formatDouble outOfGaugeDetails.height.value }} {{ outOfGaugeDetails.height.type }}<br/>
             </span>
-            {{~/if ~}}
+            {{~/if }}
+
+            {{~#each dangerousGoods }}
+            <br/>
+            <strong>({{ @index_1 }}) HAZARDOUS DETAILS</strong><br/>
+            <span class="data_nopad">
+            {{~#if shippingName }}
+                Proper Shipping Name:  {{ shippingName }}<br/>
+            {{~/if~}}
+            {{~#if undgNumber }}
+                UN Number:  {{ undgNumber }}<br/>
+            {{~/if~}}
+            {{~#xif 'or' imoCode1 imoCode2}}
+                IMO Code:  {{joinMultiString ', ' imoCode1 imoCode2}}<br/>
+            {{~/xif~}}
+            {{~#if netNetWeight.weightValue }}
+                Net-Net Weight:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}<br/>
+            {{~/if~}}
+            {{~#if netVolume.volumeValue }}
+                Net Volume:  {{ netVolume.volumeValue }} {{ netVolume.volumeType.description }}<br/>
+            {{~/if~}}
+            {{~#if substanceNumber }}
+                Regulation Page Number:  {{ substanceNumber }}<br/>
+            {{~/if~}}
+            {{~#if versionNumber }}
+                Regulation Version Number:  {{ versionNumber }}<br/>
+            {{~/if~}}
+            {{~#if shipmentFlashpoint }}
+                Flash Point Temperature:  {{ shipmentFlashpoint }} {{ shipmentFlashPointType.description }}<br/>
+            {{~/if~}}
+            {{~#if packageDangerType }}
+                Packing Group:  {{ packageDangerType.description }}<br/>
+            {{~/if~}}
+            {{~#if emsNumber }}
+                EMS:  {{ emsNumber }}<br/>
+            {{~/if~}}
+            {{~#if termCardNumber }}
+                TREM Card Number:  {{ termCardNumber }}<br/>
+            {{~/if~}}
+            {{~#if substanceType }}
+                Aggregation State:  {{ substanceType.description }}<br/>
+            {{~/if~}}
+            {{~#if code }}
+                IBC Package Code:  {{ code }}<br/>
+            {{~/if~}}
+            {{~#if marinePollutant }}
+                Marine Pollutant Status:  {{ marinePollutant.description }}<br/>
+            {{~/if~}}
+            {{~#if radioactivity.value }}
+                Radioactive Measurement:  {{formatDouble radioactivity.value }} {{ radioactivity.type.description}}<br/>
+            {{~/if~}}
+            {{~#if acidConcentration.value }}
+                Acid Concentration:  {{formatDouble acidConcentration.value }} {{ acidConcentration.type.description }}<br/>
+            {{~/if~}}
+            {{~#if limitedQuantities }}
+                Transport of Dangerous Goods in Limited Quantities<br/>
+            {{/if~}}
+            {{~#if inhalantHazard}}
+                Inhalant Hazard<br/>
+            {{~/if~}}
+            {{~#if emptyUncleanedReceptacle}}
+                Empty, Uncleaned Receptacle<br/>
+            {{~/if~}}
+            {{~#each contacts }}
+                {{~#if name }}
+                Emergency Contact Name:  {{ name }}<br/>
+                {{~/if }}
+                {{~#isNotEmpty phones }}
+                Emergency Contact Phone Number:  {{join phones ", " }}<br/>
+                {{~/isNotEmpty ~}}
+            {{~/each~}}
+            {{~#if technicalName }}
+                Technical Name:   {{ technicalName }}<br/>
+            {{~/if~}}
+            {{~#if additionalInformation }}
+                General Comments:   {{ additionalInformation }}<br/>
+            {{~/if~}}
+            {{~#if radioActiveAdditionalInformation }}
+                Radioactive Goods Information:   {{ radioActiveAdditionalInformation }}<br/>
+            {{~/if~}}
+            {{~#if hazardInformation}}
+                Placard Information:  {{ hazardInformation }}<br/>
+            {{~/if~}}
+            {{~#if regulatoryInformation }}
+                Regulatory Information:   {{ regulatoryInformation }}<br/>
+            {{~/if}}
+            </span>
+            {{~/each }}
         </td>
         <td>
             <span class="data_nopad">{{ goodsGrossWeight.weightValue }} {{ goodsGrossWeight.weightType.description }}</span><br/>

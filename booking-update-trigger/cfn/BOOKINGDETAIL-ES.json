@@ -31,10 +31,6 @@
             "Description":"Endpoint of the Elasticsearch domain to update",
             "Type":"String"
 	},
-	"BookingDetailTableArn":{
-            "Description":"ARN of the BookingDetail table",
-            "Type":"String"
-	},
 	"CodeS3Bucket":{
             "Description":"S3 bucket containing the code assets",
             "Type":"String"

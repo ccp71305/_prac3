@@ -87,15 +87,19 @@ public class DeclineReplaceMessage implements Contract {
     @JsonProperty
     private String shipmentId;
 
-  @JsonIgnore
-  @DynamoDBIgnore
-  private TransactionParty getSingleParty(PartyRole partyRole) {
-    return this.parties
-        .stream()
-        .filter(party -> party.calcPartyRole().equals(partyRole))
-        .findFirst()
-        .orElse(null);
-  }
+    @Valid
+    @JsonProperty
+    private String globalId;
+    
+    @JsonIgnore
+    @DynamoDBIgnore
+    private TransactionParty getSingleParty(PartyRole partyRole) {
+        return this.parties
+                .stream()
+                .filter(party -> party.calcPartyRole().equals(partyRole))
+                .findFirst()
+                .orElse(null);
+    }
 
     @DynamoDBIgnore
     @JsonIgnore

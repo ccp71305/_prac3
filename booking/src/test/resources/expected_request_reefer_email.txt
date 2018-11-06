@@ -168,6 +168,51 @@ OUTER PACK 1 DETAILS:
       Cargo Weight (Excluding Tare):  752.234 Pounds
       Gross Volume:  489.6932 CubicFeet
 
+   --------------------------------------------------
+   HAZARDOUS DETAILS (OUTER PACK 1):
+   --------------------------------------------------
+   PROPER SHIPPING NAME
+   shippingName
+
+   UN Number:  undgNumber
+   IMO Code:  imoCode1, imoCode2
+   Net-Net Weight:  123 Pounds
+   Net Volume:  234 Gallons
+   Regulation Page Number:  substanceNumber
+   Regulation Version Number:  versionNumber
+   Flash Point Temperature:  shipmentFlashpoint Centigrade
+   Packing Group:  2 (Medium Danger)
+   EMS:  emsNumber
+   TREM Card Number:  termCardNumber
+   Aggregation State:  Gas
+   IBC Package Code:  abc
+   Marine Pollutant Status:  Not Marine Pollutant
+   Radioactive Measurement:  1.2 Megabecquerels
+   Acid Concentration:  2.2 Percent Acid to Water
+   Transport of Dangerous Goods in Limited Quantities
+
+   Inhalant Hazard
+   Empty, Uncleaned Receptacle
+
+   EMERGENCY CONTACT
+   Contact Name:  contact name
+   Contact Phone Number:  123, 234
+
+   TECHNICAL NAME
+   technicalName
+
+   GENERAL COMMENTS
+   additionalInformation
+
+   RADIOACTIVE GOODS INFORMATION
+   radioActiveAdditionalInformation
+
+   PLACARD INFORMATION
+   hazardInformation
+
+   REGULATORY INFORMATION
+   regulatoryInformation
+
 --------------------------------------------------
 OUTER PACK 2 DETAILS:
 --------------------------------------------------
@@ -206,7 +251,6 @@ OUTER PACK 2 DETAILS:
       Number of Packages:  4984
       Cargo Weight (Excluding Tare):  772.785 Pounds
       Gross Volume:  506.9144 CubicFeet
-
 
 --------------------------------------------------
 6. CONTAINER DETAILS:

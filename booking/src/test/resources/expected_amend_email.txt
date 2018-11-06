@@ -178,7 +178,6 @@ OUTER PACK 2 DETAILS:
       Cargo Weight (Excluding Tare):  772.785 Pounds
       Gross Volume:  506.9144 CubicFeet
 
-
 --------------------------------------------------
 6. CONTAINER DETAILS:
 --------------------------------------------------

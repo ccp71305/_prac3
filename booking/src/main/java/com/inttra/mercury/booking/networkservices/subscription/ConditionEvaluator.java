@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.networkservices.subscription;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -21,6 +22,8 @@ public class ConditionEvaluator {
     public static final String CONDITION_BOOKING_STATE = "CONDITION_BOOKING_STATE";
 
     public static boolean isDGSBooking(String isDGSBookingBooleanString, Operator operator, List<String> isDGSBookingBooleanStringValues) {
+        isDGSBookingBooleanString = isDGSBookingBooleanString.toUpperCase();
+        isDGSBookingBooleanStringValues = isDGSBookingBooleanStringValues.stream().map(val -> val.toUpperCase()).collect(Collectors.toList());
         return evaluateValue(isDGSBookingBooleanString, operator, isDGSBookingBooleanStringValues);
     }
 
