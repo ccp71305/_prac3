@@ -41,17 +41,17 @@ public class ReferenceValidationsTest {
         confirmPendingMessage.getReferences().clear();
 
         // Reference for error 224165
-        setReferenceType(BCReferenceType.LocalBookingNumber.toString(), 10);
-        setReferenceType(BCReferenceType.BillOfLadingNumber.toString(), 10);
-        setReferenceType(BCReferenceType.ContainerReleaseNumber.toString(), 10);
+        setReferenceType(BCReferenceType.LocalBookingNumber, 10);
+        setReferenceType(BCReferenceType.BillOfLadingNumber, 10);
+        setReferenceType(BCReferenceType.ContainerReleaseNumber, 10);
 
         // Reference for error 215351
-        setReferenceType(BCReferenceType.ContractPartyReferenceNumber.toString(), 10);
-        setReferenceType(BCReferenceType.VehicleIdentificationNumber.toString(), 10);
-        setReferenceType(BCReferenceType.ConsigneeReferenceNumber.toString(), 10);
-        setReferenceType(BCReferenceType.FreightForwarderRefNumber.toString(), 10);
-        setReferenceType(BCReferenceType.PurchaseOrderNumber.toString(), 10);
-        setReferenceType(BCReferenceType.ShipperReferenceNumber.toString(), 10);
+        setReferenceType(BCReferenceType.ContractPartyReferenceNumber, 10);
+        setReferenceType(BCReferenceType.VehicleIdentificationNumber, 10);
+        setReferenceType(BCReferenceType.ConsigneeReferenceNumber, 10);
+        setReferenceType(BCReferenceType.FreightForwarderRefNumber, 10);
+        setReferenceType(BCReferenceType.PurchaseOrderNumber, 10);
+        setReferenceType(BCReferenceType.ShipperReferenceNumber, 10);
 
         List<ValidationError> errorList = referenceValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
 
@@ -66,17 +66,17 @@ public class ReferenceValidationsTest {
         confirmPendingMessage.getReferences().clear();
 
         // Reference for error 224165
-        setReferenceType(BCReferenceType.LocalBookingNumber.toString(), 15);
-        setReferenceType(BCReferenceType.BillOfLadingNumber.toString(), 15);
-        setReferenceType(BCReferenceType.ContainerReleaseNumber.toString(), 15);
+        setReferenceType(BCReferenceType.LocalBookingNumber, 15);
+        setReferenceType(BCReferenceType.BillOfLadingNumber, 15);
+        setReferenceType(BCReferenceType.ContainerReleaseNumber, 15);
 
         // Reference for error 215351
-        setReferenceType(BCReferenceType.ContractPartyReferenceNumber.toString(), 10);
-        setReferenceType(BCReferenceType.VehicleIdentificationNumber.toString(), 10);
-        setReferenceType(BCReferenceType.ConsigneeReferenceNumber.toString(), 20);
-        setReferenceType(BCReferenceType.FreightForwarderRefNumber.toString(), 15);
-        setReferenceType(BCReferenceType.PurchaseOrderNumber.toString(), 10);
-        setReferenceType(BCReferenceType.ShipperReferenceNumber.toString(), 10);
+        setReferenceType(BCReferenceType.ContractPartyReferenceNumber, 10);
+        setReferenceType(BCReferenceType.VehicleIdentificationNumber, 10);
+        setReferenceType(BCReferenceType.ConsigneeReferenceNumber, 20);
+        setReferenceType(BCReferenceType.FreightForwarderRefNumber, 15);
+        setReferenceType(BCReferenceType.PurchaseOrderNumber, 10);
+        setReferenceType(BCReferenceType.ShipperReferenceNumber, 10);
 
         List<ValidationError> errorList = referenceValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
 
@@ -86,7 +86,7 @@ public class ReferenceValidationsTest {
         Assert.assertEquals(ReferenceValidations.getERROR_215351(), errorList.get(1).getCode());
     }
 
-    private void setReferenceType(String referenceType, int count) {
+    private void setReferenceType(BCReferenceType referenceType, int count) {
         for (int index = 0; index < count; index++) {
             confirmPendingMessage.getReferences().add(BCReference.builder()
                 .referenceType(referenceType)
@@ -101,7 +101,7 @@ public class ReferenceValidationsTest {
       confirmPendingMessage.getReferences().clear();
 
       // Reference for error 224160
-      setReferenceType(BCReferenceType.BookingNumber.toString(), 1);
+      setReferenceType(BCReferenceType.BookingNumber, 1);
       List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
 
       Assert.assertNotNull(errorList);
@@ -113,7 +113,7 @@ public class ReferenceValidationsTest {
         // Clear all the reference at the start
         confirmPendingMessage.getReferences().clear();
         confirmPendingMessage.getReferences().add(BCReference.builder()
-            .referenceType(BCReferenceType.BookingNumber.toString())
+            .referenceType(BCReferenceType.BookingNumber)
             .build());
         List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
 
