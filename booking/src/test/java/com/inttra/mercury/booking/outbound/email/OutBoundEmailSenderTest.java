@@ -170,10 +170,7 @@ public class OutBoundEmailSenderTest {
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
-        "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
-               "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
-               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-               "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
+        "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
