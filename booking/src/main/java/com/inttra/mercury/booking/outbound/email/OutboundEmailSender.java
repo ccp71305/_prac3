@@ -40,8 +40,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class OutboundEmailSender {
 
-	@Getter
-	@Setter
     private TemplateEmailSender templateEmailSender;
     private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;

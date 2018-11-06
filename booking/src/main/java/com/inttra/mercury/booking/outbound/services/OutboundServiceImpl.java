@@ -79,17 +79,11 @@ import lombok.extern.slf4j.Slf4j;
 public class OutboundServiceImpl implements OutboundService {
 
     private EnrichmentService enrichmentService;
-    @Getter
-    @Setter
     private SubscriptionServiceImpl subscriptionService;
-    @Getter
-    @Setter
     private TransformerService transformerService;
     private IntegrationProfileService integrationProfileService;
     private NetworkParticipantServiceImpl networkParticipantService;
     private FormatService formatService;
-    @Getter
-    @Setter
     private OutboundEmailSender outboundEmailSender;
     private BlacklistEmailService blacklistEmailService;
     private EventLogger eventLogger;
