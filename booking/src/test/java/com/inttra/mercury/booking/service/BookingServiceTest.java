@@ -1,5 +1,12 @@
 package com.inttra.mercury.booking.service;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
@@ -23,13 +30,13 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -39,6 +46,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
 import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.CarrierValidations;
@@ -48,6 +56,15 @@ import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -56,22 +73,6 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
 
 public class BookingServiceTest {
 
@@ -1060,7 +1061,9 @@ public class BookingServiceTest {
 
         bookingLocator = Mockito.mock(BookingLocator.class);
         setup();
-        Mockito.when(bookingLocator.getBooking(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(original);
+        if (originalInttraReference != null) {
+        	Mockito.when(bookingLocator.getBooking(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(original);
+        }
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
 			@Override
 			public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
@@ -1110,4 +1113,55 @@ public class BookingServiceTest {
     	testIsIgnored(BookingState.CONFIRM, BookingState.CONFIRM);
     }
     
+    @Test
+    public void testIgnoreNonInttraSplit() throws Exception {
+
+    	String originalCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	setupSplit(null, null, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm, null);
+    	
+    	InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+    	BookingResult result = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
+    	
+    	Assert.assertNotNull(result);
+    	Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
+    	
+    	Mockito.verifyNoMoreInteractions(outboundService, bookingDetailDao);
+    }
+
+    @Test
+    public void testIgnoreNonInttraConfirm() throws Exception {
+
+    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
+    	TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+    	confirm.addTransactionParty(carrier);
+    	confirm.addTransactionParty(booker);
+    	setup();
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
+			@Override
+			public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
+				return invocation.getArgument(0);
+			} 
+        });
+
+    	
+    	InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+    	BookingResult result = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
+    	
+    	Assert.assertNotNull(result);
+    	Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
+    	
+    	Mockito.verifyNoMoreInteractions(outboundService, bookingDetailDao);
+
+    }
+
 }
