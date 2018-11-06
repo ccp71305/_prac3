@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -17,6 +18,8 @@ import com.inttra.mercury.util.CollectionSupport;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -208,7 +211,25 @@ public class ValidationContext {
 	}
 
 	public Locale getLocale() {
-		// XXX obtain correct locale for actor for message resolution
-		return Locale.getDefault();
+		if (actor instanceof User) {
+			User user = (User)actor;
+			String preferredLanguage = user.getPreferredLanguage();
+			if (StringUtils.isNotBlank(preferredLanguage)) {
+				// auth represents this as lang_country formatted string, e.g. fr_FR
+				String[] parts = preferredLanguage.split("_", 2);
+				if (parts.length == 1) {
+					return new Locale(parts[0]);
+				}
+				else {
+					return new Locale(parts[0], parts[1]);
+				}
+			}
+			else {
+				return Locale.getDefault();
+			}
+		}
+		else {
+			return Locale.getDefault();
+		}
 	}
 }
