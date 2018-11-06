@@ -190,7 +190,6 @@ OUTER PACK 1 DETAILS:
    Radioactive Measurement:  1.2 Megabecquerels
    Acid Concentration:  2.2 Percent Acid to Water
    Transport of Dangerous Goods in Limited Quantities
-
    Inhalant Hazard
    Empty, Uncleaned Receptacle
 
