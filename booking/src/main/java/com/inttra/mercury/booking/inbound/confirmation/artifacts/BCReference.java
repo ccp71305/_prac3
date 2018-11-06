@@ -41,7 +41,7 @@ public class BCReference implements TransactionReference {
     }
     
     public String calcReferenceType() {
-    	return getReferenceType().name();
+    	return getReferenceType() == null ? null : getReferenceType().name();
     }
 
     @DynamoDBIgnore
