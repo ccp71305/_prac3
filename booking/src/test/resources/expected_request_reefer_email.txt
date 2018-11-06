@@ -175,7 +175,7 @@ OUTER PACK 1 DETAILS:
    shippingName
 
    UN Number:  undgNumber
-   IMO Code:  imoCode1, imoCode2
+   IMO Code:  abc, imoCode1, imoCode2
    Net-Net Weight:  123 Pounds
    Net Volume:  234 Gallons
    Regulation Page Number:  substanceNumber
@@ -185,7 +185,7 @@ OUTER PACK 1 DETAILS:
    EMS:  emsNumber
    TREM Card Number:  termCardNumber
    Aggregation State:  Gas
-   IBC Package Code:  abc
+   IBC Package Code:  packageInfo
    Marine Pollutant Status:  Not Marine Pollutant
    Radioactive Measurement:  1.2 Megabecquerels
    Acid Concentration:  2.2 Percent Acid to Water

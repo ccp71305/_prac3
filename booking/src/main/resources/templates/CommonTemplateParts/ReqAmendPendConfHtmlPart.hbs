@@ -987,7 +987,7 @@
                 UN Number:  {{ undgNumber }}<br/>
             {{~/if~}}
             {{~#xif 'or' imoCode1 imoCode2}}
-                IMO Code:  {{joinMultiString ', ' imoCode1 imoCode2}}<br/>
+                IMO Code:  {{joinMultiString ', ' code imoCode1 imoCode2}}<br/>
             {{~/xif~}}
             {{~#if netNetWeight.weightValue }}
                 Net-Net Weight:  {{ netNetWeight.weightValue }} {{ netNetWeight.weightType.description }}<br/>
@@ -1016,8 +1016,8 @@
             {{~#if substanceType }}
                 Aggregation State:  {{ substanceType.description }}<br/>
             {{~/if~}}
-            {{~#if code }}
-                IBC Package Code:  {{ code }}<br/>
+            {{~#if packagingInformation }}
+                IBC Package Code:  {{ packagingInformation }}<br/>
             {{~/if~}}
             {{~#if marinePollutant }}
                 Marine Pollutant Status:  {{ marinePollutant.description }}<br/>

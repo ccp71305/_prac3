@@ -452,6 +452,7 @@
         "shippingName": "shippingName",
         "limitedQuantities": true,
         "technicalName": "technicalName",
+        "packagingInformation": "packageInfo",
         "contacts": [
           {
             "name": "contact name",
