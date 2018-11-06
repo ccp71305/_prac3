@@ -49,7 +49,7 @@ public class DummyOutboundService implements OutboundService {
 
 	@Override
 	public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber,
-			String subscriptionHashKey) {
+			String workflowId, String subscriptionHashKey) {
 		return Collections.emptyList();
 	}
     
