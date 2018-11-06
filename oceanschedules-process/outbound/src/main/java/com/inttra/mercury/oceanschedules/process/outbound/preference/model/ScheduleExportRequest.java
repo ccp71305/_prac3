@@ -26,6 +26,7 @@ public class ScheduleExportRequest implements Serializable {
     private Boolean acceptOnlyShortenedScheduleIds;
     private Integer transactionsPerFile;
     private Boolean acceptAlias;
+    private Boolean acceptEstimatedDate;
 
 
     public ScheduleExportRequest() {
@@ -133,6 +134,14 @@ public class ScheduleExportRequest implements Serializable {
 
     public void setAcceptAlias(Boolean acceptAlias) {
         this.acceptAlias = acceptAlias;
+    }
+
+    public Boolean getAcceptEstimatedDate() {
+        return acceptEstimatedDate;
+    }
+
+    public void setAcceptEstimatedDate(Boolean acceptEstimatedDate) {
+        this.acceptEstimatedDate = acceptEstimatedDate;
     }
 
     @Override

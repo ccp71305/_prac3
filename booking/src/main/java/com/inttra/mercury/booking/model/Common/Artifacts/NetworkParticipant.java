@@ -38,6 +38,9 @@ public class NetworkParticipant {
     private String scacCode;
 
     private List<ParticipantModule> moduleStatus;
+    
+    //Sales Force Global ID not the same as GlobalParentID
+    private String globalId;
 
     public NetworkParticipant(int id, String name, String inttraCompanyId, Integer globalParentId) {
         this.id = id;

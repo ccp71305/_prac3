@@ -122,6 +122,10 @@ public interface Contract {
     public String getPayloadID();
     
     public void setPayloadID(String payloadId);
+    
+    public String getGlobalId();
+    
+    public void setGlobalId(String globalId);
 
     @JsonIgnore
     public default boolean isSplit() {

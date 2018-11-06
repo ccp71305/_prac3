@@ -13,6 +13,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
 
@@ -26,7 +27,14 @@ public class DangerousGoods {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
+    @JsonIgnore
+    private static final String ERROR_666660 = "666660";
+
+    @JsonIgnore
+    private static final String ERROR_215147 = "215147";
+
     @Size(max = 7, message = ERROR_999990)
+    @NotNull(message = ERROR_666660)
     private String code;
 
     @Size(max = 7, message = ERROR_999990)
@@ -36,11 +44,14 @@ public class DangerousGoods {
     private String versionNumber;
 
     @Size(max = 4, message = ERROR_999990)
+    @NotNull(message = ERROR_666660)
     private String undgNumber;
 
     @Size(max = 5, message = ERROR_999990)
+    @NotNull(message = ERROR_666660)
     private String shipmentFlashpoint;
 
+    @NotNull(message = ERROR_666660)
     private TemperatureType shipmentFlashPointType;
 
     private DangerType packageDangerType;

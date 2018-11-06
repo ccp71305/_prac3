@@ -216,13 +216,15 @@ public class SubscriptionConditionEvaluator {
 
     private Geography getBookersLocation(Booking booking) {
         try {
-            NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-            if(networkParticipant != null && networkParticipant.getAddress() != null) {
-                 String geoLocationId = networkParticipant.getAddress().stream()
-                     .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
-                 if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                     return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
-                 }
+            if(!Strings.isNullOrEmpty(booking.getBookerId())) {
+                NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
+                if(networkParticipant != null && networkParticipant.getAddress() != null) {
+                    String geoLocationId = networkParticipant.getAddress().stream()
+                        .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
+                    if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
+                        return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
+                    }
+                }
             }
             return null;
         }

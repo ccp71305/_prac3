@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -22,6 +23,13 @@ public class CargoValidations {
     private static final String ERROR_999990 = "999990";
     private static final String ERROR_221110 = "221110";
     private static final String ERROR_221111 = "221111";
+    private static final String ERROR_215147 = "215147";
+    private static final String ERROR_215331 = "215331";
+
+    private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
+    private static final String REEFER_TEMP_REGEX2 = "^^(\\+{0,1})(\\d{3})$";
+    private static final String REEFER_TEMP_REGEX3 = "^(-{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
+    private static final String REEFER_TEMP_REGEX4 = "^(\\+{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
 
     private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
@@ -41,6 +49,9 @@ public class CargoValidations {
             checkGrossWeight(packageDetails.get(i), i, errors);
             checkReferenceLength(packageDetails.get(i), errors);
             checkForCargoPackageCount(packageDetails.get(i), i, errors);
+            if(packageDetails.get(i).getDangerousGoods() != null && packageDetails.get(i).getDangerousGoods().size() >0 ) {
+                dgsValidations(packageDetails.get(i).getDangerousGoods(), errors);
+            }
         }
 
 
@@ -124,6 +135,34 @@ public class CargoValidations {
             );
         }
         return errors;
+    }
+
+    private void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors){
+        dangerousGoods.forEach(dangerousGood -> {
+            if(StringUtils.isNotBlank(dangerousGood.getCode())){
+                checkShipperName(dangerousGood, errors);
+                flashPointTemperatureFormatCheck(dangerousGood, errors);
+            }
+        });
+    }
+
+    //215147 - A proper shipping name is required for dangerous goods.
+    private void checkShipperName(DangerousGoods dangerousGoods, List<ValidationError> errors) {
+        if(StringUtils.isBlank(dangerousGoods.getShippingName())) {
+            errors.add(ValidationError.builder(cargoMessages, ERROR_215147) .build());
+        }
+    }
+
+    //215331: The format of the dangerous goods flash point temperature is invalid.
+    private void flashPointTemperatureFormatCheck(DangerousGoods dangerousGoods, List<ValidationError> errors) {
+        if (!Strings.isNullOrEmpty(dangerousGoods.getShipmentFlashpoint())) {
+            if (!(dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX1)
+                    || dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX2)
+                    || dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX3)
+                    || dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX4))) {
+                errors.add(ValidationError.builder(cargoMessages, ERROR_215331).build());
+            }
+        }
     }
 
 }

@@ -40,15 +40,15 @@ public class ReferenceValidations {
     private static final String ERROR_206065 = "206065";
     private static final String ERROR_999990 = "999990";
 
-    private static final List<String> validListForError_224165 = Arrays.asList(BCReferenceType.LocalBookingNumber.toString(),
-        BCReferenceType.BillOfLadingNumber.toString(), BCReferenceType.ContainerReleaseNumber.toString());
+    private static final List<BCReferenceType> validListForError_224165 = Arrays.asList(BCReferenceType.LocalBookingNumber,
+        BCReferenceType.BillOfLadingNumber, BCReferenceType.ContainerReleaseNumber);
 
     private static final int limitForErrorCode_224165 = 30;
 
-    private static final List<String> validListForError_215351 = Arrays.asList(BCReferenceType.ContractPartyReferenceNumber.toString(),
-        BCReferenceType.VehicleIdentificationNumber.toString(), BCReferenceType.ConsigneeReferenceNumber.toString(),
-        BCReferenceType.FreightForwarderRefNumber.toString(), BCReferenceType.PurchaseOrderNumber.toString(),
-        BCReferenceType.ShipperReferenceNumber.toString());
+    private static final List<BCReferenceType> validListForError_215351 = Arrays.asList(BCReferenceType.ContractPartyReferenceNumber,
+        BCReferenceType.VehicleIdentificationNumber, BCReferenceType.ConsigneeReferenceNumber,
+        BCReferenceType.FreightForwarderRefNumber, BCReferenceType.PurchaseOrderNumber,
+        BCReferenceType.ShipperReferenceNumber);
 
     private static final int limitForErrorCode_215351 = 60;
 
@@ -78,8 +78,8 @@ public class ReferenceValidations {
     public List<ValidationError> carrierBookingNumberMustExist(ConfirmPendingMessage confirmPendingMessage,
                                                                ValidationContext validationContext) {
         if(!confirmPendingMessage.getReferences().stream()
-            .anyMatch(reference -> BCReferenceType.BookingNumber.toString()
-                .equals(reference.getReferenceType()) && !Strings.isNullOrEmpty(reference.getReferenceValue()))) {
+            .anyMatch(reference -> reference.getReferenceType() == BCReferenceType.BookingNumber
+                    && !Strings.isNullOrEmpty(reference.getReferenceValue()))) {
             return Arrays.asList(ValidationError.builder(messages,ERROR_224160).build());
         }
         return Collections.emptyList();

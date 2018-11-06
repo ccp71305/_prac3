@@ -78,6 +78,9 @@ public class DeclineMessage implements Contract {
     @Valid
     @JsonProperty
     private Split splitDetails;
+    
+    @JsonProperty
+    private String globalId;
 
   @JsonIgnore
   @DynamoDBIgnore

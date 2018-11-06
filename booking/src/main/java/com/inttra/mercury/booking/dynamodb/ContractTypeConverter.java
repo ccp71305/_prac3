@@ -25,7 +25,7 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
 			if (DeclineMessage.class == clazz) {
 				clazz = DeclineReplaceMessage.class;
 			}
-
+				
     		return (Contract)om.readValue(parts[1], clazz);
     	}
     	catch (Exception e) {
