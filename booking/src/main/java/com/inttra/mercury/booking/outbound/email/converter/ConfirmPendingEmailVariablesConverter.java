@@ -76,7 +76,7 @@ public class ConfirmPendingEmailVariablesConverter {
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream()
             .collect(Collectors.toMap(
-                reference -> reference.getReferenceType(), // key mapper
+                reference -> reference.getReferenceType().name(), // key mapper
                 reference -> new ArrayList<BCReference>() {{ // value mapper
                     if (StringUtils.isNotEmpty(reference.getReferenceValue())) {
                         add(reference);
@@ -89,7 +89,7 @@ public class ConfirmPendingEmailVariablesConverter {
             )
             .forEach((referenceName, referenceValues) -> {
                 if (!referenceValues.isEmpty()) {
-                    vars.put(referenceName.toString(), referenceValues);
+                    vars.put(referenceName, referenceValues);
                 }
             });
 

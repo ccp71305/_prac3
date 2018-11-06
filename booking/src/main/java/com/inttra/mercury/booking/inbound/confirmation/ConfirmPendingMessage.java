@@ -375,7 +375,7 @@ public class ConfirmPendingMessage implements Contract {
     		return references.stream()
     				.filter(x -> x.getReferenceType() == BCReferenceType.CarrierSourceBookingNumber)
     				.findFirst()
-    				.map(x -> x.getReferenceValue())
+    				.map(BCReference::getReferenceValue)
     				.orElse(null);
     	}
     	return null;
