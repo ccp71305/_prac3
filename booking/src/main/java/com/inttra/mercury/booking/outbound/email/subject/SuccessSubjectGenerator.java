@@ -119,9 +119,12 @@ public class SuccessSubjectGenerator {
 
         if (contract instanceof BookingRequestContract) {
 
-            BookingRequestContract requestContract = (BookingRequestContract) contract;
-            if (requestContract.getShipmentId() != null) {
-                subjectDetails.add("SID=" + requestContract.getShipmentId());
+            BookingRequestContract requestAmend = (BookingRequestContract) contract;
+            List<BRReference> shipmentId = (List<BRReference>) vars.get("ShipmentID");
+            if (shipmentId != null && shipmentId.size() > 0) {
+                subjectDetails.add("SID=" + shipmentId.get(0).getReferenceValue());
+            } else if (requestAmend.getShipmentId() != null){
+                subjectDetails.add("SID=" + requestAmend.getShipmentId());
             }
             List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
             if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
