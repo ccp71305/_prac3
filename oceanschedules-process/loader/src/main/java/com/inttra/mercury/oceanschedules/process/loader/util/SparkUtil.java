@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefault
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
+import com.inttra.mercury.oceanschedules.process.loader.exception.OSLoaderException;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
 import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.ALL_SERVICE_TS_PORT_VIEW;
@@ -26,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
-import javax.ws.rs.ProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -316,7 +316,7 @@ public class SparkUtil {
         List<String> carrierIdList = portPairs.select(CARRIER_ID_FIELD_NAME).distinct().as(Encoders.STRING()).collectAsList();
         int carrierCount = carrierIdList.size();
         if (carrierCount != 1) {
-            throw new ProcessingException(String.format("Was expecting to find only one carrierID, but found %s", carrierCount));
+            throw new OSLoaderException(String.format("Was expecting to find only one carrierID, but found %s", carrierCount));
         }
         return carrierIdList.get(0);
     }

@@ -119,25 +119,32 @@ public class TransshipmentAndUploadTask {
         try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
 
-                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
-                informationLogger.addInfoLog(String.format("Port Pairs being processed: %d", portPairs.count()));
-                createTransshipmentDataset(javaSparkContext, sparkSession);
-
-                // Get carrier ID from port pairs
-                String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
-                informationLogger.addInfoLog(String.format("Carrier ID: %s", carrierId));
-
-                // Get service transshipment port rows for the given carrier ID
-                Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
-
                 JavaRDD<ElasticSearchOSRecord> esUpload;
+                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
 
-                // If service transshipment port rows are found, then create transshipments and upload to elasticsearch
-                // Otherwise upload to elasticsearch without transshipments
-                if (carrierServiceTSFilter.count() > 0) {
-                    esUpload = SparkUtil.createDirectWithTransshipment(sparkSession);
-                } else {
+                long portPairCount = portPairs.count();
+                informationLogger.addInfoLog(String.format("Port Pairs being processed: %d", portPairCount));
+                if (portPairCount == 0) {
+                    informationLogger.addWarnLog("No port-pairs were found in source data.");
                     esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
+                } else {
+                    createTransshipmentDataset(javaSparkContext, sparkSession);
+
+                    // Get carrier ID from port pairs
+                    String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
+                    informationLogger.addInfoLog(String.format("Carrier ID: %s", carrierId));
+
+                    // Get service transshipment port rows for the given carrier ID
+                    Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
+
+
+                    // If service transshipment port rows are found, then create transshipments and upload to elasticsearch
+                    // Otherwise upload to elasticsearch without transshipments
+                    if (carrierServiceTSFilter.count() > 0) {
+                        esUpload = SparkUtil.createDirectWithTransshipment(sparkSession);
+                    } else {
+                        esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
+                    }
                 }
                 informationLogger.addInfoLog(String.format("Total Port Pairs being saved: %d", esUpload.count()));
                 JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
