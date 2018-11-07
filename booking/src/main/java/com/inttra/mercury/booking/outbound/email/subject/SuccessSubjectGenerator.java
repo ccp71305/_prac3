@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
@@ -25,10 +26,28 @@ public class SuccessSubjectGenerator {
 
     public static final int MAX_SUBJECT_LENGTH = 256;
 
-    @SuppressWarnings("unchecked")
-    public String generateLongSubject(Map<String, Object> vars) {
+    public String generateSuccessSubject(Map<String, Object> vars) {
 
-        List<String> subjectDetails = generateLabels(vars);
+        if (showDangerousGoodsSubject(vars)) {
+            return generateDangerousGoodsSubject(vars);
+        } else {
+            return generateLongSubject(vars);
+        }
+    }
+
+    public String generateDangerousGoodsSubject(Map<String, Object> vars) {
+        List<String> subjectDetails = new ArrayList<>();
+        Contract contract = (Contract) vars.get("Contract");
+
+        subjectDetails.add("Hazmat " + vars.get("SubjectTitle"));
+        if(!Strings.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
+            subjectDetails.add("Carrier Booking Number " + contract.getCarrierReferenceNumber());
+        } else if (!Strings.isNullOrEmpty((String) vars.get("CarrierBookingNumber"))) {
+            subjectDetails.add("Carrier Booking Number " + vars.get("CarrierBookingNumber"));
+        }
+        if(!Strings.isNullOrEmpty(contract.getInttraReference())) {
+            subjectDetails.add("INTTRA Reference Number " + contract.getInttraReference());
+        }
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
     }
@@ -63,31 +82,7 @@ public class SuccessSubjectGenerator {
 
     }
 
-    private String getForwardersReferenceNumber(Map<String, Object> vars) {
-        String forwardersReferenceNumber = getReferenceValue("FreightForwarderRefNumber", vars);
-        forwardersReferenceNumber = Strings.isNullOrEmpty(forwardersReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
-            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getFreightForwarderRefNumber() : forwardersReferenceNumber;
-        return forwardersReferenceNumber;
-    }
-
-    private String getShipperReferenceNumber(Map<String, Object> vars) {
-        String shipperReferenceNumber = getReferenceValue("ShipperReferenceNumber", vars);
-        shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
-            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
-        return shipperReferenceNumber;
-    }
-
-    private String getReferenceValue(String referenceName, Map<String, Object> vars) {
-        List<TransactionReference> referenceList = (List<TransactionReference>) vars.get(referenceName);
-        if(referenceList!= null && !referenceList.isEmpty()) {
-            return  referenceList.get(0).getReferenceValue();
-        }
-        return null;
-    }
-
-
-
-    public List<String> generateLabels(Map<String, Object> vars) {
+    public String generateLongSubject(Map<String, Object> vars) {
 
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");
@@ -124,9 +119,12 @@ public class SuccessSubjectGenerator {
 
         if (contract instanceof BookingRequestContract) {
 
-            BookingRequestContract requestContract = (BookingRequestContract) contract;
-            if (requestContract.getShipmentId() != null) {
-                subjectDetails.add("SID=" + requestContract.getShipmentId());
+            BookingRequestContract requestAmend = (BookingRequestContract) contract;
+            List<BRReference> shipmentId = (List<BRReference>) vars.get("ShipmentID");
+            if (shipmentId != null && shipmentId.size() > 0) {
+                subjectDetails.add("SID=" + shipmentId.get(0).getReferenceValue());
+            } else if (requestAmend.getShipmentId() != null){
+                subjectDetails.add("SID=" + requestAmend.getShipmentId());
             }
             List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
             if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
@@ -238,7 +236,8 @@ public class SuccessSubjectGenerator {
         if (notifyParty != null && StringUtils.isNotEmpty(notifyParty.getPartyName())) {
             subjectDetails.add("NP=" + notifyParty.getPartyName());
         }
-        return subjectDetails;
+        String subject = subjectDetails.stream().collect(Collectors.joining(", "));
+        return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
     }
 
     private String getAliasScacOrCompanyId(TransactionParty party) {
@@ -250,5 +249,36 @@ public class SuccessSubjectGenerator {
         return (location.getIdentifierValue() != null
             && location.getIdentifierType() == LocationIdentifierType.UNLOC) ?
             location.getIdentifierValue() : location.getCity();
+    }
+
+    private boolean showDangerousGoodsSubject(Map<String, Object> vars) {
+        Contract contract = (Contract) vars.get("Contract");
+        List<PackageDetails> packageDetails = contract.calcPackageDetails();
+        boolean isShipper = !contract.getBookingStateValue().isCarrierStatus();
+        return isShipper && packageDetails.stream()
+            .map(p -> p.getDangerousGoods())
+            .anyMatch(l -> l != null && !l.isEmpty());
+    }
+
+    private String getForwardersReferenceNumber(Map<String, Object> vars) {
+        String forwardersReferenceNumber = getReferenceValue("FreightForwarderRefNumber", vars);
+        forwardersReferenceNumber = Strings.isNullOrEmpty(forwardersReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
+            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getFreightForwarderRefNumber() : forwardersReferenceNumber;
+        return forwardersReferenceNumber;
+    }
+
+    private String getShipperReferenceNumber(Map<String, Object> vars) {
+        String shipperReferenceNumber = getReferenceValue("ShipperReferenceNumber", vars);
+        shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
+            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
+        return shipperReferenceNumber;
+    }
+
+    private String getReferenceValue(String referenceName, Map<String, Object> vars) {
+        List<TransactionReference> referenceList = (List<TransactionReference>) vars.get(referenceName);
+        if(referenceList!= null && !referenceList.isEmpty()) {
+            return  referenceList.get(0).getReferenceValue();
+        }
+        return null;
     }
 }

@@ -661,6 +661,9 @@ public class OutboundServiceImpl implements OutboundService {
         // Add Shipment ID
         List<TransactionReference> referenceList = contract.calcTransactionReferences();
         String shipmentId = getReferenceValue(referenceList, ReferenceType.ShipmentID);
+        if (shipmentId == null) {
+            shipmentId = contract.getShipmentId();
+        }
         log.debug(String.format("EmailReference : ShipmentId : %s" ,Strings.nullToEmpty(shipmentId)));
 
         // Add ShipperReferenceNumber

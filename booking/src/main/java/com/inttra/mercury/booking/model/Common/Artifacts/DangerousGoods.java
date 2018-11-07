@@ -48,10 +48,8 @@ public class DangerousGoods {
     private String undgNumber;
 
     @Size(max = 5, message = ERROR_999990)
-    @NotNull(message = ERROR_666660)
     private String shipmentFlashpoint;
 
-    @NotNull(message = ERROR_666660)
     private TemperatureType shipmentFlashPointType;
 
     private DangerType packageDangerType;

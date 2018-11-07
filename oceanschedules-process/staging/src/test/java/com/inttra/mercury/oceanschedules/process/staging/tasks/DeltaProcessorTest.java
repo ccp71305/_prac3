@@ -12,6 +12,7 @@ import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
+import org.apache.spark.sql.SaveMode;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
 import org.junit.Before;
@@ -398,7 +399,7 @@ public class DeltaProcessorTest {
      * Test saveToS3 - Passed
      */
     @Test
-    public void validSaveToS3(@Mocked Dataset<Row> deltaDataset, @Mocked File file, @Mocked JavaRDD exportDataset) {
+    public void validSaveToS3(@Mocked Dataset<Row> deltaDataset, @Mocked File file) {
         int partCnt = 10;
         File part = new File("part");
         String tmpDir = "/tmp";
@@ -416,13 +417,10 @@ public class DeltaProcessorTest {
             oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
             result = partCnt;
 
-            deltaDataset.javaRDD();
-            result = exportDataset;
+            deltaDataset.repartition(anyInt);
+            result = deltaDataset;
 
-            exportDataset.repartition(anyInt);
-            result = exportDataset;
-
-            exportDataset.saveAsTextFile(anyString);
+            deltaDataset.write().mode(SaveMode.Overwrite).format("json").save(anyString);
             result = null;
 
             file.listFiles();
