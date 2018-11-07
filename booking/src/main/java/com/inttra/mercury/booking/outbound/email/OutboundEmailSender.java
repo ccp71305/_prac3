@@ -23,18 +23,13 @@ import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.TemplateEmailSender;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.apache.commons.lang3.exception.ExceptionUtils;
-
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j
