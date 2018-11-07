@@ -1,27 +1,20 @@
 package com.inttra.mercury.booking.flow;
 
+import com.google.common.util.concurrent.MoreExecutors;
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
-import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
-import com.inttra.mercury.booking.networkservices.format.FormatService;
-import com.inttra.mercury.booking.networkservices.format.model.Format;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.google.inject.name.Names;
+import com.inttra.mercury.booking.common.event.DummyEventPublisher;
+import com.inttra.mercury.booking.common.event.EventPublisher;
+import com.inttra.mercury.booking.config.OutboundServiceModule;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import org.mockito.Mockito;
+import java.util.Queue;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutorService;
 
 import lombok.AllArgsConstructor;
 
@@ -29,88 +22,24 @@ import lombok.AllArgsConstructor;
 public class FlowTestModule extends AbstractModule {
 
 	private FlowStep<?> step;
-	
-	private FlowDefaults defaults;
 
+	@SuppressWarnings("rawtypes")
 	@Override
-	protected void configure() {
+	public void configure() {
 
 		bind(TransformerService.class).toInstance(step.getTransformerService());
-		
+
 		bind(TemplateEmailSender.class).toInstance(step.getTemplateEmailSender(new EmailTemplatesLoader()));
-		
-		if (defaults != null) {
-			List<Subscription> subscriptions = defaults.getSubscriptions(); 
-			if (subscriptions != null) {
-				Map<Integer, List<Subscription>> byCompanyId = subscriptions
-						.stream()
-						.collect(Collectors.groupingBy(x -> x.getInttraCompanyId()));
-				SubscriptionServiceImpl subscriptionService = Mockito.mock(SubscriptionServiceImpl.class);
-				for (Map.Entry<Integer, List<Subscription>> entry : byCompanyId.entrySet()) {
-					Mockito.when(subscriptionService.getSubscriptions(Mockito.eq(entry.getKey())))
-					.thenReturn(entry.getValue());
-				}
-				bind(SubscriptionServiceImpl.class).toInstance(subscriptionService);
-			}
 
-			List<NetworkParticipant> networkParticipants = defaults.getNetworkParticipants();
-			if (networkParticipants != null) {
-				Map<String, List<NetworkParticipant>> byCompanyId = networkParticipants
-						.stream()
-						.collect(Collectors.groupingBy(x -> x.getInttraCompanyId()));
-				NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-				for (Map.Entry<String, List<NetworkParticipant>> entry : byCompanyId.entrySet()) {
-					Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq(entry.getKey())))
-					.thenReturn(Optional.of(entry.getValue().get(0)));
-				}
-				bind(NetworkParticipantServiceImpl.class).toInstance(networkParticipantService);
-			}
-			
-			List<Format> formats = defaults.getFormats();
-			if (formats != null) {
-				FormatService formatService = Mockito.mock(FormatService.class);
-				for (Format format : formats) {
-					Mockito.when(formatService.findFormat(Mockito.eq(format.getId()))).thenReturn(format);
-				}
-				bind(FormatService.class).toInstance(formatService);
-			}
-			
-			List<IntegrationProfile> integrationProfiles = defaults.getIntegrationProfiles();
-			if (integrationProfiles != null) {
-				IntegrationProfileService integrationProfileService = Mockito.mock(IntegrationProfileService.class);
-				for (IntegrationProfile integrationProfile : integrationProfiles) {
-					Mockito.when(integrationProfileService.getIntegrationProfileById(
-							Mockito.eq(String.valueOf(integrationProfile.getIntegrationProfileId()))))
-					.thenReturn(integrationProfile);
-				}
-				bind(IntegrationProfileService.class).toInstance(integrationProfileService);
-			}
-			
-			List<DefaultConnection> connections = defaults.getConnections();
-			if (connections != null) {
-				ConnectionsService connectionService = Mockito.mock(ConnectionsService.class);
-				for (DefaultConnection connection : connections) {
-					Mockito.when(connectionService.verify(
-							Mockito.eq(String.valueOf(connection.getSourceInttraCompanyId())), 
-							Mockito.eq(connection.getConnectionType()), 
-							Mockito.eq(String.valueOf(connection.getTargetInttraCompanyId()))))
-					.thenReturn(true);
-				}
-				bind(ConnectionsService.class).toInstance(connectionService);
-			}
-			
-			List<CarrierRule> carrierRules = defaults.getCarrierRules();
-			if (carrierRules != null) {
-				ConfigurationService carrierRuleService = Mockito.mock(ConfigurationService.class);
-				Map<String, List<CarrierRule>> byCarrierId = carrierRules.stream().collect(Collectors.groupingBy(x -> x.getCarrierId()));
-				for (Map.Entry<String, List<CarrierRule>> entry : byCarrierId.entrySet()) {
-					Mockito.when(carrierRuleService.getCarrierRules(Mockito.eq(entry.getKey()))).thenReturn(entry.getValue());
-				}
-				bind(ConfigurationService.class).toInstance(carrierRuleService);
-			}
+		ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(60);
 
-		}
-		
+		ExecutorService executorService = MoreExecutors.newDirectExecutorService();
+
+		bind(Queue.class).annotatedWith(Names.named(OutboundServiceModule.NAME)).toInstance(outboundWorkQueue);
+		bind(ExecutorService.class).annotatedWith(Names.named(OutboundServiceModule.NAME)).toInstance(executorService);
+		bind(OutboundService.class).to(OutboundServiceImpl.class);
+		bind(EventPublisher.class).to(DummyEventPublisher.class);
+
+
 	}
-
 }

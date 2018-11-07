@@ -9,12 +9,10 @@ import com.github.jknack.handlebars.Template;
 import com.github.jknack.handlebars.cache.ConcurrentMapTemplateCache;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.Module;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.FixedTimeUTCClockModule;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.AppianWayConfig;
-import com.inttra.mercury.booking.config.BookingApplicationInjector;
-import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
@@ -26,7 +24,6 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.outbound.email.converter.VariablesConverterSupport;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -37,8 +34,6 @@ import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.module.ApplicationConfigurationInjector;
-import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
@@ -93,16 +88,11 @@ public abstract class FlowStep<E extends Contract> {
 		// already exists" error related to some configuration that has already
 		// happened in InttraServer, so clear these since we don't care
 		FlowTest.getServerEnvironment().metrics().removeMatching((a, b) -> true);
-		FlowTest.getServerConfig().getAppianWayConfig().setOutboundEnabled(true);
-		injector = Guice.createInjector(
-				new JerseyClientModule(FlowTest.getServerConfig(), FlowTest.getServerEnvironment()),
-				new FixedTimeUTCClockModule(),
-				new FlowTestModule(this, test.getDefaults()),
-				new ApplicationConfigurationInjector<BookingConfig>(FlowTest.getServerConfig(), BookingConfig.class),
-				new BookingApplicationInjector(FlowTest.getServerConfig(), FlowTest.getServerEnvironment()));
-		injector.getInstance(OutboundServiceImpl.class).setImmediate(true);
+		List<Module> modules = new ArrayList<Module>();
+		modules.addAll(test.getModules());
+		modules.add(new FlowTestModule(this));
+		injector = Guice.createInjector(modules);
 	}
-	
 
 	public static final FlowStep<?> factory(FlowTest test, FlowStepConfig config) {
 		BookingState action = config.getAction();

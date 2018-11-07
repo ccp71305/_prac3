@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import static java.util.stream.Collectors.groupingBy;
-
 import com.amazonaws.util.CollectionUtils;
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
@@ -21,12 +19,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -47,7 +45,6 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
-
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -62,17 +59,13 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
-
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.apache.commons.lang3.StringUtils;
-
-import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import static java.util.stream.Collectors.groupingBy;
 
 @Singleton
 @Slf4j
@@ -91,8 +84,6 @@ public class OutboundServiceImpl implements OutboundService {
     private CustomizationHandler customizationHandler;
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
-    @Setter
-    private boolean immediate = false;
 
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -133,26 +124,21 @@ public class OutboundServiceImpl implements OutboundService {
     @Override
     public void processOutbound(Booking booking, MetaData inMetaData) {
         final MetaData metaData = (inMetaData == null ) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
-        if (immediate) {
-            log.info("Outbound executor: {}", executorService);
-            process(booking, metaData);
-        }
-        else {
-        	executorService.submit(() -> {
-        		try {
-        			log.info("Outbound executor: {}", executorService);
-        			process(booking, metaData);
-        		} catch (Exception ex) {
-        			log.error(ex.getMessage());
-        			BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
-        			Contract inputContract = detail.getPayload();
-        			processInternalError(inputContract,
-        					new InternalException("Error in Outbound Service", ex), null);
-        			eventLogger.logCloseWorkflowEvent(metaData, false);
-        		}
-        	});
-        }
+        executorService.submit(() -> {
+            try {
+                log.info("Outbound executor: {}", executorService);
+                process(booking, metaData);
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+                BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+                Contract inputContract = detail.getPayload();
+                processInternalError(inputContract,
+                        new InternalException("Error in Outbound Service", ex), null);
+                eventLogger.logCloseWorkflowEvent(metaData, false);
+            }
+        });
     }
+
     @Timed
     void process(Booking booking, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
