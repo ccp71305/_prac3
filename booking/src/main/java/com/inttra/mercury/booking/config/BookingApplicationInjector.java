@@ -141,8 +141,8 @@ public class BookingApplicationInjector extends AbstractModule {
         // Manage processor service after outbound service into life cycle in order to be cleaned up first
         SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
         ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
-                .minThreads(3)
-                .maxThreads(3)
+                .minThreads(6)
+                .maxThreads(6)
                 .keepAliveTime(Duration.seconds(0))
                 .workQueue(processorWorkQueue)
                 .shutdownTime(Duration.seconds(30))
