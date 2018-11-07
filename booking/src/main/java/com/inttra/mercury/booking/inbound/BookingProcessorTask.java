@@ -136,10 +136,16 @@ public class BookingProcessorTask {
                     Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
                     if (isStructuralError) {
-                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON), CHARSET_UTF8);
-                        log.debug("ResponseString" + responseString);
                         annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
                         log.debug("Annotations" + annotations);
+
+                        String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
+                        if (canonicalKey == null) {
+                            throw new InternalException("Structural Map failed with no output JSON",
+                                    new StructuralValidationException("Structural Map Failed", annotations, null));
+                        }
+                        responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
+                        log.debug("ResponseString" + responseString);
                     } else {
                         responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
                         log.debug("ResponseString" + responseString);
