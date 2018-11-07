@@ -337,7 +337,7 @@ public class StagedPortPairProcessor {
         Dataset<Row> previousPortPair = getPreviouslyProcessedPortPairs(sparkSession, destinationBucket, carrierDestinationFolder);
 
         // If previous port pairs are found
-        if (previousPortPair != null) {
+        if (previousPortPair != null && previousPortPair.count() > 0)  {
             // Ensure staged port pairs are newer then previous port pairs
             // Prevent carriers from sending old data
             stagedPortPair = removeOldPortPairsFromStaged(sparkSession);
@@ -570,7 +570,12 @@ public class StagedPortPairProcessor {
         }
         stagedPortPairs.persist(STORAGE_LEVEL);
         stagedPortPairs.createOrReplaceTempView(NEW_STAGED_PORT_PAIR_VIEW);
-        log.info(String.format("Port Pair Count %d from staging folder %s", stagedPortPairs.count(), newInboundPortPairFolder));
+        long portPairCount = stagedPortPairs.count();
+        if (portPairCount == 0) {
+            log.warn(String.format("No port-pairs were found from staging folder %s", newInboundPortPairFolder));
+        } else {
+            log.info(String.format("Port Pair Count %d from staging folder %s", portPairCount, newInboundPortPairFolder));
+        }
         return stagedPortPairs;
     }
 
@@ -597,7 +602,12 @@ public class StagedPortPairProcessor {
             }
             previousDataset.persist(STORAGE_LEVEL);
             previousDataset.createOrReplaceTempView(PREVIOUS_PORT_PAIR_VIEW);
-            log.info(String.format("Port pair count from previous files: %s", previousDataset.count()));
+            long previousPortPairCount = previousDataset.count();
+            if (previousPortPairCount == 0) {
+                log.warn(String.format("No port-pairs found from previous files"));
+            } else {
+                log.info(String.format("Port pair count from previous files: %s", previousPortPairCount));
+            }
             return previousDataset;
         }
         return null;
