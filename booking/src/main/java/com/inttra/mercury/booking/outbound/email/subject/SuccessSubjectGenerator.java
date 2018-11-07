@@ -46,7 +46,7 @@ public class SuccessSubjectGenerator {
             subjectDetails.add("Carrier Booking Number " + vars.get("CarrierBookingNumber"));
         }
         if(!Strings.isNullOrEmpty(contract.getInttraReference())) {
-            subjectDetails.add("INTTRA Reference Number " + contract.getInttraReference());
+            subjectDetails.add("Inttra Reference Number " + contract.getInttraReference());
         }
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
