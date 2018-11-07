@@ -12,6 +12,9 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.outbound.services.TransformerService;
+import com.inttra.mercury.email.service.EmailTemplatesLoader;
+import com.inttra.mercury.email.service.TemplateEmailSender;
 
 import java.util.List;
 import java.util.Map;
@@ -25,11 +28,17 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class FlowTestModule extends AbstractModule {
 
+	private FlowStep<?> step;
+	
 	private FlowDefaults defaults;
 
 	@Override
 	protected void configure() {
 
+		bind(TransformerService.class).toInstance(step.getTransformerService());
+		
+		bind(TemplateEmailSender.class).toInstance(step.getTemplateEmailSender(new EmailTemplatesLoader()));
+		
 		if (defaults != null) {
 			List<Subscription> subscriptions = defaults.getSubscriptions(); 
 			if (subscriptions != null) {

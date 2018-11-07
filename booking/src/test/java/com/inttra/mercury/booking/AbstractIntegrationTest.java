@@ -127,11 +127,11 @@ public class AbstractIntegrationTest {
     	}
     }
     
-    protected static BookingConfig getServerConfig() {
+    public static BookingConfig getServerConfig() {
     	return serverConfig;
     }
     
-    protected static Environment getServerEnvironment() {
+    public static Environment getServerEnvironment() {
     	return bookingServer.getEnvironment();
     }
 }

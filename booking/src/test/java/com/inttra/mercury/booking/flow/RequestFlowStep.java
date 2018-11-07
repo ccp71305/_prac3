@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
 
 import java.util.List;
 
@@ -49,7 +50,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 
 	@Override
 	public BookingResult sendMessage(InttraPrincipal actor, BookingRequestContract message) {
-		return test.getBookingService().request(actor, message, config.getChannel(), config.getMetaData());
+		return injector.getInstance(BookingService.class).request(actor, message, config.getChannel(), config.getMetaData());
 	}
 	
 	@Override
@@ -58,7 +59,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		Assert.assertNotNull(test.getInttraReferenceNumber());
 		Assert.assertEquals(test.getInttraReferenceNumber(), result.getBooking().getInttraReferenceNumber());
 
-		BookingLocator bookingLocator = test.getBookingLocator();
+		BookingLocator bookingLocator = injector.getInstance(BookingLocator.class);
 		Booking booking = bookingLocator.findByBookingId(result.getBooking().getBookingId());
 
 		Assert.assertNotNull(booking);
@@ -81,7 +82,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		Assert.assertNotNull(booking.calcCreatedByFullName());
 		Assert.assertEquals(booking.calcCreatedByFullName(), actor.calcFullName());
 
-		BookingDetailDao bookingDetailDao = test.getBookingDetailDao();
+		BookingDetailDao bookingDetailDao = injector.getInstance(BookingDetailDao.class);
 		List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
 
 		Assert.assertNotNull(details);

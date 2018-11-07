@@ -20,7 +20,7 @@ public class EmailTemplatesLoader {
 
     private Map<String, HandlebarsEmailTemplate> templates = new HashMap<>();
 
-    public EmailTemplatesLoader() throws Exception {
+    public EmailTemplatesLoader() {
         loadEmailTemplates("ExampleTemplate.json");
         loadEmailTemplates("RequestAmendTemplate.json");
         loadEmailTemplates("PendingConfirmTemplate.json");

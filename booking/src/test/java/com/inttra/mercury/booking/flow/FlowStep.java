@@ -7,18 +7,26 @@ import com.github.jknack.handlebars.EscapingStrategy;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Template;
 import com.github.jknack.handlebars.cache.ConcurrentMapTemplateCache;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.FixedTimeUTCClockModule;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingApplicationInjector;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.outbound.email.converter.VariablesConverterSupport;
+import com.inttra.mercury.booking.outbound.services.OutboundService;
+import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -29,7 +37,8 @@ import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.module.ApplicationConfigurationInjector;
+import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
@@ -72,10 +81,28 @@ public abstract class FlowStep<E extends Contract> {
 	
 	protected Map<String, EmailContent> emailOutputs = new HashMap<>();
 	
+	protected Injector injector;
+	
 	public FlowStep(FlowTest test, FlowStepConfig config) {
 		this.test = test;
 		this.config = config;
 	}
+
+	public void configureInjector() {
+		// initialization of the jersey client silently fails with a "metric
+		// already exists" error related to some configuration that has already
+		// happened in InttraServer, so clear these since we don't care
+		FlowTest.getServerEnvironment().metrics().removeMatching((a, b) -> true);
+		FlowTest.getServerConfig().getAppianWayConfig().setOutboundEnabled(true);
+		injector = Guice.createInjector(
+				new JerseyClientModule(FlowTest.getServerConfig(), FlowTest.getServerEnvironment()),
+				new FixedTimeUTCClockModule(),
+				new FlowTestModule(this, test.getDefaults()),
+				new ApplicationConfigurationInjector<BookingConfig>(FlowTest.getServerConfig(), BookingConfig.class),
+				new BookingApplicationInjector(FlowTest.getServerConfig(), FlowTest.getServerEnvironment()));
+		injector.getInstance(OutboundServiceImpl.class).setImmediate(true);
+	}
+	
 
 	public static final FlowStep<?> factory(FlowTest test, FlowStepConfig config) {
 		BookingState action = config.getAction();
@@ -152,6 +179,7 @@ public abstract class FlowStep<E extends Contract> {
 	}
 	
 	public final void doStep() throws Exception {
+		configureInjector();
 		LoadMessageResult<E> loadMessageResult = loadMessage(config.getResource(), getMessageClass());
 		E message = loadMessageResult.getMessage();
 		applyDefaults(message);
@@ -172,13 +200,13 @@ public abstract class FlowStep<E extends Contract> {
 			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(loadMessageResult.getStructuralErrors()));
 			verifyErrors(loadMessageResult.getStructuralErrors());
 			verifyMessageRejected(actor, message);
-			test.getOutboundService().processBusinessErrors(message, null, loadMessageResult.getStructuralErrors(), config.getMetaData());
+			injector.getInstance(OutboundService.class).processBusinessErrors(message, null, loadMessageResult.getStructuralErrors(), config.getMetaData());
 		}
 		catch (BookingValidationException e) {
 			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e.getErrors()));
 			verifyErrors(e.getErrors());
 			verifyMessageRejected(actor, message);
-			test.getOutboundService().processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), config.getMetaData());
+			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), config.getMetaData());
 		}
 		verifyEmail(message);
 		verifyEdi(message);
@@ -207,7 +235,7 @@ public abstract class FlowStep<E extends Contract> {
 		return new TransformerServiceImpl();
 	}
 	
-	public TemplateEmailSender getTemplateEmailSender(EmailTemplatesLoader emailTemplatesLoader) {
+	public HandlebarsTemplateEmailSender getTemplateEmailSender(EmailTemplatesLoader emailTemplatesLoader) {
 		return new TemplateEmailSenderImpl(emailTemplatesLoader);
 	}
 
@@ -226,7 +254,7 @@ public abstract class FlowStep<E extends Contract> {
 		
 		@Override
 		public void sendToSqs(MetaData metaData, String sqsUrl, Action action) {
-			IntegrationProfileFormat format = test.getIntegrationProfileFormatService().getIntegrationProfileFormat(action.getRefId());
+			IntegrationProfileFormat format = injector.getInstance(IntegrationProfileFormatService.class).getIntegrationProfileFormat(action.getRefId());
 			Map<String, String> supplement = format.getIntegrationProfileFormatAttributes()
 					.stream()
 					.collect(Collectors.toMap(x -> x.getCode(), x -> x.getValue()));
@@ -330,7 +358,7 @@ public abstract class FlowStep<E extends Contract> {
 	}
 
 	Map<String, Object> getTemplateContext() {
-		Clock clock = test.getClock();
+		Clock clock = injector.getInstance(Clock.class);
 		return CollectionSupport.map(
 				"inttraReferenceNumber", test.getInttraReferenceNumber(),
 				"shipmentId", getShipmentId(),
