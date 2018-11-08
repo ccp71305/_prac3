@@ -453,9 +453,10 @@ public class AuthResource {
     private Token generateTokenForUser(User inttraUser, String grantType) {
         String scope = Joiner.on(" ").join(inttraUser.getRoles()) + " " + Joiner.on(" ").join(inttraUser.getEntitlements());
 
-        if (grantType.equals(AUTHORIZATION_CODE)) {
+        //TODO: need to validate scope of the authorization_code grant when it comes to access.
+/*        if (grantType.equals(AUTHORIZATION_CODE)) {
             scope = "Network";
-        }
+        }*/
 
         Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser), scope);
 
