@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
 import org.codehaus.jackson.JsonNode;
 import org.codehaus.jackson.map.ObjectMapper;
+import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -500,7 +501,7 @@ public class BookingProcessorTaskTest {
     	Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
-    @Test
+    @Test(enabled = false)
     public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
