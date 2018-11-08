@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
+import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -21,6 +22,8 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
+import org.codehaus.jackson.JsonNode;
+import org.codehaus.jackson.map.ObjectMapper;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
@@ -333,7 +336,7 @@ public class BookingProcessorTaskTest {
     }
 
     @Test
-    public void testInvalidMessaget() {
+    public void testInvalidMessage() {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
@@ -351,6 +354,55 @@ public class BookingProcessorTaskTest {
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn("Not a valid Json");
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         
+        //Internal error no outbound service calls.
+        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+
+        try {
+            f.get();
+            verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            fail();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void testInvalidMessage_NoFile() throws IOException {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder()
+                .bucket("bucket")
+                .fileName("filename")
+                .exitStatus(MetaData.EXIT_STATUS_FAILURE)
+                .projections(projections).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String jsonString = "{\"error1\":\"blahblahblah\",\"error2\":\"mehmehmeh\"}";
+
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode errors = mapper.readTree(jsonString);
+        
+        Map<String, JsonNode> annotations = new HashMap<>();
+        annotations.put("Annotations", errors);
+        
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        System.out.println(mapper.writeValueAsString(annotations));
+        
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(mapper.writeValueAsString(annotations));
+        
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+
         //Internal error no outbound service calls.
         Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
 

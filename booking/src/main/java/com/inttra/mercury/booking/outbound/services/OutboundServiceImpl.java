@@ -554,7 +554,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
+            tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
     }

@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Contract;
 import lombok.Getter;
 import org.apache.commons.lang.exception.ExceptionUtils;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 
 /**
@@ -50,7 +51,22 @@ public class InternalException extends RuntimeException {
         public void serialize(InternalException value, JsonGenerator gen, SerializerProvider provider) throws IOException {
             gen.writeStartObject();
             gen.writeStringField("message", value.getMessage());
-            gen.writeStringField("exception", ExceptionUtils.getFullStackTrace(value.getException()));
+            if (value.getException() != null) {
+                if (value.getException() instanceof StructuralValidationException) {
+                    MultivaluedHashMap<String, String> errors = ((StructuralValidationException)value.getException()).parseErrors();
+                    gen.writeObjectFieldStart("structural-errors");
+                    for (String key : errors.keySet()) {
+                        gen.writeArrayFieldStart(key);
+                        gen.writeString(String.join(",", errors.get(key)));
+                        gen.writeEndArray();
+                    }
+                    gen.writeEndObject();
+                } else {
+                    gen.writeStringField("exception-message", value.getException().getMessage());
+                    gen.writeStringField("exception", ExceptionUtils.getFullStackTrace(value.getException()));
+
+                }
+            }
             gen.writeEndObject();
         }
     }
