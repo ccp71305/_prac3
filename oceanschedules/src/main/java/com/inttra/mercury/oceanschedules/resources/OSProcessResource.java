@@ -40,44 +40,55 @@ public class OSProcessResource {
     /**
      * Start OS Staging Process for one or more carriers (SCAC Codes)
      * <p>
+     * <li>- When no query parameters are provided, then start OS Staging Process for all carriers</li>
+     * <li>- When 'scacs; query parameter is provided, then start OS Staging Process for list of carriers</li>
+     * <li>'scacs; query parameter should be a comma separated list of SCAC Codes</li>
+     * <p>
+     * Will return a 200 response with a list of maps.
+     * Each map will have a SCAC code, the status of submitted SNS message and the time it was submitted
+     * <p>
+     * If unknown query parameter is entered, a 400 response code is returned
      *
      * @param sc
      * @param uriInfo
-     * @authorization required
-     * @scope OCEANSCHEDULE_ADMIN_USER
-     * @scope NETWORK_ADMIN
-     * @implicitParam scacs|String|query|false|||||false|one or more carrier SCAC code
-     * @responseMessage 200 Successful response returning a list of maps, detailing results of SNS submission
-     * @responseType java.util.List<java.util.Map>
+     * @return List<Map> - List of SCAC codes showing the status of submitted SNS message and the time it was submitted
      */
     @POST
     @Path("/staging/start")
     @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
     public Response startStaging(@Context SecurityContext sc, @Context UriInfo uriInfo) {
-        List<String> scacs = new ArrayList<>();
-        if (uriInfo != null && uriInfo.getQueryParameters().containsKey("scacs")) {
-            String scacCodes = uriInfo.getQueryParameters().getFirst("scacs");
-            if (!Strings.isNullOrEmpty(scacCodes)) {
-                scacs = Arrays.asList(scacCodes.split(","));
-            }
+        List<Map> result;
+        Response.StatusType returnStatus;
+        List<String> scacs = getScacCodes(uriInfo);
+        if (scacs == null) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide 'scacs' query parameter"));
+        } else {
+            returnStatus = Response.Status.OK;
+            result = osProcessService.startStaging(scacs);
         }
-        List<Map> result = osProcessService.startStaging(scacs);
-        return Response.status(Response.Status.OK).entity(result).build();
+        return Response.status(returnStatus).entity(result).build();
     }
 
-    //TODO: Delete from DLQ is matching scac is found
     /**
      * Start OS Loader Process for one or more carriers (SCAC Codes)
+     * Request can accept either a single Metadata object in the body of the request OR
+     * 'scacs' query parameter (comma separated list of values)
+     * <p>
+     * <li>- When 'scacs; query parameter is provided, then start OS Loader Process for list of carriers</li>
+     * <li>'scacs; query parameter should be a comma separated list of SCAC Codes</li>
+     * <li>- When Metadata object is provided, then start OS Loader Process for the carrier in the Metadata objects</li>
+     * <p>
+     * Will return a 200 response with a list of maps.
+     * Each map will have a SCAC code, the status of submitted SNS message and the time it was submitted
+     * <p>
+     * If unknown query parameter is entered, a 400 response code is returned
+     * If both Metadata object and 'scacs' query parameter are provided, a 400 response code is returned
+     *
      * @param sc
      * @param uriInfo
-     * @authorization required
-     * @scope OCEANSCHEDULE_ADMIN_USER
-     * @scope NETWORK_ADMIN
-     * @implicitParam scacs|String|query|false|||||false|one or more carrier SCAC code
-     * @body
-     * @responseMessage 200 Successful response returning a list of maps, detailing results of SNS submission
-     * @responseType java.util.List<java.util.Map>
+     * @return List<Map> - List of SCAC codes showing the status of submitted SNS message and the time it was submitted
      */
     @POST
     @Path("/loader/start")
@@ -87,25 +98,19 @@ public class OSProcessResource {
     public Response startLoader(@Context SecurityContext sc, @Context UriInfo uriInfo, MetaData metaData) {
         List<Map> result;
         Response.StatusType returnStatus;
-        List<String> scacs = new ArrayList<>();
-        if (uriInfo != null && uriInfo.getQueryParameters().containsKey("scacs")) {
-            String scacCodes = uriInfo.getQueryParameters().getFirst("scacs");
-            if (!Strings.isNullOrEmpty(scacCodes)) {
-                scacs = Arrays.asList(scacCodes.split(","));
-            }
-        }
-
-        if (metaData == null) {
-            if (scacs.isEmpty()) {
-                returnStatus = Response.Status.BAD_REQUEST;
-                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or comma separated list of SCAC code(s) as query parameter"));
-            } else {
-                returnStatus = Response.Status.OK;
-                result = osProcessService.startLoader(scacs);
-            }
+        List<String> scacs = getScacCodes(uriInfo);
+        if (scacs == null) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide 'scacs' query parameter"));
+        } else if (metaData == null && scacs.size() == 0) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
+        } else if (metaData == null) {
+            returnStatus = Response.Status.OK;
+            result = osProcessService.startLoader(scacs);
         } else if (scacs.size() > 0) {
             returnStatus = Response.Status.BAD_REQUEST;
-            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide Metadata object or SCAC code, not both"));
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
         } else {
             returnStatus = Response.Status.OK;
             result = osProcessService.startLoader(metaData);
@@ -113,26 +118,46 @@ public class OSProcessResource {
         return Response.status(returnStatus).entity(result).build();
     }
 
-    //TODO: Delete from DLQ is matching scac is found
+    /**
+     * Start OS Outbound Process for one or more carriers (SCAC Codes)
+     * Request can accept either a single Metadata object in the body of the request OR
+     * 'scacs' query parameter (comma separated list of values)
+     * <p>
+     * <li>- When 'scacs; query parameter is provided, then start OS Outbound Process for list of carriers</li>
+     * <li>'scacs; query parameter should be a comma separated list of SCAC Codes</li>
+     * <li>- When Metadata object is provided, then start OS Outbound Process for the carrier in the Metadata objects</li>
+     * <p>
+     * Will return a 200 response with a list of maps.
+     * Each map will have a SCAC code, the status of submitted SNS message and the time it was submitted
+     * <p>
+     * If unknown query parameter is entered, a 400 response code is returned
+     * If both Metadata object and 'scacs' query parameter are provided, a 400 response code is returned
+     *
+     * @param sc
+     * @param uriInfo
+     * @return List<Map> - List of SCAC codes showing the status of submitted SNS message and the time it was submitted
+     */
     @POST
     @Path("/outbound/start")
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
     @Timed
-    public Response startOutbound(@Context SecurityContext sc, MetaData metaData, @QueryParam("scac") String scac) {
+    public Response startOutbound(@Context SecurityContext sc, @Context UriInfo uriInfo, MetaData metaData) {
         List<Map> result;
         Response.StatusType returnStatus;
-        if (metaData == null) {
-            if (Strings.isNullOrEmpty(scac)) {
-                returnStatus = Response.Status.BAD_REQUEST;
-                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object or SCAC code"));
-            } else {
-                returnStatus = Response.Status.OK;
-                result = osProcessService.startOutbound(scac);
-            }
-        } else if (scac != null && scac.trim().length() > 0 ) {
+        List<String> scacs = getScacCodes(uriInfo);
+        if (scacs == null) {
             returnStatus = Response.Status.BAD_REQUEST;
-            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide Metadata object or SCAC code, not both"));
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide 'scacs' query parameter"));
+        } else if (metaData == null && scacs.size() == 0) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
+        } else if (metaData == null) {
+            returnStatus = Response.Status.OK;
+            result = osProcessService.startOutbound(scacs);
+        } else if (scacs.size() > 0) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
         } else {
             returnStatus = Response.Status.OK;
             result = osProcessService.startOutbound(metaData);
@@ -152,4 +177,22 @@ public class OSProcessResource {
         List<Map> result = osProcessService.purgeData(scac);
         return Response.status(Response.Status.OK).entity(result).build();
     }
+
+    private List<String> getScacCodes(UriInfo uriInfo) {
+        if (uriInfo == null ||
+                uriInfo.getQueryParameters() == null ||
+                uriInfo.getQueryParameters().isEmpty()) {
+            return new ArrayList<>();
+        }
+        if (!uriInfo.getQueryParameters().containsKey("scacs")) {
+            return null;
+        }
+        String scacCodes = uriInfo.getQueryParameters().getFirst("scacs");
+        if (Strings.isNullOrEmpty(scacCodes)) {
+            return new ArrayList<>();
+        }
+        return Arrays.asList(scacCodes.split(","));
+    }
+
+
 }

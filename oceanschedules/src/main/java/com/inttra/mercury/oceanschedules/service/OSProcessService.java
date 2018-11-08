@@ -9,12 +9,16 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.domain.OSProcessStatus;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -26,6 +30,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class OSProcessService {
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC);
     private static final String SUCCESS = "Successfully submitted message to SNS";
     private static final String FAILURE = "Failed submission to SNS";
     private static final String INVALID_SCAC_FAILURE = "SCAC code is invalid";
@@ -35,7 +40,6 @@ public class OSProcessService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-
     private final CarrierService carrierService;
     private final SNSClient snsClient;
     private final OceanSchedulesConfig oceanSchedulesConfig;
@@ -73,12 +77,11 @@ public class OSProcessService {
     /**
      * Start loader process for the given SCAC Code
      * Sends new MetaData message to Loader SNS
-     * @param scacCode - SCAC codes to be processed
+     * @param scacCodes - One or more scac codes to be processed
      * @return List of maps containing the result of each SNS submission
      */
-    public List<Map> startLoader(String scacCode) {
+    public List<Map> startLoader(List<String> scacCodes) {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesLoaderArn();
-        List<String> scacCodes = ImmutableList.of(scacCode);
         return startProcessByScac(scacCodes, snsTopic);
     }
 
@@ -96,12 +99,11 @@ public class OSProcessService {
     /**
      * Start outbound process for the given metadata message
      * Sends new MetaData message to Outbound SNS
-     * @param scacCode - SCAC codes to be processed
+     * @param scacCodes - One or more scac codes to be processed
      * @return List of maps containing the result of each SNS submission
      */
-    public List<Map> startOutbound(String scacCode) {
+    public List<Map> startOutbound(List<String> scacCodes) {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesOutboundArn();
-        List<String> scacCodes = ImmutableList.of(scacCode);
         return startProcessByScac(scacCodes, snsTopic);
     }
 
@@ -114,14 +116,14 @@ public class OSProcessService {
                         if (entry.getValue()) {
                             sendSnsMessageByScac(scac, snsTopic);
                             log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
-                            return ImmutableMap.of(scac, SUCCESS);
+                            return ImmutableMap.of(scac, createNewProcessStatus(SUCCESS));
                         } else {
                             log.error("Provided SCAC code is invalid {}", scac);
-                            return ImmutableMap.of(scac, INVALID_SCAC_FAILURE);
+                            return ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE));
                         }
                     } catch (Exception ex) {
                         log.error("Error while submitting staging message to SNS for carrier {}", scac, ex);
-                        return ImmutableMap.of(scac, FAILURE);
+                        return ImmutableMap.of(scac, createNewProcessStatus(FAILURE));
                     }
                 })
                 .collect(Collectors.toList());
@@ -133,18 +135,18 @@ public class OSProcessService {
         String scac = getScacFromMetaData(metaData);
         if (Strings.isNullOrEmpty(scac)) {
             log.error("SCAC code is null within MetaData {}", metaData);
-            result.add( ImmutableMap.of(EMPTY_SCAC, EMPTY_SCAC_FAILURE));
+            result.add( ImmutableMap.of(EMPTY_SCAC, createNewProcessStatus(EMPTY_SCAC_FAILURE)));
         } else if (!scacCodeIsValid(scac, ediDataScacCodes)) {
             log.error("SCAC code is invalid within MetaData {}", metaData);
-            result.add( ImmutableMap.of(scac, INVALID_SCAC_FAILURE));
+            result.add( ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE)));
         } else {
             try {
                 sendSnsMessageByMetaData(metaData, snsTopic);
                 log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
-                result.add( ImmutableMap.of(scac, SUCCESS));
+                result.add( ImmutableMap.of(scac, createNewProcessStatus(SUCCESS)));
             } catch (Exception ex) {
                 log.error("Error while submitting loader message to SNS for carrier {}", scac, ex);
-                result.add( ImmutableMap.of(scac, FAILURE));
+                result.add( ImmutableMap.of(scac, createNewProcessStatus(FAILURE)));
             }
         }
         return result;
@@ -229,5 +231,9 @@ public class OSProcessService {
         result.putAll(carrierService.purgeS3Data(scac));
         result.putAll(carrierService.purgeElasticSearchData(scac));
         return ImmutableList.of(result);
+    }
+
+    private OSProcessStatus createNewProcessStatus(String message) {
+        return new OSProcessStatus(message, ZonedDateTime.now(ZoneId.of("UTC")).format(DATE_TIME_FORMATTER));
     }
 }
