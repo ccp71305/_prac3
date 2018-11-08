@@ -65,14 +65,18 @@ securityResources:
 s3Config:
   oceanSchedulesBucket: inttra2-qa-osng-workspace
   oceanSchedulesPaths:
-  - os/staging/
-  - os/staging/temp/
-  - os/current/
+    - os/staging/
+    - os/staging/temp/
+    - os/current/
 
 snsConfig:
   oceanSchedulesLoaderArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_start_osng_loader
   oceanSchedulesOutboundArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_start_osng_outbound
   oceanSchedulesStagingArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_start_osng_staging
+
+elasticSearchConfig:
+  endpointUrl: https://search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
+  oceanschedulesIndex: oceanschedulesdata
 
 serviceDiscovery:
   inttraResources:
