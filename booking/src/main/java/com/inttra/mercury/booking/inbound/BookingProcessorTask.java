@@ -336,7 +336,6 @@ public class BookingProcessorTask {
         principal.setCompanyId(Integer.parseInt(party.getPartyId()));
         principal.setCompanyName(party.getPartyName());
         final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
-
     }
 
     protected <T> T convertFromJson(String json, Class<T> type) {
