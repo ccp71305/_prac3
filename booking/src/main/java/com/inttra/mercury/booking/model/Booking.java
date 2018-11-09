@@ -728,9 +728,12 @@ public class Booking {
 		.map(Party::getPartyId)
 		.filter(x -> x != null)
 		.collect(Collectors.toSet());
-
 		
 		allCompaniesAccess.add(calcCarrier().getPartyId());
+
+		//Allow Inttra Employees to view Bookings. 
+		allCompaniesAccess.add("1000");
+
 		return allCompaniesAccess;
 	}
 
