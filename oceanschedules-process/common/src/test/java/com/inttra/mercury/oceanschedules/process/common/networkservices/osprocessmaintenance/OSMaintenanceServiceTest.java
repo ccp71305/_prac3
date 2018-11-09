@@ -149,8 +149,10 @@ public class OSMaintenanceServiceTest {
     }
 
     private List<Map> createResponse(String scac, String status) {
-        OSProcessStatus osProcessStatus = new OSProcessStatus(status, ZonedDateTime.now(ZoneId.of("UTC")).toString());
-        Map<String, OSProcessStatus> submitResult = new HashMap<>();
+        Map<String, String> osProcessStatus = new HashMap<>();
+        osProcessStatus.put("status", status);
+        osProcessStatus.put("submissionTimestamp", ZonedDateTime.now(ZoneId.of("UTC")).toString());
+        Map<String, Map> submitResult = new HashMap<>();
         submitResult.put(scac, osProcessStatus);
         return Arrays.asList(submitResult);
     }

@@ -54,11 +54,12 @@ public class OSMaintenanceService {
     private void validateOsProcessResult(List<Map> results, String message) {
         log.debug("Submission result = {}", results);
         if (results != null && !results.isEmpty()) {
-            Map<String, OSProcessStatus> resultMap = (Map<String, OSProcessStatus>)results.get(0);
+            Map<String, Map> resultMap = (Map<String, Map>)results.get(0);
             Map.Entry resultEntry = resultMap.entrySet().stream().findFirst().orElse(null);
             if (resultEntry != null) {
-                OSProcessStatus submissionResult = (OSProcessStatus) resultEntry.getValue();
-                if (OS_PROCESS_API_SUCCESS.equalsIgnoreCase(submissionResult.getStatus())) {
+                Map<String, String> submissionResult = (Map<String, String>) resultEntry.getValue();
+                if (submissionResult != null
+                        && OS_PROCESS_API_SUCCESS.equalsIgnoreCase(submissionResult.getOrDefault("status", null))) {
                     return;
                 }
             }
