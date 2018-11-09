@@ -99,21 +99,31 @@ public class OSProcessResource {
         List<Map> result;
         Response.StatusType returnStatus;
         List<String> scacs = getScacCodes(uriInfo);
+
+        // scacs == null: ERROR - User sent query parameter which was not 'scacs'
+        // metadata == null & scacs == 0:  ERROR - User sent no data
+        // metadata == null & scacs > 0: Valid - User sent one or more scac codes
+        // metadata != null & scacs > 0: ERROR - User sent both scacs and metadata
+        // metadata != null & scacs == 0: Valid - User sent metadata
         if (scacs == null) {
             returnStatus = Response.Status.BAD_REQUEST;
             result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide 'scacs' query parameter"));
-        } else if (metaData == null && scacs.size() == 0) {
-            returnStatus = Response.Status.BAD_REQUEST;
-            result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
         } else if (metaData == null) {
-            returnStatus = Response.Status.OK;
-            result = osProcessService.startLoader(scacs);
-        } else if (scacs.size() > 0) {
-            returnStatus = Response.Status.BAD_REQUEST;
-            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
+            if (scacs.size() == 0) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startLoader(scacs);
+            }
         } else {
-            returnStatus = Response.Status.OK;
-            result = osProcessService.startLoader(metaData);
+            if (scacs.size() > 0) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startLoader(metaData);
+            }
         }
         return Response.status(returnStatus).entity(result).build();
     }
@@ -146,21 +156,30 @@ public class OSProcessResource {
         List<Map> result;
         Response.StatusType returnStatus;
         List<String> scacs = getScacCodes(uriInfo);
+        // scacs == null: ERROR - User sent query parameter which was not 'scacs'
+        // metadata == null & scacs == 0:  ERROR - User sent no data
+        // metadata == null & scacs > 0: Valid - User sent one or more scac codes
+        // metadata != null & scacs > 0: ERROR - User sent both scacs and metadata
+        // metadata != null & scacs == 0: Valid - User sent metadata
         if (scacs == null) {
             returnStatus = Response.Status.BAD_REQUEST;
             result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide 'scacs' query parameter"));
-        } else if (metaData == null && scacs.size() == 0) {
-            returnStatus = Response.Status.BAD_REQUEST;
-            result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
         } else if (metaData == null) {
-            returnStatus = Response.Status.OK;
-            result = osProcessService.startOutbound(scacs);
-        } else if (scacs.size() > 0) {
-            returnStatus = Response.Status.BAD_REQUEST;
-            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
+            if (scacs.size() == 0) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startOutbound(scacs);
+            }
         } else {
-            returnStatus = Response.Status.OK;
-            result = osProcessService.startOutbound(metaData);
+            if (scacs.size() > 0) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startOutbound(metaData);
+            }
         }
         return Response.status(returnStatus).entity(result).build();
     }
@@ -193,6 +212,6 @@ public class OSProcessResource {
         }
         return Arrays.asList(scacCodes.split(","));
     }
-
+    
 
 }
