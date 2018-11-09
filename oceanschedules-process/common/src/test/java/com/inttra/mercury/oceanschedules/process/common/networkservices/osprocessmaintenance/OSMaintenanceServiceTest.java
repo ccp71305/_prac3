@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.osproce
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.model.OSProcessStatus;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
