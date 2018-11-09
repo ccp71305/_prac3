@@ -78,9 +78,8 @@ public class EquipmentValidations {
 
         for (int i = 0; i < equipmentList.size(); i++) {
             Equipment equipment = equipmentList.get(i);
-
+            String equipmentSizeCode = getEquipmentSizeCodeValue(equipment);
             if (equipment != null) {
-                String equipmentSizeCode = getEquipmentSizeCodeValue(equipment);
                 Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentSizeCode);
                 if (!containerType.isPresent()) {
                     errors.add(ValidationError.builder(messages, ERROR_215171)
@@ -154,7 +153,7 @@ public class EquipmentValidations {
                     // Haulage Date Validations
                     errors.addAll(haulagePoint.checkHaulageDate(validHaulageDateSet,
                             haulagePoint,
-                            equipment.getEquipmentSizeCode().getSizeCodeValue(),
+                            equipmentSizeCode,
                             equipment.getIdentifierValue(),
                             i,
                             validationHelper));
