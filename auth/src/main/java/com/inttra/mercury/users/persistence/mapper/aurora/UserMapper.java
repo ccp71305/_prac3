@@ -27,6 +27,9 @@ public interface UserMapper {
     @Select(SELECT_USER + "where u.login = #{loginName} and userStatus <> 'DELETED'")
     User getUserByLogin(String loginName);
 
+    @Select(SELECT_USER + "where u.login = #{loginName}")
+    User validateUserLoginName(String loginName);
+
     @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
             "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage " +
             "FROM `User` u JOIN NetworkParticipant np on np.id = u.networkParticipantId and np.status = 'Active' " +
