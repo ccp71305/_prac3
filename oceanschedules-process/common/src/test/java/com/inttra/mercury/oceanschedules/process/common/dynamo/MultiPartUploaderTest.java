@@ -10,13 +10,16 @@ import com.amazonaws.services.s3.model.InitiateMultipartUploadResult;
 import com.amazonaws.services.s3.model.PartETag;
 import com.amazonaws.services.s3.model.UploadPartRequest;
 import com.amazonaws.services.s3.model.UploadPartResult;
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.RecoverableException;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
 import com.inttra.mercury.oceanschedules.process.common.s3.MultiPartUploader;
 import mockit.Deencapsulation;
 import mockit.MockUp;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -31,6 +34,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+@RunWith(JMockit.class)
 public class MultiPartUploaderTest {
     @Mock
     AmazonS3 s3Client;
@@ -70,7 +74,7 @@ public class MultiPartUploaderTest {
     /**
      * Test failure with initializeRequest method
      */
-    @Test(expected = UnrecoverableAWSException.class)
+    @Test(expected = RecoverableException.class)
     public void failedInitializeRequest() {
         when(s3Client.initiateMultipartUpload(any(InitiateMultipartUploadRequest.class)))
                 .thenThrow(new AmazonServiceException(errorMessage));
@@ -189,7 +193,7 @@ public class MultiPartUploaderTest {
     /**
      * Test failed uploadContent - S3 exception
      */
-    @Test(expected = UnrecoverableAWSException.class)
+    @Test(expected = RecoverableException.class)
     public void s3exceptionForUploadContent(@Mocked InitiateMultipartUploadResult result)  {
 
         AmazonS3 s3 = new MockUp<AmazonS3>() {
@@ -285,7 +289,7 @@ public class MultiPartUploaderTest {
     /**
      * Test failed completeUpload - S3 exception
      */
-    @Test(expected = UnrecoverableAWSException.class)
+    @Test(expected = RecoverableException.class)
     public void s3exceptionForCompleteUpload(@Mocked PartETag partETag)  {
 
         InitiateMultipartUploadResult initResult = new MockUp<InitiateMultipartUploadResult>() {
@@ -369,7 +373,7 @@ public class MultiPartUploaderTest {
     /**
      * Test failed abortUpload - S3 exception
      */
-    @Test(expected = UnrecoverableAWSException.class)
+    @Test(expected = RecoverableException.class)
     public void s3exceptionForAbortUpload()  {
 
         InitiateMultipartUploadResult initResult = new MockUp<InitiateMultipartUploadResult>() {
