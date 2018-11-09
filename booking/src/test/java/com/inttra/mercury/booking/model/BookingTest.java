@@ -1312,7 +1312,7 @@ public class BookingTest {
     	
     	Assert.assertNotNull(companyIds);
     	// +1 for Inttra
-    	Assert.assertEquals(companyIds.size(), 1000);
+    	Assert.assertEquals(companyIds.size(), 4);
     	Assert.assertTrue(companyIds.contains("B"));
     	Assert.assertTrue(companyIds.contains("S"));
     	Assert.assertTrue(companyIds.contains("C3"));
