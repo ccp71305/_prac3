@@ -4,13 +4,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.model.OSProcessStatus;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -55,11 +54,11 @@ public class OSMaintenanceService {
     private void validateOsProcessResult(List<Map> results, String message) {
         log.debug("Submission result = {}", results);
         if (results != null && !results.isEmpty()) {
-            Map<String, String> resultMap = results.get(0);
+            Map<String, OSProcessStatus> resultMap = (Map<String, OSProcessStatus>)results.get(0);
             Map.Entry resultEntry = resultMap.entrySet().stream().findFirst().orElse(null);
             if (resultEntry != null) {
-                String submissionResult = (String) resultEntry.getValue();
-                if (OS_PROCESS_API_SUCCESS.equalsIgnoreCase(submissionResult)) {
+                OSProcessStatus submissionResult = (OSProcessStatus) resultEntry.getValue();
+                if (OS_PROCESS_API_SUCCESS.equalsIgnoreCase(submissionResult.getStatus())) {
                     return;
                 }
             }
