@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.SNSConfig;
+import com.inttra.mercury.oceanschedules.domain.OSProcessStatus;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import mockit.Deencapsulation;
@@ -87,9 +88,11 @@ public class OSProcessServiceTest {
      */
     @Test
     public void testValidStartStaging() {
+        String expectedResult = "Successfully submitted message to SNS";
         List<Map> result = osProcessService.startStaging(new ArrayList<>(scacsSet1));
         assertEquals(2, result.size());
-        assertEquals("Successfully submitted message to SNS", result.get(0).values().stream().findFirst().get());
+        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        assertEquals(expectedResult, status.getStatus());
     }
 
     /**
@@ -97,6 +100,7 @@ public class OSProcessServiceTest {
      */
     @Test
     public void testFailedStartStaging() {
+        String expectedResult = "Failed submission to SNS";
         new MockUp<SNSClient>() {
             @Mock
             void sendMessage(String target, String content) {
@@ -105,7 +109,8 @@ public class OSProcessServiceTest {
         };
         List<Map> result = osProcessService.startStaging(new ArrayList<>(scacsSet1));
         assertEquals(2, result.size());
-        assertEquals("Failed submission to SNS", result.get(0).values().stream().findFirst().get());
+        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        assertEquals(expectedResult, status.getStatus());
     }
 
     /**
@@ -114,13 +119,15 @@ public class OSProcessServiceTest {
     @Test
     public void testValidStartLoader() {
         String scac = "SCAC1";
+        String expectedResult = "Successfully submitted message to SNS";
         MetaData metaData = Deencapsulation.invoke(osProcessService,
                 "createMetaDataByScac",
                 new Class[]{String.class},
                 scac);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        assertEquals("Successfully submitted message to SNS", result.get(0).values().stream().findFirst().get());
+        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        assertEquals(expectedResult, status.getStatus());
     }
 
     /**
@@ -136,7 +143,8 @@ public class OSProcessServiceTest {
                 scac);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        assertEquals(expectedResult, result.get(0).values().stream().findFirst().get());
+        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        assertEquals(expectedResult, status.getStatus());
     }
 
     /**
@@ -153,7 +161,8 @@ public class OSProcessServiceTest {
         metaData.getProjections().put("scac", null);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        assertEquals(expectedResult, result.get(0).values().stream().findFirst().get());
+        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        assertEquals(expectedResult, status.getStatus());
     }
 
 
