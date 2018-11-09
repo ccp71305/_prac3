@@ -400,7 +400,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
     
-    private void supplementOutboundContract(Contract copyOfContract, Booking booking) {
+    void supplementOutboundContract(Contract copyOfContract, Booking booking) {
         if (booking != null) {
             //ensure inttraReference is present. 
             copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
@@ -435,7 +435,8 @@ public class OutboundServiceImpl implements OutboundService {
             else { //OCBN on OB cancel to Carriers
                 if(!copyOfContract.getBookingStateValue().isActive()){
                     CancelMessage cancelMessage = (CancelMessage) copyOfContract;
-                    cancelMessage.setCarrierReferenceNumber(booking.getLatestCarrierContract().getCarrierReferenceNumber());
+                    String carrierReferenceNumber = booking.calcCarrierReferenceNumber();
+                    cancelMessage.setCarrierReferenceNumber(carrierReferenceNumber);
                 }
             }
         }
