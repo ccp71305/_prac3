@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.osproce
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.model.OSProcessStatus;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -149,8 +148,10 @@ public class OSMaintenanceServiceTest {
     }
 
     private List<Map> createResponse(String scac, String status) {
-        OSProcessStatus osProcessStatus = new OSProcessStatus(status, ZonedDateTime.now(ZoneId.of("UTC")).toString());
-        Map<String, OSProcessStatus> submitResult = new HashMap<>();
+        Map<String, String> osProcessStatus = new HashMap<>();
+        osProcessStatus.put("status", status);
+        osProcessStatus.put("submissionTimestamp", ZonedDateTime.now(ZoneId.of("UTC")).toString());
+        Map<String, Map> submitResult = new HashMap<>();
         submitResult.put(scac, osProcessStatus);
         return Arrays.asList(submitResult);
     }
