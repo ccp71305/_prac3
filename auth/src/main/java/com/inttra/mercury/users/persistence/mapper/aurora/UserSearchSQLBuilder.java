@@ -65,7 +65,7 @@ public class UserSearchSQLBuilder {
                 ORDER_BY("u.firstName");
                 ORDER_BY("u.surName");
             }
-        }.toString() + " LIMIT 100";
+        }.toString() + " LIMIT 200";
 
     }
 
