@@ -980,4 +980,88 @@ public class StagedPortPairProcessorTest {
                 destinationFolder);
         assertFalse(actualResult);
     }
+
+    /**
+     * Test findInputFiles - No files found
+     */
+    @Test
+    public void testFindInputFilesNoFilesFound(@Mocked S3ObjectSummary s3ObjectSummary) {
+        final List<S3ObjectSummary> sourceS3ObjectSummaries = new ArrayList<>();
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString , anyString);
+                result = sourceS3ObjectSummaries;
+            }
+        };
+
+        final String bucket = "bucket";
+        final String carrierStagingFolder = "os/staging/SCAC/";
+        final String carrierStagingTempFolder = "os/staging/temp/SCAC/";
+
+        Object result = Deencapsulation.invoke(stagedPortPairProcessor,
+                "findInputFiles",
+                new Class<?>[] { String.class, String.class, String.class },
+                bucket,
+                carrierStagingFolder,
+                carrierStagingTempFolder);
+        assertTrue("NO_FILES_FOUND".equalsIgnoreCase(result.toString()));
+    }
+
+    /**
+     * Test findInputFiles - Staging Temp files Found
+     */
+    @Test
+    public void testFindInputFilesTempFilesFound(@Mocked S3ObjectSummary s3ObjectSummary) {
+        final List<S3ObjectSummary> sourceS3ObjectSummaries = new ArrayList<>();
+        sourceS3ObjectSummaries.add(s3ObjectSummary);
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString , anyString);
+                result = new ArrayList<>();
+                result = sourceS3ObjectSummaries;
+            }
+        };
+
+        final String bucket = "bucket";
+        final String carrierStagingFolder = "os/staging/SCAC/";
+        final String carrierStagingTempFolder = "os/staging/temp/SCAC/";
+
+        Object result = Deencapsulation.invoke(stagedPortPairProcessor,
+                "findInputFiles",
+                new Class<?>[] { String.class, String.class, String.class },
+                bucket,
+                carrierStagingFolder,
+                carrierStagingTempFolder);
+        assertTrue("FOUND_FILES_IN_STAGING_TEMP".equalsIgnoreCase(result.toString()));
+    }
+
+    /**
+     * Test findInputFiles - Staging files Found
+     */
+    @Test
+    public void testFindInputFilesFilesFound(@Mocked S3ObjectSummary s3ObjectSummary) {
+        final List<S3ObjectSummary> sourceS3ObjectSummaries = new ArrayList<>();
+        sourceS3ObjectSummaries.add(s3ObjectSummary);
+
+        new Expectations() {
+            {
+                s3WorkspaceService.getS3Objects(anyString , anyString);
+                result = sourceS3ObjectSummaries;
+            }
+        };
+
+        final String bucket = "bucket";
+        final String carrierStagingFolder = "os/staging/SCAC/";
+        final String carrierStagingTempFolder = "os/staging/temp/SCAC/";
+
+        Object result = Deencapsulation.invoke(stagedPortPairProcessor,
+                "findInputFiles",
+                new Class<?>[] { String.class, String.class, String.class },
+                bucket,
+                carrierStagingFolder,
+                carrierStagingTempFolder);
+        assertTrue("FOUND_FILES_IN_STAGING".equalsIgnoreCase(result.toString()));
+    }
 }

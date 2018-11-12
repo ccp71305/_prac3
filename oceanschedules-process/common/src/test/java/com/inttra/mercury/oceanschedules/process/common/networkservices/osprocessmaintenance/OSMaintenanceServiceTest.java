@@ -12,6 +12,8 @@ import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -64,9 +66,7 @@ public class OSMaintenanceServiceTest {
      */
     @Test
     public void testValidStartOceanScheduleLoaderProcess() {
-        Map<String, String> submitResult = new HashMap<>();
-        submitResult.put(SCAC, OS_PROCESS_API_SUCCESS);
-        List<Map> apiResult = Arrays.asList(submitResult);
+        List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
         new Expectations() {{
             client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
@@ -94,9 +94,7 @@ public class OSMaintenanceServiceTest {
      */
     @Test(expected = OSMaintenanceServiceException.class)
     public void testOSApiFailureStartOceanScheduleLoaderProcess() {
-        Map<String, String> submitResult = new HashMap<>();
-        submitResult.put(SCAC, OS_PROCESS_API_FAILURE);
-        List<Map> apiResult = Arrays.asList(submitResult);
+        List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_FAILURE);
 
         new Expectations() {{
             client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
@@ -111,9 +109,7 @@ public class OSMaintenanceServiceTest {
      */
     @Test
     public void testValidStartOceanScheduleOutboundProcess() {
-        Map<String, String> submitResult = new HashMap<>();
-        submitResult.put(SCAC, OS_PROCESS_API_SUCCESS);
-        List<Map> apiResult = Arrays.asList(submitResult);
+        List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
         new Expectations() {{
             client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
@@ -141,9 +137,7 @@ public class OSMaintenanceServiceTest {
      */
     @Test(expected = OSMaintenanceServiceException.class)
     public void testOSApiFailureStartOceanScheduleOutboundProcess() {
-        Map<String, String> submitResult = new HashMap<>();
-        submitResult.put(SCAC, OS_PROCESS_API_FAILURE);
-        List<Map> apiResult = Arrays.asList(submitResult);
+        List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_FAILURE);
 
         new Expectations() {{
             client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map>>(){});
@@ -151,5 +145,14 @@ public class OSMaintenanceServiceTest {
         }};
 
         osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+    }
+
+    private List<Map> createResponse(String scac, String status) {
+        Map<String, String> osProcessStatus = new HashMap<>();
+        osProcessStatus.put("status", status);
+        osProcessStatus.put("submissionTimestamp", ZonedDateTime.now(ZoneId.of("UTC")).toString());
+        Map<String, Map> submitResult = new HashMap<>();
+        submitResult.put(scac, osProcessStatus);
+        return Arrays.asList(submitResult);
     }
 }

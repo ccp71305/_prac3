@@ -106,7 +106,7 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-            return true;
+            return false;
         }
         else if (carrierRequest.getInttraReference().length() < 14) {
             // exit for legacy bookings
@@ -136,10 +136,16 @@ public class BookingProcessorTask {
                     Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
                     if (isStructuralError) {
-                        responseString = s3WorkspaceService.getContent(bucketName, metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON), CHARSET_UTF8);
-                        log.debug("ResponseString" + responseString);
                         annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
                         log.debug("Annotations" + annotations);
+
+                        String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
+                        if (canonicalKey == null) {
+                            throw new InternalException("Structural Map failed with no output JSON",
+                                    new StructuralValidationException("Structural Map Failed", annotations, null));
+                        }
+                        responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
+                        log.debug("ResponseString" + responseString);
                     } else {
                         responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
                         log.debug("ResponseString" + responseString);
@@ -156,15 +162,15 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
+                            //throw error if State is missing
+                            if(customerRequest.getBookingStateValue() == null) {
+                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
+                            }
+
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
                                 successCallback.accept(message);
                                 continue;
-                            }
-
-                            //throw error if State is missing
-                            if(customerRequest.getBookingStateValue() == null) {
-                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
                             }
 
                             switch (customerRequest.getBookingStateValue()) {
@@ -330,7 +336,6 @@ public class BookingProcessorTask {
         principal.setCompanyId(Integer.parseInt(party.getPartyId()));
         principal.setCompanyName(party.getPartyName());
         final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
-
     }
 
     protected <T> T convertFromJson(String json, Class<T> type) {
@@ -357,7 +362,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    public static <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
+public static <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();

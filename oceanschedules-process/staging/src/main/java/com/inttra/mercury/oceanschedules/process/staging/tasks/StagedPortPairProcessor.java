@@ -48,7 +48,11 @@ import static org.apache.spark.sql.functions.not;
  */
 @Slf4j
 public class StagedPortPairProcessor {
-
+    private enum STAGING_FILE_STATUS {
+        FOUND_FILES_IN_STAGING,
+        FOUND_FILES_IN_STAGING_TEMP,
+        NO_FILES_FOUND
+    }
     private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
     private static final String S3A_PREFIX = "s3a://";
     private static final String REISSUE_ACTION_TYPE = "Reissue";
@@ -72,7 +76,7 @@ public class StagedPortPairProcessor {
     private static final String PREVIOUS_PORT_PAIR_VIEW = "previousPortPair";
     private static final String SQL_MAX_DATE_OF_PREVIOUS_PORT_PAIR =
             " select max(interchangeTimestamp) maxDate " +
-                    " from " + PREVIOUS_PORT_PAIR_VIEW ;
+                    " from " + PREVIOUS_PORT_PAIR_VIEW;
     private static final String PREVIOUS_PORT_PAIR_MAX_DATE_VIEW = "previousPortPairMaxDate";
 
     private static final String SQL_STAGED_PORT_PAIR_NEWER_THEN_PREVIOUS_PORT_PAIR =
@@ -222,9 +226,16 @@ public class StagedPortPairProcessor {
             final String carrierStagingArchiveFolder = concatenateByS3PathDelimiter(stagingArchiveFolder, scac);
             final String carrierCurrentFolder = concatenateByS3PathDelimiter(currentFolder, scac);
 
-            if (!moveFiles(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierStagingTempFolder)) {
-                log.info("OS Staging - Completed Successfully (no files to process)");
-                return;
+            switch (findInputFiles(s3WorkspaceBucket, carrierStagingFolder, carrierStagingTempFolder)) {
+                case NO_FILES_FOUND:
+                    log.info("OS Staging - Completed Successfully (no files to process)");
+                    return;
+                case FOUND_FILES_IN_STAGING_TEMP:
+                    log.info("Input files found in {}. No need to move files", carrierStagingTempFolder);
+                    break;
+                case FOUND_FILES_IN_STAGING:
+                    moveFiles(s3WorkspaceBucket, carrierStagingFolder, s3WorkspaceBucket, carrierStagingTempFolder);
+                    break;
             }
 
             validateAndSavePortPairs(s3WorkspaceBucket, carrierStagingTempFolder, s3WorkspaceBucket, carrierCurrentFolder, scac, processDate);
@@ -337,7 +348,7 @@ public class StagedPortPairProcessor {
         Dataset<Row> previousPortPair = getPreviouslyProcessedPortPairs(sparkSession, destinationBucket, carrierDestinationFolder);
 
         // If previous port pairs are found
-        if (previousPortPair != null) {
+        if (previousPortPair != null && previousPortPair.count() > 0) {
             // Ensure staged port pairs are newer then previous port pairs
             // Prevent carriers from sending old data
             stagedPortPair = removeOldPortPairsFromStaged(sparkSession);
@@ -427,7 +438,7 @@ public class StagedPortPairProcessor {
         File[] parts = exportFolder.listFiles();
         if (parts != null) {
             log.info("Uploading local files to S3");
-            for (File part: parts) {
+            for (File part : parts) {
                 // skip files ending with .crc
                 if (part.getName().endsWith(".crc")) {
                     continue;
@@ -478,7 +489,7 @@ public class StagedPortPairProcessor {
 
     private void logDifferenceRows(Dataset<Row> dataset1, Dataset<Row> dataset2, String tag) {
         if (dataset1 != null && dataset2 != null) {
-            Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId","conveyanceReferenceNumber",
+            Dataset<Row> filteredRows = dataset1.except(dataset2).select("carrierId", "conveyanceReferenceNumber",
                     "vesselName", "voyageNumber", "loadPortUnLocCode", "destinationPortUnLocCode");
             log.info(tag + " -\n" + convertDatasetToString(filteredRows));
         }
@@ -516,7 +527,7 @@ public class StagedPortPairProcessor {
                               String destinationBucket,
                               String destinationFolder) {
         // Ensure path ends with a path separator
-        String sourcePath = concatenateByS3PathDelimiter(sourceFolder,"");
+        String sourcePath = concatenateByS3PathDelimiter(sourceFolder, "");
         List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, sourcePath);
         if (s3Objects.size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, sourcePath);
@@ -528,24 +539,23 @@ public class StagedPortPairProcessor {
         //TODO: Use custom thread pool instead of system thread pool
         log.info(String.format("Moving %d files from %s to %s", s3Objects.size(), sourceFolder, destinationFolder));
         log.info("Copying Objects...");
-        s3Objects.parallelStream().forEach( summary -> {
+        s3Objects.parallelStream().forEach(summary -> {
             String destinationKey = summary.getKey().replace(sourceFolder, destinationFolder);
             s3WorkspaceService.copyObject(summary.getBucketName(), summary.getKey(), destinationBucket, destinationKey);
         });
 
         log.info("Deleting Objects...");
-        s3Objects.parallelStream().forEach( summary -> s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey()));
+        s3Objects.parallelStream().forEach(summary -> s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey()));
 
         // wait for all objects to be moved up to 60 seconds
         int loopLimit = 60;
         int loops = 0;
-        // Ensure path ends with a path separator
-        String destinationPath = concatenateByS3PathDelimiter(destinationFolder,"");
-        while (( s3WorkspaceService.getS3Objects(destinationBucket, destinationPath).size() != expectedDestinationObjectCount) &&
+        String destinationPath = concatenateByS3PathDelimiter(destinationFolder, "");
+        while ((s3WorkspaceService.getS3Objects(destinationBucket, destinationPath).size() != expectedDestinationObjectCount) &&
                 (loops++ < loopLimit)) {
             try {
                 Thread.sleep(1000);
-            } catch(InterruptedException e) {
+            } catch (InterruptedException e) {
                 //do nothing with this thread exception
             }
         }
@@ -553,7 +563,7 @@ public class StagedPortPairProcessor {
         // Attempt to minimize S3 consistency issues by adding a delay of 20 seconds when moving files
         try {
             Thread.sleep(1000 * 20);
-        } catch(InterruptedException e) {
+        } catch (InterruptedException e) {
             //do nothing with this thread exception
         }
 
@@ -570,7 +580,12 @@ public class StagedPortPairProcessor {
         }
         stagedPortPairs.persist(STORAGE_LEVEL);
         stagedPortPairs.createOrReplaceTempView(NEW_STAGED_PORT_PAIR_VIEW);
-        log.info(String.format("Port Pair Count %d from staging folder %s", stagedPortPairs.count(), newInboundPortPairFolder));
+        long portPairCount = stagedPortPairs.count();
+        if (portPairCount == 0) {
+            log.warn(String.format("No port-pairs were found from staging folder %s", newInboundPortPairFolder));
+        } else {
+            log.info(String.format("Port Pair Count %d from staging folder %s", portPairCount, newInboundPortPairFolder));
+        }
         return stagedPortPairs;
     }
 
@@ -597,7 +612,12 @@ public class StagedPortPairProcessor {
             }
             previousDataset.persist(STORAGE_LEVEL);
             previousDataset.createOrReplaceTempView(PREVIOUS_PORT_PAIR_VIEW);
-            log.info(String.format("Port pair count from previous files: %s", previousDataset.count()));
+            long previousPortPairCount = previousDataset.count();
+            if (previousPortPairCount == 0) {
+                log.warn(String.format("No port-pairs found from previous files"));
+            } else {
+                log.info(String.format("Port pair count from previous files: %s", previousPortPairCount));
+            }
             return previousDataset;
         }
         return null;
@@ -627,5 +647,24 @@ public class StagedPortPairProcessor {
         stagedAddUpdDel.unpersist();
         return previousDataset;
     }
+
+    private STAGING_FILE_STATUS findInputFiles(String bucket, String carrierStagingFolder, String carrierStagingTempFolder) {
+        // Check for inbound files in Staging folder.
+        // If found, return FILES_FOUND_IN_STAGING;
+        String path = concatenateByS3PathDelimiter(carrierStagingFolder, "");
+        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(bucket, path);
+        if (s3Objects.size() > 0) {
+            return STAGING_FILE_STATUS.FOUND_FILES_IN_STAGING;
+        }
+
+        path = concatenateByS3PathDelimiter(carrierStagingTempFolder, "");
+        s3Objects = s3WorkspaceService.getS3Objects(bucket, path);
+        if (s3Objects.size() > 0) {
+            return STAGING_FILE_STATUS.FOUND_FILES_IN_STAGING_TEMP;
+        }
+
+        return STAGING_FILE_STATUS.NO_FILES_FOUND;
+    }
+
 
 }

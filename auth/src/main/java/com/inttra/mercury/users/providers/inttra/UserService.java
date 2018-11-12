@@ -485,7 +485,7 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (userDao.getUserbyLogin(loginName) != null) {
+        if (userDao.validateLoginName(loginName) != null) {
             return true;
         } else {
             return false;

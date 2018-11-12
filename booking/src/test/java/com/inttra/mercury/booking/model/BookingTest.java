@@ -1311,7 +1311,8 @@ public class BookingTest {
     	Set<String> companyIds = booking.calcAllCompanyIdsWithAccess();
     	
     	Assert.assertNotNull(companyIds);
-    	Assert.assertEquals(companyIds.size(), 3);
+    	// +1 for Inttra
+    	Assert.assertEquals(companyIds.size(), 4);
     	Assert.assertTrue(companyIds.contains("B"));
     	Assert.assertTrue(companyIds.contains("S"));
     	Assert.assertTrue(companyIds.contains("C3"));

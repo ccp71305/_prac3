@@ -11,6 +11,7 @@ import com.amazonaws.services.s3.model.UploadPartRequest;
 import com.amazonaws.services.s3.model.UploadPartResult;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.RecoverableException;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import java.io.ByteArrayInputStream;
@@ -107,17 +108,12 @@ public class MultiPartUploader {
     /**
      * Request multipart upload - Must be called prior to performing any other functions
      */
-    @ExternalCall(maxAttempts = 1, retryableException = SdkClientException.class)
     public void initializeRequest() {
         try {
             InitiateMultipartUploadRequest initRequest = new InitiateMultipartUploadRequest(bucket, objectName);
             initResponse = s3Client.initiateMultipartUpload(initRequest);
         } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to initilize multipart upload to: s3://%s/%s ", bucket, objectName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-            throw e;
+            throw new RecoverableException(e);
         }
     }
 
@@ -127,7 +123,6 @@ public class MultiPartUploader {
      *
      * @param content - Content to be uploaded
      */
-    @ExternalCall(maxAttempts = 1, retryableException = SdkClientException.class)
     public void uploadContent(String content) {
         if (Strings.isNullOrEmpty(content)) {
             throw new IllegalArgumentException("Content must not be null or empty");
@@ -164,11 +159,7 @@ public class MultiPartUploader {
                 totalContentSize += partSize;
             }
         } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to upload part %d of multipart upload to: s3://%s/%s ", totalParts, bucket, objectName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-            throw e;
+            throw new RecoverableException(e);
         }
     }
 
@@ -180,7 +171,6 @@ public class MultiPartUploader {
     /**
      * Complete multipart upload
      */
-    @ExternalCall(maxAttempts = 1, retryableException = SdkClientException.class)
     public void completeUpload() {
         if (initResponse == null) {
             throw new ProcessingException("Must execute initializeRequest() prior to completing upload");
@@ -198,18 +188,13 @@ public class MultiPartUploader {
 
             s3Client.completeMultipartUpload(compRequest);
         } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to complete multipart upload to: s3://%s/%s ", bucket, objectName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-            throw e;
+            throw new RecoverableException(e);
         }
     }
 
     /**
      * Abort multipart upload
      */
-    @ExternalCall(maxAttempts = 1, retryableException = SdkClientException.class)
     public void abortUpload() {
         if (initResponse == null) {
             throw new ProcessingException("Must execute initializeRequest() prior to aborting upload");
@@ -220,11 +205,7 @@ public class MultiPartUploader {
 
             s3Client.abortMultipartUpload(abortRequest);
         } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to abort multipart upload to: s3://%s/%s ", bucket, objectName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-            throw e;
+            throw new RecoverableException(e);
         }
     }
 }

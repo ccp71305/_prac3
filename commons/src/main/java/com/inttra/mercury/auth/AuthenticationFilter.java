@@ -28,6 +28,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String SESSION_KEY = "session_key";
     public static final String RESOURCE_OWNER = "password";
+    public static final String AUTHORIZATION_CODE = "authorization_code";
 
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
@@ -101,7 +102,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private SecurityContext createPrincipalContext(String authToken, Token token, String path, String sudoCompanyId, String sudoModule) {
         if (token.getGrantType().equals(SESSION_KEY)) {
             return createSecurityContext(oAuthProvider.getUserInfo(authToken));
-        } else if (token.getGrantType().equals(RESOURCE_OWNER)) {
+        } else if (token.getGrantType().equals(RESOURCE_OWNER) || token.getGrantType().equals(AUTHORIZATION_CODE)) {
             return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, sudoCompanyId, sudoModule));
         } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
             return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, sudoCompanyId, sudoModule));

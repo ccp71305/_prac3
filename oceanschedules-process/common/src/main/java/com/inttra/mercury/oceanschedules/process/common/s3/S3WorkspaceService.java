@@ -15,9 +15,7 @@ import com.amazonaws.services.s3.transfer.TransferManagerBuilder;
 import com.amazonaws.services.s3.transfer.Upload;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.RecoverableException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -33,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class S3WorkspaceService implements WorkspaceService {
+    private static final int OBJECT_LIMIT = 2000000;
 
     public final static String S3_PATH_DELIMITER = "/";
 
@@ -52,20 +51,14 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param targetFileName
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void copyObject(String sourceBucket, String sourceFileName,
                            String targetBucket, String targetFileName) {
         try {
             s3Client.copyObject(sourceBucket, sourceFileName,
                     targetBucket,
                     targetFileName);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to copy object: %s/%s -> %s/%s", sourceBucket, sourceFileName, targetBucket, targetFileName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-
-            throw e;
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
     }
 
@@ -77,21 +70,12 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param content
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public PutObjectResult putObject(String bucket, String fileName, String content) {
-        PutObjectResult putObjectResult;
         try {
-            putObjectResult = s3Client.putObject(bucket, fileName, content);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-
-            throw e;
+            return s3Client.putObject(bucket, fileName, content);
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
-
-        return putObjectResult;
     }
 
     /**
@@ -102,25 +86,15 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param sourceFile - File to be uploaded to S3
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public PutObjectResult putObject(String bucket, String fileName, File sourceFile) {
-        PutObjectResult putObjectResult;
         try {
             PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, sourceFile);
-            putObjectResult = s3Client.putObject(putObjectRequest);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
-                throw new UnrecoverableAWSException(errorMessage, e);
-            }
-
-            throw e;
+            return s3Client.putObject(putObjectRequest);
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
-
-        return putObjectResult;
     }
 
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void multiPartUpload(String bucket, String fileName, File file) {
         TransferManager transferManager = TransferManagerBuilder.
                 standard().
@@ -132,13 +106,8 @@ public class S3WorkspaceService implements WorkspaceService {
         Upload upload = transferManager.upload(bucket, fileName, file);
         try {
             upload.waitForCompletion();
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName), e);
-            }
-            throw e;
-        } catch (InterruptedException e) {
-            throw new RuntimeException(String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName), e);
+        } catch (SdkClientException | InterruptedException e) {
+            throw new RecoverableException(String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName), e);
         }
     }
 
@@ -151,16 +120,12 @@ public class S3WorkspaceService implements WorkspaceService {
      * @throws Exception
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class, UnableToReadS3Object.class})
     public String getContent(String bucket, String fileName) {
         try {
             S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));
             return read(s3object.getObjectContent());
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable read object: %s/%s", bucket, fileName), e);
-            }
-            throw e;
+        } catch (SdkClientException | UnableToReadS3Object e) {
+            throw new RecoverableException(e);
         }
     }
 
@@ -179,15 +144,11 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param fileName S3 object name
      */
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void deleteObject(String bucket, String fileName) {
         try {
             s3Client.deleteObject(new DeleteObjectRequest(bucket, fileName));
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable to delete object: %s/%s", bucket, fileName), e);
-            }
-            throw e;
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
     }
 
@@ -198,7 +159,6 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param folder S3 prefix name
      * @param pathDelimiter If provided, limits results to common prefixes
      */
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public ObjectListing getObjectListing(String bucket, String folder, String pathDelimiter) {
         try {
             ListObjectsRequest listObjectRequest;
@@ -213,11 +173,8 @@ public class S3WorkspaceService implements WorkspaceService {
                         .withPrefix(folder);
             }
             return s3Client.listObjects(listObjectRequest);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
-            }
-            throw e;
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
     }
 
@@ -228,13 +185,11 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param bucket Source bucket
      * @param folder S3 prefix name
      */
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<String> listSubFolders(String bucket, String folder) {
         folder = addPrefixDelimiter(folder);
         // set a limit for the number of objects to be returned
         // Avoids the potential of looping through a bucket with millions of objects
         // Ideally, inbound files should not exceed 100,000 files
-        int objectLimit = 100000;
         Set<String> paths = new HashSet<>();
         try {
             ListObjectsRequest listObjectRequest = new ListObjectsRequest()
@@ -243,18 +198,15 @@ public class S3WorkspaceService implements WorkspaceService {
                     .withDelimiter(S3_PATH_DELIMITER);
             ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
             paths.addAll(objectListing.getCommonPrefixes());
-            while (objectListing.isTruncated() && paths.size() < objectLimit) {
+            while (objectListing.isTruncated() && paths.size() < OBJECT_LIMIT) {
                 objectListing = s3Client.listNextBatchOfObjects(objectListing);
                 paths.addAll(objectListing.getCommonPrefixes());
             }
-            if (paths.size() >= objectLimit) {
+            if (paths.size() >= OBJECT_LIMIT) {
                 throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d in %s/%s", paths.size(), bucket, folder));
             }
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
-            }
-            throw e;
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
         return new ArrayList<>(paths);
     }
@@ -265,33 +217,28 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param bucket Source bucket
      * @param folder S3 prefix name
      */
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
         // set a limit for the number of objects to be returned
         // Avoids the potential of looping through a bucket with millions of objects
         // Ideally, inbound files should not exceed 100,000 files
-        int objectLimit = 100000;
-        List<S3ObjectSummary> summaries = new ArrayList<>();
+        Set<S3ObjectSummary> summaries = new HashSet<>();
         try {
             ListObjectsRequest listObjectRequest = new ListObjectsRequest()
                     .withBucketName(bucket)
                     .withPrefix(folder);
             ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
             summaries.addAll(objectListing.getObjectSummaries());
-            while (objectListing.isTruncated() && summaries.size() < objectLimit) {
+            while (objectListing.isTruncated() && summaries.size() < OBJECT_LIMIT) {
                 objectListing = s3Client.listNextBatchOfObjects(objectListing);
                 summaries.addAll(objectListing.getObjectSummaries());
             }
-            if (summaries.size() >= objectLimit) {
+            if (summaries.size() >= OBJECT_LIMIT) {
                 throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", summaries.size()));
             }
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Unable to list objects for: %s/%s", bucket, folder), e);
-            }
-            throw e;
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
         }
-        return summaries;
+        return new ArrayList<>(summaries);
     }
 
     private String addPrefixDelimiter(String prefix) {

@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -85,8 +86,6 @@ import java.util.stream.Collectors;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
-import com.inttra.mercury.booking.util.Json;
-import com.inttra.mercury.booking.util.MetaData;
 import org.apache.commons.lang.StringUtils;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -728,7 +727,7 @@ public class OutboundServiceTest {
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, workflowId, subscriptionHashKey);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, workflowId, workflowId, workflowId);
 
     	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 
@@ -759,7 +758,7 @@ public class OutboundServiceTest {
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, workflowId, subscriptionHashKey);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, workflowId, workflowId, workflowId);
 
     	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 
@@ -962,4 +961,97 @@ public class OutboundServiceTest {
     private Action getEmailAction(String emailAddress) {
         return Action.builder().actionType(ActionType.EMAIL).refId(emailAddress).build();
     }
+    
+    @Test
+    public void testSupplementOutboundContractCancelNoCarrierResponse() {
+    	
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+    	
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.setBookingState(BookingState.REQUEST);
+    	BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("B"), inttraReferenceNumber, request, new java.util.Date());
+    	detail0.setState(BookingState.REQUEST);
+    	detail0.setPayload(request);
+    	detail0.setInttraReferenceNumber(inttraReferenceNumber);
+
+    	CancelMessage cancel = Mockito.mock(CancelMessage.class);
+    	Mockito.when(cancel.getBookingState()).thenReturn(BookingState.CANCEL);
+    	Mockito.when(cancel.getBookingStateValue()).thenReturn(BookingState.CANCEL);
+    	BookingDetail detail1 = new BookingDetail(TestSupport.genRandomString("B"), inttraReferenceNumber, cancel, new java.util.Date());
+    	detail1.setState(BookingState.CANCEL);
+    	detail1.setPayload(cancel);
+    	detail1.setInttraReferenceNumber(inttraReferenceNumber);
+
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+    	
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+
+    	OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
+
+    	outboundService.supplementOutboundContract(cancel, booking);
+    	
+    	Mockito.verify(cancel).setInttraReference(Mockito.eq(inttraReferenceNumber));
+    	Mockito.verify(cancel, Mockito.atLeastOnce()).getBookingStateValue();
+    	Mockito.verify(cancel).getTransactionParties();
+    	Mockito.verify(cancel).setCarrierReferenceNumber(Mockito.isNull());
+    	Mockito.verifyNoMoreInteractions(cancel);
+    	
+    }
+    
+    @Test
+    public void testSupplementOutboundContractCancel() {
+    	
+    	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+    	String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+    	
+    	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.setBookingState(BookingState.REQUEST);
+    	BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("B"), inttraReferenceNumber, request, new java.util.Date());
+    	detail0.setState(BookingState.REQUEST);
+    	detail0.setPayload(request);
+    	detail0.setInttraReferenceNumber(inttraReferenceNumber);
+    	
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.CONFIRM);
+    	confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+    	BookingDetail detail1 = new BookingDetail(TestSupport.genRandomString("B"), inttraReferenceNumber, confirm, new java.util.Date());
+    	detail1.setState(BookingState.CONFIRM);
+    	detail1.setPayload(confirm);
+    	detail1.setInttraReferenceNumber(inttraReferenceNumber);
+    	detail1.setCarrierReferenceNumber(carrierReferenceNumber);
+
+    	CancelMessage cancel = Mockito.mock(CancelMessage.class);
+    	Mockito.when(cancel.getBookingState()).thenReturn(BookingState.CANCEL);
+    	Mockito.when(cancel.getBookingStateValue()).thenReturn(BookingState.CANCEL);
+    	BookingDetail detail2 = new BookingDetail(TestSupport.genRandomString("B"), inttraReferenceNumber, cancel, new java.util.Date());
+    	detail2.setState(BookingState.CANCEL);
+    	detail2.setPayload(cancel);
+    	detail2.setInttraReferenceNumber(inttraReferenceNumber);
+    	
+    	Booking booking = new Booking(CollectionSupport.list(detail0, detail1, detail2));
+    	
+    	EventLogger eventLogger = Mockito.mock(EventLogger.class);
+
+    	OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
+
+    	outboundService.supplementOutboundContract(cancel, booking);
+    	
+    	Mockito.verify(cancel).setInttraReference(Mockito.eq(inttraReferenceNumber));
+    	Mockito.verify(cancel, Mockito.atLeastOnce()).getBookingStateValue();
+    	Mockito.verify(cancel).getTransactionParties();
+    	Mockito.verify(cancel).setCarrierReferenceNumber(Mockito.eq(carrierReferenceNumber));
+    	Mockito.verifyNoMoreInteractions(cancel);
+    	
+    }
+
 }

@@ -24,39 +24,18 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SuccessSubjectGenerator {
 
-    public static final int MAX_SUBJECT_LENGTH = 256;
+    private static final int MAX_SUBJECT_LENGTH = 256;
 
-    public String generateSuccessSubject(Map<String, Object> vars) {
+    public String generatePushNotificationSubject(Map<String, Object> vars) {
+        List<String> subjectDetails = new ArrayList<>();
+        Contract contract = (Contract) vars.get("Contract");
 
         if (showDangerousGoodsSubject(vars)) {
-            return generateDangerousGoodsSubject(vars);
+            subjectDetails.add("Hazmat " + vars.get("SubjectTitle"));
         } else {
-            return generateLongSubject(vars);
+            subjectDetails.add((String)vars.get("SubjectTitle"));
         }
-    }
 
-    public String generateDangerousGoodsSubject(Map<String, Object> vars) {
-        List<String> subjectDetails = new ArrayList<>();
-        Contract contract = (Contract) vars.get("Contract");
-
-        subjectDetails.add("Hazmat " + vars.get("SubjectTitle"));
-        if(!Strings.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
-            subjectDetails.add("Carrier Booking Number " + contract.getCarrierReferenceNumber());
-        } else if (!Strings.isNullOrEmpty((String) vars.get("CarrierBookingNumber"))) {
-            subjectDetails.add("Carrier Booking Number " + vars.get("CarrierBookingNumber"));
-        }
-        if(!Strings.isNullOrEmpty(contract.getInttraReference())) {
-            subjectDetails.add("INTTRA Reference Number " + contract.getInttraReference());
-        }
-        String subject = subjectDetails.stream().collect(Collectors.joining(", "));
-        return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
-    }
-
-    public String generateShortSubject(Map<String, Object> vars) {
-        List<String> subjectDetails = new ArrayList<>();
-        Contract contract = (Contract) vars.get("Contract");
-
-        subjectDetails.add((String)vars.get("SubjectTitle"));
         if(!Strings.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
             subjectDetails.add("Carrier Booking Number=" + contract.getCarrierReferenceNumber());
         } else if (!Strings.isNullOrEmpty((String) vars.get("CarrierBookingNumber"))) {
@@ -74,15 +53,14 @@ public class SuccessSubjectGenerator {
         }
 
         if(!Strings.isNullOrEmpty(contract.getInttraReference())) {
-            subjectDetails.add("INTTRA Reference Number=" + contract.getInttraReference());
+            subjectDetails.add("Inttra Reference Number=" + contract.getInttraReference());
         }
 
         String subject = subjectDetails.stream().collect(Collectors.joining(", "));
         return StringUtils.abbreviate(subject, MAX_SUBJECT_LENGTH);
-
     }
 
-    public String generateLongSubject(Map<String, Object> vars) {
+    public String generateSuccessSubject(Map<String, Object> vars) {
 
         List<String> subjectDetails = new ArrayList<>();
         Contract contract = (Contract) vars.get("Contract");

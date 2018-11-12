@@ -40,6 +40,10 @@ public class UserDao {
         return user;
     }
 
+    public User validateLoginName(String loginName) {
+        return mapper.validateUserLoginName(loginName);
+    }
+
     public User getUserForLogin(String loginName) {
         return mapper.getUserForLogin(loginName);
     }

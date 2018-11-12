@@ -170,7 +170,7 @@ public class OutBoundEmailSenderTest {
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
-        "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request", expectedEmailHtmlContent, expectedEmailContent));
+        "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
@@ -236,7 +236,7 @@ public class OutBoundEmailSenderTest {
 
     @Test
     public void testPushNotificationConfirmEmail() throws Exception {
-        String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, INTTRA Reference Number=16282-161441519-358590514";
+        String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, Inttra Reference Number=16282-161441519-358590514";
         ConfirmPendingMessage confirmContract = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");
@@ -270,7 +270,7 @@ public class OutBoundEmailSenderTest {
 
     @Test
     public void testPushNotificationPendingEmail() throws Exception {
-        String expectedSubject = "Your Booking in Pending Status, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=2, Forwarders Reference Number=3, INTTRA Reference Number=INTTRAREFERENCE_G5tHXHX";
+        String expectedSubject = "Your Booking in Pending Status, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=2, Forwarders Reference Number=3, Inttra Reference Number=INTTRAREFERENCE_G5tHXHX";
         ConfirmPendingMessage pendingContract = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);;
         EmailReferences emailReferences = new EmailReferences("1",
             "2", "3");

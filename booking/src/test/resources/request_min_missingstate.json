@@ -1,0 +1,349 @@
+{
+    "bookingState": "",
+    "senderID": null,
+    "payloadID": null,
+    "messageDate": {
+        "dateValue": "201805022027",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "creationDate": {
+        "dateValue": "201805022027",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "carrierReferenceNumber": null,
+    "shipmentId": null,
+    "transactionContact": {
+        "name": "Suma Huchanna",
+        "contactType": "InformationContact",
+        "phones": [
+            "+1 (973) 973 9730"
+        ],
+        "faxes": [],
+        "emails": [
+            "suma.huchanna@inttra.com"
+        ]
+    },
+    "contractVersion": null,
+    "totalEquipmentCount": null,
+    "totalPackageCount": null,
+    "totalGrossWeight": null,
+    "totalGrossVolume": null,
+    "cargoHazardousIndicator": null,
+    "cargoControlledEnvironmentIndicator": null,
+    "cargoEnvironmentalPollutantIndicator": null,
+    "cargoOutofGaugeIndicator": null,
+    "moveType": "PortToPort",
+    "serviceType": null,
+    "complianceDetails": {
+        "filer": "Carrier"
+    },
+    "generalComments": [],
+    "routingInstructions": [],
+    "transactionLocations": [
+        {
+            "locationType": "PlaceOfReceipt",
+            "locationDates": [{
+                "dateValue": "20180502",
+                "dateFormat": "CCYYMMDD",
+                "type": "EarliestDepartureDate"
+            }],
+            "identifierType": "UNLOC",
+            "identifierValue": "USNYC",
+            "city": "New York",
+            "subdivision": "New York",
+            "country": {
+                "countryCodeType": "ISO",
+                "countryCodeValue": "US",
+                "countryName": "UNITED STATES"
+            },
+            "locationSystemLiteral": null,
+            "locationResolvedAlias": null
+        },
+        {
+            "locationType": "PlaceOfDelivery",
+            "locationDates": [{
+                "dateValue": "20180503",
+                "dateFormat": "CCYYMMDD",
+                "type": "LatestDeliveryDate"
+            }],
+            "identifierType": "UNLOC",
+            "identifierValue": "USPPY",
+            "city": "Parsippany",
+            "subdivision": "New Jersey",
+            "country": {
+                "countryCodeType": "ISO",
+                "countryCodeValue": "US",
+                "countryName": "UNITED STATES"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+        }
+    ],
+    "references": [],
+    "parties": [
+        {
+            "partyRole": "Booker",
+            "partyINTTRACompanyId": "999999",
+            "partyAlias": null,
+            "partyName1": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+                "unstructuredAddress01": "1 Upper Pond Rd",
+                "unstructuredAddress02": null,
+                "unstructuredAddress03": null,
+                "unstructuredAddress04": null,
+                "street01": null,
+                "street02": null,
+                "city": "Parsippany",
+                "state": "New Jersey",
+                "postalCode": null,
+                "country": {
+                    "countryCodeType": "ISO",
+                    "countryCodeValue": "USA",
+                    "countryName": null
+                }
+            },
+            "contacts": [
+                {
+                    "name": "Suma Huchanna",
+                    "contactType": "InformationContact",
+                    "phones": [
+			"+1 (973) 973 9730"
+                    ],
+                    "faxes": [],
+                    "emails": [
+			"suma.huchanna@inttra.com"
+                    ]
+                }
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        },
+        {
+            "partyRole": "Carrier",
+            "partyINTTRACompanyId": "888999",
+            "partyAlias": "0BEL",
+            "partyName1": "BELUGA carrier1",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        },
+        {
+            "partyRole": "Shipper",
+            "partyINTTRACompanyId": "999999",
+            "partyAlias": null,
+            "partyName1": "Book One Customer",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [
+                {
+                    "name": "Suma Huchanna",
+                    "contactType": "InformationContact",
+                    "phones": [
+			"+1 (973) 973 9730"
+                    ],
+                    "faxes": [],
+                    "emails": [
+			"suma.huchanna@inttra.com"
+                    ]
+                }
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null
+        }
+    ],
+    "transportLegs": [],
+    "packageDetails": [ {
+        "lineNumber": 3159,
+        "count": 5690,
+        "typeCode": "ShortName",
+        "typeValue": "Aerosol",
+        "typeDescription": "TYPEVALUE_Sy12345",
+        "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
+        "goodsClassificationType": "SchedB",
+        "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
+        "goodsGrossWeight": {
+            "weightType": "LBR",
+            "weightValue": 152.319
+        },
+        "goodsGrossVolume": {
+            "volumeType": "FTQ",
+            "volumeValue": 208.053
+        },
+        "goodsReferences": [{
+            "type": "ExportLicenseNumber",
+            "dateFormat": "CCYYMMDD",
+            "value": "VALUE_C0wDiekax",
+            "issueDate": "20180504",
+            "expiryDate": "20181014"
+        }, {
+            "type": "VehicleIdentificationNumber",
+            "dateFormat": "CCYYMMDD",
+            "value": "VALUE_PHcOt",
+            "issueDate": "20180504",
+            "expiryDate": "20181014"
+        }
+        ],
+        "marks": ["_2djcT", "_ttH2mOX"],
+        "outOfGaugeDetails": {
+            "length": {
+                "type": "Meter",
+                "value": 232.31989892135
+            },
+            "width": {
+                "type": "Feet",
+                "value": 251.21209229183
+            },
+            "height": {
+                "type": "Meter",
+                "value": 334.12309783238
+            }
+        },
+        "splitGoodsDetailsList": [{
+            "equipmentIdentifier": "EQUIPMENTIDENT",
+            "packageCount": 1957,
+            "grossWeight": {
+                "weightType": "KGM",
+                "weightValue": 273.436
+            },
+            "grossVolume": {
+                "volumeType": "MTQ",
+                "volumeValue": 216.7213
+            }
+        }, {
+            "equipmentIdentifier": "EQUIPMENTIDENT",
+            "packageCount": 4984,
+            "grossWeight": {
+                "weightType": "LBR",
+                "weightValue": 772.785
+            },
+            "grossVolume": {
+                "volumeType": "FTQ",
+                "volumeValue": 506.9144
+            }
+        }
+        ]
+    } , {
+        "lineNumber": 3160,
+        "count": 2888,
+        "typeCode": "ShortName",
+        "typeValue": "Aerosol",
+        "typeDescription": "TYPEVALUE_Sy12345",
+        "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
+        "goodsClassificationType": "SchedB",
+        "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
+        "goodsGrossWeight": {
+            "weightType": "LBR",
+            "weightValue": 617.094
+        },
+        "goodsGrossVolume": {
+            "volumeType": "FTQ",
+            "volumeValue": 504.3678
+        },
+        "goodsReferences": [{
+            "type": "ExportLicenseNumber",
+            "dateFormat": "CCYYMMDD",
+            "value": "VALUE_aY2lPWm",
+            "issueDate": "20180504",
+            "expiryDate": "20181014"
+        }, {
+            "type": "StockKeepingUnit",
+            "dateFormat": "CCYYMMDD",
+            "value": "VALUE_KBwOD9uFR",
+            "issueDate": "20180504",
+            "expiryDate": "20181014"
+        }
+        ],
+        "marks": ["_Yd2CP43", "_bmVYi"],
+        "outOfGaugeDetails": {
+            "length": {
+                "type": "Feet",
+                "value": 863.61046897852
+            },
+            "width": {
+                "type": "Feet",
+                "value": 545.76940348122
+            },
+            "height": {
+                "type": "Feet",
+                "value": 348.72886982739
+            }
+        },
+        "splitGoodsDetailsList": [{
+            "equipmentIdentifier": "EQUIPMENTIDENT",
+            "packageCount": 4601,
+            "grossWeight": {
+                "weightType": "LBR",
+                "weightValue": 669.526
+            },
+            "grossVolume": {
+                "volumeType": "FTQ",
+                "volumeValue": 45.3454
+            }
+        }, {
+            "equipmentIdentifier": "EQUIPMENTIDENT",
+            "packageCount": 3334,
+            "grossWeight": {
+                "weightType": "LBR",
+                "weightValue": 752.234
+            },
+            "grossVolume": {
+                "volumeType": "FTQ",
+                "volumeValue": 489.6932
+            }
+        }
+        ]
+    }],
+    "equipments": [
+        {
+            "count": 1,
+            "identifierIsActual": null,
+            "identifierValue": null,
+            "equipmentSizeCode": {
+                "sizeCodeType": "ISO",
+                "sizeCodeValue": "22UP",
+                "sizeCodeDescription": "20 Hard Top (22UP)"
+            },
+            "supplierType": "CarrierSupplied",
+            "serviceType": null,
+            "fullIndicator": null,
+            "netWeight": null,
+            "netVolume": null,
+            "references": [],
+            "comments": [],
+            "specialServices": null,
+            "equipmentOutOfGaugeDetails": null,
+            "haulage": {
+                "arrangement": null,
+                "points": [
+                    {
+			"haulageParty": {
+                            "partyRole": "ShipFrom",
+                            "partyINTTRACompanyId": null,
+                            "partyAlias": null,
+                            "partyName1": null,
+                            "dunsNumber": "DUNS_NUM_99",
+                            "passThroughCode": null,
+                            "address": null,
+                            "contacts": [],
+                            "requestedDocuments": [],
+                            "charges": [],
+                            "partyResolvedAlias": null
+			},
+			"dates": []
+                    }
+                ]
+            }
+        }
+    ],
+    "perContainerReleaseFlag": false
+}

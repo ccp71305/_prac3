@@ -262,8 +262,12 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String workflowId, String subscriptionHashKey) {
-    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, MetaData.builder().workflowId(workflowId).build(), bookingDetail, subscriptionHashKey));
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, String rootWorkflowId, String parentWorkflowId, String workflowId) {
+    	MetaData metaData = eventLogger.buildInitialMetaData(
+    			StringUtils.isBlank(rootWorkflowId) ? workflowId : rootWorkflowId, 
+    			StringUtils.isBlank(parentWorkflowId) ? workflowId : parentWorkflowId, 
+    			workflowId);
+    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, metaData, bookingDetail, subscriptionHashKey));
     }
 
     List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
@@ -400,7 +404,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
     
-    private void supplementOutboundContract(Contract copyOfContract, Booking booking) {
+    void supplementOutboundContract(Contract copyOfContract, Booking booking) {
         if (booking != null) {
             //ensure inttraReference is present. 
             copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
@@ -435,7 +439,8 @@ public class OutboundServiceImpl implements OutboundService {
             else { //OCBN on OB cancel to Carriers
                 if(!copyOfContract.getBookingStateValue().isActive()){
                     CancelMessage cancelMessage = (CancelMessage) copyOfContract;
-                    cancelMessage.setCarrierReferenceNumber(booking.getLatestCarrierContract().getCarrierReferenceNumber());
+                    String carrierReferenceNumber = booking.calcCarrierReferenceNumber();
+                    cancelMessage.setCarrierReferenceNumber(carrierReferenceNumber);
                 }
             }
         }
@@ -554,7 +559,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
+            tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
     }
