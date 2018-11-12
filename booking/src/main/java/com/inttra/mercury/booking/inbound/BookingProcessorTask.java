@@ -162,15 +162,15 @@ public class BookingProcessorTask {
                             errors = new ArrayList<>();
                             BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
 
+                            //throw error if State is missing
+                            if(customerRequest.getBookingStateValue() == null) {
+                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
+                            }
+
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
                                 successCallback.accept(message);
                                 continue;
-                            }
-
-                            //throw error if State is missing
-                            if(customerRequest.getBookingStateValue() == null) {
-                                throw new InternalException("Booking State is Invalid/Missing " + responseString);
                             }
 
                             switch (customerRequest.getBookingStateValue()) {
@@ -362,7 +362,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    private <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
+    public <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();
