@@ -132,7 +132,7 @@ public class OutboundEmailSender {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
-                vars.put("Subject", successSubjectGenerator.generateShortSubject(vars));
+                vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
@@ -140,7 +140,7 @@ public class OutboundEmailSender {
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
                     emailReferences, originalInttraReferenceNumber, version);
-                vars.put("Subject", successSubjectGenerator.generateShortSubject(vars));
+                vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
@@ -305,7 +305,7 @@ public class OutboundEmailSender {
 
             boolean isPushNotification = vars.get("PushNotification") == null ? false : (boolean) vars.get("PushNotification");
             if(isPushNotification) {
-                vars.put("Subject", successSubjectGenerator.generateShortSubject(subjectVars));
+                vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(subjectVars));
             } else {
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(subjectVars));
             }
