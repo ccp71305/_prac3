@@ -117,10 +117,14 @@ public class EventLogger {
 
     public MetaData buildInitialMetaData() {
         final String rootWorkflowId = UUID.randomUUID().toString();
+        return buildInitialMetaData(rootWorkflowId, rootWorkflowId, rootWorkflowId);
+    }
+    
+    public MetaData buildInitialMetaData(String rootWorkflowId, String parentWorkflowId, String workflowId) {
         MetaData metaData = MetaData.builder()
                 .rootWorkflowId(rootWorkflowId)
-                .parentWorkflowId(rootWorkflowId)
-                .workflowId(rootWorkflowId)
+                .parentWorkflowId(parentWorkflowId)
+                .workflowId(workflowId)
                 .bucket(appianWayConfig.getS3WorkSpaceLocation())
                 .component(componentName)
                 .timestamp(LocalDateTime.now(clock))

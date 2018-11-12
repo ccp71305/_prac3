@@ -727,7 +727,7 @@ public class OutboundServiceTest {
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, workflowId, subscriptionHashKey);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, workflowId, workflowId, workflowId);
 
     	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 
@@ -758,7 +758,7 @@ public class OutboundServiceTest {
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, workflowId, subscriptionHashKey);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, workflowId, workflowId, workflowId);
 
     	Mockito.verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 

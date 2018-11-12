@@ -22,4 +22,8 @@ public class ReprocessOutboundRequest {
 	@NotNull
 	@NotEmpty
 	private String workflowId;
+	
+	private String parentWorkflowId;
+	
+	private String rootWorkflowId;
 }

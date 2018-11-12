@@ -65,9 +65,11 @@ public class OutboundResource {
 			@Valid ReprocessOutboundRequest request) {
 		return outboundService.reprocessOutbound(inttraReferenceNumber, 
 				request.getSequenceNumber(), 
-				request.getWorkflowId(),
-				request.getSubscriptionHashKey());
-	}
+				request.getSubscriptionHashKey(),
+				request.getRootWorkflowId(),
+				request.getParentWorkflowId(),
+				request.getWorkflowId());	
+		}
 
 	@POST
 	@Path("/{inttraReferenceNumber}/email")
