@@ -2,9 +2,11 @@ package com.inttra.mercury.booking.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.dynamodb.BookingStateConverter;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -45,6 +47,7 @@ public class BookingRequestContract implements Contract {
     public static final String ERROR_999990 = "999990";
 
     @Valid
+    @DynamoDBTypeConverted(converter = BookingStateConverter.class)
     private BookingState bookingState;
 
     @JsonProperty
@@ -245,34 +248,6 @@ public class BookingRequestContract implements Contract {
     public BookingState getBookingStateValue() {
         return this.getBookingState();
     }
-    
-    @JsonProperty("bookingState")
-    private void unConvert(String value) {
-        if (value == null) {
-            this.bookingState = null;
-            return;
-        }
-        try {
-            this.bookingState = BookingState.valueOf(value);
-        } catch (IllegalArgumentException e) {
-            switch (value) {
-                case "BookingRequest":
-                    this.bookingState = BookingState.REQUEST;
-                    break;
-                case "BookingAmendment":
-                    this.bookingState = BookingState.AMEND;
-                    break;
-                case "BookingCancelled":
-                    this.bookingState = BookingState.CANCEL;
-                    break;
-                default:
-                    // Allow for invalid value enum validation will capture this.
-                    // TODO ensure API based calls also run enum validations.
-                    this.bookingState = null;
-            }
-        }
-    }
-
 
     public void addReference(BRReference reference) {
         if (this.references == null) {

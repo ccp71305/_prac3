@@ -21,6 +21,9 @@ import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.codehaus.jackson.JsonNode;
 import org.codehaus.jackson.map.ObjectMapper;
@@ -520,6 +523,15 @@ public class BookingProcessorTaskTest {
     	
     	Assert.assertTrue(processor.shouldProcess(confirm));
 
+    }
+
+    @Test
+    public void testMissingOrInvalidBookingStateForRequestMessage() throws IOException {
+        String requestMessage = TestSupport.getResourceAsString("request_min_missingstate.json");
+        List<ValidationError> errorList = new ArrayList<>();
+        BookingRequestContract requestContract = processor.customDeserialize(BookingRequestContract.class, requestMessage, errorList);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
     }
 
 }
