@@ -262,9 +262,8 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String workflowId, String subscriptionHashKey) {
-    	MetaData metaData = new MetaData();
-    	metaData.setWorkflowId(workflowId);
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, String rootWorkflowId, String parentWorkflowId, String workflowId) {
+    	MetaData metaData = eventLogger.buildInitialMetaData(rootWorkflowId, parentWorkflowId, workflowId);
     	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, metaData, bookingDetail, subscriptionHashKey));
     }
 
