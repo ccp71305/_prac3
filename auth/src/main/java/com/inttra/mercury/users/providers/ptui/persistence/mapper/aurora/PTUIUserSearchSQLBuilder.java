@@ -57,7 +57,7 @@ public class PTUIUserSearchSQLBuilder {
                 ORDER_BY("LU.FIRST_NAME");
                 ORDER_BY("LU.SURNAME");
             }
-        }.toString()+ " LIMIT 100";
+        }.toString()+ " LIMIT 200";
 
     }
 }

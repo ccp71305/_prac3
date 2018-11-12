@@ -64,15 +64,14 @@ public class UserDao {
     @Transactional
     public User addUser(User user) {
         mapper.addUser(user);
-        User createdUser = getUserById(user.getUserId());
+        UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
+        mapper.addUserCompany(userCompany);
 
+        User createdUser = getUserById(user.getUserId());
         if (createdUser.getCompanyId() == null || createdUser.getCompanyId().equals(0)) {
             mapper.deleteUser(createdUser.getUserId());
             throw new IllegalArgumentException("Incorrect Inttra Company Id");
         }
-
-        UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
-        mapper.addUserCompany(userCompany);
 
         try {
             Set<String> roles = user.getRoles();
