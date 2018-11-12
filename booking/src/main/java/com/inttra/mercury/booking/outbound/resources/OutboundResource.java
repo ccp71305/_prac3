@@ -23,7 +23,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import io.swagger.annotations.Api;
@@ -67,8 +66,8 @@ public class OutboundResource {
 		return outboundService.reprocessOutbound(inttraReferenceNumber, 
 				request.getSequenceNumber(), 
 				request.getSubscriptionHashKey(),
-				StringUtils.isBlank(request.getRootWorkflowId()) ? request.getWorkflowId() : request.getRootWorkflowId(),
-				StringUtils.isBlank(request.getParentWorkflowId()) ? request.getWorkflowId() : request.getParentWorkflowId(),
+				request.getRootWorkflowId(),
+				request.getParentWorkflowId(),
 				request.getWorkflowId());	
 		}
 
