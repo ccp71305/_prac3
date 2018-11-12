@@ -5,18 +5,21 @@ import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionHelper;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 import javax.inject.Inject;
-
-import org.apache.commons.lang3.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,9 +48,6 @@ public class TransformerService {
         final String workspaceFileName = metaData.getRootWorkflowId() + "/" + UUID.randomUUID().toString();
         String sqsUrl = appianWayConfig.getTransformerSQSUrl();
 
-        if (StringUtils.isBlank(metaData.getBucket())) {
-        	metaData.setBucket(s3BucketName);
-        }
         metaData.setFileName(workspaceFileName);
         tokenAccumulator.put(EventGenerator.TOKEN_OUTBOUND_JSON_FILE, String.valueOf(workspaceFileName));
         metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, state.getContextCode());
