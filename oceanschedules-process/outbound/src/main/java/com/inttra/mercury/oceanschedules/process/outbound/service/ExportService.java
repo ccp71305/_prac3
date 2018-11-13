@@ -69,6 +69,7 @@ public class ExportService implements Serializable {
     private final static int SPARK_PORT_PAIR_GROUP = 999;
     private final S3WorkspaceService s3WorkspaceService;
     private final static String KEY_DELIMITER = "_";
+    private final static int LLOYDS_CHARACTER_LIMIT = 7;
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -467,7 +468,7 @@ public class ExportService implements Serializable {
 
     private static Boolean checkLloydsCodeValid(DeltaPortPairSchedule deltaPortPairSchedule) {
         String lloydsCode = deltaPortPairSchedule.getLloydsNumber();
-        if (!Strings.isNullOrEmpty(lloydsCode)) {
+        if (!Strings.isNullOrEmpty(lloydsCode) && lloydsCode.length() == LLOYDS_CHARACTER_LIMIT) {
             int sum = 0;
             char[] chars = lloydsCode.toCharArray();
             int size = chars.length;
