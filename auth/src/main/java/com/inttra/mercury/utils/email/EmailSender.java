@@ -58,7 +58,7 @@ public class EmailSender {
         vars.put("activateLinkExpiryTime", activateLinkExpiryTime);
         vars.put("fromEmail", fromEmail);
 
-        EmailSendResult result = emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
         emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, copyToEmailAddress, firstName + " " + lastName, vars);
     }
 
@@ -70,7 +70,7 @@ public class EmailSender {
         vars.put("communicationEmail", communicationEmail);
         vars.put("fromEmail", fromEmail);
 
-        EmailSendResult result = emailSender.sendTemplateEmail(emailTemplateName, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(emailTemplateName, communicationEmail, firstName + " " + lastName, vars);
     }
 
     private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse) {
@@ -83,7 +83,7 @@ public class EmailSender {
         vars.put("resetPasswordLinkExpiryTime", resetPasswordLinkExpiryTime);
         vars.put("fromEmail", fromEmail);
 
-        EmailSendResult result = emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
     }
 
 }
