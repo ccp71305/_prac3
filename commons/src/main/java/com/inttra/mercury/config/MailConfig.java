@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class MailConfig {
     private String senderEmailAddress;
     private String replyToEmailAddress;
+    private String copyToEmailAddress;
 }
