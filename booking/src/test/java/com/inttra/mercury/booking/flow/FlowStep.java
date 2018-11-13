@@ -106,6 +106,7 @@ public abstract class FlowStep<E extends Contract> {
 		List<Module> modules = new ArrayList<Module>();
 		modules.addAll(test.getModules());
 		modules.add(new FlowTestModule(this));
+		logger.info(String.format("Configuring injector with modules: %s", modules));
 		injector = Guice.createInjector(modules);
 	}
 
