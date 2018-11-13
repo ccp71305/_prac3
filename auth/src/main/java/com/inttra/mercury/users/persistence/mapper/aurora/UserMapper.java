@@ -17,7 +17,8 @@ public interface UserMapper {
             "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
             "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage " +
             "FROM `User` u " +
-            "JOIN NetworkParticipant np on np.id = u.networkParticipantId " +
+            "JOIN UserCompany uc on u.userId = uc.userId and uc.preferred = 1 " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId " +
             "LEFT OUTER JOIN UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = uos.userId) " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = np.inttraCompanyId ";
 
@@ -32,7 +33,9 @@ public interface UserMapper {
 
     @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
             "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage " +
-            "FROM `User` u JOIN NetworkParticipant np on np.id = u.networkParticipantId and np.status = 'Active' " +
+            "FROM `User` u " +
+            "JOIN UserCompany uc on u.userId = uc.userId and uc.preferred = 1 " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' " +
             "where u.login = #{loginName}")
     User getUserForLogin(String loginName);
 
