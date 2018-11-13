@@ -3,17 +3,9 @@ package com.inttra.mercury.booking.flow;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.google.inject.Module;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.FixedTimeUTCClockModule;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.config.BookingApplicationInjector;
-import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.module.ApplicationConfigurationInjector;
-import com.inttra.mercury.module.JerseyClientModule;
-import com.inttra.mercury.module.JestModule;
-import com.inttra.mercury.util.CollectionSupport;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -43,9 +35,6 @@ public class FlowTest extends AbstractIntegrationTest {
 	@Getter
 	private String inttraReferenceNumber;
 	
-	@Getter
-	private List<Module> modules;
-	
 	public FlowTest(String config) throws JsonMappingException, IOException {
 		Path path = Paths.get(config);
 		this.name = String.valueOf(path.getName(path.getNameCount() - 2));
@@ -59,14 +48,6 @@ public class FlowTest extends AbstractIntegrationTest {
 	
 	@Test(groups = { "integration" })
 	public void doTest() throws Exception {
-
-		modules = CollectionSupport.list(
-				new JerseyClientModule(getServerConfig(), getServerEnvironment()),
-				new FixedTimeUTCClockModule(),
-				new FlowDefaultsModule(getDefaults()),
-				new JestModule(getServerConfig().getElasticsearchConfig()),
-				new ApplicationConfigurationInjector<BookingConfig>(getServerConfig(), BookingConfig.class),
-				new BookingApplicationInjector(getServerConfig(), getServerEnvironment()));
 
 		List<FlowStep<?>> steps = config.getSteps()
 				.stream()

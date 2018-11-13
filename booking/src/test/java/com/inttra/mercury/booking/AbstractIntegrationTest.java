@@ -128,7 +128,7 @@ public class AbstractIntegrationTest {
     }
     
     public static BookingConfig getServerConfig() {
-    	return serverConfig;
+    	return bookingServer.getConfiguration(); // get the config from InttraServer so it will be processed for ${awsps} substitutions
     }
     
     public static Environment getServerEnvironment() {

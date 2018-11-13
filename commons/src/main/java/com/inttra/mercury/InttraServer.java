@@ -146,7 +146,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
      */
     @Override
     public void run(T configuration, Environment environment) throws Exception {
-        this.config = config;
+        this.config = configuration;
         this.environment = environment;
 
         // These calls have to be first, for any method following that depends on Guice

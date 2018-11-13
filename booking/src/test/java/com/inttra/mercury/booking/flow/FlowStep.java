@@ -11,9 +11,12 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.FixedTimeUTCClockModule;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingApplicationInjector;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
@@ -35,13 +38,15 @@ import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.module.ApplicationConfigurationInjector;
+import com.inttra.mercury.module.JerseyClientModule;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.nio.charset.Charset;
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -63,6 +68,8 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
+
+import io.dropwizard.setup.Environment;
 
 public abstract class FlowStep<E extends Contract> {
 
@@ -103,9 +110,16 @@ public abstract class FlowStep<E extends Contract> {
 		// already exists" error related to some configuration that has already
 		// happened in InttraServer, so clear these since we don't care
 		FlowTest.getServerEnvironment().metrics().removeMatching((a, b) -> true);
-		List<Module> modules = new ArrayList<Module>();
-		modules.addAll(test.getModules());
-		modules.add(new FlowTestModule(this));
+		BookingConfig bookingConfig = FlowTest.getServerConfig();
+		Environment environment = FlowTest.getServerEnvironment();
+		List<Module> modules = CollectionSupport.list(
+				new JerseyClientModule(bookingConfig, environment),
+				new FixedTimeUTCClockModule(),
+				new FlowDefaultsModule(test.getDefaults()),
+				new FlowTestModule(this),
+				new JestModule(bookingConfig.getElasticsearchConfig()),
+				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
+				new BookingApplicationInjector(bookingConfig, environment));
 		logger.info(String.format("Configuring injector with modules: %s", modules));
 		injector = Guice.createInjector(modules);
 	}
